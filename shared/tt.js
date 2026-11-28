@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.72.1";
+  var VERSION = "2.73.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -617,6 +617,10 @@ var TT = (function(){
       +   ".tt-rail .tt-list .tt-ri:hover{background:var(--t-card,#fff);color:var(--m,var(--t-accent,#2f6fb5))}"
       +   ".tt-rail .tt-list .tt-ri.on{background:var(--m,var(--t-accent,#2f6fb5));color:var(--t-on,#fff)}"
       +   ".tt-rail .tt-list.c2 .tt-ri{justify-content:center;padding:0}.tt-rail .tt-list.c2 .tt-ri b{display:none}"
+      +   ".tt-rail .tt-onw{position:relative;display:grid;min-width:0}"
+      +   ".tt-rail .tt-help{position:absolute;top:50%;right:3px;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:var(--t-on,#fff);color:var(--m,var(--t-accent,#2f6fb5));font:800 11px/16px system-ui,sans-serif;text-align:center;text-decoration:none;opacity:.9;box-shadow:0 1px 2px rgba(0,0,0,.15)}"
+      +   ".tt-rail .tt-help:hover,.tt-rail .tt-help:focus-visible{opacity:1;transform:translateY(-50%) scale(1.15)}"
+      +   ".tt-rail .tt-onw .tt-ri{padding-right:21px}.tt-rail .tt-list.c2 .tt-onw .tt-ri{padding-right:0}.tt-rail .tt-list.c2 .tt-help{top:1px;right:1px;transform:none;width:13px;height:13px;font-size:9px;line-height:13px}"
       +   ".tt-rail .tt-foot{flex:none;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--t-line,#dde3ea);padding-top:4px;margin:0 -4px}"
       +   ".tt-rail .tt-foot .tt-ri{flex-direction:row;justify-content:flex-start;gap:3px;height:34px;padding:0 3px;white-space:nowrap}"
       +   ".tt-rail .tt-foot .tt-ri span{font-size:15px}.tt-rail .tt-foot .tt-ri b{font-size:10.5px;font-weight:800;letter-spacing:-.02em}"
@@ -673,6 +677,13 @@ var TT = (function(){
     /* 넓은 화면 왼쪽 막대: 첫 화면 메뉴 막대와 똑같이 위에 홈·수업·우리 반·학생·학교(크기 고정),
        그 아래 지금 메뉴의 도구 목록(남은 높이에 맞춰 줄 높이를 정함, 스크롤 없음), 맨 아래 설정·학생 기록·업무판 */
     var NAVM = ["home", "class", "homeroom", "student", "school"];
+    /* v2.73 ❓ 지금 화면 쓰는 법: 왼쪽 메뉴에서 지금 도구 칸 오른쪽 위 작은 ? → 쌤 노트 안내서의 그 쪽(?p=쪽 id). 쪽이 없으면 설명서 첫 쪽 */
+    var MAN_P = {timetable: "timetable", book: "book", remote: "book", journal: "journal", tardy: "tardy", stucard: "stucard", counsel: "counsel", gquick: "counsel", voice: "voice", record: "record", schoolhub: "school", lib: "lib", sites: "room"},
+        MAN_A = {setup: "setup", admin: "admin", year: "year"};
+    function manPage(id){
+      if(id === "guide" || classroom) return "";
+      return MAN_A[id] ? "apps/guide/admin.html?p=" + MAN_A[id] : "apps/guide/teacher.html" + (MAN_P[id] ? "?p=" + MAN_P[id] : "");
+    }
     function railItems(){
       var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here;
       var me = TT_TOOLS.filter(function(t){ return t.id === hereId; })[0], curMenu = me ? me.menu : null;
@@ -691,8 +702,8 @@ var TT = (function(){
       if(L.length){
         h += '<div class="tt-list" data-menu="' + attr(curMenu) + '" role="group" aria-label="' + attr((M(curMenu) || {}).name || "") + ' 도구">';
         L.forEach(function(t){
-          var on = t.id === hereId;
-          h += '<a class="tt-ri' + (on ? ' on' : '') + '" href="' + BASE + t.href + '" title="' + attr(t.name) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + t.icon + '</span><b>' + attr(t.short || t.name) + '</b></a>';
+          var on = t.id === hereId, a = '<a class="tt-ri' + (on ? ' on' : '') + '" href="' + BASE + t.href + '" title="' + attr(t.name) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + t.icon + '</span><b>' + attr(t.short || t.name) + '</b></a>', hp = on ? manPage(t.id) : "";
+          h += hp ? '<div class="tt-onw">' + a + '<a class="tt-help" href="' + BASE + hp + '" title="' + attr(t.name) + ' 쓰는 법 (쌤 노트 안내서)" aria-label="' + attr(t.name) + ' 쓰는 법">?</a></div>' : a;
         });
         h += '</div>';
       } else h += '<i style="flex:1"></i>';

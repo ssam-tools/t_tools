@@ -97,14 +97,14 @@ var TT_TOOLS = [
   {id:"schoolhub", icon:"🏫", cat:"work", menu:"school", group:"board", short:"업무판", name:"학교 업무판", desc:"주간·월간 업무판 · 내선번호 · 자주 보는 문서(자료실에서 ★)를 한 화면에.", href:"apps/school/", ready:true},
   {id:"year", pc:true,   icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 학사일정 붙여 넣기 → 첫 화면 달력.", href:"apps/year/", ready:true},
   {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
-  {id:"guide",  icon:"📘", cat:"work", menu:"school", group:"lib",  short:"쌤 노트 안내", name:"쌤 노트 안내", desc:"설명서(선생님·학생·관리자) · 소개 발표 · 소개 영상 · 견본으로 써 보기.", href:"apps/guide/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
   {id:"train", pc:true,  icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
   {id:"short", pc:true,  icon:"🔗", cat:"work", menu:"school", group:"lib",  short:"짧은 주소", name:"짧은 주소", desc:"긴 주소를 g/?수학1 처럼 짧게 · QR도 함께 · 우리 학교 선생님이 함께 쓰는 목록.", href:"apps/short/", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"lib",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
   /* ── 설정 ── */
   {id:"setup", pc:true,  icon:"🧳", cat:"work", menu:"settings", group:"set",  short:"학기초 세팅", name:"학기초 세팅", desc:"담당자가 학교 원본 파일(학생 명렬 엑셀 · 한글 교직원 명렬·내선번호·시간표·학사일정)을 한꺼번에 넣고 잠근 파일 하나로 → 선생님은 불러와 내 이름만 고르면 끝.", href:"apps/setup/", ready:true, months:[2,3], season:["start"]},
-  {id:"admin", pc:true,  icon:"🛡️", cat:"work", menu:"settings", group:"set",  short:"관리", name:"관리", desc:"관리자(담당자) 전용: 교직원·학교 정보·학생 명렬·학사일정·🔐 금고를 쌤 노트에서 넣고·고치고·지우기 · 관리자 만들기 · 변경 기록. 관리자 모드는 30분.", href:"apps/admin/", ready:true}
+  {id:"admin", pc:true,  icon:"🛡️", cat:"work", menu:"settings", group:"set",  short:"관리", name:"관리", desc:"관리자(담당자) 전용: 교직원·학교 정보·학생 명렬·학사일정·🔐 금고를 쌤 노트에서 넣고·고치고·지우기 · 관리자 만들기 · 변경 기록. 관리자 모드는 30분.", href:"apps/admin/", ready:true},
+  {id:"guide",  icon:"📘", cat:"work", menu:"settings", group:"set",  short:"안내서", name:"쌤 노트 안내서", desc:"설명서(선생님·학생·관리자) · 소개 발표 · 소개 영상 · 견본으로 써 보기. 설정 → 도움말에 있고, 도구 화면 왼쪽 메뉴의 ❓로 그 화면 설명이 바로 열립니다.", href:"apps/guide/", ready:true}
 ];
 
 /* ── 도구 정보 꺼내 쓰기 (모든 화면 공통) ── 목록이 없거나 id 가 틀리면 fallback(지금 적힌 글자)을 그대로 씁니다. */
