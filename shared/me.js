@@ -178,7 +178,8 @@
     + "html.sbMini #sbRail.hm .meTx{display:none}html.sbMini #sbRail.hm .meHd{justify-content:center}"
     + ".meChip,.meMobLine{display:none}"
     + "@media (max-width:899px),(max-height:459px){"
-    + "  #sbHero .top .sp:has(.meChip){display:flex;align-items:center;line-height:1.2}"   // v2.79.1 애칭과 날짜를 같은 높이(가운데)로
+    + "  #sbHero .top .sp:has(.meChip){display:flex;align-items:flex-end;line-height:1.2}"   // v2.79.2 애칭과 날짜의 글자 아래선을 맞춤(아래 정렬)
+    + "  #sbHero .top .sp:has(.meChip) .meChip{align-items:flex-end;line-height:1.2;min-height:0!important;height:auto}#sbHero .top .sp:has(.meChip) .meChip svg{margin-bottom:-1px}"
     + "  #sbHero .top .sp:has(.meChip) > .lg,#sbHero .top .sp:has(.meChip) > .st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
     + "  #sbHero .top .meChip{display:inline-flex;align-items:center;gap:4px;font:inherit;border:0;background:none;padding:0 6px 0 0;margin:0 4px 0 -2px;color:var(--t-ink);cursor:pointer;vertical-align:middle;max-width:46vw;min-width:0}"
     + "  #sbHero .top .meChip svg{width:22px;height:22px;flex:none}"
