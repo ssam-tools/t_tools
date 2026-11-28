@@ -134,6 +134,7 @@
     medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 3l3.5 7 3.5-7"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     robot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 17h6"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/>',
+    inbox: '<path d="M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13h5l1.5 2.5h5L16 13h5M12 3.5v6M9.5 7l2.5 2.5L14.5 7"/>',
     cert: '<rect x="5" y="3" width="14" height="14" rx="2"/><path d="M9 8h6M9 12h6M9 21l3-3 3 3"/>',
     clip: '<path d="M15 7l-6.5 6.5a2.1 2.1 0 0 0 3 3L18 10a4.2 4.2 0 0 0-6-6L5.5 10.5a6.4 6.4 0 0 0 9 9L20 14"/>',
     suitcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18"/>',
@@ -166,7 +167,7 @@
   var TOOL = {timetable: "clock", book: "class", remote: "phone", stuprog: "qr", journal: "notebook", mpace: "hourglass", "class": "toolbox", group: "group", assess: "chart", mblue: "target",
     roster: "homeroom", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "seats",
     stucard: "idcard", voice: "mic", gquick: "bolt", counsel: "chat", record: "doc", advisor: "cap", bonus: "medal",
-    year: "calendar", schoolhub: "school", lib: "search", ai: "robot", train: "cert", merge: "clip", short: "link", sites: "link", setup: "suitcase", admin: "shield",
+    year: "calendar", schoolhub: "school", lib: "search", ai: "robot", train: "cert", inbox: "inbox", merge: "clip", short: "link", sites: "link", setup: "suitcase", admin: "shield",
     concept: "map", hmath: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};
   var EMO = {"🗣️": "chat", "🔁": "refresh", "⚡": "bolt", "📄": "doc", "📦": "box", "📝": "pencil", "⏳": "hourglass", "📆": "calendar", "🏖️": "sun", "👀": "eye", "🧭": "compass", "✏️": "pencil", "⏰": "alarm", "📣": "megaphone", "🎓": "cap", "📋": "list", "📞": "phone", "🗂️": "lib", "🙋": "doc", "📅": "calendar", "🔗": "link", "📞": "phone", "🏫": "school", "🎨": "palette", "✨": "sparkle", "☁️": "cloud", "💾": "save", "📂": "lib", "❓": "help", "🌱": "sprout", "🧳": "suitcase"};
   Object.keys(T).forEach(function(k){ if(!ICONS[k]) ICONS[k] = T[k]; });

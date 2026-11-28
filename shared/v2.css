@@ -1035,7 +1035,7 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   #sbRail .sbPk.drop{align-items:center;justify-content:center;text-align:center;min-height:64px;border:2px dashed var(--t-accent);border-left-width:2px;background:var(--t-accent-soft);animation:pkPulse 1.2s ease-in-out infinite}
   #sbRail .sbPk.drop b{font-size:14px;color:var(--t-accent)}
   #sbRail .sbPk.drop small{font-size:11px;color:var(--t-sub)}
-  html.pkDrag #sbRail .nw[hidden],html.pkDrag #sbRail.noNote .nw{display:block}
+  html.pkDrag #sbRail .nw[hidden],html.pkDrag #sbRail.noNote .nw{display:flex}
   #sbRail .sbPk.ask{padding:6px 8px;gap:2px}
   #sbRail .sbPk.ask > b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #sbRail .sbPk.ask > small{font-size:11px;color:var(--t-sub)}
@@ -1053,3 +1053,39 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   #sbRail .sbPk.ask .ah .x:hover{background:var(--t-card);color:var(--t-ink)}
   #sbRail.noNote .nw:has(.sbPk.ask){display:block}
 }
+
+/* ---------- v2.75 왼쪽 메뉴 하나만 펼치기 · 👜 주머니는 메뉴 아래 남는 자리를 채움 ---------- */
+#sbRail .ti.in{animation:tiIn .22s ease-out both}
+@keyframes tiIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#sbRail .ti.in{animation:none}}
+#sbRail .tg.here:not(.op){color:var(--t-accent);box-shadow:inset 2px 0 0 var(--t-accent)}
+#sbRail .tg.here{cursor:pointer}
+#sbRail .tg.op.here em::after{content:"⌄";font-size:12px}
+@media (min-width:900px) and (min-height:460px){
+  #sbRail .rb{flex:1 1 0;min-height:0;margin-top:0;justify-content:flex-end}
+  #sbRail .nw{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  #sbRail .nw > .sbNote{flex:none}
+  #sbRail .nw > .sbPk.drop{flex:1 1 auto;min-height:64px;max-height:220px}
+  #sbRail .sbPk.full{gap:3px;padding:7px 7px 7px;background:var(--t-accent-soft);border-left:3px solid var(--t-accent)}
+  #sbRail .sbPk .pkh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 2px}
+  #sbRail .sbPk .pkh b{font-size:12px;font-weight:800;color:var(--t-accent);letter-spacing:.2px}
+  #sbRail .sbPk .pkh em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--t-accent);border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 5px}
+  #sbRail .sbPk.full .pk{background:var(--t-card);padding:6px 7px;gap:7px}
+  #sbRail .sbPk.full .pk:hover{box-shadow:0 0 0 1.5px var(--t-accent)}
+  #sbRail .sbPk.full .pk i{font-size:16px}
+  #sbRail .sbPk.full .p1 b{font-size:13.5px;font-weight:800}
+  #sbRail .sbPk.full .p2 b{font-size:12.5px;font-weight:600;color:var(--t-ink)}
+  #sbRail .sbPk.full .pk small{font-size:11.5px}
+  #sbRail .sbPk.full .k-quote b,#sbRail .sbPk.full .k-tip b,#sbRail .sbPk.full .k-info b{font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #sbRail .sbPk .pkd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border:1.5px dashed var(--t-accent);background:transparent;color:var(--t-accent);border-radius:9px;padding:6px 6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  #sbRail .sbPk .pkd:hover{background:var(--t-card)}
+  #sbRail .sbPk .off{display:none!important}
+  #sbRail .sbPk.lite .pk small{display:none}
+  #sbRail.noteMini .sbPk.full .p2{display:flex}#sbRail.noteMini .sbPk.full .p1 small{display:block}
+  html.sbMini #sbRail .rb{flex:none}
+}
+/* 접힌 묶음은 작은 칩으로 한 줄에 나란히 (세로 자리 아끼기) */
+#sbRail .tl:has(.tg){flex-direction:row;flex-wrap:wrap;align-content:flex-start;column-gap:4px}
+#sbRail .tl:has(.tg) > .ti,#sbRail .tl:has(.tg) > .tg.op{flex:0 0 100%;box-sizing:border-box}
+#sbRail .tl:has(.tg) > .tg:not(.op){flex:0 0 auto;width:auto;gap:4px;margin:3px 0 0;padding:4px 8px}
+#sbRail .tl:has(.tg) > .tg:not(.op) em::after{content:""}

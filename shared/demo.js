@@ -78,6 +78,7 @@
       ["장음악","문화환경부","교사","음악","206"],[ME,"학년부","교사","수학","207"],["한미술","교육정보부","교사","미술","208"],["오상담","진로교육부","교사","상담","209"],["서행정","행정실","주무관","","100"]
     ].map(function(a){ return {name: a[0], dept: a[1], pos: a[2], subj: a[3], tel: a[4]}; });
     put("tt_staff_v1", {v: 1, list: staff, main: [], at: Date.now()});
+    put("tt_inbox_v1", {me: ME, keys: {sd3: "demo"}, cache: {at: Date.now(), items: [{id: "sd1", title: "2학기 업무 인수인계서", due: ymd(addD(T0, 5)), kind: "file", done: false}, {id: "sd2", title: "가정통신문 배부 완료", due: ymd(addD(T0, 1)), kind: "check", done: true}]}});
     var subjs = {"최국어":"국어","정영어":"영어","강과학":"과학","조사회":"사회","윤체육":"체육"}, teachers = [{name: ME, slots: slots}];
     Object.keys(subjs).forEach(function(t, ti){
       var sl = {}; for(var d = 1; d <= 5; d++) for(var p = 1; p <= 7; p++){ if((d * 3 + p + ti * 2) % 3 === 0){ var cc = 300 + ((d + p + ti) % 6) + 1; sl[d + "-" + p] = {code: String(cc), cls: cc, subj: subjs[t]}; } }
@@ -163,8 +164,21 @@
     ["서식","결석계·체험학습 신청서 서식 모음","담임 출결 서식 한 번에","hwpx","교무운영부"],["학사·평가","2학기 기말고사 시행 계획","시험 시간표 · 감독 배정","pdf","연구장학부"],
     ["생활기록부","학교생활기록부 점검 일정 안내","1·2차 점검 기간과 유의점","pdf","교무운영부"],["업무 안내","교복 물려주기 운영 안내","신청 · 접수 · 배부 순서","hwpx","행정실"],
     ["연수 자료","학교폭력 예방 교육 자료(교사용)","5교시 교육 진행용 슬라이드","pdf","인성안전부"],["서식","학부모 상담 기록지","상담 주간용","hwpx","학년부"]];
+  /* v2.75 📥 제출함 견본: 나에게 온 취합 2개 + 내가 받는 취합 1개 (12명 중 7명 냄) */
+  function sbDemo(b){
+    var WHO = ["박교장","이교감","최국어","정영어","강과학","조사회","윤체육","장음악","한미술","오상담","서행정",ME], at = function(n, h){ return ymd(addD(T0, n)) + " " + h; };
+    var L = [{id: "sd1", title: "2학기 업무 인수인계서", due: ymd(addD(T0, 5)), kind: "file", memo: "한글 또는 PDF로 내 주세요. 파일 이름은 저절로 바뀌어요.", owner: "최국어", closed: false, n: 12, forMe: true, mine: null, own: false},
+             {id: "sd2", title: "가정통신문 배부 완료", due: ymd(addD(T0, 1)), kind: "check", memo: "배부를 마치면 [완료]만 눌러 주세요.", owner: "조사회", closed: false, n: 12, forMe: true, mine: {at: at(-1, "10:12"), text: "완료", file: "", late: false}, own: false},
+             {id: "sd3", title: "겨울방학 방과후 희망 조사", due: ymd(addD(T0, 3)), kind: "text", memo: "희망 / 미희망으로 적어 주세요.", owner: ME, closed: false, n: 12, forMe: false, mine: null, own: true, done: 7}];
+    if(b.action === "sblist") return {ok: true, items: L};
+    if(b.action === "sbadm"){ var A = ["희망","미희망","희망","희망","미희망","희망","희망"];
+      return {ok: true, item: {id: "sd3", title: L[2].title, due: L[2].due, kind: "text", memo: L[2].memo, owner: ME, closed: false, n: 12, who: WHO}, subs: ["최국어","정영어","강과학","조사회","윤체육","장음악","오상담"].map(function(n, i){ return {at: at(-(i % 3), "0" + (8 + i % 2) + ":1" + i), name: n, text: A[i], file: false, fileName: "", late: false}; })}; }
+    if(b.action === "sbput") return {ok: true, late: false};
+    return {ok: false, error: "견본 모드에서는 취합을 만들거나 고칠 수 없어요"};
+  }
   function boardJson(body){
     var b = {}; try{ b = JSON.parse(body || "{}"); }catch(e){}
+    if(/^sb/.test(b.action || "")) return sbDemo(b);                      // v2.75 📥 제출함 견본
     if(b.action === "liblist") return {ok: true, items: LIB.map(function(x, i){ return {id: "demo_f" + i, name: x[1] + "." + x[3], title: x[1], cat: x[0], desc: x[2], by: x[4], at: ymd(addD(T0, -(i + 1) * 3)), size: 180000 + i * 41000, pages: 0, latest: true}; })};   /* 견본 자료실 목록(파일은 없음) */
     if(b.action === "aiinfo") return {ok: true, enabled: false};
     if(b.action && b.action !== "week" && b.action !== "month") return {ok: false, error: "견본 모드에서는 업무판을 고칠 수 없어요"};

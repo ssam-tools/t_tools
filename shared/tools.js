@@ -39,7 +39,7 @@
    📘 교과서·수업 모드  🗺️ 개념지도·도전 문제  🔥 도전 문제(기출)  🔢 문항 생성기  ✅ 형성평가  🔁 보충  🎯 이원목적분류표  ⏳ 진도·시수
    📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 바꾸기
    📆 연간 업무  🤖 AI·문서 도우미 (📃 학습지·문항 📏 채점 기준 📨 가정통신문 🏛️ 공문 🗒️ 회의록 💬 민원 답변 ✒️ 세특 다듬기 ✨ 자유 요청 🗄️ 보관함)  🔎 학교 자료실
-   📜 의무연수 취합  🧳 학기초 세팅
+   📥 제출함(📜 의무연수 취합 포함)  🧳 학기초 세팅
    🎮 수학 놀이터 (🎁 보물 상자 💣 숫자 폭탄 🎡 돌림판 🛤️ 주사위 말판 🏇 주사위 합 경주 🃏 하이·로우 🏁 퀴즈 배틀 🎱 수학 빙고 ➕ 숫자 만들기 🕵️ 수 탐정 📈 그래프 맞히기 🔲 스도쿠 🔷 세 장 찾기 🎴 짝 맞추기 🗼 하노이 탑 🪄 마방진 🔥 성냥개비 식) */
 var TT_CATS = [
   {id:"teach", icon:"📚", name:"교과지도",   desc:"시간표 · 교과서·수업 모드 · 수업 기록 · 수업 도구 · 모둠 · 수행평가"},
@@ -98,7 +98,8 @@ var TT_TOOLS = [
   {id:"year", pc:true,   icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 학사일정 붙여 넣기 → 첫 화면 달력.", href:"apps/year/", ready:true},
   {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
-  {id:"train", pc:true,  icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
+  {id:"inbox",           icon:"📥", cat:"work", menu:"school", group:"work",  short:"제출함", name:"제출함", old:"의무연수", desc:"이수증·인수인계서·완료 확인을 한 곳에서 — 파일은 끌어다 놓거나 사진으로, 담당은 현황·미제출 문구·PDF 하나로 합치기.", href:"apps/inbox/", ready:true},
+  {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
   {id:"short", pc:true,  icon:"🔗", cat:"work", menu:"school", group:"lib",  short:"짧은 주소", name:"짧은 주소", desc:"긴 주소를 g/?수학1 처럼 짧게 · QR도 함께 · 우리 학교 선생님이 함께 쓰는 목록.", href:"apps/short/", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"lib",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
   /* ── 설정 ── */

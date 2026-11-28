@@ -165,7 +165,7 @@
     var rhH = meCard();   // v2.47 나의 학교생활 카드 (도구 화면의 쌤비·찾기 칸과 같은 높이)
     var rh = hrail.querySelector(".rh"); if(rh.getAttribute("data-h") !== rhH && !(window.TT_ME && TT_ME.editing())){ rh.setAttribute("data-h", rhH); rh.innerHTML = rhH; }   // 애칭·한 줄을 적는 중에는 그대로
     hrail.querySelector(".rn").innerHTML = railHTML();
-    hrail.querySelector(".rb").innerHTML = rbHTML(); fitNote(hrail);
+    hrail.querySelector(".rb").innerHTML = rbHTML(); fitNote(hrail); pkFit();
   }
   /* v2.47 홈·설정 왼쪽 위: 나의 학교생활 카드 — 다른 곳에 없는 것만 (맨 위 줄=날짜·날씨·급식, 오른쪽=시간표)
      ① 누구인지(이름 · 담임 반/교과) ② 가장 가까운 큰 일정 D-day ③ 방학식·종업식까지 남은 수업일 + 막대 ④ 우리 반 나무 · 퇴근 도장 · 아낀 시간
@@ -286,29 +286,32 @@
         }).join("") + "</nav>";
   }
   function tiHTML(t, me){
-    var here = me && me.id === t.id;
+    var here = me && (me.id === t.id || me.railAs === t.id);             // v2.75 의무연수 취합 화면에서는 '제출함'에 불
     return '<a class="ti' + (here ? " on" : "") + '" href="' + esc(BASE + t.href) + '" title="' + esc(t.name) + '"' + (here ? ' aria-current="page"' : "") + ">" + (ART ? ART.toolIcon(t.id, t.icon, 16) : "") + "<span>" + esc(t.short || t.name) + "</span></a>";
   }
-  /* v2.49 수업 메뉴 묶음: 도구가 많으면 4묶음으로 — 지금 도구가 있는 묶음만 펼침(따로 펼친 묶음은 그대로), 누르면 접고 펼치기(이 기기에 기억) */
+  /* v2.49 수업 메뉴 묶음 → v2.75 하나만 펼치기(아코디언): 한 묶음을 펼치면 나머지는 접힘
+     - 도구 화면: 지금 도구가 있는 묶음이 열린 채로 시작 / 다른 묶음을 누르면 그 묶음만 열림(지금 묶음 머리글은 색으로 표시)
+     - 첫 화면·설정: 마지막에 연 묶음을 기억 · 열린 묶음을 다시 누르면 모두 접힘 → 아래 쌤비 주머니가 커짐 */
   var CG = [["run", "📘", "수업 진행", ["timetable", "book", "lessonkit", "class", "group", "journal"]],
             ["eval", "📝", "평가", ["mgen", "mcheck", "assess", "mblue"]],
             ["ref", "📚", "참고자료", ["concept", "hmath", "sites"]],
             ["act", "🎮", "학생 활동", ["play", "mlab", "stuprog"]]];
-  var CGK = "sb_cls_open";
-  function cgOpen(){ try{ return JSON.parse(localStorage.getItem(CGK) || "{}") || {}; }catch(e){ return {}; } }
+  var CGK = "sb_cls_one", cgPick = null, cgJust = "";                 // cgPick: 이 화면에서 고른 묶음("" = 모두 접음)
+  function cgSaved(){ try{ var v = localStorage.getItem(CGK); return v == null ? null : v; }catch(e){ return null; } }
   function cgOf(t){
     for(var i = 0; i < CG.length; i++) if(CG[i][3].indexOf(t.id) >= 0) return CG[i][0];
     return t.group === "eval" ? "eval" : t.group === "subject" ? "ref" : "run";   // 다른 교과 팩 도구도 알맞은 묶음으로
   }
+  function cgOpenNow(me){ var meG = me ? cgOf(me) : "", sv = cgSaved(); return cgPick != null ? cgPick : meG ? meG : (sv != null ? sv : "run"); }
   function clsGroups(L, me){
-    var O = cgOpen(), meG = me ? cgOf(me) : "";
+    var meG = me ? cgOf(me) : "", openG = cgOpenNow(me), just = cgJust; cgJust = "";
     return CG.map(function(g){
       var T = L.filter(function(t){ return cgOf(t) === g[0]; });
       if(!T.length) return "";
       T.sort(function(a, b){ var ia = g[3].indexOf(a.id), ib = g[3].indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
-      var open = g[0] === meG || (O[g[0]] != null ? !!O[g[0]] : g[0] === (meG || "run"));   // 기본: 지금 도구가 있는 묶음만 (없으면 수업 진행)
-      return '<button type="button" class="tg' + (open ? " op" : "") + (g[0] === meG ? " here" : "") + '" data-cg="' + g[0] + '" aria-expanded="' + open + '"' + (g[0] === meG ? " disabled" : "") + '><span>' + g[1] + " " + g[2] + "</span><em>" + (open ? "" : T.length) + "</em></button>"
-        + (open ? T.map(function(t){ return tiHTML(t, me); }).join("") : "");
+      var open = g[0] === openG, here = g[0] === meG;
+      return '<button type="button" class="tg' + (open ? " op" : "") + (here ? " here" : "") + '" data-cg="' + g[0] + '" aria-expanded="' + open + '" title="' + (open ? "접기" : "펼치기 (다른 묶음은 접혀요)") + '"><span>' + g[1] + " " + g[2] + "</span><em>" + (open ? "" : (here ? "● " : "") + T.length) + "</em></button>"
+        + (open ? T.map(function(t){ return tiHTML(t, me).replace('class="ti', 'class="ti' + (just === g[0] ? " in" : "")); }).join("") : "");
     }).join("");
   }
   /* v2.8 우리 반 나무: 메뉴 '우리 반' 옆 작은 나무 (칭찬·청소 당번 완료로 자람) — 누르면 도장판 */
@@ -375,7 +378,7 @@
   }
   function noteHTML(){
     if(CRM) return "";
-    if(window.TT_POCKET){ var cP = nCfg(); return TT_POCKET.html(nItems().filter(function(x){ return !(x.k && cP.off[x.k]); })); }   // v2.74 쪽지 자리 = 👜 쌤비 주머니 (shared/pocket.js)
+    if(window.TT_POCKET){ var cP = nCfg(); return TT_POCKET.html(nItems().filter(function(x){ return !(x.k && cP.off[x.k]); }), {urgent: urgentNow()}); }   // v2.74 쪽지 자리 = 👜 쌤비 주머니 (shared/pocket.js)
     var c = nCfg(), L = nItems();
     if(nSet){
       var ck = function(k, t){ return '<label><input type="checkbox" data-ntk="' + k + '"' + (c.off[k] ? "" : " checked") + "> " + t + "</label>"; };
@@ -392,8 +395,9 @@
       + '<button type="button" class="na ng" data-nt="set" title="받을 쪽지 고르기" aria-label="받을 쪽지 고르기">⚙</button></div>' + txt + "</div>";
   }
   function urgentNow(){ var p = P(); return !!(p && p.item === "alarm"); }   // 급한 일은 쌤비가 말하므로 쪽지는 잠시 숨김
-  function rbHTML(){ return '<div class="nw"' + (urgentNow() ? " hidden" : "") + ">" + noteHTML() + "</div>" + miniBtn(); }
-  function noteRedraw(){ Array.prototype.forEach.call(document.querySelectorAll("#sbRail .nw"), function(w){ w.innerHTML = noteHTML(); }); }
+  function rbHTML(){ return '<div class="nw"' + (urgentNow() && !window.TT_POCKET ? " hidden" : "") + ">" + noteHTML() + "</div>" + miniBtn(); }   // v2.75 주머니는 급한 일 때도 보임(쌤비가 말하는 할 일만 빼고)
+  function noteRedraw(){ Array.prototype.forEach.call(document.querySelectorAll("#sbRail .nw"), function(w){ w.innerHTML = noteHTML(); }); pkFit(); }
+  function pkFit(){ if(window.TT_POCKET && TT_POCKET.fit) requestAnimationFrame(function(){ try{ TT_POCKET.fit(); }catch(e){} }); }   // v2.75 주머니는 메뉴 아래 남는 자리만큼 크게
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("#sbRail [data-nt]"); if(!b) return;
     e.preventDefault(); var a = b.getAttribute("data-nt"), c = nCfg();
@@ -418,6 +422,7 @@
     if(rail.scrollHeight > rail.clientHeight + 2) rail.classList.add("noNote");
     var tl0 = rail.querySelector(".tl"); if(tl0) tl0.classList.toggle("scr", tl0.scrollHeight > tl0.clientHeight + 2);   // 목록이 더 있으면 아래를 흐리게
     var on = rail.querySelector(".tl .ti.on"), tl = on && on.parentNode; if(tl && tl.scrollHeight > tl.clientHeight + 2){ var r = on.offsetTop - tl.offsetTop; if(r < tl.scrollTop || r > tl.scrollTop + tl.clientHeight - on.offsetHeight) tl.scrollTop = r - (tl.clientHeight - on.offsetHeight) / 2; }
+    pkFit();
   }
   /* v2.46 맨 위 줄(학교 · 날짜 · 시각 · 날씨 ……… ☆ ⋯)을 어느 화면에서나 같은 자리에: 왼쪽 메뉴 끝 + 28px ~ 화면 오른쪽 끝 - 28px
      (화면마다 몸통 여백·오른쪽 칸이 달라도 줄의 양 끝을 똑같이 맞춤) */
@@ -675,7 +680,7 @@
   }
   document.addEventListener("click", function(e){
     var host = e.target.closest && e.target.closest("#sbHero,#sbRail,#sbBar"); if(!host) return;
-    var cg = e.target.closest("[data-cg]"); if(cg){ e.preventDefault(); var O = cgOpen(), k = cg.getAttribute("data-cg"); O[k] = !cg.classList.contains("op"); try{ localStorage.setItem(CGK, JSON.stringify(O)); }catch(x){} draw(); return; }   // v2.49 수업 묶음 접고 펼치기
+    var cg = e.target.closest("[data-cg]"); if(cg){ e.preventDefault(); var k = cg.getAttribute("data-cg"); cgPick = cg.classList.contains("op") ? "" : k; cgJust = cgPick; try{ localStorage.setItem(CGK, cgPick); }catch(x){} draw(); return; }   // v2.75 하나만 펼치기
     if(e.target.closest("[data-mecard]")){ e.preventDefault(); if(TT.joy && TT.joy.open) TT.joy.open(); else location.href = BASE + "index.html#settings"; return; }   // v2.47 나의 학교생활 카드
     if(e.target.closest("[data-rmini]")){ e.preventDefault(); var mn = !R.classList.contains("sbMini"); R.classList.toggle("sbMini", mn); try{ localStorage.setItem("sb_rail_mini", mn ? "1" : "0"); }catch(x){} draw(); window.dispatchEvent(new Event("resize")); return; }   // v2.45 메뉴 접기
     if(e.target.closest("[data-tree]") && TT.joy){ e.preventDefault(); e.stopPropagation(); TT.joy.open("tree"); return; }   // v2.8 우리 반 나무

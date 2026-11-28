@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 낸 파일은 학교 구글 드라이브 비공개 폴더에 저장됩니다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>제출함 · 쌤 노트</title>
+<!--
+  📥 제출함 (PLAN_제출함, v2.75): 학교 안 파일·확인 취합을 한 곳에서 — 예전 '의무연수 취합'을 넓힌 메뉴
+  · 낼 것: 나에게 온 취합 + 📜 의무연수 이수증(apps/train) — 파일은 끌어다 놓기·사진 찍기, 확인은 [완료], 짧은 답은 적고 내기
+  · 내가 받는 것: 내가 만든 취합의 현황(제출/미제출) · 미제출자 쿨메신저 문구 복사 · 모두 받기(압축) · PDF 하나로 합치기(에듀파인 결재 첨부용)
+  · 저장(서버): 업무판 Submit.gs — 시트 '제출함_목록'·'제출함_제출', 드라이브 비공개 폴더 '쌤노트_제출함'
+  · 이 기기 "tt_inbox_v1" {me: 내 이름, keys: {취합id: 관리 열쇠}, cache: {at, items:[{id,title,due,kind,done}]}}  ← 주머니·홈이 마감 알림에 씀
+  · 이름 목록은 학기초 세팅의 교직원 명렬(tt_staff_v1)을 씁니다. 학생 정보는 쓰지 않습니다.
+-->
+<style>
+  header{align-items:center}
+  .bar{flex-wrap:wrap;gap:8px}
+  main{display:flex;flex-direction:column!important;gap:10px;padding:12px!important}
+  .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:12px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .box h2{font-size:15px;font-weight:900;display:flex;align-items:center;gap:6px}
+  .box h2 small{font-weight:600;color:var(--sub);font-size:12.5px;margin-left:auto}
+  .box h2 small a{color:var(--accent);text-decoration:none}
+  .list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .it{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 11px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:2px 9px;align-items:center;color:var(--ink);text-decoration:none}
+  .it:hover{border-color:var(--accent)}
+  .it[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);background:var(--accent-soft)}
+  .it .ic{grid-row:1/3;font-size:22px}
+  .it b{font-size:14.5px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it small{grid-column:2;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it .tag{grid-row:1/3;grid-column:3;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.no{background:#FFF1E6;color:#C2410C}.tag.late{background:var(--danger-soft);color:var(--danger)}.tag.n{background:#eef2f6;color:#5b6773}
+  .it.done{opacity:.72}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);text-align:center;padding:10px}
+  .empty .big{font-size:44px}
+  .ttl{font-size:clamp(19px,3.2vh,26px);font-weight:900;line-height:1.25}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--sub);align-items:center}
+  .meta b{color:var(--ink)}
+  .memo{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:8px 12px;color:#33404d;white-space:pre-wrap}
+  .st{border-radius:12px;padding:10px 14px;font-size:14.5px;font-weight:700}
+  .st.ok{background:var(--ok-soft);color:var(--ok)}.st.no{background:#f3f4f6;color:#5b6773}
+  .drop{border:2px dashed #b9c9dc;border-radius:14px;padding:18px;text-align:center;color:var(--sub);font-size:14px;cursor:pointer;flex:1;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .drop.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+  .drop b{color:var(--ink);font-size:15.5px}
+  .go{display:flex;justify-content:flex-end;gap:8px;margin-top:auto;flex-wrap:wrap}
+  .go .btn{font-size:16px;padding:10px 20px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row .sp{flex:1}
+  input[type=text],input[type=date],input[type=search],textarea{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;box-sizing:border-box;background:#fff}
+  textarea{resize:none}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
+  .cnt{font-size:clamp(17px,3vh,22px);font-weight:900}.cnt .r{color:var(--danger)}
+  .tbl{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{position:sticky;top:0;background:#f3f6f9;font-size:12.5px;color:var(--sub);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  td{padding:6px 10px;border-bottom:1px solid #eef2f6;vertical-align:top}
+  tr.miss td{color:var(--danger)}
+  td .btn{padding:3px 9px;font-size:12.5px}
+  .who{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+  .who .dp{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .who .dp > b{flex:0 0 100%;font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:center}
+  .who label{font-size:14px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+  .tpl{display:flex;flex-wrap:wrap;gap:5px}
+  .tpl button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+  .tpl button:hover{border-color:var(--accent);color:var(--accent)}
+  .newgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}
+  .newgrid > div{display:flex;flex-direction:column;gap:8px;min-height:0}
+  .omore summary::-webkit-details-marker{display:none}
+  .omore > div .btn{text-align:left;justify-content:flex-start}
+  .muted{font-size:12.5px;color:var(--sub);line-height:1.5}
+  .cheer{font-size:40px;animation:pop .5s ease-out}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.cheer{animation:none}}
+  @media (max-width:760px){ .two,.newgrid{grid-template-columns:1fr} body{height:auto;min-height:100dvh;overflow:auto} .list{max-height:none} .who{max-height:260px} .drop{min-height:140px} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../../">← 쌤 노트</a>
+    <h1>📥 제출함</h1>
+  </div>
+  <div class="bar">
+    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">📮 낼 것</button><button type="button" data-m="own" aria-pressed="false">🗂️ 내가 받는 것</button></div>
+    <button type="button" class="btn primary" id="newBtn">＋ 새 취합</button>
+  </div>
+</header>
+<main class="panel" id="m"></main>
+<footer>
+  <span id="foot">파일·확인·짧은 답을 한 곳에서 — 끌어다 놓거나 사진으로 내기</span>
+  <span class="priv">🔒 낸 파일은 만든 선생님만 열람 · 마감 뒤 정리해 주세요</span>
+</footer>
+<script src="../../shared/tt.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); }, m = $("m");
+  var B = TT.store.get("tt_board_v1", null) || {}, K = "tt_inbox_v1", DOW = "일월화수목금토";
+  var mode = /[?&]own=1/.test(location.search) ? "own" : "me", list = null, pick = "", ownPick = "", A = null, filt = "all", drawing = "";
+  var KINDS = {file: ["📄", "파일"], check: ["✅", "완료 표시"], text: ["✍️", "짧은 답"]};
+  var TPL = [["📜", "기타 연수 이수증", "file", "이수증 PDF나 사진을 내 주세요."], ["🗂️", "업무 인수인계서", "file", "학년말 업무 인수인계서(한글·PDF)를 내 주세요."],
+             ["👀", "수업공개 계획서", "file", "수업공개 계획서를 내 주세요."], ["📨", "가정통신문 배부 완료", "check", "배부를 마치면 [완료]만 눌러 주세요."],
+             ["🙋", "희망 조사", "text", "희망 여부를 짧게 적어 주세요. (예: 희망 / 미희망)"]];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function L(){ var o = TT.store.get(K, null) || {}; o.keys = o.keys || {}; return o; }
+  function S(o){ TT.store.set(K, o); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dLeft(ds){ if(!ds) return null; var p = ds.split("-"), a = new Date(+p[0], p[1] - 1, +p[2]), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((a - t) / 86400000); }
+  function dLab(ds){ if(!ds) return "마감 없음"; var p = ds.split("-"), x = new Date(+p[0], p[1] - 1, +p[2]); return (+p[1]) + "/" + (+p[2]) + "(" + DOW[x.getDay()] + ")"; }
+  function dTag(ds){ var n = dLeft(ds); return n == null ? "" : n < 0 ? "마감 지남" : n === 0 ? "오늘 마감" : "D-" + n; }
+  function PH(){ return (typeof ttIsPhone === "function" && ttIsPhone()) || window.matchMedia("(max-width:760px)").matches; }
+  function staff(){ try{ return TT.staff.load() || []; }catch(e){ return []; } }
+  function myName(){ var o = L(); if(o.me) return o.me; var s = TT.school.load() || {}; return s.teacher || ""; }
+  function wait(t){ m.innerHTML = '<div class="empty"><div class="big">⏳</div><div>' + esc(t || "불러오는 중…") + "</div></div>"; }
+  function post(o){
+    return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function err(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않습니다" : /지원하지 않는 요청/.test(s) ? "업무판에 제출함(Submit.gs)이 아직 없어요 — 담당자: board/Submit.gs 붙여 넣고 새 버전으로 배포" : s; }
+  function copy(t){ navigator.clipboard.writeText(t).then(function(){ TT.ui.toast("📋 복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
+  function save(blob, name){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+  function b64(file){ return new Promise(function(ok, no){ var fr = new FileReader(); fr.onload = function(){ ok(String(fr.result).split(",")[1]); }; fr.onerror = no; fr.readAsDataURL(file); }); }
+  function bytes(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function setMode(v){ mode = v; Array.prototype.forEach.call($("mode").children, function(x){ x.setAttribute("aria-pressed", String(x.dataset.m === mode)); }); }
+
+  /* 주머니·홈이 쓰는 마감 알림 (이 기기에만) */
+  function cache(items){
+    var o = L(); o.cache = {at: Date.now(), items: (items || []).filter(function(x){ return x.forMe && !x.closed; }).map(function(x){ return {id: x.id, title: x.title, due: x.due, kind: x.kind, done: !!x.mine}; })};
+    S(o); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){}
+  }
+  function load(){
+    var o = L();
+    return post({action: "sblist", name: myName(), own: Object.keys(o.keys)}).then(function(r){ list = r.items || []; cache(list); return list; });
+  }
+
+  /* ================= 📮 낼 것 ================= */
+  function meView(){
+    var me = myName();
+    if(!me){ askName(); return; }
+    if(!list){ wait(); load().then(meView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big">⚠️</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
+    var L0 = list.filter(function(x){ return x.forMe && !x.closed; }).sort(function(a, b){ return (!!a.mine - !!b.mine) || ((a.due || "9") < (b.due || "9") ? -1 : 1); });
+    var left = L0.filter(function(x){ return !x.mine; }).length;
+    if(!pick || !L0.some(function(x){ return x.id === pick; })) pick = (L0.filter(function(x){ return !x.mine; })[0] || L0[0] || {}).id || "train";
+    if(window.__inboxFile){ var fx = L0.filter(function(x){ return x.kind === "file" && !x.mine; })[0] || L0.filter(function(x){ return x.kind === "file"; })[0]; if(fx) pick = fx.id; }
+    m.innerHTML = '<div class="two"><div class="box"><h2>📮 낼 것 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2><div class="list" id="lst"></div>'
+      + '<p class="muted">' + (left ? "아직 낼 것 <b>" + left + "</b>개" : "모두 냈어요 🎉") + " · 새로 온 취합은 쌤비 주머니에도 떠요</p></div><div class=\"box\" id=\"det\"></div></div>";
+    $("chg").onclick = function(e){ e.preventDefault(); askName(); };
+    var h = '<a class="it" href="../train/" title="의무연수 취합 화면으로"><span class="ic">📜</span><b>법정의무연수 이수증</b><small>꾸러미 이수증 · 이수번호 — 의무연수 취합에서 내기</small><span class="tag n">열기 ›</span></a>';
+    h += L0.map(function(x){
+      var n = dLeft(x.due), tg = x.mine ? '<span class="tag ok">✔ 냄</span>' : '<span class="tag ' + (n != null && n < 0 ? "late" : "no") + '">' + esc(dTag(x.due) || "아직") + "</span>";
+      return '<button type="button" class="it' + (x.mine ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === pick) + '"><span class="ic">' + KINDS[x.kind][0] + "</span><b>" + esc(x.title) + "</b><small>" + esc(dLab(x.due) + " · " + (x.owner || "") + " · " + KINDS[x.kind][1]) + "</small>" + tg + "</button>";
+    }).join("");
+    $("lst").innerHTML = h + (L0.length ? "" : '<div class="empty" style="flex:none;padding:18px 6px"><div>지금 나에게 온 취합은 없어요.</div></div>');
+    $("lst").onclick = function(e){ var b = e.target.closest("button[data-id]"); if(!b) return; pick = b.dataset.id; meView(); };
+    detail(L0.filter(function(x){ return x.id === pick; })[0]);
+  }
+  function detail(x){
+    var d = $("det");
+    if(!x){ d.innerHTML = '<div class="empty"><div class="big">📜</div><div>의무연수 이수증은 <b>의무연수 취합</b>에서 내요.<br>나에게 온 다른 취합이 생기면 여기에 보여요.</div><a class="btn primary" href="../train/">📜 의무연수 취합 열기</a></div>'; return; }
+    var lateN = dLeft(x.due);
+    var h = '<div class="ttl">' + KINDS[x.kind][0] + " " + esc(x.title) + '</div><div class="meta"><span>마감 <b>' + esc(dLab(x.due)) + "</b>" + (x.due ? " · " + esc(dTag(x.due)) : "") + "</span><span>· 받는 분 <b>" + esc(x.owner || "—") + "</b></span></div>"
+      + (x.memo ? '<div class="memo">' + esc(x.memo) + "</div>" : "")
+      + '<div class="st ' + (x.mine ? "ok" : "no") + '">' + (x.mine ? "✔ 냈어요 (" + esc(x.mine.at) + ")" + (x.mine.file ? " · " + esc(x.mine.file) : "") + (x.mine.text && x.kind === "text" ? " · " + esc(x.mine.text) : "") + (x.mine.late ? " · 늦게 냄" : "") + " · 다시 내면 앞의 것으로 바뀌어요" : (lateN != null && lateN < 0 ? "⏰ 마감이 지났어요 — 지금이라도 내면 '늦게 냄'으로 들어가요" : "아직 내지 않았어요")) + "</div>";
+    if(x.kind === "file") h += '<label class="drop" id="drop"><input type="file" id="f" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,image/*" hidden>' + (PH() ? '<b>📷 사진 찍기 · 파일 고르기</b><span>종이 서류는 사진으로 내도 돼요 (10MB까지)</span>' : '<b>📄 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (10MB까지) · 휴대폰에서는 사진으로도 낼 수 있어요</span>') + '</label>';
+    else if(x.kind === "text") h += '<label class="f">답<textarea id="ans" rows="3" maxlength="500" placeholder="짧게 적어 주세요">' + esc(x.mine ? x.mine.text : "") + "</textarea></label>";
+    h += '<div class="go">' + (x.kind === "check" ? '<button type="button" class="btn primary" id="send">✅ ' + (x.mine ? "다시 완료 표시" : "완료했어요") + "</button>" : '<button type="button" class="btn primary" id="send"' + (x.kind === "file" ? " disabled" : "") + ">📤 내기</button>") + "</div>";
+    d.innerHTML = h;
+    var file = null, drop = $("drop");
+    function take(f){ if(!f) return; if(f.size > 10 * 1024 * 1024){ TT.ui.toast("10MB보다 큰 파일은 낼 수 없어요."); return; } file = f; drop.classList.add("on"); drop.querySelector("b").textContent = "✔ " + f.name; drop.querySelector("span").textContent = Math.max(1, Math.round(f.size / 1024)) + "KB · 다른 파일로 바꾸려면 누르기"; $("send").disabled = false; }
+    if(drop){
+      $("f").onchange = function(){ take(this.files[0]); };
+      drop.addEventListener("dragover", function(e){ e.preventDefault(); drop.classList.add("on"); });
+      drop.addEventListener("dragleave", function(){ if(!file) drop.classList.remove("on"); });
+      drop.addEventListener("drop", function(e){ e.preventDefault(); e.stopPropagation(); take(e.dataTransfer.files[0]); });
+      if(window.__inboxFile){ take(window.__inboxFile); window.__inboxFile = null; }
+    }
+    $("send").onclick = function(){
+      var btn = this, o = {action: "sbput", id: x.id, name: myName()};
+      if(x.kind === "text"){ o.text = $("ans").value.trim(); if(!o.text){ TT.ui.toast("답을 적어 주세요."); return; } }
+      btn.disabled = true; btn.textContent = "내는 중…";
+      var go = x.kind === "file" ? b64(file).then(function(d64){ o.data = d64; o.fileName = file.name; o.mime = file.type; }) : Promise.resolve();
+      go.then(function(){ return post(o); }).then(function(r){
+        x.mine = {at: "방금", file: file ? file.name : "", text: o.text || "", late: !!r.late}; cache(list);
+        d.innerHTML = '<div class="empty"><div class="cheer">🦉📮</div><div><b>냈어요!</b> ' + esc(x.owner || "담당") + " 선생님께 전해졌어요." + (r.late ? "<br>(마감이 지나 '늦게 냄'으로 표시돼요)" : "") + '</div><button type="button" class="btn" id="nx">다음 낼 것 보기</button></div>';
+        $("nx").onclick = function(){ pick = ""; meView(); };
+        setTimeout(function(){ if($("nx")) { var keep = pick; meView(); pick = keep; } }, 2200);
+      }).catch(function(e){ TT.ui.toast("내지 못했어요: " + err(e)); btn.disabled = false; btn.textContent = "📤 내기"; });
+    };
+  }
+  function askName(){
+    var st = staff(), cur = myName();
+    m.innerHTML = '<div class="box" style="flex:1;max-width:560px;margin:0 auto;width:100%"><h2>👤 내 이름 고르기</h2><p class="muted">제출함은 교직원 명렬의 이름으로 냅니다. 이 기기에서 한 번만 고르면 돼요.</p>'
+      + '<input type="search" id="q" placeholder="이름이나 부서로 찾기" autocomplete="off" value=""><div class="list" id="nm"></div></div>';
+    function draw(){
+      var q = $("q").value.trim(), L1 = st.filter(function(s){ return !q || (s.name + " " + (s.dept || "")).indexOf(q) >= 0; });
+      $("nm").innerHTML = L1.length ? L1.map(function(s){ return '<button type="button" class="it" data-n="' + esc(s.name) + '" aria-pressed="' + (s.name === cur) + '"><span class="ic">👤</span><b>' + esc(s.name) + "</b><small>" + esc(s.dept || s.pos || "") + '</small><span class="tag n">고르기</span></button>'; }).join("")
+        : '<div class="empty"><div>' + (st.length ? "찾는 이름이 없어요." : "교직원 명렬이 아직 없어요. 설정 → 시작 세팅에서 학교 세팅을 받아 주세요.") + "</div>" + (q ? '<button type="button" class="btn" data-n="' + esc(q) + '">「' + esc(q) + "」(으)로 쓰기</button>" : "") + "</div>";
+    }
+    $("q").oninput = draw; draw();
+    m.onclick = function(e){ var b = e.target.closest("[data-n]"); if(!b) return; var o = L(); o.me = b.dataset.n; S(o); m.onclick = null; list = null; route(); };
+  }
+
+  /* ================= 🗂️ 내가 받는 것 ================= */
+  function ownView(){
+    var o = L(), ids = Object.keys(o.keys);
+    if(!list){ wait(); load().then(ownView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big">⚠️</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
+    var mine = list.filter(function(x){ return x.own; });
+    ids.forEach(function(id){ if(!mine.some(function(x){ return x.id === id; })){ delete o.keys[id]; } }); S(o);   // 지워진 취합의 열쇠 정리
+    if(!mine.length){ m.innerHTML = '<div class="empty"><div class="big">🗂️</div><div><b>내가 만든 취합이 없어요.</b><br>이수증·인수인계서·완료 확인처럼 여러 선생님께 받을 것이 있으면 만들어 보세요.<br><span class="muted">만든 기기에서 현황을 볼 수 있어요.</span></div><button type="button" class="btn primary" id="mk">＋ 새 취합 만들기</button></div>'; $("mk").onclick = newView; return; }
+    if(!ownPick || !mine.some(function(x){ return x.id === ownPick; })) ownPick = mine[0].id;
+    m.innerHTML = '<div class="two"><div class="box"><h2>🗂️ 내가 받는 것</h2><div class="list" id="lst"></div></div><div class="box" id="det"></div></div>';
+    $("lst").innerHTML = mine.map(function(x){
+      return '<button type="button" class="it' + (x.closed ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === ownPick) + '"><span class="ic">' + KINDS[x.kind][0] + "</span><b>" + esc(x.title) + "</b><small>" + esc(dLab(x.due)) + (x.closed ? " · 닫힘" : "") + '</small><span class="tag ' + (x.done >= x.n ? "ok" : "n") + '">' + x.done + "/" + x.n + "</span></button>";
+    }).join("");
+    $("lst").onclick = function(e){ var b = e.target.closest("button[data-id]"); if(!b) return; ownPick = b.dataset.id; A = null; ownView(); };
+    ownDetail();
+  }
+  function ownArgs(id){ return {id: id, key: L().keys[id]}; }
+  function ownDetail(){
+    var d = $("det");
+    if(!A || A.item.id !== ownPick){ d.innerHTML = '<div class="empty"><div>⏳ 현황을 불러오는 중…</div></div>'; var id = ownPick;
+      post(Object.assign({action: "sbadm"}, ownArgs(id))).then(function(r){ if(id !== ownPick) return; A = r; ownDetail(); }).catch(function(e){ d.innerHTML = '<div class="empty"><div class="big">🔑</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
+    var it = A.item, sub = {}; (A.subs || []).forEach(function(s){ sub[s.name] = s; });
+    var R = it.who.map(function(n){ return {n: n, x: sub[n] || null}; }), done = R.filter(function(r){ return r.x; }).length, miss = R.length - done;
+    var info = {}; staff().forEach(function(s){ info[s.name] = s.dept || s.pos || ""; });
+    d.innerHTML = '<div class="row"><div class="ttl">' + KINDS[it.kind][0] + " " + esc(it.title) + '</div><span class="sp"></span><span class="cnt">' + done + " / " + R.length + (miss ? ' <span class="r">(미제출 ' + miss + ")</span>" : " 🎉") + "</span></div>"
+      + '<div class="meta"><span>마감 <b>' + esc(dLab(it.due)) + "</b>" + (it.due ? " · " + esc(dTag(it.due)) : "") + "</span>" + (it.closed ? "<span>· <b>닫힘</b></span>" : "") + "</div>"
+      + '<div class="row"><div class="seg" id="ft"><button type="button" data-f="all">전체</button><button type="button" data-f="miss">미제출</button><button type="button" data-f="done">제출</button></div><span class="sp"></span>'
+      + '<button type="button" class="btn" id="cp">📋 미제출자 문구</button>'
+      + (it.kind === "file" ? '<button type="button" class="btn" id="pdf">📄 PDF 하나로</button><button type="button" class="btn" id="zip">📦 모두 받기</button>' : '<button type="button" class="btn" id="csv">📥 표로 받기</button>')
+      + '<details class="omore" id="om" style="position:relative"><summary class="btn" style="list-style:none" title="마감 바꾸기 · 닫기 · 지우기">⋯</summary><div style="position:absolute;right:0;top:110%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 6px 20px rgba(0,0,0,.12)">'
+      + '<button type="button" class="btn" id="due">📅 마감 바꾸기</button><button type="button" class="btn" id="cls">' + (it.closed ? "🔓 다시 열기" : "🔒 마감·닫기") + '</button><button type="button" class="btn" id="msg">📣 처음 안내 문구</button><button type="button" class="btn danger" id="del">🗑 지우기</button></div></details></div>'
+      + '<div class="tbl"><table><thead><tr><th>부서</th><th>이름</th><th>상태</th><th>' + (it.kind === "file" ? "파일" : it.kind === "text" ? "답" : "") + "</th></tr></thead><tbody id=\"tb\"></tbody></table></div>";
+    Array.prototype.forEach.call($("ft").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === filt)); b.onclick = function(){ filt = b.dataset.f; ownDetail(); }; });
+    var V = R.filter(function(r){ return filt === "all" || (filt === "miss" ? !r.x : !!r.x); });
+    $("tb").innerHTML = V.length ? V.map(function(r){
+      return '<tr class="' + (r.x ? "" : "miss") + '"><td>' + esc(info[r.n] || "") + "</td><td><b>" + esc(r.n) + "</b></td><td>" + (r.x ? esc(r.x.at) + (r.x.late ? " · 늦음" : "") : "미제출") + "</td><td>"
+        + (r.x && r.x.file ? '<button type="button" class="btn" data-get="' + esc(r.n) + '">⬇ ' + esc(r.x.fileName.replace(/^.*_/, "") ) + "</button>" : r.x && it.kind === "text" ? esc(r.x.text) : "") + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" style="text-align:center;color:var(--sub);padding:18px">' + (filt === "miss" ? "모두 냈어요 🎉" : "아직 없어요") + "</td></tr>";
+    $("tb").onclick = function(e){ var b = e.target.closest("[data-get]"); if(!b) return; b.disabled = true; getFile(b.dataset.get).then(function(f){ save(new Blob([f.bytes], {type: f.mime}), f.name); }).catch(function(e2){ TT.ui.toast(err(e2)); }).then(function(){ b.disabled = false; }); };
+    $("cp").onclick = function(){ var M = R.filter(function(r){ return !r.x; }); if(!M.length){ TT.ui.toast("모두 냈어요! 🎉"); return; }
+      copy("[제출함] " + it.title + " — 아직 내지 않은 선생님 " + M.length + "명: " + M.map(function(r){ return r.n; }).join(", ") + (it.due ? " · 마감 " + dLab(it.due) : "") + " · 쌤 노트 → 학교 → 📥 제출함에서 내 주세요."); };
+    $("msg").onclick = function(){ copy(invite(it)); };
+    if($("csv")) $("csv").onclick = function(){
+      var q = function(v){ v = String(v == null ? "" : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+      var lines = [["부서", "이름", "상태", "낸 때", it.kind === "text" ? "답" : "확인"].map(q).join(",")];
+      R.forEach(function(r){ lines.push([info[r.n] || "", r.n, r.x ? (r.x.late ? "늦게 냄" : "냄") : "미제출", r.x ? r.x.at : "", r.x ? r.x.text : ""].map(q).join(",")); });
+      save(new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}), safeName(it.title) + "_현황.csv");
+    };
+    function all(btn, done2){
+      var L2 = R.filter(function(r){ return r.x && r.x.file; }); if(!L2.length){ TT.ui.toast("받을 파일이 없어요."); return; }
+      btn.disabled = true; var out = [], i = 0, lab = btn.textContent;
+      (function next(){
+        if(i >= L2.length){ btn.disabled = false; btn.textContent = lab; done2(out); return; }
+        btn.textContent = "받는 중 " + (i + 1) + "/" + L2.length;
+        getFile(L2[i].n).then(function(f){ out.push(f); }).catch(function(){}).then(function(){ i++; next(); });
+      })();
+    }
+    if($("zip")) $("zip").onclick = function(){ all(this, function(F){ save(TT.file.zip(F.map(function(f){ return {name: f.name, data: f.bytes}; })), safeName(it.title) + "_모음.zip"); }); };
+    if($("pdf")) $("pdf").onclick = function(){ all(this, function(F){ toPdf(F, it.title); }); };
+    $("due").onclick = function(){ TT.ui.prompt("새 마감 (예: 2026-12-04)", it.due || today(), "", function(v){ v = String(v || "").trim(); if(v && !/^\d{4}-\d{2}-\d{2}$/.test(v)){ TT.ui.toast("2026-12-04 처럼 적어 주세요."); return; } edit({due: v}); }); };
+    $("cls").onclick = function(){ edit({close: !it.closed}); };
+    $("del").onclick = function(){ TT.ui.confirm("취합 지우기", "「" + it.title + "」과 낸 파일 " + R.filter(function(r){ return r.x && r.x.file; }).length + "개를 지울까요? (파일은 드라이브 휴지통으로, 30일 뒤 사라져요)", "지우기", function(){
+      post(Object.assign({action: "sbdel"}, ownArgs(it.id))).then(function(){ var o = L(); delete o.keys[it.id]; S(o); TT.ui.toast("지웠어요."); list = null; A = null; ownView(); }).catch(function(e){ TT.ui.toast(err(e)); }); }); };
+    function edit(x){ post(Object.assign({action: "sbedit"}, ownArgs(it.id), x)).then(function(){ TT.ui.toast("바꿨어요."); list = null; A = null; ownView(); }).catch(function(e){ TT.ui.toast(err(e)); }); }
+  }
+  function safeName(s){ return String(s).replace(/[\\\/:*?"<>|]/g, " ").trim().slice(0, 40) || "제출함"; }
+  function getFile(name){ return post(Object.assign({action: "sbget", name: name}, ownArgs(ownPick))).then(function(r){ return {bytes: bytes(r.data), name: r.fileName, mime: r.mime}; }); }
+  function invite(it){ return "[제출함] " + it.title + (it.due ? " · 마감 " + dLab(it.due) : "") + (it.memo ? "\n" + it.memo : "") + "\n쌤 노트 → 학교 → 📥 제출함 (또는 쌤비 주머니에 파일 던지기)에서 내 주세요."; }
+  /* 📄 PDF 하나로: PDF는 쪽 그대로, 사진은 A4 한 쪽에 맞춰 — 이 기기 안에서(pdf-lib). 한글·엑셀 등은 따로 알려 줌 */
+  function pdfLib(){ return window.PDFLib ? Promise.resolve(window.PDFLib) : new Promise(function(ok, no){ var sc = document.createElement("script"); sc.src = "../../shared/vendor/pdflib/pdf-lib.min.js"; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = function(){ no(new Error("PDF 도구를 불러오지 못했어요")); }; document.head.appendChild(sc); }); }
+  function toPdf(F, title){
+    pdfLib().then(async function(P){
+      var doc = await P.PDFDocument.create(), skip = [];
+      for(var i = 0; i < F.length; i++){
+        var f = F[i], nm = f.name || "";
+        try{
+          if(/\.pdf$/i.test(nm)){ var src = await P.PDFDocument.load(f.bytes, {ignoreEncryption: true}); (await doc.copyPages(src, src.getPageIndices())).forEach(function(p){ doc.addPage(p); }); }
+          else if(/\.(jpe?g|png)$/i.test(nm) || /^image\/(jpeg|png)/.test(f.mime || "")){
+            var img = /png/i.test(f.mime || nm) ? await doc.embedPng(f.bytes) : await doc.embedJpg(f.bytes), W = 595.28, H = 841.89, s = Math.min((W - 40) / img.width, (H - 40) / img.height, 1);
+            var pg = doc.addPage([W, H]); pg.drawImage(img, {x: (W - img.width * s) / 2, y: (H - img.height * s) / 2, width: img.width * s, height: img.height * s});
+          } else skip.push(nm);
+        }catch(e){ skip.push(nm); }
+      }
+      if(!doc.getPageCount()){ TT.ui.toast("PDF로 합칠 수 있는 파일(PDF·사진)이 없어요. 📦 모두 받기를 써 주세요."); return; }
+      save(new Blob([await doc.save()], {type: "application/pdf"}), safeName(title) + "_모음.pdf");
+      TT.ui.toast("📄 " + doc.getPageCount() + "쪽 PDF를 만들었어요 — 에듀파인 결재에 첨부하세요" + (skip.length ? " · 합치지 못한 파일 " + skip.length + "개는 📦 모두 받기로" : ""));
+    }).catch(function(e){ TT.ui.toast(err(e)); });
+  }
+
+  /* ================= ＋ 새 취합 ================= */
+  function newView(){
+    var st = staff(), me = myName(), D = {};
+    if(!st.length){ m.innerHTML = '<div class="empty"><div class="big">👥</div><div><b>교직원 명렬이 필요해요.</b><br>대상 선생님을 고르려면 설정 → 시작 세팅에서 학교 세팅(교직원 명렬)을 받아 주세요.</div></div>'; return; }
+    st.forEach(function(s){ var k = s.dept || s.pos || "기타"; (D[k] = D[k] || []).push(s.name); });
+    var due = new Date(); due.setDate(due.getDate() + 7); var dueS = due.getFullYear() + "-" + pad(due.getMonth() + 1) + "-" + pad(due.getDate());
+    m.innerHTML = '<div class="box" style="flex:1"><div class="row"><h2>＋ 새 취합</h2><span class="sp"></span><span class="muted">자주 쓰는 틀</span><div class="tpl" id="tpl">' + TPL.map(function(t, i){ return '<button type="button" data-t="' + i + '">' + t[0] + " " + esc(t[1]) + "</button>"; }).join("") + "</div></div>"
+      + '<div class="newgrid"><div><label class="f">제목<input type="text" id="tt" maxlength="60" placeholder="예: 2학기 업무 인수인계서"></label>'
+      + '<div class="row"><label class="f" style="flex:1">마감<input type="date" id="dd" value="' + dueS + '"></label><label class="f" style="flex:1.3">받는 형식<div class="seg" id="kd"><button type="button" data-k="file" aria-pressed="true">📄 파일</button><button type="button" data-k="check" aria-pressed="false">✅ 완료</button><button type="button" data-k="text" aria-pressed="false">✍️ 짧은 답</button></div></label></div>'
+      + '<label class="f" style="flex:1">안내 (선택)<textarea id="mm" maxlength="300" placeholder="예: 한글 또는 PDF로 내 주세요." style="flex:1;min-height:70px"></textarea></label>'
+      + '<p class="muted">🔒 낸 파일은 이 기기(만든 사람)에서만 열어 볼 수 있어요. 다른 기기에서 관리하려면 같은 기기에서 열어 주세요.</p></div>'
+      + '<div><div class="row"><b style="font-size:13px;color:var(--sub)">대상 선생님</b><span class="sp"></span><span class="muted" id="wc"></span><button type="button" class="btn" id="wa">전체</button><button type="button" class="btn" id="wn">비우기</button></div><div class="who" id="who">'
+      + Object.keys(D).map(function(k){ return '<div class="dp"><b><label><input type="checkbox" data-dept="' + esc(k) + '" checked> ' + esc(k) + "</label></b>" + D[k].map(function(n){ return '<label><input type="checkbox" data-n="' + esc(n) + '"' + (n === me ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div>"; }).join("")
+      + '</div></div></div><div class="go"><button type="button" class="btn" id="cx">취소</button><button type="button" class="btn primary" id="mk">📮 만들고 안내 문구 복사</button></div></div>';
+    var kind = "file";
+    function cnt(){ $("wc").textContent = m.querySelectorAll("[data-n]:checked").length + "명"; }
+    $("kd").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; kind = b.dataset.k; Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); }); };
+    $("tpl").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; var t = TPL[+b.dataset.t]; $("tt").value = t[1]; $("mm").value = t[3]; var kb = $("kd").querySelector('[data-k="' + t[2] + '"]'); if(kb) kb.click(); };
+    $("who").onchange = function(e){ var k = e.target.getAttribute("data-dept"); if(k != null) Array.prototype.forEach.call(e.target.closest(".dp").querySelectorAll("[data-n]"), function(c){ c.checked = e.target.checked; }); cnt(); };
+    $("wa").onclick = function(){ Array.prototype.forEach.call(m.querySelectorAll("#who input"), function(c){ c.checked = true; }); cnt(); };
+    $("wn").onclick = function(){ Array.prototype.forEach.call(m.querySelectorAll("#who input"), function(c){ c.checked = false; }); cnt(); };
+    $("cx").onclick = function(){ route(); };
+    cnt();
+    $("mk").onclick = function(){
+      var t = $("tt").value.trim(), who = Array.prototype.map.call(m.querySelectorAll("[data-n]:checked"), function(c){ return c.getAttribute("data-n"); }), btn = this;
+      if(t.length < 2){ TT.ui.toast("제목을 적어 주세요."); $("tt").focus(); return; }
+      if(!who.length){ TT.ui.toast("대상 선생님을 골라 주세요."); return; }
+      btn.disabled = true; btn.textContent = "만드는 중…";
+      var it = {title: t, due: $("dd").value, kind: kind, who: who, memo: $("mm").value.trim(), owner: me};
+      post(Object.assign({action: "sbnew"}, it)).then(function(r){
+        var o = L(); o.keys[r.id] = r.key; S(o); copy(invite(it));
+        list = null; A = null; ownPick = r.id; setMode("own"); ownView();
+      }).catch(function(e){ TT.ui.toast(err(e)); btn.disabled = false; btn.textContent = "📮 만들고 안내 문구 복사"; });
+    };
+  }
+
+  function route(){ drawing = mode; if(mode === "own") ownView(); else meView(); }
+  $("mode").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; setMode(b.dataset.m); route(); };
+  $("newBtn").onclick = function(){ newView(); };
+  /* 쌤비 주머니에서 파일을 들고 왔을 때: 낼 것 화면의 첫 파일 취합에 넣어 둠(내기는 직접 누름) */
+  window.TT_POCKET_TAKE = function(files){ var f = files && files[0]; if(!f) return false; window.__inboxFile = f; setMode("me"); if(list){ var x = list.filter(function(y){ return y.forMe && !y.closed && y.kind === "file" && !y.mine; })[0]; if(x) pick = x.id; } route(); return true; };
+  setMode(mode);
+  if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)){
+    m.innerHTML = '<div class="empty"><div class="big">📅</div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>낸 파일은 학교 업무판 계정의 구글 드라이브 비공개 폴더에 저장됩니다.<br><span class="muted">설정 → 시작 세팅 → 업무판 연결</span></div><a class="btn" href="../train/">📜 의무연수 취합 열기</a></div>';
+    $("mode").hidden = true; $("newBtn").hidden = true;
+  } else route();
+})();
+</script>
+</body>
+</html>

@@ -38,25 +38,65 @@
     var late = L.filter(function(x){ return x.date < td; }).length;
     return {ic: "✅", t: L[0].text, s: (L[0].date < td ? "지난 할 일" : "오늘까지") + (L.length > 1 ? " · 그 밖에 " + (L.length - 1) + "개" : ""), href: BASE, k: late ? "late" : "todo"};
   }
-  function items(tips){
-    var L = [], s = step(), t = todos();
+  /* v2.75 📥 제출함: 아직 안 낸 취합(마감 가까운 순) — 제출함 화면이 이 기기에 남긴 목록을 읽음, 첫 화면에서만 2시간마다 새로 받음 */
+  function ibox(){ var o = TT.store.get("tt_inbox_v1", null); return o && o.cache && Array.isArray(o.cache.items) ? o.cache.items.filter(function(x){ return !x.done; }) : []; }
+  function inbox(){
+    var L = ibox().sort(function(a, b){ return (a.due || "9") < (b.due || "9") ? -1 : 1; }); if(!L.length || !tool("inbox")) return null;
+    var x = L[0], td = ymd(new Date()), n = x.due ? Math.round((new Date(x.due + "T00:00:00") - new Date(td + "T00:00:00")) / 86400000) : null;
+    return {ic: "📮", t: x.title + " 내기", s: "제출함 · " + (n == null ? "마감 없음" : n < 0 ? "마감 지남" : n === 0 ? "오늘 마감" : "D-" + n) + (L.length > 1 ? " · 그 밖에 " + (L.length - 1) + "개" : ""), href: BASE + tool("inbox").href, k: n != null && n <= 0 ? "late" : "todo"};
+  }
+  function inboxSync(){
+    if(CRM || /\/apps\//.test(location.pathname)) return;               // 첫 화면만 (도구 화면은 바깥 접속을 막아 둠)
+    var B = TT.store.get("tt_board_v1", null) || {}, o = TT.store.get("tt_inbox_v1", null) || {};
+    if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)) return;
+    if(o.cache && Date.now() - (o.cache.at || 0) < 2 * 3600e3) return;
+    var me = o.me || (TT.school.load() || {}).teacher || ""; if(!me) return;
+    fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({pw: B.pw, action: "sblist", name: me, own: Object.keys(o.keys || {})})})
+      .then(function(r){ return r.json(); }).then(function(r){
+        if(!r || !r.ok) return;
+        var o2 = TT.store.get("tt_inbox_v1", null) || {}; o2.cache = {at: Date.now(), items: (r.items || []).filter(function(x){ return x.forMe && !x.closed; }).map(function(x){ return {id: x.id, title: x.title, due: x.due, kind: x.kind, done: !!x.mine}; })};
+        TT.store.set("tt_inbox_v1", o2); redraw();
+      }).catch(function(){});
+  }
+  setTimeout(inboxSync, 4000);
+  function items(tips, opt){
+    var L = [], s = step(), t = opt && opt.urgent ? null : todos(), ib = inbox();      // 급한 할 일은 쌤비가 이미 말함 → 주머니에는 빼고
     if(s) L.push(s);
+    if(ib && ib.k === "late") L.push(ib);
     if(t) L.push(t);
+    if(ib && ib.k !== "late") L.push(ib);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
     return L;
   }
   var dragOn = false;
-  function html(tips){
+  /* v2.75 주머니 크게: 메뉴 아래 남는 자리를 채움 — 자리만큼 항목을 더 보여 주고, 모자라면 뒤에서부터 숨김(fit)
+     숨기는 순서: 4~6번째 항목 → 3번째 → 머리글 → 2번째 → 파일 놓는 띠 (첫 항목은 늘 보임) */
+  function html(tips, opt){
     if(CRM) return "";
     if(dragOn) return '<div class="sbNote sbPk drop" data-pkdrop aria-label="쌤비 주머니 — 파일 놓는 곳"><b>📥 여기 놓으세요</b><small>쌤비가 알아보고 맞는 도구에 넣어요</small></div>';
     if(pend) return pendHTML();
-    last = items(tips).slice(0, 2);
-    if(!last.length) return "";
-    return '<div class="sbNote sbPk" data-pkdrop aria-label="쌤비 주머니">' + last.map(function(x, i){
-      var tip = esc(x.t + (x.s ? " · " + x.s : ""));
-      return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '" title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (i === 0 && x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
-    }).join("") + "</div>";
+    last = items(tips, opt).slice(0, 6);
+    var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip"; }).length;
+    return '<div class="sbNote sbPk full" data-pkdrop aria-label="쌤비 주머니">'
+      + '<div class="pkh" data-pri="11"><b>👜 쌤비 주머니</b>' + (n ? '<em title="챙길 것">' + n + "</em>" : "") + "</div>"
+      + last.map(function(x, i){
+        var tip = esc(x.t + (x.s ? " · " + x.s : ""));
+        return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
+      }).join("")
+      + '<button type="button" class="pkd" data-pkpick data-pri="9" title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>파일은 여기로 던지기</span></button>'
+      + "</div>";
   }
+  function fit(){
+    Array.prototype.forEach.call(document.querySelectorAll("#sbRail .sbPk.full"), function(p){
+      var box = p.parentNode; if(!box || !box.offsetParent) return;
+      var E = Array.prototype.slice.call(p.querySelectorAll("[data-pri]")).sort(function(a, b){ return b.getAttribute("data-pri") - a.getAttribute("data-pri"); });
+      E.forEach(function(e){ e.classList.remove("off"); }); p.classList.remove("lite");
+      var room = box.clientHeight, i = 0;
+      while(p.offsetHeight > room + 1 && i < E.length){ E[i].classList.add("off"); i++; }
+      if(p.offsetHeight > room + 1) p.classList.add("lite");
+    });
+  }
+  window.addEventListener("resize", function(){ clearTimeout(fit.t); fit.t = setTimeout(fit, 200); });
   function redraw(){ if(window.TT_SBAR && TT_SBAR.redrawNote) TT_SBAR.redrawNote(); }
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("#sbRail [data-pk]"); if(b){
@@ -64,6 +104,10 @@
       if(x.drop){ TT.ui.toast("📥 파일을 쌤비 주머니로 끌어다 놓으세요 — 알맞은 곳에 넣어 드려요"); return; }
       if(x.href) location.href = x.href; else if(x.s) TT.ui.toast(x.t + " · " + x.s);
       return;
+    }
+    var pk = e.target.closest && e.target.closest("#sbRail [data-pkpick]"); if(pk){
+      e.preventDefault(); var inp = document.createElement("input"); inp.type = "file"; inp.multiple = true;
+      inp.onchange = function(){ if(inp.files && inp.files.length) route(inp.files); }; inp.click(); return;
     }
     var r = e.target.closest && e.target.closest("#sbRail [data-pkr]"); if(r){ e.preventDefault(); var k = r.getAttribute("data-pkr"); if(k === "x"){ pend = null; redraw(); return; } var f = pend && pend.files; pend = null; redraw(); if(f) send(f, ROUTES.filter(function(z){ return z.id === k; })[0]); }
   });
@@ -162,19 +206,21 @@
     {id: "bonus", re: /수상\s*경력|창의적\s*체험|창체|가산점/, nm: "가산점 계산"},
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
+    {id: "inbox", nm: "제출함에 내기"},
     {id: "photo", img: 1, nm: "사진 파일명"},
     {id: "merge", any: 1, nm: "파일 합치기"}
   ];
+  function RT(id){ return ROUTES.filter(function(r){ return r.id === id; })[0]; }
   function okRoute(r){ var t = tool(r.id); return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t) || hereId() === r.id); }
-  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n)) return r; } return /^image\//.test(f.type || "") ? ROUTES[4] : null; }
+  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n)) return r; } return /^image\//.test(f.type || "") ? RT("photo") : null; }
   async function byContent(f){
     if(!/\.(xlsx|xls|csv|html?|txt)$/i.test(f.name || "") || f.size > 15e6) return null;
     try{
       var rows = /\.(csv|txt)$/i.test(f.name) ? String(await f.text()).split(/\r?\n/).slice(0, 25).map(function(l){ return [l]; }) : await TT.file.toRows(f, {firstSheet: true});
       var txt = (rows || []).slice(0, 25).map(function(r){ return (r || []).join(" "); }).join(" ");
-      if(/일람표/.test(txt)) return ROUTES[0];
-      if(/수상\s*경력|수상명|창의적\s*체험|가산점/.test(txt)) return ROUTES[1];
-      if(/성\s*명/.test(txt) && /(성별|생년월일|번호)/.test(txt) && !/점수|원점수|평균/.test(txt)) return ROUTES[2];
+      if(/일람표/.test(txt)) return RT("advisor");
+      if(/수상\s*경력|수상명|창의적\s*체험|가산점/.test(txt)) return RT("bonus");
+      if(/성\s*명/.test(txt) && /(성별|생년월일|번호)/.test(txt) && !/점수|원점수|평균/.test(txt)) return RT("roster");
     }catch(e){}
     return null;
   }
@@ -184,13 +230,14 @@
     var R = [];
     for(var i = 0; i < L.length; i++){ var r = byName(L[i]) || await byContent(L[i]); R.push(r); }
     var ids = R.map(function(r){ return r ? r.id : ""; }), one = ids.every(function(x){ return x && x === ids[0]; }) ? R[0] : null;
-    if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = ROUTES[1];   // 가산점 양식은 이름이 제각각
-    if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = ROUTES[5];   // 모르는 문서 여러 개 → 합치기
-    if(one && okRoute(one)) return send(L, one);
+    if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = RT("bonus");   // 가산점 양식은 이름이 제각각
+    if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = RT("merge");   // 모르는 문서 여러 개 → 합치기
+    var ibF = L.length === 1 && okRoute(RT("inbox")) && ibox().some(function(x){ return x.kind === "file"; });
+    if(one && okRoute(one) && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
     var xl = L.some(function(f){ return /\.(xlsx|xls|csv|html?)$/i.test(f.name || ""); }), pdf = L.some(function(f){ return /\.pdf$/i.test(f.name || ""); }), img = L.some(function(f){ return /^image\//.test(f.type || ""); });
-    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, merge: 1};
-    var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).slice(0, 3);
-    if(okRoute(ROUTES[5])) O.push(ROUTES[5]);
+    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, merge: 1, inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
+    var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).sort(function(a, b){ return (b.id === "inbox") - (a.id === "inbox"); }).slice(0, 3);   // 안 낸 파일 취합이 있으면 '제출함에 내기'를 맨 앞에 (한 번 눌러 확인)
+    if(okRoute(RT("merge"))) O.push(RT("merge"));
     pend = {files: L, opts: O};
     redraw();
   }
@@ -245,5 +292,5 @@
     window.addEventListener("dragend", function(){ setDrag(false); });
   }
 
-  window.TT_POCKET = {html: html, rec: rec, route: route, drag: function(){ return dragOn; }};
+  window.TT_POCKET = {html: html, rec: rec, route: route, fit: fit, drag: function(){ return dragOn; }};
 })();
