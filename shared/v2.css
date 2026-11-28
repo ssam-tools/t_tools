@@ -898,6 +898,11 @@ html.mob #mobView h3{font-size:13px;font-weight:700;color:var(--t-sub);margin:0 
 html.mob #mobView .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 html.mob #mobView .g a,html.mob #mobView .g button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card);color:var(--t-ink);font:inherit;font-size:13.5px;text-decoration:none;cursor:pointer;text-align:left}
 html.mob #mobView .g b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v2.79.3 전체 메뉴: 긴 이름(학생 프로그램 등)도 다 보이게 — 여백·아이콘 간격을 줄이고 그래도 길면 두 줄로 */
+html.mob #mobView .g a,html.mob #mobView .g button{gap:5px;padding:0 7px;font-size:13px;letter-spacing:-.3px}
+html.mob #mobView .g span svg{width:18px;height:18px}
+@media (max-width:380px){html.mob #mobView .g a,html.mob #mobView .g button{gap:4px;padding:0 6px;font-size:12.5px;letter-spacing:-.4px}html.mob #mobView .g span svg{width:16px;height:16px}}
+html.mob #mobView .g b{white-space:normal;word-break:keep-all;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-overflow:clip}
 html.mob #mobView .g span{flex:none;display:grid;place-items:center}
 /* v2.59 📱 찾기 = 볼 것: 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (스크롤 없이 한 화면) */
 html.mob .mobF{display:flex;flex-direction:column;gap:10px}
