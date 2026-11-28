@@ -731,6 +731,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <script src="shared/sbart.js"></script>
 <script src="shared/ssambi.js"></script>
 <script src="shared/quick.js"></script>
+<script src="shared/me.js"></script>
 <script src="shared/sbbar.js"></script>
 <script src="shared/sbhome.js"></script>
 <script src="shared/sbside.js"></script>
@@ -898,6 +899,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
         {n: 5, ic: "☁️", t: "내 기기 연결", s: "교무실 PC · 휴대폰 · 전자칠판끼리 내 자료 맞추기", ok: vlt(), opt: 1, fn: clickMenu("mVault")}]; }},
       look: {ic: "🎨", t: "꾸미기", sub: "화면 · 쌤비 · 도장판", rows: function(){ return [
         {ic: "🖼️", t: "화면", s: "테마 색 · 글꼴 · 글자 크기", fn: clickMenu("mFont")},
+        {ic: "🏷️", t: "내 쌤 노트", s: "애칭 · 나만의 한 줄 (홈 왼쪽 위 이름표)", fn: function(){ if(window.TT_ME) TT_ME.open(); }},
         {ic: "🦉", t: "쌤비", s: "깃털 색(옷장) · 소품 · 들을 이야기 · 재미 요소 · 숨은 정보", fn: joy("ssambi")},
         {ic: "🎈", t: "도장판·배지", s: "퇴근 도장 · 아낀 시간 · 배지 · 나의 지당", fn: joy("badges")}]; }},
       data: {ic: "💾", t: "백업·새 학년", sub: "내 자료를 파일 하나로 지키기", rows: function(){ return [
@@ -1116,7 +1118,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 
   /* 쌤 노트 제목: 학교 이름은 "학교·선생님 설정" 한 곳에서 (TT.school) */
   function showTitle(){
-    var t = TT.school.title(), lg = TT.school.load().logo; $("appTitle").textContent = (lg ? "" : "🍎 ") + t; document.title = t;
+    var t = TT.school.title(), lg = TT.school.load().logo; $("appTitle").textContent = (lg ? "" : "🍎 ") + t; if(window.TT_SBAR && TT_SBAR.docTitle) TT_SBAR.docTitle(); else document.title = t;   // v2.72 제목 표시줄 = 지금 있는 곳
     $("schLogo").hidden = !lg; if(lg) $("schLogo").src = lg;
     renderPrep();
   }

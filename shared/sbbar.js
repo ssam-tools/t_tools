@@ -125,6 +125,13 @@
       return '<a href="' + esc(href(m[0])) + '" data-m="' + m[0] + '"' + (on ? ' class="on" aria-current="page"' : "") + ' title="' + m[1] + (KEYS[m[0]] ? " (" + KEYS[m[0]] + ")" : "") + '"><span class="ci">' + icon(m[0], 24) + (m[0] === "homeroom" ? treeTag() : "") + "</span><b>" + m[1] + "</b></a>";
     }).join("");
   }
+  /* v2.72 제목 표시줄 = 지금 있는 곳: 홈은 '학교 쌤 노트', 나머지는 '설정 · 쌤 노트' (도구 화면은 각 파일의 <title>이 이미 '도구 · 쌤 노트') */
+  function docTitle(){
+    if(!HOME) return;
+    var c = curMenu(), base = TT.school && TT.school.title ? TT.school.title() : "쌤 노트", m = MENUS.filter(function(x){ return x[0] === c; })[0];
+    var t = !m || c === "home" ? base : m[1] + " · 쌤 노트";
+    if(document.title !== t) document.title = t;
+  }
   var moreHome = null;
   function drawHero(){
     if(!hero){
@@ -134,7 +141,10 @@
       wireSearch();
     }
     var box = document.getElementById("sbBox"); if(box && hero.contains(box)) document.body.appendChild(box);   // 다시 그리는 동안 쌤비 창을 잠깐 비켜 둠
-    hero.querySelector(".hrow").innerHTML = hrowHTML(); hero.querySelector(".top .sp").innerHTML = dateHTML();
+    hero.querySelector(".hrow").innerHTML = hrowHTML(); hero.querySelector(".top .sp").innerHTML = (window.TT_ME ? TT_ME.chipHTML() : "") + dateHTML();   // v2.72 좁은 화면: 맨 위 줄 왼쪽에 내 쌤비 · 애칭
+    var mls = hero.querySelector(".meMobSlot"); if(!mls){ mls = document.createElement("div"); mls.className = "meMobSlot"; hero.insertBefore(mls, hero.querySelector(".hrow")); }
+    mls.innerHTML = window.TT_ME ? TT_ME.mobLineHTML() : "";
+    docTitle();
     hero.querySelector(".circ").innerHTML = circHTML();
     homeRail();
     seatMore(); seatBox(); alignSoon();
@@ -152,7 +162,7 @@
     if(document.body.classList.contains("sbRailOn") !== ok) document.body.classList.toggle("sbRailOn", ok);
     if(!ok) return;
     var rhH = meCard();   // v2.47 나의 학교생활 카드 (도구 화면의 쌤비·찾기 칸과 같은 높이)
-    var rh = hrail.querySelector(".rh"); if(rh.getAttribute("data-h") !== rhH){ rh.setAttribute("data-h", rhH); rh.innerHTML = rhH; }
+    var rh = hrail.querySelector(".rh"); if(rh.getAttribute("data-h") !== rhH && !(window.TT_ME && TT_ME.editing())){ rh.setAttribute("data-h", rhH); rh.innerHTML = rhH; }   // 애칭·한 줄을 적는 중에는 그대로
     hrail.querySelector(".rn").innerHTML = railHTML();
     hrail.querySelector(".rb").innerHTML = rbHTML(); fitNote(hrail);
   }
@@ -177,11 +187,11 @@
     var sc = (TT.school && TT.school.load ? TT.school.load() : {}) || {}, who = "";
     var hc = null; try{ hc = sc.role !== "subject" && TT.roster ? TT.roster.home() : null; }catch(e){}
     var cls = hc ? (hc.grade && hc.cls ? hc.grade + "-" + hc.cls : hc.name || "") : "";
-    if(sc.teacher) who = esc(sc.teacher) + " 선생님" + (cls ? " · " + esc(cls) + " 담임" : sc.subject ? " · " + esc(sc.subject) : "");
+    who = [cls ? esc(cls) + " 담임" : "", sc.subject ? esc(sc.subject) : ""].filter(Boolean).join(" · ");   // v2.72 이름은 위 '내 쌤 노트'(애칭)에 있으므로 여기는 역할만
     var J = TT.joy && (!TT.joy.on || TT.joy.on()) ? TT.joy : null, dd = J && J.dday ? J.dday() : null, ti = termInfo();
-    var h = '<div class="mcTop"><a class="lg" href="' + esc(BASE) + '" title="쌤 노트 홈">' + (ART && ART.logo ? ART.logo(22) : "") + "<b>쌤 노트</b></a>" + "</div>";   // v2.50.1 학교 이름은 맨 위 줄에 있으므로 뺌
+    var h = window.TT_ME ? TT_ME.railHTML() : "";   // v2.72 '쌤 노트' 로고·글자는 제목 표시줄에 늘 있으므로 → 내 쌤비 · 애칭 · 나만의 한 줄 (shared/me.js)
     h += '<button type="button" class="meCard" data-mecard title="도장판 · 배지 · 아낀 시간 보기">';
-    h += '<span class="mcWho">' + (who || "쌤 노트에 오신 걸 환영해요") + "</span>";
+    if(who) h += '<span class="mcWho">' + who + "</span>";   // v2.72 환영 문구 없앰
     h += dd ? '<span class="mcD" title="' + esc(dd.t) + '"><b>' + (dd.n === 0 ? "D-DAY" : "D-" + dd.n) + "</b><span>" + esc(dd.t) + "</span></span>"
             : '<span class="mcD calm"><b>' + (new Date().getMonth() + 1) + "월</b><span>가까운 큰 일정 없음</span></span>";
     if(ti) h += '<span class="mcBar" aria-hidden="true"><i style="width:' + ti.pct + '%"></i></span><span class="mcT">' + ti.name + "까지 수업일 <b>" + ti.left + "일</b></span>";
@@ -710,7 +720,7 @@
   window.TT_SBAR = {
     prop: function(it){ if(tempItem === (it || null)) return; tempItem = it || null; draw(); },
     setOwl: function(p){ var k = JSON.stringify(p || null); if(k === JSON.stringify(owlState)) return; owlState = p || null; draw(); },
-    draw: draw, cur: curMenu, sub: sub, seatBox: function(){ if(HOME && hero) seatBox(); },
+    draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
     focusSearch: function(v){ return HOME ? focusSearch(v) : F.focus(v); }, clearSearch: function(){ if(HOME) clearSearch(); else F.clear(); },
     show: function(r){ if(!HOME) F.show(r); }, refresh: function(){ if(!HOME) F.refresh(); }, query: function(){ return HOME ? "" : F.q(); }   // v2.7: 도구 화면 검색창 (화면이 정한 찾기 window.TT_SBFIND_P)
   };
