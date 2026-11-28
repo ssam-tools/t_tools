@@ -338,7 +338,7 @@ body.sbOn > .sbhome{flex:1 0 auto}
 .sbRow{display:flex;align-items:center;gap:12px;padding:0 16px 0 14px;min-height:52px;border-top:1px solid #EFECE6}
 .sbRow:first-child{border-top:0}
 .sbRow:hover{background:#FAF9F6}
-.sbRow .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #C9C4B9;background:var(--t-card);cursor:pointer;padding:0;position:relative}
+.sbRow .ck{flex:none;width:26px;height:26px;min-width:26px;min-height:0;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:2px solid #C9C4B9;background:var(--t-card);cursor:pointer;padding:0;position:relative}
 .sbRow .ck:hover{border-color:var(--t-accent)}
 .sbRow .ck:hover::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--t-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .sbRow .ico{flex:none;width:26px;text-align:center;font-size:18px;line-height:1}
@@ -1006,7 +1006,8 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   /* 내 시간표: 휴대폰은 보기만 (붙여 넣어 가져오기는 PC에서, 교체 확인 중일 때만 보임) */
   html.mob .side:has(#sTitle):not(:has(#pend:not([hidden]))){display:none!important}
   /* 자료실: 갈래는 한 줄로 옆으로 밀기 */
-  html.mob #nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;align-items:center!important;flex:none!important;height:auto!important;max-height:48px;gap:6px;padding-bottom:4px;scrollbar-width:none}
+  html.mob #nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;max-width:100%;min-width:0;box-sizing:border-box;overflow-y:hidden;align-items:center!important;flex:none!important;height:auto!important;max-height:48px;gap:6px;padding-bottom:4px;scrollbar-width:none}
+  html.mob[data-app="advisor"] #nav{max-width:calc(100% - 2 * clamp(12px,3vw,28px))}   /* v2.79.1 진학 추천 탭 줄: 양옆 여백만큼 줄여 화면 안에서 옆으로 밀기 */
   html.mob #nav > *{height:36px!important;max-height:36px}
   html.mob #nav::-webkit-scrollbar{display:none}
   html.mob #nav button{flex:none;min-height:36px;white-space:nowrap;border-radius:999px;display:inline-flex;align-items:center;gap:4px}

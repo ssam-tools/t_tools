@@ -34,8 +34,14 @@
       if(!p.pt || !p.pt.length) return "";
       return '<ol class="pts">' + p.pt.map(function(x, i){ return "<li><i" + (numbered ? "" : ' class="t"') + ">" + (numbered ? i + 1 : "✓") + "</i><span>" + x[2] + "</span></li>"; }).join("") + "</ol>";
     }
+    /* v2.79.1 모든 쪽 같은 머리: [작은 꼬리표] · 큰 제목 · 한 줄 설명 — 그림 쪽은 오른쪽 칸 위, 넓은 쪽(한 장 요약·메뉴 지도·새로 바뀐 것·이럴 땐)은 맨 위 */
+    function kickOf(p){ return p.kick || (p.ch !== p.t ? p.ch : ""); }
+    function phd(p){
+      var k = kickOf(p);
+      return '<div class="phd">' + (k ? '<div class="kick">' + esc(k) + "</div>" : "") + "<h2>" + esc(p.t) + "</h2>" + (p.sum ? '<p class="sum">' + esc(p.sum) + "</p>" : "") + "</div>";
+    }
     function side(p, i, numbered){
-      return '<aside class="side"><div class="kick">' + esc(p.kick || p.ch) + '</div><h2>' + esc(p.t) + '</h2><p class="sum">' + esc(p.sum || "") + "</p>"
+      return '<aside class="side">' + phd(p)
         + ptsList(p, numbered) + (p.tip ? '<div class="tip">' + p.tip + "</div>" : "") + openBtns(p) + navRow(i) + "</aside>";
     }
     function shot(p){
@@ -54,9 +60,9 @@
     }
     function steps(p){
       return '<div class="fig"><div class="noshot">' + (p.qr ? '<div class="qrb" title="' + esc(p.qr) + '">' + qrSvg(p.qr) + "</div>" : '<div class="big">' + (p.big || "🦉") + "</div>")
-        + (p.head ? '<b style="font-size:18px;color:var(--ink)">' + p.head + "</b>" : "")
+        + (p.head ? '<b class="hd">' + p.head + "</b>" : "")
         + (p.steps ? '<div class="steps">' + p.steps.map(function(s, k){ return "<div><b>" + (s[2] || k + 1) + "</b>" + s[0] + (s[1] ? "<small>" + s[1] + "</small>" : "") + "</div>"; }).join("") + "</div>" : "")
-        + (p.note ? "<small>" + p.note + "</small>" : "") + "</div></div>";
+        + (p.note ? '<small class="nt">' + p.note + "</small>" : "") + "</div></div>";
     }
     function card(c){
       var h = '<section class="card"><h3>' + c.h + "</h3>";
@@ -64,7 +70,7 @@
       if(c.chk) h += '<ol class="chk">' + c.chk.map(function(f, k){ return '<li><i>' + (k + 1) + '</i><a href="#" data-go="' + idx(f[0]) + '"><b>' + f[1] + "</b>" + (f[2] ? "<small>" + f[2] + "</small>" : "") + "</a></li>"; }).join("") + "</ol>";
       if(c.rules) h += '<ul class="rules">' + c.rules.map(function(r){ return "<li><span>" + r[0] + "</span><span>" + r[1] + "</span></li>"; }).join("") + "</ul>";
       if(c.role) h += '<div class="role">' + c.role.map(function(r){ return "<b>" + r[0] + "</b><span>" + r[1] + "</span>"; }).join("") + "</div>";
-      if(c.keysH) h += '<h3 style="margin-top:6px">' + c.keysH + "</h3>";
+      if(c.keysH) h += '<h3 class="h2nd">' + c.keysH + "</h3>";
       if(c.keys) h += '<div class="keys">' + c.keys.map(function(k){ return "<kbd>" + k[0] + "</kbd><span>" + k[1] + "</span>"; }).join("") + "</div>";
       if(c.html) h += c.html;
       return h + "</section>";
@@ -85,7 +91,7 @@
         + '<span class="ic">' + esc(t.icon) + "</span><b>" + esc(t.short || t.name) + "</b>" + (k >= 0 ? '<i class="pg">📗</i>' : "") + "<small>" + esc(d) + "</small></a></li>";
     }
     function mapPage(i){
-      if(typeof TT_TOOLS === "undefined" || typeof TT_MENUS === "undefined") return '<main class="man"><p>메뉴 목록을 불러오지 못했어요.</p>' + navRow(i) + "</main>";
+      if(typeof TT_TOOLS === "undefined" || typeof TT_MENUS === "undefined") return '<main class="man wide">' + phd(PAGES[i]) + '<p>메뉴 목록을 불러오지 못했어요.</p>' + navRow(i) + "</main>";
       var flow = (typeof TT_CLASS_FLOW !== "undefined" ? TT_CLASS_FLOW : []).map(function(f, n){
         var L = TT_TOOLS.filter(function(t){ return t.menu === "class" && shownTool(t) && ttFlowOf(t) === f.id; });
         L.sort(function(a, b){ var x = f.tools.indexOf(a.id), y = f.tools.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
@@ -95,7 +101,7 @@
         var L = TT_TOOLS.filter(function(t){ return shownTool(t) && (m[0] === "lib" ? t.menu === "school" && t.group === "lib" : m[0] === "school" ? t.menu === "school" && t.group !== "lib" : t.menu === m[0]); });
         return L.length ? '<section class="mcol"><h4>' + esc(m[1]) + '</h4><ul class="mtl">' + L.map(toolLi).join("") + "</ul></section>" : "";
       }).join("");
-      return '<main class="man mmap" style="display:flex;flex-direction:column">'
+      return '<main class="man mmap wide">' + phd(PAGES[i])
         + '<div class="mhead"><b>📚 수업 — 위에서 아래로, 수업 순서대로</b><small>왼쪽 메뉴의 수업 묶음과 같은 차례예요 · 📗 = 설명 쪽 있음(누르면 그 쪽으로) · 나머지는 견본으로 새 탭</small></div>'
         + '<div class="mflow">' + flow + "</div>"
         + '<div class="mcols">' + cols + "</div>"
@@ -112,19 +118,19 @@
     function redrawIf(kind){ if(PAGES[cur] && PAGES[cur].kind === kind) show(cur); }
     function newsPage(i){
       loadNews();
-      var big = NEWS.big.map(function(b){ return '<section class="card"><h3>' + esc(b.emoji || "✨") + " " + esc(b.title) + ' <small style="color:var(--sub);font-weight:600">v' + esc(b.v) + " · " + esc(String(b.date || "").slice(0, 10)) + "</small></h3><p style=\"margin:0;color:var(--sub)\">" + esc(b.sum || "") + '</p><ul class="nwl">' + (b.pts || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>"; }).join("");
+      var big = NEWS.big.map(function(b){ return '<section class="card"><h3>' + esc(b.emoji || "✨") + " " + esc(b.title) + ' <small>v' + esc(b.v) + " · " + esc(String(b.date || "").slice(0, 10)) + "</small></h3><p class=\"csub\">" + esc(b.sum || "") + '</p><ul class="nwl">' + (b.pts || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>"; }).join("");
       var all = NEWS.all.map(function(v){ return "<li><b>v" + esc(v.v) + "</b><small>" + esc(String(v.date || "").slice(5, 10).replace("-", ".")) + "</small><span>" + esc(String((v.msgs || [])[0] || "").replace(/\s*\(v[\d.]+\)\s*$/, "")) + "</span></li>"; }).join("");
-      return '<main class="man" style="display:flex;flex-direction:column"><div class="sumw" style="grid-template-columns:1.25fr 1fr">'
+      return '<main class="man wide">' + phd(PAGES[i]) + '<div class="sumw" style="grid-template-columns:1.25fr 1fr">'
         + '<div style="display:flex;flex-direction:column;gap:10px;min-height:0">' + (big || '<section class="card"><p>불러오는 중…</p></section>') + "</div>"
         + '<section class="card"><h3>🕰️ 최근 버전</h3><ul class="nwv">' + (all || "<li>불러오는 중…</li>") + '</ul><p class="mauto">🔄 쌤 노트를 올릴 때마다 제작 히스토리에서 저절로 채워져요</p></section>'
         + "</div>" + navRow(i) + "</main>";
     }
     function page(i){
       var p = PAGES[i];
-      if(p.kind === "sum") return '<main class="man" style="display:flex;flex-direction:column"><div class="sumw"' + (p.cols ? ' style="grid-template-columns:' + p.cols + '"' : "") + ">" + p.cards.map(card).join("") + "</div>" + navRow(i) + "</main>";
+      if(p.kind === "sum") return '<main class="man wide">' + phd(p) + '<div class="sumw"' + (p.cols ? ' style="grid-template-columns:' + p.cols + '"' : "") + ">" + p.cards.map(card).join("") + "</div>" + navRow(i) + "</main>";
       if(p.kind === "map") return mapPage(i);
       if(p.kind === "news") return newsPage(i);
-      if(p.kind === "faq") return '<main class="man" style="display:flex;flex-direction:column"><ul class="faq">' + FAQ.map(function(q){ return '<li><b class="q">❓ ' + esc(q[0]) + "</b>" + q[1] + "</li>"; }).join("") + "</ul>" + navRow(i) + "</main>";
+      if(p.kind === "faq") return '<main class="man wide">' + phd(p) + '<ul class="faq">' + FAQ.map(function(q){ return '<li><b class="q">❓ ' + esc(q[0]) + "</b>" + q[1] + "</li>"; }).join("") + "</ul>" + navRow(i) + "</main>";
       if(p.kind === "steps") return '<main class="man" style="display:flex">' + steps(p) + side(p, i, false) + "</main>";
       if(p.phones) return '<main class="man" style="display:flex">' + phones(p) + side(p, i, true) + "</main>";
       if(p.phone) return '<main class="man" style="display:flex">' + phoneShot(p) + side(p, i, true) + "</main>";
