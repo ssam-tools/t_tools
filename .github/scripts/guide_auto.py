@@ -40,7 +40,7 @@ def check():
 PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/", "journal": "apps/journal/", "group": "apps/group/",
       "tardy": "apps/tardy/", "report": "apps/tardy/?tab=report", "stucard": "apps/stucard/", "counsel": "apps/tardy/?tab=counsel",
       "voice": "apps/voice/", "record": "apps/record/", "school": "apps/school/", "lib": "apps/lib/", "settings": "index.html#settings",
-      "a-admin": "apps/admin/", "a-setup": "apps/setup/"}
+      "a-admin": "apps/admin/", "a-setup": "apps/setup/?make"}
 ACT = {"group": "document.getElementById('make').click(); setTimeout(function(){ document.getElementById('save').click(); }, 300)"}   # 그림 찍기 전에 누를 것
 PHONE = {"m-home": "index.html", "m-tardy": "apps/tardy/"}
 

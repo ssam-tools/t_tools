@@ -24,7 +24,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: 준비
-        run: pip install playwright pillow
+        run: |
+          pip install playwright pillow
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji >/dev/null || true
       - name: 기록 만들기
         run: python .github/scripts/history_build.py
       - name: 안내서 점검 · 큰 변화면 설명서 그림 다시 찍기
