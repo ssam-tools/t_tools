@@ -1219,6 +1219,7 @@ if(typeof document!=='undefined'){
   try{const q=new URLSearchParams(location.search),no=+q.get('no');if(no){const c=roomCls(),st=S.students.find(x=>+x.cls===c&&+x.no===no)||S.students.find(x=>+x.no===no);if(st){S.selected=st.id;S.tab='stu';}}}catch(e){}   // 쌤비: "12번 진학"
   render();
   window.addEventListener('resize',()=>{if(S.tab==='room')fitRoom();});
+  window.TT_POCKET_TAKE=fs=>{if(!$('#impM'))openImport();addFiles(Array.from(fs));};   // v2.74 쌤비 주머니에 놓은 성적일람표를 그대로
 }
 if(typeof module!=='undefined')module.exports={rankMap,commitRow,quickCard,effDist,autoDist,parseGrid,parseText,applyImport,analyze,recommend,resolveTrack,S:()=>S,setS:x=>{S=x},defaultState,newStudent,maskName,classStats,levelPercentile};
 </script>

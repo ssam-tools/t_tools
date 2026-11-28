@@ -10,6 +10,7 @@
   if(window.top !== window){ document.documentElement.classList.add("sbReady"); return; }   // 다른 화면 안(학교 업무판의 문서 칸)에 열렸을 때는 쌤비·메뉴 없이
   var R = document.documentElement, ART = window.TT_SBART, BASE = TT.BASE || "./";
   if(!window.TT_MOB && !document.querySelector('script[src*="shared/mob.js"]')){ var ms = document.createElement("script"); ms.src = BASE + "shared/mob.js?v=" + (TT.VERSION || ""); document.head.appendChild(ms); }   // v2.56 휴대폰 화면
+  if(!window.TT_POCKET && !document.querySelector('script[src*="shared/pocket.js"]')){ var pks = document.createElement("script"); pks.src = BASE + "shared/pocket.js?v=" + (TT.VERSION || ""); pks.onload = function(){ try{ noteRedraw(); fitRail(); }catch(e){} }; document.head.appendChild(pks); }   // v2.74 👜 쌤비 주머니 · 검색창 기록 · 파일 던지기
   var HOME = !/\/apps\//.test(location.pathname);
   if(!HOME && R.getAttribute("data-ui") !== "ssambi") return;          // 도구 화면은 쌤비 홈 디자인일 때만 (첫 화면은 바꾸는 즉시 보이도록 늘 만들어 둠)
   try{ if(localStorage.getItem("sb_rail_mini") === "1") R.classList.add("sbMini"); }catch(e){}   // v2.45 왼쪽 메뉴 접기(아이콘만) — 기억
@@ -341,7 +342,7 @@
   var NEV = [[/고사|시험|지필/, "출제 원안·답안지 점검, 감독표 확인"], [/방학식/, "방학 중 연락 방법·안전교육 안내"], [/체험|수학여행|수련|소풍/, "참가 동의서·안전교육·비상 연락망"],
              [/졸업/, "졸업장·상장 명단 최종 확인"], [/상담|학부모|총회/, "상담 일정표·상담 일지 준비"], [/개학|입학/, "시간표 교체·명렬표 변동 확인"], [/생활기록부|생기부|성적/, "입력·점검 마감 시각 확인"]];
   var NTIP = [["/ 키를 누르면 어디서나 바로 찾기", ""], ["Alt+1~6으로 메뉴 순서대로 이동, Alt+0은 설정", ""], ["Alt+B를 누르면 쌤비가 열려요", ""],
-              ["검색창에 '3번 지각'처럼 적으면 바로 출결에 저장돼요", ""], ["검색창에 '+ 할 일'을 적으면 할 일에 들어가요", ""],
+              ["검색창에 '3번 지각'처럼 적으면 바로 출결에 저장돼요", ""], ["검색창에 '+ 할 일'을 적으면 할 일에 들어가요", ""], ["검색창에 '이름 + 한 줄'을 적으면 학생 기록에 메모할 수 있어요", ""], ["나이스 파일은 쌤비 주머니에 끌어다 놓으면 맞는 도구로 가요", ""],
               ["맨 위 날짜에 마우스를 올리면 오늘 급식이 보여요", ""], ["맨 위 시각에 마우스를 올리면 지금 교시·하교 시간", ""],
               ["선생님 이름에 마우스를 올리면 내선·지금 수업 중인지", ""], ["반 이름(3-2)에 마우스를 올리면 담임·지금 수업 선생님", ""],
               ["공용 화면에서는 출결의 '이름 가리기'를 켜 두세요", "apps/tardy/"], ["☆ 자주 가는 사이트는 Alt+S로 열어요", ""]];
@@ -374,6 +375,7 @@
   }
   function noteHTML(){
     if(CRM) return "";
+    if(window.TT_POCKET){ var cP = nCfg(); return TT_POCKET.html(nItems().filter(function(x){ return !(x.k && cP.off[x.k]); })); }   // v2.74 쪽지 자리 = 👜 쌤비 주머니 (shared/pocket.js)
     var c = nCfg(), L = nItems();
     if(nSet){
       var ck = function(k, t){ return '<label><input type="checkbox" data-ntk="' + k + '"' + (c.off[k] ? "" : " checked") + "> " + t + "</label>"; };
@@ -543,7 +545,10 @@
       if(/^\d{1,4}$/.test(t) && p.page){ show({n: null, rows: [{ic: "↪", tx: "<b>" + t + "쪽</b>으로 가기", sub: "Enter", go: function(){ p.page(+t); }}]}); return; }
       try{ p.find(t); }catch(e){ show({n: 0, rows: [], note: "찾지 못했어요"}); }
     }
-    function show(r){ res = r || null; sel = 0; paint(); }
+    function show(r){
+      if(r && !prov().step && window.TT_POCKET && q.trim()){ var x = TT_POCKET.rec(q); if(x.length){ r = {n: r.n || null, i: r.i, busy: r.busy, note: "", more: r.more, rows: x.concat(r.rows || [])}; } }   // v2.74 ✏️ 기록 칩을 맨 위에
+      res = r || null; sel = 0; paint();
+    }
     function paint(){
       var t = q.trim(), p = prov();
       both(function(i, b){
@@ -720,7 +725,7 @@
   window.TT_SBAR = {
     prop: function(it){ if(tempItem === (it || null)) return; tempItem = it || null; draw(); },
     setOwl: function(p){ var k = JSON.stringify(p || null); if(k === JSON.stringify(owlState)) return; owlState = p || null; draw(); },
-    draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
+    redrawNote: function(){ noteRedraw(); if(!HOME) fitRail(); }, draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
     focusSearch: function(v){ return HOME ? focusSearch(v) : F.focus(v); }, clearSearch: function(){ if(HOME) clearSearch(); else F.clear(); },
     show: function(r){ if(!HOME) F.show(r); }, refresh: function(){ if(!HOME) F.refresh(); }, query: function(){ return HOME ? "" : F.q(); }   // v2.7: 도구 화면 검색창 (화면이 정한 찾기 window.TT_SBFIND_P)
   };

@@ -1017,3 +1017,39 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   /* 수업 기록: 제목 줄 작게 */
   html.mob #htitle{font-size:18px!important}
 }
+
+/* ---------- v2.74 👜 쌤비 주머니 (쪽지 자리) — 위 = 지금 가장 필요한 것, 아래 = 그다음 · 파일을 끌어오면 "여기 놓으세요" ---------- */
+@media (min-width:900px) and (min-height:460px){
+  #sbRail .sbPk{padding:4px;display:flex;flex-direction:column;gap:1px}
+  #sbRail .sbPk .pk{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:transparent;border-radius:8px;padding:4px 5px;font:inherit;text-align:left;color:var(--t-ink);cursor:pointer;min-width:0}
+  #sbRail .sbPk .pk:hover{background:var(--t-card)}
+  #sbRail .sbPk .pk i{flex:none;font-style:normal;font-size:14px;line-height:1.35}
+  #sbRail .sbPk .pk span{min-width:0;flex:1;display:flex;flex-direction:column}
+  #sbRail .sbPk .pk b{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sbRail .sbPk .pk small{font-size:11px;color:var(--t-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sbRail .sbPk .p2{padding-top:2px;padding-bottom:2px}
+  #sbRail .sbPk .p2 b{font-weight:500;color:var(--t-sub);font-size:11.5px}
+  #sbRail .sbPk .p2 i{font-size:12px}
+  #sbRail .sbPk .k-late b{color:var(--t-danger,#b3261e)}
+  #sbRail.noteMini .sbPk .p2,#sbRail.noteMini .sbPk .p1 small{display:none}
+  #sbRail .sbPk.drop{align-items:center;justify-content:center;text-align:center;min-height:64px;border:2px dashed var(--t-accent);border-left-width:2px;background:var(--t-accent-soft);animation:pkPulse 1.2s ease-in-out infinite}
+  #sbRail .sbPk.drop b{font-size:14px;color:var(--t-accent)}
+  #sbRail .sbPk.drop small{font-size:11px;color:var(--t-sub)}
+  html.pkDrag #sbRail .nw[hidden],html.pkDrag #sbRail.noNote .nw{display:block}
+  #sbRail .sbPk.ask{padding:6px 8px;gap:2px}
+  #sbRail .sbPk.ask > b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sbRail .sbPk.ask > small{font-size:11px;color:var(--t-sub)}
+  #sbRail .sbPk .pkc{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  #sbRail .sbPk .pkc button{border:1px solid var(--t-line);background:var(--t-card);border-radius:999px;padding:3px 9px;font:inherit;font-size:12px;color:var(--t-ink);cursor:pointer}
+  #sbRail .sbPk .pkc button:hover{border-color:var(--t-accent);color:var(--t-accent)}
+  #sbRail .sbPk .pkc .x{color:var(--t-faint)}
+}
+@keyframes pkPulse{50%{background:var(--t-card)}}
+@media (prefers-reduced-motion:reduce){#sbRail .sbPk.drop{animation:none}}
+@media (min-width:900px) and (min-height:460px){
+  #sbRail .sbPk.ask .ah{display:flex;align-items:center;gap:4px;min-width:0}
+  #sbRail .sbPk.ask .ah b{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sbRail .sbPk.ask .ah .x{flex:none;border:0;background:transparent;color:var(--t-faint);cursor:pointer;font:inherit;font-size:12px;border-radius:6px;width:20px;height:20px;padding:0}
+  #sbRail .sbPk.ask .ah .x:hover{background:var(--t-card);color:var(--t-ink)}
+  #sbRail.noNote .nw:has(.sbPk.ask){display:block}
+}
