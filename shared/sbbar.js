@@ -292,17 +292,16 @@
   /* v2.49 수업 메뉴 묶음 → v2.75 하나만 펼치기(아코디언): 한 묶음을 펼치면 나머지는 접힘
      - 도구 화면: 지금 도구가 있는 묶음이 열린 채로 시작 / 다른 묶음을 누르면 그 묶음만 열림(지금 묶음 머리글은 색으로 표시)
      - 첫 화면·설정: 마지막에 연 묶음을 기억 · 열린 묶음을 다시 누르면 모두 접힘 → 아래 쌤비 주머니가 커짐 */
-  var CG = [["run", "📘", "수업 진행", ["timetable", "book", "lessonkit", "class", "group", "journal"]],
-            ["eval", "📝", "평가", ["mgen", "mcheck", "assess", "mblue"]],
-            ["ref", "📚", "참고자료", ["concept", "hmath", "sites"]],
-            ["act", "🎮", "학생 활동", ["play", "mlab", "stuprog"]]];
+  /* v2.76 묶음은 수업 순서(TT_CLASS_FLOW, shared/tools.js): 📋 수업 준비 → 🎬 수업 활동 → 📝 평가 → 🔁 피드백·기록 */
+  var CG = (typeof TT_CLASS_FLOW !== "undefined" ? TT_CLASS_FLOW : []).map(function(g){ return [g.id, g.icon, g.name, g.tools]; });
   var CGK = "sb_cls_one", cgPick = null, cgJust = "";                 // cgPick: 이 화면에서 고른 묶음("" = 모두 접음)
-  function cgSaved(){ try{ var v = localStorage.getItem(CGK); return v == null ? null : v; }catch(e){ return null; } }
+  function cgSaved(){ try{ var v = localStorage.getItem(CGK); if(v == null) return null; return v === "" || CG.some(function(g){ return g[0] === v; }) ? v : null; }catch(e){ return null; } }   // v2.76 예전 묶음 이름(run·ref·act)은 버림
   function cgOf(t){
+    if(typeof ttFlowOf === "function") return ttFlowOf(t);
     for(var i = 0; i < CG.length; i++) if(CG[i][3].indexOf(t.id) >= 0) return CG[i][0];
-    return t.group === "eval" ? "eval" : t.group === "subject" ? "ref" : "run";   // 다른 교과 팩 도구도 알맞은 묶음으로
+    return t.group === "eval" ? "eval" : "act";
   }
-  function cgOpenNow(me){ var meG = me ? cgOf(me) : "", sv = cgSaved(); return cgPick != null ? cgPick : meG ? meG : (sv != null ? sv : "run"); }
+  function cgOpenNow(me){ var meG = me ? cgOf(me) : "", sv = cgSaved(); return cgPick != null ? cgPick : meG ? meG : (sv != null ? sv : "prep"); }
   function clsGroups(L, me){
     var meG = me ? cgOf(me) : "", openG = cgOpenNow(me), just = cgJust; cgJust = "";
     return CG.map(function(g){

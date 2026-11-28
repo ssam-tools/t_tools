@@ -57,6 +57,23 @@ var TT_MENUS = [
   {id:"school",   icon:"🏫", name:"학교",  color:"teal",   who:"all",      groups:[{id:"board", name:"업무판"}, {id:"lib", name:"자료실"}, {id:"work", name:"업무 도구"}]},
   {id:"settings", icon:"⋯",  name:"설정",  color:"",       who:"all",      groups:[{id:"set", name:"설정"}]}
 ];
+/* v2.76 수업 메뉴 = 수업 순서 (PLAN_수업정비 2단계): 위에서 아래로 준비 → 활동 → 평가 → 피드백·기록.
+   왼쪽 메뉴(shared/sbbar.js)와 쌤 노트 안내서의 메뉴 지도(apps/guide/man.js)가 이 목록 하나를 함께 씁니다.
+   여기에 없는 수업 도구(다른 교과 팩 도구 등)는 group 으로 알맞은 묶음에 붙습니다: eval → 평가, 나머지 → 수업 활동 */
+var TT_CLASS_FLOW = [
+  {id:"prep", icon:"📋", name:"수업 준비",   sum:"수업 전에", tools:["timetable", "group", "concept", "hmath"]},
+  {id:"act",  icon:"🎬", name:"수업 활동",   sum:"수업 중에", tools:["book", "class", "mlab", "play"]},
+  {id:"eval", icon:"📝", name:"평가",        sum:"확인하고", tools:["mgen", "mcheck", "assess", "mblue"]},
+  {id:"back", icon:"🔁", name:"피드백·기록", sum:"수업 뒤에", tools:["journal", "stuprog"]}
+];
+var TT_CLASS_HIDE = ["lessonkit", "sites"];   // 메뉴 목록에서 뺀 수업 도구: 수업 길 → 교과서 안 [🛤️ 미리 보기] · 사이트 → 화면 위 ☆ (주소·찾기로는 그대로 열림)
+function ttFlowOf(t){
+  if(typeof t === "string") t = ttTool(t); if(!t) return "";
+  if(t.railAs && t.railAs !== t.id) return ttFlowOf(t.railAs);
+  if(TT_CLASS_HIDE.indexOf(t.id) >= 0) return "";
+  for(var i = 0; i < TT_CLASS_FLOW.length; i++) if(TT_CLASS_FLOW[i].tools.indexOf(t.id) >= 0) return TT_CLASS_FLOW[i].id;
+  return t.group === "eval" ? "eval" : "act";
+}
 /* 교과 팩 목록: 파일은 subjects/ 폴더. 팩 안의 도구는 불러올 때 TT_TOOLS 에 붙습니다(menu:"class", group:"subject", subject:id) */
 var TT_PACKS = [
   {id:"math", name:"수학", icon:"🧮", file:"subjects/math.js"},
@@ -73,7 +90,7 @@ var TT_TOOLS = [
   {id:"group", pc:true,  icon:"🧩", cat:"teach", menu:"class", group:"teach", short:"모둠 편성", name:"모둠 편성", desc:"조건에 맞게 모둠과 좌석을 편성합니다.", href:"apps/group/", ready:true, room:true, months:[3], season:["start"]},
   /* ── 수업 · 평가 ── */
   {id:"stuprog", icon:"🎒", cat:"teach", menu:"class", group:"teach", short:"학생 프로그램", name:"학생 프로그램", desc:"학생 휴대폰용 공부 Gym(쌤비 PT) · 중학 개념지도(수학) · 국어 근육 — 큰 QR · 인쇄용 · 교실 함께 읽기 · 결과 모으기.", href:"apps/stuprog/", ready:true, room:true},
-  {id:"sites",  icon:"🌐", cat:"teach", menu:"class", group:"teach", short:"사이트", name:"자주 가는 사이트", desc:"많이 쓰는 사이트를 수업용·업무용·개인용으로 모아 두기 · 📌 고정하면 첫 화면에 단추로 · 교실 기기에는 수업용만.", href:"apps/sites/", ready:true, room:true},
+  {id:"sites",  icon:"🌐", cat:"teach", menu:"class", group:"teach", noRail:true, short:"사이트", name:"자주 가는 사이트", desc:"많이 쓰는 사이트를 수업용·업무용·개인용으로 모아 두기 · 📌 고정하면 첫 화면에 단추로 · 교실 기기에는 수업용만.", href:"apps/sites/", ready:true, room:true},
   {id:"assess", pc:true, icon:"📊", cat:"teach", menu:"class", group:"eval", short:"수행평가", name:"수행평가", desc:"채점 기준(점수형·수준형)을 만들고 반마다 채점, 관찰은 교과 세특 기록으로.", href:"apps/assess/", ready:true, season:["start","end"]},
   {id:"mblue", pc:true,  icon:"🎯", cat:"math", menu:"class", group:"eval",  short:"분류표", name:"이원목적분류표", desc:"문항별 성취기준·난이도·배점·정답 → 합계·분포 점검, 인쇄.", href:"apps/mblue/", ready:true, exam:21, season:["end"]},
   /* ── 수업 · 교과 칸 ── 교과 전용 도구는 교과 팩 파일(subjects/<교과>.js)에 있습니다. 아래 TT_PACKS 참고 */

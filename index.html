@@ -782,6 +782,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
             var B0 = TT.store.get("tt_board_v1", null) || {};
             if(B0.url && /^https:\/\/script\.google\.com\//.test(B0.url)) rows.push(plainRow("📅", "주간·월간 업무판", "학교 업무판 (새 창)", null, B0.url));
           }
+          if(m.id === "class" && g.flow === "prep") rows.push(plainRow("🔗", "교과 자료 연결", "교과 공개 자료 · 내 링크 모음", openLinks));   // v2.76
           if(m.id === "class" && g.id === "subject"){                            // 교과 칸: 고른 교과 팩의 도구 + 교과 자료 연결 (개편 3단계)
             var pk = typeof ttPack === "function" ? ttPack() : null;
             g = {id: g.id, name: g.pack ? g.name : pk ? g.name + " · " + pk.name : g.name};
@@ -875,9 +876,10 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     return (t.season || []).indexOf(s) >= 0 || (t.months || []).indexOf(cm) >= 0 || (t.exam && recMissing([]).indexOf(t) >= 0);
   }
   function expandGroups(m){                                                 // PLAN_다듬기 5단계: 교과 칸을 교과마다 하나씩(내 교과 먼저)
+    if(m.id === "class" && typeof TT_CLASS_FLOW !== "undefined") return TT_CLASS_FLOW.map(function(f){ return {id: f.id, flow: f.id, name: f.icon + " " + f.name}; });   // v2.76 수업 순서
     var out = []; (m.groups || []).forEach(function(g){ if(m.id === "class" && g.id === "subject" && typeof ttPackGroups === "function"){ var P = ttPackGroups(); if(P.length){ out.push.apply(out, P); return; } } out.push(g); }); return out;
   }
-  function inGroup(t, g){ return g.pack ? t.group === "subject" && t.subject === g.pack : t.group === g.id; }
+  function inGroup(t, g){ if(g.flow) return ttFlowOf(t) === g.flow && TT_CLASS_HIDE.indexOf(t.id) < 0 && !(t.railAs && t.railAs !== t.id); return g.pack ? t.group === "subject" && t.subject === g.pack : t.group === g.id; }
 
   /* ── v2.53 설정 5칸: ① 시작 세팅 ② 꾸미기 ③ 백업·새 학년 ④ 도움말 · 🛡️ 관리 ──
      칸을 누르면 작은 창(허브)에 순서대로 줄이 나오고, 줄을 누르면 지금까지 쓰던 창이 그대로 열립니다(기능은 그대로, 메뉴만 정리). */

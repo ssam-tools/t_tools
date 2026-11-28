@@ -88,3 +88,26 @@ html.man-adm .side .kick{color:#c0392b}
 .role{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:clamp(12.5px,1.85vh,13.5px)}
 .role b{white-space:nowrap}
 @media (max-width:760px){ html.man-stu .shot.ph img{max-height:62dvh} }
+
+/* v2.76 저절로 맞춰지는 쪽: 메뉴 지도 · 새로 바뀐 것 */
+.mmap{gap:10px}
+.mhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mhead b{font-size:clamp(14px,2.1vh,17px)}.mhead small{color:var(--sub);font-size:12.5px}
+.mflow{display:flex;align-items:stretch;gap:6px;min-height:0}
+.mstep{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.mstep h4,.mcol h4{margin:0;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.mstep h4 em{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--t-on,#fff);font:800 12px/22px system-ui,sans-serif;text-align:center;flex:none}
+.mstep h4 small{margin-left:auto;color:var(--sub);font-weight:600;font-size:11.5px}
+.marr{align-self:center;color:var(--accent);font-weight:900;font-size:20px}
+.mcols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mcol{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.mtl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.mtl a{display:grid;grid-template-columns:22px auto auto 1fr;align-items:center;column-gap:5px;color:var(--ink);text-decoration:none;border-radius:8px;padding:3px 5px;font-size:clamp(12px,1.75vh,13.5px)}
+.mtl a:hover{background:var(--accent-soft)}
+.mtl .ic{font-size:15px;text-align:center}.mtl .pg{font-style:normal;font-size:11px}
+.mtl small{grid-column:2 / -1;color:var(--sub);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mauto{margin:0;color:var(--sub);font-size:12px}
+.nwl{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.55}
+.nwv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1}
+.nwv li{display:grid;grid-template-columns:62px 42px 1fr;gap:6px;font-size:12.5px;border-bottom:1px dashed var(--line);padding-bottom:3px}
+.nwv b{color:var(--accent);font-variant-numeric:tabular-nums}.nwv small{color:var(--sub)}
+@media (max-width:760px){.mflow{flex-direction:column}.marr{transform:rotate(90deg)}.mcols{grid-template-columns:1fr 1fr}}

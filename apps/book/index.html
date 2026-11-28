@@ -743,7 +743,8 @@
   function roadDraw(){
     var R = $("lroad"); if(!R || !window.TT_ROAD) return;
     var el = st.t0 ? (Date.now() - st.t0) / 60000 : 0;
-    R.innerHTML = '<span class="rl" title="수업 길 · Shift+1~6">🛤️</span>' + TT_ROAD.steps.map(function(s){ return '<button data-r="' + s.id + '" class="' + (s.who === "학생" ? "st" : "te") + (st.road === s.id ? " on" : "") + '" style="flex:' + (s.m + 6) + '" title="Shift+' + s.id + '">' + s.ic + " " + s.id + " " + s.n + "<small>" + s.m + "분</small></button>"; }).join("")
+    var uc = curUnit(); uc = uc && uc.code ? uc.code : "";
+    R.innerHTML = '<a class="rl" href="../lessonkit/' + (uc ? "?u=" + encodeURIComponent(uc) : "") + '" target="_blank" rel="noopener" title="🛤️ 이 단원 수업 길 미리 보기 — 수업 준비·검토 (새 탭) · 수업 중에는 Shift+1~6" style="text-decoration:none;cursor:pointer">🛤️</a>' + TT_ROAD.steps.map(function(s){ return '<button data-r="' + s.id + '" class="' + (s.who === "학생" ? "st" : "te") + (st.road === s.id ? " on" : "") + '" style="flex:' + (s.m + 6) + '" title="Shift+' + s.id + '">' + s.ic + " " + s.id + " " + s.n + "<small>" + s.m + "분</small></button>"; }).join("")
       + '<span class="rt" title="수업 모드를 켠 뒤 지난 시간">' + Math.floor(el) + "분</span>" + '<i class="needle" style="left:calc(34px + (100% - 100px) * ' + Math.min(1, el / 45).toFixed(3) + ')"></i>';
   }
   function roadCtx(){

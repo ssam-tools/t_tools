@@ -69,9 +69,61 @@
       if(c.html) h += c.html;
       return h + "</section>";
     }
+    /* ── v2.76 저절로 맞춰지는 쪽 (PLAN_수업정비 1단계) ──
+       · kind "map"  메뉴 지도: shared/tools.js(TT_MENUS · TT_TOOLS · TT_CLASS_FLOW)로 그림 → 메뉴를 옮기거나 도구를 더하면 설명서도 함께 바뀜
+       · kind "news" 새로 바뀐 것: history/auto.json(큰 변화) · history/versions.json(모든 버전)으로 그림 → 올릴 때마다 저절로 */
+    function toolPage(t){            // 이 도구를 설명하는 쪽 (쪽의 [바로 열기] 주소가 도구 주소와 같으면)
+      var h = String(t.href || "").replace(/index\.html$/, "");
+      for(var k = 0; k < PAGES.length; k++){ var o = PAGES[k].open; if(o && o.some(function(x){ return String(x[1]).split(/[?#]/)[0] === h; })) return k; }
+      return -1;
+    }
+    function shownTool(t){ return t && t.ready && t.href && !t.in && !t.noRail && (typeof TT_CLASS_HIDE === "undefined" || TT_CLASS_HIDE.indexOf(t.id) < 0); }
+    function toolLi(t){
+      var k = toolPage(t), d = String(t.desc || "").split(/[.—]| · /)[0];
+      if((d.match(/\(/g) || []).length > (d.match(/\)/g) || []).length) d = d.slice(0, d.lastIndexOf("(")).trim();
+      return '<li><a href="' + (k >= 0 ? "#" : esc(R + demoUrl(t.href))) + '"' + (k >= 0 ? ' data-go="' + k + '"' : ' target="_blank" rel="noopener"') + ' title="' + esc(t.name + " — " + (t.desc || "")) + '">'
+        + '<span class="ic">' + esc(t.icon) + "</span><b>" + esc(t.short || t.name) + "</b>" + (k >= 0 ? '<i class="pg">📗</i>' : "") + "<small>" + esc(d) + "</small></a></li>";
+    }
+    function mapPage(i){
+      if(typeof TT_TOOLS === "undefined" || typeof TT_MENUS === "undefined") return '<main class="man"><p>메뉴 목록을 불러오지 못했어요.</p>' + navRow(i) + "</main>";
+      var flow = (typeof TT_CLASS_FLOW !== "undefined" ? TT_CLASS_FLOW : []).map(function(f, n){
+        var L = TT_TOOLS.filter(function(t){ return t.menu === "class" && shownTool(t) && ttFlowOf(t) === f.id; });
+        L.sort(function(a, b){ var x = f.tools.indexOf(a.id), y = f.tools.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+        return '<section class="mstep"><h4><em>' + (n + 1) + "</em>" + esc(f.icon + " " + f.name) + "<small>" + esc(f.sum || "") + '</small></h4><ul class="mtl">' + L.map(toolLi).join("") + "</ul></section>";
+      }).join('<span class="marr" aria-hidden="true">→</span>');
+      var cols = [["homeroom", "🌱 우리 반"], ["student", "🤝 학생"], ["school", "🏫 학교"], ["lib", "🗂️ 자료실"], ["settings", "⚙️ 설정"]].map(function(m){
+        var L = TT_TOOLS.filter(function(t){ return shownTool(t) && (m[0] === "lib" ? t.menu === "school" && t.group === "lib" : m[0] === "school" ? t.menu === "school" && t.group !== "lib" : t.menu === m[0]); });
+        return L.length ? '<section class="mcol"><h4>' + esc(m[1]) + '</h4><ul class="mtl">' + L.map(toolLi).join("") + "</ul></section>" : "";
+      }).join("");
+      return '<main class="man mmap" style="display:flex;flex-direction:column">'
+        + '<div class="mhead"><b>📚 수업 — 위에서 아래로, 수업 순서대로</b><small>왼쪽 메뉴의 수업 묶음과 같은 차례예요 · 📗 = 설명 쪽 있음(누르면 그 쪽으로) · 나머지는 견본으로 새 탭</small></div>'
+        + '<div class="mflow">' + flow + "</div>"
+        + '<div class="mcols">' + cols + "</div>"
+        + '<p class="mauto">🔄 이 쪽은 쌤 노트 메뉴 목록에서 저절로 만들어져요 — 메뉴가 바뀌면 함께 바뀝니다 (쌤 노트 v' + esc(window.TT && TT.VERSION || "") + ")</p>"
+        + navRow(i) + "</main>";
+    }
+    var NEWS = null;
+    function loadNews(){
+      if(NEWS) return; NEWS = {big: [], all: []};
+      function get(u, cb){ try{ fetch(R + u, {cache: "no-cache"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(j) cb(j); }).catch(function(){}); }catch(e){} }
+      get("history/auto.json", function(j){ NEWS.big = j.slice().reverse().slice(0, 3); redrawIf("news"); });
+      get("history/versions.json", function(j){ NEWS.all = j.slice(0, 12); redrawIf("news"); });
+    }
+    function redrawIf(kind){ if(PAGES[cur] && PAGES[cur].kind === kind) show(cur); }
+    function newsPage(i){
+      loadNews();
+      var big = NEWS.big.map(function(b){ return '<section class="card"><h3>' + esc(b.emoji || "✨") + " " + esc(b.title) + ' <small style="color:var(--sub);font-weight:600">v' + esc(b.v) + " · " + esc(String(b.date || "").slice(0, 10)) + "</small></h3><p style=\"margin:0;color:var(--sub)\">" + esc(b.sum || "") + '</p><ul class="nwl">' + (b.pts || []).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>"; }).join("");
+      var all = NEWS.all.map(function(v){ return "<li><b>v" + esc(v.v) + "</b><small>" + esc(String(v.date || "").slice(5, 10).replace("-", ".")) + "</small><span>" + esc(String((v.msgs || [])[0] || "").replace(/\s*\(v[\d.]+\)\s*$/, "")) + "</span></li>"; }).join("");
+      return '<main class="man" style="display:flex;flex-direction:column"><div class="sumw" style="grid-template-columns:1.25fr 1fr">'
+        + '<div style="display:flex;flex-direction:column;gap:10px;min-height:0">' + (big || '<section class="card"><p>불러오는 중…</p></section>') + "</div>"
+        + '<section class="card"><h3>🕰️ 최근 버전</h3><ul class="nwv">' + (all || "<li>불러오는 중…</li>") + '</ul><p class="mauto">🔄 쌤 노트를 올릴 때마다 제작 히스토리에서 저절로 채워져요</p></section>'
+        + "</div>" + navRow(i) + "</main>";
+    }
     function page(i){
       var p = PAGES[i];
       if(p.kind === "sum") return '<main class="man" style="display:flex;flex-direction:column"><div class="sumw"' + (p.cols ? ' style="grid-template-columns:' + p.cols + '"' : "") + ">" + p.cards.map(card).join("") + "</div>" + navRow(i) + "</main>";
+      if(p.kind === "map") return mapPage(i);
+      if(p.kind === "news") return newsPage(i);
       if(p.kind === "faq") return '<main class="man" style="display:flex;flex-direction:column"><ul class="faq">' + FAQ.map(function(q){ return '<li><b class="q">❓ ' + esc(q[0]) + "</b>" + q[1] + "</li>"; }).join("") + "</ul>" + navRow(i) + "</main>";
       if(p.kind === "steps") return '<main class="man" style="display:flex">' + steps(p) + side(p, i, false) + "</main>";
       if(p.phones) return '<main class="man" style="display:flex">' + phones(p) + side(p, i, true) + "</main>";
