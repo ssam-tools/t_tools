@@ -35,6 +35,7 @@
   .seat{position:relative;font:inherit;border:1.5px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);min-height:0;padding:2px}
   .seat b{font-size:clamp(15px,2.6vh,24px);font-weight:800;line-height:1.1}
   .seat i{font-style:normal;font-size:clamp(11px,1.5vh,13px);color:var(--sub)}
+  @media (max-width:760px){ .seat{min-width:0;overflow:hidden;padding:2px 1px} .seat b{font-size:clamp(11px,3.4vw,15px);letter-spacing:-.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip} .seat i{font-size:10.5px} }   /* v2.79.4 휴대폰: 이름이 옆 자리와 붙지 않게 칸 안에 */
   .seat.empty{border-style:dashed;background:transparent;color:var(--t-faint,#9aa5b1)}
   .seat.sel{border-color:var(--t-homeroom,#1f7a4d);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-homeroom,#1f7a4d) 30%,transparent);background:color-mix(in srgb,var(--t-homeroom,#1f7a4d) 10%,#fff)}
   .seat.lk::after{content:"🔒";position:absolute;top:2px;right:4px;font-size:11px}
