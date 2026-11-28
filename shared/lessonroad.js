@@ -73,13 +73,29 @@
   function tmrHtml(){ var l = TM.left; return '<div class="tmr"><b id="rdTm" class="' + (TM.iv || l ? "" : "") + '">' + Math.floor(l / 60) + ":" + pad(l % 60) + '</b><button data-rd-t="60">1분</button><button data-rd-t="120">2분</button><button data-rd-t="180">3분</button><button data-rd-t="stop">' + (TM.iv ? "⏸" : "■") + "</button></div>"; }
 
   /* 단계별 화면 */
+  /* v2.78 피드백 고리 (PLAN_수업정비 5단계): 이 반이 최근 3주 안 형성평가에서 가장 많이 틀린 문항(정답률 60% 아래)을 ① 맨 앞에 */
+  function rosterCls(code){ try{ var L = TT.roster.classes(TT.roster.load()) || []; return L.filter(function(x){ return String(x.id) === String(code) || (x.grade && x.cls && String(x.grade * 100 + +x.cls) === String(code)); })[0] || null; }catch(e){ return null; } }
+  function weak(code){
+    try{
+      var rc = rosterCls(code), M = window.TT && TT.store.get("tt_mcheck_v1", null); if(!rc || !M || !M.list || !M.res) return null;
+      var lim = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10), best = null;
+      M.list.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).some(function(q){
+        if((q.date || "") < lim) return true; var B = M.res[q.id] && M.res[q.id][rc.id]; if(!B) return false;
+        (q.items || []).forEach(function(it, i){ var y = 0, t = 0; Object.keys(B).forEach(function(no){ var r = B[no]; if(!r || r.ab || !r.r || r.r[i] == null) return; t++; if(r.r[i] === 1) y++; });
+          if(t >= 3 && y / t < .6 && it && it.q && (!best || y / t < best.p)) best = {p: y / t, it: it, nm: q.name}; });
+        return !!best;
+      });
+      return best ? {lb: "📉 형성평가 다시 · 정답률 " + Math.round(best.p * 100) + "%", q: esc(best.it.q), a: esc(best.it.a || "다 함께 풀이를 확인해요")} : null;
+    }catch(e){ return null; }
+  }
   function s1(c){
-    var s = st(c.code), items = (c.past || []).map(function(p){ var q = quiz(p.code, today()); return {lb: p.label + " · " + uname(p.code), q: q.q, a: q.a}; }), k = K.units[c.code];
+    var s = st(c.code), items = (c.past || []).map(function(p){ var q = quiz(p.code, today()); return {lb: p.label + " · " + uname(p.code), q: q.q, a: q.a}; }), k = K.units[c.code], wk = weak(c.cls);
+    if(wk) items.unshift(wk);
     if(k && k.s1) items.push({lb: "오늘 준비", q: esc(k.s1.q), a: esc(k.s1.a)});
     if(!items.length) items.push({lb: "오늘 준비", q: "지난 시간에 배운 것 한 가지를 짝에게 말해 보세요.", a: "정답은 없어요. 떠올리는 것 자체가 연습이에요."});
     items = items.slice(0, 4);
     return '<div class="pane" style="grid-template-columns:repeat(' + items.length + ',minmax(0,1fr))">' + items.map(function(it, i){ return '<div class="box"><span class="lbl">' + esc(it.lb) + '</span><div class="big" style="font-size:clamp(18px,2vw,30px)">' + it.q + "</div>" + reveal(s, "q" + i, "정답 보기", it.a) + "</div>"; }).join("") + "</div>"
-      + '<div class="none">🔁 공책 덮고 머릿속으로만 30초 · 하루·일주일·한 달 전 단원은 이 반 진도 기록에서 자동으로 골라요 · 틀려도 떠올리려 애쓴 순간 기억이 단단해져요</div>';
+      + '<div class="none">🔁 공책 덮고 머릿속으로만 30초 · 하루·일주일·한 달 전 단원은 이 반 진도 기록에서, 📉는 이 반 형성평가에서 많이 틀린 문항을 자동으로 골라요 · 틀려도 떠올리려 애쓴 순간 기억이 단단해져요</div>';
   }
   function s2(c){
     var k = K.units[c.code];

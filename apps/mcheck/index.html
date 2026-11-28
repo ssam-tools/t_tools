@@ -21,7 +21,8 @@
   형성평가 빠른 채점 + 보충 루프
   · 칸을 누르면 ✔(맞음) → ✗(틀림) → 빈칸. "모두 ✔" 뒤 틀린 칸만 누르면 빠릅니다.
   · 문항별 정답률 → 60% 아래는 "다시 설명할 문항"(📒 수업 기록장 메모로)
-  · 틀린 학생 → 🔁 보충 학습지(틀린 유형만, 학생별 다른 숫자) 인쇄 → 📦 제출물로 회수
+  · 틀린 학생 → 🔁 보충 학습지(틀린 유형만, 학생별 다른 숫자) 인쇄 → 📦 제출물로 회수 · 🎒 공부 Gym으로 복습(학생 프로그램 QR)
+  · v2.78 정답률 60% 아래 문항은 다음 시간 교과서 수업 길 ① 다시 꺼내기 맨 앞에 저절로 나옵니다(최근 3주)
     → "보충 후 확인"에서 해결한 문항을 누르면 학생 기록(교과 세특)에 "보충 학습 뒤 스스로 해결" 근거가 남습니다.
   · 저장 "tt_mcheck_v1" {list:[{id,name,date,lv,seed,items:[{type,q,a,std}]}], res:{평가id:{학급id:{번호:{r:{문항:1|0}, fix:{문항:1}, ab}}}}}
 -->
@@ -158,7 +159,7 @@
     $("side").innerHTML = '<div class="box"><h3>📢 다시 설명할 문항 <span class="muted">정답률 60% 아래</span></h3>'
       + (low.length ? "<ul>" + low.map(function(o){ return '<li><b class="low">' + o.x.p + "%</b> " + esc(label(q.items[o.i], o.i)) + "</li>"; }).join("") + '</ul><button type="button" class="btn" id="toJ">📒 수업 기록장 메모에 넣기</button>' : '<div class="muted">없음 (채점하면 자동으로 나옵니다)</div>') + "</div>"
       + '<div class="box"><h3>🔁 보충 대상 ' + st.wrong.length + '명 <span class="muted">해결 ' + fixN + " / " + totalW + "문항</span></h3>"
-      + (st.wrong.length ? "<ul>" + st.wrong.slice(0, 12).map(function(w){ return "<li>" + w.s.no + " " + esc(w.s.name || "") + ' <span class="muted">' + w.w.map(function(i){ return i + 1; }).join(", ") + "번</span></li>"; }).join("") + (st.wrong.length > 12 ? "<li class=\"muted\">…</li>" : "") + '</ul><button type="button" class="btn primary" id="supp">🔁 보충 학습지 인쇄 (틀린 유형만)</button><button type="button" class="btn" id="toSub">📦 제출물로 회수</button><button type="button" class="btn" id="goFix">보충 후 확인하기 →</button>' : '<div class="muted">틀린 학생이 없으면 비어 있습니다.</div>') + "</div>"
+      + (st.wrong.length ? "<ul>" + st.wrong.slice(0, 12).map(function(w){ return "<li>" + w.s.no + " " + esc(w.s.name || "") + ' <span class="muted">' + w.w.map(function(i){ return i + 1; }).join(", ") + "번</span></li>"; }).join("") + (st.wrong.length > 12 ? "<li class=\"muted\">…</li>" : "") + '</ul><button type="button" class="btn primary" id="supp">🔁 보충 학습지 인쇄 (틀린 유형만)</button><button type="button" class="btn" id="toSub">📦 제출물로 회수</button><button type="button" class="btn" id="goFix">보충 후 확인하기 →</button><a class="btn" href="../stuprog/?p=g&amp;from=mcheck" title="틀린 유형을 학생이 스스로 반복 — 공부 Gym QR 띄우기">🎒 공부 Gym으로 복습</a>' : '<div class="muted">틀린 학생이 없으면 비어 있습니다.</div>') + "</div>"
       + '<div class="box"><h3>🔗 이어지는 곳</h3><div class="muted">해결 표시는 ✍️ 학생 기록(교과 세특)으로 · 점수는 ⋯ → 점수 복사로 모둠 편성·수행평가에 붙여 넣기</div></div>';
     var tj = $("toJ"); if(tj) tj.onclick = function(){ toJournal(low); };
     var sp = $("supp"); if(sp) sp.onclick = function(){ supplement(st.wrong); };

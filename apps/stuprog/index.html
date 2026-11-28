@@ -82,6 +82,11 @@
       + (p.x.length ? '<div class="bt bt2">' + p.x.map(function(x){ return '<a class="btn primary" href="' + esc(x[1]) + '">' + esc(x[0]) + "</a>"; }).join("") + "</div>" : "")
       + "</section>";
   }).join("");
+  /* v2.78 피드백 고리: 형성평가 보충에서 왔으면 그 프로그램 칸을 빛내고 한 줄 안내 (?p=g&from=mcheck) */
+  (function(){ var q = new URLSearchParams(location.search), id = q.get("p"), el = id && m.querySelector('.pc[data-p="' + id + '"]'); if(!el) return;
+    el.style.outline = "3px solid var(--accent)"; el.style.outlineOffset = "2px";
+    if(q.get("from") === "mcheck"){ var t = document.createElement("p"); t.className = "sb"; t.style.cssText = "font-weight:800;color:var(--accent);margin:4px 0 0"; t.textContent = "🔁 형성평가 보충 — 틀린 유형은 공부 Gym 수학 PT실에서 하루 10분 반복해요 · QR을 띄워 주세요"; el.querySelector(".hd div").appendChild(t); }
+    try{ el.scrollIntoView({block: "nearest"}); }catch(e){} })();
   m.addEventListener("click", function(e){
     var b = e.target.closest("[data-a]"); if(!b) return;
     var p = P.filter(function(x){ return x.id === b.closest(".pc").dataset.p; })[0];
