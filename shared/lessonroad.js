@@ -11,7 +11,7 @@
   "use strict";
   if(window.TT_ROAD) return;
   var K = window.TT_LESSONKIT || {steps: [], units: {}}, KEY = "tt_road_v1";
-  var LABOF = {PRIME: "sieve", PYTH: "pyth", QE: "qe", QF: "qe", FACT: "qe", PROB: "prob", STAT1: "scatter", STAT2: "scatter"};
+  var LABOF = {PRIME: "sieve", LE: "balance", INV: "invprop", BASIC: "tridet", PLANE: "circle", STAT1: "hist", SYS: "sys", TRI: "center", QUAD: "para", PYTH: "pyth", PROB: "prob", ROOT: "sqrt", QE: "qe", FACT: "qe", QF: "vertex", TRIG: "trig", CIRCLE: "inscribed", STAT2: "mean"};   // v2.79
   var CSS = ".rd{display:flex;flex-direction:column;gap:10px;height:100%;min-height:0;color:#111}"
     + ".rd .pane{flex:1;min-height:0;display:grid;gap:10px}"
     + ".rd .box{background:#fff;border:1.5px solid #e3e6ea;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}"

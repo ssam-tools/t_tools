@@ -34,7 +34,7 @@
     STAT1: [["tong", "우리 반 자료로 히스토그램·도수분포다각형"], ["kosis", "실제 국가통계 자료로 그래프 읽기"]],
     STAT2: [["tong", "상자 그림·산점도 그리기"], ["kosis", "실제 자료로 상관관계 찾기"]]
   };
-  var LAB = {PRIME: "sieve", PYTH: "pyth", QE: "qe", QF: "qe", FACT: "qe", PROB: "prob", STAT1: "scatter", STAT2: "scatter", LF: "graph", INV: "graph", SYS: "graph"};
+  var LAB = {PRIME: "sieve", LE: "balance", INV: "invprop", BASIC: "tridet", PLANE: "circle", STAT1: "hist", SYS: "sys", TRI: "center", QUAD: "para", PYTH: "pyth", PROB: "prob", ROOT: "sqrt", QE: "qe", FACT: "qe", QF: "vertex", TRIG: "trig", CIRCLE: "inscribed", STAT2: "mean", LF: "graph"};   // v2.79
   function host(u){ try{ return new URL(u).hostname.replace(/^www\./, ""); }catch(e){ return ""; } }
   var EMB = /(^|\.)(geogebra\.org|desmos\.com|algeomath\.kr)$/;
   /* 이 차시 도구 목록: code(단원), res(이 쪽 📎 자료 [{t,u}]), opt.sites(수업용 사이트 포함) */

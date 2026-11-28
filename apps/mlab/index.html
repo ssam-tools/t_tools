@@ -25,10 +25,11 @@
 <style>
   main{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;padding:10px!important;min-height:0}
   nav.labs{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;overflow:auto}
-  nav.labs button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer}
-  nav.labs button b{display:block;font-size:15px}
-  nav.labs button small{color:var(--sub);font-size:12px}
-  nav.labs button[aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
+  nav.labs .seg button{padding:6px 4px;font-size:13px}
+  nav.labs>button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer}
+  nav.labs>button b{display:block;font-size:15px}
+  nav.labs>button small{color:var(--sub);font-size:12px}
+  nav.labs>button[aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
   #host{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:0;display:flex;flex-direction:column}
   @media (max-width:800px){ body{height:auto!important;overflow:auto!important} main{grid-template-columns:1fr} #host{min-height:520px} }
 </style>
@@ -44,13 +45,19 @@
 <script src="../../shared/mathlab.js"></script>
 <script>
 (function(){
-  var L = TT_LAB.list, cur = (location.hash.slice(1) || L[0].id);
+  /* v2.79 학년 탭(중1·중2·중3·공통): 한 학년만 보여 스크롤 없이 · 지금 실험의 학년이 처음에 열림 · 마지막 학년 기억 */
+  var L = TT_LAB.list, cur = (location.hash.slice(1) || L[0].id), G = [["1", "중1"], ["2", "중2"], ["3", "중3"], ["0", "공통"]];
+  var me = L.filter(function(x){ return x.id === cur; })[0], g = me ? String(me.g) : (TT.store.get("tt_mlab_g", null) || "1");
   function draw(){
-    document.getElementById("labs").innerHTML = L.map(function(x){ return '<button data-id="' + x.id + '" aria-current="' + (x.id === cur) + '"><b>' + x.ic + " " + x.n + "</b><small>중" + x.g + " · " + x.d + "</small></button>"; }).join("");
+    var tabs = '<div class="seg wide" role="tablist" style="flex:none">' + G.map(function(x){ var n = L.filter(function(l){ return String(l.g) === x[0]; }).length; return '<button type="button" data-g="' + x[0] + '" aria-pressed="' + (g === x[0]) + '">' + x[1] + ' <small style="opacity:.7">' + n + "</small></button>"; }).join("") + "</div>";
+    document.getElementById("labs").innerHTML = tabs + L.filter(function(x){ return String(x.g) === g; }).map(function(x){ return '<button data-id="' + x.id + '" aria-current="' + (x.id === cur) + '"><b>' + x.ic + " " + x.n + "</b><small>" + x.d + "</small></button>"; }).join("");
     TT_LAB.mount(document.getElementById("host"), cur); history.replaceState(null, "", "#" + cur);
   }
-  document.getElementById("labs").onclick = function(e){ var b = e.target.closest("[data-id]"); if(b){ cur = b.dataset.id; draw(); } };
-  addEventListener("hashchange", function(){ var h = location.hash.slice(1); if(h && h !== cur && L.some(function(x){ return x.id === h; })){ cur = h; draw(); } });
+  document.getElementById("labs").onclick = function(e){
+    var t = e.target.closest("[data-g]"); if(t){ g = t.dataset.g; TT.store.set("tt_mlab_g", g); var f = L.filter(function(x){ return String(x.g) === g; })[0]; if(f) cur = f.id; draw(); return; }
+    var b = e.target.closest("[data-id]"); if(b){ cur = b.dataset.id; draw(); }
+  };
+  addEventListener("hashchange", function(){ var h = location.hash.slice(1), x = L.filter(function(z){ return z.id === h; })[0]; if(x && h !== cur){ cur = h; g = String(x.g); draw(); } });
   draw();
 })();
 </script>

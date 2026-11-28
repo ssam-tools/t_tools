@@ -37,7 +37,7 @@ def check():
     return dead
 
 # ---------- 2) 큰 변화 때 설명서 그림 다시 찍기 ----------
-PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/", "journal": "apps/journal/", "group": "apps/group/",
+PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/", "journal": "apps/journal/", "group": "apps/group/", "mlab": "apps/mlab/#center",
       "tardy": "apps/tardy/", "report": "apps/tardy/?tab=report", "stucard": "apps/stucard/", "counsel": "apps/tardy/?tab=counsel",
       "voice": "apps/voice/", "record": "apps/record/", "school": "apps/school/", "lib": "apps/lib/", "settings": "index.html#settings",
       "a-admin": "apps/admin/", "a-setup": "apps/setup/?make"}
