@@ -27,6 +27,10 @@
     if(id === "photo") return {ic: "📥", t: "반 사진 여기로", s: "명렬표 순서대로 이름이 붙어요", drop: 1};
     if(!hasRoster() && id !== "roster" && tool("roster")) return {ic: "👥", t: "명렬표부터 넣기", s: "나이스 학생 명단 파일을 여기로 끌어와도 돼요", href: BASE + tool("roster").href};
     if((id === "book" || id === "journal" || id === "timetable") && TT.timetable && TT.timetable.has && !TT.timetable.has() && tool("timetable") && id !== "timetable") return {ic: "🕘", t: "내 시간표 넣기", s: "컴시간 화면을 붙여 넣기", href: BASE + tool("timetable").href};
+    if(id === "group"){ try{ var Ga = TT.store.get("tt_group_v2", null), u0 = (TT.store.get("tt_ui_v1", {}) || {}).last || {}, gid = u0.group || (TT.roster.load() || {}).home, gc = Ga && Ga.c && Ga.c[gid] && Ga.c[gid].cur, wk = gc ? Math.floor((Date.now() - gc.at) / 6048e5) : -1;
+      if(gc && wk >= 4) return {ic: "🧩", t: "모둠을 정한 지 " + wk + "주", s: "단원이 바뀌었다면 새로 짤 때예요", href: ""}; if(!gc) return {ic: "📥", t: "성적일람표 여기로", s: "고르게·수준별 편성에 (저장 안 함)", drop: 1}; }catch(e){} }   // v2.77
+    if((id === "class" || id === "book") && TT.groups){ try{ var u1 = (TT.store.get("tt_ui_v1", {}) || {}).last || {}, cid = u1.class || (TT.roster.load() || {}).home, g1 = cid && TT.store.get("tt_group_v2", null), c1 = g1 && g1.c && g1.c[cid] && g1.c[cid].cur;
+      if(c1 && Date.now() - c1.at > 42 * 864e5 && tool("group")) return {ic: "🧩", t: "새 모둠 짤 때예요", s: "지금 모둠을 정한 지 " + Math.floor((Date.now() - c1.at) / 6048e5) + "주", href: BASE + tool("group").href}; }catch(e){} }
     if(id === "record" && (m === 11 || m === 12 || m === 1 || m === 7)) return {ic: "🔍", t: "나이스 기재 점검", s: "글자 수 · 빠진 학생을 한 번에", href: ""};
     return null;
   }
@@ -203,6 +207,7 @@
   /* ── ③ 파일 던지기 ── */
   var ROUTES = [
     {id: "advisor", re: /일람표|성적\s*일람/, nm: "진학 추천 · 성적 넣기"},
+    {id: "group", nm: "모둠 편성 · 성적"},                                // v2.77 모둠 편성 화면에서 던진 일람표는 그 화면으로
     {id: "bonus", re: /수상\s*경력|창의적\s*체험|창체|가산점/, nm: "가산점 계산"},
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
@@ -229,6 +234,7 @@
     TT.ui.toast("🦉 파일을 살펴보는 중…");
     var R = [];
     for(var i = 0; i < L.length; i++){ var r = byName(L[i]) || await byContent(L[i]); R.push(r); }
+    if(hereId() === "group") R = R.map(function(r){ return r && r.id === "advisor" ? RT("group") : r; });   // v2.77
     var ids = R.map(function(r){ return r ? r.id : ""; }), one = ids.every(function(x){ return x && x === ids[0]; }) ? R[0] : null;
     if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = RT("bonus");   // 가산점 양식은 이름이 제각각
     if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = RT("merge");   // 모르는 문서 여러 개 → 합치기

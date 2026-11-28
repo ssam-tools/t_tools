@@ -72,6 +72,7 @@
     <select id="aSel" aria-label="평가 고르기"></select>
     <button type="button" class="btn primary" id="newA">＋ 새 평가</button>
     <button type="button" class="btn" id="editA">✎ 채점 기준</button>
+    <button type="button" class="btn" id="grpM" aria-pressed="false" hidden title="모둠 과제: 한 학생에게 매기면 같은 모둠 모두에게 같은 점수 (모둠 편성의 지금 모둠)">🧩 모둠 채점</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
@@ -129,7 +130,8 @@
     var a = A();
     if(!a){ m.innerHTML = '<div class="empty"><div class="big">📊</div><div><b>수행평가를 만들어 주세요.</b><br>채점 기준(항목·수준·점수)을 한 번 만들면 모든 반에 같이 씁니다.<br>점수형과 수준형(상·중·하) 모두 됩니다.</div><button type="button" class="btn primary" id="first">＋ 새 평가 만들기</button></div>'; $("first").onclick = function(){ editor(null); }; return; }
     var B = box(), head = "<tr><th>번호</th><th>이름</th>" + a.items.map(function(it){ return "<th>" + esc(it.name) + "<small>" + (a.mode === "score" ? (it.pts && it.pts.length ? Math.max.apply(null, it.pts) : it.max) + "점" : a.levels.join("·")) + "</small></th>"; }).join("") + "<th>" + (a.mode === "score" ? "합계<small>/ " + maxSum(a) + "</small>" : "수준") + "</th><th style=\"width:30%\">관찰 한 줄 <small>→ 학생 기록(교과 세특)</small></th><th>결시</th></tr>";
-    var rows = cls.students.map(function(s){
+    var GN = TT.groups ? TT.groups.now(cls.id) : null; $("grpM").hidden = !GN; if(!GN) GM = false; $("grpM").setAttribute("aria-pressed", GM);   // v2.77
+    var rows = (GM ? cls.students.slice().sort(function(x, y){ return (TT.groups.of(cls.id, x.no) - TT.groups.of(cls.id, y.no)) || x.no - y.no; }) : cls.students).map(function(s){
       var r = B[s.no] || {}, v = r.v || {};
       var cells = a.items.map(function(it, i){
         var opts = a.mode === "score" ? (it.pts || []) : a.levels;
@@ -137,7 +139,7 @@
         return '<td><span class="lv">' + opts.map(function(o, j){ var val = a.mode === "score" ? o : o; return '<button type="button" data-no="' + s.no + '" data-i="' + i + '" data-v="' + esc(val) + '" aria-pressed="' + (String(v[i]) === String(val)) + '" title="' + esc(a.levels[j] || "") + (it.desc && it.desc[j] ? " · " + esc(it.desc[j]) : "") + '">' + esc(a.mode === "score" ? o : o) + "</button>"; }).join("") + "</span></td>";
       }).join("");
       var t = total(a, r);
-      return '<tr class="' + (r.ab ? "ab" : "") + '"><td>' + s.no + '</td><td class="nm">' + esc(s.name || "") + "</td>" + cells + '<td class="tot">' + (t == null ? "" : t) + '</td><td><input class="obs" data-no="' + s.no + '" maxlength="300" value="' + esc(r.obs || "") + '" placeholder="예: 두 가지 풀이를 비교해 설명함"></td><td><button type="button" class="abb" data-ab="' + s.no + '" aria-pressed="' + !!r.ab + '">결시</button></td></tr>';
+      return '<tr class="' + (r.ab ? "ab" : "") + '"><td>' + s.no + '</td><td class="nm">' + esc(s.name || "") + (GM ? (function(gi){ return gi < 0 ? "" : ' <small style="font-weight:800;color:' + TT.groups.color(gi) + '">' + TT.groups.name(gi) + "</small>"; })(TT.groups.of(cls.id, s.no)) : "") + "</td>" + cells + '<td class="tot">' + (t == null ? "" : t) + '</td><td><input class="obs" data-no="' + s.no + '" maxlength="300" value="' + esc(r.obs || "") + '" placeholder="예: 두 가지 풀이를 비교해 설명함"></td><td><button type="button" class="abb" data-ab="' + s.no + '" aria-pressed="' + !!r.ab + '">결시</button></td></tr>';
     }).join("");
     m.innerHTML = '<div class="tw"><table class="g"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div><div class=\"stat\" id=\"stat\"></div>";
     stat();
@@ -148,15 +150,22 @@
     $("stat").innerHTML = "<span>" + esc(a.name) + " · " + esc(a.date) + "</span><span>채점 완료 <b>" + done + "</b> / " + (n - ab) + "명</span><span>결시 <b>" + ab + "</b></span>" + (a.mode === "score" && cnt ? "<span>평균 <b>" + (sum / cnt).toFixed(1) + "</b> / " + maxSum(a) + "</span>" : "");
   }
   function rec(no){ var B = box(); return B[no] = B[no] || {v: {}}; }
+  /* v2.77 🧩 모둠 채점: 켜져 있으면 같은 모둠(결시 제외) 모두에게 같은 값 */
+  var GM = false;
+  function mates(no, i, v){
+    if(!GM || !TT.groups) return false; var G0 = TT.groups.now(cls.id), gi = TT.groups.of(cls.id, no); if(!G0 || gi < 0) return false;
+    G0.groups[gi].forEach(function(n){ if(String(n) === String(no)) return; var r = rec(n); if(r.ab) return; r.v = r.v || {}; r.v[i] = v; }); return true;
+  }
+  $("grpM").onclick = function(){ GM = !GM; render(); TT.ui.toast(GM ? "🧩 모둠 채점: 한 명에게 매기면 같은 모둠 모두에게 같은 점수예요 (모둠 순서로 보여요)" : "한 명씩 채점으로 돌아왔어요"); };
   $("m").addEventListener("click", function(e){
     var b = e.target.closest(".lv button");
-    if(b){ var r = rec(b.dataset.no); r.v = r.v || {}; r.v[b.dataset.i] = String(r.v[b.dataset.i]) === b.dataset.v ? null : (A().mode === "score" ? +b.dataset.v : b.dataset.v); save(); refreshRow(b); return; }
+    if(b){ var r = rec(b.dataset.no); r.v = r.v || {}; r.v[b.dataset.i] = String(r.v[b.dataset.i]) === b.dataset.v ? null : (A().mode === "score" ? +b.dataset.v : b.dataset.v); if(mates(b.dataset.no, b.dataset.i, r.v[b.dataset.i])){ save(); render(); return; } save(); refreshRow(b); return; }
     var x = e.target.closest("[data-ab]");
     if(x){ var r2 = rec(x.dataset.ab); r2.ab = !r2.ab; save(); render(); }
   });
   $("m").addEventListener("change", function(e){
     var t = e.target;
-    if(t.classList.contains("num")){ var r = rec(t.dataset.no); r.v = r.v || {}; var a = A(), it = a.items[t.dataset.i], v = t.value === "" ? null : Math.max(0, Math.min(+it.max || 100, +t.value)); r.v[t.dataset.i] = v; t.value = v == null ? "" : v; save(); refreshRow(t); }
+    if(t.classList.contains("num")){ var r = rec(t.dataset.no); r.v = r.v || {}; var a = A(), it = a.items[t.dataset.i], v = t.value === "" ? null : Math.max(0, Math.min(+it.max || 100, +t.value)); r.v[t.dataset.i] = v; t.value = v == null ? "" : v; if(mates(t.dataset.no, t.dataset.i, v)){ save(); render(); return; } save(); refreshRow(t); }
     if(t.classList.contains("obs")){ var r3 = rec(t.dataset.no); r3.obs = t.value.trim(); save(); obsNote(+t.dataset.no, r3.obs); TT.ui.toast(r3.obs ? "관찰을 학생 기록(교과 세특)에도 넣었습니다." : "관찰을 지웠습니다."); }
   });
   function refreshRow(el){

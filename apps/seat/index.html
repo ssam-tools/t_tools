@@ -84,6 +84,7 @@
     <label>칸 <input type="number" id="nc" min="1" max="10"></label>
     <button class="btn primary" id="shuf">🎲 무작위</button>
     <button class="btn" id="order">번호순</button>
+    <button class="btn" id="byGrp" hidden title="모둠 편성의 지금 모둠끼리 붙어 앉게 (모둠마다 이웃한 자리)">🧩 모둠대로</button>
     <span class="seg mode"><button class="btn" id="lockM" aria-pressed="false" title="누른 자리를 고정 — 무작위 때 그대로">🔒 고정</button></span>
     <button class="btn" id="flip" aria-pressed="false">👀 학생 쪽에서 보기</button>
     <button class="btn" id="print">🖨 인쇄</button>
@@ -199,7 +200,21 @@
       + '<div class="pb"><div class="pl">' + (flip ? grid + front : front + grid) + '</div><div class="pn" style="--cols:' + (L.length > 34 ? 2 : 1) + '"><h3>명단 (' + L.length + "명)</h3>" + L.map(function(x){ return "<div><span>" + esc(x.no) + "</span>" + esc(x.name) + "</div>"; }).join("") + "</div></div>";
     setTimeout(function(){ window.print(); }, 50);
   };
-  TT.ui.classSelect($("clsSel"), "seat", function(c){ cls = c; sel = -1; draw(); });
+  /* v2.77 🧩 모둠대로: 모둠을 2열씩 묶음 단위로 앞에서부터 채움 (책상 모둠 배치) */
+  $("byGrp").onclick = function(){
+    var G0 = cls && TT.groups ? TT.groups.now(cls.id) : null; if(!G0) return;
+    TT.ui.confirm("모둠대로 앉히기", "지금 모둠(" + G0.groups.length + "모둠)끼리 붙어 앉도록 자리표를 다시 채웁니다. 고정도 풀립니다.", "모둠대로", function(){
+      var s = cur(), L = nos(), seats = [], i, k; for(i = 0; i < s.r * s.c; i++) seats.push("");
+      var bw = 2, bh = Math.max(2, Math.ceil((G0.size || 4) / 2)), cols = Math.max(1, Math.floor(s.c / bw)), placed = {};
+      G0.groups.forEach(function(g, gi){
+        var br = Math.floor(gi / cols) * bh, bc = (gi % cols) * bw, j = 0;
+        for(var r = br; r < br + bh && r < s.r; r++) for(var c = bc; c < bc + bw && c < s.c; c++){ if(j < g.length && L.indexOf(String(g[j])) >= 0){ seats[r * s.c + c] = String(g[j]); placed[g[j]] = 1; } j++; }
+      });
+      L.forEach(function(no){ if(!placed[no]){ k = seats.indexOf(""); if(k >= 0) seats[k] = no; } });   // 자리가 모자라거나 모둠에 없는 학생은 빈자리에
+      s.seats = seats; s.lock = {}; put(s); sel = -1; draw(); TT.ui.toast("🧩 모둠끼리 붙어 앉았어요 · 두 자리를 눌러 바꿀 수 있어요");
+    });
+  };
+  TT.ui.classSelect($("clsSel"), "seat", function(c){ cls = c; sel = -1; $("byGrp").hidden = !(c && TT.groups && TT.groups.now(c.id)); draw(); });
 })();
 </script>
 </body>

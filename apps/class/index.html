@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
-<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}  .gmem{font-size:clamp(10.5px,1.5vh,12.5px);color:var(--sub);text-align:center;line-height:1.3;max-height:3.9em;overflow:hidden}
+</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
 <!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
@@ -331,7 +332,8 @@
   }
   function renderPick(){
     var stage = h("div", "stage"); stage.appendChild(h("div", "light"));
-    var hint = h("div", "hint", P.last.length ? "" : "누가 나올까요?"), nm = h("div", "nm", P.last.length === 1 ? label(P.last[0]) : P.last.length ? "" : "?");
+    var hint = h("div", "hint", P.last.length ? "" : "누가 나올까요?"), nm = h("div", "nm", P.lastG != null && P.last.length ? TT.groups.name(P.lastG) : P.last.length === 1 ? label(P.last[0]) : P.last.length ? "" : "?");
+    if(P.lastG != null && P.last.length){ nm.style.color = TT.groups.color(P.lastG); hint.textContent = "🧩 이 모둠 발표! · 아래 단추로 모둠원 모두에게 한 번에 기록"; }
     stage.appendChild(hint); stage.appendChild(nm);
     if(P.last.length > 1){ var many = h("div", "many"); P.last.forEach(function(s, i){ var c = h("div", "c", label(s)); c.style.animationDelay = (i * .25) + "s"; many.appendChild(c); }); stage.appendChild(many); }
     var acts = h("div", "acts2");
@@ -352,7 +354,8 @@
       mx.onchange = function(){ var v = Math.max(2, Math.min(99, parseInt(mx.value, 10) || 30)); C.numMax = v; saveC(); P.used = {}; P.off = {}; P.last = []; render(); };
       row.appendChild(mx); row.appendChild(h("span", "muted", "번까지 ·"));
     }
-    var go = btn("🎲 뽑기", "primary go", function(){ roll(stage, nm, hint, acts); }); row.appendChild(go);
+    var go = btn("🎲 뽑기", "primary go", function(){ P.lastG = null; roll(stage, nm, hint, acts); }); row.appendChild(go);
+    if(gnow() && !pc().num) row.appendChild(btn("🧩 모둠 뽑기", "go", function(){ rollGroup(stage, nm, hint, acts); }));   // v2.77 모둠 발표·모둠 기록
     row.appendChild(h("span", "muted", "한 번에"));
     var n = h("select", "num"); [1,2,3,4,5].forEach(function(i){ var o = h("option", "", i + "명"); o.value = i; n.appendChild(o); }); n.value = P.n; n.onchange = function(){ P.n = +n.value; }; row.appendChild(n);
     function ck(lbl, key, tip){ var l = h("label", "chk"); l.title = tip; var c = h("input"); c.type = "checkbox"; c.checked = P[key]; c.onchange = function(){ P[key] = c.checked; render(); }; l.appendChild(c); l.appendChild(document.createTextNode(lbl)); row.appendChild(l); }
@@ -395,6 +398,25 @@
         P.last = win; P.rolling = false; stage.classList.remove("rolling");
         render(); var nm2 = m.querySelector(".stage .nm"); if(nm2){ nm2.classList.add("pop"); }
         fanfare(); confetti(m.querySelector(".stage"));
+      }
+    })();
+  }
+  /* 🧩 모둠 뽑기: 지금 모둠 중 덜 뽑힌 모둠에서 — 뽑힌 모둠원 모두 [👍 발표]·[⭐ 잘함]·[✍️ 한 줄]로 한 번에 기록 */
+  function rollGroup(stage, nm, hint, acts){
+    var G0 = gnow(); if(!G0 || P.rolling) return; ac();
+    var pk = C.gpicks = C.gpicks || {}, k = code(cls), cnt = pk[k] = pk[k] || {}, n = G0.groups.length, min = Infinity, L = [];
+    for(var i = 0; i < n; i++){ var c = cnt[i] || 0; if(c < min){ min = c; L = [i]; } else if(c === min) L.push(i); }
+    var win = L[rnd(L.length)], t = 0, delay = 60, total = 1800 + rnd(500);
+    P.rolling = true; stage.classList.add("rolling"); acts.innerHTML = ""; var mm = stage.querySelector(".many"); if(mm) mm.remove();
+    hint.textContent = "어느 모둠일까요?"; nm.classList.remove("pop"); nm.classList.add("roll");
+    (function step(){
+      var r = rnd(n); nm.textContent = TT.groups.name(r); nm.style.color = TT.groups.color(r); tick();
+      t += delay; delay = Math.min(420, delay * 1.12);
+      if(t < total) setTimeout(step, delay);
+      else{
+        cnt[win] = (cnt[win] || 0) + 1; saveC();
+        P.lastG = win; P.last = G0.groups[win].map(function(no){ return cls.students.filter(function(s){ return String(s.no) === String(no); })[0]; }).filter(Boolean);
+        P.rolling = false; stage.classList.remove("rolling"); render(); var nm2 = m.querySelector(".stage .nm"); if(nm2) nm2.classList.add("pop"); fanfare(); confetti(m.querySelector(".stage"));
       }
     })();
   }
@@ -463,7 +485,11 @@
 
   /* ================= 모둠 점수 (막대 높이로 한눈에) ================= */
   var COLORS = ["#4c8bf5", "#f5634c", "#35b56a", "#f2a516", "#9b5de5", "#00b8a9", "#ef476f", "#6c757d"];
-  function sc(){ var k = code(cls) || "_"; var o = C.scores[k]; if(!o){ o = C.scores[k] = {g: []}; for(var i = 0; i < 4; i++) o.g.push({name: (i + 1) + "모둠", score: 0}); } return o; }
+  function gnow(){ return cls && TT.groups ? TT.groups.now(cls.id) : null; }   // v2.77 모둠 편성에서 정한 지금 모둠
+  function sc(){ var k = code(cls) || "_"; var o = C.scores[k]; if(!o){ o = C.scores[k] = {g: []}; for(var i = 0; i < 4; i++) o.g.push({name: (i + 1) + "모둠", score: 0}); }
+    var G0 = gnow(); if(G0 && o.g.length !== G0.groups.length){ while(o.g.length < G0.groups.length) o.g.push({name: (o.g.length + 1) + "모둠", score: 0}); o.g.length = G0.groups.length; saveC(); }   // 모둠 수를 지금 모둠에 맞춤
+    return o; }
+  function gmem(i){ var G0 = gnow(); if(!G0 || !G0.groups[i]) return ""; return G0.groups[i].map(function(no){ var s = cls.students.filter(function(x){ return String(x.no) === String(no); })[0]; return C.mask || !s ? no : s.name; }).join(" · "); }
   function renderScore(){
     var o = sc(), max = Math.max(5, Math.ceil(Math.max.apply(null, o.g.map(function(g){ return g.score; })) * 1.25) + 1), top = Math.max.apply(null, o.g.map(function(g){ return g.score; }));
     var bars = h("div", "bars");
@@ -478,7 +504,7 @@
       var nm = h("input", "gname"); nm.value = g.name; nm.maxLength = 10; nm.setAttribute("aria-label", "모둠 이름"); nm.onchange = function(){ g.name = nm.value.trim() || (i + 1) + "모둠"; saveC(); };
       var pm = h("div", "gpm"); var mi = h("button", "", "−"); mi.type = "button"; mi.onclick = function(){ add(i, -1); }; var pl = h("button", "p", "+"); pl.type = "button"; pl.onclick = function(){ add(i, 1); };
       pm.appendChild(mi); pm.appendChild(pl);
-      col.appendChild(tr); col.appendChild(nm); col.appendChild(pm); bars.appendChild(col);
+      col.appendChild(tr); col.appendChild(nm); var gm = gmem(i); if(gm){ var mm = h("div", "gmem", gm); mm.title = gm; col.appendChild(mm); } col.appendChild(pm); bars.appendChild(col);
     });
     m.appendChild(bars);
     var row = h("div", "row");
@@ -488,7 +514,7 @@
     row.appendChild(n); row.appendChild(h("span", "sp"));
     row.appendChild(btn("점수 0으로", "", function(){ TT.ui.confirm("모둠 점수 초기화", "이 반의 모둠 점수를 모두 0으로 돌립니다.", "초기화", function(){ o.g.forEach(function(g){ g.score = 0; }); saveC(); render(); }); }));
     m.appendChild(row);
-    info.textContent = "막대를 누르거나 ＋를 누르면 1점 · 가장 높은 모둠에 👑 · 반마다 따로 저장";
+    info.textContent = (gnow() ? "🧩 모둠 편성의 지금 모둠으로 · " : "모둠 편성에서 [✅ 이 모둠으로]를 누르면 모둠원이 막대 아래에 나와요 · ") + "막대나 ＋를 누르면 1점 · 가장 높은 모둠에 👑 · 반마다 따로 저장";
   }
   function add(i, d){ var o = sc(); o.g[i].score = Math.max(0, o.g[i].score + d); saveC(); if(d > 0) tone(880, .12, "triangle", .15); render(); }
 

@@ -41,6 +41,7 @@ PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/"
       "tardy": "apps/tardy/", "report": "apps/tardy/?tab=report", "stucard": "apps/stucard/", "counsel": "apps/tardy/?tab=counsel",
       "voice": "apps/voice/", "record": "apps/record/", "school": "apps/school/", "lib": "apps/lib/", "settings": "index.html#settings",
       "a-admin": "apps/admin/", "a-setup": "apps/setup/"}
+ACT = {"group": "document.getElementById('make').click(); setTimeout(function(){ document.getElementById('save').click(); }, 300)"}   # 그림 찍기 전에 누를 것
 PHONE = {"m-home": "index.html", "m-tardy": "apps/tardy/"}
 
 import datetime
@@ -66,7 +67,9 @@ def shoot():
                 full = (ROOT / path).resolve()
                 if full.is_dir(): full = full / "index.html"
                 pg.goto(full.as_uri() + "?demo=1" + ("&" + rest if rest else "") + h, wait_until="load", timeout=30000)
-                pg.wait_for_timeout(3500); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+                pg.wait_for_timeout(3500)
+                if name in ACT: pg.evaluate(ACT[name]); pg.wait_for_timeout(1200)
+                pg.keyboard.press("Escape"); pg.add_style_tag(content="#tt-toast{display:none!important}"); pg.wait_for_timeout(300)
                 tmp = SHOTS / (name + ".png"); pg.screenshot(path=str(tmp)); ctx.close()
                 im = Image.open(tmp).convert("RGB"); tmp.unlink()
                 if max(ImageStat.Stat(im.convert("L")).stddev) < 12:      # 거의 빈 화면 → 바꾸지 않음

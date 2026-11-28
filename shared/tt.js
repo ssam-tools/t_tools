@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.76.0";
+  var VERSION = "2.77.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1178,5 +1178,15 @@ var TT = (function(){
   /* v2.52 🛡️ 관리자 모드인 창이면 어느 화면에서나 맨 위 표시(shared/admin.js) */
   try{ if(sessionStorage.getItem("ttadm_s") && !document.querySelector('script[src*="shared/admin.js"]')){ var as = document.createElement("script"); as.src = BASE + "shared/admin.js?v=" + VERSION; as.defer = true; document.head.appendChild(as); } }catch(e){}
 
-  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip}, util: util, ui: ui, backup: backup };
+  /* v2.77 지금 모둠 (PLAN_수업정비 3·4단계): 모둠 편성에서 [✅ 이 모둠으로]를 누르면 반마다 번호만 저장 "tt_group_v2"
+     {v:2, c:{학급id:{cur:{at, size, groups:[["1","5",…],…], roles:{번호:역할}}, hist:[{at, groups, roles}], sex:{번호:"남"|"여"}, opt:{…}}}}
+     교실 도구(모둠 점수·모둠 뽑기) · 교과서 ⑤ 나누고 가르치기 · 수행평가 모둠 채점 · 수업 기록(모둠 기록)이 TT.groups.now(학급id)로 함께 씁니다. */
+  var groups = {
+    KEY: "tt_group_v2",
+    now: function(id){ var a = store.get("tt_group_v2", null), c = a && a.c && id && a.c[id]; return c && c.cur && c.cur.groups && c.cur.groups.length ? c.cur : null; },
+    of: function(id, no){ var g = groups.now(id); if(!g) return -1; for(var i = 0; i < g.groups.length; i++) if(g.groups[i].indexOf(String(no)) >= 0) return i; return -1; },
+    name: function(i){ return (i + 1) + "모둠"; },
+    color: function(i){ return ["#2f6fb5", "#c98108", "#c4553f", "#2e7d4f", "#7a4fb5", "#0f7f8c", "#a23b72", "#5a6b1f", "#8a5a2b", "#3b4652"][i % 10]; }
+  };
+  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, groups: groups, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip}, util: util, ui: ui, backup: backup };
 })();

@@ -87,7 +87,7 @@ var TT_TOOLS = [
   {id:"remote", icon:"📱", cat:"teach", menu:"class", group:"teach", noRail:true, short:"리모컨", name:"수업 리모컨", desc:"휴대폰으로 교실 화면의 교과서를 넘기고 확대·단계·타이머·번호 뽑기·목표 띄우기 (보관함 연결 필요).", href:"apps/remote/", ready:true},
   {id:"journal",icon:"📒", cat:"teach", menu:"class", group:"teach", short:"수업 기록", name:"수업 기록", old:"수업 기록장", desc:"수업 진도와 학생 활동을 반별로 기록합니다.", href:"apps/journal/", ready:true, room:true},
   {id:"class", pc:true,  icon:"🧰", cat:"teach", menu:"class", group:"teach", short:"교실 도구", name:"교실 도구", old:"수업 도구", desc:"칠판(모눈·좌표평면) · 뽑기 · 타이머 · 모둠 점수 · 소음 신호등.", href:"apps/class/", ready:true, room:true},
-  {id:"group", pc:true,  icon:"🧩", cat:"teach", menu:"class", group:"teach", short:"모둠 편성", name:"모둠 편성", desc:"조건에 맞게 모둠과 좌석을 편성합니다.", href:"apps/group/", ready:true, room:true, months:[3], season:["start"]},
+  {id:"group", pc:true,  icon:"🧩", cat:"teach", menu:"class", group:"teach", short:"모둠 편성", name:"모둠 편성", old:"조 편성", desc:"반만 고르면 명단·오늘 결석은 저절로 · 무작위·고르게·수준별 · 역할 돌리기 · 칠판에 띄우기 · 정한 모둠은 교실 도구·교과서·수행평가·수업 기록에서 함께.", href:"apps/group/", ready:true, room:true, months:[3], season:["start"]},
   /* ── 수업 · 평가 ── */
   {id:"stuprog", icon:"🎒", cat:"teach", menu:"class", group:"teach", short:"학생 프로그램", name:"학생 프로그램", desc:"학생 휴대폰용 공부 Gym(쌤비 PT) · 중학 개념지도(수학) · 국어 근육 — 큰 QR · 인쇄용 · 교실 함께 읽기 · 결과 모으기.", href:"apps/stuprog/", ready:true, room:true},
   {id:"sites",  icon:"🌐", cat:"teach", menu:"class", group:"teach", noRail:true, short:"사이트", name:"자주 가는 사이트", desc:"많이 쓰는 사이트를 수업용·업무용·개인용으로 모아 두기 · 📌 고정하면 첫 화면에 단추로 · 교실 기기에는 수업용만.", href:"apps/sites/", ready:true, room:true},

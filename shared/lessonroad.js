@@ -108,15 +108,22 @@
           + (c.onTool ? '<button class="go" data-rd-tool="' + i + '">열기</button><button class="go" data-rd-tq="' + i + '">📱 학생에게</button>' : '<a class="go" href="' + esc(x.u) + '" target="_blank" rel="noopener" style="text-decoration:none">↗ 열기</a>') + "</div>"; }).join("") + "</div>" : "")
       + "</div>" + (lab ? '<div class="box"><h3>🧪 수학 실험실 <small>인터넷 없이 동작</small></h3><div class="lab" id="rdLab" data-lab="' + lab + '"></div></div>' : "") + "</div>";
   }
+  /* v2.77 지금 모둠 (모둠 편성 → TT.groups): 반 코드(303)로 명렬표 반을 찾아 모둠을 가져옴 */
+  function gnow(code){
+    try{ if(!window.TT || !TT.groups || !code) return null; var d = TT.roster.load(), L = TT.roster.classes(d) || [];
+      var c = L.filter(function(x){ return String(x.id) === String(code) || (x.grade && x.cls && String(x.grade * 100 + +x.cls) === String(code)); })[0];
+      return c ? TT.groups.now(c.id) : null; }catch(e){ return null; }
+  }
   function s5(c){
+    var G0 = gnow(c.cls);
     var k = K.units[c.code], s = st(c.code), m = k ? k.s5.mission : {task: "오늘 배운 개념을 짝에게 1분 동안 설명해 보세요. 예를 하나 꼭 들어요.", words: ["오늘 배운 낱말", "예 하나", "왜 그런지"], ans: "설명을 들은 짝이 한 문장으로 다시 말해 보면 확인돼요."};
     var talk = k ? k.s5.talk : "오늘 배운 것 중 가장 헷갈리는 부분은 어디인가요? 짝과 이유를 나눠 보세요.";
     var nos = c.nos || [];
-    return '<div class="pane" style="grid-template-columns:1fr 1.25fr .7fr"><div class="box"><h3>💬 짝 토의 <small>2~3분</small></h3><div class="big" style="font-size:clamp(17px,1.8vw,26px)">' + esc(talk) + "</div>"
+    return '<div class="pane" style="grid-template-columns:1fr 1.25fr .7fr"><div class="box"><h3>💬 ' + (G0 ? "모둠 토의 <small>" + G0.groups.length + "모둠 · 2~3분</small>" : "짝 토의 <small>2~3분</small>") + "</h3>" + '<div class="big" style="font-size:clamp(17px,1.8vw,26px)">' + esc(talk) + "</div>"
       + '<div class="talk"><p class="T"><b>선생님</b>짝과 30초씩 번갈아 말해 볼게요. 정답보다 이유가 중요해요.</p><p class="T"><b>선생님</b>(발표 뒤) 방금 설명에서 가장 좋았던 한마디는 무엇이었나요?</p></div></div>'
       + '<div class="box"><h3>🧑‍🏫 1분 설명 미션 <small>A가 설명 → 역할 바꾸기</small></h3><div class="big" style="font-size:clamp(17px,1.8vw,26px)">' + esc(m.task) + "</div>" + tmrHtml()
       + '<div class="none">듣는 친구는 아래 말이 나오면 손가락을 하나씩 펴요</div><div class="words">' + m.words.map(function(w, i){ return '<button data-rd-w="' + i + '" aria-pressed="' + !!s.words[i] + '">' + esc(w) + "</button>"; }).join("") + "</div>" + reveal(s, "m", "풀이 보기", esc(m.ans)) + "</div>"
-      + '<div class="box"><h3>🎯 발표 뽑기</h3>' + (nos.length ? '<div class="pick" id="rdPick">' + (PICK.now ? PICK.now + "번" : "?") + '</div><button class="go y" data-rd-pick="1">뽑기</button><div class="none">한 번 뽑힌 번호는 이 시간에 다시 안 나와요 (' + PICK.used.length + "/" + nos.length + ')</div>' : '<div class="none">반을 고르면 그 반 번호로 뽑아요 (교과서·수업 모드에서)</div>') + "</div></div>";
+      + '<div class="box"><h3>🎯 발표 뽑기</h3>' + (nos.length ? '<div class="pick" id="rdPick"' + (PICK.g != null && G0 ? ' style="color:' + TT.groups.color(PICK.g) + '"' : "") + ">" + (PICK.g != null && G0 ? TT.groups.name(PICK.g) : PICK.now ? PICK.now + "번" : "?") + "</div>" + (PICK.g != null && G0 && G0.groups[PICK.g] ? '<div class="none" style="text-align:center;font-weight:800">' + G0.groups[PICK.g].map(function(n){ return n + "번"; }).join(" · ") + "</div>" : "") + '<button class="go y" data-rd-pick="1">뽑기</button>' + (G0 ? '<button class="go y" data-rd-gpick="1" title="모둠 편성의 지금 모둠에서 — 덜 뽑힌 모둠 먼저">🧩 모둠 뽑기</button>' : "") + '<div class="none">한 번 뽑힌 번호는 이 시간에 다시 안 나와요 (' + PICK.used.length + "/" + nos.length + ')</div>' : '<div class="none">반을 고르면 그 반 번호로 뽑아요 (교과서·수업 모드에서)</div>') + "</div></div>";
   }
   function s6(c){
     var k = K.units[c.code], s = st(c.code), ex = k ? {q: esc(k.s6.exit.q), a: esc(k.s6.exit.a)} : quiz(c.code, today() + "exit");
@@ -143,13 +150,14 @@
   function again(){ if(CTX && CTX.redraw) CTX.redraw(); else if(HOST) render(HOST, CTX); }
   function tick(){ TM.left = Math.max(0, TM.left - 1); var e = document.getElementById("rdTm"); if(e){ e.textContent = Math.floor(TM.left / 60) + ":" + pad(TM.left % 60); e.className = TM.left ? "" : "end"; } if(!TM.left){ clearInterval(TM.iv); TM.iv = 0; try{ var A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(); o.frequency.value = 880; o.connect(A.destination); o.start(); o.stop(A.currentTime + .4); }catch(e2){} } }
   function click(e){
-    var b = e.target.closest("[data-rd-open],[data-rd-w],[data-rd-c],[data-rd-t],[data-rd-pick],[data-rd-mode],[data-rd-end],[data-rd-tool],[data-rd-tq]"); if(!b || !CTX) return;
+    var b = e.target.closest("[data-rd-open],[data-rd-w],[data-rd-c],[data-rd-t],[data-rd-pick],[data-rd-gpick],[data-rd-mode],[data-rd-end],[data-rd-tool],[data-rd-tq]"); if(!b || !CTX) return;
     var s = st(CTX.code), d = b.dataset;
     if(d.rdOpen){ s.open[d.rdOpen] = 1; again(); return; }
     if(d.rdW != null){ s.words[d.rdW] = !s.words[d.rdW]; again(); return; }
     if(d.rdC != null){ s.can[d.rdC] = !s.can[d.rdC]; again(); return; }
     if(d.rdT){ clearInterval(TM.iv); TM.iv = 0; if(d.rdT !== "stop"){ TM.left = +d.rdT; TM.iv = setInterval(tick, 1000); } again(); return; }
-    if(d.rdPick){ var nos = (CTX.nos || []).filter(function(n){ return PICK.used.indexOf(n) < 0; }); if(!nos.length){ PICK.used = []; nos = CTX.nos.slice(); } PICK.now = nos[Math.floor(Math.random() * nos.length)]; PICK.used.push(PICK.now); again(); return; }
+    if(d.rdGpick){ var G1 = gnow(CTX.cls); if(!G1) return; PICK.gu = PICK.gu || []; var gs = []; for(var gi = 0; gi < G1.groups.length; gi++) if(PICK.gu.indexOf(gi) < 0) gs.push(gi); if(!gs.length){ PICK.gu = []; for(gi = 0; gi < G1.groups.length; gi++) gs.push(gi); } PICK.g = gs[Math.floor(Math.random() * gs.length)]; PICK.gu.push(PICK.g); again(); return; }
+    if(d.rdPick){ PICK.g = null; var nos = (CTX.nos || []).filter(function(n){ return PICK.used.indexOf(n) < 0; }); if(!nos.length){ PICK.used = []; nos = CTX.nos.slice(); } PICK.now = nos[Math.floor(Math.random() * nos.length)]; PICK.used.push(PICK.now); again(); return; }
     if(d.rdMode){ CTX.onMode && CTX.onMode(+d.rdMode); return; }
     if(d.rdTool != null){ CTX.onTool && CTX.onTool(+d.rdTool, "open"); return; }
     if(d.rdTq != null){ CTX.onTool && CTX.onTool(+d.rdTq, "qr"); return; }
