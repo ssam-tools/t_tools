@@ -180,7 +180,7 @@
     + "@media (max-width:899px),(max-height:459px){"
     + "  #sbHero .top .sp:has(.meChip){display:flex;align-items:flex-end;line-height:1.2}"   // v2.79.2 애칭과 날짜의 글자 아래선을 맞춤(아래 정렬)
     + "  #sbHero .top .sp:has(.meChip) .meChip{align-items:flex-end;line-height:1.2;min-height:0!important;height:auto}#sbHero .top .sp:has(.meChip) .meChip svg{margin-bottom:-1px}"
-    + "  #sbHero .top:has(.meChip) > .fav,#sbHero .top:has(.meChip) > details.more{position:relative;top:5px}"
+    + "  #sbHero .top:has(.meChip) > .fav,#sbHero .top:has(.meChip) > details.more{position:relative;top:4px}"
     + "  #sbHero .top:has(.meChip) > .fav,#sbHero .top:has(.meChip) > details.more > summary{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}#sbHero .top:has(.meChip) > details.more{margin-left:-6px!important;display:flex!important;align-items:center;height:36px;line-height:1}"
     + "  #sbHero .top:has(.meChip) > details.more > summary{font-size:0!important;position:relative;color:var(--t-sub)}#sbHero .top:has(.meChip) > details.more > summary::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:currentColor;box-shadow:-7px 0 0 currentColor,7px 0 0 currentColor}"   // v2.79.6 ⋯ 를 글꼴과 상관없이 칸 한가운데 점 세 개로   // v2.79.6 ☆ · ⋯ 사이를 좁게   // v2.79.5 ☆ · ⋯ 도 이름·날짜 글자 높이에 맞춤
     + "  #sbHero .top .sp:has(.meChip) > .lg,#sbHero .top .sp:has(.meChip) > .st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
