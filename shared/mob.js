@@ -154,6 +154,14 @@
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(function(g){ return evRow(g, td, G7, true); }).join("") + "</div>"
       : none("이번 주 일정이 없어요.");
     h += "</section>";
+    /* v2.80 ④ 📝 내 메모 — 📌 고정 먼저 + 최근, 최대 3줄 · 없으면 칸을 숨김 (적는 곳은 홈 '말로 기록' · 검색창 '- 생각') */
+    if(!room()){
+      var MO = (TT.store.get("tt_memo_v1", null) || {}).items || [];
+      MO = MO.filter(function(x){ return x && !x.del; }).sort(function(a, b){ return (!!b.pin - !!a.pin) || (b.at - a.at); });
+      if(MO.length) h += '<section class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
+        + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
+            return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
+    }
     /* ④ 바로가기 */
     var C = [["ext", "phone", "내선번호"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
@@ -231,7 +239,7 @@
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
     if(!ph()) return;
-    var a = e.target.closest("[data-mq],[data-mf],[data-mh],[data-mt],#mobView a[href],#mobHead .bk");
+    var a = e.target.closest("[data-mq],[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
     if(!a) return;
     if(a.matches("#mobHead .bk")){                                       // 뒤로: 쌤 노트 안에서 왔으면 브라우저 뒤로, 아니면 원래 탭
       if(document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1){ e.preventDefault(); history.back(); }
@@ -245,6 +253,7 @@
     try{ sessionStorage.setItem("mob_from", view()); }catch(x){}
     if(a.dataset.mq){ e.preventDefault(); write(a.dataset.mq); return; }
     if(a.dataset.mh){ e.preventDefault(); if(window.TT_HUB) TT_HUB.open(a.dataset.mh); return; }
+    if(a.dataset.mmo || a.dataset.mf === "memo"){ e.preventDefault(); if(window.TT_MEMO) TT_MEMO.open(a.dataset.mmo || ""); else TT.ui.toast("메모장을 여는 중이에요 — 잠시 뒤 다시 눌러 주세요"); return; }   // v2.80
     var f = a.dataset.mf; if(!f) return;
     e.preventDefault();
     var go = {ext: "apps/school/?tab=ext", board: "apps/school/?tab=board", safe: "apps/school/?tab=safe", lib: "apps/lib/", card: "apps/stucard/"}[f];
@@ -270,7 +279,8 @@
   });
   function draw(){ if(HOME) drawHome(); else { drawTool(); tidy(); } }
   window.addEventListener("hashchange", function(){ if(HOME) drawHome(); });
-  window.addEventListener("tt-board", function(){ if(HOME && ph() && view() === "find") drawHome(); });   // 업무판 일정이 늦게 오면 다시
+  window.addEventListener("tt-board", function(){ if(HOME && ph() && view() === "find") drawHome(); });
+  window.addEventListener("tt-memo-change", function(){ if(HOME && ph() && view() === "find" && !(document.activeElement && document.activeElement.id === "sbQ2")) drawHome(); });   // v2.80 메모를 고치면 찾기 탭도   // 업무판 일정이 늦게 오면 다시
   setInterval(function(){ if(HOME && ph() && view() === "find" && !document.hidden && !(document.activeElement && document.activeElement.id === "sbQ2")) drawHome(); }, 60000);   // 지금 교시 · 남은 분
   window.addEventListener("popstate", function(){ if(HOME) drawHome(); });
   try{ window.matchMedia("(max-width:760px)").addEventListener("change", draw); }catch(e){}

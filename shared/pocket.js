@@ -8,6 +8,7 @@
   "use strict";
   if(!window.TT || window.TT_POCKET) return;
   var BASE = TT.BASE || "./", CRM = !!TT.classroom, DOW = "일월화수목금토";
+  if(!CRM && !window.TT_MEMO && !document.querySelector('script[src*="shared/memo.js"]')){ var mms = document.createElement("script"); mms.src = BASE + "shared/memo.js?v=" + (TT.VERSION || ""); mms.onload = function(){ redraw(); }; document.head.appendChild(mms); }   // v2.80 📝 내 메모
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -69,9 +70,23 @@
     if(ib && ib.k === "late") L.push(ib);
     if(t) L.push(t);
     if(ib && ib.k !== "late") L.push(ib);
+    var mo = memoItem(); if(mo) L.push(mo);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
     return L;
   }
+  /* v2.80 📝 내 메모: 맨 아래 띠의 [📝 메모 n]은 늘 보이고, 자리가 남으면 가장 최근(📌 먼저) 메모 한 줄도 — 누르면 메모장 */
+  function memoItem(){
+    var M = window.TT_MEMO; if(!M || M.room) return null;
+    var x = M.list()[0]; if(!x) return null;
+    return {ic: x.pin ? "📌" : x.au ? "🎙️" : "💡", t: M.first(x.t) || "소리 메모", s: "📝 최근 메모 · " + M.when(x.at), memo: 1, k: "memo"};
+  }
+  function memoBtn(){
+    var M = window.TT_MEMO; if(!M || M.room) return "";
+    var n = M.list().length;
+    return '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + n + '개 — 누르면 메모장 · 검색창에 - 하고 적으면 바로 메모">📝 <span>메모' + (n ? " <b>" + n + "</b>" : "") + "</span></button>";
+  }
+  function fat(){ var n = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0; return n >= 30 ? 1.3 : n >= 15 ? 1.2 : n >= 6 ? 1.12 : n >= 1 ? 1.05 : 1; }   // 메모가 쌓일수록 주머니가 불룩
+  window.addEventListener("tt-memo-change", function(){ redraw(); });
   var dragOn = false;
   /* v2.75 주머니 크게: 메뉴 아래 남는 자리를 채움 — 자리만큼 항목을 더 보여 주고, 모자라면 뒤에서부터 숨김(fit)
      숨기는 순서: 4~6번째 항목 → 3번째 → 머리글 → 2번째 → 파일 놓는 띠 (첫 항목은 늘 보임) */
@@ -80,14 +95,14 @@
     if(dragOn) return '<div class="sbNote sbPk drop" data-pkdrop aria-label="쌤비 주머니 — 파일 놓는 곳"><b>📥 여기 놓으세요</b><small>쌤비가 알아보고 맞는 도구에 넣어요</small></div>';
     if(pend) return pendHTML();
     last = items(tips, opt).slice(0, 6);
-    var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip"; }).length;
+    var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip" && x.k !== "memo"; }).length, fz = fat();
     return '<div class="sbNote sbPk full" data-pkdrop aria-label="쌤비 주머니">'
-      + '<div class="pkh" data-pri="11"><b>👜 쌤비 주머니</b>' + (n ? '<em title="챙길 것">' + n + "</em>" : "") + "</div>"
+      + '<div class="pkh" data-pri="11"><b><span class="pkbag" style="--fat:' + fz + '"' + (fz > 1 ? ' title="메모가 쌓여 불룩해졌어요"' : "") + '>👜</span> 쌤비 주머니</b>' + (n ? '<em title="챙길 것">' + n + "</em>" : "") + "</div>"
       + last.map(function(x, i){
         var tip = esc(x.t + (x.s ? " · " + x.s : ""));
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
       }).join("")
-      + '<button type="button" class="pkd" data-pkpick data-pri="9" title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>파일은 여기로 던지기</span></button>'
+      + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
       + "</div>";
   }
   function fit(){
@@ -106,9 +121,11 @@
     var b = e.target.closest && e.target.closest("#sbRail [data-pk]"); if(b){
       e.preventDefault(); var x = last[+b.getAttribute("data-pk")]; if(!x) return;
       if(x.drop){ TT.ui.toast("📥 파일을 쌤비 주머니로 끌어다 놓으세요 — 알맞은 곳에 넣어 드려요"); return; }
+      if(x.memo){ if(window.TT_MEMO) TT_MEMO.open(); return; }
       if(x.href) location.href = x.href; else if(x.s) TT.ui.toast(x.t + " · " + x.s);
       return;
     }
+    if(e.target.closest && e.target.closest("#sbRail [data-pkmemo]")){ e.preventDefault(); if(window.TT_MEMO) TT_MEMO.open(); return; }
     var pk = e.target.closest && e.target.closest("#sbRail [data-pkpick]"); if(pk){
       e.preventDefault(); var inp = document.createElement("input"); inp.type = "file"; inp.multiple = true;
       inp.onchange = function(){ if(inp.files && inp.files.length) route(inp.files); }; inp.click(); return;
@@ -190,6 +207,7 @@
   function rec(q){
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
+    if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
     if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return [];
     var a = attRow(t); if(a) return [a];
     var s = stuRows(t); if(s.length) return s;
@@ -199,8 +217,23 @@
   function wrapFind(){
     if(!window.TT_FIND || !TT_FIND.rows || TT_FIND.__pk) return;
     var o = TT_FIND.rows;
-    TT_FIND.rows = function(q){ var R = o.apply(this, arguments) || [], has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, x = rec(q).filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : false; }); return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
+    TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
+      var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, x = rec(q).filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : false; }); return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
     TT_FIND.__pk = 1;
+  }
+  /* v2.80 홈 검색: '입력' 칸에 💡 메모 — 날짜·할 일 말이 없으면 메모가 맨 앞(Enter = 메모), 있으면 할 일 다음 · 맞는 메모는 '📝 내 메모'로 찾기 */
+  function memoRows(t, R){
+    var M = window.TT_MEMO; if(!M || M.room || CRM || t.length < 2) return R;
+    var row = M.rowFor(t), H = M.hits(t), i = -1;
+    R = R.slice();
+    for(var k = 0; k < R.length; k++){ if(R[k] && R[k].h === "입력"){ i = k; break; } }
+    if(row){
+      var clear = /까지|마감|제출|챙기|보내기|올리기|해야|회의|연락/.test(t) || (window.TT_FIND && TT_FIND.parseDate && (TT_FIND.parseDate(t) || {}).date);
+      if(i < 0) R.push({h: "입력"}, row);
+      else R.splice(i + (clear ? 2 : 1), 0, row);
+    }
+    if(H.length){ var j = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ j = z; break; } } var G = [{h: "📝 내 메모"}].concat(H); if(j === 0){ var e = 1; while(e < R.length && !R[e].h) e++; R.splice.apply(R, [e, 0].concat(G)); } else if(j > 0) R.splice.apply(R, [j, 0].concat(G)); else R = R.concat(G); }
+    return R;
   }
   wrapFind(); window.addEventListener("load", wrapFind); setTimeout(wrapFind, 1500);
 

@@ -246,7 +246,8 @@
       var v = q.value.trim(); if(!v){ h.search(""); return; }
       if(h.parse && h.parse(v)){ q.value = ""; sync(); return; }          // v2.44 "3번 지각" → 말풍선에서 저장 확인
       if(v.charAt(0) === "+" && v.length > 1) v = "할 일: " + v.replace(/^\+\s*/, "");   // v2.7: "+ 할 일" = 할 일 넣기 (도구 화면 검색창과 같게)
-      if(/^(종례|할\s*일|todo|소식)\s*[:：]/i.test(v) && window.TT_FIND && TT_FIND.rows){ var r = TT_FIND.rows(v).filter(function(r){ return !r.h && !r.bag && r.go; })[0]; if(r){ r.go(); q.value = ""; sync(); h.search(""); return; } }
+      if(v.charAt(0) === "-" && v.length > 1) v = "메모: " + v.replace(/^-\s*/, "");   // v2.80 "- 생각" = 바로 메모
+      if(/^(종례|할\s*일|todo|소식|메모)\s*[:：]/i.test(v) && window.TT_FIND && TT_FIND.rows){ var r = TT_FIND.rows(v).filter(function(r){ return !r.h && !r.bag && r.go; })[0]; if(r){ r.go(); q.value = ""; sync(); h.search(""); return; } }
       if(h.query() === v) h.run(); else h.search(v);
     });
     x.addEventListener("click", function(){ q.value = ""; sync(); var h = SH(); if(h) h.search(""); q.focus(); });
@@ -522,7 +523,7 @@
     function ph(){ var p = prov(); both(function(i){ i.placeholder = p.ph || "찾기"; }); }
     function recent(){ var o = TT.store.get(RK, null) || {}; return (o[prov().key || "all"] || []).slice(0, 4); }
     function remember(v){
-      v = String(v || "").trim(); if(v.length < 2 || v.charAt(0) === "+" || /^\d+$/.test(v)) return;
+      v = String(v || "").trim(); if(v.length < 2 || v.charAt(0) === "+" || v.charAt(0) === "-" || /^\d+$/.test(v)) return;
       var o = TT.store.get(RK, null) || {}, k = prov().key || "all", L = (o[k] || []).filter(function(x){ return x !== v; });
       L.unshift(v); o[k] = L.slice(0, 6);
       try{ if(TT.joy && TT.joy.count) TT.joy.count("find"); }catch(e){}   // 배지 '검색창으로 찾기 50번'
@@ -546,11 +547,18 @@
       q = String(v == null ? "" : v); var t = q.trim(), p = prov();
       if(!t){ try{ p.clear && p.clear(); }catch(e){} res = null; paint(); return; }
       if(t.charAt(0) === "+"){ try{ p.clear && p.clear(); }catch(e){} show(todoRow(t)); return; }
+      if(t.charAt(0) === "-"){ try{ p.clear && p.clear(); }catch(e){} var mr = window.TT_MEMO && TT_MEMO.rowFor(t); res = mr ? {n: null, rows: [mr]} : {n: null, rows: [], note: "- 다음에 메모를 적어 주세요"}; sel = 0; paint(); return; }   // v2.80 바로 메모
       if(/^\d{1,4}$/.test(t) && p.page){ show({n: null, rows: [{ic: "↪", tx: "<b>" + t + "쪽</b>으로 가기", sub: "Enter", go: function(){ p.page(+t); }}]}); return; }
       try{ p.find(t); }catch(e){ show({n: 0, rows: [], note: "찾지 못했어요"}); }
     }
     function show(r){
       if(r && !prov().step && window.TT_POCKET && q.trim()){ var x = TT_POCKET.rec(q); if(x.length){ r = {n: r.n || null, i: r.i, busy: r.busy, note: "", more: r.more, rows: x.concat(r.rows || [])}; } }   // v2.74 ✏️ 기록 칩을 맨 위에
+      if(r && !prov().step && window.TT_MEMO && q.trim().length >= 2 && !/^[+\-]/.test(q.trim())){                       // v2.80 💡 메모: 기록·찾은 것이 없으면 맨 위(Enter = 메모), 있으면 맨 아래 · 맞는 메모도 찾기
+        var mr2 = TT_MEMO.rowFor(q), H = TT_MEMO.hits(q.trim()), RR = (r.rows || []).slice(), none = !RR.length;
+        if(H.length) RR = RR.concat(H);
+        if(mr2){ if(none) RR.unshift(mr2); else RR.push(mr2); }
+        r = {n: none && mr2 && !r.busy ? null : r.n, i: r.i, busy: r.busy, note: RR.length ? "" : r.note, more: r.more, rows: RR};
+      }
       res = r || null; sel = 0; paint();
     }
     function paint(){
@@ -572,13 +580,13 @@
         b.innerHTML = h; b.hidden = !h;
       });
     }
-    function pick(k){ var r = res && res.rows && res.rows[k]; if(!r || !r.go) return; remember(q); try{ r.go(); }catch(e){} }
+    function pick(k){ var r = res && res.rows && res.rows[k]; if(!r || !r.go) return; if(!r.memo) remember(q); try{ r.go(); }catch(e){} }   // v2.80 메모 글은 '최근 찾기'에 남기지 않음
     function clear(){ both(function(i){ i.value = ""; }); run(""); }
     function wire(k){
       var i = inp(k), b = box(k); if(!i || !b) return;
       i.addEventListener("focus", function(){ act = k; if(!i.value) paint(); });
       i.addEventListener("blur", function(){ setTimeout(function(){ if(!q.trim()) paint(); }, 200); });
-      i.addEventListener("input", function(){ act = k; both(function(o){ if(o !== i) o.value = i.value; }); clearTimeout(T); var v = i.value; paint(); T = setTimeout(function(){ run(v); }, /^\s*\+/.test(v) ? 0 : 220); });
+      i.addEventListener("input", function(){ act = k; both(function(o){ if(o !== i) o.value = i.value; }); clearTimeout(T); var v = i.value; paint(); T = setTimeout(function(){ run(v); }, /^\s*[+\-]/.test(v) ? 0 : 220); });
       i.addEventListener("keydown", function(e){
         if(e.isComposing) return;
         var p = prov(), n = res && res.rows ? res.rows.length : 0;
@@ -591,8 +599,8 @@
         if(e.key !== "Enter") return;
         e.preventDefault(); clearTimeout(T);
         var v = i.value.trim(); if(!v) return;
-        if(v !== q.trim()){ run(i.value); if(v.charAt(0) !== "+" && !/^\d{1,4}$/.test(v)) return; }
-        if(v.charAt(0) === "+" || (/^\d{1,4}$/.test(v) && p.page)){ pick(0); return; }
+        if(v !== q.trim()){ run(i.value); if(v.charAt(0) !== "+" && v.charAt(0) !== "-" && !/^\d{1,4}$/.test(v)) return; }
+        if(v.charAt(0) === "+" || v.charAt(0) === "-" || (/^\d{1,4}$/.test(v) && p.page)){ pick(0); return; }
         if(p.step && res && res.n){ remember(v); p.step(e.shiftKey ? -1 : 1); return; }
         if(n) pick(sel);
       });

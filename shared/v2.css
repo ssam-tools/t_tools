@@ -922,6 +922,13 @@ html.mob .mobF .ftt .p.past{opacity:.45}
 html.mob .mobF .ml{font-size:14.5px;line-height:1.5}
 html.mob .mobF .ml small{color:var(--t-sub);font-size:12px}
 html.mob .mobF .fev{display:flex;flex-direction:column}
+/* v2.80 📝 내 메모 (찾기 탭 · 이번 주 일정 아래, 최대 3줄) */
+html.mob .mobF .fml{display:flex;flex-direction:column}
+html.mob .mobF .fml button{display:flex;align-items:baseline;gap:8px;width:100%;padding:6px 0;border:0;border-top:1px dashed var(--t-line);background:none;font:inherit;font-size:14.5px;color:var(--t-ink);text-align:left;cursor:pointer}
+html.mob .mobF .fml button:first-child{border-top:0;padding-top:0}
+html.mob .mobF .fml button i{font-style:normal;font-size:12px;flex:none}
+html.mob #mobView .mobF .fml button b{flex:1;min-width:0;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mob .mobF .fml button small{flex:none;font-size:12px;color:var(--t-sub)}
 html.mob .mobF .fev .r{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-top:1px dashed var(--t-line);font-size:14.5px}
 html.mob .mobF .fev .r:first-child{border-top:0;padding-top:0}
 html.mob .mobF .fev .r small{flex:none;width:52px;color:var(--t-sub);font-size:12.5px}
@@ -1075,6 +1082,8 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   #sbRail .sbPk.full{gap:3px;padding:7px 7px 7px;background:var(--t-accent-soft);border-left:3px solid var(--t-accent)}
   #sbRail .sbPk .pkh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 4px 2px}
   #sbRail .sbPk .pkh b{font-size:12px;font-weight:800;color:var(--t-accent);letter-spacing:.2px}
+  #sbRail .sbPk .pkbag{display:inline-block;transform:scale(var(--fat,1));transform-origin:50% 85%;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}   /* v2.80 메모가 쌓일수록 불룩 */
+  #sbRail .sbPk .k-memo b{font-weight:600}
   #sbRail .sbPk .pkh em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--t-accent);border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 5px}
   #sbRail .sbPk.full .pk{background:var(--t-card);padding:6px 7px;gap:7px}
   #sbRail .sbPk.full .pk:hover{box-shadow:0 0 0 1.5px var(--t-accent)}
@@ -1085,6 +1094,11 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   #sbRail .sbPk.full .k-quote b,#sbRail .sbPk.full .k-tip b,#sbRail .sbPk.full .k-info b{font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   #sbRail .sbPk .pkd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border:1.5px dashed var(--t-accent);background:transparent;color:var(--t-accent);border-radius:9px;padding:6px 6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   #sbRail .sbPk .pkd:hover{background:var(--t-card)}
+  #sbRail .sbPk .pkf{display:flex;gap:4px}   /* v2.80 맨 아래 띠: [📝 메모 n] [📥 파일 던지기] */
+  #sbRail .sbPk .pkf .pkd{flex:1;min-width:0;white-space:nowrap}
+  #sbRail .sbPk .pkm{flex:none;display:flex;align-items:center;gap:4px;border:1.5px solid var(--t-line);background:var(--t-card);color:var(--t-ink);border-radius:9px;padding:6px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #sbRail .sbPk .pkm b{color:var(--t-accent)}
+  #sbRail .sbPk .pkm:hover{border-color:var(--t-accent)}
   #sbRail .sbPk .off{display:none!important}
   #sbRail .sbPk.lite .pk small{display:none}
   #sbRail.noteMini .sbPk.full .p2{display:flex}#sbRail.noteMini .sbPk.full .p1 small{display:block}
