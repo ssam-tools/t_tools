@@ -168,7 +168,7 @@
       else h += '<div class="tla"><span class="ls">' + (J ? "수업 기록에 차시 목록을 넣으면 지난 기록이 나옵니다." : "수업 기록을 쓰면 지난 진도와 메모가 나옵니다.") + "</span></div>";
       var c0 = +focus.cls > 100 ? +focus.cls : 0;
       h += '</div><div class="tbtns">'   // 순서: 📖 자료 열기 → ✏️ 수업 기록(초록)
-        + (c0 && !TT.classroom ? '<a class="tbtn p" href="apps/book/?lesson=1&c=' + c0 + '" title="교과서 · 개념 정리 · 교과서 문제 · 도전 문제">📖 자료 열기' + (bl ? " <small>p." + bl.p + "부터</small>" : "") + "</a>" : "")
+        + (c0 && !TT.classroom ? '<a class="tbtn p" href="apps/book/?c=' + c0 + '" title="교과서 · 개념 정리 · 교과서 문제 · 도전 문제">📖 자료 열기' + (bl ? " <small>p." + bl.p + "부터</small>" : "") + "</a>" : "")
         + '<a class="tbtn rec" href="apps/journal/">✏️ ' + TN("journal", "", "수업 기록") + "</a></div></div>";
     }else{
       h += '<div class="tnone"><p>' + (weekday ? (today.length ? (miss.length ? "오늘 수업이 끝났어요. 기록을 확인해 주세요." : "✔ 오늘 수업 끝" + (J ? " · 기록 완료" : "")) : "오늘은 수업이 없습니다.") : "주말입니다. 아래는 월요일 수업이에요.") + "</p></div>";
@@ -921,7 +921,7 @@
         now.unit = un || (bl && bl.u) || ""; now.page = bl ? bl.p : "";
         now.prog = !P ? null : P.done ? {done: P.done} : P.skip ? {skip: P.skip} : P.nL ? {last: P.last || "", now: P.now} : null;
         now.memo = P && P.memo ? P.memo.replace(/\s+/g, " ") : "";
-        now.book = c0 ? "apps/book/?lesson=1&c=" + c0 : "";   // v2.81 교실 기기도 그 반 수업 모드로 바로
+        now.book = c0 ? "apps/book/?c=" + c0 : "";   // v2.81.3 홈에서는 그 반 교과서 화면으로 (수업 모드는 교과서 화면의 [▶ 수업 모드]로)
       }
       if(miss.length){ var lm = miss[miss.length - 1], mp = null; try{ mp = progOf(J, lm, td); }catch(e){} now.miss = {n: lm.n, cls: clsName(lm), count: miss.length, end: lm.end, subj: lm.subj || "", now: mp && mp.now ? mp.now : ""}; }   // v2.44 브리핑: 방금 끝난 수업이면 쌤비가 진도를 물어봄
       now.list = today.map(function(s){ return {n: s.n, cls: clsName(s), c: +s.cls > 100 ? +s.cls : 0, start: s.start, end: s.end, chg: !!s.chg}; });

@@ -86,7 +86,7 @@
       var cls = "sdP" + (now ? " now" : "") + (past ? " past" : "") + (s ? "" : " free") + (s && s.chg ? " chg" : "");
       var miss = s && past && !done, tail = !s ? "" : now ? "<em>지금</em>" : done ? '<em class="ok">✓</em>' : miss ? '<span class="miss">기록</span>' : "<em>" + p.t + "</em>";
       var main = s ? "<b>" + esc(clsTxt(s)) + "</b><small>" + esc(s.subj || "") + (s.chg ? " · 교체" : "") + "</small>" : '<small>공강</small>';
-      var href = miss ? "apps/journal/" : s && +s.cls > 100 ? "apps/book/?lesson=1&c=" + (+s.cls) : "";
+      var href = miss ? "apps/journal/" : s && +s.cls > 100 ? "apps/book/?c=" + (+s.cls) : "";
       h += (href ? '<a class="' + cls + '" href="' + href + '" title="' + p.n + "교시 " + esc(clsTxt(s)) + (miss ? " 수업 기록하기" : " 자료 열기") + '">' : '<div class="' + cls + '">')
         + '<span class="n">' + p.n + "</span>" + '<span class="c">' + main + "</span>" + tail + (href ? "</a>" : "</div>");
     });

@@ -45,9 +45,12 @@
     function r(item, line, sub, o){ o = o || {}; return {item: item, deco: deco, open: !!o.open, sleep: !!o.sleep, listen: !!o.listen, line: line, sub: sub || ""}; }
     if(TT.classroom){                                                   // 교실 기기: 내 할 일·퇴근 도장 없이 수업 안내만
       var who = TT.classroom.name || "";
+      /* v2.81.3 교실 기기에 시간표·명렬표가 안 왔을 때: 다른 보관함 ID로 열었거나, 내 기기가 아직 보관함에 올리지 않은 것 → 이유를 바로 알려 줌 */
+      var noTT = !N.has, noRo = false; try{ noRo = !TT.roster.classes().some(function(c){ return c.students && c.students.length; }); }catch(e){}
+      if(noTT || noRo) return r("book", (noTT && noRo ? "시간표와 명렬표가" : noTT ? "시간표가" : "명렬표가") + " 이 보관함에 없어요.", "내 기기(교무실 PC)의 설정 → 시작 세팅 → 내 기기 연결에 나오는 보관함 ID로 열었는지 확인해 주세요. 이름 + 번호로 열면 저절로 맞아요.");
       var pn = N.prog && N.prog.now ? N.prog.now : N.unit || "";          // v2.81 내 수업을 말풍선에서 바로
       if(N.cur) return r("shh", N.n + "교시 " + N.cls + " 수업 중이에요.", (pn ? "이번 차시: " + pn + " · " : "") + "끝까지 " + N.left + "분");
-      if(N.has && N.n) return r("book", (who ? who + " 선생님, " : "") + "다음은 " + N.n + "교시 " + N.cls + (pn ? " · " + pn : "") + "이에요.", (N.left <= 180 ? N.left + "분 뒤 시작 · " : "") + "아래 단추로 바로 수업을 시작해요.");
+      if(N.has && N.n) return r("book", (who ? who + " 선생님, " : "") + "다음은 " + N.n + "교시 " + N.cls + (pn ? " · " + pn : "") + "이에요.", (N.left <= 180 ? N.left + "분 뒤 시작 · " : "") + "아래 단추로 그 반 교과서를 열어요.");
       return r("book", (who ? who + " 선생님, " : "") + (N.has && N.count ? "오늘 남은 수업이 없어요." : "수업을 시작해요."), "교과서를 열고, 끝나면 위쪽 띠에서 잠가요.");
     }
     var pr = prepStep(); if(pr) return r("paper", "시작 준비: " + pr, "말풍선을 누르면 바로 해요.");   // 예전 "시작 준비" 줄 대신
@@ -161,7 +164,7 @@
       var day = (N.list || []).length ? '<div class="sbDay" aria-label="오늘 내 수업">' + N.list.map(function(x){
         var cls = (x.start <= m0 && m0 < x.end ? "on" : x.end <= m0 ? "dn" : "") + (x.n === N.n ? " me" : "");
         var lab = '<b>' + x.n + "교시</b> " + esc(x.cls) + (x.chg ? " <small>교체</small>" : "");
-        return x.c ? '<a class="' + cls + '" href="apps/book/?lesson=1&c=' + x.c + '" title="' + esc(x.cls) + ' 수업 모드로 바로">' + lab + "</a>" : '<span class="' + cls + '">' + lab + "</span>";
+        return x.c ? '<a class="' + cls + '" href="apps/book/?c=' + x.c + '" title="' + esc(x.cls) + ' 교과서 열기">' + lab + "</a>" : '<span class="' + cls + '">' + lab + "</span>";
       }).join("") + "</div>" : "";
       if(!N.has || !N.n) return '<div class="sbNow none"><div class="nb"><div class="k">수업</div><div class="tt">' + (N.has && N.count ? "오늘 수업을 모두 마쳤어요" : "교과서를 열어 수업을 시작해요") + '</div></div><div class="acts"><a class="sbBtn p" href="apps/book/">📘 교과서 열기</a></div></div>' + day;
       var pn = N.prog && N.prog.now ? N.prog.now : N.unit || "";
