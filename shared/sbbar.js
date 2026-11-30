@@ -71,7 +71,14 @@
   /* v2.3: 메뉴를 누르면 중메뉴 없이 대표 도구가 바로 (홈·설정은 메인 화면) */
   var REP = {"class": "apps/book/", homeroom: "apps/tardy/", student: "apps/stucard/", school: "apps/school/", lib: "apps/lib/"};
   var REP_PH = {"class": "apps/journal/"};                             // v2.55 휴대폰: 수업 = 수업 기록 (교과서 띄우기는 PC·전자칠판)
-  function rep(id){ return (PH() && !CRM && REP_PH[id]) || REP[id]; }
+  function rep(id){
+    var r = (PH() && !CRM && REP_PH[id]) || REP[id];
+    if(CRM && r && window.TT_TOOLS){   // v2.81.2 교실 기기: 대표 도구가 교실용이 아니면(우리 반 = 출결) 그 메뉴의 첫 교실용 도구로 — 눌러도 열리지 않던 문제
+      var T = TT_TOOLS.filter(function(t){ return t.href && t.ready !== false; }), me = T.filter(function(t){ return r.indexOf(t.href.replace(/index\.html$/, "")) >= 0 || t.href.indexOf(r) >= 0; })[0];
+      if(!me || !me.room){ var f = T.filter(function(t){ return t.menu === id && t.room; })[0]; r = f ? f.href.replace(/^\.\//, "") : r; }
+    }
+    return r;
+  }
   function href(id){ return id === "home" ? BASE : rep(id) ? BASE + rep(id) : BASE + "#" + id; }
   if(HOME){                                                             // 예전 주소(#class …)·단축키(Alt+2~6)로 와도 대표 도구로
     var toRep = function(){

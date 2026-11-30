@@ -313,11 +313,13 @@
   function save(){ TT.store.set(KEY, S); }
   var J = TT.store.get("tt_journal_v1", null) || {};
 
-  /* ── 내 수업 반: 학급 명렬표 → 없으면 시간표 → 수업 기록장 ── */
+  /* ── 내 수업 반: 내 시간표(기본 + 이번 주 교체) → 없으면 학급 명렬표 → 수업 기록장
+     v2.81.2 예전엔 명렬표가 먼저라, 명렬표에 3학년만 있으면 시간표의 1학년 수업이 반 목록에 없어 '지금 수업 반'으로 열리지 않았음 ── */
   var CLS = (function(){
     var o = {};
-    try{ TT.roster.classes().forEach(function(c){ if(c.grade != null && c.cls != null && c.students && c.students.length) o[c.grade * 100 + c.cls] = 1; }); }catch(e){}
-    if(!Object.keys(o).length){ try{ var T = TT.timetable.load(); if(T) Object.keys(T.slots).forEach(function(k){ var c = +T.slots[k].cls; if(c > 100) o[c] = 1; }); }catch(e){} }
+    try{ var T = TT.timetable.load(); if(T) Object.keys(T.slots || {}).forEach(function(k){ var c = +T.slots[k].cls; if(c > 100) o[c] = 1; });
+      var d = new Date(); for(var i = 0; i < 14; i++){ TT.timetable.day(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i)).forEach(function(x){ if(+x.cls > 100) o[+x.cls] = 1; }); } }catch(e){}
+    if(!Object.keys(o).length){ try{ TT.roster.classes().forEach(function(c){ if(c.grade != null && c.cls != null && c.students && c.students.length) o[c.grade * 100 + c.cls] = 1; }); }catch(e){} }
     if(!Object.keys(o).length && J.prog) Object.keys(J.prog).forEach(function(c){ if(+c > 100) o[+c] = 1; });
     return Object.keys(o).map(Number).sort(function(a, b){ return a - b; });
   })();
@@ -1382,7 +1384,7 @@
   var nc = nowClass(), q = (location.search.match(/[?&]c=(\d+)/) || [])[1], L0 = /[?&]lesson=1/.test(location.search);
   var first = q && CLS.indexOf(+q) >= 0 ? +q : nc ? nc.c : (CLS.indexOf(+S.sel) >= 0 ? +S.sel : CLS[0]);
   if(first){ st.c = first; S.sel = first; drawChips(); st.pdfPage = startPage(first); }
-  if(first && (L0 || TT.classroom)) setLesson(true); else show();   // PLAN_수업 2단계: 교실 기기는 바로 수업 화면
+  if(first && L0) setLesson(true); else show();   // v2.81.2 수업 모드는 [수업 시작]·?lesson=1 때만 — 메뉴로 열면 왼쪽 메뉴가 있는 교과서 화면 (교실 기기도)
 })();
 </script>
 </body>
