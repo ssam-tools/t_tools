@@ -117,6 +117,26 @@
     }
     if (ch) saveMeta(meta);
   }
+  /* v2.80.2 휴지통: 다른 기기에서 온 '지움' 때문에 사라진 자료를 이 기기(IndexedDB "ttv_trash")에 30일 보관 — 백업·동기화에 안 들어감 */
+  function trashDb() { return new Promise(function (ok, no) { var r = indexedDB.open('ttv_trash', 1); r.onupgradeneeded = function () { r.result.createObjectStore('t'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  async function trash(key, v) {
+    try {
+      var db = await trashDb();
+      await new Promise(function (ok) { var t = db.transaction('t', 'readwrite'), s = t.objectStore('t'), now = Date.now();
+        s.put({ key: key, v: v, at: now }, key + '|' + now);
+        var c = s.openCursor(); c.onsuccess = function () { var x = c.result; if (!x) return; if (now - (x.value.at || 0) > 30 * 864e5) x.delete(); x.continue(); };
+        t.oncomplete = ok; t.onerror = ok; });
+      db.close();
+    } catch (e) {}
+  }
+  async function trashList() {
+    try { var db = await trashDb(); var out = await new Promise(function (ok) { var t = db.transaction('t', 'readonly'), q = t.objectStore('t').getAll(); q.onsuccess = function () { ok(q.result || []); }; q.onerror = function () { ok([]); }; }); db.close();
+      return out.map(function (x) { return { key: x.key, at: x.at, size: String(x.v || '').length }; }).sort(function (a, b) { return b.at - a.at; }); } catch (e) { return []; }
+  }
+  async function trashRestore(key, at) {
+    try { var db = await trashDb(); var x = await new Promise(function (ok) { var q = db.transaction('t', 'readonly').objectStore('t').get(key + '|' + at); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { ok(null); }; }); db.close();
+      if (!x || !allowed(key)) return { error: '휴지통에서 찾지 못했어요.' }; LS.set(key, x.v); await sync(); return { ok: true }; } catch (e) { return { error: errText(e) }; }
+  }
   async function pull() {
     var c = active(); if (!c) return [];
     var meta = getMeta(), since = {};
@@ -130,6 +150,7 @@
       var obj = J(await unseal(c, it.key, it.data)); if (!obj) continue;
       var local = LS.get(it.key), lh = local == null ? '' : await sha(local);
       if (lh !== m.h && m.d && m.d > it.ver) { meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue; }   // 이 기기에서 더 나중에 고침 → 올림
+      if (obj.v == null && local != null) await trash(it.key, local);   // v2.80.2 지우기 전 값은 이 기기 휴지통에
       if (obj.v == null) LS.del(it.key); else LS.set(it.key, obj.v);
       meta.keys[it.key] = { ver: it.ver, h: obj.v == null ? '' : await sha(obj.v) };
       if (lh !== meta.keys[it.key].h) changed.push(it.key);
@@ -145,6 +166,7 @@
       var v = LS.get(k), h = v == null ? '' : await sha(v), m = meta.keys[k] || { ver: 0, h: '' };
       if (h === m.h) { if (m.d) { delete m.d; meta.keys[k] = m; } continue; }
       if (v == null && !m.ver) continue;
+      if (v == null && mode() === 'classroom') continue;   // v2.80.2 교실 기기는 선생님 자료를 지우지 않음 (다른 탭이 이 기기 자료를 비웠을 때 '지움'이 올라가 내 기기 자료까지 사라지던 문제)
       var ver = Math.max(Date.now(), (m.ver || 0) + 1), data = await seal(c, k, JSON.stringify({ v: v }));
       items.push({ key: k, ver: ver, data: data, h: h }); size += data.length;
       if (size > 3000000 || items.length >= 30) break;
@@ -250,6 +272,7 @@
 
   var Vault = {
     status: status,
+    trashList: trashList, trashRestore: trashRestore,
     /* 내 기기 연결. 처음이면 o.create=true 로 다시 부름. 이미 있는 보관함이면 보관함 내용이 우선(이 기기에만 있던 자료는 올림) */
     connectPersonal: async function (o) {
       try {

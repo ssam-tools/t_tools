@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.80.1";
+  var VERSION = "2.80.2";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -28,6 +28,8 @@ var TT = (function(){
         setMask:function(on){ this.mask = !!on; try{ var x = JSON.parse(sessionStorage.getItem("ttv_session")); if(x){ x.mask = !!on; sessionStorage.setItem("ttv_session", JSON.stringify(x)); } }catch(e){} }};
     }
     try{
+      var live = +(localStorage.getItem("ttv_live") || 0);                        // v2.80.2 다른 탭에서 수업 중이면 자료를 비우지 않음(그 탭 자료가 사라지던 문제)
+      if(Date.now() - live < 45000){ return {locked:true}; }
       var del = [];
       for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf("tt_") === 0 && k !== "tt_board_v1" && k !== "tt_mode") del.push(k); }
       del.forEach(function(k){ localStorage.removeItem(k); });

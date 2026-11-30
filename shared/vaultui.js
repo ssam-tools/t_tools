@@ -295,6 +295,10 @@
     }
     function names(){
       clearTimeout(waitT); cur = null; pin = "";
+      if(Date.now() - +(LS("ttv_live") || 0) < 45000){                               // v2.80.2 다른 창(탭)에서 수업 중이면 여기서 열지 않음 — 두 선생님 자료가 섞이지 않게
+        card.innerHTML = '<h1>🏫 다른 창에서 수업 중</h1><p class="sub">이 기기의 다른 창(탭)에 쌤 노트가 열려 있어요.<br>그 창에서 수업을 이어 가거나, <b>수업 끝 · 잠그기</b>를 누른 뒤 여기서 다시 여세요.</p><button class="ttv-btn p" type="button" data-a="re">다시 확인</button>';
+        card.querySelector("[data-a=re]").onclick = names; return;
+      }
       card.innerHTML = '<h1>🏫 수업 시작</h1><p class="sub">내 이름을 누르세요.</p><div class="ttv-names"><p class="sub">불러오는 중…</p></div><div class="ttv-err"></div>' + foot(false);
       wire();
       if(!srv.url){ card.querySelector(".ttv-names").innerHTML = '<p class="sub" style="color:var(--t-danger,#b3261e)">학교 업무판 주소가 없어요. 아래 “기기 설정”에서 넣어 주세요.</p>'; return; }
@@ -379,7 +383,7 @@
     });
     names();
   }
-  function lockNow(){ vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
+  function lockNow(){ try{ localStorage.removeItem("ttv_live"); }catch(e){} vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
   function classroomBand(){
     var band = document.createElement("div"); band.className = "ttv-band";
     band.innerHTML = '<span>🏫 <b>' + esc(CR.name || CR.id) + '</b> 선생님 수업 중</span><span class="left"></span><button type="button" class="more" hidden>계속 쓰기</button><button type="button" class="end">수업 끝 · 잠그기</button>';
@@ -392,6 +396,7 @@
     function check(){
       var s = null; try{ s = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
       if(!s){ lockNow(); return; }
+      try{ localStorage.setItem("ttv_live", String(Date.now())); }catch(e){}   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
       var now = Date.now(), idle = 20 * 60000 - (now - (s.last || 0)), end = s.until ? s.until - now : Infinity;
       var L = band.querySelector(".left"), M = band.querySelector(".more");
       if(end <= 0 || idle <= 0){ lockNow(); return; }
