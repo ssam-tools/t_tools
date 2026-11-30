@@ -21,7 +21,7 @@
   · 출결: 지각(무단)·결석(병결)·인정(인정결·인정조퇴·인정지각) 3가지로 입력. 결석 사유·인정 사유는 결석신고서에 그대로 들어갑니다.
   · 자료 모양(다른 화면과 호환): 무단지각 {t:'L'}, 인정지각 {t:'L',o:true}, 병결 {t:'A',k:'sick'}, 인정결 {t:'A',k:'ok'}, 인정조퇴 {t:'A',k:'early'}
   · 표시 기준: 무단 지각 연속 2일 이상(주황), 한 주 3회 이상(빨강) — 설정에서 바꿀 수 있음.
-  · 결석신고서: 같은 학생의 이어진 결석을 한 건으로 묶어 양식(absence-form.hwpx)에 자동으로 채우고, 한글 파일로 저장하거나 인쇄합니다.
+  · 결석신고서: 같은 학생의 이어진 결석을 한 건으로 묶어 양식(absence-form.hwpx)에 자동으로 채우고, 한글 파일로 저장하거나 인쇄합니다. 인쇄는 같은 양식 파일을 그대로 그려서 한글 파일과 똑같이 나옵니다.
   · 저장: "tt_guide_v1" (이 기기 브라우저에만, 전체 백업에 포함). 예전 "tt_attend_v1"·"tt_counsel_v1" 자료는 처음 열 때 옮겨 옵니다.
 -->
 <style>
@@ -212,32 +212,6 @@ table.plain{width:100%;border-collapse:collapse;font-size:13.5px}
 .auto{background:#f2f8f2!important}
 .radios{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
 .radios label{display:flex;gap:4px;align-items:center;cursor:pointer}
-/* 인쇄용 결석신고서 */
-#printArea{display:none}
-@media print{
-  @page{size:A4 portrait;margin:14mm 16mm}
-  body{overflow:visible;height:auto;background:#fff}
-  .app,.modal,#toast,.tt-rail,.tt-sheet{display:none!important}
-  #printArea{display:block}
-}
-.pf{font-family:"Batang","바탕","Malgun Gothic",serif;color:#000;font-size:14.5px}
-.pf .top{font-size:12px;border-bottom:1px dotted #555;margin-bottom:22px;padding-bottom:2px}
-.pf .lb{font-size:12px;margin:0 0 4px}
-.pf h1{font-family:"Malgun Gothic",sans-serif;text-align:center;font-size:30px;font-weight:800;letter-spacing:26px;margin:0 0 24px}
-.pf .bl{color:#1a3fd6}
-@media print{.pf .bl{color:#1a3fd6;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.pf table{width:100%;border-collapse:collapse}
-.pf td{border:1px solid #000;padding:6px 8px;vertical-align:top}
-.pf .kinds div{line-height:1.8}
-.pf .sign td{text-align:center;height:26px;padding:2px;font-size:13px}
-.pf .body{padding:14px 18px 6px;line-height:2.3;font-size:15.5px}
-.pf .r{text-align:right}
-.pf .c{text-align:center}
-.pf .note{font-size:11.5px;border-top:1px solid #000;padding:4px 8px}
-.pf .cut{border-top:1px dashed #555;margin:18px 0 6px}
-.pf h2{font-family:"Malgun Gothic",sans-serif;text-align:center;font-size:22px;letter-spacing:10px;margin:6px 0 16px}
-.pf .school{text-align:center;font-family:"Malgun Gothic",sans-serif;font-size:24px;font-weight:800;letter-spacing:12px;margin-top:22px}
-.pf .school small{font-size:14px;letter-spacing:0;font-weight:400}
   /* v2.55 휴대폰: 입력·확인만 한 줄로 — 결석신고서(한글 출력)·설정은 PC에서, 학부모 문자는 위 도구 줄에 */
   @media (max-width:760px){ .tabs [data-tab="report"],.tabs [data-tab="settings"],.tabs a[href="../parent/"]{display:none!important} }
 </style>
@@ -264,7 +238,6 @@ table.plain{width:100%;border-collapse:collapse;font-size:13.5px}
 </div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세 창"></div></div>
 <div id="toast" role="status" hidden></div>
-<div id="printArea"></div>
 
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/guidelogic.js"></script>
@@ -910,7 +883,7 @@ function formTexts(f) {
     29: [' '.repeat(47) + '보호자 : ' + fill(f.guardian, 12) + '(인) '],
     37: ['   위 사실을 (' + mid(f.confirm || CONFIRM[1], 34) + ')(으)로 확인 합니다.'],
     38: [' '.repeat(31) + mid(cy, 4) + '년  ' + mid(cm, 4) + '월  ' + mid(cd, 4) + '일'],
-    39: [' '.repeat(43) + '담  임 : ' + fill(f.teacher, 19) + '(인)']
+    39: [' '.repeat(51) + '담  임 : ' + fill(f.teacher, 10) + '(인)']   // v2.82 양식 새 칸 간격(담임 줄)
   };
   t[40] = [[...((f.school || '○○중학교').replace(/\s+/g, '') + '장')].join(' ')];   // v2.67 비워 두면 ○○중학교장 (양식 속 본교 이름이 다른 학교에 나오지 않게)
   return t;
@@ -935,7 +908,8 @@ async function inflate(u8) {
   if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저에서는 한글 파일을 만들 수 없어요. 크롬이나 엣지 최신 버전을 써 주세요.');
   return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 }
-async function makeHwpx(f) {
+/* 양식(absence-form.hwpx)에 칸을 채운 파일 목록 — 한글 파일 저장과 인쇄가 같은 것을 씀 */
+async function formFiles(f) {
   const res = await fetch('absence-form.hwpx', { cache: 'no-cache' });
   if (!res.ok) throw new Error('결석신고서 양식 파일을 찾지 못했습니다.');
   const ents = zipEntries(await res.arrayBuffer()), files = [];
@@ -956,26 +930,138 @@ async function makeHwpx(f) {
     }
     files.push({ name: e.name, data });
   }
+  return files;
+}
+async function makeHwpx(f) {
+  const files = await formFiles(f);
   files.sort((a, b) => (a.name === 'mimetype' ? -1 : b.name === 'mimetype' ? 1 : 0));   // mimetype이 맨 앞
   return TT.file.zip(files);
 }
-/* 인쇄용 화면 (양식과 같은 모양) */
-function printHtml(f) {
-  const b = k => (f.box === k ? '■' : '□'), u = v => `<u>&nbsp;${esc(v || '')}&nbsp;</u>`;
-  const [sy, sm, sd] = ymdParts(f.submit), [cy, cm, cd] = ymdParts(f.confirmDate);
-  const school = [...((f.school || '○○중학교').replace(/\s+/g, '') + '장')].join(' ');
-  return `<div class="pf"><p class="lb">&lt;서식 7&gt;</p><h1 class="bl">결석신고서</h1>
-    <table><tr><td class="kinds" style="width:56%"><div>${b('sick')}병결</div><div>${b('ok')}인정결(사유: ${esc(f.box === 'ok' ? f.boxReason : '')} )</div><div>${b('early')}인정조퇴(사유: ${esc(f.box === 'early' ? f.boxReason : '')} )</div><div class="bl">${b('late')}인정지각(사유: ${esc(f.box === 'late' ? f.boxReason : '')} )</div></td>
-      <td style="width:5%;text-align:center;vertical-align:middle">결<br>재</td><td style="padding:0"><table class="sign"><tr><td>계</td><td>부장</td><td>교감</td></tr><tr><td style="height:58px"></td><td></td><td></td></tr></table></td></tr>
-    <tr><td colspan="3" class="body"><div class="r">제 ${u(f.grade)} 학년 ${u(f.cls)} 반 ${u(f.no)} 번<br>성 명 : ${u(f.name)}</div>
-      위 학생은 ( ${esc(f.reason)} )으로 인하여<br>20( ${esc(yy(f.y1))} )년( ${esc(f.m1)} )월( ${esc(f.d1)} )일( ${esc(f.w1)} )요일, <span class="bl">( ${esc(f.p1)} )교시</span>부터<br>
-      &emsp;&emsp;( ${esc(f.m2)} )월( ${esc(f.d2)} )일( ${esc(f.w2)} )요일, ( ${esc(f.p2)} )교시까지 ( ${esc(f.amount)} ) ( ${esc(f.unit)} ) 동안<br>
-      ( ${esc(f.what)} )하게 되었으므로 증빙서류를 갖추어 <span class="bl">결석신고서</span>를 제출합니다.<div class="c">${esc(sy)} 년 ${esc(sm)} 월 ${esc(sd)} 일</div>
-      <div class="r">본&ensp;인 : ${u(f.self)} (인)<br>보호자 : ${u(f.guardian)} (인)</div></td></tr>
-    <tr><td colspan="3" class="note">* 증빙 서류 : 진단서, 진료확인서, 기타 증빙자료(미인정결은 증빙서류 필요 없음)</td></tr></table>
-    <div class="cut"></div><p class="lb">&lt;양식2&gt;</p><h2>담 임 확 인 서</h2>
-    <p style="font-size:15.5px">&emsp;위 사실을 ( ${esc(f.confirm)} )(으)로 확인 합니다.</p><p class="c" style="font-size:15.5px">${esc(cy)} 년 ${esc(cm)} 월 ${esc(cd)} 일</p>
-    <p class="r" style="font-size:15.5px">담&ensp;임 : ${u(f.teacher)} (인)</p><div class="school">${esc(school)} <small>귀하</small></div></div>`;
+/* ---------- 인쇄: 저장하는 한글 파일과 똑같이 (v2.82) ----------
+   채운 양식의 XML을 그대로 읽어 줄 위치·글꼴·글자 크기·자간·장평·빈칸 폭·표 선을 mm 단위로 옮겨 그립니다.
+   (한글은 빈칸 폭을 글자 크기의 절반으로 씀 → 띄어쓰기 개수가 그대로 같은 거리가 됨) */
+const HU = v => (v / 7200 * 25.4).toFixed(3) + 'mm';   // 한글 단위 → mm
+const FONT_FAM = { '함초롬바탕': "'함초롬바탕','HCR Batang','HCRBatang','바탕','Batang',serif",
+  '함초롬돋움': "'함초롬돋움','HCR Dotum','HCRDotum','돋움','Dotum',sans-serif", '맑은 고딕': "'맑은 고딕','Malgun Gothic',sans-serif" };
+function hwpxHtml(files) {
+  const dec = n => new TextDecoder('utf-8').decode(files.find(x => x.name === n).data);
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const head = xml(dec('Contents/header.xml')), sec = xml(dec('Contents/section0.xml'));
+  const all = (el, n) => [...el.getElementsByTagName('*')].filter(e => e.localName === n);
+  const kids = (el, n) => el ? [...el.children].filter(e => e.localName === n) : [];
+  const kid = (el, n) => kids(el, n)[0];
+  const num = (el, a) => (el && +el.getAttribute(a)) || 0;
+  const hx = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /* 글꼴·글자 모양·문단 정렬·테두리 */
+  const face = {};
+  all(head, 'fontface').filter(e => e.getAttribute('lang') === 'HANGUL').forEach(ff => kids(ff, 'font').forEach(ft => { face[ft.getAttribute('id')] = ft.getAttribute('face'); }));
+  const CH = {};
+  all(head, 'charPr').forEach(c => {
+    const fn = face[kid(c, 'fontRef') ? kid(c, 'fontRef').getAttribute('hangul') : '0'] || '함초롬바탕';
+    CH[c.getAttribute('id')] = { pt: num(c, 'height') / 100, color: c.getAttribute('textColor') || '#000000', fam: FONT_FAM[fn] || `'${fn}',serif`,
+      bold: !!kid(c, 'bold'), italic: !!kid(c, 'italic'), ratio: (num(kid(c, 'ratio'), 'hangul') || 100) / 100, sp: num(kid(c, 'spacing'), 'hangul') / 100 };
+  });
+  const AL = {};
+  all(head, 'paraPr').forEach(p => { const a = kid(p, 'align'); AL[p.getAttribute('id')] = a ? a.getAttribute('horizontal') : 'LEFT'; });
+  const BF = {};
+  all(head, 'borderFill').forEach(b => {
+    const o = {};
+    ['left', 'right', 'top', 'bottom'].forEach(sd => { const e = kid(b, sd + 'Border'); if (e && e.getAttribute('type') !== 'NONE') o[sd] = { w: parseFloat(e.getAttribute('width')) || 0.12, c: e.getAttribute('color') || '#000000' }; });
+    BF[b.getAttribute('id')] = o;
+  });
+  const out = [];
+  const run = (t, id) => {
+    const c = CH[id] || CH['0'];
+    const st = `font-family:${c.fam};font-size:${c.pt}pt;color:${c.color};font-weight:${c.bold ? 700 : 400};${c.italic ? 'font-style:italic;' : ''}letter-spacing:${c.sp}em`;
+    const body = hx(t).replace(/ +/g, m => `<i class="sp" style="width:${(m.length * (0.5 + c.sp)).toFixed(4)}em"></i>`);
+    return c.ratio !== 1 ? `<span class="rx" data-r="${c.ratio}" style="${st}">${body}</span>` : `<span style="${st}">${body}</span>`;
+  };
+  const segsOf = p => kids(kid(p, 'linesegarray'), 'lineseg');
+  function para(p, x0, y0) {
+    const al = AL[p.getAttribute('paraPrIDRef')] || 'LEFT', segs = segsOf(p), runs = kids(p, 'run');
+    runs.forEach(r => kids(r, 'tbl').forEach(t => table(t, x0, y0, segs[0], al)));
+    const pcs = []; runs.forEach(r => kids(r, 't').forEach(t => { if (t.textContent) pcs.push({ t: t.textContent, id: r.getAttribute('charPrIDRef') }); }));
+    if (!pcs.length) return;
+    segs.forEach((s, i) => {
+      const a = num(s, 'textpos'), b = i + 1 < segs.length ? num(segs[i + 1], 'textpos') : Infinity;
+      let pos = 0; const parts = [];
+      pcs.forEach(q => { const s0 = Math.max(a, pos), s1 = Math.min(b, pos + q.t.length); if (s1 > s0) parts.push({ t: q.t.slice(s0 - pos, s1 - pos), id: q.id }); pos += q.t.length; });
+      if (al === 'CENTER' || al === 'RIGHT') {   // 가운데·오른쪽 정렬은 줄 끝 빈칸을 셈하지 않음 (한글과 같게)
+        while (parts.length && !parts[parts.length - 1].t.replace(/ +$/, '')) parts.pop();
+        if (parts.length) parts[parts.length - 1].t = parts[parts.length - 1].t.replace(/ +$/, '');
+      }
+      if (!parts.length) return;
+      const vs = num(s, 'vertsize');
+      out.push(`<div class="ln" style="left:${HU(x0 + num(s, 'horzpos'))};top:${HU(y0 + num(s, 'vertpos'))};width:${HU(num(s, 'horzsize'))};height:${HU(vs)};line-height:${HU(vs)};text-align:${al === 'CENTER' ? 'center' : al === 'RIGHT' ? 'right' : 'left'}">${parts.map(q => run(q.t, q.id)).join('')}</div>`);
+    });
+  }
+  function line(x, y, w, h) { out.push(`<b class="bd" style="left:${x};top:${y};width:${w};height:${h}"></b>`); }
+  function table(t, x0, y0, seg, al) {
+    const W = num(kid(t, 'sz'), 'width'), om = kid(t, 'outMargin'), oL = num(om, 'left'), oR = num(om, 'right'), oT = num(om, 'top');
+    const hs = seg ? num(seg, 'horzsize') : W + oL + oR;
+    const tx = x0 + (seg ? num(seg, 'horzpos') : 0) + (al === 'CENTER' ? (hs - W - oL - oR) / 2 : al === 'RIGHT' ? hs - W - oL - oR : 0) + oL;
+    const ty = y0 + (seg ? num(seg, 'vertpos') : 0) + oT;
+    const C = [];
+    kids(t, 'tr').forEach(tr => kids(tr, 'tc').forEach(tc => {
+      const ad = kid(tc, 'cellAddr'), sp = kid(tc, 'cellSpan'), cz = kid(tc, 'cellSz'), cm = kid(tc, 'cellMargin'), sub = kid(tc, 'subList');
+      const ps = kids(sub, 'p'); let ch = 0;
+      ps.forEach(pp => segsOf(pp).forEach(s => { ch = Math.max(ch, num(s, 'vertpos') + num(s, 'vertsize')); }));
+      const m = { l: num(cm, 'left'), r: num(cm, 'right'), t: num(cm, 'top'), b: num(cm, 'bottom') };
+      C.push({ c: num(ad, 'colAddr'), r: num(ad, 'rowAddr'), cs: num(sp, 'colSpan') || 1, rs: num(sp, 'rowSpan') || 1, w: num(cz, 'width'), h: num(cz, 'height'),
+        m, va: sub ? sub.getAttribute('vertAlign') : 'CENTER', ps, need: ch + m.t + m.b, bf: tc.getAttribute('borderFillIDRef') });
+    }));
+    const colW = Array(num(t, 'colCnt')).fill(0), rowH = Array(num(t, 'rowCnt')).fill(0);
+    C.filter(c => c.cs === 1).forEach(c => { colW[c.c] = Math.max(colW[c.c], c.w); });
+    C.filter(c => c.rs === 1).forEach(c => { rowH[c.r] = Math.max(rowH[c.r], c.h, c.need); });   // 글이 넘치면 한글처럼 칸이 늘어남
+    C.filter(c => c.rs > 1).forEach(c => {
+      let s = 0; for (let k = c.r; k < c.r + c.rs; k++) s += rowH[k];
+      const need = Math.max(c.h, c.need); if (s < need) rowH[c.r + c.rs - 1] += need - s;
+    });
+    const sum = (a, n) => a.slice(0, n).reduce((x, y) => x + y, 0);
+    C.forEach(c => {
+      const x = tx + sum(colW, c.c), y = ty + sum(rowH, c.r), w = sum(colW, c.c + c.cs) - sum(colW, c.c), h = sum(rowH, c.r + c.rs) - sum(rowH, c.r);
+      const room = h - c.m.t - c.m.b - (c.need - c.m.t - c.m.b);
+      const off = c.va === 'CENTER' ? Math.max(0, room / 2) : c.va === 'BOTTOM' ? Math.max(0, room) : 0;
+      c.ps.forEach(pp => para(pp, x + c.m.l, y + c.m.t + off));
+      const b = BF[c.bf] || {}, half = v => (v / 2).toFixed(3) + 'mm';
+      if (b.top) line(`calc(${HU(x)} - ${half(b.top.w)})`, `calc(${HU(y)} - ${half(b.top.w)})`, `calc(${HU(w)} + ${b.top.w}mm)`, b.top.w + 'mm');
+      if (b.bottom) line(`calc(${HU(x)} - ${half(b.bottom.w)})`, `calc(${HU(y + h)} - ${half(b.bottom.w)})`, `calc(${HU(w)} + ${b.bottom.w}mm)`, b.bottom.w + 'mm');
+      if (b.left) line(`calc(${HU(x)} - ${half(b.left.w)})`, `calc(${HU(y)} - ${half(b.left.w)})`, b.left.w + 'mm', `calc(${HU(h)} + ${b.left.w}mm)`);
+      if (b.right) line(`calc(${HU(x + w)} - ${half(b.right.w)})`, `calc(${HU(y)} - ${half(b.right.w)})`, b.right.w + 'mm', `calc(${HU(h)} + ${b.right.w}mm)`);
+    });
+  }
+  /* 쪽 크기·여백 */
+  const root = sec.documentElement, pg = all(sec, 'pagePr')[0], mg = kid(pg, 'margin');
+  const PW = num(pg, 'width') || 59528, PH = num(pg, 'height') || 84186;
+  const x0 = num(mg, 'left'), y0 = num(mg, 'top') + num(mg, 'header');
+  kids(root, 'p').forEach(p => para(p, x0, y0));
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>결석신고서</title><style>
+@page{size:${HU(PW)} ${HU(PH)};margin:0}
+html,body{margin:0;padding:0;background:#fff}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;width:${HU(PW)};height:${HU(PH)};overflow:hidden}
+.ln{position:absolute;white-space:pre;font-size:0;overflow:visible}
+.ln span{white-space:pre}
+.rx{display:inline-block;transform-origin:0 50%}
+.sp{display:inline-block;font-style:normal;letter-spacing:0;height:1px}
+.bd{position:absolute;display:block;background:#000}
+</style></head><body><div class="pg">${out.join('')}</div></body></html>`;
+}
+async function printForm(f) {
+  const html = hwpxHtml(await formFiles(f));
+  const old = document.getElementById('printFrame'); if (old) old.remove();
+  const fr = document.createElement('iframe');
+  fr.id = 'printFrame'; fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  const d = fr.contentDocument; d.open(); d.write(html); d.close();
+  if (d.fonts && d.fonts.ready) await d.fonts.ready;
+  d.querySelectorAll('.rx').forEach(el => {   // 장평: 글자 폭을 줄이고 줄어든 만큼 뒤 글자를 당김
+    const r = +el.dataset.r, w = el.getBoundingClientRect().width;
+    el.style.transform = `scaleX(${r})`; el.style.marginRight = (-w * (1 - r)) + 'px';
+  });
+  fr.contentWindow.focus(); fr.contentWindow.print();
+  setTimeout(() => fr.remove(), 1000);
 }
 
 /* ---------- 입력 처리 ---------- */
@@ -1101,7 +1187,7 @@ const A = {
     catch (e) { $('#r-err').textContent = e.message || String(e); }
     t.disabled = false; t.textContent = old;
   },
-  'report-print': () => { const f = readReport(); keepReport(f); $('#printArea').innerHTML = printHtml(f); render(); setTimeout(() => window.print(), 50); },
+  'report-print': async () => { const f = readReport(); keepReport(f); render(); try { await printForm(f); } catch (err) { toast(err.message || '인쇄하지 못했습니다'); } },
   'hol-add': () => {
     const a = $('#h1').value, b = $('#h2').value || a, n = $('#hn').value.trim() || '휴업일', err = $('#holErr');
     if (!a) { err.textContent = '시작일을 선택해 주세요.'; return; }
@@ -1159,7 +1245,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'rec-r') { C['rec-r'](e.target); closeModal(); render(); }
 });
 window.addEventListener('storage', e => { if (e.key === 'tt_roster_v1') { loadHome(); render(); } });
-window.addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
 render();
 /* 보완 13단계: 다른 도구에서 상담일지 바로 쓰기 (?tab=counsel&new=번호&trig=계기) */
 try { const q = new URLSearchParams(location.search), op = q.get('open'); if (op && episodes().some(e => e.key === op)) { view.tab = 'report'; setTimeout(() => reportModal(op), 60); history.replaceState(null, '', location.pathname + '?tab=report'); } } catch (e) {}   // v2.70 '준비됨' 카드에서 바로 그 학생 결석신고서
