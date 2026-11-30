@@ -64,7 +64,7 @@
   addToggle();
 
   if(!box) return;
-  if(TT.classroom){ box.hidden = true; return; }
+  if(TT.classroom) box.hidden = true;   // v2.80.1 교실 기기: 예전 오늘 칸은 숨기고, 쌤비 홈(sbhome.js)이 쓸 TT_TODAY 는 만들어 둠 — 내 기기와 같은 화면
 
   /* ── 오늘 칸 3개 ── */
   function card(id, icon, title, href, body, badge, side){

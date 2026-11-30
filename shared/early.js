@@ -7,7 +7,7 @@
     if(leg && (!L || L.ui !== "ssambi")) return;
     r.setAttribute("data-ui", "ssambi");
     if(window.top !== window){ r.classList.add("sbReady"); return; }
-    document.write('<style id="sbHold">html[data-ui="ssambi"]:not(.sbReady) body{visibility:hidden}html[data-ui="ssambi"] .tt-rail{display:none!important}html[data-room="lock"] body>*:not(.ttv-room):not(.ttv-lock){visibility:hidden!important}</style>');
+    document.write('<style id="sbHold">html[data-ui="ssambi"]:not(.sbReady) body{visibility:hidden}html[data-ui="ssambi"] .tt-rail{display:none!important}html[data-room="lock"] body>*:not(.ttv-room):not(.ttv-lock):not(.ttv-dlg):not(.ttv-note){visibility:hidden!important}</style>');
     setTimeout(function(){ r.classList.add("sbReady"); }, 2500);
   }catch(e){}
 })();

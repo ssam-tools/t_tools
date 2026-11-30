@@ -268,6 +268,7 @@
       if (!URL_RE.test(s.url)) return { error: '업무판 주소는 https://script.google.com/…/exec 형태여야 해요.' };
       if (!s.pw) return { error: '학교 비밀번호를 넣어 주세요.' };
       LS.set(SRV, JSON.stringify(s)); LS.del(CFG); LS.del(META); wipeLocal(); LS.set(DEV, 'classroom');
+      try { var b = JSON.parse(LS.get('tt_board_v1') || 'null') || {}; if (b.url !== s.url || !b.pw) { b.url = s.url; b.pw = s.pw; delete b.hidden; LS.set('tt_board_v1', JSON.stringify(b)); } } catch (e) {}   // v2.80.1 업무판 연결도 함께
       return { ok: true };
     },
     /* 교실 기기에서 수업 시작 */

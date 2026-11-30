@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.80.0";
+  var VERSION = "2.80.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -19,6 +19,8 @@ var TT = (function(){
   var classroom = (function(){
     var dev = null; try{ dev = localStorage.getItem("ttv_device"); }catch(e){}
     if(dev !== "classroom") return null;
+    try{ var sv = JSON.parse(localStorage.getItem("ttv_server") || "null"), bd = JSON.parse(localStorage.getItem("tt_board_v1") || "null") || {};   // v2.80.1 교실 기기: 기기 설정 때 넣은 업무판 주소로 이번 주 업무판·교과서 받기도 (예전엔 '업무판 미연결')
+      if(sv && sv.url && sv.pw && (!bd.url || !bd.pw)){ bd.url = sv.url; bd.pw = sv.pw; delete bd.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); } }catch(e){}
     var ses = null; try{ ses = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
     if(ses && ses.k && Date.now() - (ses.last || 0) < 20 * 60 * 1000 && !(ses.until && Date.now() > ses.until)){   // v2.10.0: 교시가 끝나도(until) 잠김
       ses.last = Date.now(); try{ sessionStorage.setItem("ttv_session", JSON.stringify(ses)); }catch(e){}
@@ -996,8 +998,7 @@ var TT = (function(){
     var KEY = "snlook_v1";
     /* v2.8: 첫 화면은 쌤비 홈, 휴대폰은 새 화면으로 고정. 예전 화면 코드는 그대로 두고 고르기만 숨김 — 다시 쓰려면 주소 끝 ?legacy=on (LEGACY.md) */
     function legacy(){ try{ return localStorage.getItem("sn_legacy_ui") === "1"; }catch(e){ return false; } }
-    function classDev(){ try{ return localStorage.getItem("ttv_device") === "classroom"; }catch(e){ return false; } }   // 교실 기기(전자칠판)는 예전처럼
-    var THEMES = [
+        var THEMES = [
       {id: "basic", name: "기본", desc: "맑은 파랑", c: ["#f3f6f9", "#2f6fb5", "#2563c9", "#1f7a4d", "#6b46c1", "#0f6e7a"]},
       {id: "spring", name: "봄", desc: "새싹 연두 · 벚꽃 분홍 · 라일락 · 개나리", c: ["#f5f9ef", "#3d7a2c", "#3d7a2c", "#c0396a", "#7a50b5", "#866100"]},
       {id: "summer", name: "여름", desc: "바다 청록 · 산호 · 하늘 · 햇살", c: ["#eef7f9", "#0b6f80", "#0b6f80", "#c0412b", "#1f68b3", "#8a5f00"]},
@@ -1017,7 +1018,7 @@ var TT = (function(){
     function get(){
       var o = null; try{ o = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
       if(!o){ var u = store.get("tt_ui_v1", {}) || {}, old = {soft: "dodum", cute: "dodum", neat: "batang"}[u.font]; o = {font: old || "basic"}; }   // 예전 '화면 글꼴'에서 이어받기
-      return {look: has(THEMES, o.look) ? o.look : "basic", font: has(FONTS, o.font) ? o.font : "basic", size: has(SIZES, o.size) ? o.size : "m", mob: !legacy() ? "new" : has(MOBS, o.mob) ? o.mob : "new", ui: !legacy() ? (classDev() ? "board" : "ssambi") : has(UIS, o.ui) ? o.ui : "board"};
+      return {look: has(THEMES, o.look) ? o.look : "basic", font: has(FONTS, o.font) ? o.font : "basic", size: has(SIZES, o.size) ? o.size : "m", mob: !legacy() ? "new" : has(MOBS, o.mob) ? o.mob : "new", ui: !legacy() ? "ssambi" : has(UIS, o.ui) ? o.ui : "board"};
     }
     function apply(o){
       var r = document.documentElement; o = o || get();
