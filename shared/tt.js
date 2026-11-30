@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.81.0";
+  var VERSION = "2.81.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -339,9 +339,15 @@ var TT = (function(){
        tool = 도구 이름(지난번 고른 반을 도구별로 기억), onChange(학급 또는 null) */
     classSelect: function(sel, tool, onChange){
       var KEYUI = "tt_ui_v1";
+      var first = true;
       function fill(){
         var d = roster.load(), list = roster.classes(d).filter(function(c){ return c.students.length > 0; });
         var ui0 = store.get(KEYUI, {}) || {}, want = (ui0.last || {})[tool];
+        if(first && classroom && !classroom.locked){   // v2.82 교실 기기: 처음 열 때는 지금(없으면 다음) 수업 반 — 담임 반이 먼저 골라지던 문제
+          try{ var T = timetable, sl = T.has() ? (T.now() || T.next()) : null, cc = sl ? +sl.cls : 0;
+            var lc = cc > 100 ? list.filter(function(c){ return +c.grade * 100 + +c.cls === cc; })[0] : null; if(lc) want = lc.id; }catch(e){}
+        }
+        first = false;
         if(!list.some(function(c){ return c.id === want; })) want = (roster.home(d) && roster.home(d).students.length ? d.home : (list[0] || {}).id) || "";
         sel.textContent = "";
         if(!list.length){ var o0 = el("option", "", "명단 없음 · 명렬표 먼저"); o0.value = ""; sel.appendChild(o0); }

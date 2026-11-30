@@ -308,7 +308,14 @@
       : "칸을 누르면 반 단추로 바로 고치고, 교시 번호를 누르면 시작 시각을 바꿉니다. 수업 교체는 위에서 '이번 주'나 '다음 주'를 고르세요.";
   }
 
+  /* v2.82 교실 기기: 내 시간표는 보기 전용 — 공용 칠판에서 붙여 넣기·칸 고치기·지우기가 되던 문제 (고치기는 내 기기에서) */
+  var RO = !!TT.classroom;
+  if(RO){
+    var rs = document.createElement("style"); rs.textContent = ".side,#more{display:none!important}.tt .cell,.tt th button{cursor:default}"; document.head.appendChild(rs);
+    var un = $("upd"); if(un){ var rn = document.createElement("span"); rn.className = "sm"; rn.textContent = "🔒 교실 기기에서는 보기만 (고치기는 내 기기에서)"; un.after(rn); }
+  }
   $("tt").addEventListener("click", function(e){
+    if(RO) return;
     var c = e.target.closest("[data-k]"), p = e.target.closest("[data-p]");
     if(c) editCell(c.getAttribute("data-k"));
     if(p){

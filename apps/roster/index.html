@@ -227,6 +227,15 @@
     list.style.gridTemplateColumns = "repeat(" + best + ", minmax(0, 1fr))";
   }
 
+  /* v2.82 교실 기기: 명렬표는 보기 전용 — 공용 칠판에서 이름 고치기·지우기·NEIS 올리기·백업이 되던 문제 (고치기는 내 기기에서) */
+  var RO = !!TT.classroom;
+  if(RO){
+    document.documentElement.classList.add("ro", "mask");   // 학생이 보는 칠판 — 이름은 처음엔 가림(교실 도구와 같게)
+    var mb = document.createElement("button"); mb.type = "button"; mb.className = "btn"; mb.id = "btnMask"; mb.textContent = "🙈 이름 보기"; mb.title = "칠판에 학생 이름 보이기/가리기";
+    mb.onclick = function(){ var on = document.documentElement.classList.toggle("mask"); mb.textContent = on ? "🙈 이름 보기" : "🙂 이름 가리기"; };
+    document.querySelector(".bar").insertBefore(mb, document.getElementById("more")); var pv = document.querySelector(".priv"); if(pv) pv.textContent = "🔒 교실 기기: 보기만 (고치기는 내 기기에서)";
+    var rs = document.createElement("style"); rs.textContent = "html.ro #btnHome,html.ro #btnNeis,html.ro #btnNeis2,html.ro #mAdd,html.ro #mPaste,html.ro #mRename,html.ro #mCsv,html.ro #mBackup,html.ro #mRestore,html.ro #mDelete,html.ro .menu hr{display:none!important}html.ro .row input{cursor:default}html.ro.mask .row .nm{filter:blur(7px);user-select:none}.roNote{font-size:13px;color:var(--t-sub,#777);margin-left:8px}"; document.head.appendChild(rs);
+  }
   function renderList(){
     var c = cur(), dup = {};
     list.textContent = "";
@@ -244,7 +253,7 @@
       var top = document.createElement("div"); top.className = "top";
       top.appendChild(a); top.appendChild(b);
       if(!TT.classroom){ var cb = document.createElement("button"); cb.type = "button"; cb.className = "cardb"; cb.textContent = "📇"; cb.title = "학생 카드: 사진·메모·기록"; cb.setAttribute("aria-label", s.no + "번 학생 카드"); top.appendChild(cb); }
-      top.appendChild(d);
+      if(RO){ a.readOnly = b.readOnly = true; } else top.appendChild(d);
       body.appendChild(top);
       if(!TT.classroom){   // 수업 화면(학생에게 보이는 화면)에서는 메모를 그리지 않음
         var m = document.createElement("textarea"); m.className = "mm"; m.rows = 2; m.maxLength = 200; m.autocomplete = "off";
@@ -256,7 +265,8 @@
     });
     var has = c.students.length > 0;
     $("empty").hidden = has; list.hidden = !has;
-    $("cnt").textContent = has ? c.name + " · 총 " + c.students.length + "명" : "";
+    if(RO && !has) $("empty").innerHTML = '<div class="big">👥</div><div><b>이 기기에는 학생 명렬이 없어요.</b><br>명렬은 학교 세팅에서 받아요 — 교실 기기에서는 보기만 해요.</div>';
+    $("cnt").textContent = has ? c.name + " · 총 " + c.students.length + "명" + "" : "";
     layout(); decorate();
   }
   function renderAll(){ renderSel(); renderList(); }
@@ -410,7 +420,7 @@
   });
   window.addEventListener("dragleave", function(e){ if(!e.relatedTarget) document.body.classList.remove("drag"); });
   window.addEventListener("drop", function(e){
-    if(!hasFiles(e)) return;
+    if(!hasFiles(e)) return; if(RO){ e.preventDefault(); return; }
     e.preventDefault(); document.body.classList.remove("drag");
     var f = e.dataTransfer.files[0]; if(f) handleFile(f);
   });
@@ -445,7 +455,7 @@
     toast((s.name || (s.no + "번")) + " 삭제했습니다.", undoAll(snap));
   });
   list.addEventListener("keydown", function(e){
-    if(e.key !== "Enter") return;
+    if(RO || e.key !== "Enter") return;
     var t = e.target, row = t.closest(".row");
     if(t.classList.contains("mm")){ e.preventDefault(); t.blur(); return; }
     if(t.classList.contains("no")){ e.preventDefault(); row.querySelector(".nm").focus(); return; }
