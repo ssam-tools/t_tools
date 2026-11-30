@@ -115,7 +115,7 @@
     if(!s || !s.mode) return {t:"☁️ 동기화 안 함", c:"off"};
     if(s.error) return {t:"⚠ 동기화 오류", c:"err"};
     if(s.busy) return {t:"🔄 맞추는 중…", c:""};
-    return {t:"☁️ 동기화 " + stamp(s.last), c:""};
+    return {t:"☁️ " + (s.id ? String(s.id).slice(0, 14) + " · " : "") + stamp(s.last), c:""};   // v2.81.4 어느 보관함(ID)인지 늘 보이게
   }
   function paintChip(){
     var c = chipText();
