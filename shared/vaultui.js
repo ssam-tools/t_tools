@@ -40,6 +40,7 @@
     + ".ttv-card input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;border:2px solid var(--t-line,#dde3ea);border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}"
     + ".ttv-card input:focus{outline:none;border-color:var(--t-accent,#2f6fb5)}.ttv-card .ttv-btn{width:100%;padding:13px;font-size:17px}"
     + ".ttv-band{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:1500;background:#1f3b63;color:var(--t-on,#fff);border-radius:0 0 12px 12px;padding:3px 6px 3px 12px;font:12.5px/1.6 'Malgun Gothic',system-ui,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)}"
+    + "html.tt-lesson .ttv-band.soon{display:flex!important;top:auto;bottom:70px;border-radius:12px;font-size:18px;padding:6px 8px 6px 16px}html.tt-lesson .ttv-band.soon button{padding:6px 14px}"
     + ".ttv-band button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:2px 10px;background:#ffd36b;color:#3a2a00;cursor:pointer}"
     + ".ttv-note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1600;background:var(--t-ink,#1d2733);color:var(--t-on,#fff);border-radius:12px;padding:9px 12px 9px 16px;font:14px 'Malgun Gothic',system-ui,sans-serif;display:flex;gap:10px;align-items:center;max-width:94vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}"
     + ".ttv-note button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:4px 12px;background:#9cc8ff;color:#0d2440;cursor:pointer}"
@@ -383,7 +384,7 @@
     });
     names();
   }
-  function lockNow(){ try{ localStorage.removeItem("ttv_live"); }catch(e){} vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
+  function lockNow(){ try{ localStorage.removeItem("ttv_live"); sessionStorage.removeItem("tt_bookink_tmp"); }catch(e){} vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
   function classroomBand(){
     var band = document.createElement("div"); band.className = "ttv-band";
     band.innerHTML = '<span>🏫 <b>' + esc(CR.name || CR.id) + '</b> 선생님 수업 중</span><span class="left"></span><button type="button" class="more" hidden>계속 쓰기</button><button type="button" class="end">수업 끝 · 잠그기</button>';
@@ -391,19 +392,21 @@
     band.querySelector(".more").onclick = function(){ setSes(function(x){ x.until = x.until ? extendEnd(x.until) : 0; x.last = Date.now(); }); check(); };
     document.body.appendChild(band);
     var last = Date.now();
-    function bump(){ var now = Date.now(); if(now - last < 10000) return; last = now; setSes(function(x){ x.last = now; }); }
+    function bump(){ var now = Date.now(); if(now - last < 10000) return; last = now; setSes(function(x){ x.last = now; }); try{ localStorage.setItem("ttv_act", String(now)); }catch(e){} }   // v2.81 다른 탭에서 쓰는 동안 이 탭이 잠그지 않게(잠그면 모든 탭 자료가 지워짐)
     ["pointerdown", "keydown", "wheel"].forEach(function(ev){ document.addEventListener(ev, bump, true); });
     function check(){
       var s = null; try{ s = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
       if(!s){ lockNow(); return; }
       try{ localStorage.setItem("ttv_live", String(Date.now())); }catch(e){}   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
-      var now = Date.now(), idle = 20 * 60000 - (now - (s.last || 0)), end = s.until ? s.until - now : Infinity;
+      var now = Date.now(), act = Math.max(s.last || 0, +(localStorage.getItem("ttv_act") || 0)), end = s.until ? s.until - now : Infinity, idle = document.documentElement.classList.contains("tt-lesson") && s.until && end > 0 ? Infinity : 20 * 60000 - (now - act);   // v2.81 수업 모드에서는 교시가 끝날 때까지 '쓰지 않음' 잠금 없음 (설명하는 동안 칠판을 안 만져도)
       var L = band.querySelector(".left"), M = band.querySelector(".more");
       if(end <= 0 || idle <= 0){ lockNow(); return; }
+      var soon = end < 2 * 60000 || idle < 3 * 60000; band.classList.toggle("soon", soon);   // v2.81 수업 모드(띠 숨김)에서도 곧 잠길 때는 띠가 나옴
       if(end < 2 * 60000){ L.innerHTML = '<span class="warn">⏰ 수업 끝 · ' + Math.ceil(end / 60000) + '분 뒤 잠겨요</span>'; M.hidden = false; }
       else { M.hidden = true; L.textContent = idle < 3 * 60000 ? "· " + Math.ceil(idle / 60000) + "분 뒤 잠김" : (s.until ? "· " + new Date(s.until).toTimeString().slice(0, 5) + "까지" : ""); }
     }
     check(); setInterval(check, 10000);
+    window.TTV_ROOM = {lock: lockNow, name: CR.name || CR.id};   // v2.81 교과서 수업 모드의 🔒 · 수업 끝 화면에서 잠그기
   }
   /* ---------- 내 기기: 교실 칠판 열기 번호 정하기 ---------- */
   function pinBox(){

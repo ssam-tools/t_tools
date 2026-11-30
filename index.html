@@ -956,6 +956,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   })();
   window.TT_HUB = HUB;
   if(!TT.classroom) document.documentElement.classList.add("ttHub");          // ⋯ 메뉴도 같은 5칸만
+  if(TT.classroom){ var mo = $("more"); if(mo) mo.hidden = true; }            // v2.81 교실 기기: 도구 화면처럼 ⋯(설정·백업·새 학년) 없음 — 공용 칠판에서 백업 저장·불러오기·새 학년이 열리던 문제
   Array.prototype.forEach.call(document.querySelectorAll("button[data-hubm]"), function(b){ b.onclick = function(){ var d = $("more"); if(d) d.open = false; HUB.open(b.dataset.hubm); }; });
   function menuGroups(m){
     if(m.id === "settings" && !TT.classroom) return [{g: {id: "set", name: "설정"}, items: HUB.items()}];   // v2.53 설정 5칸

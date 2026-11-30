@@ -921,10 +921,10 @@
         now.unit = un || (bl && bl.u) || ""; now.page = bl ? bl.p : "";
         now.prog = !P ? null : P.done ? {done: P.done} : P.skip ? {skip: P.skip} : P.nL ? {last: P.last || "", now: P.now} : null;
         now.memo = P && P.memo ? P.memo.replace(/\s+/g, " ") : "";
-        now.book = c0 && !TT.classroom ? "apps/book/?lesson=1&c=" + c0 : "";
+        now.book = c0 ? "apps/book/?lesson=1&c=" + c0 : "";   // v2.81 교실 기기도 그 반 수업 모드로 바로
       }
       if(miss.length){ var lm = miss[miss.length - 1], mp = null; try{ mp = progOf(J, lm, td); }catch(e){} now.miss = {n: lm.n, cls: clsName(lm), count: miss.length, end: lm.end, subj: lm.subj || "", now: mp && mp.now ? mp.now : ""}; }   // v2.44 브리핑: 방금 끝난 수업이면 쌤비가 진도를 물어봄
-      now.list = today.map(function(s){ return {n: s.n, cls: clsName(s), start: s.start, end: s.end, chg: !!s.chg}; });
+      now.list = today.map(function(s){ return {n: s.n, cls: clsName(s), c: +s.cls > 100 ? +s.cls : 0, start: s.start, end: s.end, chg: !!s.chg}; });
     }
     var md0 = null; try{ md0 = mode(); }catch(e){}
     var L = [], k = md0 ? md0.id : "", tmr = ymd(nextSchool(d));

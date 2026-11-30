@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.80.2";
+  var VERSION = "2.81.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -33,7 +33,7 @@ var TT = (function(){
       var del = [];
       for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k && k.indexOf("tt_") === 0 && k !== "tt_board_v1" && k !== "tt_mode") del.push(k); }
       del.forEach(function(k){ localStorage.removeItem(k); });
-      sessionStorage.removeItem("ttv_session"); sessionStorage.removeItem("ttv_meta");
+      sessionStorage.removeItem("ttv_session"); sessionStorage.removeItem("ttv_meta"); sessionStorage.removeItem("tt_bookink_tmp");
     }catch(e){}
     return {locked:true};
   })();
@@ -762,7 +762,7 @@ var TT = (function(){
         a.parentNode.insertBefore(btn, a.nextSibling);
       });
       /* v1.10.1: 도구 화면에도 쌤비(오른쪽 아래 둥근 캐릭터 · Alt+B). 교실 기기 모드에서는 숨김 */
-      if(!classroom && !window.TT_SSAMBI && !document.getElementById("sbBtn")) (function(){
+      if(!window.TT_SSAMBI && !document.getElementById("sbBtn")) (function(){   // v2.81: 교실 기기도 왼쪽 메뉴(sbbar) — 쌤비 창·검색·말로 기록은 sbbar·ssambi가 교실 기기에서 알아서 뺌 (예전엔 메뉴까지 사라져 홈으로 못 감)
         /* v2.12.2 빨라지게: 예전에는 voice → sbart → sbbar → ssambi 를 하나씩 차례로 받아 화면이 늦게 떴음.
            이제 한꺼번에 받고(async=false 라서 실행 순서는 그대로), 주소에 버전(?v=)을 붙여 저장본을 바로 씀(sw.js) */
         function add(src){ var s = document.createElement("script"); s.src = BASE + src + "?v=" + VERSION; s.async = false; document.head.appendChild(s); }
@@ -1177,6 +1177,12 @@ var TT = (function(){
 
   (function(){ var s = document.createElement("script"); s.src = BASE + "shared/vaultui.js"; s.defer = true; document.head.appendChild(s); })();
   /* v2.69 나이스 시간표 자동 반영 — 어느 화면에서나 저절로 (교실 기기 제외) */
+  /* v2.81 교실 기기: 쌤 노트 안의 화면을 새 탭으로 열면(수학 실험실 ↗ · 수업 길 미리 보기 등) 새 탭에 수업 세션이 없어 '다른 창에서 수업 중'으로 막히던 문제
+     → 같은 사이트 주소는 window.open(opener 유지)으로 열어 세션(sessionStorage)을 함께 넘김 */
+  if(classroom && !classroom.locked) document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[target=_blank]") : null; if(!a || e.defaultPrevented || !a.href) return;
+    try{ var u = new URL(a.href, location.href); if(u.origin !== location.origin) return; e.preventDefault(); window.open(u.href, "_blank"); }catch(err){}
+  }, true);
   if(!classroom) ["shared/ttneis.js", "shared/autobk.js"].forEach(function(f){ var s = document.createElement("script"); s.src = BASE + f + "?v=" + VERSION; s.defer = true; document.head.appendChild(s); });   // v2.70 매일 자동 백업
   /* v2.52 🛡️ 관리자 모드인 창이면 어느 화면에서나 맨 위 표시(shared/admin.js) */
   try{ if(sessionStorage.getItem("ttadm_s") && !document.querySelector('script[src*="shared/admin.js"]')){ var as = document.createElement("script"); as.src = BASE + "shared/admin.js?v=" + VERSION; as.defer = true; document.head.appendChild(as); } }catch(e){}
