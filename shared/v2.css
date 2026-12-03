@@ -105,6 +105,7 @@ html[data-ui="ssambi"] body.sbOn #sbHero{display:flex;flex-direction:column;alig
 #sbHero{position:relative}
 #sbHero > #sbBox.sbSide{position:absolute!important;right:auto!important;bottom:auto!important;width:300px!important;max-height:none!important;z-index:5;transform:scale(.8);transform-origin:top left}
 #sbHero > #sbBox.sbSide .hd .av{display:none}
+#sbHero:has(#sbBox.sbSide:not([hidden])) .hrow > .bub{visibility:hidden}   /* v2.88.2 쌤비 창이 말풍선 자리에 뜨는 동안 말풍선은 가려 둠 */
 body.sbOn > #sbBox{transform:scale(.88);transform-origin:top center}
 body.sbOn #prep{display:none!important}   /* 시작 준비는 쌤비 말풍선이 알려 줌 */
 html[data-ui="ssambi"],html[data-ui="ssambi"] body.sbOn{scrollbar-gutter:stable}   /* 결과가 길어져도 화면이 옆으로 밀리지 않게 */

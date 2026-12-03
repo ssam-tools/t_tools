@@ -217,19 +217,15 @@
     var box = document.getElementById("sbBox"); if(!box) return;
     var on = R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && hero;
     var mic = on && hero.querySelector(".srow [data-mic]"), bub = on && hero.querySelector(".bub");
-    /* v2.89.1 오른쪽 칸(#sbSide: 시간표·준비 점검)이 있으면 그 왼쪽 끝까지만 — 쌤비 창이 오른쪽 칸에 가려지지 않게 */
+    /* v2.88.2 쌤비 창은 쌤비 바로 오른쪽, 말풍선 자리에 (누른 쌤비 가까이) — 열려 있는 동안 말풍선은 가려 둠(v2.css) */
     var sd = document.getElementById("sbSide"), vw = document.documentElement.clientWidth, edge = vw;
-    if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }
-    var bw = 300 * 0.8, fit = !!(mic && bub && mic.getBoundingClientRect().right + 14 + bw <= edge - 8);
-    var under = !fit && !!(mic && bub) && edge < vw;                     // 옆에 자리가 없으면 마이크 아래(오른쪽 끝 맞춤)에
-    if(fit || under){
+    if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }   // 오른쪽 칸에 가려지지 않게
+    var bw = 300 * 0.8, near = !!(on && bub && bub.getBoundingClientRect().left + bw <= edge - 8);
+    if(near){
       if(box.parentNode !== hero) hero.appendChild(box);
-      var hr = hero.getBoundingClientRect(), mr = mic.getBoundingClientRect(), br = bub.getBoundingClientRect();
-      if(fit){ var gap = Math.max(14, (edge - mr.right - bw) / 2);       // 마이크 끝 ~ 오른쪽 칸(또는 화면 끝)의 가운데
-        box.style.setProperty("left", Math.round(mr.right + gap - hr.left) + "px", "important");
-        box.style.setProperty("top", Math.round(br.top - hr.top) + "px", "important"); }
-      else{ box.style.setProperty("left", Math.round(Math.max(8, Math.min(mr.right, edge - 8) - bw) - hr.left) + "px", "important");
-        box.style.setProperty("top", Math.round(mr.bottom + 10 - hr.top) + "px", "important"); }
+      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect();
+      box.style.setProperty("left", Math.round(br.left - hr.left) + "px", "important");
+      box.style.setProperty("top", Math.round(br.top - hr.top) + "px", "important");
       box.classList.add("sbSide");
     }else{
       if(box.parentNode !== document.body) document.body.appendChild(box);
