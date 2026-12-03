@@ -344,7 +344,8 @@
     if(/ {2,}/.test(t)) w.push(["", "띄어쓰기가 두 번 이상 겹친 곳이 있습니다."]);
     if(/[!?~ㅋㅎ]{2,}|\^\^/.test(t)) w.push(["", "느낌표·물결·웃음 표시 등 생기부에 어울리지 않는 기호가 있습니다."]);
     var same = s && t.trim() ? SK.similar(D, stuKey(s), area, t) : [];
-    if(same.length) w.push(["", "다른 학생과 비슷한 문장 " + same.length + "개 (" + same.slice(0, 3).map(function(x){ return x.no + "번"; }).join(", ") + ") ", '<button type="button" data-sim>나란히 보기</button>']);
+    var simNo = same.map(function(x){ return x.no; }).filter(function(n, i, A){ return A.indexOf(n) === i; }).sort(function(a, b){ return a - b; });
+    if(same.length) w.push(["", "비슷한 문장이 있는 학생 " + simNo.length + "명 (" + simNo.slice(0, 3).join("·") + "번" + (simNo.length > 3 ? " 외" : "") + ") ", '<button type="button" data-sim>나란히 보기</button>']);
     var ok = s && okOf(stuKey(s)) && t.trim() === draftOf(stuKey(s)).trim();
     if(t.trim() && !over && !w.length) w.push(["ok", ok ? "확정함 · 복사해서 나이스에 붙여 넣으세요." : "점검 통과 · [확인·확정] 뒤에 복사할 수 있어요."]);
     $("warns").innerHTML = w.map(function(x){ return '<li class="' + x[0] + '">' + esc(x[1]) + (x[2] || "") + "</li>"; }).join("");
@@ -420,7 +421,7 @@
   };
   $("warns").onclick = function(e){
     if(!e.target.closest("[data-sim]")) return; flush(); var s = stus()[sel], L = SK.similar(D, stuKey(s), area, $("draft").value);
-    modal('<h2>비슷한 문장 나란히 보기</h2><p class="muted">말만 바꾸기보다 이 학생에게서 본 장면을 더해 주세요.</p><ul class="ev">' + L.map(function(x){ return "<li><b>" + s.no + "번</b> " + esc(x.a) + "<small><b>" + x.no + "번</b> " + esc(x.b) + "</small></li>"; }).join("") + '</ul><div class="acts"><span></span><button type="submit" class="btn primary">닫기</button></div>');
+    modal('<h2>비슷한 문장 나란히 보기</h2><p class="muted">말만 바꾸기보다 이 학생에게서 본 장면을 더해 주세요.</p><ul class="ev">' + L.map(function(x){ return x.a; }).filter(function(t, i, A){ return A.indexOf(t) === i; }).map(function(t){ return "<li><b>" + s.no + "번</b> " + esc(t) + L.filter(function(x){ return x.a === t; }).map(function(x){ return "<small><b>" + x.no + "번</b> " + esc(x.b) + "</small>"; }).join("") + "</li>"; }).join("") + '</ul><div class="acts"><span></span><button type="submit" class="btn primary">닫기</button></div>');
   };
   function go(i){ flush(); if(i < 0 || i >= stus().length) return; sel = i; picked = {}; seed = 0; $("saved").textContent = ""; drawAll(); }
   $("prev").onclick = function(){ go(sel - 1); };

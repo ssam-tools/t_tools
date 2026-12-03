@@ -49,7 +49,7 @@
     + ".ac .box{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;flex:none}"
     + ".ac ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:5px}"
     + ".ac li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}.ac li .t{flex:1;min-width:0}.ac li small{display:block;color:var(--sub);font-size:12px}"
-    + "@media (max-width:600px){dialog.ac{padding:10px;gap:6px;height:calc(100dvh - 10px)}.ac h2 small{display:none}.ac .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ac .grid button{font-size:12.5px;padding:5px 3px}.ac .ch button{font-size:12px;padding:3px 8px}}";
+    + "@media (max-width:600px){dialog.ac{padding:10px;gap:6px;height:calc(100dvh - 10px)}.ac h2 small{display:none}.ac .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.ac .grid button{font-size:12.5px;padding:5px 3px}.ac .ch button{font-size:12px;padding:3px 8px}.ac .r>.muted{flex-basis:100%;font-size:12px}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   function dlg(cls){ var d = document.createElement("dialog"); d.className = cls; document.body.appendChild(d); d.addEventListener("close", function(){ d.remove(); }); d.showModal(); return d; }
   function chips(label, list, on, attr){ return '<div class="ch"><em>' + label + "</em>" + list.map(function(x){ return '<button type="button" data-' + attr + '="' + esc(x[0]) + '" aria-pressed="' + (!!on(x[0])) + '">' + esc(x[1]) + "</button>"; }).join("") + "</div>"; }
@@ -81,6 +81,12 @@
         .concat(D.clubs.map(function(x){ return {id: "k:" + x.id, name: "🧩 " + x.name, who: x.who}; }));
       function group(){ return groups.filter(function(g){ return g.id === a.g; })[0] || groups[0]; }
       if(!a.g){ var first = (o.cls && "c:" + o.cls) || (h && "c:" + h.id); a.g = groups.some(function(g){ return g.id === first; }) ? first : groups[0].id; }
+      /* 고칠 때: 그 사이 동아리를 지웠거나 부원이 바뀌어도 저장했던 참여 학생은 빠지지 않게 */
+      if(src){
+        var G = groups.filter(function(g){ return g.id === a.g; })[0], extra = src.who.filter(function(k){ return !G || G.who.indexOf(k) < 0; });
+        if(!G) groups.unshift({id: a.g, name: "저장한 참여 학생", who: extra});
+        else if(extra.length) groups[groups.indexOf(G)] = {id: G.id, name: G.name, who: G.who.concat(extra)};
+      }
       var on = {}, tab = "who", cur = "";
       function fresh(){ var ab = absent(a.date); on = {}; group().who.forEach(function(k){ if(P[k] && !ab[k]) on[k] = 1; }); }
       if(a.who) a.who.forEach(function(k){ on[k] = 1; }); else fresh();

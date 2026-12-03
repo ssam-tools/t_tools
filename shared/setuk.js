@@ -193,10 +193,9 @@
   function similar(D, k, area, text){
     var pre = String(k).replace(/[^-]*$/, ""), mine = split(text).filter(function(x){ return x.length >= 15; }), out = [];
     mine.forEach(function(a){
-      var best = null;
-      Object.keys(D.drafts).forEach(function(x){ if(x === k || x.indexOf(pre) !== 0) return; var e = D.drafts[x][area]; if(!e || !e.t) return;
-        split(e.t).forEach(function(b){ var v = sim(a, b); if(v >= .7 && (!best || v > best.v)) best = {a: a, b: b, no: +x.replace(/^.*-/, ""), v: v}; }); });
-      if(best) out.push(best);
+      Object.keys(D.drafts).forEach(function(x){ if(x === k || x.indexOf(pre) !== 0) return; var e = D.drafts[x][area], best = null; if(!e || !e.t) return;
+        split(e.t).forEach(function(b){ var v = sim(a, b); if(v >= .7 && (!best || v > best.v)) best = {a: a, b: b, no: +x.replace(/^.*-/, ""), v: v}; });
+        if(best) out.push(best); });   // 비슷한 학생은 모두 보여 줍니다
     });
     return out;
   }

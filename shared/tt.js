@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.103.0";
+  var VERSION = "2.103.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -311,7 +311,11 @@ var TT = (function(){
     /* 아래쪽 알림. undo 함수를 주면 "되돌리기" 버튼이 붙습니다. */
     toast: function(msg, undo, label, ms){   // v2.8.1: label = 단추 글자(기본 '되돌리기'), ms = 보이는 시간
       var t = document.getElementById("tt-toast");
-      if(!t){ t = el("div"); t.id = "tt-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+      if(!t){ t = el("div"); t.id = "tt-toast"; t.setAttribute("role", "status"); }
+      /* 창(showModal)이 열려 있으면 그 안에 띄워야 가려지지 않고 단추가 눌립니다. 창이 닫히면 알림은 화면에 남깁니다. */
+      var top = null; try{ var M = document.querySelectorAll("dialog:modal"); top = M[M.length - 1] || null; }catch(e){}
+      (top || document.body).appendChild(t);
+      if(top) top.addEventListener("close", function(){ if(t.parentNode === top) document.body.appendChild(t); }, {once: true});
       t.textContent = ""; t.appendChild(el("span", "", msg));
       if(undo){
         var b = el("button", "", label || "되돌리기"); b.type = "button";
