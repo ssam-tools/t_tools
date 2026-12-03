@@ -224,7 +224,7 @@
       case "time": return on("time") ? timeHTML() : "";
       case "school": return on("school") ? schoolHTML(h.el) : "";
       case "wx": return window.TT_WX ? TT_WX.html() : "";
-      case "owl": return owlHTML();
+      case "owl": return document.querySelector("#sbBox:not([hidden])") ? "" : owlHTML();   // v2.89 쌤비 창이 열려 있으면 겹쳐 띄우지 않음
       case "tree": return treeHTML();
       case "staff": return staffHTML(h.data);
       case "cls": return clsHTML(h.data);

@@ -101,10 +101,52 @@ html[data-ui="ssambi"] body.sbOn #sbHero{display:flex;flex-direction:column;alig
 #sbHero .circ a.on .ci{background:var(--t-accent);color:#fff}
 #sbHero .circ a.on b{font-weight:700}
 
-/* 쌤비 창(#sbBox): 마이크 단추 바로 오른쪽(말풍선 높이) — 작게. 자리가 모자라면 마이크 아래에 작게 */
+/* v2.89 홈의 쌤비 창(#sbBox.inBub) = 고정 말풍선: 말풍선과 같은 칸에 겹쳐, 크기·자리가 그대로이고 내용만 바뀜 */
 #sbHero{position:relative}
-#sbHero > #sbBox.sbSide{position:absolute!important;right:auto!important;bottom:auto!important;width:300px!important;max-height:none!important;z-index:5;transform:scale(.66);transform-origin:top left}
-#sbHero > #sbBox.sbSide .hd .av{display:none}
+#sbHero .hrow:has(> #sbBox.inBub:not([hidden])) > .owl{grid-column:1;grid-row:1}
+#sbHero .hrow:has(> #sbBox.inBub:not([hidden])) > .bub{grid-column:2;grid-row:1;visibility:hidden}
+html[data-ui="ssambi"] #sbHero .hrow > #sbBox.inBub:not([hidden]){position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;grid-column:2;grid-row:1;align-self:stretch;justify-self:stretch;width:100%!important;min-width:0;max-height:none!important;overflow:visible;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:10px 16px;background:var(--t-card);border:1px solid color-mix(in srgb,var(--t-accent) 40%,var(--t-line));border-radius:20px;box-shadow:var(--sb-shadow);z-index:5}
+#sbHero #sbBox.inBub::before{content:"";position:absolute;left:-8px;top:44px;width:14px;height:14px;background:var(--t-card);border-left:1px solid color-mix(in srgb,var(--t-accent) 40%,var(--t-line));border-bottom:1px solid color-mix(in srgb,var(--t-accent) 40%,var(--t-line));transform:rotate(45deg)}
+#sbHero #sbBox.inBub .hd{margin-bottom:4px}
+#sbHero #sbBox.inBub .hd .av{display:none}
+#sbHero #sbBox.inBub .hd b{font-size:14px;color:var(--t-accent)}
+#sbHero #sbBox.inBub .hd .x,#sbHero #sbBox.inBub .hd .bk{font-size:15px;padding:0 8px;line-height:24px}
+#sbHero #sbBox.inBub .hd .bk{margin:0}
+#sbHero #sbBox.inBub .v2b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:0 0 10px;padding:10px 12px}
+#sbHero #sbBox.inBub .v2b li{display:block;min-width:0;padding:0;font-size:14.5px}
+#sbHero #sbBox.inBub .v2b li:last-child:nth-child(odd){grid-column:1/-1}
+#sbHero #sbBox.inBub .v2b li > a,#sbHero #sbBox.inBub .v2b li > span{display:flex;gap:6px;min-width:0}
+#sbHero #sbBox.inBub .v2b li > * > span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sbHero #sbBox.inBub .v2foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#sbHero #sbBox.inBub .v2talk{flex:1 1 150px;width:auto;min-height:52px;margin:0;font-size:16px;justify-content:center}
+#sbHero #sbBox.inBub .v2m{flex:0 0 auto;margin:0;gap:4px}
+#sbHero #sbBox.inBub .v2m button{padding:0 9px;min-height:52px;font-size:13px;white-space:nowrap}
+#sbHero #sbBox.inBub .v2r{flex:0 0 auto;flex-direction:column;align-items:flex-start;margin:0}
+#sbHero #sbBox.inBub .v2r .lk{font-size:12.5px;white-space:nowrap}
+#sbHero #sbBox.inBub .say{min-height:0;margin:0 0 6px;padding:7px 10px;font-size:14.5px}
+#sbHero #sbBox.inBub .row{margin-top:6px}
+#sbHero #sbBox.inBub .row:empty{display:none}
+#sbHero #sbBox.inBub .bt{min-height:36px;padding:4px 10px}
+#sbHero #sbBox.inBub .v2talk.bt{min-height:52px}
+#sbHero #sbBox.inBub .ex,#sbHero #sbBox.inBub .nt{font-size:12px;margin-top:4px}
+#sbHero #sbBox.inBub .sec{margin:3px 0 1px}
+#sbHero #sbBox.inBub ul:not(.v2b){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#sbHero #sbBox.inBub .g2{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#sbHero #sbBox.inBub .pds span{display:flex;gap:5px;justify-content:center;align-items:baseline}
+#sbHero #sbBox.inBub .pds + .ex,#sbHero #sbBox.inBub .pds ~ .nt{display:none}   /* 말풍선 높이에 맞춰: 겹치는 설명은 생략 */
+#sbHero #sbBox.inBub .pds ~ .row .bt{min-height:32px}
+#sbHero #sbBox.inBub .g2 .bt small{display:none}
+@media (max-width:760px){
+  html[data-ui="ssambi"] #sbHero .hrow > #sbBox.inBub:not([hidden]){padding:9px 10px;border-radius:16px}
+  #sbHero #sbBox.inBub::before{top:30px}
+  #sbHero #sbBox.inBub .v2b,#sbHero #sbBox.inBub ul:not(.v2b){grid-template-columns:minmax(0,1fr)}
+  #sbHero #sbBox.inBub .v2talk{flex-basis:100%}
+  #sbHero #sbBox.inBub .v2b{gap:3px;padding:7px 10px;margin-bottom:8px}#sbHero #sbBox.inBub .v2b li{font-size:13.5px}
+  #sbHero #sbBox.inBub .v2talk.bt{min-height:46px}
+  #sbHero #sbBox.inBub .v2m button{min-height:34px}
+  #sbHero #sbBox.inBub .v2r{margin-left:auto;align-items:flex-end}
+  #sbHero #sbBox.inBub .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 body.sbOn > #sbBox{transform:scale(.88);transform-origin:top center}
 body.sbOn #prep{display:none!important}   /* 시작 준비는 쌤비 말풍선이 알려 줌 */
 html[data-ui="ssambi"],html[data-ui="ssambi"] body.sbOn{scrollbar-gutter:stable}   /* 결과가 길어져도 화면이 옆으로 밀리지 않게 */

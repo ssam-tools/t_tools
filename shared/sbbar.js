@@ -149,14 +149,14 @@
       document.body.insertBefore(hero, document.body.firstChild);
       wireSearch();
     }
-    var box = document.getElementById("sbBox"); if(box && hero.contains(box)) document.body.appendChild(box);   // 다시 그리는 동안 쌤비 창을 잠깐 비켜 둠
+    var box = document.getElementById("sbBox"), foc = box && box.contains(document.activeElement) ? document.activeElement : null; if(box && hero.contains(box)) document.body.appendChild(box);   // 다시 그리는 동안 쌤비 창을 잠깐 비켜 둠
     hero.querySelector(".hrow").innerHTML = hrowHTML(); hero.querySelector(".top .sp").innerHTML = (window.TT_ME ? TT_ME.chipHTML() : "") + dateHTML();   // v2.72 좁은 화면: 맨 위 줄 왼쪽에 내 쌤비 · 애칭
     var mls = hero.querySelector(".meMobSlot"); if(!mls){ mls = document.createElement("div"); mls.className = "meMobSlot"; hero.insertBefore(mls, hero.querySelector(".hrow")); }
     mls.innerHTML = window.TT_ME ? TT_ME.mobLineHTML() : "";
     docTitle();
     hero.querySelector(".circ").innerHTML = circHTML();
     homeRail();
-    seatMore(); seatBox(); alignSoon();
+    seatMore(); seatBox(); if(foc) try{ foc.focus({preventScroll: true}); }catch(e){} alignSoon();
   }
   /* v2.45 홈·설정에도 도구 화면과 같은 왼쪽 메뉴 (PC) — 위쪽 쌤비·검색창 자리는 쌤 노트 로고 (가운데에 큰 쌤비·검색창이 있으므로) */
   var hrail = null;
@@ -213,27 +213,16 @@
     h += '</button><span class="mcMini" title="' + (dd ? esc(dd.t) + " D-" + dd.n : "") + '">' + (dd ? "D-" + dd.n : "") + "</span>";
     return h;
   }
-  function seatBox(){                                                   // 쌤비 창(#sbBox): 마이크 단추 바로 오른쪽(말풍선 높이에서) — 자리가 모자라면 마이크 아래에 띄움
+  function seatBox(){                                                   // 쌤비 창(#sbBox): 홈에서는 팝업이 아니라 고정 말풍선 자리 그대로 (v2.89)
     var box = document.getElementById("sbBox"); if(!box) return;
     var on = R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && hero;
-    var mic = on && hero.querySelector(".srow [data-mic]"), bub = on && hero.querySelector(".bub");
-    /* v2.88.2 쌤비 창은 쌤비 바로 오른쪽, 말풍선 자리에 (누른 쌤비 가까이) — 열려 있는 동안 말풍선은 가려 둠(v2.css) */
-    var sd = document.getElementById("sbSide"), vw = document.documentElement.clientWidth, edge = vw;
-    if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }   // 오른쪽 칸에 가려지지 않게
-    var owl = on && hero.querySelector(".hrow .owl"), rail = document.getElementById("sbRail"), lb = rail && !rail.hidden ? rail.getBoundingClientRect().right : 0;
-    var sr = on && hero.querySelector(".srow"), ol = owl ? owl.getBoundingClientRect().left : 0;
-    var sc = owl ? Math.min(0.66, (ol - 10 - lb - 6) / 300) : 0, onL = !!(owl && bub && sc >= 0.5);   // v2.88.5 쌤비 왼쪽 빈 공간 너비에 맞춰 창을 줄여서 (말풍선은 그대로) — 정말 좁으면 찾기 창 아래 왼쪽에
-    var near = !!(on && bub && (onL || sr));
-    if(near){
-      if(box.parentNode !== hero) hero.appendChild(box);
-      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect(), x = onL ? ol - 10 - 300 * sc : sr.getBoundingClientRect().left, y = onL ? br.top : sr.getBoundingClientRect().bottom + 8;
-      box.style.setProperty("left", Math.round(x - hr.left) + "px", "important");
-      box.style.setProperty("top", Math.round(y - hr.top) + "px", "important");
-      if(onL) box.style.setProperty("transform", "scale(" + sc.toFixed(3) + ")", "important"); else box.style.removeProperty("transform");
-      box.classList.add("sbSide");
+    var row = on && hero.querySelector(".hrow"), bub = row && row.querySelector(".bub");
+    if(bub){                                                            // 말풍선과 같은 칸에 겹쳐 놓음 → 크기·자리가 그대로 (v2.css)
+      if(box.parentNode !== row) row.appendChild(box);
+      box.classList.add("inBub");
     }else{
       if(box.parentNode !== document.body) document.body.appendChild(box);
-      if(box.classList.contains("sbSide")){ box.classList.remove("sbSide"); box.style.removeProperty("left"); box.style.removeProperty("top"); box.style.removeProperty("transform"); }
+      box.classList.remove("inBub");
     }
   }
   window.addEventListener("resize", function(){ if(HOME && hero) seatBox(); });

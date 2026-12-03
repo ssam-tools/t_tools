@@ -164,7 +164,7 @@
     return '<div class="hd">' + (back ? '<button type="button" class="bk" data-a="menu" aria-label="처음으로">←</button>' : '<span class="av">' + OWL + "</span>")
       + "<b>" + title + '</b><button type="button" class="x" data-a="close" aria-label="닫기">✕</button></div>';
   }
-  function open(view, arg, anchor){ if(anchor) from = anchor; tip.hidden = true; place(); box.hidden = false; mark(); show(view || "menu", arg); }
+  function open(view, arg, anchor){ if(anchor) from = anchor; tip.hidden = true; if(window.TT_HID) TT_HID.hide(); if(window.TT_SBAR && TT_SBAR.seatBox) TT_SBAR.seatBox(); place(); box.hidden = false; mark(); show(view || "menu", arg); }   // v2.89 홈: Alt+B 등 어디서 열어도 말풍선 안에
   function close(){ stopListen(); box.hidden = true; mark(); }
   function show(view, arg){ box.innerHTML = (V[view] || V.menu)(arg);
     Array.prototype.forEach.call(box.querySelectorAll("a[href]"), function(a){ a.setAttribute("href", abs(a.getAttribute("href"))); });
@@ -276,12 +276,12 @@
       var hr = new Date().getHours(), hi = hr < 5 ? "늦은 시간이에요" : hr < 11 ? "좋은 아침이에요" : hr < 17 ? "무엇을 도와드릴까요?" : "오늘도 수고하셨어요", md = sbMode();
       var L = briefLines();
       return head("쌤비 <small style='font-weight:500;color:var(--sub,#5b6775)'>· " + hi + "</small>")
-        + '<ul class="v2b">' + L.map(function(x){ var in1 = '<span class="i">' + x[0] + "</span><span>" + esc(x[1]) + "</span>"; return "<li>" + (x[2] ? '<a href="' + esc(x[2]) + '">' + in1 + "</a>" : in1) + "</li>"; }).join("") + "</ul>"
-        + (window.TT_TODAY ? '<div class="v2r"><button type="button" class="lk" data-a="speak">🔊 읽어 주기</button><button type="button" class="lk" data-a="brief">자세히 보기 ›</button></div>' : "")
+        + '<ul class="v2b">' + L.map(function(x){ var in1 = '<span class="i">' + x[0] + "</span><span>" + esc(x[1]) + "</span>"; return '<li title="' + esc(x[1]) + '">' + (x[2] ? '<a href="' + esc(x[2]) + '">' + in1 + "</a>" : "<span>" + in1 + "</span>") + "</li>"; }).join("") + "</ul><div class=\"v2foot\">"
         + '<button type="button" class="bt p v2talk" data-a="talk" autofocus><i>🎤</i><span>' + (md === "long" ? "눌러서 길게 기록" : "눌러서 말하기") + "<small>" + (md === "long" ? "상담 · 회의" : "예: 12번 지각") + "</small></span></button>"
         + '<div class="v2m" role="group" aria-label="말하기 방식"><button type="button" data-a="m-short"' + (md === "short" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">한마디</button>"
         + '<button type="button" data-a="m-long"' + (md === "long" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">길게 기록</button></div>"
-        + "";
+        + (window.TT_TODAY ? '<div class="v2r"><button type="button" class="lk" data-a="speak">🔊 읽어 주기</button><button type="button" class="lk" data-a="brief">자세히 ›</button></div>' : "")
+        + "</div>";
     };
     var listen0 = V.listen;                                             // 심플: 예시는 한 줄로, 안내 문구는 짧게
     V.listen = function(a){ return listen0(a).replace(/<div class="ex"[^>]*>[\s\S]*?<\/div>/, '<div class="ex" style="margin-top:6px">예: 12번 지각 · 종례: 내일 체육복</div>').replace(/<p class="nt">[\s\S]*?<\/p>/, '<p class="nt">🔒 이름 대신 번호로 말해 주세요.</p>'); };
