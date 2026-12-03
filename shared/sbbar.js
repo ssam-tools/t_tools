@@ -220,18 +220,20 @@
     /* v2.88.2 쌤비 창은 쌤비 바로 오른쪽, 말풍선 자리에 (누른 쌤비 가까이) — 열려 있는 동안 말풍선은 가려 둠(v2.css) */
     var sd = document.getElementById("sbSide"), vw = document.documentElement.clientWidth, edge = vw;
     if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }   // 오른쪽 칸에 가려지지 않게
-    var bw = 300 * 0.66, owl = on && hero.querySelector(".hrow .owl"), rail = document.getElementById("sbRail"), lb = rail && !rail.hidden ? rail.getBoundingClientRect().right : 0;
-    var sr = on && hero.querySelector(".srow"), onL = !!(owl && bub && owl.getBoundingClientRect().left - 10 - bw >= lb + 8);   // v2.88.4 쌤비 왼쪽 빈 공간에 작게 (말풍선은 그대로) — 자리가 없으면 찾기 창 아래 왼쪽에
+    var owl = on && hero.querySelector(".hrow .owl"), rail = document.getElementById("sbRail"), lb = rail && !rail.hidden ? rail.getBoundingClientRect().right : 0;
+    var sr = on && hero.querySelector(".srow"), ol = owl ? owl.getBoundingClientRect().left : 0;
+    var sc = owl ? Math.min(0.66, (ol - 10 - lb - 6) / 300) : 0, onL = !!(owl && bub && sc >= 0.5);   // v2.88.5 쌤비 왼쪽 빈 공간 너비에 맞춰 창을 줄여서 (말풍선은 그대로) — 정말 좁으면 찾기 창 아래 왼쪽에
     var near = !!(on && bub && (onL || sr));
     if(near){
       if(box.parentNode !== hero) hero.appendChild(box);
-      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect(), x = onL ? owl.getBoundingClientRect().left - 10 - bw : sr.getBoundingClientRect().left, y = onL ? br.top : sr.getBoundingClientRect().bottom + 8;
+      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect(), x = onL ? ol - 10 - 300 * sc : sr.getBoundingClientRect().left, y = onL ? br.top : sr.getBoundingClientRect().bottom + 8;
       box.style.setProperty("left", Math.round(x - hr.left) + "px", "important");
       box.style.setProperty("top", Math.round(y - hr.top) + "px", "important");
+      if(onL) box.style.setProperty("transform", "scale(" + sc.toFixed(3) + ")", "important"); else box.style.removeProperty("transform");
       box.classList.add("sbSide");
     }else{
       if(box.parentNode !== document.body) document.body.appendChild(box);
-      if(box.classList.contains("sbSide")){ box.classList.remove("sbSide"); box.style.removeProperty("left"); box.style.removeProperty("top"); }
+      if(box.classList.contains("sbSide")){ box.classList.remove("sbSide"); box.style.removeProperty("left"); box.style.removeProperty("top"); box.style.removeProperty("transform"); }
     }
   }
   window.addEventListener("resize", function(){ if(HOME && hero) seatBox(); });
