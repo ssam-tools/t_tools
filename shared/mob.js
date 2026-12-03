@@ -123,9 +123,10 @@
   /* ── 탭 3칸 ── */
   var TABS = [["write", "home", "홈", ""], ["find", "search", "찾기", "#find"], ["all", "list", "전체", "#all"]];
   function view(){ var h = (location.hash || "").replace(/^#/, ""); return h === "find" || h === "all" ? h : "write"; }
+  function helpDot(){ var S = window.TT_SHORT; return !!(S && S.list("phone").indexOf("help") < 0 && S.dot("help")); }   // '도움·의견' 칸을 뺐으면 답 알림은 전체 탭에
   function navHTML(){
     var v = view();
-    return TABS.map(function(t){ return '<a href="' + esc(BASE + t[3]) + '" data-mt="' + t[0] + '"' + (t[0] === v ? ' class="on" aria-current="page"' : "") + "><span>" + icon(t[1], 22) + "</span><b>" + t[2] + "</b></a>"; }).join("");
+    return TABS.map(function(t){ return '<a href="' + esc(BASE + t[3]) + '" data-mt="' + t[0] + '"' + (t[0] === v ? ' class="on" aria-current="page"' : "") + "><span>" + icon(t[1], 22) + (t[0] === "all" && helpDot() ? '<i class="pdot" aria-label="보낸 의견에 답"></i>' : "") + "</span><b>" + t[2] + "</b></a>"; }).join("");
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */
   function boardWeek(td, end){
@@ -196,7 +197,7 @@
       return '<section><h3>' + esc(m.name) + '</h3><div class="g">' + L.map(function(t){ return '<a href="' + esc(BASE + t.href) + '"><span>' + tIcon(t.id, t.icon, 20) + "</span><b>" + esc(t.short || t.name) + "</b></a>"; }).join("") + "</div></section>";
     }).join("");
     h += '<section><h3>설정</h3><div class="g">'
-      + [["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["help", "❓", "도움·의견"]].map(function(x){ return '<button type="button" data-mh="' + x[0] + '"><span>' + tIcon(null, x[1], 20) + "</span><b>" + x[2] + "</b></button>"; }).join("") + "</div></section>";
+      + [["short", "🧷", "바로가기"], ["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["help", "❓", "도움·의견"]].map(function(x){ return '<button type="button" data-mh="' + x[0] + '"><span>' + tIcon(null, x[1], 20) + "</span><b>" + x[2] + "</b></button>"; }).join("") + "</div></section>";
     return h;
   }
   var nav = null, box = null;
@@ -251,7 +252,7 @@
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
     if(!ph()) return;
-    var a = e.target.closest("[data-mq],[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
+    var a = e.target.closest("[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
     if(!a) return;
     if(a.matches("#mobHead .bk")){                                       // 뒤로: 쌤 노트 안에서 왔으면 브라우저 뒤로, 아니면 원래 탭
       if(document.referrer && document.referrer.indexOf(location.origin) === 0 && history.length > 1){ e.preventDefault(); history.back(); }
@@ -263,8 +264,7 @@
       return;
     }
     try{ sessionStorage.setItem("mob_from", view()); }catch(x){}
-    if(a.dataset.mq){ e.preventDefault(); write(a.dataset.mq); return; }
-    if(a.dataset.mh){ e.preventDefault(); if(window.TT_HUB) TT_HUB.open(a.dataset.mh); return; }
+    if(a.dataset.mh){ e.preventDefault(); if(a.dataset.mh === "short"){ if(window.TT_SHORT) TT_SHORT.open(); } else if(window.TT_HUB) TT_HUB.open(a.dataset.mh); return; }
     if(a.dataset.mmo || a.dataset.mf === "memo"){ e.preventDefault(); if(window.TT_MEMO) TT_MEMO.open(a.dataset.mmo || ""); else TT.ui.toast("메모장을 여는 중이에요 — 잠시 뒤 다시 눌러 주세요"); return; }   // v2.80
     var f = a.dataset.mf; if(!f) return;
     e.preventDefault();
@@ -279,16 +279,7 @@
     var g = wk[+b.getAttribute("data-fmk")]; if(g) TT_FOCUS.hide(TT_FOCUS.evKey(g.d, g.t), {d: g.d});
   });
   window.addEventListener("tt-focus-change", function(){ if(HOME) drawHome(); });
-  /* 홈 6칸 */
-  function write(k){
-    if(k === "help"){ if(window.TT_HUB) TT_HUB.open("help"); return; }
-    if(k === "att"){ if(window.TT_QUICK && TT_QUICK.att) TT_QUICK.att(); else location.href = BASE + "apps/tardy/"; return; }
-    if(k === "memo"){ if(TT.notes && TT.notes.quick) TT.notes.quick({src: "휴대폰 적기"}); return; }
-    if(k === "todo"){ if(window.TT_FIND && TT_FIND.open) TT_FIND.open("할 일: "); return; }   // 홈 '오늘 할 일 + 적기'와 같은 창
-    var go = {guide: "apps/sguide/?tab=guide", counsel: "apps/sguide/?tab=counsel", jrn: "apps/journal/", voice: "apps/voice/", remote: "apps/remote/", stuprog: "apps/stuprog/"}[k];
-    if(go) location.href = BASE + go;
-  }
-
+  window.addEventListener("tt-short-change", function(){ if(HOME) drawHome(); });
   /* 찾기 탭: 적는 대로 바로 찾기 (Enter 없이) */
   var qT = 0;
   document.addEventListener("input", function(e){

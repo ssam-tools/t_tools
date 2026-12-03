@@ -993,6 +993,8 @@ html.mob .mobF .fch button b{font-weight:500}
 html.mob .mobF .fch button em.bd{font-style:normal;font-size:11px;font-weight:800;background:var(--t-accent);color:#fff;border-radius:999px;padding:0 6px;min-width:16px;text-align:center}
 html.mob .mobF .fch button:active{transform:scale(.95);border-color:var(--t-accent)}
 html.mob .sbPhQ .pi{position:relative}
+html.mob #mobNav a span{position:relative}
+html.mob #mobNav .pdot{position:absolute;top:2px;right:8px;width:9px;height:9px;border-radius:50%;background:#e5484d}
 html.mob .sbPhQ .pdot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--t-card)}
 /* 도구 화면: 얇은 머리줄 하나 */
 html.mob #mobHead:not([hidden]){display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:30;height:48px;margin:0 0 6px;padding:0 4px;box-sizing:border-box;width:100%;background:var(--t-card);border-bottom:1px solid var(--t-line);font-family:var(--t-font);flex:none}

@@ -42,6 +42,7 @@
   }
   /* 소품: 오른쪽 날개 쪽(대략 x 86~112, y 58~96)에 그립니다 */
   var ITEMS = {
+    toolbag: '<g class="sbIt"><path d="M92 70 v-4 a6 6 0 0 1 12 0 v4" fill="none" stroke="' + INK + '" stroke-width="2.2"/><rect x="85" y="70" width="27" height="19" rx="3.5" fill="#C98A4B" stroke="' + INK + '" stroke-width="1.7"/><path d="M85 77 h27" stroke="' + INK + '" stroke-width="1.4"/><rect x="95" y="74" width="7" height="6" rx="1.5" fill="#F2C94C" stroke="' + INK + '" stroke-width="1.2"/></g>',
     coffee: '<g class="sbIt"><path d="M90 70 h16 v12 a6 6 0 0 1 -6 6 h-4 a6 6 0 0 1 -6 -6 z" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/>'
       + '<path d="M106 73 a4 4 0 0 1 0 8" fill="none" stroke="' + INK + '" stroke-width="1.8"/><path d="M90 76 h16" stroke="#8a5a3c" stroke-width="2"/>'
       + '<path class="sbSteam" d="M95 66 q-2 -3 0 -6 M101 66 q-2 -3 0 -6" fill="none" stroke="#9aa5b1" stroke-width="1.6" stroke-linecap="round"/></g>',
