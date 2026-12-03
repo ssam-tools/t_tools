@@ -282,7 +282,7 @@
   }
   function cpErr(e) {
     var m = String(e && e.message || e);
-    if (/알 수 없|unknown|cpput|cpget|cplist|cpdel|cpsetlist|is not defined|not a function/i.test(m)) return '업무판에 칠판 게시판 기능이 아직 없어요 (업무판 Apps Script에 RoomPost.gs를 넣어 주세요).';
+    if (/지원하지 않는 요청|알 수 없|unknown|cpput|cpget|cplist|cpdel|cpsetlist|is not defined|not a function/i.test(m)) return '업무판에 칠판 게시판 기능이 아직 없어요 (업무판 Apps Script에 RoomPost.gs를 넣어 주세요).';
     if (m === 'ADMIN_EXPIRED') return '관리자 모드가 끝났어요. 다시 켜 주세요.';
     return errText(e);
   }
