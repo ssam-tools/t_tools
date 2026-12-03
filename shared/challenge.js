@@ -184,6 +184,6 @@
   });
   function open(l, i, after, shown){ if(!l || !l.length) return; cur.list = l; cur.i = i || 0; cur.stage = 0; cur.z = 1; onClose = after || null; onShow = shown || null; V.classList.add("on"); show(); }
 
-  window.TTChallenge = { data: E, units: E.units, unit: function(c){ return U[c]; }, unitOf: unitOf, list: list, count: count, label: label,
+  window.TTChallenge = { src: src, data: E, units: E.units, unit: function(c){ return U[c]; }, unitOf: unitOf, list: list, count: count, label: label,
     open: open, pickFolder: pickFolder, importFix: importFix, storeImages: storeImages, importFixObj: importFixObj, isImg: isImg, isOpen: function(){ return V.classList.contains("on"); }, stored: stored, seen: function(id){ return S.seen[id] || ""; }, fixCount: function(){ return Object.keys(S.fix).length; } };
 })();

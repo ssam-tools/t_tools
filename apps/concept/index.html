@@ -12,6 +12,7 @@
 <link rel="preload" as="script" href="../../shared/exam-data.js">
 <link rel="preload" as="script" href="../../shared/challenge.js">
 <link rel="preload" as="script" href="../../shared/concepts.js">
+<link rel="preload" as="script" href="../../shared/worksheet.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -84,6 +85,39 @@
   #clist .cl button .g{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:5px;padding:0 5px}
   #clist .cl button span.t{flex:1;min-width:0;word-break:keep-all}
   #clist .cl button .f{flex:none;font-size:12px;color:#c2432a;font-weight:800}
+  /* 🖨 학습지 만들기: 한 화면에서 영역 → 난이도 → 회차 → 인쇄 */
+  #sheet,#wsview{position:fixed;inset:0;z-index:395;background:#fff;display:none;flex-direction:column}
+  #sheet{padding:2vh 3vw;gap:1.6vh;overflow:auto}
+  #sheet.on,#wsview.on{display:flex}
+  #sheet .top,#wsview .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #sheet h1{margin:0;font-size:clamp(22px,2.6vw,36px)}
+  #sheet button,#wsview button{font:inherit;font-weight:800;border:2px solid #ddd;background:#fff;color:#111;border-radius:14px;cursor:pointer}
+  #sheet .x,#wsview .x{margin-left:auto;border-color:#222;padding:5px 14px;font-size:17px}
+  #sheet h2{margin:0 0 .6vh;font-size:15px;color:var(--sub)}
+  #sheet .row{display:flex;flex-wrap:wrap;gap:8px}
+  #sheet .areas button{flex:1 1 150px;padding:1.6vh 8px;font-size:clamp(16px,1.6vw,23px);color:var(--c);border-color:var(--c);background:var(--c-bg)}
+  #sheet .areas button small{display:block;font-size:13px;color:#555}
+  #sheet .areas button[aria-pressed=true]{background:var(--c);color:#fff}
+  #sheet .areas button[aria-pressed=true] small{color:#fff}
+  #sheet .lv button,#sheet .rd button{padding:9px 18px;font-size:clamp(15px,1.4vw,19px)}
+  #sheet .lv button[aria-pressed=true],#sheet .rd button[aria-pressed=true]{background:#222;border-color:#222;color:#fff}
+  #sheet .pr{margin-top:auto;border-top:2px solid #eee;padding-top:1.6vh}
+  #sheet .pr button{flex:1 1 160px;padding:2vh 8px;font-size:clamp(18px,1.9vw,27px);border-color:var(--c);color:var(--c)}
+  #sheet .pr button.main{background:var(--c);color:#fff}
+  #sheet .pr button:disabled{opacity:.35;cursor:default}
+  #wsview{z-index:398;background:#777}
+  #wsview .top{background:#fff;padding:8px 14px;font-weight:800}
+  #wsview .go{background:#c2432a;border-color:#c2432a;color:#fff;padding:6px 22px;font-size:19px;margin-left:auto}
+  #wsview .top .x{margin-left:0}
+  #wsdoc{flex:1;min-height:0;overflow:auto;padding:12px 0}
+  @media print{
+    @page{size:A4;margin:0}
+    html,body.wsp{height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important;display:block!important}
+    body.wsp>*:not(#wsview){display:none!important}
+    body.wsp #wsview{position:static;display:block;background:#fff}
+    body.wsp #wsview .top{display:none}
+    body.wsp #wsdoc{overflow:visible;padding:0;zoom:1!important}
+  }
   /* v2.24.2 휴대폰: 5칸이 옆으로 넘치지 않게 2칸씩 — 영역 카드는 위아래로 */
   @media (max-width:700px){
     body{height:auto!important;min-height:100dvh;overflow:auto!important}
@@ -107,6 +141,7 @@
     <h1>🗺️ 개념지도·도전 문제</h1>
   </div>
   <div class="bar">
+    <button class="btn" id="bSheet" title="영역별 기출 12문항 안팎: 문제지·정답표·해설지 인쇄">🖨 학습지 만들기</button>
     <button class="btn" id="bList" title="세부 개념 51개를 한 장에">📋 개념 목록</button>
     <button class="btn" id="bImg">📂 기출 그림 불러오기</button>
     <button class="btn" id="bFix">🛠 고친 단원 불러오기</button>
@@ -123,10 +158,13 @@
 </footer>
 <div class="card" id="card"></div>
 <div id="clist" aria-label="세부 개념 목록"></div>
+<div id="sheet" aria-label="학습지 만들기"></div>
+<div id="wsview" aria-label="학습지 인쇄 미리 보기"><div class="top"><span id="wsT"></span><button class="go" id="wsP">🖨 인쇄</button><button class="x" id="wsX">✕ 닫기</button></div><div id="wsdoc"></div></div>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/exam-data.js"></script>
 <script src="../../shared/challenge.js"></script>
 <script src="../../shared/concepts.js"></script>
+<script src="../../shared/worksheet.js"></script>
 <script>
 (function(){
   "use strict";
@@ -197,6 +235,55 @@
     $("lx").onclick = function(){ el.classList.remove("on"); };
     [].forEach.call(el.querySelectorAll("[data-c]"), function(b){ b.onclick = function(){ var d = TC.get(b.dataset.c); el.classList.remove("on"); showCard(d.u[0], d.id); }; });
   }
+  /* 🖨 영역별 기출 학습지: 회차마다 12문항 안팎, 문항이 겹치지 않고 난이도가 고르게. 그림은 이 기기의 것만 쓰고 학생 정보는 없음 */
+  var SK = "tt_sheet_v1", SH = { area: AREAS[0], lv: "all", r: 1 };
+  var LV = [["all","섞기",""],["base","기본 (2·3점)","기본"],["top","도전 🔥 (4점)","4점 도전"]];
+  function sheetDone(){ try{ return JSON.parse(localStorage.getItem(SK) || "{}") || {}; }catch(e){ return {}; } }
+  function pool(a, lv){ return C.data.items.filter(function(it){ var u = C.unit(C.unitOf(it)); return u.area === a && (lv === "all" || (lv === "top" ? it.pt >= 4 : it.pt < 4)); }).sort(function(x, y){ return x.pt - y.pt || y.y - x.y || x.n - y.n; }); }
+  function rounds(l){ return Math.max(1, Math.ceil(l.length / 12)); }
+  function pick(){ var l = pool(SH.area, SH.lv), k = rounds(l); return l.filter(function(x, i){ return i % k === SH.r - 1; }).map(function(it){ var u = C.unit(C.unitOf(it)); return { id: it.id, y: it.y, n: it.n, pt: it.pt, a: it.a, q: it.q, s: it.s, unit: u.name, g: u.g }; }); }
+  function drawSheet(){
+    var el = $("sheet"), done = sheetDone(), l = pool(SH.area, SH.lv), k = rounds(l); if(SH.r > k) SH.r = 1;
+    var key = SH.area + "|" + SH.lv + "|", got = 0; for(var i = 1; i <= k; i++) if(done[key + i]) got++;
+    el.style.setProperty("--c", AREA[SH.area][0]);
+    el.innerHTML = '<div class="top"><h1>🖨 학습지 만들기</h1><span class="muted">고1 3월 모의고사 기출 · A4 · 이름 칸은 빈칸으로 인쇄</span><button class="x" id="shX">✕ 닫기</button></div>'
+      + '<div><h2>① 영역</h2><div class="row areas">' + AREAS.map(function(a){ return '<button type="button" style="--c:' + AREA[a][0] + ";--c-bg:" + AREA[a][1] + '" data-a="' + a + '" aria-pressed="' + (a === SH.area) + '">' + a + "<small>" + pool(a, "all").length + "문항</small></button>"; }).join("") + "</div></div>"
+      + '<div><h2>② 난이도</h2><div class="row lv">' + LV.map(function(v){ var n = pool(SH.area, v[0]).length; return '<button type="button" data-l="' + v[0] + '" aria-pressed="' + (v[0] === SH.lv) + '"' + (n ? "" : " disabled") + ">" + v[1] + " · " + n + "</button>"; }).join("") + "</div></div>"
+      + '<div><h2>③ 회차 — 🚩 영역 정복 ' + got + "/" + k + (got === k ? " 🎉" : "") + '</h2><div class="row rd">' + Array.apply(null, Array(k)).map(function(x, i){ return '<button type="button" data-r="' + (i + 1) + '" aria-pressed="' + (SH.r === i + 1) + '">' + (done[key + (i + 1)] ? "🚩 " : "") + (i + 1) + "회</button>"; }).join("") + '</div><p class="muted">이번 회 ' + pick().length + "문항 · 🚩 = 이 기기에서 문제지를 인쇄한 회</p></div>"
+      + '<div class="row pr"><button type="button" class="main" data-p="q">📄 문제지</button><button type="button" data-p="a">✅ 정답표</button><button type="button" data-p="s">📘 해설지</button></div>';
+    $("shX").onclick = function(){ el.classList.remove("on"); };
+    [].forEach.call(el.querySelectorAll("[data-a]"), function(b){ b.onclick = function(){ SH.area = b.dataset.a; SH.r = 1; drawSheet(); }; });
+    [].forEach.call(el.querySelectorAll("[data-l]"), function(b){ b.onclick = function(){ SH.lv = b.dataset.l; SH.r = 1; drawSheet(); }; });
+    [].forEach.call(el.querySelectorAll("[data-r]"), function(b){ b.onclick = function(){ SH.r = +b.dataset.r; drawSheet(); }; });
+    [].forEach.call(el.querySelectorAll("[data-p]"), function(b){ b.onclick = function(){ makeSheet(b.dataset.p, b); }; });
+  }
+  function makeSheet(part, btn){
+    var items = pick(), need = part === "a" ? [] : items.map(function(it){ return part === "s" ? it.s : it.q; }), urls = {}, label = btn.textContent;
+    btn.disabled = true; btn.textContent = "만드는 중…";
+    function back(){ btn.disabled = false; btn.textContent = label; }
+    Promise.all(need.map(function(p){ return new Promise(function(ok){ C.src(p, function(u){ urls[p] = u; ok(); }); }); })).then(function(){
+      var miss = need.filter(function(p){ return !urls[p]; }).length;
+      if(miss){ back(); if(confirm("기출 그림 " + miss + "장이 이 기기에 없습니다.\n지금 exam 폴더를 불러올까요?")) C.pickFolder(function(n){ alert("기출 그림 " + n + "장을 이 기기에 저장했습니다."); drawSel(); }); return; }
+      $("wsview").classList.add("on"); $("wsdoc").innerHTML = "";
+      var v = LV.filter(function(x){ return x[0] === SH.lv; })[0], name = SH.area + " " + SH.r + "회 " + { q: "문제지", a: "정답표", s: "해설지" }[part];
+      $("wsT").textContent = name + " 만드는 중…"; $("wsP").disabled = true;
+      return window.TTSheet.build($("wsdoc"), { area: SH.area, tag: v[2], color: AREA[SH.area][0], round: SH.r, rounds: rounds(pool(SH.area, SH.lv)), items: items, parts: [part], url: function(it, sol){ return urls[sol ? it.s : it.q]; } }).then(function(r){
+        back(); $("wsT").textContent = name + " · " + r.pages + "쪽"; $("wsP").disabled = false; fitSheet();
+        $("wsP").onclick = function(){
+          var t = document.title; document.title = name; window.print(); document.title = t;
+          if(part === "q"){ var d = sheetDone(); d[SH.area + "|" + SH.lv + "|" + SH.r] = 1; try{ localStorage.setItem(SK, JSON.stringify(d)); }catch(e){} drawSheet(); }
+        };
+      });
+    }).catch(function(e){ back(); $("wsview").classList.remove("on"); alert("학습지를 만들지 못했습니다.\n" + (e && e.message || e)); });
+  }
+  function fitSheet(){ $("wsdoc").style.zoom = Math.min(1, (window.innerWidth - 24) / 800); }
+  function closeView(){ $("wsview").classList.remove("on"); $("wsdoc").innerHTML = ""; }
+  $("bSheet").onclick = function(){ drawSheet(); $("sheet").classList.add("on"); };
+  $("wsX").onclick = closeView;
+  window.addEventListener("beforeprint", function(){ document.body.classList.toggle("wsp", $("wsview").classList.contains("on")); });
+  window.addEventListener("afterprint", function(){ document.body.classList.remove("wsp"); });
+  window.addEventListener("resize", function(){ if($("wsview").classList.contains("on")) fitSheet(); });
+  document.addEventListener("keydown", function(e){ if(e.key !== "Escape") return; if($("wsview").classList.contains("on")) closeView(); else $("sheet").classList.remove("on"); });
   $("bList").onclick = showList;
   document.addEventListener("keydown", function(e){
     if(!open || document.querySelector(".chv.on")) return;
