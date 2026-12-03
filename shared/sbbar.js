@@ -220,12 +220,15 @@
     /* v2.88.2 쌤비 창은 쌤비 바로 오른쪽, 말풍선 자리에 (누른 쌤비 가까이) — 열려 있는 동안 말풍선은 가려 둠(v2.css) */
     var sd = document.getElementById("sbSide"), vw = document.documentElement.clientWidth, edge = vw;
     if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }   // 오른쪽 칸에 가려지지 않게
-    var bw = 300 * 0.8, near = !!(on && bub && bub.getBoundingClientRect().left + bw <= edge - 8);
+    var bw = 300 * 0.8, owl = on && hero.querySelector(".hrow .owl"), rail = document.getElementById("sbRail"), lb = rail && !rail.hidden ? rail.getBoundingClientRect().right : 0;
+    var onL = !!(owl && bub && owl.getBoundingClientRect().left - 12 - bw >= lb + 8);   // v2.88.3 쌤비 왼쪽 빈 공간이 넉넉하면 거기에 (말풍선은 그대로)
+    var near = !!(on && bub && (onL || bub.getBoundingClientRect().left + bw <= edge - 8));
     if(near){
       if(box.parentNode !== hero) hero.appendChild(box);
-      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect();
-      box.style.setProperty("left", Math.round(br.left - hr.left) + "px", "important");
+      var hr = hero.getBoundingClientRect(), br = bub.getBoundingClientRect(), x = onL ? owl.getBoundingClientRect().left - 12 - bw : br.left;
+      box.style.setProperty("left", Math.round(x - hr.left) + "px", "important");
       box.style.setProperty("top", Math.round(br.top - hr.top) + "px", "important");
+      box.classList.toggle("sbL", onL);
       box.classList.add("sbSide");
     }else{
       if(box.parentNode !== document.body) document.body.appendChild(box);
