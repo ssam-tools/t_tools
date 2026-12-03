@@ -63,11 +63,6 @@
   function seg(opts, val, onChange){
     var s = h("div", "seg"); opts.forEach(function(o){ var b = h("button", "", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === val)); b.onclick = function(){ Array.prototype.forEach.call(s.children, function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); onChange(o[0]); }; s.appendChild(b); }); return s;
   }
-  function printHTML(title, body){
-    var p = document.getElementById("prt"); if(!p){ p = h("div"); p.id = "prt"; document.body.appendChild(p); K.css("#prt{display:none}@media print{body>*:not(#prt){display:none!important}#prt{display:block!important;padding:10mm}#prt h2{font-size:20pt;margin-bottom:6mm}#prt .pg{page-break-after:always}}"); }
-    p.innerHTML = '<h2>' + title + "</h2>" + body; window.print();
-  }
-
   /* =============== 🔲 스도쿠 · 계산 스도쿠 =============== */
   var BOX = {4: [2, 2], 6: [2, 3], 9: [3, 3]};
   function latin(n, br, bc){
@@ -135,13 +130,14 @@
     }
     return null;
   }
+  K.SUDOKU = {make: makeSudoku, ken: makeKen};
   var SU = null;
   K.game({id: "sudoku", icon: "🔲", cat: "puzzle", name: "스도쿠", desc: "가로·세로·굵은 칸에 숫자가 한 번씩! 계산 스도쿠는 묶음마다 합·차·곱·몫 조건이 붙어요. 인쇄도 돼요.", mount: function(el, ctl){
     var st = K.pref("sd") || {n: 4, mode: "plain", lv: 1};
     var ms = seg([["plain", "스도쿠"], ["ken", "계산 스도쿠"]], st.mode, function(v){ st.mode = v; if(v === "ken" && st.n === 9) st.n = 4; save(); fresh(); });
     var ns = h("select"); [[4, "4×4"], [6, "6×6"], [9, "9×9"]].forEach(function(o){ var x = h("option", "", o[1]); x.value = o[0]; ns.appendChild(x); }); ns.value = st.n; ns.onchange = function(){ st.n = +ns.value; if(st.n === 9 && st.mode === "ken"){ st.n = 6; ns.value = 6; } save(); fresh(); };
     var ls = h("select"); [[1, "기초"], [2, "보통"], [3, "심화"]].forEach(function(o){ var x = h("option", "", o[1]); x.value = o[0]; ls.appendChild(x); }); ls.value = st.lv; ls.onchange = function(){ st.lv = +ls.value; save(); fresh(); };
-    ctl.appendChild(ms); ctl.appendChild(ns); ctl.appendChild(ls); ctl.appendChild(btn("🖨 인쇄", "", doPrint)); ctl.appendChild(btn("🔄 새 문제", "primary", fresh));
+    ctl.appendChild(ms); ctl.appendChild(ns); ctl.appendChild(ls); ctl.appendChild(btn("🖨 출력물", "", function(){ var kd = st.mode === "ken" ? "ken" : "sudoku"; var lv = st.mode === "ken" ? (st.n >= 6 ? 5 : 2) : st.n === 4 ? 1 : st.n === 6 ? 2 : st.lv + 2; K.PRINT.open(kd, lv, SU && {kind: SU.cages ? "ken" : "sudoku", P: SU}); })); ctl.appendChild(btn("🔄 새 문제", "primary", fresh));
     function save(){ K.pref("sd", st); }
     var wrap = h("div", "pz"), board = h("div", "sd"), side = h("div", "pzside"), pad = h("div", "pad"), msg = h("div", "hint"); side.appendChild(pad); side.appendChild(msg); wrap.appendChild(board); wrap.appendChild(side); el.appendChild(wrap);
     var sel = -1;
@@ -178,20 +174,6 @@
     board.onclick = function(e){ var d = e.target.closest(".c"); if(!d) return; sel = +d.dataset.id; draw(); };
     function key(e){ if(e.target.closest("input,textarea,select,dialog")) return; var n = parseInt(e.key, 10); if(n >= 1 && n <= SU.n){ put(n); e.preventDefault(); } else if(e.key === "Backspace" || e.key === "Delete" || e.key === "0") put(0); }
     document.addEventListener("keydown", key);
-    function grid(P, ans){
-      var n = P.n, s = '<table style="border-collapse:collapse;margin:0 auto 8mm">';
-      for(var r = 0; r < n; r++){ s += "<tr>"; for(var c = 0; c < n; c++){
-        var id = r * n + c, bt = r === 0 ? 3 : 1, bl = c === 0 ? 3 : 1;
-        if(P.box){ if(r % P.box[0] === 0) bt = 3; if(c % P.box[1] === 0) bl = 3; }
-        if(P.cages){ if(r && P.own[id - n] !== P.own[id]) bt = 3; if(c && P.own[id - 1] !== P.own[id]) bl = 3; }
-        var v = ans ? P.sol[r][c] : P.puz[r][c] || "", lab = "";
-        if(P.cages){ var cg = P.cages[P.own[id]], f = cg.cells.slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; })[0]; if(f[0] === r && f[1] === c) lab = '<span style="position:absolute;left:3px;top:1px;font-size:9pt">' + cg.t + cg.op + "</span>"; }
-        var sz = ans ? 8 : n === 9 ? 13 : 20;
-        s += '<td style="position:relative;width:' + sz + "mm;height:" + sz + "mm;border:1px solid #333;border-top-width:" + bt + "px;border-left-width:" + bl + "px;border-right:" + (c === n - 1 ? 3 : 1) + "px solid #333;border-bottom:" + (r === n - 1 ? 3 : 1) + "px solid #333;text-align:center;font-size:" + (ans ? 9 : n === 9 ? 16 : 22) + 'pt;font-weight:bold">' + lab + v + "</td>";
-      } s += "</tr>"; }
-      return s + "</table>";
-    }
-    function doPrint(){ var P = SU; printHTML((P.cages ? "계산 스도쿠 " : "스도쿠 ") + P.n + "×" + P.n, grid(P, false) + '<p style="font-size:10pt">반 ___ 번호 ___ 이름 ______</p><div style="margin-top:20mm;font-size:9pt">정답</div>' + grid(P, true)); }
     if(SU && SU.n === st.n && (!!SU.cages) === (st.mode === "ken")) draw(); else fresh();
     return function(){ document.removeEventListener("keydown", key); };
   }});

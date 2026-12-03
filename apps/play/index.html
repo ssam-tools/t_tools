@@ -17,6 +17,7 @@
 <link rel="preload" as="script" href="g_team2.js">
 <link rel="preload" as="script" href="g_puzzle.js">
 <link rel="preload" as="script" href="g_puzzle2.js">
+<link rel="preload" as="script" href="g_nono.js">
 <link rel="preload" as="script" href="g_new.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
@@ -26,12 +27,12 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>수학 놀이터 · 쌤 노트</title>
 <!--
-  🎮 수학 놀이터 — 전자칠판에서 반 전체가 함께 하는 수학 게임·퍼즐 37가지
+  🎮 수학 놀이터 — 전자칠판에서 반 전체가 함께 하는 수학 게임·퍼즐 38가지
   · 🍀 운으로 (누구나 역전): 🎁 보물 상자 · 💣 숫자 폭탄 · 🎡 돌림판 · 🛤️ 주사위 말판 · 🏇 주사위 합 경주 · 🃏 하이·로우
       + (g_luck2.js) 🪵 윷놀이 · 🪜 사다리 타기 · 🂡 블랙잭 21 · 🎰 슬롯머신 · 🪙 동전 연속 맞히기
   · 🙌 함께 풀기: 🏁 퀴즈 배틀 · 🎱 수학 빙고 · ➕ 숫자 만들기 · 🕵️ 수 탐정 · 📈 그래프 맞히기
       + (g_team2.js) 👏 369 게임 · 🍦 31 게임 · 📏 어림 대장 · ⚡ 3초 기억 · 🔎 오답 탐정 · ⚓ 좌표 해전
-  · 🧠 퍼즐: 🔲 스도쿠 · 🔷 세 장 찾기 · 🎴 짝 맞추기 · 🗼 하노이 탑 · 🪄 마방진 · 🔥 성냥개비 식
+  · 🧠 퍼즐: 🔲 스도쿠 · ⬛ 네모네모로직(g_nono.js, 퍼즐 출력물) · 🔷 세 장 찾기 · 🎴 짝 맞추기 · 🗼 하노이 탑 · 🪄 마방진 · 🔥 성냥개비 식
       + (g_puzzle2.js) 🎯 15 게임 · 🥢 님 · 🚩 지뢰찾기 · 🔢 2048 · 🪣 물통 퍼즐 · ⚖️ 가짜 동전 저울 · 🧩 15 퍼즐 · 💡 불 끄기 · 🔳 점 잇기
   · 같은 문제 되풀이 막기: 문제를 만드는 놀이는 최근에 낸 문제를 이 기기에 기억해 두고(tt_play_v1.recent) 겹치지 않게 새로 만듭니다(kit.js K.fresh).
   · 아래 모둠 점수 줄은 수업 도구 🏆 모둠 점수와 같은 자료(tt_class_v1.scores)입니다. 학생 이름은 쓰지 않습니다.
@@ -203,6 +204,7 @@
 <script src="g_team2.js"></script>
 <script src="g_puzzle.js"></script>
 <script src="g_puzzle2.js"></script>
+<script src="g_nono.js"></script>
 <script src="g_new.js"></script>
 <script src="math.js"></script>
 <script src="g_think.js"></script>
@@ -256,6 +258,7 @@
     drawNav();
     if(!g){
       gh.appendChild(h("h2", "", "오늘은 무엇을 할까요?")); gh.appendChild(h("span", "d", ME ? "혼자 도전하는 퍼즐과 생각 놀이예요. 놀이마다 📐 배우는 수학이 숨어 있어요!" : "놀이마다 📐 배우는 수학이 적혀 있어요. 운 놀이는 문제를 맞힌 모둠에게 주는 상으로 쓰면 좋아요. 🏁 퀴즈 배틀 → 맞힌 모둠이 🎁 상자 열기!"));
+      gh.appendChild(K.btn("🖨 퍼즐 출력물", "primary", function(){ K.PRINT.open(); }));
       var home = h("div", "phome");
       CATS.forEach(function(c){
         home.appendChild(h("h3", "", c.name));
