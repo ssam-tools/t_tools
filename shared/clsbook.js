@@ -1,4 +1,4 @@
-/* 쌤 노트 v2.96 · 🧑‍🎓 우리 반 학생·학부모 연락처 (PLAN_연락처 3~5단계)
+/* 쌤 노트 v2.97 · 🧑‍🎓 우리 반 학생·학부모 연락처 (PLAN_연락처 3~6단계)
    - 담임만 아는 '우리 반 연락처 비밀번호'로 이 기기 안에서 잠가(AES-GCM 256 · PBKDF2 31만 번) 담습니다.
    - ☁ 선택(기본 꺼짐): 내 보관함으로 PC↔휴대폰 맞추기 — 잠긴 글자를 보관함 열쇠로 한 번 더 잠가 업무판에 올림. 학생별로 나중에 고친 쪽이 남고, 지운 것도 전해짐.
    - 저장 이름 ttcls_v1 (tt_ 밖) → 전체 백업·보관함 동기화·학교 세팅에 들어가지 않습니다. 비밀번호는 어디에도 저장하지 않습니다.
@@ -363,6 +363,11 @@
       + ".clq{font:inherit;font-size:14px;height:36px;border:1px solid var(--line);border-radius:999px;padding:0 12px;width:180px;background:var(--card);color:var(--ink)}"
       + ".clf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub);flex:none}.clf[hidden]{display:none}.clf button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--accent);background:var(--accent-soft,#e6f0fa);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}"
       + ".clc .r .go{margin-left:auto;display:flex;gap:6px;align-self:center}.clc .r .go button{font-size:20px;width:48px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft,#e6f0fa);cursor:pointer}"
+      + ".clx{width:min(430px,94vw)}.clx p{margin:6px 0 0}.clx form{display:flex;gap:6px;margin-top:6px}.clx input{font:inherit;font-size:15px;height:40px;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line,#dde3ea);border-radius:10px;padding:0 10px;background:var(--card,#fff);color:var(--ink)}.clx form .btn{flex:none}.clx .clw{width:100%;margin-top:4px}"
+      + ".clx .btn{font:inherit;font-size:14px;border:1px solid var(--line,#dde3ea);background:var(--card,#fff);color:var(--ink);border-radius:10px;min-height:38px;padding:0 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.clx .btn.primary{background:var(--accent,#2f6fb5);border-color:var(--accent,#2f6fb5);color:#fff;font-weight:700}"
+      + ".clx .cr{display:flex;gap:8px;align-items:center;border-top:1px dashed var(--line,#dde3ea);padding:7px 0}.clx .cr i{font-style:normal;font-size:12.5px;opacity:.7;min-width:48px}.clx .cr b{font-size:18px;flex:1;font-variant-numeric:tabular-nums}.clx .cr button{font-size:20px;width:48px;height:44px;border:1px solid var(--line,#dde3ea);border-radius:12px;background:var(--accent-soft,#e6f0fa);cursor:pointer}"
+      + ".clx .clog{margin-top:8px;background:var(--accent-soft,#e6f0fa);border-radius:10px;padding:8px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px}.clx .clog div{display:flex;gap:6px;align-items:center}.clx .clog span{flex:1;min-width:0}.clx .clog button{border:0;background:none;cursor:pointer;color:inherit;opacity:.6}"
+      + ".clx .cch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.clx .cch i{font-style:normal;font-size:12.5px;opacity:.7;min-width:30px}.clx .cch button{font:inherit;font-size:14px;border:1px solid var(--line,#dde3ea);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:6px 13px;cursor:pointer}.clx .cch button[aria-pressed=true]{background:var(--accent,#2f6fb5);border-color:var(--accent,#2f6fb5);color:#fff;font-weight:700}"
       + ".clsy.warn{background:#fff3c4;color:#5c3f00}"
       + ".cwa{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:13.5px}.cwa p{margin:0}.cwa input{font:inherit;font-size:15px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card,#fff);color:var(--ink)}"
       + ".cld{border:0;border-radius:16px;padding:16px;width:min(720px,94vw);max-height:90dvh;box-sizing:border-box;background:var(--card,#fff);color:var(--ink)}.cld h3{margin:0 0 6px}.cld p{margin:0 0 8px;font-size:13px;color:var(--sub);line-height:1.6}"
@@ -636,11 +641,107 @@
       }
     };
   }
+  /* ── 6단계: 다른 화면(학생 카드·출결·학부모 문자)에서 한 학생에게 바로 연락 + 연락 기록 ──
+     번호는 잠금을 푼 동안 그 한 학생 것만. 연락 기록 tt_contact_v1 에는 번호가 들어가지 않음(전체 백업·보관함에 함께). */
+  var LOG = "tt_contact_v1", HOW = ["전화", "문자", "방문"], RES = ["통화함", "부재중", "보냄", "만남"];
+  function logAll(){ var d = null; try{ d = TT.store.get(LOG, null); }catch(e){} return d && Array.isArray(d.list) ? d : {v: 1, list: []}; }
+  function logPut(d){ var ok = TT.store.set(LOG, d) !== false; try{ window.dispatchEvent(new CustomEvent("tt-contact")); }catch(e){} return ok; }
+  function logsOf(cid, no, name){ return logAll().list.filter(function(r){ return String(r.cls) === String(cid) && +r.no === +no && nk(r.name) === nk(name); }).sort(function(a, b){ return b.at - a.at; }); }
+  function noNum(t){ return String(t || "").replace(/\+?\d(?:[\s\-.]*\d){6,}/g, "(번호)").trim().slice(0, 80); }
+  function logAdd(r){
+    var d = logAll(), n = new Date(), p = function(x){ return ("0" + x).slice(-2); };
+    d.list.push({id: n.getTime().toString(36) + Math.random().toString(36).slice(2, 6), at: n.getTime(), date: n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate()), time: p(n.getHours()) + ":" + p(n.getMinutes()),
+      cls: String(r.cls), no: +r.no, name: nk(r.name), who: String(r.who || "").slice(0, 6), how: String(r.how || ""), res: String(r.res || ""), memo: noNum(r.memo)});
+    if(d.list.length > 600) d.list = d.list.slice(-600);
+    return logPut(d);
+  }
+  function logDel(id){ var d = logAll(); d.list = d.list.filter(function(r){ return r.id !== id; }); return logPut(d); }
+  function logLine(r){ var a = String(r.date || "").split("-"); return (+a[1]) + "/" + (+a[2]) + " " + (r.time || "") + " · " + [r.who, r.how, r.res].filter(Boolean).join(" · ") + (r.memo ? " — " + r.memo : ""); }
+  function canContact(cid){ var H = home(); return !room() && !!H && String(H.id) === String(cid); }
+  var link = function(){ return /\/apps\/[^\/]+\/[^\/]*$/.test(location.pathname) ? "../school/?tab=ext&sub=class" : "apps/school/?tab=ext&sub=class"; };
+  function contact(o){
+    var H = home(); if(room() || !H) return null;
+    css();
+    var cid = H.id, who = {cls: cid, no: o.no, name: o.name}, view = "", pend = null, left = false;
+    var d = document.createElement("dialog"); d.className = "cld clx"; document.body.appendChild(d);
+    function entry(){ return mem ? find(mem.d.list, o.no, o.name) : null; }
+    function head(t){ return "<h3>" + t + " " + esc(o.no) + " " + esc(o.name) + "</h3>"; }
+    function logsHtml(){
+      var L = logsOf(cid, o.no, o.name);
+      return L.length ? '<div class="clog"><b>📝 최근 연락 ' + L.length + "건</b>" + L.slice(0, 3).map(function(r){ return "<div><span>" + esc(logLine(r)) + '</span><button type="button" data-x="del" data-id="' + esc(r.id) + '" aria-label="이 기록 지우기">✕</button></div>'; }).join("") + "</div>" : "";
+    }
+    function foot(extra){ return '<div class="acts">' + (extra || "") + '<span class="sp er"></span><button type="button" class="btn" data-x="close">닫기</button></div>'; }
+    function draw2(v){
+      if(v) view = v;
+      if(view !== "rec") view = !raw() ? "none" : !mem ? "lock" : "open";
+      if(view === "none"){ d.innerHTML = head("📞") + "<p>이 기기에는 아직 우리 반 연락처가 없어요. 학교 → 📇 연락처에서 만들거나 ☁ 가져오세요.</p>" + logsHtml() + foot('<a class="btn primary" href="' + link() + '">연락처 열기</a><button type="button" class="btn" data-x="rec">📝 기록만</button>'); return; }
+      if(view === "lock"){
+        d.innerHTML = head("📞") + (waInfo() ? '<button type="button" class="btn primary clw" data-x="wa">👆 지문·기기 잠금으로 열기</button>' : "")
+          + '<form autocomplete="off"><input type="password" placeholder="우리 반 연락처 비밀번호" aria-label="우리 반 연락처 비밀번호" autocomplete="off"><button type="submit" class="btn primary">열기</button></form>' + logsHtml() + foot('<button type="button" class="btn" data-x="rec">📝 기록만</button>');
+        var i = d.querySelector("input"); if(!waInfo()) i.focus();
+        d.querySelector("form").onsubmit = function(ev){ ev.preventDefault(); if(!i.value) return; var E = d.querySelector(".er"); E.textContent = "여는 중…"; open(i.value).then(after, function(x){ E.textContent = errText(x); }); };
+        return;
+      }
+      if(view === "open"){
+        var e = entry(), ph = phone(), K = keysOf(e).sort(function(a, b){ return (b === e.first) - (a === e.first); });
+        d.innerHTML = head("📞") + (K.length ? K.map(function(k){ var l = roleName(e, k); return '<div class="cr"><i>' + (e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(numOf(e, k)) + "</b>"
+              + (ph ? '<button type="button" data-x="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화">📞</button><button type="button" data-x="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자">💬</button>'
+                    : '<button type="button" data-x="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사">📋</button>') + "</div>"; }).join("")
+            + (ph ? "<p>" + (o.text ? "💬를 누르면 만든 문자가 담긴 채 문자 앱이 열려요. " : "") + "통화·문자 내역은 이 휴대폰에 남아요.</p>" : "")
+            : '<p>아직 번호가 없어요. <a href="' + link() + '">연락처에서 넣기</a></p>')
+          + logsHtml() + foot((o.text && !ph ? '<button type="button" class="btn" data-x="msg">📋 문자 내용 복사</button>' : "") + '<button type="button" class="btn primary" data-x="rec">📝 연락 기록</button>');
+        return;
+      }
+      /* 기록 남기기: 번호가 없는 화면이라 잠겨도 그대로 */
+      var P = pend || {who: "", how: "전화", res: "통화함", memo: ""}; pend = P;
+      var e2 = entry(), W = ["모", "부", "학생"]; if(e2) e2.g.forEach(function(g){ if(g.r && W.indexOf(g.r) < 0) W.push(g.r); }); if(P.who && W.indexOf(P.who) < 0) W.push(P.who); if(!P.who) P.who = W[0];
+      var chips = function(n, list){ return '<div class="cch" role="group" aria-label="' + n + '"><i>' + n + "</i>" + list.map(function(x){ var k = n === "누구" ? "who" : n === "방법" ? "how" : "res"; return '<button type="button" data-x="chip" data-f="' + k + '" data-v="' + esc(x) + '" aria-pressed="' + (P[k] === x) + '">' + esc(x) + "</button>"; }).join("") + "</div>"; };
+      d.innerHTML = head("📝") + chips("누구", W) + chips("방법", HOW) + chips("결과", RES)
+        + '<input type="text" maxlength="80" placeholder="한 줄 메모 (선택) — 번호는 적지 않아요" aria-label="메모" value="' + esc(P.memo) + '">' + foot('<button type="button" class="btn" data-x="back">↩ 번호 보기</button><button type="button" class="btn primary" data-x="save">기록 저장</button>');
+      d.querySelector("input").oninput = function(){ P.memo = this.value; };
+      d.querySelector("input").onkeydown = function(ev){ if(ev.key === "Enter") save2(); };
+    }
+    function after(){ if(!d.isConnected) return; view = ""; draw2(); sync().then(function(){ if(d.isConnected && view === "open") draw2(); }); }
+    function save2(){ if(!logAdd({cls: cid, no: o.no, name: o.name, who: pend.who, how: pend.how, res: pend.res, memo: pend.memo})){ d.querySelector(".er").textContent = "저장하지 못했어요."; return; } d.close(); toast("📝 연락 기록을 남겼어요"); }
+    function used(k, how){ var e = entry(); pend = {who: e ? roleName(e, k) : "", how: how, res: how === "문자" ? "보냄" : "통화함", memo: pend ? pend.memo : ""}; left = true; }
+    d.onclick = function(ev){
+      touch(); var b = ev.target.closest("[data-x]"); if(!b) return; var x = b.dataset.x, e = entry();
+      if(x === "close") d.close();
+      else if(x === "wa"){ var E = d.querySelector(".er"); E.textContent = "기기 확인 중…"; waOpen().then(after, function(er){ if(d.isConnected){ draw2(); var E2 = d.querySelector(".er"); if(E2) E2.textContent = errText(er); } }); }
+      else if(x === "tel" || x === "sms"){
+        if(!e) return; var n = digits(numOf(e, b.dataset.k)); if(!n) return;
+        var a = document.createElement("a"); a.href = x === "sms" ? "sms:" + n + (o.text ? "?&body=" + encodeURIComponent(o.text) : "") : "tel:" + n; document.body.appendChild(a); a.click(); a.remove();
+        used(b.dataset.k, x === "sms" ? "문자" : "전화"); draw2("rec");   // 다녀오면 바로 기록 (번호는 화면에서 사라짐)
+      }
+      else if(x === "copy"){ if(!e) return; copy(numOf(e, b.dataset.k), "번호를 복사했어요 · 30초 뒤 비워요"); used(b.dataset.k, "전화"); }
+      else if(x === "msg") copy(o.text, "문자 내용을 복사했어요", true);
+      else if(x === "rec"){ if(!pend) pend = {who: "", how: o.text ? "문자" : "전화", res: o.text ? "보냄" : "통화함", memo: ""}; draw2("rec"); }
+      else if(x === "back"){ view = ""; draw2(); }
+      else if(x === "chip"){ pend[b.dataset.f] = b.dataset.v; if(b.dataset.f === "how") pend.res = b.dataset.v === "문자" ? "보냄" : b.dataset.v === "방문" ? "만남" : "통화함"; draw2("rec"); }
+      else if(x === "save") save2();
+      else if(x === "del"){ if(confirm("이 연락 기록을 지울까요?")){ logDel(b.dataset.id); draw2(view === "rec" ? "rec" : ""); } }
+    };
+    ["input", "keydown"].forEach(function(t){ d.addEventListener(t, touch); });
+    function onLock(){ if(d.isConnected && !mem && view === "open"){ if(left) draw2("rec"); else { view = ""; draw2(); } } }
+    subs.push(onLock);
+    d.addEventListener("close", function(){ d.innerHTML = ""; d.remove(); var i = subs.indexOf(onLock); if(i >= 0) subs.splice(i, 1); if(o.done) o.done(); });
+    draw2(); d.showModal();
+    if(mem){ touch(); sync().then(function(){ if(d.isConnected && view === "open") draw2(); }); }
+    return d;
+  }
+  /* 복사: 번호는 30초 뒤 비움(그때 못 비우면 이 화면에 돌아올 때) */
+  function copy(t, msg, keep){
+    if(!navigator.clipboard) return toast("복사하지 못했어요. 보고 직접 눌러 주세요.");
+    navigator.clipboard.writeText(t).then(function(){
+      toast(msg); if(keep) return;
+      setTimeout(function wipeClip(){ navigator.clipboard.writeText("").catch(function(){ window.addEventListener("focus", wipeClip, {once: true}); }); }, 30000);
+    }, function(){ toast("복사하지 못했어요. 보고 직접 눌러 주세요."); });
+  }
   subs.push(function(){ if(!mem){ sel = ""; q = ""; fq = ""; editing = false; draw(); } });
   document.addEventListener("pointerdown", function(){ touch(); }, true);
   document.addEventListener("keydown", function(){ touch(); }, true);
 
-  window.TT_CLS = {render: render, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
+  window.TT_CLS = {render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};

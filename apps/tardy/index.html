@@ -97,6 +97,7 @@ main{flex:1;min-height:0;overflow:hidden}
 #gundo{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#1f2a36;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 #gundo[hidden]{display:none}#gundo button{border:0;border-radius:999px;padding:5px 12px;font-weight:800;background:#ffd166;color:#1f2a36;cursor:pointer}
 .chip2.has .cn{color:inherit;opacity:.8}
+@media (max-width:640px){.cbt{display:none}}
 .chip2.has.appr{background:transparent;color:var(--c);border-width:2px}
 .chip2.f-alert::after,.chip2.f-caution::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px}
 .chip2.f-alert::after{background:var(--alert-fill)} .chip2.f-caution::after{background:var(--caution-fill)}
@@ -246,6 +247,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/guidelogic.js"></script>
+<script src="../../shared/clsbook.js"></script>
 <script>
 (function () {
 'use strict';
@@ -500,13 +502,13 @@ function renderStudent() {
   return `<div class="view">
     <div class="row" style="flex:none;flex-wrap:nowrap"><button class="btn" data-act="sall" title="반 전체 보기">▦ 전체</button><button class="btn" data-act="sstep" data-s="-1" ${idx <= 0 ? 'disabled' : ''} aria-label="이전 학생">◀</button>
       <select id="stuSel" data-chg="stuSel" aria-label="학생 선택" style="font-weight:700">${list.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${s.no}번 ${esc(nm(s))}</option>`).join('')}</select>
-      <button class="btn" data-act="sstep" data-s="1" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="다음 학생">▶</button></div>
+      <button class="btn" data-act="sstep" data-s="1" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="다음 학생">▶</button>${callBtn(st.no, ' ')}</div>
     <div class="kv"><div><b>${c.Lu}</b><span>무단지각</span></div><div><b>${c.sick}</b><span>병결</span></div>
       <div><b>${c.ok}</b><span>인정결</span></div><div><b>${c.early}</b><span>인정조퇴</span></div><div><b>${c.late}</b><span>인정지각</span></div></div>
     <div class="split two"><div class="main"><h3 style="margin:0;flex:none">최근 8주 출결 <span class="muted small" style="font-weight:400">칸을 누르면 수정 · 파란 점은 상담한 날</span></h3>
       <div class="cal scroll" style="flex:1;grid-auto-rows:minmax(30px,1fr)">${cal}</div></div>
     <div class="side"><div class="row spread" style="flex:none"><h3 style="margin:0">상담 기록 ${logs.length}건</h3><button class="btn btn-sm btn-primary" data-act="counsel-new" data-sid="${st.id}">상담일지 쓰기</button></div>
-      <div class="stack scroll" style="gap:8px">${recent || '<p class="muted small">상담 기록이 없습니다.</p>'}${gHtml}</div></div></div>
+      <div class="stack scroll" style="gap:8px">${callLogs(st)}${recent || '<p class="muted small">상담 기록이 없습니다.</p>'}${gHtml}</div></div></div>
     <div class="row mo" style="flex:none"><button class="btn btn-primary" data-act="counsel-new" data-sid="${st.id}" style="flex:1">상담일지 쓰기 (${logs.length}건)</button></div>
   </div>`;
 }
@@ -563,6 +565,8 @@ function renderCounsel() {
         <button class="btn btn-sm" data-act="parent-copy" data-id="${c.id}">학부모 안내문 복사</button><button class="btn btn-sm btn-danger" data-act="counsel-del" data-id="${c.id}">삭제</button></div></article>`;
     }).join('') : '<div class="card muted">아직 상담일지가 없습니다. 주간 화면에서 표시된 학생을 눌러 상담일지를 시작하세요.</div>'}</div></div>`;
 }
+
+window.addEventListener('tt-contact', () => { if (view.tab === 'student') render(); });
 
 /* ---------- 보완 2단계: 빠른 지도 ---------- */
 const gOf = (sid, d) => S.gd.filter(g => g.sid === String(sid) && g.date === d);
@@ -719,6 +723,14 @@ function todoModal() {
 
 /* 출결 한 칸 */
 let recCtx = null;
+/* 📞 보호자: 우리 반 연락처(잠금)에서 이 학생에게 바로 연락 · 연락 기록 (shared/clsbook.js) */
+function callBtn(no, cls) {
+  return HOME && window.TT_CLS && TT_CLS.canContact(HOME.id) ? `<button class="btn ${cls || 'btn-sm'}" data-act="contact" data-no="${no}" title="보호자에게 연락" aria-label="보호자에게 연락">📞<span class="${cls ? 'cbt' : ''}"> 보호자</span></button>` : '';
+}
+function callLogs(st) {
+  const L = HOME && window.TT_CLS ? TT_CLS.logs(HOME.id, st.no, st.name) : [];
+  return L.length ? `<div class="log"><b class="small">📞 연락 ${L.length}건</b>${L.slice(0, 5).map(r => `<div class="small">${esc(TT_CLS.logLine(r))}</div>`).join('')}</div>` : '';
+}
 /* 상황별 학부모 문자: 학부모 문자 화면을 그 상황의 글로 채워 엽니다(주소에는 번호만, 이름은 넣지 않음) */
 function sms(k, no, d, x, label) {
   const q = new URLSearchParams({ k, no: String(no), d: d || today(), x: x || '', c: HOME ? String(HOME.id) : '' });
@@ -746,7 +758,7 @@ function recModal(no, d, quick) {
     <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="예: 감기 몸살로 병원 진료">
     <div class="chips" style="margin-top:6px">${ABS_REASONS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px">${sms('abs', no, d, '', '결석 확인 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('abs', no, d, '', '결석 확인 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   if (t === 'R') h += `<label class="f">인정 구분</label><div class="row" style="flex-wrap:nowrap">${RKEYS.map(x => `<button class="seg t-R" data-act="rec-rkind" data-k="${x}" aria-pressed="${k === x}">${AK[x]}</button>`).join('')}</div>
     ${k === 'early' || k === 'late' ? `<label class="f">${k === 'early' ? '몇 교시부터 조퇴했나요?' : '몇 교시까지 지각했나요?'} <span class="muted small">${r.p ? (k === 'early' ? `→ 결석신고서: ${r.p}교시부터 ${lastP(d)}교시까지` : `→ 결석신고서: 1교시부터 ${r.p}교시까지`) : '(결석신고서 교시 칸에 자동으로 들어갑니다)'}</span></label>
     <div class="row" style="flex-wrap:nowrap">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="seg t-R" data-act="rec-p" data-p="${n}" aria-pressed="${+r.p === n}">${n}</button>`).join('')}</div>` : ''}
@@ -755,7 +767,7 @@ function recModal(no, d, quick) {
     <div class="chips" style="margin-top:6px">${R_REASONS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-primary" data-act="close">확인</button></div>`;
-  if (t === 'L') h += `<div class="row" style="justify-content:flex-end;margin-top:12px">${sms('late', no, d, r.m ? r.m + '분 늦음' : '', '지각 안내 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+  if (t === 'L') h += `<div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('late', no, d, r.m ? r.m + '분 늦음' : '', '지각 안내 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   openModal(h);
   if ((t === 'A' || t === 'R') && !r.r) setTimeout(() => { const i = $('#rec-r'); if (i) i.focus(); }, 30);
 }
@@ -1226,6 +1238,7 @@ const A = {
     const rows = S.gd.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).map(g => { const st = stu(g.sid) || {}; return [g.date, g.time || '', st.no, st.name, g.kind, g.how, g.memo || '']; });
     saveBlob('지도기록_' + today() + '.csv', csvBlob(['날짜', '시각', '번호', '이름', '지도 종류', '방법', '메모'], rows));
   },
+  'contact': t => { const st = stu(String(t.dataset.no)); if (st) TT_CLS.contact({ no: st.no, name: st.name }); },
   'counsel-new': t => counselModal(t.dataset.sid || ''),
   'counsel-edit': t => counselModal('', t.dataset.id),
   'counsel-save': () => {

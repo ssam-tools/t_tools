@@ -47,15 +47,17 @@
   <textarea class="tt-out" id="out" aria-label="완성된 문자"></textarea>
   <div class="row">
     <button type="button" class="btn primary" id="cp">📋 복사</button>
+    <button type="button" class="btn" id="call" hidden>📞 보호자에게 보내기</button>
     <span class="sm" id="len"></span>
   </div>
 </main>
 <footer>
   <span>문구는 아래 칸에서 바로 고쳐 쓸 수 있습니다</span>
-  <span class="priv">🔒 학생 이름은 저장되지 않습니다</span>
+  <span class="priv">🔒 문구의 학생 이름은 저장되지 않습니다</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/fill.js"></script>
+<script src="../../shared/clsbook.js"></script>
 <script>
 (function(){
   "use strict";
@@ -92,7 +94,10 @@
     var k = cur(), s = $("stu").value || "(학생)";
     $("out").value = k.f(s, fmtDate($("dt").value), TTFill.dates($("x").value.trim()).text, me.value.trim() || "담임교사");   // 내용 칸의 "다음 주 월요일"도 날짜로
     $("len").textContent = $("out").value.length + "자";
+    $("call").hidden = !(picked() && window.TT_CLS && TT_CLS.canContact($("clsSel").value));
   }
+  function picked(){ var o = $("stu").options[$("stu").selectedIndex]; return o && o.dataset.no ? {no: +o.dataset.no, name: o.value} : null; }
+  $("call").onclick = function(){ var p = picked(); if(p) TT_CLS.contact({no: p.no, name: p.name, text: $("out").value}); };
   ["stu","dt","x","me"].forEach(function(i){
     $(i).addEventListener("input", function(){ if(i === "me") TT.store.setRaw(SIG, me.value); build(); });
   });

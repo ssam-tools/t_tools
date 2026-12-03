@@ -80,6 +80,7 @@
     <button class="btn" id="all" title="반 전체 보기">▦ 전체</button>
     <span class="pick"><select id="clsSel" aria-label="학급 선택"></select><select id="stuSel" aria-label="학생 선택"></select><button class="btn" id="pk" title="번호 칸에서 학생 고르기">👆</button></span>
     <span class="nav2"><button class="btn" id="prev" title="앞 번호">◀</button><button class="btn" id="next" title="다음 번호">▶</button></span>
+    <button class="btn" id="call" hidden>📞 연락</button>
     <button class="btn primary" id="addRec">✍️ 기록 더하기</button>
     <button class="btn" id="print">🖨 인쇄</button>
   </div>
@@ -96,6 +97,7 @@
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/clean.js"></script>
+<script src="../../shared/clsbook.js"></script>
 <script>
 (function(){
   "use strict";
@@ -123,6 +125,8 @@
   $("prev").onclick = function(){ move(-1); }; $("next").onclick = function(){ move(1); };
   $("addRec").onclick = function(){ if(cls && st) TT.notes.quick({cls: cls.id, nos: [st.no], src: "학생 카드"}); };
   $("print").onclick = function(){ window.print(); };
+  $("call").onclick = function(){ if(cls && st && window.TT_CLS) TT_CLS.contact({no: st.no, name: st.name}); };
+  window.addEventListener("tt-contact", function(){ draw(); });
   window.addEventListener("storage", draw);
   window.addEventListener("focus", draw);
 
@@ -170,6 +174,7 @@
   function draw(){
     var ov = !!(cls && !st && cls.students.length);
     $("ov").hidden = !ov; $("m").hidden = ov; $("prev").disabled = $("next").disabled = ov; $("addRec").hidden = ov; $("all").hidden = ov;
+    $("call").hidden = ov || !(st && cls && window.TT_CLS && TT_CLS.canContact(cls.id));
     if(ov){ overview(); return; }
     if(!cls || !st){
       $("who").innerHTML = '<span class="none">' + (TT.roster.has() ? "학급과 학생을 고르세요." : "명렬표에 학생 명단을 넣으면 학생 카드를 볼 수 있습니다. <a href=\"../roster/\">" + TN("roster", "명렬표") + " →</a>") + "</span>";
@@ -212,6 +217,10 @@
       var msg = '<div class="none">' + (isHome ? "생활지도 자료가 아직 없습니다." : "출결·상담은 우리 반(★) 학생만 이 기기에 있습니다.") + "</div>";
       $("bAtt").innerHTML = '<h2>🧭 출결</h2>' + msg; $("bCns").innerHTML = '<h2>🗣️ 상담</h2>' + msg;
     }
+    /* 연락 기록 (tt_contact_v1 · 번호 없음): 상담 칸 위에 */
+    var CL = isHome && window.TT_CLS ? TT_CLS.logs(cls.id, st.no, st.name) : [];
+    if(CL.length){ var box = $("bCns").querySelector(".ls"), rows = CL.slice(0, 20).map(function(r){ return '<div class="r"><span class="d">' + md(r.date) + '</span><span class="a">📞 연락</span><span class="t">' + esc([r.who, r.how, r.res].filter(Boolean).join(" · ") + (r.memo ? " — " + r.memo : "")) + "</span></div>"; }).join("");
+      if(box){ if(box.querySelector(".none")) box.innerHTML = ""; box.insertAdjacentHTML("afterbegin", rows); } else $("bCns").insertAdjacentHTML("beforeend", '<div class="ls">' + rows + "</div>"); }
     /* ④ 제출물 (tt_submit_v1, 이 학급) */
     var S = TT.store.get("tt_submit_v1", null), I = S && S.items ? S.items.filter(function(it){ return it.cls === cls.id; }).sort(function(a, b){ return (b.due || b.at || "") < (a.due || a.at || "") ? -1 : 1; }) : [];
     var miss = I.filter(function(it){ var mk = ((S.m || {})[it.id] || {})[st.no]; return !mk; }).length;
