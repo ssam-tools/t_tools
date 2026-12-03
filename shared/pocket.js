@@ -208,17 +208,21 @@
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
     if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
-    if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return [];
+    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 우리 반 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
+    if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
+    if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return cb;
     var a = attRow(t); if(a) return [a];
     var s = stuRows(t); if(s.length) return s;
-    var d = todoRow(t); return d ? [d] : [];
+    var d = todoRow(t); return (d ? [d] : []).concat(cb);
   }
   /* 홈 큰 검색창: 업무판 찾기(TT_FIND.rows)가 할 일·학생 기록·종례는 이미 '입력'으로 보여 주므로, 없는 것(출결·상담 일지)만 맨 위에 */
   function wrapFind(){
     if(!window.TT_FIND || !TT_FIND.rows || TT_FIND.__pk) return;
     var o = TT_FIND.rows;
     TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
-      var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, x = rec(q).filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : false; }); return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
+      var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : false; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
+      if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 우리 반 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
+      return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
     TT_FIND.__pk = 1;
   }
   /* v2.80 홈 검색: '입력' 칸에 💡 메모 — 날짜·할 일 말이 없으면 메모가 맨 앞(Enter = 메모), 있으면 할 일 다음 · 맞는 메모는 '📝 내 메모'로 찾기 */

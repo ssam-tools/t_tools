@@ -5,6 +5,8 @@
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}  .pkbig{position:fixed;inset:0;z-index:900;background:rgba(10,15,25,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer}
   .pkbig small{font-size:18px;opacity:.85}.pkbig b{font-size:min(38vw,200px);line-height:1;font-weight:900}.pkbig span{font-size:14px;opacity:.7;margin-top:10px}
+  .ugb{display:flex;align-items:center;justify-content:center;gap:10px;background:#b3261e;color:#fff;border-radius:14px;padding:12px;font-size:19px;font-weight:900;text-decoration:none;margin-bottom:8px}
+  .ugb small{font-size:12.5px;font-weight:700;opacity:.85}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
 <!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
@@ -68,6 +70,7 @@
 <main class="panel rm" id="m">
   <div id="warn"></div>
   <div class="colA">
+  <a class="ugb" id="ugb" href="../room/?go=urgent" hidden>📢 긴급 전달 <small>우리 반 칠판 전체 화면</small></a>
   <div class="now"><div class="k"><i id="dot"></i><span id="kk">교실 화면 찾는 중…</span></div><div class="t" id="nt">—</div><div class="s" id="ns"></div></div>
   <div class="pg"><button data-a="prev" aria-label="앞쪽">◀</button><button data-a="next" class="p" aria-label="뒤쪽">▶</button></div>
   <div class="g4"><button data-a="zo">－<small>작게</small></button><button data-a="zi">＋<small>크게</small></button><button data-a="pen">✏️<small>판서</small></button><button data-a="pick">🎲<small>번호 뽑기</small></button></div>
@@ -140,6 +143,7 @@
   }
   /* v2.10.5: 번호 뽑기는 휴대폰에서 바로 뽑아 크게 보여 주고, 뽑은 번호를 교실 화면에 보냄 (교실 기기에 명렬표가 없어도 됨) */
   var lastPick = 0;
+  try{ var CB = TT.store.get("tt_cboard_v1", null), hm = TT.roster.home(); if(hm && CB && CB.rooms && CB.rooms[hm.grade * 100 + hm.cls]) $("ugb").hidden = false; }catch(e){}   // v2.82 우리 반 칠판이 연결돼 있으면 📢 긴급 전달 큰 단추
   window.TT_ON_CHANGED = function(){ drawCls(); };   /* 교실 화면이 진도를 저장해도 이 화면은 다시 불러오지 않음 */
   function nosOf(c){
     var N = [];

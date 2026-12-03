@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일·학교 업무판·나이스 급식만 허용). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<link rel="preload" as="script" href="../../shared/early.js">
+<link rel="preload" as="script" href="../../shared/tt.js">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>우리 반 칠판 · 쌤 노트</title>
+<!--
+  우리 반 칠판 (PLAN_교실화면 1·2단계, v2.82): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
+  · 칠판 연결(칠판의 QR 또는 숫자 6자리 → 승인) · 📢 긴급 전달(전체 화면 + 확인됨) · 📋 알림장(고정·기한·자동 내림) · 미리 보기 · 기기 해제
+  · 보내는 일은 shared/cboard.js(TT_CBOARD), 칠판 화면은 shared/croom.js가 그립니다. 학생 이름은 보내지 않습니다(이름이 있으면 번호로 바꿈).
+  · 저장 "tt_cboard_v1" — 내 보관함으로 휴대폰·교무실 PC가 함께 씀
+-->
+<style>
+  main{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px;padding:12px!important;min-height:0}
+  .colL,.colR{min-height:0;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:0}
+  .card h2{font-size:15px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .card h2 .sp{flex:1}.card h2 small{font-weight:600;color:var(--sub);font-size:12px}
+  .pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eee}
+  .pv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+  .dev{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;color:var(--sub)}
+  .dev b{color:var(--ink)}.dev .sp{flex:1}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:#2e9d5b}
+  .phr{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .phr button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .phr button:hover{background:var(--accent-soft)}
+  .row{display:flex;gap:6px}.row input[type=text]{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+  .big{font-size:16px!important;padding:10px 16px!important}
+  .ugst{margin-top:8px;font-size:13.5px;border-radius:10px;padding:8px 10px;background:var(--bg);display:flex;align-items:center;gap:8px}
+  .ugst.ok{background:var(--ok-soft);color:var(--ok)}.ugst.wait{background:var(--wait-soft);color:var(--wait)}.ugst .sp{flex:1}
+  .ugst button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 9px;cursor:pointer}
+  .opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--sub)}
+  .opts .seg button{font-size:12.5px;padding:4px 10px}
+  .opts input[type=date]{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+  .nl{list-style:none;display:flex;flex-direction:column;gap:5px;margin-top:8px;overflow:auto;min-height:0}
+  .nl li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px}
+  .nl li.pin{background:var(--star-soft);border-color:var(--star)}
+  .nl li .t{flex:1;min-width:0}.nl li small{color:var(--sub);font-size:12px;white-space:nowrap}
+  .nl li button{border:0;background:none;font-size:15px;cursor:pointer;padding:2px 4px;opacity:.75}.nl li button:hover{opacity:1}
+  .nl .none{color:var(--sub);font-size:13px;border:0}
+  .notes{flex:1;display:flex;flex-direction:column}
+  .msg{background:var(--wait-soft);color:var(--wait);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6}
+  .msg a{color:var(--accent);font-weight:700}
+  .pair{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.6}
+  .pair ol{padding-left:20px;color:var(--sub)}
+  .pair input{font:inherit;font-size:22px;letter-spacing:.2em;text-align:center;border:2px solid var(--line);border-radius:12px;padding:8px;width:180px}
+  .err{color:var(--danger);font-size:13px;min-height:1.2em}
+  .priv{font-size:12px;color:var(--sub)}
+  @media (max-width:760px){
+    body{height:auto;min-height:100dvh;overflow:auto}
+    main{grid-template-columns:minmax(0,1fr)}
+    .colR{order:-1}
+    .pv{display:none}.pvc h2 .pvt{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../../">← 쌤 노트</a>
+    <h1>🖥️ 우리 반 칠판 <small id="lab" style="font-size:.6em;color:var(--sub);font-weight:700"></small></h1>
+  </div>
+  <div class="bar"><span class="dev" id="devTop"></span></div>
+</header>
+<main class="panel" id="m">
+  <section class="colL">
+    <div class="card pvc"><h2>🖥️ 지금 칠판 모습 <small class="pvt">교실 전자칠판과 같은 화면 (긴급 전달은 전체 화면으로 따로 떠요)</small></h2><div class="pv" id="pv"><iframe id="pf" title="우리 반 화면 미리 보기" src="preview.html" tabindex="-1"></iframe></div></div>
+    <div class="card" id="devCard"></div>
+  </section>
+  <section class="colR" id="right"></section>
+</main>
+<footer>
+  <span id="info"></span>
+  <span class="priv">🔒 칠판에는 시간표·알림장·급식·행사만 갑니다 · 학생 이름은 번호로 바꿔 보냅니다 · 칠판 기기는 반 열쇠만 가져요</span>
+</footer>
+<script src="../../shared/tools.js"></script>
+<script src="../../shared/tt.js"></script>
+<script src="../../shared/cboard.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  var C = window.TT_CBOARD, cls = C ? C.myCls() : 0, untilMode = "auto", pinOn = false, st = {};
+  var Q = new URLSearchParams(location.search), PAIR = (Q.get("pair") || "").replace(/\D/g, "");
+  try{ if(PAIR || Q.get("go")) history.replaceState(null, "", location.pathname); }catch(e){}
+  function personal(){ try{ return !!JSON.parse(localStorage.getItem("ttv_vault") || "null") && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
+  function ago(t){ if(!t) return ""; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.round(m / 60) + "시간 전" : Math.round(m / 1440) + "일 전"; }
+  function dl(d){ return d === TTd(0) ? "오늘" : d === TTd(1) ? "내일" : (+d.slice(5, 7)) + "/" + (+d.slice(8)); }
+  function TTd(n){ var x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); }
+
+  /* ── 미리 보기 (1920×1080을 상자 폭에 맞춰 줄임) ── */
+  function fit(){ var pv = $("pv"), f = $("pf"); if(!pv || !f) return; f.style.transform = "scale(" + (pv.clientWidth / 1920) + ")"; }
+  window.TT_ROOM_DRAW = function(){ try{ var w = $("pf").contentWindow; if(w && w.draw) w.draw(cls && C.room(cls) ? C.snapshot(cls) : (cls ? C.snapshot(cls) : null)); }catch(e){} fit(); };
+  window.addEventListener("resize", fit);
+
+  /* ── 오른쪽: 긴급 전달 · 알림장 (또는 연결 안내) ── */
+  function right(){
+    var R = $("right");
+    if(!C){ R.innerHTML = '<div class="card msg">우리 반 칠판을 불러오지 못했어요. 새로 고침해 주세요.</div>'; return; }
+    if(!cls){ R.innerHTML = '<div class="card msg">우리 반이 아직 없어요. <a href="../roster/">학급 명렬표</a>에서 우리 반(★)을 정하면 칠판을 연결할 수 있어요. (교과 선생님의 칠판 보내기는 다음 단계에서 열려요)</div>'; return; }
+    if(!personal()){ R.innerHTML = '<div class="card msg">칠판에 보내려면 이 기기를 <b>내 기기</b>로 보관함에 연결해야 해요.<br><a href="#" id="vOpen">기기 연결·동기화 열기</a></div>'; $("vOpen").onclick = function(e){ e.preventDefault(); if(TT.vault) TT.vault.open(); }; return; }
+    if(!C.room(cls)){ R.innerHTML = pairHTML(); wirePair(); return; }
+    var o = C.load(), u = o.urg[cls], L = C.notes(cls);
+    R.innerHTML = '<div class="card"><h2>📢 긴급 전달 <small>칠판 전체 화면 · 학생이 [확인했어요]를 누르면 알려 드려요</small></h2>'
+      + '<div class="phr">' + o.phr.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + esc(p) + "</button>"; }).join("") + "</div>"
+      + '<div class="row"><input type="text" id="uT" maxlength="60" placeholder="예: 반장, 학년실로 오세요" autocomplete="off"><button type="button" class="btn primary big" id="uB">📢 칠판에 띄우기</button></div>'
+      + '<div id="ugst"></div></div>'
+      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small></h2>'
+      + '<div class="row"><input type="text" id="nT" maxlength="80" placeholder="예: 내일 체육복, 수련회 동의서 금요일까지" autocomplete="off"><button type="button" class="btn primary" id="nB">칠판에 올리기</button></div>'
+      + '<div class="opts">기한 <span class="seg" id="until"><button type="button" data-u="auto" aria-pressed="' + (untilMode === "auto") + '">글에서</button><button type="button" data-u="today" aria-pressed="' + (untilMode === "today") + '">오늘</button><button type="button" data-u="1" aria-pressed="' + (untilMode === "1") + '">내일</button><button type="button" data-u="7" aria-pressed="' + (untilMode === "7") + '">1주</button></span>'
+      + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + "</button></div>"
+      + '<ul class="nl">' + (L.length ? L.map(function(n){ return '<li class="' + (n.pin ? "pin" : "") + '"><span class="t">' + (n.pin ? "📌 " : "") + esc(n.t) + '</span><small>~' + dl(n.until) + '</small><button type="button" data-n="' + n.id + '" data-c="pin" title="' + (n.pin ? "고정 풀기" : "맨 위에 고정 (반마다 1개)") + '">📌</button><button type="button" data-n="' + n.id + '" data-c="del" title="칠판에서 내리기">🗑</button></li>'; }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
+    ugState(u);
+    R.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ var t = o.phr[+b.dataset.p], i = $("uT"); i.value = t; i.focus(); var k = t.indexOf("○"); if(k >= 0) i.setSelectionRange(k, k + 1); }; });
+    $("uB").onclick = sendU; $("uT").onkeydown = function(e){ if(e.key === "Enter" && !e.isComposing) sendU(); };
+    $("nB").onclick = sendN; $("nT").onkeydown = function(e){ if(e.key === "Enter" && !e.isComposing) sendN(); };
+    $("until").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ untilMode = b.dataset.u; $("uD").value = ""; right(); }; });
+    $("uD").onchange = function(){ if(this.value){ untilMode = "date"; $("until").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
+    $("pinB").onclick = function(){ pinOn = !pinOn; this.setAttribute("aria-pressed", pinOn); this.textContent = pinOn ? "📌 고정함" : "📌 고정"; };
+    R.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ C.editNote(b.dataset.n, b.dataset.c, cls).then(after("칠판에 반영했어요")); right(); draw(); }; });
+    if(Q.get("go") === "urgent") setTimeout(function(){ $("uT").focus(); }, 200);
+  }
+  function ugState(u){
+    var el = $("ugst"); if(!el) return;
+    if(!u || Date.now() - u.at > 30 * 60000){ el.innerHTML = ""; return; }
+    var ok = !!u.ack, min = Math.floor((Date.now() - u.at) / 60000);
+    el.innerHTML = '<div class="ugst ' + (ok ? "ok" : "wait") + '"><span>' + (ok ? "✔ " + C.hm(u.ack) + " 확인됨" : "⏳ " + C.hm(u.at) + " 보냄 · 아직 확인 안 됨" + (min ? " (" + min + "분째)" : "")) + ' — ‘' + esc(u.t) + '’</span><span class="sp"></span><button type="button" id="uX">칠판에서 내리기</button></div>';
+    $("uX").onclick = function(){ C.urgClose(cls); right(); draw(); TT.ui.toast("긴급 전달을 내렸어요"); };
+  }
+  function sendU(){
+    var t = $("uT").value.trim(); if(!t) return $("uT").focus();
+    if(/○/.test(t)){ TT.ui.toast("‘○’ 자리에 번호를 넣어 주세요"); return; }
+    C.guard(t, function(x){ var b = $("uB"); b.disabled = true; b.textContent = "보내는 중…";
+      C.urgent(x, cls).then(function(r){ b.disabled = false; b.textContent = "📢 칠판에 띄우기"; if(r.error){ TT.ui.toast("보내지 못했어요 · " + r.error); return; } $("uT").value = ""; TT.ui.toast("📢 칠판에 띄웠어요 — 15초 안에 떠요"); right(); draw(); poll(); }); });
+  }
+  function sendN(){
+    var t = $("nT").value.trim(); if(!t) return $("nT").focus();
+    var until = untilMode === "date" && $("uD").value ? $("uD").value : untilMode === "today" ? TTd(0) : untilMode === "1" ? TTd(1) : untilMode === "7" ? TTd(7) : C.untilOf(t);
+    C.guard(t, function(x){ C.addNote(x, {cls: cls, pin: pinOn, until: until}).then(after("📋 칠판 알림장에 올렸어요")); $("nT").value = ""; pinOn = false; right(); draw(); });
+  }
+  function after(msg){ return function(r){ if(r && r.error) TT.ui.toast("칠판에 보내지 못했어요 · " + r.error); else TT.ui.toast(msg); draw(); }; }
+  function draw(){ window.TT_ROOM_DRAW(); }
+
+  /* ── 칠판 연결(짝 맺기) ── */
+  function pairHTML(){
+    return '<div class="card pair"><h2>🔗 ' + C.label(cls) + ' 칠판 연결하기</h2>'
+      + '<ol><li>교실 전자칠판에서 쌤 노트를 열고 <b>🖥️ 교실 화면 만들기</b>를 누르세요.<br><small>처음 쓰는 칠판이면 <a href="../../?room=1">기기 연결 → 여러 선생님이 쓰는 기기</a>로 정하면 바로 이어져요.</small></li><li>칠판에서 <b>' + C.label(cls) + '</b>을 고르세요.</li><li>칠판의 QR을 이 휴대폰으로 찍거나, 칠판에 보이는 <b>숫자 6자리</b>를 넣으세요.</li></ol>'
+      + '<div class="row" style="align-items:center"><input id="pc" inputmode="numeric" maxlength="7" placeholder="000 000" value="' + esc(PAIR ? PAIR.slice(0, 3) + " " + PAIR.slice(3) : "") + '"><button type="button" class="btn primary big" id="pg">확인</button></div><div class="err" id="pe"></div></div>';
+  }
+  function wirePair(){
+    $("pg").onclick = function(){ look($("pc").value); };
+    $("pc").onkeydown = function(e){ if(e.key === "Enter") look($("pc").value); };
+    if(PAIR){ var p = PAIR; PAIR = ""; look(p); }
+  }
+  function look(code){
+    code = String(code || "").replace(/\D/g, ""); var e = $("pe");
+    if(code.length !== 6){ if(e) e.textContent = "숫자 6자리를 넣어 주세요."; return; }
+    if(e){ e.style.color = "var(--sub)"; e.textContent = "칠판을 찾는 중…"; }
+    C.pairLook(code).then(function(r){
+      if(e){ e.style.color = ""; e.textContent = ""; }
+      if(r.error){ if(e) e.textContent = r.error; else TT.ui.toast(r.error); return; }
+      var want = (+r.g) * 100 + (+r.c);
+      if(want !== cls){ var m = "칠판에서 고른 반은 " + C.label(want) + "이에요. 담임 반(" + C.label(cls) + ") 칠판만 승인할 수 있어요 — 칠판에서 반을 다시 골라 주세요."; if(e) e.textContent = m; else TT.ui.toast(m); return; }
+      TT.ui.confirm("🖥️ " + C.label(cls) + " 칠판 연결", "‘" + (r.room || C.label(cls) + " 교실") + "’ 칠판에서 연결을 요청했어요. 이 칠판에 우리 반 화면을 띄울까요? (칠판은 반 열쇠만 받아요)", "연결하기", function(){
+        if(e){ e.style.color = "var(--sub)"; e.textContent = "연결하는 중…"; }
+        C.pairOk(code, cls).then(function(x){ if(x.error){ if(e){ e.style.color = ""; e.textContent = x.error; } return; } TT.ui.toast("🎉 " + C.label(cls) + " 칠판이 연결됐어요"); right(); dev(); draw(); });
+      });
+    });
+  }
+
+  /* ── 칠판 기기 상태 ── */
+  function dev(){
+    var D = $("devCard"), top = $("devTop");
+    if(!C || !cls || !C.room(cls)){ D.innerHTML = '<h2>🖥️ 칠판 기기</h2><div class="dev">아직 연결된 칠판이 없어요. ' + (cls && personal() ? "오른쪽에서 연결하세요." : "") + '</div><div class="dev" style="margin-top:6px"><a href="../../?room=1" style="color:var(--accent);font-weight:700">이 기기를 교실 화면으로 쓰기 (전자칠판에서)</a></div>'; top.innerHTML = ""; return; }
+    var o = C.load(), d = o.dev[cls] || {}, live = d.seen && Date.now() - d.seen < 20 * 60000, mute = !!(o.mute && o.mute[cls]);
+    D.innerHTML = '<h2>🖥️ 칠판 기기 <span class="sp"></span><button type="button" class="btn" id="rf" style="padding:4px 10px;font-size:12.5px">⟳ 확인</button></h2>'
+      + '<div class="dev"><span><i class="dot' + (live ? " on" : "") + '"></i><b>' + esc(C.label(cls)) + '</b> 칠판 · 마지막 접속 ' + (d.seen ? ago(d.seen) : "기록 없음") + '</span><span class="sp"></span>'
+      + '<label><input type="checkbox" id="mu"' + (mute ? "" : " checked") + '> 긴급 전달 알림음</label>'
+      + '<button type="button" class="btn" id="ul" style="padding:4px 10px;font-size:12.5px">기기 해제</button></div>'
+      + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요.</div>';
+    top.innerHTML = '<i class="dot' + (live ? " on" : "") + '"></i>' + (live ? "칠판 켜짐" : "칠판 꺼짐 또는 확인 전");
+    $("rf").onclick = function(){ poll(true); };
+    $("mu").onchange = function(){ C.setMute(!this.checked, cls).then(after(this.checked ? "알림음을 켰어요" : "알림음을 껐어요")); };
+    $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(){ TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
+  }
+  var pT = null;
+  function poll(now){
+    clearTimeout(pT); if(!C || !cls || !C.room(cls)) return;
+    C.state(cls).then(function(){ dev(); ugState(C.load().urg[cls]); });
+    pT = setTimeout(poll, document.hidden ? 60000 : 15000);
+  }
+
+  function boot(){
+    $("lab").textContent = cls ? C.label(cls) : "";
+    right(); dev(); draw(); poll();
+    if(C && cls && C.room(cls)) C.publish(cls);
+    window.addEventListener("tt-cboard", function(){ dev(); ugState(C.load().urg[cls]); });
+    window.addEventListener("storage", function(e){ if(e.key === "tt_cboard_v1"){ right(); dev(); draw(); } });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+</body>
+</html>

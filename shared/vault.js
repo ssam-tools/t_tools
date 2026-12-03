@@ -270,6 +270,17 @@
     return { ok: true, name: name };
   }
 
+  /* v2.82 반 칠판 칸 도우미 */
+  var CB_KEYS = ['tt_cb_v1', 'tt_remote_v1', 'tt_rstate_v1'], pairs = {};
+  async function pairBox(code, create) {
+    var id = 'pair' + code, info = await call('vinfo', { id: id });
+    if (create && info.exists) return null;
+    if (!create && !info.exists) return null;
+    var salt = create ? b64(crypto.getRandomValues(new Uint8Array(16))) : info.salt, d = await derive('ttpair-' + code + '-ssamnote', salt);
+    if (create) await call('vreg', { id: id, salt: salt, auth: d.auth });
+    return { id: id, k: d.k, auth: d.auth };
+  }
+
   var Vault = {
     status: status,
     trashList: trashList, trashRestore: trashRestore,
@@ -425,6 +436,106 @@
         var key = await ecdhKey(kp.privateKey, o.pub);
         var env = await envSeal(key, JSON.stringify({ id: c.id, k: c.k, auth: c.auth }));
         await call('rans', { id: c.id, auth: c.auth, r: o.r, pub: b64(pub), env: env });
+        return { ok: true };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    /* ---------- v2.82 PLAN_교실화면: 반 칠판 칸 (교실 화면 전용 작은 보관함) ----------
+       · 담임 기기가 만드는 '반 열쇠'(cred = {id, k, auth})는 그 반 칠판 칸만 엽니다 — 선생님 보관함(기록·상담·금고)과 완전히 따로.
+       · 칸 이름은 세 개만: tt_cb_v1(칠판에 보일 허용 목록 묶음) · tt_remote_v1(긴급 전달·새로 받기 신호, 빠른 길) · tt_rstate_v1(칠판 → 담임: 확인함·마지막 접속)
+       · 연결(짝 맺기): 칠판이 숫자 6자리 우편함(pair…)을 열고 ECDH 공개 열쇠를 넣음 → 담임 기기가 그 공개 열쇠로 반 열쇠를 봉투에 넣어 돌려줌.
+         우편함은 학교 비밀번호가 있어야 열리고, 봉투는 칠판만 열 수 있음. 연결이 끝나면 우편함은 지웁니다. */
+    cbCreate: async function () {
+      try {
+        var id = 'cb' + hex(crypto.getRandomValues(new Uint8Array(9))), pass = b64(crypto.getRandomValues(new Uint8Array(32)));
+        var salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(pass, salt);
+        await call('vreg', { id: id, salt: salt, auth: d.auth });
+        return { ok: true, cred: { id: id, k: d.k, auth: d.auth } };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    cbPush: async function (cred, key, obj) {
+      if (!cred || !cred.id || !cred.k || CB_KEYS.indexOf(key) < 0) return { error: 'key' };
+      try {
+        var ver = Date.now(), data = await seal(cred, key, JSON.stringify({ v: JSON.stringify(obj) }));
+        var j = await call('vpush', { id: cred.id, auth: cred.auth, items: [{ key: key, ver: ver, data: data }] });
+        var r = j.results && j.results[key];
+        return r && r.ok === false ? { error: '보내지 못했어요.' } : { ok: true, ver: ver };
+      } catch (e) { return { error: errText(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    cbPull: async function (cred, key, since) {
+      if (!cred || !cred.id || !cred.k || CB_KEYS.indexOf(key) < 0) return { error: 'key' };
+      try {
+        var s = {}; s[key] = since || 0;
+        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: s, keys: [key] });
+        var it = (j.items || []).filter(function (x) { return x.key === key; })[0];
+        if (!it || it.ver <= (since || 0)) return { ok: true, ver: since || 0 };
+        var o = J(await unseal(cred, key, it.data));
+        return { ok: true, ver: it.ver, obj: o && o.v ? J(o.v) : null };
+      } catch (e) { return { error: errText(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    cbWipe: async function (cred) {
+      if (!cred || !cred.id) return { error: 'cred' };
+      try { await call('vwipe', { id: cred.id, auth: cred.auth }); return { ok: true }; } catch (e) { return { error: errText(e) }; }
+    },
+    /* 칠판: 숫자 6자리 우편함 열기 → {code} (공개 열쇠와 고른 반을 우편함에 넣어 둠) */
+    pairStart: async function (o) {
+      try {
+        for (var n = 0; n < 4; n++) {
+          var code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), mb = await pairBox(code, true);
+          if (!mb) continue;
+          var kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+          var pub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
+          var data = await seal(mb, 'tt_rstate_v1', JSON.stringify({ v: JSON.stringify({ pub: pub, g: +o.g || 0, c: +o.c || 0, room: String(o.room || '').slice(0, 20), at: Date.now() }) }));
+          await call('vpush', { id: mb.id, auth: mb.auth, items: [{ key: 'tt_rstate_v1', ver: Date.now(), data: data }] });
+          pairs[code] = { mb: mb, priv: kp.privateKey };
+          return { ok: true, code: code };
+        }
+        return { error: '숫자를 만들지 못했어요. 다시 눌러 주세요.' };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    pairWait: async function (o) {
+      var p = pairs[o.code]; if (!p) return { error: '연결 요청이 없어요.' };
+      try {
+        var j = await call('vpull', { id: p.mb.id, auth: p.mb.auth, since: { tt_remote_v1: 0 }, keys: ['tt_remote_v1'] });
+        var it = (j.items || []).filter(function (x) { return x.key === 'tt_remote_v1'; })[0];
+        if (!it) return { wait: true };
+        var a = J(J(await unseal(p.mb, 'tt_remote_v1', it.data)).v);
+        if (!a || a.no) { delete pairs[o.code]; try { await call('vwipe', { id: p.mb.id, auth: p.mb.auth }); } catch (e) {} return { error: '선생님이 연결을 거절했어요.' }; }
+        var cr = J(await envOpen(await ecdhKey(p.priv, a.pub), a.env));
+        if (!cr || !cr.id || !cr.k || !cr.auth) return { error: '열쇠가 올바르지 않아요.' };
+        delete pairs[o.code];
+        try { await call('vwipe', { id: p.mb.id, auth: p.mb.auth }); } catch (e) {}
+        return { ok: true, cred: cr };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    pairStop: async function (o) { var p = pairs[o.code]; if (!p) return { ok: true }; delete pairs[o.code]; try { await call('vwipe', { id: p.mb.id, auth: p.mb.auth }); } catch (e) {} return { ok: true }; },
+    /* 담임 기기: 칠판 숫자로 요청 보기 → {g, c, room} */
+    pairLook: async function (o) {
+      if (!/^\d{6}$/.test(String(o.code || ''))) return { error: '숫자 6자리를 넣어 주세요.' };
+      try {
+        var mb = await pairBox(String(o.code), false); if (!mb) return { error: '그 숫자로 연결을 기다리는 칠판이 없어요.' };
+        var j = await call('vpull', { id: mb.id, auth: mb.auth, since: { tt_rstate_v1: 0 }, keys: ['tt_rstate_v1'] });
+        var it = (j.items || []).filter(function (x) { return x.key === 'tt_rstate_v1'; })[0];
+        if (!it) return { error: '그 숫자로 연결을 기다리는 칠판이 없어요.' };
+        var r = J(J(await unseal(mb, 'tt_rstate_v1', it.data)).v) || {};
+        if (Date.now() - (r.at || 0) > 15 * 60000) return { error: '시간이 지난 숫자예요. 칠판에서 다시 시작해 주세요.' };
+        return { ok: true, g: r.g, c: r.c, room: r.room || '' };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    pairOk: async function (o) {
+      try {
+        var mb = await pairBox(String(o.code), false); if (!mb) return { error: '연결 요청이 사라졌어요.' };
+        var j = await call('vpull', { id: mb.id, auth: mb.auth, since: { tt_rstate_v1: 0 }, keys: ['tt_rstate_v1'] });
+        var it = (j.items || []).filter(function (x) { return x.key === 'tt_rstate_v1'; })[0]; if (!it) return { error: '연결 요청이 사라졌어요.' };
+        var r = J(J(await unseal(mb, 'tt_rstate_v1', it.data)).v) || {}, ans;
+        if (o.no) ans = { no: true };
+        else {
+          var c = o.cred; if (!c || !c.id || !c.k || !c.auth) return { error: '반 열쇠가 없어요.' };
+          var kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+          var pub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey)));
+          ans = { pub: pub, env: await envSeal(await ecdhKey(kp.privateKey, r.pub), JSON.stringify({ id: c.id, k: c.k, auth: c.auth, cls: o.cls || 0, label: String(o.label || '').slice(0, 20), by: String(o.by || '').slice(0, 10) })) };
+        }
+        var data = await seal(mb, 'tt_remote_v1', JSON.stringify({ v: JSON.stringify(ans) }));
+        await call('vpush', { id: mb.id, auth: mb.auth, items: [{ key: 'tt_remote_v1', ver: Date.now(), data: data }] });
         return { ok: true };
       } catch (e) { return { error: errText(e) }; }
     },

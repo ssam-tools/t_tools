@@ -1,0 +1,394 @@
+/* 쌤 노트 · 교실 화면 — 교실 전자칠판 쪽 (PLAN_교실화면 1·2단계, v2.82)
+   교실 기기(공용)가 잠겨 있을 때 첫 화면 = '우리 반 화면'. [🔒 선생님 들어가기]를 누르면 예전 수업 시작(이름 → 숫자) 화면.
+   · 이 기기는 '반 열쇠'(ttv_cboard)만 가짐 — 담임이 칠판에 보낸 묶음(tt_cb_v1)과 긴급 전달(tt_remote_v1)만 읽고, 확인함·마지막 접속(tt_rstate_v1)만 씀.
+   · 이 기기에 남기는 것: ttv_cboard(반 열쇠) · ttcb_snap(오늘 묶음, 기한 지난 알림장은 지움) · ttcb_ack(확인한 긴급 전달 id) · ttcb_meal(오늘 급식)
+     학생 이름은 오지 않습니다. 알림장은 날짜가 바뀌면 이 기기에서도 지웁니다.
+   · 설정 마법사(TT_CROOM.wizard): 학년·반 고르기 → QR·숫자 6자리 → 담임 휴대폰 승인 → 켜면 바로 실행 안내 → 완료
+   · 화면 구성은 1920×1080 한 화면(스크롤 없음), 쌤 노트 v2 테마 색을 그대로 씀. 게시판·오늘의 한 문제·종례 후 남기는 다음 단계. */
+(function(){
+  "use strict";
+  if(window.TT_CROOM) return;
+  var BASE = (window.TT && TT.BASE) || "./", DOW = "일월화수목금토", LEN = 45;
+  var CK = "ttv_cboard", SK = "ttcb_snap", AK = "ttcb_ack", MK = "ttcb_meal";
+  function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
+  function LS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function LSset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
+  function pad(n){ return ("0" + n).slice(-2); }
+  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function today(){ return ymd(new Date()); }
+  function mins(t){ var m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; }
+  function hm(m){ var h = Math.floor(m / 60); return (h < 12 ? "오전 " : "오후 ") + ((h % 12) || 12) + ":" + pad(m % 60); }
+  function hmT(t){ var d = new Date(t); return hm(d.getHours() * 60 + d.getMinutes()); }
+  function monday(d){ d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var w = d.getDay(); d.setDate(d.getDate() - (w === 0 ? 6 : w - 1)); return ymd(d); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function host(){ return document.querySelector(".ttv-room") || document.body; }   // 잠긴 화면(.ttv-room) 안에 붙여야 보임 (잠긴 동안 다른 것은 감춤)
+  function V(){ return window.TT_VAULT ? window.TT_VAULT() : Promise.reject(new Error("보관함 화면이 없어요.")); }
+  function owl(o){ try{ return window.TT_SBART ? TT_SBART.svg(Object.assign({size: 120}, o || {})) : ""; }catch(e){ return ""; } }
+  function needArt(cb){ if(window.TT_SBART) return cb(); var s = document.createElement("script"); s.src = BASE + "shared/sbart.js"; s.onload = cb; s.onerror = cb; document.head.appendChild(s); }
+
+  /* ---------- 모양 (쌤 노트 v2 테마 변수) ---------- */
+  var CSS = ""
+    + ".crm{position:fixed;inset:0;z-index:2100;background:var(--t-bg,#FBFAF7);color:var(--t-ink,#1d2733);font-family:var(--t-font,'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif);display:flex;flex-direction:column;gap:1.2vh;padding:1.4vh 1.4vw;box-sizing:border-box;overflow:hidden;font-size:clamp(13px,1.6vh,22px);visibility:visible!important;transition:transform 2s}"
+    + ".crm *{box-sizing:border-box}.crm[hidden]{display:none}"
+    + ".crm .k-top{display:flex;align-items:center;gap:1.2vw;font-size:clamp(14px,2vh,26px);font-weight:700;color:var(--t-sub,#5b6773)}"
+    + ".crm .k-top .k-cl{background:var(--t-accent,#2f6fb5);color:#fff;border-radius:999px;padding:.2em .9em;font-weight:900}"
+    + ".crm .k-top .k-tm{color:var(--t-ink,#1d2733);font-size:1.3em;font-weight:900;font-variant-numeric:tabular-nums}"
+    + ".crm .k-top .k-sy{font-size:.75em;font-weight:600;opacity:.75}.crm .k-top .k-sy.k-off{color:#9aa3ad}"
+    + ".crm .k-top .k-sp{flex:1}.crm .k-top .k-in{font:inherit;font-size:.72em;font-weight:700;border:1px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);color:var(--t-sub,#5b6773);border-radius:999px;padding:.35em 1em;cursor:pointer}"
+    + ".crm .k-bd{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.2vw}"
+    + ".crm .k-col{min-height:0;display:flex;flex-direction:column;gap:1.2vh}"
+    + ".crm .k-cd{background:var(--t-card,#fff);border:1px solid var(--t-line,#e6e2da);border-radius:18px;padding:1.4vh 1.2vw;min-height:0;display:flex;flex-direction:column}"
+    + ".crm .k-cd h3{margin:0 0 .8vh;font-size:clamp(14px,2vh,26px);font-weight:900;display:flex;align-items:center;gap:.6em}"
+    + ".crm .k-cd h3 .k-sp{flex:1}"
+    + ".crm .k-seg{display:inline-flex;border:1px solid var(--t-line,#dde3ea);border-radius:999px;overflow:hidden;font-size:.7em}.crm .k-seg button{font:inherit;font-weight:700;border:0;background:none;color:var(--t-sub,#5b6773);padding:.25em .9em;cursor:pointer}.crm .k-seg button[aria-pressed=true]{background:var(--t-accent,#2f6fb5);color:#fff}"
+    + ".crm .k-bub{flex:0 0 auto;flex-direction:row;align-items:center;gap:1.2vw;background:var(--t-accent-soft,#eef4ff);border-color:transparent}"
+    + ".crm .k-bub .k-ow{flex:0 0 auto;width:clamp(80px,13vh,170px)}.crm .k-bub .k-ow svg{width:100%;height:auto;display:block}"
+    + ".crm .k-bub .k-tx{flex:1;min-width:0}.crm .k-bub .k-big{font-size:clamp(20px,4.2vh,56px);font-weight:900;line-height:1.2;letter-spacing:-.5px}"
+    + ".crm .k-bub .k-sm{font-size:clamp(14px,2.3vh,30px);font-weight:700;color:var(--t-sub,#5b6773);margin-top:.5vh}"
+    + ".crm .k-bub .k-pg{height:1.1vh;min-height:8px;background:rgba(0,0,0,.08);border-radius:99px;margin-top:1vh;overflow:hidden}.crm .k-bub .k-pg i{display:block;height:100%;background:var(--t-accent,#2f6fb5);border-radius:99px}"
+    + ".crm .k-nt{flex:1 1 auto}.crm .k-nt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.8vh;overflow:hidden}"
+    + ".crm .k-nt li{font-size:clamp(16px,3.1vh,42px);font-weight:800;line-height:1.3;padding:.4vh .4vw;display:flex;gap:.6em;align-items:baseline}"
+    + ".crm .k-nt li:before{content:'•';color:var(--t-accent,#2f6fb5)}.crm .k-nt li.k-pin{background:#FFF4C2;border-radius:12px;padding:.8vh 1vw}.crm .k-nt li.k-pin:before{content:'📌'}"
+    + ".crm .k-nt li.k-ug{color:#b3261e}.crm .k-nt li.k-ug:before{content:'📢'}.crm .k-nt li small{font-size:.55em;color:var(--t-sub,#5b6773);font-weight:700}"
+    + ".crm .k-nt .k-none{color:var(--t-sub,#5b6773);font-size:clamp(14px,2.4vh,30px);font-weight:700}"
+    + ".crm .k-ev{flex:0 1 auto;max-height:30%}.crm .k-ev ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.5vh 1.2vw;overflow:hidden}"
+    + ".crm .k-ev li{font-size:clamp(13px,2.1vh,28px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crm .k-ev li b{color:var(--t-accent,#2f6fb5);margin-right:.4em}.crm .k-ev li.k-exam b{color:#b3261e}.crm .k-ev li em{font-style:normal;font-size:.8em;color:var(--t-sub,#5b6773);margin-left:.3em}"
+    + ".crm .k-tt{flex:1 1 auto}.crm .k-tt .k-rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:.3vh}"
+    + ".crm .k-tt .k-r{display:flex;align-items:center;gap:.8vw;font-size:clamp(14px,2.6vh,34px);font-weight:800;border-radius:12px;padding:.25vh .6vw}"
+    + ".crm .k-tt .k-r .k-n{width:1.6em;height:1.6em;border-radius:50%;background:var(--t-chip,#f1efe9);display:grid;place-items:center;font-size:.8em;flex:0 0 auto}"
+    + ".crm .k-tt .k-r .k-w{font-size:.62em;color:var(--t-sub,#5b6773);font-weight:700}.crm .k-tt .k-r .k-tg{margin-left:auto;font-size:.55em;font-weight:900;border-radius:999px;padding:.15em .6em;background:var(--t-accent,#2f6fb5);color:#fff}"
+    + ".crm .k-tt .k-r .k-tg.k-c{background:#E8833A}.crm .k-tt .k-r.k-now{background:var(--t-accent-soft,#eef4ff);outline:2px solid var(--t-accent,#2f6fb5)}.crm .k-tt .k-r.k-now .k-n{background:var(--t-accent,#2f6fb5);color:#fff}.crm .k-tt .k-r.k-past{opacity:.45}"
+    + ".crm .k-tt .k-lu{text-align:center;font-size:clamp(12px,1.8vh,22px);font-weight:800;color:var(--t-sub,#5b6773);border-top:1px dashed var(--t-line,#dde3ea);padding-top:.3vh}"
+    + ".crm .k-tt table{width:100%;height:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}.crm .k-tt th{font-size:clamp(12px,1.9vh,24px);color:var(--t-sub,#5b6773)}"
+    + ".crm .k-tt td{text-align:center;background:var(--t-chip,#f6f4ef);border-radius:8px;font-size:clamp(12px,2vh,26px);font-weight:800;white-space:nowrap;overflow:hidden}.crm .k-tt td small{font-weight:600;color:var(--t-sub,#5b6773);font-size:.75em;margin-left:.2em}"
+    + ".crm .k-tt td.k-td{outline:2px solid var(--t-accent,#2f6fb5)}.crm .k-tt td.k-c{background:#FDE7D6}"
+    + ".crm .k-ml{flex:0 0 auto}.crm .k-ml .k-mm{font-size:clamp(14px,2.4vh,32px);font-weight:700;line-height:1.45}"
+    + ".crm .k-empty{color:var(--t-sub,#5b6773);font-weight:700}"
+    + ".crm.k-dim{filter:brightness(.55)}"
+    /* 긴급 전달 */
+    + ".crm-ug{position:fixed;inset:0;z-index:2300;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:4vh 4vw;border:1.6vh solid var(--t-accent,#2f6fb5);animation:crmBl 1.6s ease-in-out infinite;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}"
+    + ".crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
+    + ".crm-ug .ow{width:clamp(110px,20vh,240px)}.crm-ug .ow svg{width:100%;height:auto}"
+    + ".crm-ug .t{font-size:clamp(48px,11.5vh,170px);font-weight:900;line-height:1.15;letter-spacing:-2px;color:var(--t-ink,#1d2733);word-break:keep-all}"
+    + ".crm-ug .by{font-size:clamp(16px,3vh,40px);font-weight:700;color:var(--t-sub,#5b6773)}"
+    + ".crm-ug .ok{font-size:clamp(16px,2.8vh,36px);font-weight:700;color:var(--t-sub,#5b6773)}.crm-ug .ok button{font:inherit;font-weight:900;border:0;border-radius:999px;background:var(--t-accent,#2f6fb5);color:#fff;padding:.5em 1.4em;margin:0 .3em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}"
+    /* 설정 마법사 */
+    + ".crm-wz{position:fixed;inset:0;z-index:2200;background:var(--t-bg,#FBFAF7);display:grid;place-items:center;padding:3vh 3vw;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif);color:var(--t-ink,#1d2733)}"
+    + ".crm-wz .bx{background:var(--t-card,#fff);border:1px solid var(--t-line,#e6e2da);border-radius:24px;padding:3.2vh 3vw;width:min(920px,96vw);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.08)}"
+    + ".crm-wz h1{font-size:clamp(22px,3.6vh,40px);margin:.4em 0 .2em}.crm-wz p{color:var(--t-sub,#5b6773);font-size:clamp(14px,2vh,22px);margin:.3em 0}"
+    + ".crm-wz .st{font-size:13px;font-weight:800;color:var(--t-accent,#2f6fb5);letter-spacing:.1em}"
+    + ".crm-wz .gr{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:2vh 0}"
+    + ".crm-wz .gr button,.crm-wz .b{font:inherit;font-size:clamp(17px,2.6vh,30px);font-weight:900;border:2px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);border-radius:16px;padding:.6em 1.1em;min-width:4.4em;cursor:pointer;color:var(--t-ink,#1d2733)}"
+    + ".crm-wz .gr button[aria-pressed=true],.crm-wz .b.p{background:var(--t-accent,#2f6fb5);border-color:var(--t-accent,#2f6fb5);color:#fff}"
+    + ".crm-wz .b.s{font-size:clamp(14px,2vh,20px);font-weight:700;padding:.5em 1em}"
+    + ".crm-wz .pair{display:flex;align-items:center;justify-content:center;gap:4vw;margin:2vh 0;flex-wrap:wrap}.crm-wz .qr svg{width:clamp(170px,30vh,300px);height:auto;display:block}"
+    + ".crm-wz .code{font-size:clamp(44px,9vh,96px);font-weight:900;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:var(--t-ink,#1d2733)}"
+    + ".crm-wz .tabs{display:flex;justify-content:center;gap:8px;margin:1.6vh 0}.crm-wz ol{text-align:left;margin:1vh auto;max-width:640px;font-size:clamp(14px,2vh,20px);line-height:1.7}"
+    + ".crm-wz .err{color:#b3261e;font-weight:700;min-height:1.4em;margin-top:.6em}.crm-wz .acts{display:flex;justify-content:center;gap:10px;margin-top:2vh;flex-wrap:wrap}"
+    + ".crm-wz .ow{width:clamp(90px,15vh,170px);margin:0 auto}.crm-wz .ow svg{width:100%;height:auto}"
+    + ".crm-back{position:fixed;left:16px;top:14px;z-index:2150;font:700 15px/1 'Malgun Gothic',sans-serif;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#1d2733;padding:10px 16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);visibility:visible!important}";
+  function css(){ if(document.getElementById("crmCss")) return; var s = document.createElement("style"); s.id = "crmCss"; s.textContent = CSS; document.head.appendChild(s); }
+
+  /* ---------- 저장된 것 ---------- */
+  function cred(){ var c = J(LS(CK)); return c && c.id && c.k && c.auth ? c : null; }
+  function snap(){
+    var s = J(LS(SK)); if(!s || !s.v) return null;
+    if(s.notes && s.notes.some(function(n){ return (n.until || "") < today(); })){ s.notes = s.notes.filter(function(n){ return (n.until || "") >= today(); }); LSset(SK, JSON.stringify(s)); }   // 날짜가 바뀌면 이 기기에서도 지움
+    return s;
+  }
+  function acked(){ var a = J(LS(AK)); return a && Array.isArray(a.ids) ? a : {ids: []}; }
+
+  /* ---------- 반 시간표 ---------- */
+  function periods(S){ return (S && S.periods || []).map(function(p){ return {n: p.n, s: mins(p.t), t: p.t}; }).filter(function(p){ return p.s != null; }).sort(function(a, b){ return a.s - b.s; }); }
+  function daySlots(S, d){
+    d = d || new Date(); var w = d.getDay(); if(w < 1 || w > 5 || !S) return [];
+    var W = (S.wk || {})[monday(d)] || {};
+    return periods(S).map(function(p){ var x = W[w + "-" + p.n]; return {n: p.n, s: p.s, e: p.s + LEN, t: p.t, subj: x && x.s || "", who: x && x.t || "", chg: !!(x && x.c)}; });
+  }
+  function nowInfo(S){
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), L = daySlots(S, d).filter(function(x){ return x.subj; }), all = daySlots(S, d);
+    if(!all.length) return {off: true};
+    for(var i = 0; i < all.length; i++){
+      var p = all[i];
+      if(m >= p.s && m < p.e) return {cur: p, left: p.e - m, next: L.filter(function(x){ return x.s > p.s; })[0] || null};
+    }
+    var nx = L.filter(function(x){ return x.s > m; })[0] || null, first = L[0], last = L[L.length - 1];
+    if(!first) return {off: true};
+    if(m < first.s) return {before: true, next: nx};
+    if(last && m >= last.e) return {after: true};
+    var prev = all.filter(function(x){ return x.e <= m; }).pop();
+    return {brk: true, next: nx, lunch: !!(prev && nx && nx.s - prev.e >= 30), prev: prev};
+  }
+  function teacher(n, full){ n = String(n || ""); return !n ? "" : full ? n + " 선생님" : n.charAt(0); }
+
+  /* ---------- 교실 화면 ---------- */
+  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null;
+  function show(o){
+    opt = o || {}; css();
+    if(!cred()) return false;
+    if(root){ root.hidden = false; render(); return true; }
+    root = document.createElement("div"); root.className = "crm"; root.setAttribute("role", "main"); root.setAttribute("aria-label", "우리 반 화면");
+    host().appendChild(root);
+    ug = document.createElement("div"); ug.className = "crm-ug"; ug.hidden = true; ug.setAttribute("role", "alertdialog"); host().appendChild(ug);
+    root.addEventListener("click", function(e){
+      var b = e.target.closest("button"); full();
+      if(!b) return;
+      if(b.dataset.v){ view = b.dataset.v; render(); }
+      if(b.classList.contains("k-in")) teacherIn();
+    });
+    needArt(render);
+    tick = setInterval(render, 15000);
+    start(); keepAwake(); nightly();
+    return true;
+  }
+  function teacherIn(){
+    if(!opt.onTeacher) return;
+    root.hidden = true; opt.onTeacher();
+    var back = document.createElement("button"); back.className = "crm-back"; back.type = "button"; back.textContent = "← 우리 반 화면"; host().appendChild(back);
+    var last = Date.now(), iv = null;
+    function home(){ clearInterval(iv); back.remove(); document.removeEventListener("pointerdown", bump, true); root.hidden = false; render(); }
+    function bump(){ last = Date.now(); }
+    back.onclick = home; document.addEventListener("pointerdown", bump, true);
+    iv = setInterval(function(){ if(Date.now() - last > 60000) home(); }, 5000);   // 1분 동안 아무것도 안 하면 우리 반 화면으로
+  }
+  function full(){ try{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} }
+
+  function render(){
+    if(!root || root.hidden) return;
+    var S = snap(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(), c = cred() || {};
+    var lab = (S && S.label) || c.label || "우리 반", N = nowInfo(S);
+    var top = '<div class="k-top"><span class="k-cl">' + esc(lab) + '</span><span>' + esc(S && S.school || "") + '</span><span>' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '</span><span class="k-tm">' + hm(m) + '</span>'
+      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
+    root.innerHTML = top + '<div class="k-bd"><div class="k-col">' + bubble(S, N, m) + notes(S) + events(S) + '</div><div class="k-col">' + table(S, N) + meal(S) + "</div></div>";
+    root.classList.toggle("k-dim", d.getDay() > 0 && d.getDay() < 6 ? m >= 17 * 60 + 30 || m < 7 * 60 : true);
+    root.style.transform = root.classList.contains("k-dim") ? "translate(" + ((d.getMinutes() % 5) - 2) + "px," + ((d.getMinutes() % 3) - 1) + "px)" : "";   // 번인 방지: 쉬는 동안 살짝 옮김
+  }
+  function bubble(S, N, m){
+    var item = "", big = "", sm = "", pg = -1;
+    function cls(p, full){ return p.n + "교시 " + esc(p.subj || "수업") + (p.who ? ' <span style="font-weight:700;font-size:.7em">· ' + esc(teacher(p.who, full)) + "</span>" : ""); }
+    if(!S){ big = "선생님이 곧 우리 반 화면을 채워 줄 거예요"; sm = "시간표·알림장이 여기에 보여요"; }
+    else if(N.off){ var d = new Date(); big = d.getDay() === 0 || d.getDay() === 6 ? "즐거운 주말 보내요!" : "오늘은 수업이 없어요"; sm = "다음 수업일에 만나요"; item = "night"; }
+    else if(N.cur){ big = "지금 " + cls(N.cur); sm = N.left + "분 남았어요" + (N.next ? " · 다음 " + cls(N.next, true) : " · 오늘 마지막 수업"); pg = Math.max(0, Math.min(100, Math.round((LEN - N.left) / LEN * 100))); item = "book"; }
+    else if(N.before){ big = "좋은 아침이에요!"; sm = N.next ? "1교시 준비 · " + cls(N.next, true) : ""; item = "coffee"; }
+    else if(N.after){ big = "오늘 수업 끝! 수고했어요"; sm = "알림장을 한 번 더 확인해요"; item = "stamp"; }
+    else if(N.brk){ big = N.lunch ? "점심시간 · 맛있게 먹어요" : "쉬는 시간"; sm = N.next ? "다음 " + cls(N.next, true) + " — 교과서 미리 꺼내요" : ""; item = N.lunch ? "spoon" : "alarm"; }
+    return '<div class="k-cd k-bub"><div class="k-ow">' + owl({item: item, open: !!N.cur}) + '</div><div class="k-tx"><div class="k-big">' + big + '</div>' + (sm ? '<div class="k-sm">' + sm + "</div>" : "") + (pg >= 0 ? '<div class="k-pg"><i style="width:' + pg + '%"></i></div>' : "") + "</div></div>";
+  }
+  function notes(S){
+    var L = (S && S.notes || []).slice(), A = acked(), u = curUrg || (S && S.last), h = "";
+    if(u && Date.now() - u.at < 30 * 60000 && A.ids.indexOf(u.id) >= 0) h += '<li class="k-ug">' + esc(u.t) + " <small>" + hmT(u.at) + "</small></li>";   // 닫은 뒤 30분 남김(못 본 학생 대비)
+    L.forEach(function(n){ h += '<li' + (n.pin ? ' class="k-pin"' : "") + ">" + esc(n.t) + (n.until && n.until > today() ? " <small>~" + (+n.until.slice(5, 7)) + "/" + (+n.until.slice(8)) + "</small>" : "") + "</li>"; });
+    return '<div class="k-cd k-nt"><h3>📋 오늘 알림</h3>' + (h ? "<ul>" + h + "</ul>" : '<div class="k-none">오늘 알림이 아직 없어요</div>') + "</div>";
+  }
+  function events(S){
+    var L = (S && S.ev || []).filter(function(e){ return e.d >= today(); }).slice(0, 6);
+    if(!L.length) return "";
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    return '<div class="k-cd k-ev"><h3>📅 이번 주 행사</h3><ul>' + L.map(function(e){
+      var p = e.d.split("-"), x = new Date(+p[0], p[1] - 1, +p[2]), dd = Math.round((x - t0) / 864e5);
+      return '<li class="k-' + e.k + '"><b>' + (+p[1]) + "/" + (+p[2]) + "(" + DOW[x.getDay()] + ")</b>" + esc(e.t) + "<em>" + (dd === 0 ? "오늘" : "D-" + dd) + "</em></li>";
+    }).join("") + "</ul></div>";
+  }
+  function table(S, N){
+    var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-v="day" aria-pressed="' + (view === "day") + '">오늘</button><button type="button" data-v="wk" aria-pressed="' + (view === "wk") + '">이번 주</button></span>';
+    if(!S) return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-empty">아직 시간표가 없어요</div></div>';
+    if(view === "wk"){
+      var P = periods(S), d = new Date(), W = (S.wk || {})[monday(d)] || {}, w0 = d.getDay();
+      var h = "<table><tr><th></th>" + [1, 2, 3, 4, 5].map(function(i){ return "<th>" + DOW[i] + "</th>"; }).join("") + "</tr>";
+      P.forEach(function(p){ h += "<tr><th>" + p.n + "</th>" + [1, 2, 3, 4, 5].map(function(i){ var x = W[i + "-" + p.n]; return '<td class="' + (i === w0 ? "k-td" : "") + (x && x.c ? " k-c" : "") + '">' + (x ? esc(x.s) + "<small>" + esc(teacher(x.t)) + "</small>" : "") + "</td>"; }).join("") + "</tr>"; });
+      return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + "</h3>" + h + "</table></div>";
+    }
+    var L = daySlots(S), m = new Date().getHours() * 60 + new Date().getMinutes(), rows = "", prevE = null;
+    if(!L.length) return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-empty">오늘은 수업이 없어요</div></div>';
+    L.forEach(function(p){
+      if(prevE != null && p.s - prevE >= 30) rows += '<div class="k-lu">🍚 점심</div>';
+      prevE = p.e;
+      var now = N.cur && N.cur.n === p.n;
+      rows += '<div class="k-r' + (now ? " k-now" : m >= p.e ? " k-past" : "") + '"><span class="k-n">' + p.n + "</span><span>" + (p.subj ? esc(p.subj) : '<span class="k-w">—</span>') + "</span>" + (p.who ? ' <span class="k-w">' + esc(teacher(p.who, true)) + "</span>" : "")
+        + (now ? '<span class="k-tg">지금</span>' : p.chg ? '<span class="k-tg k-c">교체</span>' : "") + "</div>";
+    });
+    return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-rows">' + rows + "</div></div>";
+  }
+  var mealBusy = false;
+  function meal(S){
+    var M = J(LS(MK)), d = new Date(), t = today();
+    if(S && S.neis && (!M || M.d !== t) && !mealBusy && !offline) loadMeal(S.neis, t);
+    var L = M && M.d === t ? M.L : null;
+    return '<div class="k-cd k-ml"><h3>🍚 오늘 급식</h3><div class="k-mm">' + (L ? (L.length ? L.map(esc).join(" · ") : "오늘은 급식이 없어요") : '<span class="k-empty">' + (S && S.neis ? "불러오는 중…" : "급식 정보가 없어요") + "</span>") + "</div></div>";
+  }
+  function loadMeal(N, t){
+    mealBusy = true;
+    var u = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=5" + (N.key ? "&KEY=" + encodeURIComponent(N.key) : "") + "&ATPT_OFCDC_SC_CODE=" + encodeURIComponent(N.a) + "&SD_SCHUL_CODE=" + encodeURIComponent(N.s) + "&MLSV_YMD=" + t.replace(/-/g, "");
+    fetch(u).then(function(r){ return r.json(); }).then(function(j){
+      var a = j && j.mealServiceDietInfo, row = a && a[1] && a[1].row || [], x = row.filter(function(r){ return r.MMEAL_SC_NM === "중식"; })[0] || row[0];
+      var L = x ? String(x.DDISH_NM || "").split(/<br\s*\/?>/i).map(function(s){ return s.replace(/\s*\([\d.\s]+\)/g, "").replace(/[\d.]+$/, "").trim(); }).filter(Boolean) : [];
+      LSset(MK, JSON.stringify({d: t, L: L})); mealBusy = false; render();
+    }).catch(function(){ setTimeout(function(){ mealBusy = false; }, 10 * 60000); });
+  }
+
+  /* ---------- 긴급 전달 ---------- */
+  function urgShow(u){
+    if(!u || !ug) return;
+    curUrg = u;
+    var A = acked(); if(A.ids.indexOf(u.id) >= 0 || Date.now() - u.at > 30 * 60000){ ug.hidden = true; return; }
+    if(!ug.hidden && ug.dataset.id === u.id) return;
+    ug.dataset.id = u.id;
+    ug.innerHTML = '<div class="ow">' + owl({item: "alarm", open: true}) + '</div><div class="t">📢 ' + esc(u.t) + '</div><div class="by">' + esc(u.by || "담임 선생님") + " · " + hmT(u.at) + '</div>'
+      + '<div class="ok">전달사항을 확인했으면 <button type="button">확인했어요 · 닫기</button> 를 눌러 주세요</div>';
+    ug.hidden = false; beep();
+    ug.querySelector("button").onclick = function(){
+      var a = acked(); a.ids = a.ids.concat([u.id]).slice(-20); LSset(AK, JSON.stringify(a));
+      ug.hidden = true; render(); report({id: u.id, at: Date.now()});
+    };
+  }
+  function beep(){
+    try{ var S = snap(); if(S && S.mute) return;
+      var C = new (window.AudioContext || window.webkitAudioContext)(), o = C.createOscillator(), g = C.createGain();
+      o.type = "sine"; o.frequency.value = 880; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0.0001, C.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.3, C.currentTime + 0.03); o.frequency.setValueAtTime(660, C.currentTime + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 0.6);
+      o.start(); o.stop(C.currentTime + 0.65); setTimeout(function(){ try{ C.close(); }catch(e){} }, 1000);
+    }catch(e){}
+  }
+
+  /* ---------- 받기·알리기 ---------- */
+  function report(ack){
+    var c = cred(); if(!c) return;
+    var s = J(LS("ttcb_state")) || {}; s.seen = Date.now(); s.v = (window.TT && TT.VERSION) || ""; if(ack) s.ack = ack;
+    LSset("ttcb_state", JSON.stringify(s));
+    V().then(function(Vt){ return Vt.cbPush(c, "tt_rstate_v1", s); }).then(function(x){ if(x && x.gone) unlinked(); }).catch(function(){});
+  }
+  function pullSnap(){
+    var c = cred(); if(!c) return Promise.resolve();
+    return V().then(function(Vt){ return Vt.cbPull(c, "tt_cb_v1", snapVer); }).then(function(x){
+      if(x.gone) return unlinked();
+      if(x.error){ offline = true; render(); return; }
+      offline = false; lastSync = Date.now();
+      if(x.obj && x.obj.v){ snapVer = x.ver; x.obj.notes = (x.obj.notes || []).filter(function(n){ return (n.until || "") >= today(); }); LSset(SK, JSON.stringify(x.obj)); if(x.obj.last) urgShow(x.obj.last); }
+      render();
+    }).catch(function(){ offline = true; render(); });
+  }
+  var lastN = 0;
+  function pullFast(){
+    var c = cred(); if(!c) return Promise.resolve();
+    return V().then(function(Vt){ return Vt.cbPull(c, "tt_remote_v1", remVer); }).then(function(x){
+      if(x.gone) return unlinked();
+      if(x.error){ offline = true; render(); return; }
+      if(offline){ offline = false; render(); }
+      if(!x.obj) return;
+      remVer = x.ver;
+      if(x.obj.u) urgShow(x.obj.u);
+      else if(ug && !ug.hidden){ ug.hidden = true; curUrg = null; render(); }      // 담임이 긴급 전달을 내림
+      if(x.obj.n && x.obj.n !== lastN){ var first = !lastN; lastN = x.obj.n; if(!first) pullSnap(); }
+    }).catch(function(){});
+  }
+  function start(){
+    pullSnap().then(pullFast); report();
+    loops.push(setInterval(pullFast, 15000));                    // 긴급 전달·새로 받기 신호: 15초
+    loops.push(setInterval(pullSnap, 5 * 60000));                // 묶음: 5분 (신호가 오면 바로)
+    loops.push(setInterval(function(){ report(); }, 10 * 60000)); // 마지막 접속
+  }
+  function unlinked(){
+    loops.forEach(clearInterval); loops = []; clearInterval(tick);
+    [CK, SK, AK, MK, "ttcb_state"].forEach(function(k){ LSset(k, null); });
+    if(root) root.remove(); if(ug) ug.remove(); root = ug = null;
+    wizard({gone: true, done: opt.onDone});
+  }
+  function keepAwake(){
+    var lock = null;
+    function req(){ try{ if(navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function(l){ lock = l; }).catch(function(){}); }catch(e){} }
+    req(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) req(); });
+  }
+  function nightly(){                                             // 매일 새벽 5시에 새로 고침(새 버전 반영)
+    var d = new Date(), t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getHours() >= 5 ? 1 : 0), 5, 0, 0);
+    setTimeout(function(){ location.reload(); }, Math.min(t - d, 2147483000));
+  }
+
+  /* ---------- 설정 마법사 ---------- */
+  function wizard(o){
+    o = o || {}; css();
+    var wz = document.createElement("div"); wz.className = "crm-wz"; host().appendChild(wz);
+    var g = 0, c = 0, code = "", waitT = null, alive = true;
+    function close(){ alive = false; clearTimeout(waitT); if(code) V().then(function(Vt){ Vt.pairStop({code: code}); }); wz.remove(); }
+    function box(h){ wz.innerHTML = '<div class="bx">' + h + "</div>"; var x = wz.querySelector("[data-a=cancel]"); if(x) x.onclick = function(){ close(); if(o.cancel) o.cancel(); }; return wz.querySelector(".bx"); }
+    function intro(){
+      var b = box('<div class="ow">' + owl({item: "homeroom", open: true}) + '</div><h1>🖥️ 이 기기를 우리 반 화면으로</h1>'
+        + (o.gone ? '<p style="color:#b3261e;font-weight:800">담임 선생님이 이 기기의 연결을 해제했어요. 다시 연결하려면 아래를 눌러 주세요.</p>' : "")
+        + '<p>교실 전자칠판에 우리 반 시간표·알림장·급식·행사가 늘 보이고,<br>담임 선생님이 휴대폰에서 적으면 바로 바뀌어요.</p>'
+        + '<p style="font-size:.85em">🔒 이 기기는 우리 반 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
+        + '<div class="acts"><button class="b p" data-a="go">시작하기</button>' + (o.cancel ? '<button class="b s" data-a="cancel">나중에</button>' : "") + "</div>");
+      b.querySelector("[data-a=go]").onclick = pick;
+      needArt(function(){ var w = wz.querySelector(".ow"); if(w && !w.innerHTML) w.innerHTML = owl({item: "homeroom", open: true}); });
+    }
+    function pick(){
+      var b = box('<div class="st">1 / 3 · 반 고르기</div><h1>어느 반 교실인가요?</h1><p>학년을 고른 뒤 반을 누르세요.</p>'
+        + '<div class="gr gG">' + [1, 2, 3].map(function(x){ return '<button type="button" data-g="' + x + '" aria-pressed="' + (g === x) + '">' + x + "학년</button>"; }).join("") + "</div>"
+        + '<div class="gr gC">' + (g ? Array.apply(null, Array(12)).map(function(_, i){ return '<button type="button" data-c="' + (i + 1) + '">' + (i + 1) + "반</button>"; }).join("") : '<p>먼저 학년을 골라 주세요</p>') + "</div>"
+        + '<div class="acts"><button class="b s" data-a="cancel">취소</button></div>');
+      b.querySelectorAll("[data-g]").forEach(function(x){ x.onclick = function(){ g = +x.dataset.g; pick(); }; });
+      b.querySelectorAll("[data-c]").forEach(function(x){ x.onclick = function(){ c = +x.dataset.c; pair(); }; });
+      if(!o.cancel){ var cc = b.querySelector("[data-a=cancel]"); cc.textContent = "← 처음으로"; cc.onclick = intro; }
+    }
+    function pair(){
+      var lab = g + "학년 " + c + "반";
+      var b = box('<div class="st">2 / 3 · 담임 선생님 승인</div><h1>' + lab + ' 담임 선생님, 휴대폰으로 찍어 주세요</h1>'
+        + '<div class="pair"><div class="qr">QR 만드는 중…</div><div><p>또는 쌤 노트 <b>우리 반 칠판</b>에서 숫자 입력</p><div class="code">······</div><p style="font-size:.8em">학생이 마음대로 다른 반으로 바꿀 수 없게, 담임 선생님이 승인해야 연결돼요.</p></div></div>'
+        + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button></div>');
+      b.querySelector("[data-a=back]").onclick = function(){ clearTimeout(waitT); if(code) V().then(function(Vt){ Vt.pairStop({code: code}); }); code = ""; pick(); };
+      var err = b.querySelector(".err");
+      V().then(function(Vt){
+        return Vt.pairStart({g: g, c: c, room: lab + " 교실"}).then(function(r){
+          if(!alive) return;
+          if(r.error){ err.textContent = r.error; return; }
+          code = r.code;
+          var cd = b.querySelector(".code"); if(cd) cd.textContent = code.slice(0, 3) + " " + code.slice(3);
+          var url = new URL(BASE + "apps/room/?pair=" + code, location.href).href, q = b.querySelector(".qr");
+          (window.TTQR ? Promise.resolve() : new Promise(function(res){ var s = document.createElement("script"); s.src = BASE + "shared/qr.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); })).then(function(){ if(q) q.innerHTML = window.TTQR ? TTQR.svg(url, {size: 260}) : ""; });
+          var t0 = Date.now();
+          (function poll(){
+            if(!alive || !wz.querySelector(".code")) return;
+            if(Date.now() - t0 > 14 * 60000){ err.textContent = "시간이 지났어요. ‘반 다시 고르기’를 눌러 다시 해 주세요."; return; }
+            Vt.pairWait({code: code}).then(function(x){
+              if(!alive) return;
+              if(x.ok){ var cr = x.cred; LSset(CK, JSON.stringify({id: cr.id, k: cr.k, auth: cr.auth, cls: cr.cls || g * 100 + c, label: cr.label || lab, by: cr.by || "", at: Date.now()})); LSset("ttv_room", (cr.label || lab) + " 교실 화면"); code = ""; auto(); return; }
+              if(x.error){ err.textContent = x.error; code = ""; return; }
+              waitT = setTimeout(poll, 3000);
+            });
+          })();
+        });
+      }).catch(function(e){ err.textContent = e.message; });
+    }
+    function auto(tab){
+      tab = tab || (/Android/i.test(navigator.userAgent) ? "and" : "win");
+      var url = new URL(BASE, location.href).href;
+      var b = box('<div class="st">3 / 3 · 켜면 바로 실행</div><h1>✅ 연결됐어요! 켜면 바로 뜨게 할까요?</h1>'
+        + '<div class="tabs"><button class="b s' + (tab === "win" ? " p" : "") + '" data-t="win">🪟 Windows 전자칠판</button><button class="b s' + (tab === "and" ? " p" : "") + '" data-t="and">🤖 안드로이드 전자칠판</button></div>'
+        + (tab === "win" ? '<ol><li>아래 <b>[시작 파일 내려받기]</b>를 누르세요.</li><li>키보드 <b>⊞ Windows 키 + R</b> → <b>shell:startup</b> 입력 → 확인 (시작 프로그램 폴더가 열려요)</li><li>내려받은 <b>ssamnote_classroom.bat</b> 파일을 그 폴더로 옮기면 끝! 다음에 켜면 전체 화면으로 바로 열려요.</li></ol>'
+          : '<ol><li>브라우저(크롬) 메뉴 ⋮ → <b>홈 화면에 추가</b>(앱 설치)를 누르세요.</li><li>전자칠판 <b>설정 → 부팅 시 앱 실행</b>(제조사마다 이름이 달라요: 시작 앱·자동 실행)에서 <b>쌤 노트</b>를 고르세요.</li><li>설정 메뉴가 없으면 켤 때 홈 화면의 쌤 노트 아이콘을 한 번 눌러 주세요.</li></ol>')
+        + '<div class="acts">' + (tab === "win" ? '<button class="b p" data-a="dl">⬇ 시작 파일 내려받기</button>' : "") + '<button class="b' + (tab === "win" ? " s" : " p") + '" data-a="fin">다 했어요 / 나중에 할게요</button></div>');
+      b.querySelectorAll("[data-t]").forEach(function(x){ x.onclick = function(){ auto(x.dataset.t); }; });
+      var dl = b.querySelector("[data-a=dl]");
+      if(dl) dl.onclick = function(){
+        var bat = "@echo off\r\nrem ssam note classroom screen - jidangmath with Claude\r\nrem Opens the classroom screen in full screen when this PC starts.\r\nstart \"\" msedge --app=\"" + url + "\" --start-fullscreen\r\nif errorlevel 1 start \"\" chrome --app=\"" + url + "\" --start-fullscreen\r\n";
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bat], {type: "application/octet-stream"})); a.download = "ssamnote_classroom.bat"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      };
+      b.querySelector("[data-a=fin]").onclick = finish;
+    }
+    function finish(){
+      var cr = cred() || {};
+      var b = box('<div class="ow">' + owl({item: "stamp", open: true}) + '</div><h1>🎉 ' + esc(cr.label || "") + ' 교실 화면 준비 완료!</h1><p>이제 이 기기를 켜 두기만 하면 돼요. 선생님 수업 화면은 위쪽 [🔒 선생님 들어가기]로 열어요.</p><div class="acts"><button class="b p" data-a="ok">우리 반 화면 보기</button></div>');
+      b.querySelector("[data-a=ok]").onclick = function(){ close(); if(o.done) o.done(); };
+    }
+    needArt(intro);
+    return {close: close};
+  }
+
+  window.TT_CROOM = {show: show, wizard: wizard, has: function(){ return !!cred(); }, render: render,
+    /* 선생님 기기에서 미리 보기: 같은 그림을 작은 상자 안에 (긴급 전달·받기 없이) */
+    preview: function(el, S){
+      css(); needArt(function(){
+        var keep = {root: root, opt: opt}; root = el; root.hidden = false; opt = {};
+        var real = snap; snap = function(){ return S; };
+        try{ el.classList.add("crm"); el.style.cssText = "position:absolute;inset:0;z-index:auto"; render(); }finally{ snap = real; root = keep.root; opt = keep.opt; }
+      });
+    }};
+})();

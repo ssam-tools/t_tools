@@ -208,7 +208,7 @@
       if(kind() === "classroom"){
         if(mine && !confirm2(b, "자료가 지워져요. 다시 누르면 정합니다")) return;
         var room = q("[name=room]").value.trim().slice(0, 20);
-        vault().then(function(V){ var r = V.setClassroom(o); if(r.error){ err.textContent = r.error; return; } try{ localStorage.setItem("ttv_room", room); localStorage.setItem("ttv_kind", "shared"); }catch(e){} location.href = BASE; });
+        vault().then(function(V){ var r = V.setClassroom(o); if(r.error){ err.textContent = r.error; return; } try{ localStorage.setItem("ttv_room", room); localStorage.setItem("ttv_kind", "shared"); }catch(e){} location.href = BASE + "?crm=1"; });   // v2.82 바로 교실 화면 설정 마법사로
         return;
       }
       if(creating){ if(q("[name=pass2]").value !== o.pass){ err.textContent = "비밀 문구가 서로 달라요."; return; } o.create = true; }
@@ -287,9 +287,10 @@
     function tick(){ var d = new Date(); box.querySelector(".ttv-clk").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
       box.querySelector(".ttv-dt").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + "일월화수목금토"[d.getDay()] + "요일"; }
     tick(); setInterval(tick, 10000); mealLine(box.querySelector(".ttv-meal"));
-    function foot(back){ return '<div class="lnk">' + (back ? '<a data-a="back">← 다른 선생님</a>' : '<a data-a="old">ID로 열기</a>') + '<a data-a="cfg">기기 설정</a></div>'; }
+    function foot(back){ return '<div class="lnk">' + (back ? '<a data-a="back">← 다른 선생님</a>' : '<a data-a="old">ID로 열기</a>') + '<a data-a="crm">' + (LS("ttv_cboard") ? "🖥️ 우리 반 화면" : "🖥️ 교실 화면 만들기") + '</a><a data-a="cfg">기기 설정</a></div>'; }
     function wire(){
       var x;
+      if((x = card.querySelector("[data-a=crm]"))) x.onclick = function(){ crm(true); };
       if((x = card.querySelector("[data-a=back]"))) x.onclick = names;
       if((x = card.querySelector("[data-a=cfg]"))) x.onclick = function(){ open(); };
       if((x = card.querySelector("[data-a=old]"))) x.onclick = oldForm;
@@ -383,6 +384,18 @@
       if(/^\d$/.test(e.key)){ e.preventDefault(); key(e.key); } else if(e.key === "Backspace"){ e.preventDefault(); key("b"); } else if(e.key === "Escape") names();
     });
     names();
+    /* v2.82 PLAN_교실화면: 잠긴 동안 첫 화면 = 우리 반 화면 (반 열쇠가 있으면) · 없으면 설정 마법사로 */
+    function crm(ask){
+      function go(){
+        if(!window.TT_CROOM) return;
+        var bk = document.querySelector(".crm-back"); if(bk) bk.click();
+        if(TT_CROOM.show({onTeacher: function(){ names(); }})) return;
+        if(ask || /[?&]crm=1\b/.test(location.search)){ try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} TT_CROOM.wizard({cancel: function(){}, done: function(){ crm(false); }}); }
+      }
+      if(window.TT_CROOM) return go();
+      var s = document.createElement("script"); s.src = BASE + "shared/croom.js?v=" + TT.VERSION; s.onload = go; document.head.appendChild(s);
+    }
+    if(LS("ttv_cboard") || /[?&]crm=1\b/.test(location.search)) crm(false);
   }
   function lockNow(){ try{ localStorage.removeItem("ttv_live"); sessionStorage.removeItem("tt_bookink_tmp"); }catch(e){} vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
   function classroomBand(){
@@ -500,7 +513,8 @@
       classroomBand(); vault();
       return;
     }
-    if(personal){ vault(); roomWatch(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) roomWatch(); }); }
+    if(personal){ (function(){ var s = document.createElement("script"); s.src = BASE + "shared/cboard.js?v=" + TT.VERSION; s.defer = true; document.head.appendChild(s); })();   // v2.82 우리 반 칠판(교실 화면)에 보낼 묶음 맞추기·긴급 전달 확인
+      vault(); roomWatch(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) roomWatch(); }); }
     firstRun();
     if(/[?&]room=1\b/.test(location.search) && document.getElementById("mBoard")){   // v2.40 교실 기기 QR → 학기초 세팅에서 비밀번호 확인 → 여기서 교실 기기로 정하기
       try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
