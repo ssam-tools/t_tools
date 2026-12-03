@@ -101,7 +101,6 @@
       + (ta ? ta.map(function(a){ return '<button type="button" class="sbBtn" data-tact="' + esc(a[0]) + '">' + esc(a[1]) + "</button>"; }).join("") : "");
     var miss = b.miss.length ? b.miss.map(function(x){ return '<button type="button" class="chip" data-bmiss="' + x[1] + '">' + esc(x[0]) + "</button>"; }).join("") : '<span class="ok">없어요 ✓</span>';
     return '<div class="bub brief k-' + esc(b.kind) + (p.talk ? " talk" : "") + '" role="status"><div class="b0"' + (p.talk ? ' title="누르면 다음 이야기"' : "") + ">"
-      + (p.ev ? '<div class="when"><span class="ev">📌 ' + esc(p.ev) + "</span></div>" : "")
       + (b.lab || p.tag ? '<div class="lab">' + (p.tag ? '<span class="ttag">' + esc(p.tag) + "</span>" : "") + esc(b.lab || "") + "</div>" : "")
       + "<p>" + esc(b.head || "") + "</p>" + (b.sub ? "<small>" + esc(b.sub) + "</small>" : "") + "</div>"
       + (acts ? '<div class="acts">' + acts + "</div>" : "")
@@ -218,13 +217,19 @@
     var box = document.getElementById("sbBox"); if(!box) return;
     var on = R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && hero;
     var mic = on && hero.querySelector(".srow [data-mic]"), bub = on && hero.querySelector(".bub");
-    var side = !!(mic && bub && mic.getBoundingClientRect().right + 14 + 244 <= document.documentElement.clientWidth - 8);
-    if(side){
+    /* v2.89.1 오른쪽 칸(#sbSide: 시간표·준비 점검)이 있으면 그 왼쪽 끝까지만 — 쌤비 창이 오른쪽 칸에 가려지지 않게 */
+    var sd = document.getElementById("sbSide"), vw = document.documentElement.clientWidth, edge = vw;
+    if(sd && !sd.hidden && sd.offsetWidth){ var sl = sd.getBoundingClientRect().left; if(sl > 0 && sl < edge) edge = sl; }
+    var bw = 300 * 0.8, fit = !!(mic && bub && mic.getBoundingClientRect().right + 14 + bw <= edge - 8);
+    var under = !fit && !!(mic && bub) && edge < vw;                     // 옆에 자리가 없으면 마이크 아래(오른쪽 끝 맞춤)에
+    if(fit || under){
       if(box.parentNode !== hero) hero.appendChild(box);
       var hr = hero.getBoundingClientRect(), mr = mic.getBoundingClientRect(), br = bub.getBoundingClientRect();
-      var vw = document.documentElement.clientWidth, bw = 300 * 0.8, gap = Math.max(14, (vw - mr.right - bw) / 2);   // 마이크 끝 ~ 화면 오른쪽 끝의 가운데
-      box.style.setProperty("left", Math.round(mr.right + gap - hr.left) + "px", "important");
-      box.style.setProperty("top", Math.round(br.top - hr.top) + "px", "important");
+      if(fit){ var gap = Math.max(14, (edge - mr.right - bw) / 2);       // 마이크 끝 ~ 오른쪽 칸(또는 화면 끝)의 가운데
+        box.style.setProperty("left", Math.round(mr.right + gap - hr.left) + "px", "important");
+        box.style.setProperty("top", Math.round(br.top - hr.top) + "px", "important"); }
+      else{ box.style.setProperty("left", Math.round(Math.max(8, Math.min(mr.right, edge - 8) - bw) - hr.left) + "px", "important");
+        box.style.setProperty("top", Math.round(mr.bottom + 10 - hr.top) + "px", "important"); }
       box.classList.add("sbSide");
     }else{
       if(box.parentNode !== document.body) document.body.appendChild(box);
