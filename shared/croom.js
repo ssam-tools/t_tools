@@ -126,14 +126,14 @@
     + ".crm-md{position:fixed;inset:0;z-index:2250;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}.crm-md[hidden]{display:none}"
     + ".crm-md.off{background:#000;color:#555;font-size:clamp(12px,1.6vh,20px)}.crm-md.exam{background:var(--t-bg,#FBFAF7);color:var(--t-ink,#1d2733)}"
     /* v2.85.1 시험 모드: 1920×1080 무대 한가운데에 제목·시계·남은 시간·막대를 한 덩어리로 (위아래로 흩어지지 않게) */
-    + ".crm-md *{box-sizing:border-box;margin:0}.crm-md .k-ex2{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k-sc,1));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}"
-    + ".crm-md .hd{position:absolute;left:44px;top:36px;font-size:26px;font-weight:700;color:var(--t-sub,#5B6370)}.crm-md .hd b{background:var(--t-accent,#2F6FB5);color:#fff;border-radius:12px;padding:6px 16px;margin-right:12px}"
-    + ".crm-md .tl{font-size:60px;font-weight:900;line-height:1.25;color:var(--t-ink,#1F2328)}.crm-md .ck{font-size:330px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-8px;line-height:1;margin-top:24px}"
-    + ".crm-md .lf{font-size:58px;font-weight:900;line-height:1.2;color:var(--t-accent,#2F6FB5);margin-top:28px}.crm-md .lf small{font-size:34px;font-weight:700;color:var(--t-sub,#5B6370);margin-left:18px}"
-    + ".crm-md .bar{width:1200px;height:22px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:30px}.crm-md .bar i{display:block;height:100%;background:var(--t-accent,#2F6FB5);border-radius:99px}.crm-md .sm{font-size:32px;font-weight:700;color:var(--t-sub,#5B6370);margin-top:26px}"
+    + ".crm-md *{box-sizing:border-box;margin:0}.crm-md .k-ex2>*{flex:none!important;min-height:0;overflow:visible;list-style:none}.crm-md .k-ex2{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k-sc,1));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}"
+    + ".crm-md .k-xh{position:absolute;left:44px;top:36px;font-size:26px;font-weight:700;color:var(--t-sub,#5B6370)}.crm-md .k-xh b{background:var(--t-accent,#2F6FB5);color:#fff;border-radius:12px;padding:6px 16px;margin-right:12px}"
+    + ".crm-md .k-xt{font-size:60px;font-weight:900;line-height:1.25;color:var(--t-ink,#1F2328)}.crm-md .k-xc{font-size:330px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-8px;line-height:1;margin-top:24px}"
+    + ".crm-md .k-xl{font-size:58px;font-weight:900;line-height:1.2;color:var(--t-accent,#2F6FB5);margin-top:28px}.crm-md .k-xl small{font-size:34px;font-weight:700;color:var(--t-sub,#5B6370);margin-left:18px}"
+    + ".crm-md .k-xb{width:1200px;height:22px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:30px}.crm-md .k-xb i{display:block;height:100%;background:var(--t-accent,#2F6FB5);border-radius:99px}.crm-md .k-xs{font-size:32px;font-weight:700;color:var(--t-sub,#5B6370);margin-top:26px}"
     /* 긴급 전달 */
     + ".crm-ug{position:fixed;inset:0;z-index:2300;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:4vh 4vw;border:1.6vh solid var(--t-accent,#2f6fb5);animation:crmBl 1.6s ease-in-out infinite;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}"
-    + ".crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
+    + ".crm-ug>*{flex:none!important;overflow:visible}.crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
     + ".crm-ug .ow{width:clamp(110px,20vh,240px)}.crm-ug .ow svg{width:100%;height:auto}"
     + ".crm-ug .t{font-size:clamp(48px,11.5vh,170px);font-weight:900;line-height:1.15;letter-spacing:-2px;color:var(--t-ink,#1d2733);word-break:keep-all}"
     + ".crm-ug .by{font-size:clamp(16px,3vh,40px);font-weight:700;color:var(--t-sub,#5b6773)}"
@@ -215,7 +215,7 @@
     host().appendChild(root);
     ug = document.createElement("div"); ug.className = "crm-ug"; ug.hidden = true; ug.setAttribute("role", "alertdialog"); host().appendChild(ug);
     root.addEventListener("click", function(e){
-      var b = e.target.closest("button"); full();
+      var b = e.target.closest("button");
       if(!b) return;
       if(b.dataset.v){ view = b.dataset.v; render(); }
       if(b.dataset.b){ bView = b.dataset.b; render(); }
@@ -531,9 +531,9 @@
     if(M.k === "off"){ mdEl.innerHTML = '<div>🌙 화면이 잠시 꺼져 있어요 · 선생님이 켜면 다시 보여요</div>' + inB; return; }
     var d = new Date(), left = Math.max(0, Math.ceil((M.until - Date.now()) / 60000)), all = Math.max(1, (M.until - M.at) / 60000);
     var lab = (cred() || {}).label || "", end = new Date(M.until);
-    mdEl.innerHTML = '<div class="k-ex2">' + (lab ? '<div class="hd"><b>' + esc(lab) + "</b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일</div>" : "")
-      + '<div class="tl">⏱️ ' + esc(M.t || "시험 중") + '</div><div class="ck">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="lf">남은 시간 ' + left + "분<small>" + pad(end.getHours()) + ":" + pad(end.getMinutes()) + "에 끝나요</small></div>"
-      + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="sm">조용히 · 끝까지 집중해요</div></div>' + inB;
+    mdEl.innerHTML = '<div class="k-ex2">' + (lab ? '<div class="k-xh"><b>' + esc(lab) + "</b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일</div>" : "")
+      + '<div class="k-xt">⏱️ ' + esc(M.t || "시험 중") + '</div><div class="k-xc">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="k-xl">남은 시간 ' + left + "분<small>" + pad(end.getHours()) + ":" + pad(end.getMinutes()) + "에 끝나요</small></div>"
+      + '<div class="k-xb"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="k-xs">조용히 · 끝까지 집중해요</div></div>' + inB;
     var st = mdEl.querySelector(".k-ex2"); if(st) st.style.setProperty("--k-sc", String(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) || 1));
   }
   function gotMode(md){ LSset(DK, md && md.k ? JSON.stringify(md) : null); mdPaint(); }
@@ -650,6 +650,7 @@
       var b = box('<div class="ow">' + owl({item: "homeroom", open: true}) + '</div><h1>🖥️ 이 기기를 우리 반 화면으로</h1>'
         + (o.gone ? '<p style="color:#b3261e;font-weight:800">' + (o.admin ? "관리자" : "담임 선생님") + '이 이 기기의 연결을 해제했어요. 다시 연결하려면 아래를 눌러 주세요.</p>' : "")
         + '<p>교실 전자칠판에 우리 반 시간표·알림장·급식·행사가 늘 보이고,<br>담임 선생님이 휴대폰에서 적으면 바로 바뀌어요.</p>'
+        + '<p style="font-size:.85em">🌐 반 연결은 <b>지금 이 브라우저</b>에만 저장돼요. 엣지에서 연결했다면 늘 엣지로 열어 주세요(크롬·웨일은 따로).</p>'
         + '<p style="font-size:.85em">🔒 이 기기는 우리 반 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
         + '<div class="acts"><button class="b p" data-a="go">시작하기</button>' + (o.cancel ? '<button class="b s" data-a="cancel">나중에</button>' : "") + "</div>");
       b.querySelector("[data-a=go]").onclick = pick;
@@ -707,7 +708,8 @@
       if(dl) dl.onclick = function(){
         /* v2.85 한 번 더블클릭으로 끝: 이 파일이 스스로 시작 프로그램 폴더에 실행 파일을 만듦 (다시 실행하면 해제). 글자는 영어만(어느 Windows에서나 깨지지 않게) */
         /* v2.85.1 최대화된 창으로 시작(--start-maximized). 이미 설치된 기기에서 다시 실행하면 [U] 새 설정으로 바꾸기 · [R] 해제 */
-        var L1 = 'start "" msedge --app="' + url + '" --start-maximized', L2 = 'if errorlevel 1 start "" chrome --app="' + url + '" --start-maximized';
+        var ua = navigator.userAgent, exe = /Edg\//.test(ua) ? "msedge" : /Whale\//.test(ua) ? "whale" : "chrome";   // v2.85.2 반 연결(반 열쇠)은 브라우저마다 따로 저장 → 연결한 바로 그 브라우저로만 열기
+        var L1 = 'start "" ' + exe + ' --app="' + url + '" --start-maximized', L2 = 'if errorlevel 1 start "" ' + (exe === "msedge" ? "chrome" : "msedge") + ' --app="' + url + '" --start-maximized';
         var bat = ["@echo off", "rem ssam note classroom screen - auto start setup (jidangmath with Claude)",
           'set "F=%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ssamnote_classroom.cmd"',
           'if not exist "%F%" goto install',
