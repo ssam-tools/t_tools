@@ -89,6 +89,7 @@
 <script src="../../shared/libd.js"></script>
 <script src="../../shared/admin.js"></script>
 <script src="../../shared/safe.js"></script>
+<script src="../../shared/clsbook.js"></script>
 <script>
 (function(){
   "use strict";
@@ -195,7 +196,9 @@
     find: function(q){ SFq = q; var d = TT_SAFE.data(); if(!d){ show({n: null, rows: [], note: "금고를 연 뒤 찾을 수 있어요"}); return; } paintSafe(); },
     clear: function(){ SFq = ""; if(TT_SAFE.data()) paintSafe(); }};
   var PC = {key: "extstaff", ph: "교직원 이름·부서 찾기", find: function(q){ PS.find(q); }, clear: function(){ PS.clear(); }};
-  var PN = {key: "extclass", ph: "우리 반 연락처 찾기", find: function(){ show({n: null, rows: [], note: "우리 반 연락처는 다음 단계에서 열려요"}); }, clear: function(){}};
+  var PN = {key: "extclass", ph: "우리 반 이름 찾기",
+    find: function(q){ var n = window.TT_CLS ? TT_CLS.filter(q) : null; show(n == null ? {n: null, rows: [], note: "우리 반 연락처를 연 뒤 찾을 수 있어요"} : {n: n, rows: [], note: n ? "" : "우리 반에 '" + esc(q) + "'이(가) 없어요"}); },
+    clear: function(){ if(window.TT_CLS) TT_CLS.filter(""); }};
   function drawSafe(P){
     var SF = window.TT_SAFE; if(!SF){ P.innerHTML = '<div class="msg">금고를 불러오지 못했어요.</div>'; return; }
     if(SF.room()){ P.innerHTML = '<div class="msg"><b>교실 기기(공용)에서는 금고를 열 수 없어요.</b></div>'; return; }
@@ -280,7 +283,7 @@
       + '<span class="sp"></span>' + (XS === "ext" && extOpen() && extPw().url ? '<button type="button" class="lk2" data-xlock>🔒 잠그기</button>' : "") + '</div><div class="ctx" id="ctx"></div></div>';
     var X = $("ctx");
     if(XS === "staff"){ drawSafe(X); return; }
-    if(XS === "class"){ X.innerHTML = '<div class="msg"><b>🦉 우리 반 학생·학부모 연락처는 준비 중이에요.</b><br>담임만 아는 비밀번호로 잠가서 담는 칸이 다음 단계에 열려요.<br>그 전에는 학생·학부모 번호를 다른 칸에 적지 마세요.</div>'; return; }
+    if(XS === "class"){ if(window.TT_CLS) TT_CLS.render(X); else X.innerHTML = '<div class="msg">우리 반 연락처를 불러오지 못했어요. 새로 고쳐 주세요.</div>'; return; }
     drawExt(X);
   }
   $("pane").addEventListener("click", function(e){
