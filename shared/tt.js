@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.102.0";
+  var VERSION = "2.103.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -958,6 +958,7 @@ var TT = (function(){
         var d = load(), r = {id: uid(), k: o.k, n: o.n || "", date: o.date || ymd(), area: o.area || "etc", src: o.src || "", text: String(o.text || "").trim().slice(0, 1000), at: Date.now()};
         if(o.sc) r.sc = String(o.sc);
         if(o.kw && o.kw.length) r.kw = o.kw.slice(0, 12);
+        if(o.recall) r.recall = 1;   // 🔎 관찰 떠올리기 (날짜 = 입력일)
         if(!r.k || !r.text) return null;
         d.recs.push(r); save(d); return r;
       },

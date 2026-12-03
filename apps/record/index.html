@@ -17,7 +17,8 @@
   생기부 도우미: 학생 기록(tt_notes_v1)을 학생·영역별로 모아 보고, 초안을 쓰고, 나이스 글자 수(바이트)와 유의 낱말을 점검합니다.
   · 기록은 수업 기록장·뽑기 발표·상담일지 행동특성·✍️ 학생 기록에서 모입니다(shared/tt.js TT.notes).
   · 초안: "tt_saeteuk_v1" 한 곳(shared/setuk.js). 수업 기록장에서 쓰던 초안도 여기로 옮겨 옵니다.
-  · ✨ 초안 만들기: 수업 기록 꼬리표·메모로 이 기기 안에서 만듭니다(AI 아님).
+  · ✨ 초안 만들기: 영역별로 모인 기록으로 이 기기 안에서 만듭니다(AI 아님). 📒 활동 장부·🔎 관찰 떠올리기는 shared/acts.js.
+  · 확정: 문장마다 근거를 본 뒤 확정해야 복사됩니다.
   · 🔍 나이스 기재 점검: 나이스에서 내려받은 세특·행특 파일(또는 복사한 표)을 이 기기 안에서 읽어, 빈칸·글자 수 초과·초안과 다른 학생만 보여 줍니다. 파일은 저장하지 않습니다.
   · 문장은 선생님이 씁니다. 학생 자료를 밖(외부 AI 등)으로 보내지 않습니다. 교실 기기에서는 열리지 않습니다.
 -->
@@ -149,7 +150,26 @@
   .nz .why span.bad{background:var(--danger-soft);color:var(--danger)}
   .nz .err{color:var(--danger);font-size:13px}
   .nz td:last-child{white-space:nowrap;text-align:right}.nz td .btn{padding:3px 9px;font-size:12.5px}
-  @media (max-width:900px){ main{grid-template-columns:1fr;overflow:auto} body{height:auto;min-height:100dvh;overflow:auto} .col{max-height:none} #draft{min-height:220px} }
+  .tag.rc{background:#fff4d6;color:#6b4e00}
+  .recs li.plain{opacity:.65}
+  .warns li button{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer}
+  .ev{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:8px}
+  .ev li{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.55}
+  .ev li small{display:block;color:var(--sub);font-size:12px;margin-top:2px}.ev li.none{border-color:#e0a100;background:var(--star-soft)}
+  #views{display:none}
+  @media (max-width:900px){
+    #views{display:flex;margin:6px 8px 0;flex:none}#views button{flex:1}
+    main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;padding:6px 8px!important}
+    body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+    main{flex:1}
+    main .col{display:none}
+    main[data-v=stu] .col:nth-of-type(1),main[data-v=rec] .col:nth-of-type(2),main[data-v=draft] .col:nth-of-type(3){display:flex}
+    #draft{min-height:90px}
+    .warns{max-height:12vh}
+    footer{display:none}
+    header{padding-top:6px;padding-bottom:6px}header .back{display:none}header h1{font-size:16px}
+    header .bar{flex-wrap:wrap;gap:6px}#clsSel{flex:1;min-width:0;width:0}header .bar .seg{order:5;width:100%}header .bar .seg button{flex:1}header .bar .btn{padding:5px 9px;font-size:13px}#areas button{padding:5px 7px;font-size:12.5px}
+  }
 </style>
 </head>
 <body>
@@ -162,6 +182,7 @@
     <select id="clsSel" aria-label="학급 선택"></select>
     <div class="seg" role="group" aria-label="영역" id="areas"></div>
     <button type="button" class="btn primary" id="qrec" title="학생(여러 명) → 장면 → 한 일을 눌러 기록">✍️ 빠른 기록</button>
+    <button type="button" class="btn" id="acts" title="활동 한 번 등록 → 참여 학생 모두의 근거">📒 활동 장부</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
@@ -173,17 +194,18 @@
     </details>
   </div>
 </header>
-<main class="panel" id="m">
+<div class="seg" role="group" aria-label="보기" id="views"><button type="button" data-v="stu" aria-pressed="true">👥 학생</button><button type="button" data-v="rec" aria-pressed="false">🧺 근거</button><button type="button" data-v="draft" aria-pressed="false">✏️ 초안</button></div>
+<main class="panel" id="m" data-v="stu">
   <section class="col" aria-label="학생 목록">
     <h2>학생 <span class="sp"></span><label class="muted"><input type="checkbox" id="onlyFew"> 기록 적은 학생만</label></h2>
     <div class="sum" id="sum"></div>
     <ul class="stl" id="stl"></ul>
   </section>
   <section class="col" aria-label="근거 기록">
-    <h2>근거 기록 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
+    <h2>근거 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
     <div class="ready" id="ready" role="group" aria-label="이 학생의 영역별 준비 신호등"></div>
     <ul class="recs" id="recs"></ul>
-    <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록을 초안 아래에 붙이기</button><span class="muted">붙인 뒤 문장으로 다듬어 쓰세요</span></div>
+    <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록 붙이기</button><button type="button" class="btn" id="recall" title="실제 본 것만 골라 남기기">🔎 관찰 떠올리기</button></div>
     <div class="add"><input type="text" id="addTxt" maxlength="1000" placeholder="기록 한 줄 더하기 (Enter)"><button type="button" class="btn" id="addBtn">더하기</button></div>
   </section>
   <section class="col" aria-label="초안">
@@ -192,7 +214,7 @@
     <div class="bytes"><span id="byteTxt"></span><span class="muted" id="saved"></span></div>
     <div class="meter" id="meter"><i></i></div>
     <ul class="warns" id="warns"></ul>
-    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="학생 정보 없는 나만의 표현 모음">🗃️ 문장 은행</button><button type="button" class="btn" id="toAI" title="이름을 가린 초안·근거를 AI·문서 도우미로 보내 다듬습니다">🤖 AI로 다듬기</button><button type="button" class="btn primary" id="copy" title="나이스 입력 칸에 붙여 넣기">📋 복사</button><button type="button" class="btn" id="next">다음 ▶</button></div>
+    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="학생 정보 없는 나만의 표현 모음">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="내 AI로 다듬기">🤖 AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
   </section>
 </main>
 <footer>
@@ -201,6 +223,8 @@
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/setuk.js"></script>
+<script src="../../shared/notes.js"></script>
+<script src="../../shared/acts.js"></script>
 <script>
 (function(){
   "use strict";
@@ -221,10 +245,14 @@
   function setDraft(k, t){ SK.put(D, k, area, t); save(); }
   function recsOf(k, all){ return N.list(k).filter(function(r){ return all || r.area === area; }); }
   /* 준비 신호등: 영역별 근거 수(지도·상담 기록은 생기부 재료로 세지 않음) · 0건 빨강 / 설정값 미만 노랑 / 이상 초록 */
-  function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && c[r.area] != null) c[r.area]++; }); return c; }
+  function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && !r.plain && c[r.area] != null) c[r.area]++; }); return c; }
   function lv(n){ return n >= D.few ? "g" : n ? "y" : "r"; }
   var LV = {r: "근거 없음", y: "조금 부족", g: "준비됨"};
   function stus(){ return cls ? cls.students : []; }
+  function okOf(k, a){ var e = SK.get(D, k, a || area); return !!(e.ok && e.t); }
+  function watching(k){ var t = (D.watch || {})[k]; return !!t && Date.now() - t < 7 * 864e5; }
+  function skipped(k, a){ return !!(D.skip || {})[k + "|" + (a || area)]; }
+  function show(v){ $("m").dataset.v = v; $("views").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.v === v); }); if(v === "draft") check(); }
   function stuKey(s){ return N.key(cls, s); }
 
   /* 영역 고르기 */
@@ -233,18 +261,18 @@
   }
   $("areas").onclick = function(e){ var b = e.target.closest("button"); if(b) setArea(b.dataset.a); };
 
-  /* 학생 목록: 숫자 = 이 영역 근거 수 · 아래 다섯 칸 = 영역별 준비 신호등 · 위 표시 = 초안(✎ 작성 중 / ✔ 한도의 60% 이상) */
+  /* 학생 목록: 숫자 = 이 영역 근거 수 · 아래 다섯 칸 = 영역별 준비 신호등 · 위 표시 = 초안(✎ 작성 중 / ✔ 확정 / ▢ 비워 둠 / 👀 눈여겨보기) */
   function drawList(){
     var list = stus(), by = {}; N.list().forEach(function(r){ (by[r.k] = by[r.k] || []).push(r); });
     var R = list.map(function(s){ return ready(by[stuKey(s)] || []); }), counts = R.map(function(c){ return c[area]; }), n = {r: 0, y: 0, g: 0};
     counts.forEach(function(x){ n[lv(x)]++; });
-    var done = list.filter(function(s){ return bytes(draftOf(stuKey(s))) >= D.limits[area] * .6; }).length;
-    $("sum").innerHTML = esc(N.area(area)) + ' <span class="lt r"></span><b>' + n.r + '</b> <span class="lt y"></span><b>' + n.y + '</b> <span class="lt g"></span><b>' + n.g + "</b>명<br>초안 거의 완성 <b>" + done + "</b> / " + list.length + "명";
+    var done = list.filter(function(s){ return okOf(stuKey(s)); }).length;
+    $("sum").innerHTML = esc(N.area(area)) + ' <span class="lt r"></span><b>' + n.r + '</b> <span class="lt y"></span><b>' + n.y + '</b> <span class="lt g"></span><b>' + n.g + "</b>명<br>확정 <b>" + done + "</b> / " + list.length + "명";
     var only = $("onlyFew").checked;
     $("stl").classList.add("gridv"); $("stl").style.setProperty("--sc", list.length > 36 ? 4 : 3);
     $("stl").innerHTML = list.map(function(s, i){
       if(only && counts[i] >= D.few && i !== sel) return "";
-      var b = bytes(draftOf(stuKey(s))), mark = b >= D.limits[area] * .6 ? "✔" : b ? "✎" : "";
+      var k = stuKey(s), b = bytes(draftOf(k)), mark = okOf(k) ? "✔" : b ? "✎" : skipped(k) ? "▢" : watching(k) ? "👀" : "";
       var tip = s.no + "번 " + (s.name || "") + " · " + AREAS.map(function(a){ return a[1] + " " + R[i][a[0]] + "건"; }).join(", ") + (mark ? " · 초안 " + b + "바이트" : "");
       return '<li><button type="button" data-i="' + i + '" aria-current="' + (i === sel) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '"><span class="no">' + s.no + '</span><span class="mk">' + mark + '</span><span class="cnt' + (counts[i] < D.few ? " few" : "") + '">' + counts[i] + '</span><span class="nm">' + esc(s.name || "") + '</span><span class="lts">' + AREAS.map(function(a){ return '<i class="lt ' + lv(R[i][a[0]]) + (a[0] === area ? " cur" : "") + '"></i>'; }).join("") + "</span></button></li>";
     }).join("");
@@ -260,7 +288,15 @@
   function setArea(a){ flush(); area = a; picked = {}; drawAreas(); drawAll(); }
   $("ready").onclick = function(e){ var b = e.target.closest("button"); if(b) setArea(b.dataset.a); };
   $("qrec").onclick = function(){ var s = stus()[sel]; if(!cls){ TT.notes.quick({}); return; } flush(); TT.notes.quick({cls: cls.id, nos: s ? [s.no] : [], area: area}); };
-  $("stl").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); };
+  $("stl").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); if(matchMedia("(max-width:900px)").matches) show("rec"); };
+  $("views").onclick = function(e){ var b = e.target.closest("button"); if(b) show(b.dataset.v); };
+  $("acts").onclick = function(){ flush(); TTActs.open({cls: cls && cls.id}); };
+  $("recall").onclick = function(){
+    var s = stus()[sel]; if(!s) return; var k = stuKey(s), a = area;
+    TTActs.recall({k: k, name: s.name, area: a, label: s.no + "번 " + (s.name || ""),
+      watch: function(t){ if(t){ D.watch = D.watch || {}; if(watching(k)) delete D.watch[k]; else D.watch[k] = Date.now(); save(); drawList(); } return watching(k); },
+      skip: function(t){ if(t){ D.skip = D.skip || {}; if(skipped(k, a)) delete D.skip[k + "|" + a]; else D.skip[k + "|" + a] = 1; save(); drawList(); } return skipped(k, a); }});
+  };
   $("onlyFew").onchange = drawList;
 
   /* 근거 기록 */
@@ -269,7 +305,7 @@
     var all = $("allAreas").checked, L = recsOf(stuKey(s), all);
     $("recInfo").textContent = (all ? "모든 영역 " : N.area(area) + " ") + L.length + "건";
     $("recs").innerHTML = L.length ? L.map(function(r){
-      return '<li class="' + (picked[r.id] ? "on" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + '<span class="t">' + esc(r.text) + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span></li>";
+      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span></li>";
     }).join("") : '<li class="muted" style="border:0">이 영역 기록이 아직 없습니다. 아래에 더하거나, 수업 중 ✍️ 학생 기록·뽑기 👍 발표로 모아 두세요.</li>';
     $("paste").disabled = !Object.keys(picked).length;
   }
@@ -307,22 +343,27 @@
     if(/^- /m.test(t)) w.push(["", "근거 기록을 붙인 '- ' 줄이 남아 있습니다. 문장으로 다듬은 뒤 지워 주세요."]);
     if(/ {2,}/.test(t)) w.push(["", "띄어쓰기가 두 번 이상 겹친 곳이 있습니다."]);
     if(/[!?~ㅋㅎ]{2,}|\^\^/.test(t)) w.push(["", "느낌표·물결·웃음 표시 등 생기부에 어울리지 않는 기호가 있습니다."]);
-    if(t.trim() && !over && !w.length) w.push(["ok", "점검 통과 · 복사해서 나이스에 붙여 넣으세요."]);
-    $("warns").innerHTML = w.map(function(x){ return '<li class="' + x[0] + '">' + esc(x[1]) + "</li>"; }).join("");
+    var same = s && t.trim() ? SK.similar(D, stuKey(s), area, t) : [];
+    if(same.length) w.push(["", "다른 학생과 비슷한 문장 " + same.length + "개 (" + same.slice(0, 3).map(function(x){ return x.no + "번"; }).join(", ") + ") ", '<button type="button" data-sim>나란히 보기</button>']);
+    var ok = s && okOf(stuKey(s)) && t.trim() === draftOf(stuKey(s)).trim();
+    if(t.trim() && !over && !w.length) w.push(["ok", ok ? "확정함 · 복사해서 나이스에 붙여 넣으세요." : "점검 통과 · [확인·확정] 뒤에 복사할 수 있어요."]);
+    $("warns").innerHTML = w.map(function(x){ return '<li class="' + x[0] + '">' + esc(x[1]) + (x[2] || "") + "</li>"; }).join("");
+    $("copy").textContent = ok ? "📋 복사" : "✔ 확인·확정"; $("copy").disabled = !t.trim();
   }
   $("draft").oninput = function(){
     check(); $("saved").textContent = "저장 중…";
     var s = stus()[sel], v = this.value; clearTimeout(saveT);
-    saveT = setTimeout(function(){ if(s){ setDraft(stuKey(s), v.trim() ? v : ""); $("saved").textContent = "저장됨"; drawList(); } }, 500);
+    saveT = setTimeout(function(){ if(s){ setDraft(stuKey(s), v.trim() ? v : ""); $("saved").textContent = "저장됨"; drawList(); check(); } }, 500);
   };
   function flush(){ if(saveT){ clearTimeout(saveT); saveT = null; var s = stus()[sel]; if(s) setDraft(stuKey(s), $("draft").value.trim() ? $("draft").value : ""); } }
   /* ---------- ✨ 초안 고르기: 따로 둔 글(수업 기록장·바꾸기 전) + 수업 기록으로 만든 글 ---------- */
+  var seed = 0;
   function choices(){
     var s = stus()[sel]; if(!s) return [];
     var k = stuKey(s), e = SK.get(D, k, area), L = [];
     if(e.alt) L.push({k: "📒 수업 기록장에서 쓰던 초안", t: e.alt, w: "alt"});
     if(e.prev) L.push({k: "↩ 바꾸기 전 글", t: e.prev, w: "prev"});
-    if(area === "subj") SK.lessonDrafts(k).forEach(function(v){ L.push({k: "✨ 수업 기록으로 · " + v.k, t: v.t, w: ""}); });
+    SK.areaDrafts(D, k, area, seed).forEach(function(v){ L.push({k: "✨ " + v.k, t: v.t, s: v.s, w: ""}); });
     return L;
   }
   function drawPick(){
@@ -337,29 +378,51 @@
     d.addEventListener("click", function(e){ if(e.target === d) d.close(); });
     function draw(){
       var L = choices(); if(!L.length){ d.close(); return; }
-      d.innerHTML = '<form method="dialog"><h2>✨ 초안 고르기 · ' + s.no + "번 " + esc(s.name || "") + '</h2><p class="muted">기록에 있는 내용으로 이 기기 안에서 만든 글입니다(AI 아님). 고른 뒤 꼭 읽고 고쳐 쓰세요.</p><ul>'
+      d.innerHTML = '<form method="dialog"><h2>✨ 초안 고르기 · ' + s.no + "번 " + esc(s.name || "") + '</h2><p class="muted">기록에 있는 내용으로 이 기기 안에서 만든 글입니다(AI 아님). 고른 뒤 꼭 읽고 고쳐 쓰세요.</p><div class="row"><button type="button" class="btn" data-dice>🎲 다른 표현</button></div><ul>'
         + L.map(function(x, i){ return '<li><div class="h"><b>' + esc(x.k) + '</b><span class="muted">' + bytes(x.t) + '바이트</span><span class="sp"></span>'
           + (has ? '<button type="button" class="btn primary" data-i="' + i + '" data-a="swap">바꾸기</button><button type="button" class="btn" data-i="' + i + '" data-a="add">아래에 붙이기</button>' : '<button type="button" class="btn primary" data-i="' + i + '" data-a="swap">이 글 쓰기</button>')
           + (x.w ? '<button type="button" class="btn" data-i="' + i + '" data-a="del">버리기</button>' : "") + '</div><p class="tx">' + esc(x.t) + "</p></li>"; }).join("")
         + '</ul><div class="acts"><span class="muted">' + (has ? "바꿔도 전 글은 ‘바꾸기 전 글’로 남습니다" : "") + '</span><div class="r"><button type="submit" class="btn">닫기</button></div></div></form>';
+      d.querySelector("[data-dice]").onclick = function(){ seed++; draw(); };
       d.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){
         var x = L[+b.dataset.i], a = b.dataset.a;
         if(a === "del"){ SK.drop(D, k, area, x.w); save(); draw(); drawPick(); return; }
         var cur = draftOf(k), next = a === "add" ? cur.replace(/\s+$/, "") + "\n\n" + x.t : x.t;
         if(x.w) SK.drop(D, k, area, x.w);
-        SK.put(D, k, area, next, a === "swap"); save(); d.close(); drawList(); drawDraft(); $("saved").textContent = "저장됨";
+        SK.put(D, k, area, next, a === "swap"); if(x.s){ var e2 = D.drafts[k][area]; if(e2) e2.src = (a === "add" ? e2.src || [] : []).concat(x.s).slice(-60); } save(); d.close(); drawList(); drawDraft(); $("saved").textContent = "저장됨";
       }; });
     }
     draw(); d.showModal();
   };
 
-  $("copy").onclick = function(){
+  function evHtml(k, t){
+    return '<ul class="ev">' + SK.evidence(D, k, area, t).map(function(x){ return '<li class="' + (x.recs.length ? "" : "none") + '">' + esc(x.t) + "<small>" + (x.recs.length ? (x.exact ? "근거 " : "가까운 기록 ") + x.recs.slice(0, 3).map(function(r){ return md(r.date) + (r.recall ? "(회상 입력일)" : "") + " " + esc(r.text.slice(0, 60)); }).join(" / ") : "⚠ 이어지는 기록을 찾지 못했어요. 직접 본 내용인지 확인하세요.") + "</small></li>"; }).join("") + "</ul>";
+  }
+  function copyNow(){
     var t = $("draft").value.replace(/\s+$/, "");
     function done(ok){ TT.ui.toast(ok ? "복사했습니다. 나이스 입력 칸에 붙여 넣으세요." : "복사하지 못했습니다. 글을 직접 골라 복사해 주세요."); }
     if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(false); });
     else{ $("draft").select(); var ok = false; try{ ok = document.execCommand("copy"); }catch(e){} done(ok); }
+  }
+  function modal(html){ var d = document.createElement("dialog"); d.className = "pk"; d.innerHTML = '<form method="dialog">' + html + "</form>"; document.body.appendChild(d); d.addEventListener("close", function(){ d.remove(); }); d.showModal(); return d; }
+  $("copy").onclick = function(){
+    flush(); var s = stus()[sel]; if(!s) return; var k = stuKey(s), t = draftOf(k); if(!t.trim()) return;
+    if(okOf(k)){ copyNow(); return; }
+    var stop = [];
+    if(bytes(t) > D.limits[area]) stop.push("글자 수 초과");
+    if(/^- /m.test(t)) stop.push("'- ' 근거 줄이 남음");
+    if(s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) stop.push("학생 이름이 들어 있음");
+    var bad = D.words.filter(function(x){ return x && t.toLowerCase().indexOf(x.toLowerCase()) >= 0; });
+    var d = modal("<h2>✔ 확인·확정 · " + s.no + "번 " + esc(s.name || "") + " · " + esc(N.area(area)) + '</h2><p class="muted">문장마다 근거를 보고, 직접 관찰한 사실인지 확인해 주세요.</p>' + evHtml(k, t)
+      + (stop.length || bad.length ? '<p style="color:var(--danger)">' + esc(stop.concat(bad.length ? ["유의 낱말 " + bad.join(", ") + " (기재요령 확인)"] : []).join(" · ")) + "</p>" : "")
+      + '<div class="acts"><button type="submit" class="btn">고치러 가기</button><button type="button" class="btn primary" data-ok' + (stop.length ? " disabled" : "") + ">확인했어요 · 확정하고 복사</button></div>");
+    d.querySelector("[data-ok]").onclick = function(){ D.drafts[k][area].ok = Date.now(); save(); d.close(); check(); drawList(); copyNow(); };
   };
-  function go(i){ flush(); if(i < 0 || i >= stus().length) return; sel = i; picked = {}; $("saved").textContent = ""; drawAll(); }
+  $("warns").onclick = function(e){
+    if(!e.target.closest("[data-sim]")) return; flush(); var s = stus()[sel], L = SK.similar(D, stuKey(s), area, $("draft").value);
+    modal('<h2>비슷한 문장 나란히 보기</h2><p class="muted">말만 바꾸기보다 이 학생에게서 본 장면을 더해 주세요.</p><ul class="ev">' + L.map(function(x){ return "<li><b>" + s.no + "번</b> " + esc(x.a) + "<small><b>" + x.no + "번</b> " + esc(x.b) + "</small></li>"; }).join("") + '</ul><div class="acts"><span></span><button type="submit" class="btn primary">닫기</button></div>');
+  };
+  function go(i){ flush(); if(i < 0 || i >= stus().length) return; sel = i; picked = {}; seed = 0; $("saved").textContent = ""; drawAll(); }
   $("prev").onclick = function(){ go(sel - 1); };
   $("next").onclick = function(){ go(sel + 1); };
   window.addEventListener("beforeunload", flush);
@@ -371,7 +434,7 @@
   document.addEventListener("click", function(e){ if(!$("more").contains(e.target)) closeMenu(); });
   $("mCsv").onclick = function(){
     closeMenu(); flush(); if(!cls) return;
-    var rows = [["번호", "이름", "영역", "초안", "바이트", "기록 수"]].concat(stus().map(function(s){ var t = draftOf(stuKey(s)); return [s.no, s.name, N.area(area), t, bytes(t), recsOf(stuKey(s)).length]; }));
+    var rows = [["번호", "이름", "영역", "초안", "바이트", "기록 수", "확정"]].concat(stus().map(function(s){ var t = draftOf(stuKey(s)); return [s.no, s.name, N.area(area), t, bytes(t), recsOf(stuKey(s)).length, okOf(stuKey(s)) ? "확정" : ""]; }));
     var csv = "﻿" + rows.map(function(r){ return r.map(function(v){ v = String(v); if(/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\r\n");
     TT.util.download("생기부초안_" + TT.util.safe(cls.name) + "_" + N.area(area).replace(/\s/g, "") + "_" + TT.util.today() + ".csv", csv, "text/csv;charset=utf-8");
     TT.ui.toast("내려받았습니다. 학생 이름이 들어 있으니 업무용 PC에서만 다뤄 주세요.");
@@ -398,7 +461,7 @@
   };
 
   /* ---------- 🤖 AI로 다듬기: 초안 + 근거 기록(고른 것이 있으면 그것만)을 AI·문서 도우미로 (주소가 아닌 이 창의 임시 저장소로 넘김) ---------- */
-  $("toAI").onclick = function(){
+  function toDocs(){
     flush(); var s = stus()[sel]; if(!s) return;
     var cur = draftOf(stuKey(s)).trim(), chosen = Object.keys(picked).length;
     var recs = recsOf(stuKey(s), chosen).filter(function(r){ return !chosen || picked[r.id]; }).map(function(r){ return "- " + r.text; }).join("\n");
@@ -406,6 +469,19 @@
     if(!t.trim()){ TT.ui.toast("초안이나 근거 기록이 없습니다."); return; }
     sessionStorage.setItem("tt_ai_handoff", JSON.stringify({kind: "saeteuk", k: stuKey(s), area: area, areaName: N.area(area), lim: D.limits[area], label: cls.name + " " + s.no + "번", text: t}));
     location.href = "../ai/?t=saeteuk";
+  };
+
+  /* 🔤 낱말만: 이름·메모·활동명 없이 누른 낱말과 장면만 담은 요청문 (무료 AI에 붙여 넣기용) */
+  function kwPrompt(k){
+    var seen = {}, L = [];
+    recsOf(k).forEach(function(r){ if(r.src === "지도·상담") return; var w = SK.words(r); if(!w.length) return; var line = "- " + w.join(", "); if(!seen[line]){ seen[line] = 1; L.push(line); } });
+    return L.length ? "학교생활기록부 '" + N.area(area) + "' 문장 초안을 써 주세요.\n- " + D.limits[area] + "바이트 이하(한글 1자 3바이트), '~함' 문체, 학생 이름 쓰지 않기\n- 아래 관찰 낱말에 있는 사실만 쓰고, 사례·성과를 지어내지 마세요.\n\n[교사가 관찰한 낱말]\n" + L.join("\n") : "";
+  }
+  $("toAI").onclick = function(){
+    flush(); var s = stus()[sel]; if(!s) return; var p = kwPrompt(stuKey(s));
+    var d = modal('<h2>🤖 내 AI로 다듬기</h2><ul class="ev"><li><b>🔤 낱말만 복사</b><small>이름·메모·활동명 없이 누른 낱말만 담아요. 쓰는 AI에 붙여 넣으세요.</small>' + (p ? '<textarea readonly style="width:100%;height:110px;margin-top:6px;font:inherit;font-size:12.5px">' + esc(p) + '</textarea><button type="button" class="btn primary" data-kw>복사</button>' : "<small>이 영역에 눌러 담은 낱말 기록이 아직 없어요.</small>") + '</li><li><b>✒️ 문서 도우미로</b><small>초안·근거를 보내고, 거기서 이름을 가린 뒤 요청해요.</small><button type="button" class="btn" data-doc>열기</button></li></ul><div class="acts"><span></span><button type="submit" class="btn">닫기</button></div>');
+    if(p) d.querySelector("[data-kw]").onclick = function(){ if(navigator.clipboard) navigator.clipboard.writeText(p).then(function(){ TT.ui.toast("복사했습니다."); }, function(){ d.querySelector("textarea").select(); }); else d.querySelector("textarea").select(); };
+    d.querySelector("[data-doc]").onclick = function(){ d.close(); toDocs(); };
   };
 
   /* ---------- 🗃️ 문장 은행: 학생 정보 없는 나만의 표현 ("tt_phrases_v1") ---------- */
@@ -446,7 +522,7 @@
   function verdict(s, a){
     var t = ((D.drafts[stuKey(s)] || {})[a] || {}).t || "", b = bytes(t), lim = D.limits[a] || 1500;
     var bad = b > lim || (s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) || D.words.some(function(w){ return w && t.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || /^- /m.test(t);
-    return {b: b, lim: lim, st: !t ? "없음" : bad ? "점검 필요" : b >= lim * .6 ? "완성" : "작성 중"};
+    return {b: b, lim: lim, st: !t ? (skipped(stuKey(s), a) ? "비워 둠" : "없음") : bad ? "점검 필요" : okOf(stuKey(s), a) ? "확정" : "작성 중"};
   }
   $("mCheck").onclick = function(){
     closeMenu(); flush(); if(!cls) return;
@@ -457,13 +533,13 @@
     var body = stus().map(function(s){
       return "<tr><td>" + s.no + '</td><td class="l">' + esc(s.name || "") + "</td>" + AREAS.map(function(a){
         var n = N.list(stuKey(s)).filter(function(r){ return r.area === a[0]; }).length, v = verdict(s, a[0]);
-        if(v.st === "완성") tot[a[0]]++;
-        var cl = v.st === "완성" ? "ok" : v.st === "점검 필요" ? "no" : v.st === "작성 중" ? "mid" : "";
-        return '<td class="' + (n < D.few ? "no" : "") + '">' + n + '</td><td class="' + cl + '">' + (v.st === "없음" ? "—" : v.st + "<br><small>" + v.b + "B</small>") + "</td>";
+        if(v.st === "확정") tot[a[0]]++;
+        var cl = v.st === "확정" ? "ok" : v.st === "점검 필요" ? "no" : v.st === "작성 중" ? "mid" : "";
+        return '<td class="' + (n < D.few ? "no" : "") + '">' + n + '</td><td class="' + cl + '">' + (v.st === "없음" ? "—" : v.st + (v.b ? "<br><small>" + v.b + "B</small>" : "")) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     box.innerHTML = '<div class="bar"><button type="button" class="btn primary" id="chkPrint">🖨 인쇄</button><button type="button" class="btn" id="chkClose">닫기</button><span class="muted">빨강: 기록이 ' + D.few + "건 미만이거나 점검이 필요한 초안</span></div>"
-      + "<h2>🧾 기록 마감 점검표 · " + esc(cls.name) + '</h2><div class="muted">' + new Date().toLocaleDateString("ko-KR") + " 기준 · 완성 = 한도의 60% 이상이고 점검 통과 · " + AREAS.map(function(a){ return a[1] + " 완성 " + tot[a[0]] + "/" + stus().length; }).join(" · ") + "</div>"
+      + "<h2>🧾 기록 마감 점검표 · " + esc(cls.name) + '</h2><div class="muted">' + new Date().toLocaleDateString("ko-KR") + " 기준 · 확정 = 근거를 확인하고 확정한 초안 · " + AREAS.map(function(a){ return a[1] + " 확정 " + tot[a[0]] + "/" + stus().length; }).join(" · ") + "</div>"
       + "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
     document.body.appendChild(box);
     $("chkClose").onclick = function(){ box.remove(); };
@@ -589,7 +665,7 @@
   $("mNeis").onclick = nzOpen;
 
   window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 읽어 다른 화면에서 넣은 초안을 덮지 않게
-  window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); });
+  window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); check(); });
   window.addEventListener("storage", function(e){ if(e.key === N.KEY){ drawList(); drawRecs(); } });
   /* 다른 화면에서 바로 오기: #k=학년-반-번호 또는 #c=304, &area=subj (# 뒤는 서버로 가지 않습니다) */
   var H = new URLSearchParams(location.hash.slice(1)), wantK = H.get("k") || "", wantC = +H.get("c") || 0;

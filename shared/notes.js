@@ -255,5 +255,5 @@
     box.querySelector("[data-a=print]").onclick = function(){ window.print(); };
   }
 
-  TT.notesUI = {quick: quick, card: card, sheet: sheet};
+  TT.notesUI = {quick: quick, card: card, sheet: sheet, SCENES: SCENES};
 })();
