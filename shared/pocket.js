@@ -249,12 +249,13 @@
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
+    {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "우리 반 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
     {id: "photo", img: 1, nm: "사진 파일명"},
     {id: "merge", any: 1, nm: "파일 합치기"}
   ];
   function RT(id){ return ROUTES.filter(function(r){ return r.id === id; })[0]; }
   function okRoute(r){ var t = tool(r.id); return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t) || hereId() === r.id); }
-  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n)) return r; } return /^image\//.test(f.type || "") ? RT("photo") : null; }
+  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n) && (r.id !== "room" || /\.(pdf|png|jpe?g|webp)$/i.test(n))) return r; } return /^image\//.test(f.type || "") ? RT("photo") : null; }
   async function byContent(f){
     if(!/\.(xlsx|xls|csv|html?|txt)$/i.test(f.name || "") || f.size > 15e6) return null;
     try{
@@ -278,7 +279,8 @@
     var ibF = L.length === 1 && okRoute(RT("inbox")) && ibox().some(function(x){ return x.kind === "file"; });
     if(one && okRoute(one) && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
     var xl = L.some(function(f){ return /\.(xlsx|xls|csv|html?)$/i.test(f.name || ""); }), pdf = L.some(function(f){ return /\.pdf$/i.test(f.name || ""); }), img = L.some(function(f){ return /^image\//.test(f.type || ""); });
-    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, merge: 1, inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
+    var cbOk = !!(window.TT_CBOARD && TT_CBOARD.room && TT_CBOARD.room());
+    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
     var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).sort(function(a, b){ return (b.id === "inbox") - (a.id === "inbox"); }).slice(0, 3);   // 안 낸 파일 취합이 있으면 '제출함에 내기'를 맨 앞에 (한 번 눌러 확인)
     if(okRoute(RT("merge"))) O.push(RT("merge"));
     pend = {files: L, opts: O};

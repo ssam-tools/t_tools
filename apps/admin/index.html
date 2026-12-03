@@ -280,9 +280,61 @@
   function secCal(){ linkCard("📅 학사일정", "학사일정은 나이스 학사일정에서 하루 한 번 저절로 받아요.", [
     ["🔄 나이스에서 받기", "급식과 같은 학교 코드로 나이스 학사일정을 받아요. 바뀌면 다음 날 선생님 기기에 반영돼요.", "../setup/", "학기초 세팅 열기"],
     ["✏️ 한 줄 더하기", "나이스에 없는 학교 행사는 연간 업무에서 더해요.", "../year/", "연간 업무 열기"]]); }
-  function secRoom(){ linkCard("📱 교실 기기", "전자칠판 같은 공용 기기는 수업에 필요한 자료만 받고, 금고·관리자 모드는 쓸 수 없어요.", [
-    ["📷 교실 기기 QR", "전자칠판 카메라나 주소로 열면 교실 기기로 한 번에 세팅돼요.", "../setup/#room", "QR 만들기"],
-    ["🔢 선생님별 6자리 번호", "공용 기기에서 이름 + 숫자 6자리로 내 환경을 여는 방법이에요.", "../../#settings", "설정 열기"]]); }
+  /* v2.83 📱 교실 기기 + 📌 학교 공통 게시물 (PLAN_교실화면 3단계)
+     관리자가 PDF·그림을 올리면 모든 반 교실 화면 게시판에 한 번에 떠요. 쪽 그림은 이 기기에서 공용 비밀번호 열쇠로 잠가 업무판(RoomPost.gs) 드라이브에. */
+  var CPL = null, cpBusy = false;
+  function secRoom(){
+    var SL = [["always", "늘"], ["morning", "등교"], ["class", "수업"], ["lunch", "점심"], ["end", "종례"]];
+    function ymd(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    function md(d){ return d ? (+d.slice(5, 7)) + "/" + (+d.slice(8)) : ""; }
+    function paint(){
+      var t = ymd(new Date()), L = (CPL || []).slice().sort(function(a, b){ return (a.until || "").localeCompare(b.until || ""); });
+      $("body").innerHTML = head("📱 교실 기기 · 📌 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'의 게시판에 모든 반(또는 한 학년)에 한 번에 띄워요. 우리 반 게시물은 담임 선생님이 🖥️ 우리 반 칠판에서 올려요.")
+        + '<div class="scr"><div class="grid2">'
+        + '<div class="card"><h3>📌 공통 게시물 올리기</h3><div class="form" style="grid-template-columns:1fr 1fr">'
+        + '<label>제목<input type="text" id="cT" maxlength="30" placeholder="예: 일과 운영 시간표"></label>'
+        + '<label>대상<select id="cG" style="font:inherit;height:38px;border:1px solid var(--line);border-radius:10px"><option value="0">모든 반</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></label>'
+        + '<label>게시 기한 (비우면 이번 학기 끝)<input type="date" id="cU"></label>'
+        + '<label>잘 보일 때<select id="cS" style="font:inherit;height:38px;border:1px solid var(--line);border-radius:10px">' + SL.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></label></div>"
+        + '<p><label class="btn primary" style="cursor:pointer">📄 PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
+        + '<div class="card"><h3>📋 게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기">🗑</button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
+        + '<div class="card"><h3>🖥️ 교실 화면 연결</h3><p>전자칠판에서 쌤 노트를 열고 <b>교실 화면 만들기</b> → 학년·반 고르기 → 담임 선생님 휴대폰 승인. 기기 목록·원격 해제는 다음 단계에서 이곳에 생겨요.</p><p><a class="btn" href="../setup/#room">📷 교실 기기 QR</a> <a class="btn" href="../room/">🖥️ 우리 반 칠판</a></p></div>'
+        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요.</p><p><a class="btn" href="../../#settings">설정 열기</a></p></div>'
+        + "</div></div>";
+      $("cF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) up(f); };
+      $("body").querySelectorAll("[data-cd]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.cd; if(!confirm("이 공통 게시물을 모든 칠판에서 내리고 지울까요?")) return; save(CPL.filter(function(p){ return p.id !== id; }), "지움").then(function(){ TT_VAULT().then(function(Vt){ Vt.schFileDel(AD.state().tok, id); }); }); }; });
+      $("body").querySelectorAll("[data-cr]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.cr; save(CPL.map(function(p){ return p.id === id ? Object.assign({}, p, {until: TT_CPOST.termEnd()}) : p; }), "다시 올림"); }; });
+    }
+    function msg(t, bad){ var m = $("cm"); if(m){ m.textContent = t; m.className = "msg" + (bad ? " er" : ""); } }
+    function save(L, sum){
+      return TT_VAULT().then(function(Vt){ return Vt.schListPut(AD.state().tok, L, sum); }).then(function(x){ if(x.error){ msg(x.error, true); toast(x.error); return; } CPL = L; toast("☁ 칠판 공통 게시물을 바꿨어요 — 칠판이 5분 안에 받아요"); paint(); });
+    }
+    function up(file){
+      if(cpBusy) return; cpBusy = true; msg("📄 쪽을 만드는 중…");
+      TT_CPOST.make(file, {max: 6}).then(function(made){
+        var names = (TT.roster.classes() || []).reduce(function(a, c){ return a.concat(c.students || []); }, []).filter(function(s){ return s.name && s.name.length >= 2 && made.text.indexOf(s.name) >= 0; }).map(function(s){ return s.name; });
+        if(names.length && !confirm("게시물에 학생 이름이 보여요: " + names.slice(0, 5).join(", ") + (names.length > 5 ? " 외" : "") + "\n칠판은 학생 모두가 보는 화면이에요. 그래도 올릴까요?")){ cpBusy = false; msg("올리지 않았어요."); return; }
+        var pid = TT_CPOST.uid().replace(/[^a-z0-9]/g, "").slice(0, 20), n = made.pages.length, tok = AD.state().tok;
+        return TT_VAULT().then(function(Vt){
+          var i = 0;
+          function next(){ if(i >= n) return {ok: true}; msg("⬆ 올리는 중 " + (i + 1) + "/" + n + "쪽…"); return Vt.schFilePut(tok, pid, i, made.pages[i]).then(function(x){ if(x.error) return x; i++; return next(); }); }
+          return next();
+        }).then(function(x){
+          cpBusy = false;
+          if(x.error){ msg(x.error, true); return; }
+          var item = {id: pid, t: ($("cT").value || "").trim().slice(0, 30) || made.title, n: n, until: $("cU").value || TT_CPOST.termEnd(), from: "", slot: $("cS").value || "always", g: +$("cG").value || 0, at: Date.now()};
+          return save((CPL || []).concat([item]).slice(-30), "올림 · " + item.t);
+        });
+      }).catch(function(e){ cpBusy = false; msg(e.message || "올리지 못했어요.", true); });
+    }
+    paint();
+    var need = window.TT_CPOST ? Promise.resolve() : new Promise(function(res){ var sc = document.createElement("script"); sc.src = "../../shared/cpost.js?v=" + TT.VERSION; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+    need.then(function(){ return new Promise(function(res, rej){ var n = 0; (function w(){ if(window.TT_VAULT) return res(TT_VAULT()); if(++n > 80) return rej(new Error("보관함 화면을 불러오지 못했어요.")); setTimeout(w, 100); })(); }); }).then(function(Vt){ return Vt.schList(); }).then(function(x){
+      if(cur !== "room") return;
+      if(x.error){ CPL = []; paint(); msg(x.error, true); return; }
+      CPL = x.list || []; paint();
+    }).catch(function(e){ CPL = []; paint(); msg(e.message, true); });
+  }
   function secLib(){
     var sup = AD.isSuper();
     linkCard("📚 자료실 · 짧은 주소", sup ? "최고 관리자 모드에서는 자료실·짧은 주소가 관리자 모드로 열려요(남이 올린 것 지우기·고치기)." : "남이 올린 자료·짧은 주소 지우기는 최고 관리자만 할 수 있어요. 내가 올린 것은 지금처럼 지울 수 있어요.", [

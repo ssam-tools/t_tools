@@ -272,6 +272,20 @@
 
   /* v2.82 반 칠판 칸 도우미 */
   var CB_KEYS = ['tt_cb_v1', 'tt_remote_v1', 'tt_rstate_v1'], pairs = {};
+  /* v2.83 학교 공통 게시물 열쇠: 공용 비밀번호 → PBKDF2 (한 번 만들면 이 창에서 기억) */
+  var schK = null;
+  async function schKey() {
+    var pw = server().pw; if (!pw) throw new Error('NOSERVER');
+    if (schK && schK.pw === pw) return schK.c;
+    var d = await derive('ssamnote-board-post|' + pw, b64(enc.encode('ttcp-school-v1')));
+    schK = { pw: pw, c: { id: 'school', k: d.k } }; return schK.c;
+  }
+  function cpErr(e) {
+    var m = String(e && e.message || e);
+    if (/알 수 없|unknown|cpput|cpget|cplist|cpdel|cpsetlist|is not defined|not a function/i.test(m)) return '업무판에 칠판 게시판 기능이 아직 없어요 (업무판 Apps Script에 RoomPost.gs를 넣어 주세요).';
+    if (m === 'ADMIN_EXPIRED') return '관리자 모드가 끝났어요. 다시 켜 주세요.';
+    return errText(e);
+  }
   async function pairBox(code, create) {
     var id = 'pair' + code, info = await call('vinfo', { id: id });
     if (create && info.exists) return null;
@@ -475,6 +489,48 @@
     cbWipe: async function (cred) {
       if (!cred || !cred.id) return { error: 'cred' };
       try { await call('vwipe', { id: cred.id, auth: cred.auth }); return { ok: true }; } catch (e) { return { error: errText(e) }; }
+    },
+    /* ---------- v2.83 PLAN_교실화면 3단계: 칠판 게시물(PDF 쪽 그림) — board/RoomPost.gs ----------
+       · 우리 반 게시물: 반 열쇠로 잠금(칠판·담임 기기만 열 수 있음) · 학교 공통 게시물: 공용 비밀번호에서 만든 열쇠로 잠금(올리기는 관리자만)
+       · 쪽 하나 = 그림(data:image/jpeg) 글자 하나. 서버에는 잠긴 글자만 갑니다. */
+    cbFilePut: async function (cred, pid, pg, text) {
+      if (!cred || !cred.id || !cred.k) return { error: 'cred' };
+      try { var data = await seal(cred, 'cbp_' + pid + '_' + pg, String(text));
+        await call('cpput', { scope: 'cb', id: cred.id, auth: cred.auth, pid: pid, pg: pg, data: data }); return { ok: true };
+      } catch (e) { return { error: cpErr(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    cbFileGet: async function (cred, pid, pg) {
+      if (!cred || !cred.id || !cred.k) return { error: 'cred' };
+      try { var j = await call('cpget', { scope: 'cb', id: cred.id, auth: cred.auth, pid: pid, pg: pg });
+        return j.data ? { ok: true, text: await unseal(cred, 'cbp_' + pid + '_' + pg, j.data) } : { ok: true, none: true };
+      } catch (e) { return { error: cpErr(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    cbFileDel: async function (cred, pid) {
+      if (!cred || !cred.id) return { error: 'cred' };
+      try { await call('cpdel', { scope: 'cb', id: cred.id, auth: cred.auth, pid: pid }); return { ok: true }; } catch (e) { return { error: cpErr(e) }; }
+    },
+    schFilePut: async function (tok, pid, pg, text) {
+      try { var c = await schKey(), data = await seal(c, 'schp_' + pid + '_' + pg, String(text));
+        await call('cpput', { scope: 'sch', tok: tok, pid: pid, pg: pg, data: data }); return { ok: true };
+      } catch (e) { return { error: cpErr(e) }; }
+    },
+    schFileGet: async function (pid, pg) {
+      try { var c = await schKey(), j = await call('cpget', { scope: 'sch', pid: pid, pg: pg });
+        return j.data ? { ok: true, text: await unseal(c, 'schp_' + pid + '_' + pg, j.data) } : { ok: true, none: true };
+      } catch (e) { return { error: cpErr(e) }; }
+    },
+    schFileDel: async function (tok, pid) {
+      try { await call('cpdel', { scope: 'sch', tok: tok, pid: pid }); return { ok: true }; } catch (e) { return { error: cpErr(e) }; }
+    },
+    schList: async function () {
+      try { var j = await call('cplist', {}); if (!j.data) return { ok: true, list: [], ver: 0 };
+        var c = await schKey(); return { ok: true, list: J(await unseal(c, 'schp_list', j.data)) || [], ver: j.ver || 0 };
+      } catch (e) { return { error: cpErr(e) }; }
+    },
+    schListPut: async function (tok, list, sum) {
+      try { var c = await schKey(), data = await seal(c, 'schp_list', JSON.stringify(list || []));
+        var j = await call('cpsetlist', { tok: tok, data: data, sum: sum || '' }); return { ok: true, tok: j.tok, exp: j.exp };
+      } catch (e) { return { error: cpErr(e) }; }
     },
     /* 칠판: 숫자 6자리 우편함 열기 → {code} (공개 열쇠와 고른 반을 우편함에 넣어 둠) */
     pairStart: async function (o) {

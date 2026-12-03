@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://open.neis.go.kr; form-action 'none'; base-uri 'none'">
 <title>우리 반 화면 미리 보기</title>
-<!-- 우리 반 칠판(apps/room)의 미리 보기 상자. 1920×1080 그대로 그린 뒤 바깥 화면이 줄여서 보여 줍니다.
+<!-- 우리 반 칠판(apps/room)의 미리 보기 상자. (v2.83 게시물 쪽 그림도 바깥 화면 TT_CBOARD.postImg로 받음) 1920×1080 그대로 그린 뒤 바깥 화면이 줄여서 보여 줍니다.
      자료는 바깥 화면(같은 사이트)의 TT_CBOARD.snapshot()에서 받고, 이 창은 아무것도 보내지 않습니다. -->
 <style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden}#p{position:absolute;inset:0}</style>
 </head>
@@ -20,7 +20,7 @@
   window.draw = function(S){
     try{ var cs = getComputedStyle(parent.document.documentElement); VARS.forEach(function(v){ var x = cs.getPropertyValue(v); if(x) document.documentElement.style.setProperty(v, x.trim()); }); }catch(e){}
     var el = document.getElementById("p"); el.className = ""; el.innerHTML = "";
-    if(S) TT_CROOM.preview(el, S);
+    if(S) TT_CROOM.preview(el, S, {getImg: function(src, pid, pg){ try{ return parent.TT_CBOARD.postImg(src, pid, pg); }catch(e){ return ""; } }});
   };
   try{ if(parent.TT_ROOM_DRAW) parent.TT_ROOM_DRAW(); }catch(e){}
 })();
