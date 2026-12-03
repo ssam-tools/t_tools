@@ -79,6 +79,7 @@
     ].map(function(a){ return {name: a[0], dept: a[1], pos: a[2], subj: a[3], tel: a[4]}; });
     put("tt_staff_v1", {v: 1, list: staff, main: [], at: Date.now()});
     put("tt_inbox_v1", {me: ME, keys: {sd3: "demo"}, cache: {at: Date.now(), items: [{id: "sd1", title: "2학기 업무 인수인계서", due: ymd(addD(T0, 5)), kind: "file", done: false}, {id: "sd2", title: "가정통신문 배부 완료", due: ymd(addD(T0, 1)), kind: "check", done: true}]}});
+    put("tt_ask_v1", {me: ME, keys: {ad1: "demo", ad2: "demo", ad3: "demo"}, places: ["3-3 교실", "3학년 교무실"]});   // v2.86 🛠️ 부탁함 견본
     var subjs = {"최국어":"국어","정영어":"영어","강과학":"과학","조사회":"사회","윤체육":"체육"}, teachers = [{name: ME, slots: slots}];
     Object.keys(subjs).forEach(function(t, ti){
       var sl = {}; for(var d = 1; d <= 5; d++) for(var p = 1; p <= 7; p++){ if((d * 3 + p + ti * 2) % 3 === 0){ var cc = 300 + ((d + p + ti) % 6) + 1; sl[d + "-" + p] = {code: String(cc), cls: cc, subj: subjs[t]}; } }
@@ -176,9 +177,20 @@
     if(b.action === "sbput") return {ok: true, late: false};
     return {ok: false, error: "견본 모드에서는 취합을 만들거나 고칠 수 없어요"};
   }
+  /* v2.86 🛠️ 부탁함 견본: 내 부탁 3개 (접수 · 처리 중 · 완료) */
+  function askDemo(b){
+    var at = function(n, h){ return ymd(addD(T0, n)) + " " + h; };
+    if(b.action === "askmine") return {ok: true, gone: [], items: [
+      {id: "ad1", at: at(0, "08:42"), by: ME, part: "주무관", who: "", place: "3-3 교실", text: "뒤쪽 형광등 2개가 나갔어요", photo: false, urg: "모아서", due: "", st: "접수", memo: "", doneAt: ""},
+      {id: "ad2", at: at(-1, "13:10"), by: ME, part: "정보부", who: "정보 담당", place: "3-3 교실", text: "전자칠판 소리가 안 나요", photo: false, urg: "급함", due: ymd(addD(T0, -1)), st: "처리 중", memo: "스피커 선 주문했어요. 내일 오전에 바꿔 드릴게요.", doneAt: ""},
+      {id: "ad3", at: at(-6, "10:05"), by: ME, part: "행정실", who: "서행정", place: "3학년 교무실", text: "A4 용지 2박스 부탁드려요", photo: false, urg: "기한까지", due: ymd(addD(T0, -3)), st: "완료", memo: "교무실 앞에 두었어요.", doneAt: ymd(addD(T0, -4))}]};
+    if(b.action === "asknew") return {ok: true, id: "ad9", key: "demo", at: at(0, "09:00")};
+    return {ok: false, error: "견본 모드에서는 부탁을 고치거나 사진을 볼 수 없어요"};
+  }
   function boardJson(body){
     var b = {}; try{ b = JSON.parse(body || "{}"); }catch(e){}
     if(/^sb/.test(b.action || "")) return sbDemo(b);                      // v2.75 📥 제출함 견본
+    if(/^ask/.test(b.action || "")) return askDemo(b);                    // v2.86 🛠️ 부탁함 견본
     if(b.action === "liblist") return {ok: true, items: LIB.map(function(x, i){ return {id: "demo_f" + i, name: x[1] + "." + x[3], title: x[1], cat: x[0], desc: x[2], by: x[4], at: ymd(addD(T0, -(i + 1) * 3)), size: 180000 + i * 41000, pages: 0, latest: true}; })};   /* 견본 자료실 목록(파일은 없음) */
     if(b.action === "aiinfo") return {ok: true, enabled: false};
     if(b.action && b.action !== "week" && b.action !== "month") return {ok: false, error: "견본 모드에서는 업무판을 고칠 수 없어요"};
