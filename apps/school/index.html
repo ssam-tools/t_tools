@@ -231,7 +231,7 @@
       if(sub === "ppl") return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.name || "") + '</span><a style="color:var(--sub)">' + esc(x.dept || "") + "</a></div>"
         + (x.ok && x.phone ? row("휴대폰", x.phone, "phone", true) : '<div class="m">📨 쿨메신저로 연락해 주세요</div>') + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>";
       return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.t || "") + "</span></div>" + row("값", x.v, "v", true) + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>";
-    }).join("") || '<div class="msg">아직 없어요. 관리자가 🛡️ 관리 → 🔐 금고' + (sm ? " → 연락처" : "") + "에서 넣어요.</div>";
+    }).join("") || '<div class="msg">아직 없어요. 관리자가 🛡️ 관리 → ' + (sm ? "👥 교직원의 휴대폰 칸" : "🔐 금고") + "에서 넣어요.</div>";
     $("sfn").textContent = "🔒 누르고 있는 동안만 보여요 · 복사한 값은 30초 뒤 클립보드에서 지워져요 · 10분 쓰지 않으면 잠겨요 · 화면을 찍거나 다른 사람에게 보여 주지 마세요";
     if(q){ var n = $("sfl").querySelectorAll(".hit").length; show({n: n, rows: [], note: n ? "" : (sm ? "교직원 휴대폰" : "금고") + "에 '" + esc(SFq) + "'이(가) 없어요"}); }
   }

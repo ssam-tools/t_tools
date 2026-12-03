@@ -445,7 +445,7 @@
       }
       name = String(name || "").replace(/\s+/g, "");
       if(!/^[가-힣A-Za-z]{2,10}$/.test(name) || seen[name]) return; seen[name] = 1;
-      out.push({name: name, dept: dept.slice(0, 20), pos: pos.slice(0, 30), subj: subj.slice(0, 12), tel: /^[\d\-~ ]{2,15}$/.test(tel) ? tel : ""});
+      out.push({name: name, dept: dept.slice(0, 20), pos: pos.slice(0, 30), subj: subj.slice(0, 12), tel: /^[\d\-~ ]{2,15}$/.test(tel) && !/^01[016789]\d{7,8}$/.test(tel.replace(/\D/g, "")) ? tel : ""});   // v2.93 휴대폰 번호는 내선에 담지 않음
     });
     return out;
   }
@@ -793,7 +793,7 @@
       P.querySelector(".lst").onclick = function(e){ var b = e.target.closest("[data-n]"); if(!b) return; selT = b.dataset.n; staff(); };
       P.querySelector("[data-x=save]").onclick = function(){
         var nm = v("name").replace(/\s+/g, ""); if(!/^[가-힣A-Za-z]{2,10}$/.test(nm)){ M.className = "msg err"; M.textContent = "이름을 확인해 주세요."; return; }
-        var o = {name: nm, dept: v("dept"), pos: v("pos"), subj: v("subj"), tel: /^[\d\-~ ]{2,15}$/.test(v("tel")) ? v("tel") : ""};
+        var o = {name: nm, dept: v("dept"), pos: v("pos"), subj: v("subj"), tel: /^[\d\-~ ]{2,15}$/.test(v("tel")) && !/^01[016789]\d{7,8}$/.test(v("tel").replace(/\D/g, "")) ? v("tel") : ""};
         if(S) L = L.map(function(x){ return x.name === S.name ? Object.assign({}, x, o) : x; });
         else { if(L.some(function(x){ return x.name === nm; })){ M.className = "msg err"; M.textContent = "같은 이름이 이미 있어요."; return; } L.push(o); }
         saveS(L); selT = nm; staff(); note("✔ " + nm + " 저장");
