@@ -125,8 +125,12 @@
     + ".crm-ug .qr svg{width:clamp(160px,30vh,360px);height:auto;background:#fff;border-radius:14px;padding:8px}.crm-ug .row{display:flex;align-items:center;justify-content:center;gap:4vw}.crm-ug.k-nt2{border-color:#2e9d5b}"
     + ".crm-md{position:fixed;inset:0;z-index:2250;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}.crm-md[hidden]{display:none}"
     + ".crm-md.off{background:#000;color:#555;font-size:clamp(12px,1.6vh,20px)}.crm-md.exam{background:var(--t-bg,#FBFAF7);color:var(--t-ink,#1d2733)}"
-    + ".crm-md .ck{font-size:clamp(90px,26vh,360px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-4px;line-height:1}.crm-md .tl{font-size:clamp(24px,5vh,70px);font-weight:900}.crm-md .lf{font-size:clamp(18px,4vh,56px);font-weight:800;color:var(--t-accent,#2f6fb5)}"
-    + ".crm-md .bar{width:60vw;height:1.6vh;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden}.crm-md .bar i{display:block;height:100%;background:var(--t-accent,#2f6fb5)}.crm-md .sm{font-size:clamp(13px,2vh,26px);color:var(--t-sub,#5b6773);font-weight:700}"
+    /* v2.85.1 시험 모드: 1920×1080 무대 한가운데에 제목·시계·남은 시간·막대를 한 덩어리로 (위아래로 흩어지지 않게) */
+    + ".crm-md *{box-sizing:border-box;margin:0}.crm-md .k-ex2{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k-sc,1));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}"
+    + ".crm-md .hd{position:absolute;left:44px;top:36px;font-size:26px;font-weight:700;color:var(--t-sub,#5B6370)}.crm-md .hd b{background:var(--t-accent,#2F6FB5);color:#fff;border-radius:12px;padding:6px 16px;margin-right:12px}"
+    + ".crm-md .tl{font-size:60px;font-weight:900;line-height:1.25;color:var(--t-ink,#1F2328)}.crm-md .ck{font-size:330px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-8px;line-height:1;margin-top:24px}"
+    + ".crm-md .lf{font-size:58px;font-weight:900;line-height:1.2;color:var(--t-accent,#2F6FB5);margin-top:28px}.crm-md .lf small{font-size:34px;font-weight:700;color:var(--t-sub,#5B6370);margin-left:18px}"
+    + ".crm-md .bar{width:1200px;height:22px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:30px}.crm-md .bar i{display:block;height:100%;background:var(--t-accent,#2F6FB5);border-radius:99px}.crm-md .sm{font-size:32px;font-weight:700;color:var(--t-sub,#5B6370);margin-top:26px}"
     /* 긴급 전달 */
     + ".crm-ug{position:fixed;inset:0;z-index:2300;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:4vh 4vw;border:1.6vh solid var(--t-accent,#2f6fb5);animation:crmBl 1.6s ease-in-out infinite;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}"
     + ".crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
@@ -222,7 +226,7 @@
       if(li){ bPick = {k: li.dataset.src + "/" + li.dataset.pid, until: Date.now() + 60000}; bView = "a4"; bIdx = 0; render(); return; }
       if(e.target.closest(".k-a4")){ bIdx++; if(bPick) bPick.until = Date.now() + 60000; render(); }
     });
-    needArt(render); window.addEventListener("resize", fit);
+    needArt(render); window.addEventListener("resize", function(){ fit(); mdPaint(); });
     tick = setInterval(function(){ render(); mdPaint(); dqCount(); }, 15000);
     loops.push(setInterval(function(){ if(!document.hidden && bView === "a4"){ bIdx++; render(); } }, 20000));   // 게시판 20초마다
     start(); keepAwake(); nightly();
@@ -526,7 +530,11 @@
     var inB = '<button type="button" class="in" style="position:fixed;right:1.4vw;top:1.4vh;font:inherit;font-size:13px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:.35em 1em;cursor:pointer;opacity:.6">🔒 선생님</button>';
     if(M.k === "off"){ mdEl.innerHTML = '<div>🌙 화면이 잠시 꺼져 있어요 · 선생님이 켜면 다시 보여요</div>' + inB; return; }
     var d = new Date(), left = Math.max(0, Math.ceil((M.until - Date.now()) / 60000)), all = Math.max(1, (M.until - M.at) / 60000);
-    mdEl.innerHTML = '<div class="tl">⏱️ ' + esc(M.t || "시험 중") + '</div><div class="ck">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="lf">남은 시간 ' + left + '분</div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="sm">조용히 · 끝까지 집중해요</div>' + inB;
+    var lab = (cred() || {}).label || "", end = new Date(M.until);
+    mdEl.innerHTML = '<div class="k-ex2">' + (lab ? '<div class="hd"><b>' + esc(lab) + "</b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일</div>" : "")
+      + '<div class="tl">⏱️ ' + esc(M.t || "시험 중") + '</div><div class="ck">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="lf">남은 시간 ' + left + "분<small>" + pad(end.getHours()) + ":" + pad(end.getMinutes()) + "에 끝나요</small></div>"
+      + '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="sm">조용히 · 끝까지 집중해요</div></div>' + inB;
+    var st = mdEl.querySelector(".k-ex2"); if(st) st.style.setProperty("--k-sc", String(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) || 1));
   }
   function gotMode(md){ LSset(DK, md && md.k ? JSON.stringify(md) : null); mdPaint(); }
 
@@ -690,7 +698,7 @@
       var url = new URL(BASE, location.href).href;
       var b = box((o.step === "auto" ? '<div class="st">교실 기기 · 켜면 바로 실행</div><h1>⚡ 이 기기를 켜면 우리 반 화면이 바로 뜨게</h1>' : '<div class="st">3 / 3 · 켜면 바로 실행</div><h1>✅ 연결됐어요! 켜면 바로 뜨게 할까요?</h1>')
         + '<div class="tabs"><button class="b s' + (tab === "win" ? " p" : "") + '" data-t="win">🪟 Windows 전자칠판</button><button class="b s' + (tab === "and" ? " p" : "") + '" data-t="and">🤖 안드로이드 전자칠판</button></div>'
-        + (tab === "win" ? '<ol><li>아래 <b>[⬇ 자동 실행 설치 파일]</b>을 누르세요.</li><li>내려받은 파일을 <b>더블클릭</b>하면 끝! 폴더를 찾아 옮길 필요가 없어요.<br><small>파란 ‘Windows의 PC 보호’ 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</small></li><li>다음에 켜면 우리 반 화면이 전체 화면으로 바로 열려요. 해제하려면 같은 파일을 한 번 더 실행하세요.</li></ol>'
+        + (tab === "win" ? '<ol><li>아래 <b>[⬇ 자동 실행 설치 파일]</b>을 누르세요.</li><li>내려받은 파일을 <b>더블클릭</b>하면 끝! 폴더를 찾아 옮길 필요가 없어요.<br><small>파란 ‘Windows의 PC 보호’ 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</small></li><li>다음에 켜면 우리 반 화면이 <b>최대화된 창</b>으로 바로 열려요. 같은 파일을 다시 실행하면 <b>U</b>(새 설정으로 바꾸기) · <b>R</b>(해제)을 고를 수 있어요.</li></ol>'
           + '<p style="font-size:.85em">파일을 받을 수 없는 기기라면: 엣지 ⋯ → <b>앱 → 이 사이트를 앱으로 설치</b> → 주소창에 <b>edge://apps</b> → 쌤 노트 ⋯ → <b>장치 로그인 시 자동 시작</b> 켜기</p>'
           : '<ol><li>브라우저(크롬) 메뉴 ⋮ → <b>홈 화면에 추가</b>(앱 설치)를 누르세요.</li><li>전자칠판 <b>설정 → 부팅 시 앱 실행</b>(제조사마다 이름이 달라요: 시작 앱·자동 실행)에서 <b>쌤 노트</b>를 고르세요.</li><li>설정 메뉴가 없으면 켤 때 홈 화면의 쌤 노트 아이콘을 한 번 눌러 주세요.</li></ol>')
         + '<div class="acts">' + (tab === "win" ? '<button class="b p" data-a="dl">⬇ 자동 실행 설치 파일</button>' : "") + '<button class="b' + (tab === "win" ? " s" : " p") + '" data-a="fin">다 했어요 / 나중에 할게요</button></div>');
@@ -698,14 +706,17 @@
       var dl = b.querySelector("[data-a=dl]");
       if(dl) dl.onclick = function(){
         /* v2.85 한 번 더블클릭으로 끝: 이 파일이 스스로 시작 프로그램 폴더에 실행 파일을 만듦 (다시 실행하면 해제). 글자는 영어만(어느 Windows에서나 깨지지 않게) */
-        var L1 = 'start "" msedge --app="' + url + '" --start-fullscreen', L2 = 'if errorlevel 1 start "" chrome --app="' + url + '" --start-fullscreen';
+        /* v2.85.1 최대화된 창으로 시작(--start-maximized). 이미 설치된 기기에서 다시 실행하면 [U] 새 설정으로 바꾸기 · [R] 해제 */
+        var L1 = 'start "" msedge --app="' + url + '" --start-maximized', L2 = 'if errorlevel 1 start "" chrome --app="' + url + '" --start-maximized';
         var bat = ["@echo off", "rem ssam note classroom screen - auto start setup (jidangmath with Claude)",
           'set "F=%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\ssamnote_classroom.cmd"',
-          'if exist "%F%" goto remove',
+          'if not exist "%F%" goto install',
+          "choice /c UR /m \" Auto start is already on. [U] Update  [R] Remove\"", "if errorlevel 2 goto remove",
+          ":install",
           '> "%F%" echo @echo off', '>> "%F%" echo ' + L1, '>> "%F%" echo ' + L2,
-          "echo.", "echo  [OK] Ssam Note classroom screen will open automatically when this PC starts.", "echo  (Run this file again to turn it off.)", "echo.",
+          "echo.", "echo  [OK] Ssam Note classroom screen will open (maximized) when this PC starts.", "echo  (Run this file again to update or remove.)", "echo.",
           L1, L2, "timeout /t 6 >nul", "exit /b",
-          ":remove", "choice /c YN /m \" Auto start is already on. Turn it OFF?\"", "if errorlevel 2 exit /b", 'del "%F%"', "echo  [OK] Auto start is now OFF.", "timeout /t 4 >nul", ""].join("\r\n");
+          ":remove", 'del "%F%"', "echo  [OK] Auto start is now OFF.", "timeout /t 4 >nul", ""].join("\r\n");
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bat], {type: "application/octet-stream"})); a.download = "ssamnote_autostart.cmd"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
       };
       b.querySelector("[data-a=fin]").onclick = finish;
