@@ -76,7 +76,7 @@
   function close(){ sh.hidden = true; inn.innerHTML = ""; document.body.classList.remove("qopen"); }
   var TILES = [
     {id: "att", ic: "🕘", b: "지각·결석", s: "번호 한 번 누르면 저장"},
-    {id: "rec", ic: "✍️", b: "학생 기록", s: "생기부용 한 줄"},
+    {id: "rec", ic: "✍️", b: "빠른 기록", s: "장면 · 한 일 눌러서"},
     {id: "cns", ic: "💬", b: "상담일지", s: "출결 · 상담"},
     {id: "jrn", ic: "✏️", b: "수업 기록", s: "진도 · 메모"},
     {id: "todo", ic: "📝", b: "할 일", s: "오늘 챙길 것에"},

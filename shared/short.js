@@ -20,6 +20,7 @@
   /* ── 후보 ── 도구는 shared/tools.js, 도구가 아닌 칸은 아래 SP */
   var SP = {
     att:  {t: "지각·결석", art: "clock", g: "room", hr: 1, href: "apps/tardy/", ph: function(){ if(window.TT_QUICK && TT_QUICK.att) TT_QUICK.att(); else location.href = BASE + "apps/tardy/"; }},
+    qrec: {t: "빠른 기록", art: "pencil", emoji: "✍️", g: "stu", run: function(){ TT.notes.quick({src: "빠른 기록"}); }},
     todo: {t: "할 일", art: "list", g: "etc", run: function(){ if(window.TT_FIND) TT_FIND.open("할 일: "); }},
     ext:  {t: "연락처", art: "phone", emoji: "📇", g: "etc", href: "apps/school/?tab=ext"},
     help: {t: "도움·의견", art: "help", g: "etc", run: function(){ if(window.TT_HUB) TT_HUB.open("help"); else location.href = BASE + "?hub=help"; }}

@@ -36,10 +36,20 @@
   .stl.gridv{display:grid;grid-template-columns:repeat(var(--sc,3),minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:4px;align-content:stretch}
   .stl.gridv li{min-height:0;display:flex}
   .stl.gridv button{position:relative;flex-direction:column;justify-content:center;align-items:center;height:100%;border:1px solid var(--line);background:var(--card,#fff);padding:12px 3px 4px}
-  .stl.gridv button.few{background:#fff7f5;border-color:#f0c4be}
   .stl.gridv .no{position:absolute;top:2px;left:5px;width:auto;text-align:left;font-size:10.5px}
   .stl.gridv .cnt{position:absolute;top:2px;right:4px;font-size:10.5px;padding:0 5px}
-  .stl.gridv .dot{position:absolute;bottom:4px;right:5px}
+  .stl.gridv button{padding:13px 3px 2px;line-height:1.2}
+  .stl.gridv .mk{position:absolute;top:2px;left:22px;font-size:10.5px;color:var(--ok);font-weight:800}
+  .stl.gridv button[aria-current=true] .mk{color:#fff}
+  .stl.gridv .lts{display:flex;gap:3px;margin-top:2px}
+  .stl.gridv .lts .cur{outline:1.5px solid #52606d;outline-offset:1px}
+  .stl.gridv button[aria-current=true] .lts{background:#fff;border-radius:999px;padding:2px 4px;margin-top:1px}
+  .lt{display:inline-block;width:8px;height:8px;border-radius:50%;box-sizing:border-box;flex:none;vertical-align:baseline}
+  .lt.r{border:1.5px solid var(--danger);background:#fff}.lt.y{border:1.5px solid #d99a00;background:linear-gradient(0deg,#f2b300 50%,#fff 50%)}.lt.g{background:var(--ok)}
+  .sum .lt{margin:0 2px 0 5px}
+  .ready{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:none}
+  .ready button{display:flex;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:5px 2px;cursor:pointer;white-space:nowrap;min-width:0}
+  .ready button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
   .stl.gridv .nm{flex:none;max-width:100%;text-align:center;font-weight:700}
   .stl.gridv button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
   .stl button{width:100%;display:flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;border:0;background:transparent;border-radius:8px;padding:4px 6px;cursor:pointer;text-align:left;color:var(--ink)}
@@ -151,6 +161,7 @@
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
     <div class="seg" role="group" aria-label="영역" id="areas"></div>
+    <button type="button" class="btn primary" id="qrec" title="학생(여러 명) → 장면 → 한 일을 눌러 기록">✍️ 빠른 기록</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
@@ -170,6 +181,7 @@
   </section>
   <section class="col" aria-label="근거 기록">
     <h2>근거 기록 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
+    <div class="ready" id="ready" role="group" aria-label="이 학생의 영역별 준비 신호등"></div>
     <ul class="recs" id="recs"></ul>
     <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록을 초안 아래에 붙이기</button><span class="muted">붙인 뒤 문장으로 다듬어 쓰세요</span></div>
     <div class="add"><input type="text" id="addTxt" maxlength="1000" placeholder="기록 한 줄 더하기 (Enter)"><button type="button" class="btn" id="addBtn">더하기</button></div>
@@ -208,6 +220,10 @@
   function draftOf(k){ return ((D.drafts[k] || {})[area] || {}).t || ""; }
   function setDraft(k, t){ SK.put(D, k, area, t); save(); }
   function recsOf(k, all){ return N.list(k).filter(function(r){ return all || r.area === area; }); }
+  /* 준비 신호등: 영역별 근거 수(지도·상담 기록은 생기부 재료로 세지 않음) · 0건 빨강 / 설정값 미만 노랑 / 이상 초록 */
+  function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && c[r.area] != null) c[r.area]++; }); return c; }
+  function lv(n){ return n >= D.few ? "g" : n ? "y" : "r"; }
+  var LV = {r: "근거 없음", y: "조금 부족", g: "준비됨"};
   function stus(){ return cls ? cls.students : []; }
   function stuKey(s){ return N.key(cls, s); }
 
@@ -215,23 +231,35 @@
   function drawAreas(){
     $("areas").innerHTML = AREAS.map(function(a){ return '<button type="button" data-a="' + a[0] + '" aria-pressed="' + (a[0] === area) + '">' + a[1] + "</button>"; }).join("");
   }
-  $("areas").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; area = b.dataset.a; picked = {}; drawAreas(); drawAll(); };
+  $("areas").onclick = function(e){ var b = e.target.closest("button"); if(b) setArea(b.dataset.a); };
 
-  /* 학생 목록: 이 영역 기록 수 · 초안 상태(점: 회색 없음 / 노랑 작성 중 / 초록 한도의 60% 이상) */
+  /* 학생 목록: 숫자 = 이 영역 근거 수 · 아래 다섯 칸 = 영역별 준비 신호등 · 위 표시 = 초안(✎ 작성 중 / ✔ 한도의 60% 이상) */
   function drawList(){
-    var list = stus(), counts = list.map(function(s){ return recsOf(stuKey(s)).length; });
-    var avg = counts.length ? counts.reduce(function(a, b){ return a + b; }, 0) / counts.length : 0;
-    var few = list.filter(function(s, i){ return counts[i] < D.few; }).length, done = list.filter(function(s){ return bytes(draftOf(stuKey(s))) >= D.limits[area] * .6; }).length;
-    $("sum").innerHTML = "기록 평균 <b>" + avg.toFixed(1) + "</b>건 · 기록 적은 학생 <b>" + few + "</b>명<br>초안 거의 완성 <b>" + done + "</b> / " + list.length + "명";
+    var list = stus(), by = {}; N.list().forEach(function(r){ (by[r.k] = by[r.k] || []).push(r); });
+    var R = list.map(function(s){ return ready(by[stuKey(s)] || []); }), counts = R.map(function(c){ return c[area]; }), n = {r: 0, y: 0, g: 0};
+    counts.forEach(function(x){ n[lv(x)]++; });
+    var done = list.filter(function(s){ return bytes(draftOf(stuKey(s))) >= D.limits[area] * .6; }).length;
+    $("sum").innerHTML = esc(N.area(area)) + ' <span class="lt r"></span><b>' + n.r + '</b> <span class="lt y"></span><b>' + n.y + '</b> <span class="lt g"></span><b>' + n.g + "</b>명<br>초안 거의 완성 <b>" + done + "</b> / " + list.length + "명";
     var only = $("onlyFew").checked;
     $("stl").classList.add("gridv"); $("stl").style.setProperty("--sc", list.length > 36 ? 4 : 3);
     $("stl").innerHTML = list.map(function(s, i){
       if(only && counts[i] >= D.few && i !== sel) return "";
-      var b = bytes(draftOf(stuKey(s))), dot = b >= D.limits[area] * .6 ? "full" : b ? "mid" : "";
-      return '<li><button type="button" class="' + (counts[i] < D.few ? "few" : "") + '" data-i="' + i + '" aria-current="' + (i === sel) + '" title="' + esc(s.no + "번 " + (s.name || "") + " · " + N.area(area) + " 기록 " + counts[i] + "건") + '"><span class="no">' + s.no + '</span><span class="nm">' + esc(s.name || "") + '</span><span class="cnt' + (counts[i] < D.few ? " few" : "") + '" title="' + N.area(area) + ' 기록 수">' + counts[i] + '</span><span class="dot ' + dot + '" title="초안 ' + b + '바이트"></span></button></li>';
+      var b = bytes(draftOf(stuKey(s))), mark = b >= D.limits[area] * .6 ? "✔" : b ? "✎" : "";
+      var tip = s.no + "번 " + (s.name || "") + " · " + AREAS.map(function(a){ return a[1] + " " + R[i][a[0]] + "건"; }).join(", ") + (mark ? " · 초안 " + b + "바이트" : "");
+      return '<li><button type="button" data-i="' + i + '" aria-current="' + (i === sel) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '"><span class="no">' + s.no + '</span><span class="mk">' + mark + '</span><span class="cnt' + (counts[i] < D.few ? " few" : "") + '">' + counts[i] + '</span><span class="nm">' + esc(s.name || "") + '</span><span class="lts">' + AREAS.map(function(a){ return '<i class="lt ' + lv(R[i][a[0]]) + (a[0] === area ? " cur" : "") + '"></i>'; }).join("") + "</span></button></li>";
     }).join("");
     var cur = $("stl").querySelector("[aria-current=true]"); if(cur) cur.scrollIntoView({block: "nearest"});
+    drawReady(by);
   }
+  /* 고른 학생의 다섯 영역 신호등 — 누르면 그 영역으로 */
+  function drawReady(by){
+    var s = stus()[sel]; if(!s){ $("ready").innerHTML = ""; return; }
+    var c = ready(by[stuKey(s)] || []);
+    $("ready").innerHTML = AREAS.map(function(a){ var l = lv(c[a[0]]); return '<button type="button" data-a="' + a[0] + '" aria-pressed="' + (a[0] === area) + '" title="' + a[1] + " · " + LV[l] + '"><i class="lt ' + l + '"></i>' + a[1].replace("교과 ", "").replace("행동특성", "행특") + " <b>" + c[a[0]] + "</b></button>"; }).join("");
+  }
+  function setArea(a){ flush(); area = a; picked = {}; drawAreas(); drawAll(); }
+  $("ready").onclick = function(e){ var b = e.target.closest("button"); if(b) setArea(b.dataset.a); };
+  $("qrec").onclick = function(){ var s = stus()[sel]; if(!cls){ TT.notes.quick({}); return; } flush(); TT.notes.quick({cls: cls.id, nos: s ? [s.no] : [], area: area}); };
   $("stl").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); };
   $("onlyFew").onchange = drawList;
 
@@ -561,7 +589,7 @@
   $("mNeis").onclick = nzOpen;
 
   window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 읽어 다른 화면에서 넣은 초안을 덮지 않게
-  window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); });
+  window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); });
   window.addEventListener("storage", function(e){ if(e.key === N.KEY){ drawList(); drawRecs(); } });
   /* 다른 화면에서 바로 오기: #k=학년-반-번호 또는 #c=304, &area=subj (# 뒤는 서버로 가지 않습니다) */
   var H = new URLSearchParams(location.hash.slice(1)), wantK = H.get("k") || "", wantC = +H.get("c") || 0;

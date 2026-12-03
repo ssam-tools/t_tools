@@ -50,6 +50,13 @@
     + ".ttsc .pill{display:inline-block;border-radius:999px;padding:0 8px;background:#eef2f6;font-weight:700;margin-right:4px}"
     + "@media print{body > *:not(.ttsc){display:none!important}.ttsc{position:static;padding:0}.ttsc .bar{display:none}@page{size:A4;margin:12mm}}"
     + "@media (max-height:560px){.ttn textarea{height:44px}.ttn .stu{max-height:30vh}}";
+  css += ".ttn.qr{width:min(720px,96vw)}.ttn.qr .stu{grid-auto-rows:max-content;align-content:start;max-height:34vh;flex:0 1 auto;min-height:96px}.ttn.qr .stu button{line-height:1.5;min-height:30px}"
+    + ".ttn .pickrow{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex:none}.ttn .pickrow em{font-style:normal;font-size:12px;font-weight:800;color:var(--t-sub,#5b6773);min-width:30px}"
+    + ".ttn .pickrow button{font:inherit;font-size:13px;border:1px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);color:var(--t-ink,#1d2733);border-radius:999px;padding:4px 11px;cursor:pointer}"
+    + ".ttn .pickrow button[aria-pressed=true]{background:var(--t-rec,#7a4fb5);border-color:var(--t-rec,#7a4fb5);color:var(--t-on,#fff);font-weight:700}"
+    + ".ttn.qr .kws{min-height:30px}.ttn.qr textarea{height:44px;flex:none}"
+    + "@media (max-width:600px){.ttn.qr{padding:10px;gap:6px;max-height:calc(100dvh - 10px)}.ttn.qr h2 small,.ttn.qr [data-k=last]{display:none}.ttn.qr .stu{grid-template-columns:repeat(4,minmax(0,1fr));max-height:28vh}.ttn.qr .stu button{font-size:12.5px;padding:5px 4px}.ttn.qr .stu button i{margin-right:2px}.ttn.qr .pickrow button{font-size:12.5px;padding:4px 8px}.ttn.qr .areas button{padding:3px 8px;font-size:12px}}"
+    + ".ttn.qr [data-k=les]:empty,.ttn.qr [data-k=last]:empty{display:none}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function dlg(html){
@@ -73,23 +80,48 @@
     }catch(e){ return null; }
   }
 
+  /* 장면 → 기본 영역 · 행동 낱말(실제 본 것만 누름 · 미리 고르거나 추천하지 않음) */
+  var SCENES = [
+    ["수업", "subj", ["스스로 질문함", "발표함", "풀이를 설명함", "친구를 도움", "다른 방법을 시도함", "틀린 곳을 고침", "끝까지 풀어 봄", "필기·정리함"]],
+    ["모둠 활동", "subj", ["역할을 맡음", "의견을 냄", "의견을 모음", "친구 말을 경청함", "친구를 격려함", "자료를 준비함", "대표로 발표함", "끝까지 참여함"]],
+    ["학급 생활", "beh", ["맡은 일을 꾸준히 함", "먼저 나서서 도움", "약속을 지킴", "친구를 챙김", "주변을 정리함", "갈등을 중재함", "먼저 인사함", "의견을 제안함"]],
+    ["학교 행사", "auto", ["준비를 도움", "역할을 맡음", "적극 참여함", "친구를 이끎", "질서를 지킴", "뒷정리를 함", "소감을 발표함", "의견을 제안함"]],
+    ["동아리", "club", ["주제를 스스로 정함", "자료를 조사함", "만들고 실험함", "결과를 발표함", "부원을 도움", "역할을 맡음", "다시 고쳐 봄", "꾸준히 참여함"]],
+    ["진로 활동", "career", ["질문함", "관심 분야를 찾아봄", "소감을 적음", "체험에 참여함", "자료를 조사함", "계획을 세움", "발표함", "더 알아보려 함"]]
+  ];
+
   /* ========== 빠른 기록: 어느 화면에서든 학생을 골라 한 줄 남깁니다 ==========
-     o: {cls: 학급 id, nos: [번호], area, text, src} */
+     o: {cls: 학급 id, nos: [번호], area, text, src} · 학생(여러 명) → 장면 → 행동 낱말 → 한 줄(선택) */
   function quick(o){
     var d0 = R.load(), list = R.classes(d0).filter(function(c){ return c.students.length; });
     if(!list.length){ TT.ui.toast("먼저 " + TN("roster", "", "학급 명렬표") + "에 나이스 명단을 올려 주세요."); return; }
     var now = classNow(list), home = R.home(d0);
     var c = list.filter(function(x){ return x.id === o.cls; })[0] || now || (home && home.students.length ? home : list[0]);
-    var area = o.area || (now ? "subj" : "beh"), picked = {};
+    var area = o.area || (now ? "subj" : "beh"), picked = {}, sc = -1, kw = [];
     (o.nos || []).forEach(function(n){ picked[n] = 1; });
-    var d = dlg('<h2>✍️ 학생 기록 <small>본 것·한 것을 그때그때 한 줄씩 · 생기부 쓸 때 모아 봅니다</small></h2>'
+    var d = dlg('<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>'
       + '<div class="top"><select data-k="cls" aria-label="학급">' + list.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + ">" + (x === now ? "● " : x.id === d0.home ? "★ " : "") + esc(x.name) + "</option>"; }).join("") + "</select>"
       + '<input type="date" data-k="date" value="' + ymd() + '" aria-label="날짜"><div class="areas">' + areaBtns(area) + "</div></div>"
       + '<div class="stu" role="group" aria-label="학생 고르기 (여러 명 가능)"></div>'
-      + '<textarea data-k="text" maxlength="1000" placeholder="예: 이차함수 그래프의 평행이동을 친구에게 그림으로 설명함"></textarea>'
+      + '<div class="pickrow" data-k="scs" role="group" aria-label="장면"><em>장면</em>' + SCENES.map(function(x, i){ return '<button type="button" data-sc="' + i + '" aria-pressed="false">' + x[0] + "</button>"; }).join("") + "</div>"
+      + '<div class="pickrow kws" data-k="kws" role="group" aria-label="한 일"></div>'
+      + '<textarea data-k="text" maxlength="1000" placeholder="한 줄 더 (선택)"></textarea>'
       + '<div class="muted" data-k="les"></div><div class="muted" data-k="last"></div>'
       + '<div class="acts"><span class="muted" data-k="cnt">학생을 골라 주세요 (여러 명 가능)</span><div class="r"><button type="button" class="b" data-a="close">닫기</button><button type="button" class="b p" data-a="save" disabled>저장</button></div></div>');
     var q = function(s){ return d.querySelector(s); }, ta = q("[data-k=text]");
+    d.classList.add("qr");
+    function drawKw(){
+      q("[data-k=kws]").innerHTML = sc < 0 ? '<span class="muted">장면을 고르면 한 일을 눌러 담을 수 있어요. 아래에 직접 적어도 됩니다.</span>'
+        : "<em>한 일</em>" + SCENES[sc][2].map(function(w){ return '<button type="button" data-kw="' + esc(w) + '" aria-pressed="' + (kw.indexOf(w) >= 0) + '">' + esc(w) + "</button>"; }).join("");
+    }
+    function setArea(a){ area = a; q(".areas").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.area === a); }); }
+    function body(){ var t = ta.value.trim(); if(sc < 0 || !kw.length) return t; return SCENES[sc][0] + ": " + kw.join(", ") + (t ? " — " + t : ""); }
+    q("[data-k=scs]").onclick = function(e){
+      var b = e.target.closest("button"); if(!b) return; var i = +b.dataset.sc; sc = sc === i ? -1 : i; kw = [];
+      this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.sc === sc); });
+      if(sc >= 0) setArea(SCENES[sc][1]); drawKw(); upd();
+    };
+    q("[data-k=kws]").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; var w = b.dataset.kw, i = kw.indexOf(w); if(i >= 0) kw.splice(i, 1); else kw.push(w); b.setAttribute("aria-pressed", i < 0); upd(); };
     if(o.text) ta.value = o.text;
     function cnts(){ var m = N.count(); return m; }
     function drawStu(){
@@ -105,7 +137,7 @@
     function upd(){
       var s = sel();
       q("[data-k=cnt]").textContent = s.length ? s.length + "명 선택 · " + N.area(area) : "학생을 골라 주세요 (여러 명 가능)";
-      q("[data-a=save]").disabled = !s.length || !ta.value.trim();
+      q("[data-a=save]").disabled = !s.length || !body();
       var last = "";
       if(s.length === 1){
         var L = N.list(N.key(c, s[0])).slice(0, 2);
@@ -121,15 +153,15 @@
     ta.onkeydown = function(e){ if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); q("[data-a=save]").click(); } };
     q("[data-a=close]").onclick = function(){ d.close(); };
     q("[data-a=save]").onclick = function(){
-      var s = sel(), text = ta.value.trim(), date = q("[data-k=date]").value || ymd();
+      var s = sel(), text = body(), date = q("[data-k=date]").value || ymd();
       if(!s.length || !text) return;
       var l = les(); if(l && text.indexOf("[") !== 0) text = "[" + l + "] " + text;
-      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || "", text: text}); });
+      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || "빠른 기록", text: text, sc: sc >= 0 ? SCENES[sc][0] : "", kw: kw.slice()}); });
       TT.ui.toast(s.length === 1 ? (s[0].name || s[0].no + "번") + " 기록을 저장했습니다." : s.length + "명에게 같은 기록을 저장했습니다.");
-      picked = {}; ta.value = ""; drawStu(); ta.focus();
+      picked = {}; ta.value = ""; kw = []; drawKw(); drawStu();   // 장면은 남겨 이어서 기록
       window.dispatchEvent(new CustomEvent("tt-notes-change"));
     };
-    drawStu(); setTimeout(function(){ (sel().length ? ta : q(".stu button") || ta).focus(); }, 0);
+    drawKw(); drawStu(); setTimeout(function(){ (sel().length ? ta : q(".stu button") || ta).focus(); }, 0);
   }
 
   /* ========== 학생 카드: 사진 · 메모 · 지금까지의 기록 ========== */
