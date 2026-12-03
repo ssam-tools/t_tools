@@ -204,6 +204,11 @@ table.plain{width:100%;border-collapse:collapse;font-size:13.5px}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:80;max-width:92%;text-align:center}
 @media (min-width:900px){#toast{bottom:24px}}
 /* 결석신고서 편집 */
+.rbar{gap:8px;align-items:center}
+.rck{width:19px;height:19px;cursor:pointer;accent-color:var(--accent)}
+tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.bkr{border:1px solid var(--line);border-radius:10px;padding:4px 10px 8px;margin:8px 0 0}.bkr legend{font-size:13px;font-weight:800;padding:0 4px}
+.bkr input{width:100%}
 .rf{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:820px){.rf{grid-template-columns:1fr}}
 .rf fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px 10px;margin:0}
@@ -326,7 +331,7 @@ if (!lsGet(KEY)) persist();
 { const sc = TT.school.load(); if (sc.name) S.settings.school = sc.name; if (sc.teacher) S.settings.teacher = sc.teacher; }   // 학교 이름·담임 이름은 공통 설정(첫 화면 설정 → 시작 세팅 → 내 정보)과 같은 값
 
 const startDate = () => { const t = today(); return L.isSchoolDay(t, S.holidays) ? t : L.prevSchoolDay(t, S.holidays); };
-let view = { tab: (['entry','week','student','stats','guide','counsel','report','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', rk: 'ok', ok: false, rmonth: 'all', gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
+let view = { tab: (['entry','week','student','stats','guide','counsel','report','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', rk: 'ok', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
 const opt = () => ({ weekN: +S.settings.weekN || 3, runN: +S.settings.runN || 2 });
 const stu = id => students().find(x => x.id === String(id));
 function nm(st) { if (!st) return '(명단에 없는 학생)'; const n = st.name; return S.settings.mask && n ? n[0] + '○'.repeat(Math.max(1, n.length - 1)) : n; }
@@ -649,14 +654,19 @@ function renderReports() {
   const msel = `<select data-chg="rmonth" style="width:auto" aria-label="달 선택"><option value="all">전체</option>${months.map(m => `<option value="${m}" ${view.rmonth === m ? 'selected' : ''}>${+m.slice(0, 4)}년 ${+m.slice(5)}월</option>`).join('')}</select>`;
   const rows = list.map(e => {
     const made = S.reports[e.key];
-    return `<tr><td class="l"><b>${e.st.no} ${esc(nm(e.st))}</b></td><td class="l">${mdk(e.start)}${e.days.length > 1 ? ' ~ ' + mdk(e.end) : ''}</td><td>${e.days.length}일</td>
+    return `<tr class="${view.rsel[e.key] ? 'rsel' : ''}"><td><input type="checkbox" class="rck" data-chg="rpick" data-key="${esc(e.key)}" ${view.rsel[e.key] ? 'checked' : ''} aria-label="${e.st.no}번 ${esc(nm(e.st))} ${mdk(e.start)} 고르기"></td><td class="l"><b>${e.st.no} ${esc(nm(e.st))}</b></td><td class="l">${mdk(e.start)}${e.days.length > 1 ? ' ~ ' + mdk(e.end) : ''}</td><td>${e.days.length}일</td>
       <td class="l"><span class="pill ${e.kind === 'sick' ? 'pill-A' : 'pill-R'}">${esc(AK[e.kind])}</span></td><td class="l" style="white-space:normal">${esc(e.reasons.join(', ') || '—')}</td>
-      <td class="l">${made ? `<span class="pill pill-good">작성 ${esc(mdShort(made.made || today()))}</span>` : '<span class="pill pill-caution">미작성</span>'}</td>
+      <td class="l">${made ? (made.printed ? `<span class="pill pill-good">🖨 인쇄 ${esc(mdShort(made.printed))}</span>` : `<span class="pill pill-good">작성 ${esc(mdShort(made.made || today()))}</span>`) : '<span class="pill pill-caution">미작성</span>'}</td>
       <td style="white-space:nowrap">${made ? '' : sms('absdoc', e.st.no, e.start, mdk(e.start) + (e.days.length > 1 ? ' ~ ' + mdk(e.end) : '') + ' ' + AK[e.kind], '제출 안내')} <button class="btn btn-sm ${made ? '' : 'btn-primary'}" data-act="report-open" data-key="${esc(e.key)}">${made ? '열기' : '결석신고서 작성'}</button></td></tr>`;
   }).join('');
+  const n = list.filter(e => view.rsel[e.key]).length, nNew = list.filter(e => !(S.reports[e.key] && S.reports[e.key].printed)).length;
+  const bar = list.length ? `<div class="row rbar" style="flex:none"><button class="btn btn-sm" data-act="rsel-new" ${nNew ? '' : 'disabled'}>아직 인쇄 안 한 것 ${nNew}</button>
+    <button class="btn btn-sm" data-act="rsel-none" ${n ? '' : 'disabled'}>선택 풀기</button><span style="flex:1"></span>
+    <button class="btn ${n ? 'btn-primary' : ''}" data-act="bulk-print" ${n ? '' : 'disabled'}>🖨 선택 ${n}장 인쇄</button>
+    <button class="btn" data-act="bulk-hwpx" ${n ? '' : 'disabled'}>⬇ 한글 파일 모두 저장(zip)</button></div>` : '';
   return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${msel}<span class="small muted">병결·인정결은 이어진 날을 한 장으로 묶고, 인정조퇴·인정지각은 하루씩 만듭니다. 사유는 입력 화면·주간 표에서 칸을 눌러 고칩니다.</span></div>
-    <button class="btn" data-act="report-blank">빈 결석신고서</button></div>
-    <div class="card scroll" style="flex:1;padding:6px 10px">${list.length ? `<table class="plain"><thead><tr><th>학생</th><th class="l">기간</th><th>일수</th><th class="l">구분</th><th class="l">사유</th><th class="l">상태</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+    <button class="btn" data-act="report-blank">빈 결석신고서</button></div>${bar}
+    <div class="card scroll" style="flex:1;padding:6px 10px">${list.length ? `<table class="plain"><thead><tr><th style="width:34px"><input type="checkbox" class="rck" data-chg="rall" ${list.length && n === list.length ? 'checked' : ''} aria-label="모두 고르기"></th><th>학생</th><th class="l">기간</th><th>일수</th><th class="l">구분</th><th class="l">사유</th><th class="l">상태</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : '<div class="empty" style="border:0">결석·인정 기록이 없습니다.<br>입력 화면에서 “결석” 또는 “인정”을 고르고 학생을 누르면 사유와 함께 기록됩니다.</div>'}</div>
     <div class="small muted" style="flex:none">🔒 결석신고서에는 학생 이름이 들어갑니다. 저장한 파일은 학교 업무용 PC에서만 다뤄 주세요.</div></div>`;
 }
@@ -809,13 +819,19 @@ function reportDefaults(e) {
   };
 }
 let RC = null;   // 열려 있는 결석신고서 {key, f}
-function reportModal(key) {
-  const e = key ? episodes().find(x => x.key === key) : null;
+/* 한 건의 신고서 내용: 저장해 둔 것이 있으면 그것, 없으면 출결 기록으로 자동 채움 */
+function formOf(key, e) {
   const saved = key && S.reports[key] ? S.reports[key].f : null;
   const f = Object.assign(reportDefaults(e), saved || {});
   if (!AK[f.box]) f.box = 'sick';
   f.what = WHAT(f.box); f.unit = UNIT(f.box);   // 예전에 저장한 신고서도 구분에 맞춤
   if (!f.teacher) f.teacher = S.settings.teacher || ''; if (!f.school) f.school = S.settings.school || '';
+  if (!f.guardian && f.no) f.guardian = S.guardians[f.no] || '';
+  return f;
+}
+function reportModal(key) {
+  const e = key ? episodes().find(x => x.key === key) : null;
+  const f = formOf(key, e);
   RC = { key, f };
   const inp = (id, label, cls, extra) => `<div><label class="f" for="r-${id}">${label}</label><input type="text" id="r-${id}" data-r="${id}" value="${esc(f[id])}" class="${f[id] ? 'auto' : ''} ${cls || ''}" ${extra || ''}></div>`;
   const rad = (name, vals, labels) => `<div class="radios">${vals.map((v, i) => `<label><input type="radio" name="r-${name}" data-r="${name}" value="${esc(v)}" ${f[name] === v ? 'checked' : ''}> ${esc(labels ? labels[i] : v)}</label>`).join('')}</div>`;
@@ -848,7 +864,7 @@ function keepReport(f) {
   if (f.teacher && !S.settings.teacher) S.settings.teacher = f.teacher;
   if (f.school && !S.settings.school) S.settings.school = f.school;
   if (RC.key) {
-    S.reports[RC.key] = { f, made: today() };
+    S.reports[RC.key] = Object.assign({}, S.reports[RC.key], { f, made: today() });
     const e = episodes().find(x => x.key === RC.key), k = AK[f.box] ? f.box : '';   // 결석신고서에서 구분을 바꾸면 출결 기록도 같이 바뀜
     if (e && k && k !== e.kind) e.days.forEach(d => { const r = S.att[d] && S.att[d][e.no]; if (r) S.att[d][e.no] = mkRec(k, r); });
   }
@@ -1047,8 +1063,13 @@ html,body{margin:0;padding:0;background:#fff}
 .bd{position:absolute;display:block;background:#000}
 </style></head><body><div class="pg">${out.join('')}</div></body></html>`;
 }
-async function printForm(f) {
-  const html = hwpxHtml(await formFiles(f));
+const printForm = f => printForms([f]);
+/* 여러 장: 같은 양식이므로 첫 장의 모양에 뒤 장의 쪽을 이어 붙여, 인쇄 창은 한 번만 */
+async function printForms(list) {
+  const pages = [];
+  for (const f of list) pages.push(hwpxHtml(await formFiles(f)));
+  const body = h => h.slice(h.indexOf('<body>') + 6, h.lastIndexOf('</body>'));
+  const html = pages[0].slice(0, pages[0].indexOf('<body>') + 6).replace('</style>', '.pg{break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}\n</style>') + pages.map(body).join('') + '</body></html>';
   const old = document.getElementById('printFrame'); if (old) old.remove();
   const fr = document.createElement('iframe');
   fr.id = 'printFrame'; fr.setAttribute('aria-hidden', 'true');
@@ -1061,7 +1082,63 @@ async function printForm(f) {
     el.style.transform = `scaleX(${r})`; el.style.marginRight = (-w * (1 - r)) + 'px';
   });
   fr.contentWindow.focus(); fr.contentWindow.print();
-  setTimeout(() => fr.remove(), 1000);
+  setTimeout(() => fr.remove(), list.length > 1 ? 60000 : 1000);
+}
+
+/* ---------- 골라서 한 번에 인쇄·저장 (v2.91, PLAN_덜어내기) ---------- */
+const rList = () => episodes().filter(e => view.rmonth === 'all' || e.start.slice(0, 7) === view.rmonth);
+function rerenderList() { const a = document.querySelector('#main .card.scroll'), y = a ? a.scrollTop : 0; render(); const b = document.querySelector('#main .card.scroll'); if (b) b.scrollTop = y; }
+let BK = null;   // {how, items: [{key, f}]}
+const NEED = { reason: '사유', boxReason: '인정 사유', guardian: '보호자 이름', p1: '시작 교시', p2: '끝난 교시', name: '학생 이름', teacher: '담임 이름', school: '학교 이름' };
+function blanks(f) {
+  const part = f.box === 'early' || f.box === 'late';
+  return ['name', 'reason', 'boxReason', 'p1', 'p2', 'guardian'].filter(k => !String(f[k] || '').trim() && (k !== 'boxReason' || f.box !== 'sick') && ((k !== 'p1' && k !== 'p2') || part));
+}
+function bulkStart(how) {
+  const sel = rList().filter(e => view.rsel[e.key]).sort((a, b) => a.st.no - b.st.no || a.start.localeCompare(b.start));   // 번호순, 같은 학생은 날짜순
+  if (!sel.length) return;
+  BK = { how, items: sel.map(e => ({ key: e.key, e, f: formOf(e.key, e) })) };
+  const common = ['teacher', 'school'].filter(k => BK.items.some(x => !String(x.f[k] || '').trim()));
+  const rows = BK.items.map((x, i) => ({ x, i, miss: blanks(x.f) })).filter(r => r.miss.length);
+  if (!rows.length && !common.length) { bulkRun(); return; }
+  const inp = (i, k) => `<label class="f">${NEED[k]}<input type="text" data-bi="${i}" data-bk="${k}" ${k === 'p1' || k === 'p2' ? 'inputmode="numeric"' : ''}></label>`;
+  openModal(`<div class="head"><div><h2 style="margin:0">빈칸 확인 <span class="muted small">선택 ${sel.length}장 중 ${rows.length}장</span></h2><div class="sub">아는 것만 채워 주세요. 비워 둔 칸은 빈칸으로 나와 손으로 쓸 수 있어요.</div></div><button class="btn btn-sm" data-act="close">닫기</button></div>
+    ${common.length ? `<div class="grid2">${common.map(k => inp(-1, k)).join('')}</div>` : ''}
+    ${rows.map(r => `<fieldset class="bkr"><legend>${r.x.e.st.no}번 ${esc(nm(r.x.e.st))} · ${mdk(r.x.e.start)} ${esc(AK[r.x.f.box])}</legend><div class="grid4">${r.miss.map(k => inp(r.i, k)).join('')}</div></fieldset>`).join('')}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="close">취소</button><button class="btn btn-primary" data-act="bulk-go">${how === 'print' ? `🖨 ${sel.length}장 인쇄` : `⬇ ${sel.length}개 저장`}</button></div>`, true);
+}
+function bulkRead() {
+  const els = Array.from(document.querySelectorAll('#sheet [data-bi]'));
+  els.forEach(el => {
+    const v = el.value.trim(), i = +el.dataset.bi, k = el.dataset.bk; if (!v) return;
+    (i < 0 ? BK.items : [BK.items[i]]).forEach(x => { if (i >= 0 || !x.f[k]) x.f[k] = v; });
+  });
+  BK.items.forEach(x => { const f = x.f; if (!f.reason && f.box !== 'sick' && f.boxReason) f.reason = f.boxReason; if ((f.box === 'early' || f.box === 'late') && +f.p1 && +f.p2 >= +f.p1) f.amount = String(f.p2 - f.p1 + 1); });
+}
+async function bulkRun() {
+  if (!BK) return;
+  const job = BK; BK = null;
+  job.items.forEach(x => {
+    const f = x.f;
+    if (f.guardian && f.no) S.guardians[f.no] = f.guardian;
+    if (f.teacher && !S.settings.teacher) S.settings.teacher = f.teacher;
+    if (f.school && !S.settings.school) S.settings.school = f.school;
+    S.reports[x.key] = Object.assign({ made: today() }, S.reports[x.key], { f }, job.how === 'print' ? { printed: today() } : {});
+  });
+  persist(); closeModal();
+  try {
+    if (job.how === 'print') { toast(`${job.items.length}장 인쇄 창을 여는 중…`); await printForms(job.items.map(x => x.f)); }
+    else {
+      const files = [];
+      for (const x of job.items) {   // 압축을 풀 때 깨지지 않게 파일 이름은 영문·숫자
+        const f = x.f, name = `absence_${f.grade}-${f.cls}-${String(f.no).padStart(2, '0')}_${x.e.start.replace(/-/g, '')}.hwpx`;
+        files.push({ name, data: new Uint8Array(await (await makeHwpx(f)).arrayBuffer()) });
+      }
+      saveBlob(`absence_reports_${today().replace(/-/g, '')}.zip`, TT.file.zip(files)); toast(`한글 파일 ${files.length}개를 저장했습니다 🎉`);
+    }
+    view.rsel = {};
+  } catch (err) { toast(err.message || '만들지 못했습니다'); }
+  render();
 }
 
 /* ---------- 입력 처리 ---------- */
@@ -1179,6 +1256,11 @@ const A = {
     saveBlob('출결기록_' + today() + '.csv', csvBlob(['날짜', '요일', '번호', '이름', '구분', '사유', '증빙', '늦은 시간(분)'], rows));
   },
   'report-open': t => reportModal(t.dataset.key),
+  'rsel-new': () => { view.rsel = {}; rList().forEach(e => { if (!(S.reports[e.key] && S.reports[e.key].printed)) view.rsel[e.key] = 1; }); rerenderList(); },
+  'rsel-none': () => { view.rsel = {}; rerenderList(); },
+  'bulk-print': () => bulkStart('print'),
+  'bulk-hwpx': () => bulkStart('hwpx'),
+  'bulk-go': () => { bulkRead(); bulkRun(); },
   'report-blank': () => reportModal(''),
   'report-hwpx': async t => {
     const f = readReport(); keepReport(f);
@@ -1187,7 +1269,7 @@ const A = {
     catch (e) { $('#r-err').textContent = e.message || String(e); }
     t.disabled = false; t.textContent = old;
   },
-  'report-print': async () => { const f = readReport(); keepReport(f); render(); try { await printForm(f); } catch (err) { toast(err.message || '인쇄하지 못했습니다'); } },
+  'report-print': async () => { const f = readReport(); keepReport(f); if (RC.key) { S.reports[RC.key].printed = today(); persist(); } render(); try { await printForm(f); } catch (err) { toast(err.message || '인쇄하지 못했습니다'); } },
   'hol-add': () => {
     const a = $('#h1').value, b = $('#h2').value || a, n = $('#hn').value.trim() || '휴업일', err = $('#holErr');
     if (!a) { err.textContent = '시작일을 선택해 주세요.'; return; }
@@ -1208,7 +1290,9 @@ const C = {
   logStu: t => { view.logStudent = t.value; render(); },
   range: t => { view.range = t.value; render(); },
   sAll: t => { view.sAll = t.checked; render(); },
-  rmonth: t => { view.rmonth = t.value; render(); },
+  rmonth: t => { view.rmonth = t.value; view.rsel = {}; render(); },
+  rpick: t => { if (t.checked) view.rsel[t.dataset.key] = 1; else delete view.rsel[t.dataset.key]; rerenderList(); },
+  rall: t => { view.rsel = {}; if (t.checked) rList().forEach(e => { view.rsel[e.key] = 1; }); rerenderList(); },
   runN: t => { S.settings.runN = Math.min(5, Math.max(2, +t.value || 2)); persist(); render(); },
   weekN: t => { S.settings.weekN = Math.min(5, Math.max(2, +t.value || 3)); persist(); render(); },
   school: t => { S.settings.school = t.value.trim(); TT.school.save({ name: S.settings.school }); persist(); },
