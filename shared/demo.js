@@ -223,6 +223,7 @@
       if(u.indexOf("SSAMBI-DEMO") >= 0) return reply(boardJson(init && init.body));
       return reply({ok: false, error: "견본 모드에서는 보낼 수 없어요"});
     }
+    if(/^https:\/\/generativelanguage\.googleapis\.com\//.test(u)) return reply(/models\?/.test(u) ? {models: [{name: "models/gemini-3.1-flash-lite", supportedGenerationMethods: ["generateContent"]}]} : {candidates: [{content: {parts: [{text: "(견본 답) 궁금한 점을 스스로 질문하며 수업에 참여함."}]}}]});
     if(/^https:\/\/open\.neis\.go\.kr\//.test(u)) return reply(/mealServiceDietInfo/.test(u) ? mealJson(u) : {RESULT: {CODE: "INFO-200", MESSAGE: "해당하는 데이터가 없습니다."}});
     if(meth !== "GET" && /^https?:/.test(u) && u.indexOf(location.origin) !== 0) return reply({ok: false, error: "견본 모드에서는 보낼 수 없어요"});
     return oFetch(input, init);
