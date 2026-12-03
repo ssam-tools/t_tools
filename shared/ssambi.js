@@ -390,7 +390,7 @@
   function findIn(where, q){
     close(); var w = where.replace(/\s+/g, "");
     if(/업무판|주간업무|월간업무/.test(w)) go("apps/school/?tab=board&q=" + encodeURIComponent(q));
-    else if(/내선|전화번호/.test(w)) go("apps/school/?tab=ext&q=" + encodeURIComponent(q));
+    else if(/내선|전화번호/.test(w)) go("apps/school/?tab=ext&sub=ext&q=" + encodeURIComponent(q));
     else go("apps/lib/?find=" + encodeURIComponent(where.replace(/^(학교\s*)?(자료실|문서)\s*/, "").trim()) + "&q=" + encodeURIComponent(q));
   }
   function handle(raw){

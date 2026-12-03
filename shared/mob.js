@@ -174,7 +174,7 @@
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
     /* ④ 바로가기 */
-    var C = [["ext", "phone", "내선번호"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
+    var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
     h += '<nav class="fch" aria-label="학교 정보 바로가기">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
       return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";

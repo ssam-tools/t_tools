@@ -694,8 +694,11 @@
       }
     }
     /* v2.52 🔐 금고: 내용은 찾지 않고(잠겨 있음) 금고에서 찾을 수 있다는 줄만 — 교실 기기에서는 없음 */
-    var K = (!m0 && !(TT.classroom || (function(){ try{ return localStorage.getItem("ttv_device") === "classroom"; }catch(e){ return false; } })()) && /비밀번호|비번|아이디|계정|와이파이|wi-?fi|와파|금고|연락처|휴대폰|핸드폰|폰번호|프린터|복합기|출입|도어락|로그인|공유기/i.test(qq))
-      ? [{ic: "🔐", tx: "학교 금고에서 찾기 · <b>" + esc(qq) + "</b>", sub: "공용 계정 · 연락처 · 보안 안내 (금고 문구로 열어요)", go: function(){ closeFind(); location.href = (TT.BASE || "./") + "apps/school/?tab=safe&q=" + encodeURIComponent(qq); }}] : [];
+    var K = (!m0 && !(TT.classroom || (function(){ try{ return localStorage.getItem("ttv_device") === "classroom"; }catch(e){ return false; } })()) && /비밀번호|비번|아이디|계정|와이파이|wi-?fi|와파|금고|프린터|복합기|출입|도어락|로그인|공유기/i.test(qq))
+      ? [{ic: "🔐", tx: "학교 금고에서 찾기 · <b>" + esc(qq) + "</b>", sub: "공용 계정 · 보안 안내 (금고 문구로 열어요)", go: function(){ closeFind(); location.href = (TT.BASE || "./") + "apps/school/?tab=safe&q=" + encodeURIComponent(qq); }}] : [];
+    /* v2.92 📇 교직원 휴대폰은 연락처 칸에서 (내용은 찾지 않음) */
+    if(!m0 && !(TT.classroom || (function(){ try{ return localStorage.getItem("ttv_device") === "classroom"; }catch(e){ return false; } })()) && /연락처|휴대폰|핸드폰|폰번호/.test(qq))
+      K.push({ic: "📇", tx: "연락처에서 열기 · <b>" + esc(qq) + "</b>", sub: "교직원 휴대폰 (금고 문구로 열어요)", go: function(){ closeFind(); location.href = (TT.BASE || "./") + "apps/school/?tab=ext&sub=staff"; }});
     var actFirst = m0 || parseDate(qq).date || (!T.length && !S.length && !E.length && !(docHits || []).length) || /\s/.test(qq);   // 띄어 쓴 한 줄은 입력으로 먼저
     /* v2.56 📅 학사일정 · 🕘 선생님 시간표도 찾기 (이 기기에 있는 자료만) */
     var CE = [], TW = [];
@@ -716,7 +719,7 @@
     }
     function grp(h, L){ if(L.length){ R.push({h: h}); R = R.concat(L); } }
     if(actFirst) grp("입력", act);
-    grp("📞 내선번호", E); grp("🕘 선생님", TW); grp("📅 학사일정", CE); grp("🔐 학교 금고", K); grp("학생", S); grp("도구", T); grp("📘 설명서", G); grp("🗂️ 학교 자료실", D);
+    grp("📞 내선번호", E); grp("🕘 선생님", TW); grp("📅 학사일정", CE); grp("🔐 금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("📘 설명서", G); grp("🗂️ 학교 자료실", D);
     if(!actFirst) grp("입력", act);
     return R;
   }

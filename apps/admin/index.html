@@ -463,7 +463,7 @@
   }
   function safeAsk(err){
     $("body").innerHTML = '<form class="lockbox" id="sf" autocomplete="off"><div class="bi">🔐</div><b style="font-size:18px">금고 열기</b><input type="password" id="sp" placeholder="금고 문구" aria-label="금고 문구">'
-      + '<label style="font-size:13px;color:var(--sub)"><input type="checkbox" id="sr" checked> 이 기기에 기억 (내 기기만)</label><span class="er" id="se">' + esc(err || "") + '</span><button type="submit" class="btn primary">열기</button></form>';
+      + '<label style="font-size:13px;color:var(--sub)"><input type="checkbox" id="sr"> 이 기기에 기억 (화면 잠금이 있는 내 기기만)</label><span class="er" id="se">' + esc(err || "") + '</span><button type="submit" class="btn primary">열기</button></form>';
     $("sp").focus();
     $("sf").onsubmit = function(e){ e.preventDefault(); $("se").textContent = "여는 중…"; SF.open($("sp").value, $("sr").checked).then(safeEdit, function(x){ $("se").textContent = SF.errText(x); }); };
   }

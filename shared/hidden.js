@@ -254,7 +254,7 @@
     var hk = e.target.closest && e.target.closest('[data-hid="meal"],[data-hid="time"],[data-hid="wx"],[data-hid="school"]');
     /* v2.12.6 데스크톱: 맨 위 줄의 학교 이름 → 내선번호, 날짜 → 학교 업무판, 시각 → 시간표 (휴대폰은 누르면 미리보기 그대로) */
     if(hk && !touch && hk.closest("#sbHero,#sbBar,#sbRail")){
-      var to = {school: "apps/school/?tab=ext", meal: "apps/school/?tab=board", time: "apps/timetable/"}[hk.getAttribute("data-hid")];
+      var to = {school: "apps/school/?tab=ext&sub=ext", meal: "apps/school/?tab=board", time: "apps/timetable/"}[hk.getAttribute("data-hid")];
       if(to){ e.preventDefault(); hide(); document.documentElement.classList.add("tt-going"); location.href = (TT.BASE || "") + to; return; }
     }
     if(hk){ if(cur === hk){ hide(); return; } var h = detect(hk); if(h) open(h); return; }
