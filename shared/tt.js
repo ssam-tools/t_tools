@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.100.0";
+  var VERSION = "2.101.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -901,10 +901,25 @@ var TT = (function(){
       return L[i] || "";
     }
     /* 수업 기록장의 학생 기록(발표·질문 등)을 학생 기록 창고로 모읍니다. 교실 기기에서 쓴 것도 내 기기에서 모입니다.
-       "내부 참고" 꼬리표만 있는 기록은 옮기지 않고, 수업 기록장에서 지우면 여기서도 지웁니다. */
+       "내부 참고" 꼬리표는 옮기지 않습니다. 내부 참고를 함께 단 기록은 메모도 옮기지 않고, 다른 꼬리표가 없으면 기록 전체를 옮기지 않습니다.
+       수업 기록장에서 지우면 여기서도 지웁니다. */
     var INTERNAL = ["과제 미제출", "집중 부족", "준비물 미지참", "지원 필요"];
+    /* v2.101 앞서 옮겨 온 기록에 남은 "(참고: 집중 부족)" 같은 내부 참고와 그 뒤 메모를 걷어냅니다. */
+    function dropInner(d){
+      var changed = false;
+      d.recs = d.recs.filter(function(r){
+        if(!r.jid) return true;
+        var s = String(r.text || ""), i = s.indexOf("(참고: "); if(i < 0) return true;
+        var j = s.indexOf(")", i); if(j < 0 || !s.slice(i + 5, j).split(", ").every(function(t){ return INTERNAL.indexOf(t) >= 0; })) return true;
+        var head = s.slice(0, i).replace(/[,\s]+$/, ""); changed = true;
+        if(!head.replace(/^\[[^\]]*\]\s*/, "")) return false;
+        r.text = head + (/⭐\s*$/.test(s) ? " ⭐" : ""); return true;
+      });
+      return changed;
+    }
     function fromJournal(){
       if(classroom) return;
+      var old = load(); if(dropInner(old)) save(old);
       var J = store.get("tt_journal_v1", null); if(!J || !Array.isArray(J.records)) return;
       var d = load(), have = {}, live = {}, changed = false, skip = d.skipJ || {};
       d.recs.forEach(function(r){ if(r.jid) have[r.jid] = 1; });
@@ -913,10 +928,11 @@ var TT = (function(){
         var jid = "j" + r.cls + "-" + r.id + "-" + r.ts; live[jid] = 1;
         if(have[jid] || skip[jid]) return;
         var tags = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) < 0; }), inn = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) >= 0; });
-        if(!tags.length && !r.text) return;
+        var memo = inn.length ? "" : r.text || "";
+        if(!tags.length && !memo) return;
         var g = Math.floor(r.cls / 100), c = r.cls % 100, cc = cl.filter(function(x){ return +x.grade === g && +x.cls === c; })[0];
         var st = cc ? cc.students.filter(function(x){ return +x.no === +r.no; })[0] : null;
-        var text = (r.les ? "[" + r.les + "] " : "") + tags.concat(inn.length ? ["(참고: " + inn.join(", ") + ")"] : []).join(", ") + (r.text ? (tags.length ? " — " : "") + r.text : "") + (r.star ? " ⭐" : "");
+        var text = (r.les ? "[" + r.les + "] " : "") + tags.join(", ") + (memo ? (tags.length ? " — " : "") + memo : "") + (r.star ? " ⭐" : "");
         d.recs.push({id: uid(), jid: jid, k: g + "-" + c + "-" + r.no, n: st ? st.name : "", date: r.date, area: "subj", src: "수업 기록장", text: text.slice(0, 1000), at: r.ts || Date.now()});
         changed = true;
       });

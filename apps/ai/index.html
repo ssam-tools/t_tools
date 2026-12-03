@@ -133,6 +133,7 @@
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/fill.js"></script>
 <script src="../../shared/mask.js"></script>
+<script src="../../shared/setuk.js"></script>
 <script>
 (function(){
   "use strict";
@@ -174,11 +175,15 @@
 
   /* ---------- 개인정보 가리기: 명렬표의 모든 학생 이름 + 연락처 꼴 + 더 가릴 말 ---------- */
   function mask(t){                                                  // 녹음 4단계: 가리는 규칙은 shared/mask.js(TTMask) 한 곳에서
-    var r = TTMask.mask(t, $("extra").value); map = r.map;
-    var mi = $("maskInfo"), tot = r.cnt.name + r.cnt.phone + r.cnt.etc;
-    mi.textContent = TTMask.info(r.cnt); mi.className = "mask" + (tot ? " warn" : "");
+    var r = TTMask.mask(t, $("extra").value, map); map = r.map;       // 앞서 가린 표시를 이어 써야 다시 가려도 이름을 되돌릴 수 있음
+    var body = r.text.split(PRE).join("");                            // 머리말의 예시 표시는 세지 않음
+    function hits(re){ return (body.match(re) || []); }
+    var c = {name: hits(/\[학생\d+\]/g).filter(function(x, i, a){ return a.indexOf(x) === i; }).length, phone: hits(/\[전화번호\]/g).length, etc: hits(/\[(주민번호|이메일)\]/g).length};
+    var mi = $("maskInfo"), tot = c.name + c.phone + c.etc;
+    mi.textContent = TTMask.info(c); mi.className = "mask" + (tot ? " warn" : "");
     return r.text;
   }
+  function remask(){ var q = mask($("prompt").value); $("prompt").value = q; return q; }   // 요청문 칸에서 손으로 고친 글도 보내기 전에 다시 가림
   function build(){ $("prompt").value = mask(PRE + cur.b(vals)); }
 
   /* v2.10.2 왼쪽 목록: 자주 쓰는 4개 + 묶음은 하나만 펼침(나머지는 접어 제목만) → 스크롤 없이 한 화면 */
@@ -214,6 +219,7 @@
   };
   function drawFields(){
     $("qTitle").textContent = cur.ic + " " + cur.n; $("qHelp").textContent = cur.help;
+    if(cur.id === "saeteuk" && !handoff) $("qHelp").innerHTML = '학생별 초안·근거는 생기부 도우미에 모여 있어요. <a class="btn primary" href="../record/" style="padding:3px 10px;font-size:12.5px;text-decoration:none">📑 생기부 도우미에서 학생 고르기 →</a>';
     $("fields").innerHTML = cur.f.map(function(x){
       var id = x[0], v = vals[id] != null ? vals[id] : (vals[id] = x[2]), cls = x[4] === "w" ? "w" : "";
       if(x[3] === "ck") return '<label class="ck"><input type="checkbox" data-f="' + id + '" ' + (v ? "checked" : "") + "> " + esc(x[1]) + "</label>";
@@ -222,7 +228,9 @@
       return '<label class="' + cls + '">' + esc(x[1]) + '<input data-f="' + id + '" type="' + (x[5] || "text") + '" value="' + esc(v) + '"></label>';
     }).join("");
   }
-  $("fields").oninput = $("fields").onchange = function(e){ var t = e.target; if(!t.dataset.f) return; vals[t.dataset.f] = t.type === "checkbox" ? (t.checked ? "1" : "") : t.value; build(); if(t.type === "checkbox") drawActions(); };
+  $("fields").oninput = $("fields").onchange = function(e){ var t = e.target; if(!t.dataset.f) return; vals[t.dataset.f] = t.type === "checkbox" ? (t.checked ? "1" : "") : t.value;
+    if(cur.id === "saeteuk" && t.dataset.f === "area"){ var ak = AKEY[t.value]; if(ak){ vals.lim = String(TTSetuk.load().limits[ak]); var li = $("fields").querySelector('[data-f="lim"]'); if(li) li.value = vals.lim; } }
+    build(); if(t.type === "checkbox") drawActions(); };
   $("extra").oninput = build;
 
   /* ---------- 결과 → 다른 도구로 ---------- */
@@ -231,7 +239,11 @@
     if(cur.id === "rubric") a += '<button type="button" class="btn primary" data-a="toAssess">📊 수행평가로 가져오기</button>';
     if(cur.id === "letter") a += '<button type="button" class="btn primary" data-a="letterP">📨 가정통신문 틀로</button>' + (vals.reply ? '<button type="button" class="btn" data-a="toSubmit">📦 회신 받기: 제출물 만들기</button>' : "");
     if(cur.id === "gong") a += '<button type="button" class="btn primary" data-a="gongP">🏛️ 기안문 틀로</button>';
-    if(cur.id === "saeteuk" && handoff) a += '<button type="button" class="btn primary" data-a="toDraft">✒️ ' + esc(handoff.label) + " 초안으로 넣기</button>";
+    if(cur.id === "saeteuk" && handoff){
+      var has = !!TTSetuk.get(TTSetuk.load(), handoff.k, handoff.area).t;
+      a += has ? '<button type="button" class="btn primary" data-a="toDraft">✒️ ' + esc(handoff.label) + ' 초안 바꾸기</button><button type="button" class="btn" data-a="addDraft">아래에 붙이기</button>'
+        : '<button type="button" class="btn primary" data-a="toDraft">✒️ ' + esc(handoff.label) + " 초안으로 넣기</button>";
+    }
     $("actions").innerHTML = a;
   }
   $("actions").onclick = function(e){
@@ -244,10 +256,11 @@
     if(act === "letterP") paper("letter", r);
     if(act === "gongP") paper("gong", r);
     if(act === "toSubmit") toSubmit();
-    if(act === "toDraft") toDraft(r);
+    if(act === "toDraft") toDraft(r, false);
+    if(act === "addDraft") toDraft(r, true);
   };
   function copy(t, msg){ if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function(){ TT.ui.toast(msg); }, function(){ TT.ui.toast("복사하지 못했습니다. 직접 골라 복사해 주세요."); }); else { TT.ui.toast("직접 골라 복사해 주세요."); } }
-  $("copyQ").onclick = function(){ copy($("prompt").value, "요청문을 복사했습니다. 학교가 허용한 AI에 붙여 넣고, 받은 답을 오른쪽에 붙여 넣으세요."); };
+  $("copyQ").onclick = function(){ copy(remask(), "요청문을 복사했습니다. 학교가 허용한 AI에 붙여 넣고, 받은 답을 오른쪽에 붙여 넣으세요."); };
   $("unmask").onclick = function(){ $("result").value = TTMask.unmask($("result").value, map); TT.ui.toast("가린 이름을 되돌렸습니다. 밖으로 보내지 마세요."); };
 
   /* 채점 기준 → 수행평가: "항목: 이름 | 배점: 10" + "- 상(10): 기준" 줄을 읽음 */
@@ -278,16 +291,19 @@
     TT.ui.toast(c.name + "에 '" + title + "' 제출물을 만들었습니다.");
     $("actions").insertAdjacentHTML("beforeend", '<a class="btn" href="../submit/">📦 제출물 체크 열기 →</a>');
   }
-  /* 세특 → 생기부 도우미 그 학생 초안 */
-  function toDraft(r){
+  /* 세특 → 생기부 도우미 그 학생 초안 (바꾸면 전 글은 생기부 도우미 ‘초안 고르기’에 남음) */
+  var AKEY = {"교과 세특": "subj", "행동특성": "beh", "자율": "auto", "동아리": "club", "진로": "career"};
+  function toDraft(r, add){
     if(!handoff || !r) return;
-    var D = TT.store.get("tt_saeteuk_v1", null) || {v: 1, drafts: {}}; D.drafts = D.drafts || {};
-    Object.keys(map).forEach(function(k){ r = r.split(k + " ").join("").split(k).join(""); });   // 혹시 남은 가림 표시는 지움(이름은 생기부에 쓰지 않음)
-    var o = D.drafts[handoff.k] = D.drafts[handoff.k] || {};
-    if(o[handoff.area] && o[handoff.area].t){ o[handoff.area].t = o[handoff.area].t.replace(/\s+$/, "") + "\n\n[AI 다듬은 글]\n" + r; } else o[handoff.area] = {t: r};
-    o[handoff.area].u = Date.now(); D.updatedAt = Date.now(); TT.store.set("tt_saeteuk_v1", D);
-    TT.ui.toast(handoff.label + " 초안에 넣었습니다. 생기부 도우미에서 바이트·점검을 확인하세요.");
-    $("actions").insertAdjacentHTML("beforeend", '<a class="btn" href="../record/">📑 생기부 도우미로 →</a>');
+    r = r.replace(/\[학생\d+\](?:(?:은|는|이|가|의|을|를|와|과|에게)(?=\s|$))?[ \t]?/g, "");   // 혹시 남은 가림 표시는 지움(이름은 생기부에 쓰지 않음)
+    r = r.trim(); if(!r) return;
+    var D = TTSetuk.load(), cur = TTSetuk.get(D, handoff.k, handoff.area).t || "";
+    TTSetuk.put(D, handoff.k, handoff.area, add && cur ? cur.replace(/\s+$/, "") + "\n\n" + r : r, !add);
+    TTSetuk.save(D);
+    var b = TTSetuk.bytes(TTSetuk.get(D, handoff.k, handoff.area).t), lim = D.limits[handoff.area] || 1500;
+    TT.ui.toast(handoff.label + " 초안에 넣었습니다 · " + b.toLocaleString() + " / " + lim.toLocaleString() + "바이트" + (b > lim ? " (넘음)" : ""));
+    drawActions();
+    $("actions").insertAdjacentHTML("beforeend", '<a class="btn" href="../record/#k=' + encodeURIComponent(handoff.k) + "&area=" + encodeURIComponent(handoff.area) + '">📑 생기부 도우미로 →</a>');
   }
 
   /* ---------- 인쇄 틀 ---------- */
@@ -365,7 +381,7 @@
     }).catch(function(){ $("aiChip").textContent = "요청문 방식"; });
   }
   $("askAI").onclick = function(){
-    var q = mask($("prompt").value); if(!q.trim()) return;
+    var q = remask(); if(!q.trim()) return;
     var b = this; b.disabled = true; $("askInfo").textContent = "AI에게 묻는 중… (10~40초)";
     post({action: "ai", prompt: q.slice(0, 12000)}).then(function(r){
       b.disabled = false;
