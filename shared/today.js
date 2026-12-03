@@ -282,6 +282,10 @@
       var vc = ev.filter(function(e){ return e.k === "off" && /방학/.test(e.t) && e.d >= td && dayDiff(e.d, td) <= 60; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; })[0];
       if(vc){ var dv = dayDiff(vc.d, td); out.push({ic: "🏖️", t: vc.t, n: dv ? "D-" + dv : "오늘", href: "", lv: "dd", tip: md(vc.d) + " " + vc.t, hk: TT_FOCUS.evKey(vc.d, vc.t), date: vc.d}); }
 
+      /* 우리 반 연락처 학년 마무리 (잠긴 저장분의 학년도 숫자만 봄) */
+      try{ var CE = JSON.parse(localStorage.getItem("ttcls_v1") || "null"), nw = new Date(), sy0 = nw.getMonth() >= 2 ? nw.getFullYear() : nw.getFullYear() - 1;
+        if(CE && CE.yr && (CE.yr < sy0 || (nw.getMonth() === 1 && nw.getDate() >= 10))) out.push({ic: "🧹", t: "연락처 학년 마무리", n: CE.yr < sy0 ? "지난 학년" : "2월", href: "apps/school/?tab=ext&sub=class", lv: "mid", tip: "우리 반 연락처·연락 기록·학년부장 나눔을 마무리해 주세요", hk: "sys|clsyear"}); }catch(e){}
+
       /* 연간 업무: 이번 달 남은 일 */
       var Yr = TT.store.get("tt_year_v1", null), t0 = new Date(), ay = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1, cm = t0.getMonth() + 1;
       var ym = Yr && Array.isArray(Yr.items) ? Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).length : 0;

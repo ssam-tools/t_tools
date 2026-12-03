@@ -71,7 +71,7 @@
   .cth .sp{flex:1}
   .cth .lk2{font-size:13px;font-weight:500}
   .ctx{display:flex;flex-direction:column;min-height:0;flex:1 1 0}
-  @media (max-width:760px){.cth{gap:4px}.cth button{font-size:13px;padding:6px 8px}.cth .lk2{font-size:12px}}
+  @media (max-width:760px){.cth{gap:4px}.cth button{font-size:12.5px;padding:6px 6px}.cth .lk2{font-size:12px}}
   .exl a{color:inherit;text-decoration:none}
   .exl a b{text-decoration:underline;text-underline-offset:3px}
   @media print{.sf .sfl,.sf code,.ctx .exl{visibility:hidden!important}}
@@ -90,6 +90,7 @@
 <script src="../../shared/admin.js"></script>
 <script src="../../shared/safe.js"></script>
 <script src="../../shared/clsbook.js"></script>
+<script src="../../shared/clsshare.js"></script>
 <script>
 (function(){
   "use strict";
@@ -110,7 +111,7 @@
   var U0 = new URLSearchParams(location.search), Q0 = U0.get("q") || "";
   var cur = /^(board|ext|safe)$/.test(U0.get("tab") || "") ? U0.get("tab") : sessionStorage.getItem(TK) || "board";
   /* 📇 연락처 안의 칸 */
-  var XK = "sbContactSub", XS = /^(class|staff|ext)$/.test(U0.get("sub") || "") ? U0.get("sub") : Q0 ? "ext" : sessionStorage.getItem(XK) || "ext";
+  var XK = "sbContactSub", XS = /^(class|head|staff|ext)$/.test(U0.get("sub") || "") ? U0.get("sub") : Q0 ? "ext" : sessionStorage.getItem(XK) || "ext";
   if(U0.get("tab") || Q0) try{ history.replaceState(null, "", location.pathname); }catch(e){}
 
   /* ── v2.7 왼쪽 쌤비 아래 검색창(shared/sbbar.js)과 연결: 보고 있는 칸에 따라 찾는 곳이 바뀜 ──
@@ -153,7 +154,7 @@
     var d = DW(), q = sq(); if(q && d && !/^\d{1,4}$/.test(q)) d.find(q);
   };
   function setProv(){
-    window.TT_SBFIND_P = cur === "board" ? PB : cur === "ext" ? (XS === "staff" ? PC : XS === "class" ? PN : PE) : cur === "safe" ? PS : PD;
+    window.TT_SBFIND_P = cur === "board" ? PB : cur === "ext" ? (XS === "staff" ? PC : XS === "class" ? PN : XS === "head" ? PH : PE) : cur === "safe" ? PS : PD;
     if(PD === window.TT_SBFIND_P){ PD.key = cur; var t = tabs().filter(function(x){ return x.k === cur; })[0]; PD.ph = "이 문서에서 찾기" + (t ? " · " + t.t.replace(/^★\s*/, "").slice(0, 10) : ""); }
     if(SB()) TT_SBAR.refresh();
   }
@@ -199,6 +200,9 @@
   var PN = {key: "extclass", ph: "우리 반 이름 찾기",
     find: function(q){ var n = window.TT_CLS ? TT_CLS.filter(q) : null; show(n == null ? {n: null, rows: [], note: "우리 반 연락처를 연 뒤 찾을 수 있어요"} : {n: n, rows: [], note: n ? "" : "우리 반에 '" + esc(q) + "'이(가) 없어요"}); },
     clear: function(){ if(window.TT_CLS) TT_CLS.filter(""); }};
+  var PH = {key: "exthead", ph: "받은 반에서 이름 찾기",
+    find: function(q){ var n = window.TT_CLSH ? TT_CLSH.filter(q) : null; show(n == null ? {n: null, rows: [], note: "학년 연락처를 연 뒤 찾을 수 있어요"} : {n: n, rows: [], note: n ? "" : "받은 반에 '" + esc(q) + "'이(가) 없어요"}); },
+    clear: function(){ if(window.TT_CLSH) TT_CLSH.filter(""); }};
   function drawSafe(P){
     var SF = window.TT_SAFE; if(!SF){ P.innerHTML = '<div class="msg">금고를 불러오지 못했어요.</div>'; return; }
     if(SF.room()){ P.innerHTML = '<div class="msg"><b>교실 기기(공용)에서는 금고를 열 수 없어요.</b></div>'; return; }
@@ -278,13 +282,14 @@
   /* ── v2.92 📇 연락처 (PLAN_연락처 1단계) — 내선번호 칸을 넓힘. 교실 기기에서는 내선·대표만 ── */
   function room(){ return !!(window.TT_SAFE && TT_SAFE.room()); }
   function drawContacts(P){
-    var K = room() ? [["ext", "☎ 내선·대표"]] : [["class", "🧑‍🎓 우리 반"], ["staff", "👥 교직원"], ["ext", "☎ 내선·대표"]];
+    var K = room() ? [["ext", "☎ 내선·대표"]] : [["class", "🧑‍🎓 우리 반"], ["head", "🤝 학년"], ["staff", "👥 교직원"], ["ext", "☎ 내선·대표"]];
     if(!K.some(function(k){ return k[0] === XS; })){ XS = "ext"; setProv(); }
     P.innerHTML = '<div class="ctb"><div class="cth" role="tablist" aria-label="연락처 갈래">' + K.map(function(k){ return '<button type="button" role="tab" data-xs="' + k[0] + '"' + (k[0] === XS ? ' class="on" aria-selected="true"' : "") + ">" + k[1] + "</button>"; }).join("")
       + '<span class="sp"></span>' + (XS === "ext" && extOpen() && extPw().url ? '<button type="button" class="lk2" data-xlock>🔒 잠그기</button>' : "") + '</div><div class="ctx" id="ctx"></div></div>';
     var X = $("ctx");
     if(XS === "staff"){ drawSafe(X); return; }
     if(XS === "class"){ if(window.TT_CLS) TT_CLS.render(X); else X.innerHTML = '<div class="msg">우리 반 연락처를 불러오지 못했어요. 새로 고쳐 주세요.</div>'; return; }
+    if(XS === "head"){ if(window.TT_CLSH) TT_CLSH.render(X); else X.innerHTML = '<div class="msg">학년 연락처를 불러오지 못했어요. 새로 고쳐 주세요.</div>'; return; }
     drawExt(X);
   }
   $("pane").addEventListener("click", function(e){
