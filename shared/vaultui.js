@@ -287,12 +287,13 @@
     function tick(){ var d = new Date(); box.querySelector(".ttv-clk").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
       box.querySelector(".ttv-dt").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + "일월화수목금토"[d.getDay()] + "요일"; }
     tick(); setInterval(tick, 10000); mealLine(box.querySelector(".ttv-meal"));
-    function foot(back){ return '<div class="lnk">' + (back ? '<a data-a="back">← 다른 선생님</a>' : '<a data-a="old">ID로 열기</a>') + '<a data-a="crm">' + (LS("ttv_cboard") ? "🖥️ 우리 반 화면" : "🖥️ 교실 화면 만들기") + '</a><a data-a="cfg">기기 설정</a></div>'; }
+    function foot(back){ return '<div class="lnk">' + (back ? '<a data-a="back">← 다른 선생님</a>' : '<a data-a="old">ID로 열기</a>') + '<a data-a="crm">' + (LS("ttv_cboard") ? "🖥️ 우리 반 화면" : "🖥️ 교실 화면 만들기") + '</a>' + (LS("ttv_cboard") ? '<a data-a="auto">⚡ 켜면 바로 실행</a>' : "") + '<a data-a="cfg">기기 설정</a></div>'; }
     function wire(){
       var x;
       if((x = card.querySelector("[data-a=crm]"))) x.onclick = function(){ crm(true); };
       if((x = card.querySelector("[data-a=back]"))) x.onclick = names;
       if((x = card.querySelector("[data-a=cfg]"))) x.onclick = function(){ open(); };
+      if((x = card.querySelector("[data-a=auto]"))) x.onclick = function(){ var go = function(){ if(window.TT_CROOM) TT_CROOM.wizard({step: "auto", cancel: function(){}, done: function(){ crm(false); }}); }; if(window.TT_CROOM) go(); else { var s = document.createElement("script"); s.src = BASE + "shared/croom.js?v=" + TT.VERSION; s.onload = go; document.head.appendChild(s); } };   // v2.85 이미 연결된 교실 기기
       if((x = card.querySelector("[data-a=old]"))) x.onclick = oldForm;
     }
     function names(){
