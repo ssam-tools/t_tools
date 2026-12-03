@@ -195,7 +195,7 @@
     if(c.a === "pick"){ var n = pickNo(); if(!n){ $("sent").textContent = last && last.c ? "학생 수를 몰라 번호를 뽑지 못했어요" : "반을 먼저 골라 주세요 (아래 반 단추)"; return; } c.n = n; pickShow(n); }
     send(c);
   }; });
-  $("gB").onclick = function(){ var t = $("gT").value.trim(); send(t ? {a: "goal", t: t, on: true} : {a: "goal"}); $("gT").value = ""; };
+  $("gB").onclick = function(){ var t = $("gT").value.trim(); send(t ? {a: "goal", g: t, on: true} : {a: "goal"}); $("gT").value = ""; };
   $("pB").onclick = function(){ var p = parseInt($("pT").value, 10); if(p > 0) send({a: "page", p: p}); $("pT").value = ""; };
   $("rB").onclick = function(){ if(last && last.c && TT.notes && TT.notes.quick){ var R = (TT.roster.classes() || []).filter(function(x){ return x.grade * 100 + x.cls === +last.c; })[0]; TT.notes.quick(R ? {cls: R.id, src: "수업 리모컨"} : {src: "수업 리모컨"}); } else if(TT.notes && TT.notes.quick) TT.notes.quick({src: "수업 리모컨"}); };
   function myClasses(){

@@ -1139,7 +1139,7 @@
     return d === 0 ? "다른 반과 같은 진도" : d > 0 ? "다른 반보다 " + d + "쪽 앞섬" : "다른 반보다 " + (-d) + "쪽 늦음";
   }
   function rosterOf(c){ try{ return TT.roster.classes().filter(function(x){ return x.grade * 100 + x.cls === c; })[0] || null; }catch(e){ return null; } }
-  function goalOf(c){ var o = S.goal[c]; return o && o.d === today() ? o.t : ""; }
+  function goalOf(c){ var o = S.goal[c]; return o && o.d === today() && !/^\d{13}$/.test(o.t) ? o.t : ""; }   // v2.89.1 예전 오류로 저장된 시각 숫자는 목표로 보지 않음
   function startCard(){
     var P = $("lpane"), c = st.c, g = gOf(c), l = S.last[c], u = curUnit(), O = others(c), lines = [];
     P.style.setProperty("--c", "#2f6fb5"); P.classList.add("on"); setPen(false); st.sc = true;
@@ -1238,7 +1238,7 @@
     else if(a === "lesson"){ if(!st.lesson && st.c) setLesson(true); }
     else if(a === "timer" && st.lesson){ setMode(3); timer(+cmd.m || 3); }
     else if(a === "pen" && st.lesson){ if(st.mode === 2 || st.mode === 4) setMode(1); setPen(!st.pen); }
-    else if(a === "goal" && st.lesson){ if(cmd.t != null && st.c){ if(String(cmd.t).trim()) S.goal[st.c] = {d: today(), t: String(cmd.t).trim().slice(0, 80)}; save(); } st.goalOn = !!(cmd.on != null ? cmd.on : !st.goalOn); goalBn(); }
+    else if(a === "goal" && st.lesson){ if(cmd.g != null && st.c){ if(String(cmd.g).trim()) S.goal[st.c] = {d: today(), t: String(cmd.g).trim().slice(0, 80)}; save(); } st.goalOn = !!(cmd.on != null ? cmd.on : !st.goalOn); goalBn(); }
     else if(a === "pick"){ var N = studentNos(st.c), n = +cmd.n > 0 ? +cmd.n : (N.length ? N[Math.floor(Math.random() * N.length)] : 0); if(n) pickShow(n); else toast("반 명렬표가 없어 번호를 뽑지 못했어요"); }
     else if(a === "class" && CLS.indexOf(+cmd.c) >= 0){ pick(+cmd.c); if(!st.lesson) setLesson(true); }
     else if(a === "page" && st.c && +cmd.p > 0){ st.pdfPage = toPdf(gOf(st.c), +cmd.p); show(); }
