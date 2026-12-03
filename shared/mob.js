@@ -133,6 +133,7 @@
     var d = new Date(), L = []; try{ L = S.board(d); var e2 = new Date(end); if(e2.getMonth() !== d.getMonth()) L = L.concat(S.board(e2)); }catch(e){}
     return L.filter(function(x){ return x.d >= td && x.d <= end; });
   }
+  var wk = [];
   function findHTML(){
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
     /* ① 오늘 내 수업 */
@@ -150,9 +151,19 @@
     var e7 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6), end = ymd(e7), G7 = myGrades();
     /* v2.60 학사일정 + 업무판을 한 번에 정리 (같은 날 같은 내용 한 줄 · 이어지는 날은 기간) */
     var E = group(cal().filter(function(e){ return e.d >= addD(td, -40) && e.d <= end; }).concat(boardWeek(td, end))).filter(function(g){ return g.to >= td; });
+    /* v2.90 (PLAN_덜어내기) 치운 일정은 빼고, 동그라미로 치우기 · 중요도 표시 */
+    var F0 = window.TT_FOCUS, nGone = 0;
+    if(F0) E = E.filter(function(g){ var hid = F0.hidden(F0.evKey(g.d, g.t), {d: g.d, again: /마감|제출|시험|고사|평가/.test(g.t)}); if(hid) nGone++; return !hid; });
+    wk = E;
+    function fRow(g, i){
+      var row = evRow(g, td, G7, true); if(!F0) return row;
+      var k = F0.evKey(g.d, g.t), lv = F0.level({d: g.d <= td && g.to >= td ? td : g.d, t: g.t, dim: otherGrade(g.t, G7), star: F0.starred(k)});
+      return row.replace('class="r ev', 'class="r lv-' + lv + ' ev').replace(">", '><button type="button" class="fcCk" data-fmk="' + i + '" aria-label="' + esc(g.t) + ' 치우기"></button>');
+    }
     h += '<section class="fc"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="cal">더 보기 ›</button>' : "") + "</h4>";
-    h += E.length ? '<div class="fev">' + E.slice(0, 4).map(function(g){ return evRow(g, td, G7, true); }).join("") + "</div>"
-      : none("이번 주 일정이 없어요.");
+    h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
+      : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
+    if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
     h += "</section>";
     /* v2.80 ④ 📝 내 메모 — 📌 고정 먼저 + 최근, 최대 3줄 · 없으면 칸을 숨김 (적는 곳은 홈 '말로 기록' · 검색창 '- 생각') */
     if(!room()){
@@ -261,6 +272,13 @@
     if(go){ location.href = BASE + go; return; }
     if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "tt") openTT("");
   });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-fmk],[data-fmgone]"); if(!b || !window.TT_FOCUS) return;
+    e.preventDefault();
+    if(b.hasAttribute("data-fmgone")){ TT_FOCUS.open(); return; }
+    var g = wk[+b.getAttribute("data-fmk")]; if(g) TT_FOCUS.hide(TT_FOCUS.evKey(g.d, g.t), {d: g.d});
+  });
+  window.addEventListener("tt-focus-change", function(){ if(HOME) drawHome(); });
   /* 홈 6칸 */
   function write(k){
     if(k === "help"){ if(window.TT_HUB) TT_HUB.open("help"); return; }

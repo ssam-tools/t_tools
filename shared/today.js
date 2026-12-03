@@ -232,12 +232,12 @@
       if(G && home && L){
         var T = G.att || {}, hol = G.holidays || {}, set = G.settings || {}, mon = L.weekStart(td), wk = L.weekDates(mon);
         L.cfg.countApproved = !!set.countApproved;
-        var opt = {weekN: +set.weekN || 3, runN: +set.runN || 2}, need = 0, reps = 0, rep = G.reports || {};
+        var opt = {weekN: +set.weekN || 3, runN: +set.runN || 2}, needIds = [], repIds = [], need = 0, reps = 0, rep = G.reports || {};
         (home.students || []).forEach(function(s){
           var no = String(s.no), w = L.weekStatus(T, hol, no, mon, opt);
           if(w.level !== "ok"){
             var since = [mon].concat(w.runs.map(function(x){ return x.start; })).sort()[0];
-            if(!(G.counsel || []).some(function(c){ return c.sid === no && c.date >= since; })) need++;
+            if(!(G.counsel || []).some(function(c){ return c.sid === no && c.date >= since; })){ need++; needIds.push(no + "|" + since); }
           }
           wk.forEach(function(d){ if(d > td) return; var r = T[d] && T[d][no]; if(!r) return;   // 이번 주 지각·결석
             if(r.t === "A") mark(no, "abs"); else if(L.isTardy(T, hol, no, d)) mark(no, "late"); });
@@ -245,30 +245,30 @@
           Object.keys(T).filter(function(d){ var r = T[d][no]; return r && (r.t === "A" || (r.t === "L" && r.o)); }).sort().forEach(function(d){   // 병결·인정결·인정조퇴·인정지각
             var r0 = T[d][no], k = r0.t === "L" ? "late" : (r0.k === "ok" || r0.k === "early") ? r0.k : "sick";
             if(cur && cur.k === k && (k === "sick" || k === "ok") && L.nextSchoolDay(cur.end, hol) === d) cur.end = d;
-            else{ cur = {k: k, start: d, end: d}; if(!rep[no + "|" + d]) reps++; }
+            else{ cur = {k: k, start: d, end: d}; if(!rep[no + "|" + d]){ reps++; repIds.push(no + "|" + d); } }
           });
         });
         var fl = (G.counsel || []).filter(function(c){ return c.next && !c.done && c.next <= td; });
         fl.forEach(function(c){ if(c.sid != null) mark(String(c.sid), "follow"); });
-        if(need) out.push({ic: "🗣️", t: "상담 필요", n: need + "명", href: "apps/tardy/", lv: "hi", tip: "무단지각 기준에 걸렸는데 상담일지가 없는 학생"});
-        if(fl.length) out.push({ic: "🔁", t: "상담 후속 확인", n: fl.length + "건", href: "apps/tardy/", lv: "mid", tip: "상담 후속 확인일이 된 학생"});
+        if(need) out.push({ic: "🗣️", t: "상담 필요", n: need + "명", href: "apps/tardy/", lv: "hi", tip: "무단지각 기준에 걸렸는데 상담일지가 없는 학생", hk: "sys|counsel", ids: needIds});
+        if(fl.length) out.push({ic: "🔁", t: "상담 후속 확인", n: fl.length + "건", href: "apps/tardy/", lv: "mid", tip: "상담 후속 확인일이 된 학생", hk: "sys|follow", ids: fl.map(function(c){ return c.sid + "|" + c.next; })});
         var since30 = new Date(Date.now() - 30 * 86400000), s30 = ymd(since30), gc = {}, gw = {};   // 보완 2단계: 30일 안 같은 지도 3번 이상
         (G.gd || []).forEach(function(g){ if(g.date >= s30 && String(g.kind).indexOf("칭찬") < 0){ var k = g.sid + "|" + g.kind; gc[k] = (gc[k] || 0) + 1; if(gc[k] >= 3) gw[g.sid] = 1; } });
         var gn = Object.keys(gw).length;
-        if(gn) out.push({ic: "⚡", t: "반복 지도 · 상담 권장", n: gn + "명", href: "apps/tardy/?tab=guide", lv: "mid", tip: "30일 안에 같은 지도를 3번 이상 받은 학생"});
-        try{ var cn = window.TT_CLEAN ? TT_CLEAN.count() : 0; if(cn) out.push({ic: "🧹", t: "청소 당번", n: cn + "명", href: "apps/duty/", lv: "mid", tip: "무단지각·고른 지도·마감 지난 미제출로 쌓인 청소 당번 (1인 1역에서 완료)"}); }catch(e){}
-        if(reps) out.push({ic: "📄", t: "결석신고서", n: reps + "건", href: "apps/tardy/", lv: "mid", tip: "아직 만들지 않은 결석신고서"});
+        if(gn) out.push({ic: "⚡", t: "반복 지도 · 상담 권장", n: gn + "명", href: "apps/tardy/?tab=guide", lv: "mid", tip: "30일 안에 같은 지도를 3번 이상 받은 학생", hk: "sys|repeat", ids: Object.keys(gw)});
+        try{ var cn = window.TT_CLEAN ? TT_CLEAN.count() : 0; if(cn) out.push({ic: "🧹", t: "청소 당번", n: cn + "명", href: "apps/duty/", lv: "mid", tip: "무단지각·고른 지도·마감 지난 미제출로 쌓인 청소 당번 (1인 1역에서 완료)", hk: "sys|clean", num: cn}); }catch(e){}
+        if(reps) out.push({ic: "📄", t: "결석신고서", n: reps + "건", href: "apps/tardy/", lv: "mid", tip: "아직 만들지 않은 결석신고서", hk: "sys|report", ids: repIds});
       }
       /* 제출물: 마감이 지났는데 미제출이 남은 것 (담임 반 학생은 따로 표시) */
-      var Sb = TT.store.get("tt_submit_v1", null), cl = TT.roster.classes(), over = 0;
+      var Sb = TT.store.get("tt_submit_v1", null), cl = TT.roster.classes(), over = 0, overIds = [];
       if(Sb && Array.isArray(Sb.items)) Sb.items.forEach(function(it){
         if(!it.due || it.due >= td) return;
         var c = cl.filter(function(x){ return x.id === it.cls; })[0]; if(!c) return;
         var mk = (Sb.m || {})[it.id] || {}, miss = c.students.filter(function(s){ return !mk[s.no]; });
-        if(miss.length) over++;
+        if(miss.length){ over++; overIds.push(String(it.id)); }
         if(home && c.id === home.id) miss.forEach(function(s){ mark(String(s.no), "sub"); });
       });
-      if(over) out.push({ic: "📦", t: "미제출", n: over + "건", href: "apps/submit/", lv: "hi", tip: "마감이 지났는데 미제출 학생이 있는 제출물"});
+      if(over) out.push({ic: "📦", t: "미제출", n: over + "건", href: "apps/submit/", lv: "hi", tip: "마감이 지났는데 미제출 학생이 있는 제출물", hk: "sys|submit", ids: overIds});
 
       /* 학사일정 D-day: 다가오는 시험(진도 부족과 함께), 방학 */
       var ev = TT.cal.list(td).filter(function(e){ return e.d >= td; });   // v2.61 기간으로 묶은 일정 (시작일 기준 D-day)
@@ -277,15 +277,15 @@
       if(ex){
         var dx = dayDiff(ex.d, td);
         out.push({ic: "📝", t: ex.t + (short ? " · 진도 부족 " + short + "반" : ""), n: dx ? "D-" + dx : "오늘",
-          href: short ? "apps/journal/?tab=progress" : "", lv: short ? "hi" : "dd", tip: md(ex.d) + " " + ex.t + (short ? " — 시험 범위까지 남은 수업이 모자란 반이 있습니다" : "")});
-      }else if(short) out.push({ic: "⏳", t: "진도 부족", n: short + "반", href: "apps/journal/?tab=progress", lv: "hi", tip: "시험 범위까지 남은 수업이 모자란 반"});
+          href: short ? "apps/journal/?tab=progress" : "", lv: short ? "hi" : "dd", tip: md(ex.d) + " " + ex.t + (short ? " — 시험 범위까지 남은 수업이 모자란 반이 있습니다" : ""), hk: TT_FOCUS.evKey(ex.d, ex.t), date: ex.d, again: true, num: short});
+      }else if(short) out.push({ic: "⏳", t: "진도 부족", n: short + "반", href: "apps/journal/?tab=progress", lv: "hi", tip: "시험 범위까지 남은 수업이 모자란 반", hk: "sys|short", num: short});
       var vc = ev.filter(function(e){ return e.k === "off" && /방학/.test(e.t) && e.d >= td && dayDiff(e.d, td) <= 60; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; })[0];
-      if(vc){ var dv = dayDiff(vc.d, td); out.push({ic: "🏖️", t: vc.t, n: dv ? "D-" + dv : "오늘", href: "", lv: "dd", tip: md(vc.d) + " " + vc.t}); }
+      if(vc){ var dv = dayDiff(vc.d, td); out.push({ic: "🏖️", t: vc.t, n: dv ? "D-" + dv : "오늘", href: "", lv: "dd", tip: md(vc.d) + " " + vc.t, hk: TT_FOCUS.evKey(vc.d, vc.t), date: vc.d}); }
 
       /* 연간 업무: 이번 달 남은 일 */
       var Yr = TT.store.get("tt_year_v1", null), t0 = new Date(), ay = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1, cm = t0.getMonth() + 1;
       var ym = Yr && Array.isArray(Yr.items) ? Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).length : 0;
-      if(ym) out.push({ic: "📆", t: TN("year", "", "연간 업무") + " 남음", n: ym + "건", href: "apps/year/", lv: "mid", tip: TN("year", "", "연간 업무") + ": 이번 달에 남은 일"});
+      if(ym) out.push({ic: "📆", t: TN("year", "", "연간 업무") + " 남음", n: ym + "건", href: "apps/year/", lv: "mid", tip: TN("year", "", "연간 업무") + ": 이번 달에 남은 일", hk: "sys|year", ids: Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).map(function(it){ return cm + "|" + it.id; })});
     }catch(err){}
     try{   /* 보완 6단계: 같은 학년 반끼리 진도 차이 2차시 이상 */
       var JG = TT.store.get("tt_journal_v1", null);
@@ -296,7 +296,7 @@
           (byG[g] = byG[g] || []).push({c: +c, n: Math.min(+JG.prog[c].n || 0, N)}); });
         Object.keys(byG).forEach(function(g){ var L = byG[g]; if(L.length < 2) return;
           var mx = Math.max.apply(null, L.map(function(x){ return x.n; })), mn = Math.min.apply(null, L.map(function(x){ return x.n; }));
-          if(mx - mn >= 2) out.push({ic: "⏳", t: g + "학년 진도 차이 (늦은 반 " + L.filter(function(x){ return x.n === mn; }).map(function(x){ return g + "-" + (x.c % 100); }).join("·") + ")", n: (mx - mn) + "차시", href: "apps/journal/?tab=progress", lv: "mid", tip: "같은 학년 반끼리 진도가 2차시 이상 벌어졌어요"}); });
+          if(mx - mn >= 2) out.push({ic: "⏳", t: g + "학년 진도 차이 (늦은 반 " + L.filter(function(x){ return x.n === mn; }).map(function(x){ return g + "-" + (x.c % 100); }).join("·") + ")", n: (mx - mn) + "차시", href: "apps/journal/?tab=progress", lv: "mid", tip: "같은 학년 반끼리 진도가 2차시 이상 벌어졌어요", hk: "sys|gap|" + g, num: mx - mn}); });
       }
     }catch(err){}
 
@@ -310,9 +310,22 @@
         if(s.follow) why.push("상담 후속");
         return {no: no, name: names[no], why: why.join(" / ")};
       });
-    if(lastStu.length) out.unshift({ic: "👀", t: "이번 주 신경 쓸 학생", n: lastStu.length + "명", pop: "stu", lv: "hi", tip: "지각·결석, 미제출, 상담 후속이 겹친 학생 (눌러야 이름이 보입니다)"});
-    return out;
+    if(lastStu.length){ var wk0 = ymd(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 86400000)); out.unshift({ic: "👀", t: "이번 주 신경 쓸 학생", n: lastStu.length + "명", pop: "stu", lv: "hi", tip: "지각·결석, 미제출, 상담 후속이 겹친 학생 (눌러야 이름이 보입니다)", hk: "sys|stu", ids: lastStu.map(function(s){ return wk0 + "|" + s.no; })}); }
+    lastGone = [];
+    return sift(out);
   }
+  /* v2.90 (PLAN_덜어내기) 치운 알림은 빼고, 치운 목록에 따로 모음 */
+  var lastGone = [];
+  function info(x){ return {ids: x.ids, n: x.num, d: x.date, again: x.again}; }
+  function sift(L){
+    return L.filter(function(x){
+      if(!x.hk) x.hk = "sys|" + TT_FOCUS.hash(x.ic + x.t);
+      if(!TT_FOCUS.hidden(x.hk, info(x))) return true;
+      if(!lastGone.some(function(y){ return y.key === x.hk; })) lastGone.push({key: x.hk, label: x.ic + " " + x.t, sub: x.n});
+      return false;
+    });
+  }
+  TT_FOCUS.provide(function(){ homeData(); return lastGone; });
 
   function item(x, i){
     var inner = '<span class="tt">' + x.ic + " " + esc(x.t) + '</span><span class="n">' + esc(x.n) + "</span>";
@@ -930,24 +943,28 @@
     var md0 = null; try{ md0 = mode(); }catch(e){}
     var L = [], k = md0 ? md0.id : "", tmr = ymd(nextSchool(d));
     try{ L = collect(); }catch(e){}
-    if(k === "morning" && TT.roster.home()) L.unshift({ic: "🧭", t: "조회: 출결 확인", n: "지금", href: "apps/tardy/", lv: "hi", tip: "조회 시간 — 지각·결석을 적어 두세요"});
-    if((k === "free" && md0.miss) || k === "week"){ var wm = k === "week" ? weekMiss() : md0.miss; if(wm) L.push({ic: "✏️", t: (k === "week" ? "이번 주 " : "") + "기록 안 한 수업", n: wm + "개", href: "apps/journal/", lv: "hi", tip: "수업 기록에 적어 주세요"}); }
-    if(k === "week"){ var nw = nextWeekEv(); if(nw) L.push({ic: "📅", t: "다음 주 " + nw.t, n: md2(nw.d), href: "", lv: "dd", tip: "다음 주 학사일정"}); }
-    lastItems = L;
+    if(k === "morning" && TT.roster.home()) L.unshift({ic: "🧭", t: "조회: 출결 확인", n: "지금", href: "apps/tardy/", lv: "hi", tip: "조회 시간 — 지각·결석을 적어 두세요", hk: "sys|morning|" + td});
+    if((k === "free" && md0.miss) || k === "week"){ var wm = k === "week" ? weekMiss() : md0.miss; if(wm) L.push({ic: "✏️", t: (k === "week" ? "이번 주 " : "") + "기록 안 한 수업", n: wm + "개", href: "apps/journal/", lv: "hi", tip: "수업 기록에 적어 주세요", hk: "sys|miss|" + k + "|" + td, num: wm}); }
+    if(k === "week"){ var nw = nextWeekEv(); if(nw) L.push({ic: "📅", t: "다음 주 " + nw.t, n: md2(nw.d), href: "", lv: "dd", tip: "다음 주 학사일정", hk: TT_FOCUS.evKey(nw.d, nw.t), date: nw.d}); }
+    L = lastItems = sift(L);
     var A = lastAuto = window.TTAuto ? TTAuto.ready() : [];
     var cd = closeDay(), lim = k === "close" ? tmr : ymd(addDays(d, 1));
     var BG = bagLoad().items.filter(function(x){ return !x.done && x.date <= cd; });
     var MY = myTodos(), myNow = MY.filter(function(x){ return x.date && x.date <= td; }), mySoon = MY.filter(function(x){ return x.date && x.date > td && x.date <= lim; }), myNo = MY.filter(function(x){ return !x.date; });
     function sortD(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
-    function C(x){ return {kind: "item", ic: x.ic, t: x.t, n: x.n, lv: x.lv || "mid", menu: MOF[x.ic] || "school", href: x.href || "", pop: x.pop || "", tip: x.tip || ""}; }
-    function Bg(x){ return {kind: "bag", id: x.id, ic: x.date < td ? "⏰" : "📣", t: x.text, n: x.date > td ? dLabel(x.date) : "종례", lv: "hi", menu: "homeroom", tip: "종례 때 전할 말"}; }
-    function My(x){ return {kind: "todo", id: x.id, ic: "📝", t: x.text, n: !x.date ? "" : x.date < td ? "지남" : x.date === td ? "오늘" : x.date === tmr ? "내일" : dLabel(x.date), lv: x.date && x.date <= td ? "hi" : "mid", menu: "", tip: "내 할 일 (나만 보기)"}; }
-    function Au(x, i){ return {kind: "auto", i: i, ic: x.r.icon || "✨", t: (x.o && x.o.name) || x.r.name, n: (x.o && x.o.n) || "준비됨", lv: "rd", menu: "", tip: "쌤 노트가 준비해 둔 일 · 눌러서 확인 → 복사·인쇄·저장"}; }
+    function C(x){ var s = TT_FOCUS.starred(x.hk); return {kind: "item", ic: x.ic, t: x.t, n: x.n, lv: x.lv || "mid", menu: MOF[x.ic] || "school", href: x.href || "", pop: x.pop || "", tip: x.tip || "", hk: x.hk, hi: info(x), star: s,
+      imp: TT_FOCUS.level({t: x.t, d: x.date, star: s, now: x.lv === "hi" && /^(오늘|지남|종례|지금|D-[01])$/.test(String(x.n))})}; }
+    function Bg(x){ return {imp: x.date <= td ? "now" : "soon", kind: "bag", id: x.id, ic: x.date < td ? "⏰" : "📣", t: x.text, n: x.date > td ? dLabel(x.date) : "종례", lv: "hi", menu: "homeroom", tip: "종례 때 전할 말"}; }
+    function My(x){ var s = TT_FOCUS.starred("todo|" + x.id); return {hk: "todo|" + x.id, star: s, imp: x.date && x.date <= td ? "now" : TT_FOCUS.level({t: x.text, d: x.date, star: s}), kind: "todo", id: x.id, ic: "📝", t: x.text, n: !x.date ? "" : x.date < td ? "지남" : x.date === td ? "오늘" : x.date === tmr ? "내일" : dLabel(x.date), lv: x.date && x.date <= td ? "hi" : "mid", menu: "", tip: "내 할 일 (나만 보기)"}; }
+    function Au(x, i){ var s = TT_FOCUS.starred("auto|" + x.k); return {hk: "auto|" + x.k, hi: {}, star: s, imp: s ? "soon" : "", kind: "auto", i: i, ic: x.r.icon || "✨", t: (x.o && x.o.name) || x.r.name, n: (x.o && x.o.n) || "준비됨", lv: "rd", menu: "", tip: "쌤 노트가 준비해 둔 일 · 눌러서 확인 → 복사·인쇄·저장"}; }
     var hi = L.filter(function(x){ return x.lv === "hi"; }), mid = L.filter(function(x){ return x.lv !== "hi" && x.lv !== "dd"; }), dd = L.filter(function(x){ return x.lv === "dd"; });
     /* v2.12.3 내가 적은 일(내 할 일 · 종례 때 전할 말)을 맨 위에, 그 아래 쌤 노트가 저절로 챙긴 일 */
-    var tasks = myNow.sort(sortD).map(My).concat(BG.sort(sortD).map(Bg), mySoon.sort(sortD).map(My), myNo.map(My), hi.map(C), A.map(Au), mid.map(C), dd.map(C));
+    function rank(x){ return x.imp === "now" ? 0 : x.imp === "soon" ? 1 : 2; }
+    function byImp(a){ return a.map(function(x, i){ return [x, i]; }).sort(function(p, q){ return rank(p[0]) - rank(q[0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
+    var AU = A.map(Au).filter(function(x){ if(!TT_FOCUS.hidden(x.hk)) return true; lastGone.push({key: x.hk, label: "✨ " + x.t, sub: x.n}); return false; });
+    var tasks = byImp(myNow.sort(sortD).map(My).concat(BG.sort(sortD).map(Bg), mySoon.sort(sortD).map(My), myNo.map(My))).concat(byImp(hi.map(C).concat(AU, mid.map(C), dd.map(C))));
     var evs = TT.cal.days(td, td).map(function(e){ return e.t + (e.from !== e.to ? " (" + TT.cal.when({d: e.from, to: e.to}, {dow: false}) + ")" : ""); });   // v2.61 같은 날 중복 없이
-    return {now: now, tasks: tasks, events: evs, mode: md0 ? md0.id : "", modeLabel: md0 ? md0.label : "", close: weekday ? closeMin(w) : 0, later: MY.length - myNow.length - mySoon.length - myNo.length};
+    return {gone: lastGone.length, now: now, tasks: tasks, events: evs, mode: md0 ? md0.id : "", modeLabel: md0 ? md0.label : "", close: weekday ? closeMin(w) : 0, later: MY.length - myNow.length - mySoon.length - myNo.length};
   }
   function homeAct(x, anchor){
     if(!x) return;
@@ -963,6 +980,8 @@
   }
   function homeDone(x){
     if(!x) return;
+    if(x.kind === "item" || x.kind === "auto"){ TT_FOCUS.hide(x.hk, x.hi); render(); return; }
+    if(x.kind === "autos"){ var U = (x.list || []).map(function(y){ return TT_FOCUS.hide(y.hk, {}, true); }); TT.ui.toast("치웠어요 🧹", function(){ U.reverse().forEach(function(u){ u(); }); }); return; }
     if(x.kind === "bag"){
       var d = bagLoad(); d.items.forEach(function(y){ if(y.id === x.id) y.done = true; }); bagSave(d); render(); window.dispatchEvent(new Event("tt-home-change"));
       TT.ui.toast("종례 바구니에서 뺐습니다.", function(){ var d2 = bagLoad(); d2.items.forEach(function(y){ if(y.id === x.id) y.done = false; }); bagSave(d2); render(); window.dispatchEvent(new Event("tt-home-change")); });

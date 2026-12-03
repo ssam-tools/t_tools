@@ -11,7 +11,7 @@
   var host = document.getElementById("sbHome"); if(!host) return;
   var R = document.documentElement, ART = window.TT_SBART;
   var MAX = 5, st = {listen: false, more: false};
-  function fitMax(){ var h = window.innerHeight; MAX = h < 700 ? 4 : h < 860 ? 5 : 7; }   // 스크롤 없이: 화면 높이에 맞춰 할 일 줄 수
+  function fitMax(){ var h = window.innerHeight; MAX = h < 700 ? 4 : 5; }   // 스크롤 없이: 화면 높이에 맞춰 할 일 줄 수
   fitMax(); window.addEventListener("resize", function(){ soon(); });
   var DOW = "일월화수목금토";
 
@@ -132,7 +132,7 @@
       used = urg[0]; b.kind = "urgent"; b.lab = "오늘 꼭 챙길 일";
       b.head = used.t; b.sub = urg.length > 1 ? "급한 일이 " + urg.length + "개 있어요." : (used.tip || "");
       act("지금 하기", function(){ TT_TODAY.act(used, document.getElementById("sbBarOwl")); }, 1);
-      if(used.kind === "todo" || used.kind === "bag"){ var u0 = used; act("끝냈어요", function(){ TT_TODAY.done(u0); }); }
+      var u0 = used; act(used.kind === "todo" || used.kind === "bag" ? "끝냈어요" : "치우기", function(){ TT_TODAY.done(u0); setTimeout(render, 60); });
     }else{
       b.lab = {paper: "알림", coffee: "좋은 아침", spoon: "점심시간", stamp: "오늘 마무리", night: "쉬어 가요", redpen: "시험 기간", calendar: "다가오는 날", alarm: "오늘 꼭"}[P.item] || "지금";
       if(P.item === "stamp" && J && !J.stamped()) act("퇴근 도장 쾅", function(){ J.stamp(); setTimeout(render, 300); }, 1);
@@ -150,7 +150,6 @@
     /* 놓친 것: 기록 안 한 수업 + 오늘 꼭 할 일 (머리에 올린 것 빼고, 3개까지) */
     if(mi && !headMiss && wk){ BC.push(function(){ location.href = "apps/journal/"; }); b.miss.push([mi.count > 1 ? "기록 안 한 수업 " + mi.count : mi.n + "교시 " + mi.cls + " 기록", BC.length - 1]); }
     if(mi && wk) T.forEach(function(x){ if(/기록 안 한 수업/.test(x.t)) briefKeys[tKey(x)] = 1; });   // 같은 일이 할 일 목록에 또 나오지 않게
-    urg.forEach(function(x){ if(x === used || b.miss.length >= 3) return; BC.push(function(){ TT_TODAY.act(x, document.getElementById("sbBarOwl")); }); b.miss.push([x.t + (x.n && x.n !== "오늘" ? " · " + x.n : ""), BC.length - 1]); briefKeys[tKey(x)] = 1; });
     if(used) briefKeys[tKey(used)] = 1;
     /* v2.84 (PLAN_교실화면 7단계) 우리 반 칠판 한 줄: "3-1 칠판 · 알림 2 · 게시물 3" → 누르면 우리 반 칠판 */
     try{ var CBo = window.TT_CBOARD, bc = CBo && !TT.classroom ? CBo.myCls() : 0;
@@ -207,33 +206,34 @@
   var cur = [];
   var HOT = /^(오늘|지남)$/;   // 강조색은 오늘·지난 일에만
   function row(x, i){
-    var can = x.kind === "bag" || x.kind === "todo", hot = x.lv === "hi" && HOT.test(String(x.n));
-    var lead = can ? '<button type="button" class="ck" data-done="' + i + '" aria-label="' + esc(x.t) + ' 끝냈어요" title="끝냈어요"></button>' : '<span class="ico" aria-hidden="true">' + (ART && ART.toolIcon ? ART.toolIcon("", x.ic, 18) : esc(x.ic)) + "</span>";
+    var can = true, hot = x.lv === "hi" && HOT.test(String(x.n));
+    var lead = can ? '<button type="button" class="ck" data-done="' + i + '" aria-label="' + esc(x.t) + (x.kind === "bag" || x.kind === "todo" ? ' 끝냈어요" title="끝냈어요' : ' 치우기" title="치우기 (원본은 그대로)') + '"></button>' : '<span class="ico" aria-hidden="true">' + (ART && ART.toolIcon ? ART.toolIcon("", x.ic, 18) : esc(x.ic)) + "</span>";
     var go = x.kind === "auto" || x.kind === "autos" || x.pop || x.href || x.kind === "todo";
     var sub = "";
     var body = '<span class="tx"><b>' + esc(x.t) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
     var mine = x.kind === "todo" || x.kind === "bag";                // v2.12.3 내가 적은 일 / 쌤 노트가 챙긴 일 구분
     var sep = !mine && i > 0 && cur[i - 1] && (cur[i - 1].kind === "todo" || cur[i - 1].kind === "bag") ? '<li class="sbSep" aria-hidden="true"><span>🦉 쌤 노트가 챙긴 일</span></li>' : "";
-    return sep + '<li class="sbRow ' + esc(x.kind) + (mine ? " mine" : " sys") + (hot ? " hot" : "") + '" title="' + esc(x.tip || "") + '">' + lead
+    return sep + '<li class="sbRow ' + esc(x.kind) + (mine ? " mine" : " sys") + (hot ? " hot" : "") + (x.imp ? " lv-" + x.imp : "") + '" title="' + esc(x.tip || "") + '">' + lead
       + (go ? '<button type="button" class="go" data-go="' + i + '">' + body + "</button>" : '<span class="go">' + body + "</span>")
-      + '<span class="n">' + esc(x.n || "") + "</span></li>";
+      + '<span class="n">' + esc(x.n || "") + "</span>" + (x.hk ? '<button type="button" class="fcSt' + (x.star ? " on" : "") + '" data-star="' + i + '" aria-pressed="' + !!x.star + '" title="중요 표시">★</button>' : "") + "</li>";
   }
   function group(T){                                                   // "준비됨"은 여러 개면 한 줄로
     var A = T.filter(function(x){ return x.kind === "auto"; });
     if(A.length < 2) return T;
     var at = T.indexOf(A[0]), out = T.filter(function(x){ return x.kind !== "auto"; });
-    out.splice(at, 0, {kind: "autos", ic: "✨", t: "쌤 노트가 준비해 둔 일 " + A.length + "개", n: "확인 ›", lv: "rd"});
+    out.splice(at, 0, {list: A, kind: "autos", ic: "✨", t: "쌤 노트가 준비해 둔 일 " + A.length + "개", n: "확인 ›", lv: "rd"});
     return out;
   }
-  function tasks(T){
+  function tasks(T, gone){
     T = cur = group(T);
+    var gb = gone ? '<button type="button" class="fcMore" data-gone title="치운 것 보기·되살리기">🧹 치운 것 ' + gone + "</button>" : "";
     var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, d = new Date(), wk = d.getDay() >= 1 && d.getDay() <= 5;
-    var hd = '<div class="sbTh"><h2>오늘 할 일 <span class="c">' + T.length + '</span></h2>'
+    var hd = '<div class="sbTh"><h2>오늘 할 일 <span class="c">' + T.length + '</span></h2>' + gb
       + '<button type="button" class="sbAdd" data-add title="할 일이나 종례 때 전할 말 적기">' + ic(I.plus, 16) + "적기</button></div>";
     if(!T.length){
       var stamped = J && J.stamped(), can = J && wk && d.getHours() >= 12;
-      if(!stamped && !can) return hd.replace("</h2>", '</h2><span class="sbNone">지금 챙길 일이 없어요</span>');   // 빈 상자 대신 한 줄
-      return hd + '<div class="sbDone"><div class="stp' + (stamped ? " on" : "") + '" aria-hidden="true">퇴근</div><div><b>' + (stamped ? "오늘 퇴근 도장 쾅!" : "지금 챙길 일이 없어요") + "</b><small>"
+      if(!stamped && !can) return hd.replace("</h2>", '</h2><span class="sbNone">' + (gone ? "깔끔해요! 🦉" : "지금 챙길 일이 없어요") + "</span>");   // 빈 상자 대신 한 줄
+      return hd + '<div class="sbDone"><div class="stp' + (stamped ? " on" : "") + '" aria-hidden="true">퇴근</div><div><b>' + (stamped ? "오늘 퇴근 도장 쾅!" : gone ? "깔끔해요! 🦉" : "지금 챙길 일이 없어요") + "</b><small>"
         + (stamped ? "이번 달 " + J.monthStamps() + "개" : can ? "" : "") + "</small></div>"
         + (J && (stamped || can) ? '<button type="button" class="sbBtn' + (stamped ? "" : " p") + '" data-stamp>' + (stamped ? "도장판 보기" : "퇴근 도장") + "</button>" : "") + "</div>";
     }
@@ -433,7 +433,7 @@
     host.innerHTML = '<div class="sbWrap">'
       + (TT.classroom ? '<div class="sbNowWrap">' + nowCard(H.now) + "</div>" : "")      // v2.44: 지금 수업·놓친 기록은 쌤비 브리핑(말풍선)이 맡음
       + (TT.classroom ? "" : phQuick())
-      + (TT.classroom ? "" : '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; })) + "</section>") + "</div>";
+      + (TT.classroom ? "" : '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; }), H.gone) + "</section>") + "</div>";
     if(window.TT_SBSIDE) TT_SBSIDE.render();
     var shown = Math.min(MAX, cur.length);
     if(!st.more && window.innerWidth > 760 && shown > 2 && document.documentElement.scrollHeight > window.innerHeight + 2){ MAX = shown - 1; render(); }   // 넘치면 한 줄씩 줄여 스크롤 없이
@@ -447,6 +447,8 @@
     if(t.hasAttribute("data-mid")){ var it = mid[+t.dataset.mid]; if(it && it.el) it.el.click(); return; }
     if(t.hasAttribute("data-open")){ openG[t.dataset.open] = 1; render(); return; }
     if(t.hasAttribute("data-go")){ var x = cur[+t.dataset.go]; if(x && x.kind === "autos"){ if(window.TTAuto) TTAuto.list(); } else TT_TODAY.act(x, t); return; }
+    if(t.hasAttribute("data-star")){ var sx = cur[+t.dataset.star]; if(sx && sx.hk) TT_FOCUS.star(sx.hk); return; }
+    if(t.hasAttribute("data-gone")){ TT_FOCUS.open(); return; }
     if(t.hasAttribute("data-done")){ TT_TODAY.done(cur[+t.dataset.done]); return; }
     if(t.hasAttribute("data-more")){ st.more = !st.more; render(); return; }
     if(t.hasAttribute("data-add")){ if(window.TT_FIND) TT_FIND.open("할 일: "); return; }
