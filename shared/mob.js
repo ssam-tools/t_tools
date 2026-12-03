@@ -1,6 +1,7 @@
 /* 쌤 노트 v2.56 · 📱 휴대폰 화면 (PLAN_모바일)
    휴대폰의 할 일은 두 가지: ① 언제 어디서나 적기 ② 학교 정보 빠르게 찾기. 휴대성 · 아주 간단하게.
    - 아래 탭 3칸: 🏠 홈 · 🔎 찾기(#find) · ☰ 전체(#all) — 첫 화면(index.html)에서만
+   - v2.106 옆으로 밀면 탭이 바뀜(양 끝 순환) · 올라온 판은 아래로 밀어 닫기
    - v2.59 홈 = 할 것(브리핑 · 6칸 · 오늘 할 일) / 찾기 = 볼 것(오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩, 적으면 검색 결과)
    - 도구 화면: 위쪽 쌤비·검색창·메뉴 줄 대신 얇은 한 줄 [‹ 도구 이름 ……… 🔎] — 뒤로 가면 원래 탭으로
    - 홈 6칸은 shared/sbhome.js(phQuick)가 그리고, 누르면 여기서 처리합니다.
@@ -27,7 +28,7 @@
     if(!sh){
       sh = document.createElement("dialog"); sh.className = "mobSh"; sh.setAttribute("aria-label", "정보");
       sh.addEventListener("click", function(e){ if(e.target === sh || (e.target.closest && e.target.closest("[data-mx]"))) sh.close(); });
-      document.body.appendChild(sh);
+      document.body.appendChild(sh); pullClose(sh);
     }
     sh.innerHTML = '<div class="shHd"><b>' + title + '</b><button type="button" data-mx aria-label="닫기">✕</button></div><div class="shBd">' + body + "</div>";
     if(!sh.open) sh.showModal();
@@ -208,6 +209,8 @@
     if(!nav){ nav = document.createElement("nav"); nav.id = "mobNav"; nav.setAttribute("aria-label", "휴대폰 메뉴"); document.body.appendChild(nav); }
     nav.hidden = false; nav.innerHTML = navHTML();
     var v = view(); R.setAttribute("data-mv", v);
+    nav.style.setProperty("--mi", TABS.map(function(t){ return t[0]; }).indexOf(v));   // v2.106 탭 표시가 미끄러져 따라감
+    hintLater();
     if(!box){ box = document.createElement("div"); box.id = "mobView"; var hero = document.getElementById("sbHero"); (hero && hero.parentNode ? hero.parentNode : document.body).insertBefore(box, hero ? hero.nextSibling : null); }
     box.hidden = v === "write";
     box.innerHTML = v === "find" ? findHTML() : v === "all" ? allHTML() : "";
@@ -249,6 +252,105 @@
   var tT = 0;
   if(!HOME) new MutationObserver(function(){ clearTimeout(tT); tT = setTimeout(tidy, 120); }).observe(document.documentElement, {childList: true, subtree: true});
 
+  function goTab(id){
+    var h = id === "write" ? "" : id;
+    if(view() !== id){ if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search); }
+    drawHome(); window.scrollTo(0, 0);
+  }
+
+  /* ── v2.106 옆으로 밀어 탭 바꾸기 (홈 ↔ 찾기 ↔ 전체, 양 끝은 순환) ──
+     왼쪽으로 밀면 오른쪽 탭, 오른쪽으로 밀면 왼쪽 탭. 첫 화면의 세 탭에서만.
+     입력칸 · 가로로 넘기는 영역 · 떠 있는 창에서는 하지 않고, 화면 맨 가장자리는 휴대폰의 '뒤로 가기'에 양보합니다. */
+  var EDGE = 24, sw = null;
+  function blocked(el){
+    if(document.querySelector("dialog[open]")) return true;
+    if(!el || !el.closest || el.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog,[role="dialog"],canvas,[data-noswipe]')) return true;
+    for(; el && el !== document.body && el !== R; el = el.parentElement){
+      var c = getComputedStyle(el);
+      if(c.position === "fixed" && el.id !== "mobNav") return true;
+      if(/(auto|scroll)/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 4) return true;
+    }
+    return false;
+  }
+  function slide(dir){
+    var L = ["sbHero", "mobView", "sbHome"].map(function(i){ return document.getElementById(i); }).filter(function(e){ return e && e.offsetParent; });
+    L.filter(function(e){ return !L.some(function(p){ return p !== e && p.contains(e); }); }).forEach(function(e){
+      if(e.animate) e.animate([{transform: "translateX(" + (dir * 48) + "px)", opacity: .25}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.2,.8,.3,1)"});
+    });
+  }
+  function step(dir){
+    var ids = TABS.map(function(t){ return t[0]; }), id = ids[(ids.indexOf(view()) + dir + ids.length) % ids.length];
+    try{ sessionStorage.setItem("mob_from", id); }catch(x){}
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    goTab(id); if(!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches)) slide(dir);
+    hintDone();
+  }
+  if(HOME){
+    document.addEventListener("touchstart", function(e){
+      sw = null; if(!ph() || e.touches.length !== 1) return;
+      var p = e.touches[0]; if(p.clientX < EDGE || p.clientX > window.innerWidth - EDGE || blocked(e.target)) return;
+      sw = {x: p.clientX, y: p.clientY, at: Date.now(), side: false};
+    }, {passive: true});
+    document.addEventListener("touchmove", function(e){
+      if(!sw) return; if(e.touches.length !== 1){ sw = null; return; }
+      var dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+      if(!sw.side){
+        if(Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)){ sw = null; return; }   // 위아래 스크롤
+        if(Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6) sw.side = true;
+      }
+      if(sw.side && e.cancelable) e.preventDefault();
+    }, {passive: false});
+    document.addEventListener("touchend", function(e){
+      var s = sw; sw = null; if(!s || !s.side) return;
+      var dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y, quick = Date.now() - s.at < 300;
+      if(Math.abs(dx) < (quick ? 50 : 90) || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      if(e.cancelable) e.preventDefault();                                             // 민 손가락이 '누르기'가 되지 않게
+      step(dx < 0 ? 1 : -1);
+    }, {passive: false});
+    document.addEventListener("touchcancel", function(){ sw = null; }, {passive: true});
+  }
+
+  /* 처음 한 번만: 쌤비의 밀기 안내 */
+  var HK = "tt_swipe_hint_v1", hint = null, hintT = 0;
+  function seen(){ try{ return !!localStorage.getItem(HK); }catch(e){ return true; } }
+  function hintDone(){ clearTimeout(hintT); try{ localStorage.setItem(HK, "1"); }catch(e){} if(hint){ hint.remove(); hint = null; } }
+  function hintLater(){
+    if(hint || hintT || seen()) return;
+    hintT = setTimeout(function(){
+      hintT = 0;
+      if(!ph() || seen()) return;
+      if(document.hidden || document.querySelector("dialog[open]")){ hintLater(); return; }   // 다른 창이 닫힌 뒤에
+      hint = document.createElement("button"); hint.type = "button"; hint.id = "mobHint";
+      hint.innerHTML = '<i aria-hidden="true">🦉</i><span><b>옆으로 밀어 보세요 ↔</b>홈 · 찾기 · 전체가 빙글 돌아요</span><em aria-hidden="true">✕</em>';
+      hint.onclick = hintDone; document.body.appendChild(hint);
+      hintT = setTimeout(hintDone, 9000);
+    }, 1500);
+  }
+
+  /* 아래에서 올라온 판: 맨 위에서 아래로 밀면 닫힘 */
+  function pullClose(d){
+    var p = null;
+    function back(){ d.style.transition = "transform .18s"; d.style.transform = ""; }
+    d.addEventListener("touchstart", function(e){
+      p = null; if(e.touches.length !== 1 || e.target.closest("input,textarea,select")) return;
+      if(!e.target.closest(".shHd") && d.scrollTop > 0) return;
+      p = {x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false}; d.style.transition = "none";
+    }, {passive: true});
+    d.addEventListener("touchmove", function(e){
+      if(!p) return;
+      var dx = e.touches[0].clientX - p.x, dy = e.touches[0].clientY - p.y;
+      if(!p.on){ if(dy > 8 && dy > Math.abs(dx)) p.on = true; else if(dy < -8 || Math.abs(dx) > 12){ p = null; return; } else return; }
+      p.dy = Math.max(0, dy); d.style.transform = "translateY(" + p.dy + "px)"; if(e.cancelable) e.preventDefault();
+    }, {passive: false});
+    function end(e){
+      if(!p) return; var s = p; p = null;
+      if(s.on && e.type === "touchend" && s.dy > 90){ if(e.cancelable) e.preventDefault(); d.close(); d.style.transform = ""; }
+      else back();
+    }
+    d.addEventListener("touchend", end, {passive: false}); d.addEventListener("touchcancel", end, {passive: true});
+    d.addEventListener("close", function(){ p = null; d.style.transform = ""; });
+  }
+
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
     if(!ph()) return;
@@ -260,7 +362,7 @@
     }
     if(a.dataset.mt){                                                    // 탭
       try{ sessionStorage.setItem("mob_from", a.dataset.mt); }catch(x){}
-      if(HOME){ e.preventDefault(); var h = a.dataset.mt === "write" ? "" : a.dataset.mt; if(view() !== a.dataset.mt){ if(h) location.hash = h; else history.pushState(null, "", location.pathname + location.search); } drawHome(); window.scrollTo(0, 0); }
+      if(HOME){ e.preventDefault(); goTab(a.dataset.mt); }
       return;
     }
     try{ sessionStorage.setItem("mob_from", view()); }catch(x){}
