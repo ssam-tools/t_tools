@@ -122,6 +122,7 @@
       b.sub = mi.now ? "이번 차시: " + mi.now : "수업 기록에 한 줄 남겨요.";
       if(mi.now && mi.now !== "모든 차시 완료") act("‘" + mi.now + "’ 마침", function(){ TTFollow.plusOneNow(+mi.n); setTimeout(render, 250); }, 1);
       act("직접 적기", null, !mi.now, "apps/journal/");
+      if(mi.c && TT.notes && !TT.classroom) act("⏱️ 1분 기록", function(){ TT.notes.quick({cc: mi.c, min1: true}); });
     }else if(nxt && wk && nxt.left <= 10){
       b.kind = "class"; b.lab = "곧 수업 · " + nxt.left + "분 뒤";
       b.head = clsLine(nxt.n, nxt.cls, nxt.subj);
@@ -162,7 +163,10 @@
         else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["🛠️ 내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
         if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["🧰 나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
       } }catch(e){}
-    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; }
+    /* 📅 생기부 마감 한 줄: 기록 적은 학생 · 남은 날 → 누르면 생기부 도우미 [마감] */
+    try{ var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;
+      if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")", BC.length - 1]; } }catch(e){}
+    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; }
     return b;
   }
 

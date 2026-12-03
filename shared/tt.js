@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.103.1";
+  var VERSION = "2.104.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -971,6 +971,20 @@ var TT = (function(){
       list: function(k){ return load().recs.filter(function(r){ return !k || r.k === k; }).sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : b.at - a.at; }); },
       count: function(){ var c = {}; load().recs.forEach(function(r){ c[r.k] = (c[r.k] || 0) + 1; }); return c; },
       lessonNow: lessonNow, fromJournal: fromJournal,
+      /* 📅 생기부 마감(생기부 도우미 [마감] 탭에서 정함): 홈 브리핑·쌤비 주머니가 함께 씀. 마감일이 없거나 3일 넘게 지나면 null */
+      dueInfo: function(){
+        if(classroom) return null;
+        var D = store.get("tt_saeteuk_v1", null), u = D && D.due; if(!u || !u.d) return null;
+        var c = roster.classes().filter(function(x){ return x.id === u.cls; })[0] || roster.home();
+        if(!c || !c.students || !c.students.length) return null;
+        var days = Math.round((new Date(u.d + "T00:00:00") - new Date(ymd() + "T00:00:00")) / 864e5); if(days < -3) return null;
+        var area = u.area || "beh", need = D.few || 2, n = {};
+        load().recs.forEach(function(r){ if(r.area === area && r.src !== "지도·상담" && !r.plain) n[r.k] = (n[r.k] || 0) + 1; });
+        var few = 0, left = 0;
+        c.students.forEach(function(s){ var k = key(c, s), e = ((D.drafts || {})[k] || {})[area] || {}; if((n[k] || 0) < need) few++; if(!(e.ok && e.t) && !(D.skip || {})[k + "|" + area]) left++; });
+        var p = u.d.split("-");
+        return {cls: c, area: area, days: days, few: few, left: left, total: c.students.length, date: (+p[1]) + "월 " + (+p[2]) + "일", dday: days > 0 ? "D-" + days : days ? "마감 지남" : "D-day"};
+      },
       /* 화면(빠른 기록·학생 카드)은 shared/notes.js 가 채웁니다. */
       quick: function(o){ withUI(function(){ TT.notesUI.quick(o || {}); }); },
       card: function(c, s){ withUI(function(){ TT.notesUI.card(c, s); }); }

@@ -156,6 +156,40 @@
   .ev{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:8px}
   .ev li{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px;line-height:1.55}
   .ev li small{display:block;color:var(--sub);font-size:12px;margin-top:2px}.ev li.none{border-color:#e0a100;background:var(--star-soft)}
+  /* 모으기 | 쓰기 | 마감 */
+  #tabs{flex:none}#tabs button{padding:7px 9px;font-size:13px}
+  @media (min-width:901px){#mTree,#mDue,#mWrite{display:none}}
+  @media (min-width:901px) and (max-width:1699px){ header .bar{gap:5px}header .bar #areas button{padding-left:7px;padding-right:7px;font-size:13px}header .bar > .btn{padding-left:8px;padding-right:8px;font-size:13px}#clsSel{max-width:148px;font-size:13px;padding-left:6px;padding-right:2px}#tabs button{padding:7px 6px} }
+  main .xcol{display:none}
+  main[data-t=gather] .col:nth-of-type(3){display:none}
+  main[data-t=gather] #treeCol{display:flex}
+  main[data-t=due]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  main[data-t=due] .col{display:none}
+  main[data-t=due] #dueCol{display:flex}
+  .tsum{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);justify-content:center}.tsum b{color:var(--ink)}
+  .tree{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center}
+  .crown{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(2px,.8vh,7px);background:radial-gradient(ellipse 52% 54% at 50% 48%,#e3f2e2 0 96%,transparent 100%);overflow:auto}
+  .crown .br{display:flex;justify-content:center;gap:clamp(2px,.5vw,6px)}
+  .leaf{font:inherit;width:clamp(30px,5.4vh,50px);height:clamp(28px,5vh,46px);border-radius:60% 12% 60% 12%;border:1.5px dashed #b9a58c;background:#fff;color:#7a6a55;font-size:12.5px;font-weight:800;cursor:pointer;padding:0;transition:transform .15s}
+  .leaf.y{border:1.5px solid #a9cf7a;background:#dcefc0;color:#3f5d18}
+  .leaf.g{border:1.5px solid #2f8a4c;background:#3f9d5c;color:#fff}
+  .leaf.ok{border:1.5px solid #c9566b;background:#e0687d;color:#fff;border-radius:50%}
+  .leaf:hover,.leaf:focus-visible{transform:scale(1.18) rotate(-6deg)}
+  .leaf[aria-current=true]{outline:3px solid var(--accent);outline-offset:1px}
+  .trunk{flex:none;width:26px;height:clamp(18px,5vh,46px);background:#9b7653;border-radius:4px 4px 0 0}
+  .soil{flex:none;width:70%;height:7px;border-radius:999px;background:#d9c7ae}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--sub)}.legend i{display:inline-block;width:11px;height:11px;margin-right:3px;vertical-align:-1px}.legend .leaf{width:11px;height:11px;cursor:default}
+  .duebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .duebar input[type=date]{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+  .duebar .btn,.dueacts .btn{padding:6px 11px;font-size:13px}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:none}
+  .tiles div{border:1px solid var(--line);border-radius:12px;padding:5px 6px;text-align:center;font-size:12px;color:var(--sub);line-height:1.35}
+  .tiles b{display:block;font-size:clamp(17px,3.2vh,26px);color:var(--ink)}.tiles .bad b{color:var(--danger)}.tiles .ok b{color:var(--ok)}
+  .dgrid{flex:1;min-height:0;overflow:auto;display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:minmax(40px,1fr)}
+  .dgrid button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:2px;min-width:0}
+  .dgrid button b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgrid small{font-size:11.5px;color:var(--sub)}
+  .dgrid .ok{background:var(--ok-soft);border-color:var(--ok)}.dgrid .mid{background:var(--star-soft);border-color:#e0a100}.dgrid .bad{background:var(--danger-soft);border-color:var(--danger)}.dgrid .skip{opacity:.55}
+  .dueacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #views{display:none}
   @media (max-width:900px){
     #views{display:flex;margin:6px 8px 0;flex:none}#views button{flex:1}
@@ -163,7 +197,11 @@
     body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
     main{flex:1}
     main .col{display:none}
-    main[data-v=stu] .col:nth-of-type(1),main[data-v=rec] .col:nth-of-type(2),main[data-v=draft] .col:nth-of-type(3){display:flex}
+    main[data-t=gather] #treeCol,main[data-t=due] #dueCol{display:flex}
+    #tabs{display:none}body:not([data-t=write]) #views{display:none}
+    .tiles b{font-size:18px}.tiles div{font-size:11px;padding:4px 2px}.dgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:4px}.dgrid button{font-size:12px}.dgrid small{font-size:10.5px}
+    .leaf{width:34px;height:32px}.dueacts .muted{display:none}
+    main[data-t=write][data-v=stu] .col:nth-of-type(1),main[data-t=write][data-v=rec] .col:nth-of-type(2),main[data-t=write][data-v=draft] .col:nth-of-type(3){display:flex}
     #draft{min-height:90px}
     .warns{max-height:12vh}
     footer{display:none}
@@ -179,6 +217,7 @@
     <h1>📑 생기부 도우미</h1>
   </div>
   <div class="bar">
+    <div class="seg" role="group" aria-label="하는 일" id="tabs"><button type="button" data-t="gather" aria-pressed="false">🧺 모으기</button><button type="button" data-t="write" aria-pressed="true">✏️ 쓰기</button><button type="button" data-t="due" aria-pressed="false">📅 마감</button></div>
     <select id="clsSel" aria-label="학급 선택"></select>
     <div class="seg" role="group" aria-label="영역" id="areas"></div>
     <button type="button" class="btn primary" id="qrec" title="학생(여러 명) → 장면 → 한 일을 눌러 기록">✍️ 빠른 기록</button>
@@ -186,6 +225,9 @@
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
+        <button type="button" id="mTree">🌳 학급 기록 나무</button>
+        <button type="button" id="mDue">📅 마감 현황·마감일</button>
+        <button type="button" id="mWrite">✏️ 쓰기 화면</button>
         <button type="button" id="mNeis">🔍 나이스 기재 점검</button>
         <button type="button" id="mCheck">🧾 기록 마감 점검표 (인쇄)</button>
         <button type="button" id="mCsv">이 반 초안 표로 내려받기(CSV)</button>
@@ -195,7 +237,7 @@
   </div>
 </header>
 <div class="seg" role="group" aria-label="보기" id="views"><button type="button" data-v="stu" aria-pressed="true">👥 학생</button><button type="button" data-v="rec" aria-pressed="false">🧺 근거</button><button type="button" data-v="draft" aria-pressed="false">✏️ 초안</button></div>
-<main class="panel" id="m" data-v="stu">
+<main class="panel" id="m" data-v="stu" data-t="write">
   <section class="col" aria-label="학생 목록">
     <h2>학생 <span class="sp"></span><label class="muted"><input type="checkbox" id="onlyFew"> 기록 적은 학생만</label></h2>
     <div class="sum" id="sum"></div>
@@ -215,6 +257,18 @@
     <div class="meter" id="meter"><i></i></div>
     <ul class="warns" id="warns"></ul>
     <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="학생 정보 없는 나만의 표현 모음">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="내 AI로 다듬기">🤖 AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
+  </section>
+  <section class="col xcol" id="treeCol" aria-label="학급 기록 나무">
+    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
+    <div class="tsum" id="tsum"></div>
+    <div class="tree"><div class="crown" id="crown"></div><div class="trunk"></div><div class="soil"></div></div>
+    <div class="legend"><span><i class="leaf"></i>아직</span><span><i class="leaf y"></i>새잎</span><span><i class="leaf g"></i>준비됨</span><span><i class="leaf ok"></i>확정 열매</span></div>
+  </section>
+  <section class="col xcol" id="dueCol" aria-label="마감">
+    <div class="duebar"><label for="dueD"><b>📅 마감일</b></label><input type="date" id="dueD"><span id="dueInfo" class="muted"></span><button type="button" class="btn" id="dueHere" hidden></button><button type="button" class="btn" id="dueDel" hidden>지우기</button></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="dueacts"><button type="button" class="btn" data-m="mNeis">🔍 나이스 기재 점검</button><button type="button" class="btn" data-m="mCheck">🧾 점검표 인쇄</button><button type="button" class="btn" data-m="mCsv">⬇ CSV</button><span class="muted">학생을 누르면 쓰기 화면으로</span></div>
   </section>
 </main>
 <footer>
@@ -428,7 +482,60 @@
   $("next").onclick = function(){ go(sel + 1); };
   window.addEventListener("beforeunload", flush);
 
-  function drawAll(){ drawList(); drawRecs(); drawDraft(); }
+  function drawAll(){ drawList(); drawRecs(); drawDraft(); drawTab(); }
+
+  /* ---------- 모으기(학급 기록 나무) | 쓰기 | 마감 ---------- */
+  var tab = "write";
+  function setTab(t){
+    flush(); tab = t; $("m").dataset.t = t; document.body.dataset.t = t;
+    $("tabs").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === t); });
+    if(t === "write") drawAll(); else { drawList(); drawRecs(); drawTab(); }
+  }
+  function drawTab(){ if(!cls) return; if(tab === "gather") drawTree(); if(tab === "due") drawDue(); }
+  function byKey(){ var by = {}; N.list().forEach(function(r){ (by[r.k] = by[r.k] || []).push(r); }); return by; }
+  function drawTree(){
+    var L = stus(), by = byKey(), n = {r: 0, y: 0, g: 0, ok: 0};
+    var leaves = L.map(function(s, i){
+      var k = stuKey(s), c = ready(by[k] || [])[area], l = okOf(k) ? "ok" : lv(c); n[l]++;
+      var tip = s.no + "번 " + (s.name || "") + " · " + N.area(area) + " 근거 " + c + "건" + (l === "ok" ? " · 확정" : "");
+      return '<button type="button" class="leaf ' + (l === "r" ? "" : l) + '" data-i="' + i + '" aria-current="' + (i === sel) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + s.no + "</button>";
+    });
+    /* 위·아래는 좁고 가운데는 넓은 나무 모양으로 줄을 나눔 */
+    var shape = [.45, .75, .95, 1, .9, .65], max = Math.max(3, Math.ceil(L.length / 4.7)), rows = [], p = 0;
+    for(var i = 0; p < leaves.length; i++){ var w = Math.max(2, Math.round(max * shape[i % shape.length])); rows.push(leaves.slice(p, p + w)); p += w; }
+    $("crown").innerHTML = rows.map(function(r){ return '<div class="br">' + r.join("") + "</div>"; }).join("");
+    var pct = L.length ? Math.round((n.g + n.ok) / L.length * 100) : 0;
+    $("tsum").innerHTML = "<span>" + esc(N.area(area)) + " · 준비 <b>" + pct + "%</b> " + (pct >= 100 ? "🍎 풍성한 나무!" : pct >= 60 ? "🌳 무럭무럭" : pct >= 25 ? "🌿 자라는 중" : "🌱 새싹") + "</span><span>아직 <b>" + n.r + "</b> · 새잎 <b>" + n.y + "</b> · 준비 <b>" + n.g + "</b> · 열매 <b>" + n.ok + "</b></span>";
+  }
+  $("crown").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); if(matchMedia("(max-width:900px)").matches){ setTab("write"); show("rec"); } };
+  $("min1").onclick = function(){ if(cls) TT.notes.quick({cls: cls.id, min1: true}); };
+  function korDay(s){ var a = s.split("-"); return (+a[1]) + "월 " + (+a[2]) + "일"; }
+  function drawDue(){
+    var by = byKey(), due = D.due || {}, t = {few: 0, "확정": 0, "작성 중": 0, "점검 필요": 0, "없음": 0, "비워 둠": 0};
+    $("dgrid").innerHTML = stus().map(function(s, i){
+      var c = ready(by[stuKey(s)] || [])[area], v = verdict(s, area); t[v.st]++; if(c < D.few) t.few++;
+      var cl = v.st === "확정" ? "ok" : v.st === "작성 중" ? "mid" : v.st === "점검 필요" ? "bad" : v.st === "비워 둠" ? "skip" : "";
+      return '<button type="button" class="' + cl + '" data-i="' + i + '" title="' + esc(s.no + "번 " + (s.name || "") + " · 근거 " + c + "건 · " + v.st) + '"><b>' + s.no + " " + esc(s.name || "") + "</b><small>" + (v.st === "없음" ? "" : v.st + " · ") + "근거 " + c + "</small></button>";
+    }).join("");
+    var left = stus().length - t["확정"] - t["비워 둠"];
+    $("tiles").innerHTML = [[t.few, "기록 적은 학생", t.few ? "bad" : "ok"], [t["확정"], "확정", "ok"], [t["작성 중"], "작성 중", ""], [t["점검 필요"], "점검 필요", t["점검 필요"] ? "bad" : ""], [left, "확정까지 남음", left ? "" : "ok"]].map(function(x){ return '<div class="' + x[2] + '"><b>' + x[0] + "</b>" + x[1] + "</div>"; }).join("");
+    $("dueD").value = due.d || ""; $("dueDel").hidden = !due.d;
+    var info = N.dueInfo(), other = due.d && (due.cls !== cls.id || due.area !== area);
+    $("dueInfo").textContent = !due.d ? "날짜를 정하면 홈 브리핑·쌤비 주머니에 남은 수가 보여요" : (info ? info.dday + " · (마감일: " + korDay(due.d) + ") · 홈에: " + info.cls.name + " " + N.area(info.area) : "마감일(" + korDay(due.d) + ")이 지났어요");
+    $("dueHere").hidden = !other; $("dueHere").textContent = "홈에 " + cls.name + " " + N.area(area) + " 보이기";
+  }
+  function setDue(d){ if(d) D.due = {d: d, cls: cls.id, area: area}; else delete D.due; save(); drawDue(); }
+  $("dueD").onchange = function(){ if(!cls) return; var v = this.value, o = D.due; if(v && o && o.cls){ o.d = v; save(); drawDue(); } else setDue(v); };
+  $("dueHere").onclick = function(){ setDue(D.due.d); };
+  $("dueDel").onclick = function(){ setDue(""); };
+  $("dgrid").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; sel = +b.dataset.i; picked = {}; setTab("write"); show("draft"); };
+  document.querySelector(".dueacts").addEventListener("click", function(e){ var b = e.target.closest("[data-m]"); if(b){ e.stopPropagation(); $(b.dataset.m).click(); } });
+  $("tabs").onclick = function(e){ var b = e.target.closest("button"); if(b) setTab(b.dataset.t); };
+  $("mTree").onclick = function(){ closeMenu(); setTab("gather"); };
+  $("mDue").onclick = function(){ closeMenu(); setTab("due"); };
+  $("mWrite").onclick = function(){ closeMenu(); setTab("write"); };
+  window.addEventListener("tt-notes-change", function(){ if(cls){ drawList(); drawRecs(); drawTab(); } });
+  window.addEventListener("hashchange", function(){ var t = new URLSearchParams(location.hash.slice(1)).get("tab"); if(t) setTab(t); });
 
   /* 메뉴: 내려받기 · 설정 */
   function closeMenu(){ $("more").open = false; }
@@ -669,7 +776,8 @@
   window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); check(); });
   window.addEventListener("storage", function(e){ if(e.key === N.KEY){ drawList(); drawRecs(); } });
   /* 다른 화면에서 바로 오기: #k=학년-반-번호 또는 #c=304, &area=subj (# 뒤는 서버로 가지 않습니다) */
-  var H = new URLSearchParams(location.hash.slice(1)), wantK = H.get("k") || "", wantC = +H.get("c") || 0;
+  var H = new URLSearchParams(location.hash.slice(1)), wantK = H.get("k") || "", wantC = +H.get("c") || 0, wantTab = /^(gather|write|due)$/.test(H.get("tab") || "") ? H.get("tab") : "";
+  document.body.dataset.t = "write";
   if(wantK){ var p3 = wantK.split("-"); wantC = +p3[0] * 100 + +p3[1]; }
   if(wantC){
     var hit = TT.roster.classes().filter(function(c){ return +c.grade * 100 + +c.cls === wantC; })[0];
@@ -693,6 +801,7 @@
   }
   TT.ui.classSelect($("clsSel"), "record", function(c){ flush(); cls = c; sel = 0; picked = {};
     startScreen(!c); if(!c) return;
+    if(wantTab){ var wt = wantTab; wantTab = ""; var du = D.due; if(wt === "due" && du && du.area && du.area !== area){ area = du.area; drawAreas(); } setTab(wt); }
     if(wantK){ var i = c.students.findIndex(function(x){ return N.key(c, x) === wantK; }); if(i >= 0) sel = i; wantK = ""; }
     drawAll();
     if(nzAuto){ nzAuto = null; history.replaceState(null, "", location.pathname); nzOpen(); } });

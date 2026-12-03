@@ -944,7 +944,7 @@
         now.memo = P && P.memo ? P.memo.replace(/\s+/g, " ") : "";
         now.book = c0 ? "apps/book/?c=" + c0 : "";   // v2.81.3 홈에서는 그 반 교과서 화면으로 (수업 모드는 교과서 화면의 [▶ 수업 모드]로)
       }
-      if(miss.length){ var lm = miss[miss.length - 1], mp = null; try{ mp = progOf(J, lm, td); }catch(e){} now.miss = {n: lm.n, cls: clsName(lm), count: miss.length, end: lm.end, subj: lm.subj || "", now: mp && mp.now ? mp.now : ""}; }   // v2.44 브리핑: 방금 끝난 수업이면 쌤비가 진도를 물어봄
+      if(miss.length){ var lm = miss[miss.length - 1], mp = null; try{ mp = progOf(J, lm, td); }catch(e){} now.miss = {n: lm.n, c: +lm.cls > 100 ? +lm.cls : 0, cls: clsName(lm), count: miss.length, end: lm.end, subj: lm.subj || "", now: mp && mp.now ? mp.now : ""}; }   // v2.44 브리핑: 방금 끝난 수업이면 쌤비가 진도를 물어봄
       now.list = today.map(function(s){ return {n: s.n, cls: clsName(s), c: +s.cls > 100 ? +s.cls : 0, start: s.start, end: s.end, chg: !!s.chg}; });
     }
     var md0 = null; try{ md0 = mode(); }catch(e){}

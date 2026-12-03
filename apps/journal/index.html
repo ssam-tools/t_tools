@@ -458,7 +458,7 @@ function slotCard(k,p,c){
     line='<p class="lesson"><span class="lbl">진행</span>'+(ls?lessonLine(ls):'—')+'</p>';
     if(S.prog[c]&&S.prog[c].lastMemo&&!S.prog[c].memo)line+='<p class="lesson" style="opacity:.7"><span class="lbl">지난 메모</span>'+esc(S.prog[c].lastMemo)+'</p>';
     if(tg.book)line+='<p class="lesson"><span class="lbl">수업 모드</span>📖 p.'+esc(tg.book.p)+(tg.book.u?' '+esc(tg.book.u):'')+(tg.book.ch&&tg.book.ch.length?' · 🔥 도전 '+tg.book.ch.map(id=>esc(String(id).replace('-','년 ').replace(/년 0/,'년 '))+'번').join(', '):'')+'</p>';   // 수업 6단계
-    acts='<button class="btn sm ghost" data-act="slotUndo" '+ref+'>되돌리기</button>';
+    acts=(CRM?'':'<button class="btn sm primary" data-act="min1" '+ref+' title="눈에 띈 학생만 눌러 생기부 근거로">⏱️ 1분 기록</button>')+'<button class="btn sm ghost" data-act="slotUndo" '+ref+'>되돌리기</button>';
   }else{
     const ls=L[progN(c)],pf=past&&prefillOn()&&ls;          /* v2.70 오늘 진도 미리 채우기: 끝난 수업은 다음 차시를 채워 두고 ✓만 */
     badge=now?'<span class="pill chalk">수업 중</span>':pf?'<span class="pill warn">✓ 확인만</span>':past?'<span class="pill warn">체크 전</span>':future?'<span class="pill">예정</span>':'';
@@ -827,6 +827,7 @@ function act(a,t){
       ui.draft={tags:[],text:'',star:false};openSheet({type:'rec',c:c,no:no});break;
     }
     case 'dTag':{const a=ui.draft.tags,i=a.indexOf(d.t);if(i>=0)a.splice(i,1);else a.push(d.t);t.classList.toggle('on',i<0);t.setAttribute('aria-pressed',String(i<0));break;}
+    case 'min1':{const tg=S.taught[d.k+'|'+d.p],ls=tg&&lessons(gradeOf(+d.c))[tg.lesson];TT.notes.quick({cc:+d.c,min1:true,date:d.k,les:ls?ls.title:''});break;}
     case 'dStar':ui.draft.star=!ui.draft.star;t.classList.toggle('on',ui.draft.star);t.setAttribute('aria-pressed',String(ui.draft.star));break;
     case 'saveRec':{
       const dr=ui.draft,text=(dr.text||'').trim();

@@ -39,6 +39,8 @@
   .seat.empty{border-style:dashed;background:transparent;color:var(--t-faint,#9aa5b1)}
   .seat.sel{border-color:var(--t-homeroom,#1f7a4d);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-homeroom,#1f7a4d) 30%,transparent);background:color-mix(in srgb,var(--t-homeroom,#1f7a4d) 10%,#fff)}
   .seat.lk::after{content:"🔒";position:absolute;top:2px;right:4px;font-size:11px}
+  .seat sup{position:absolute;top:2px;left:5px;font-size:10.5px;font-weight:800;color:#fff;background:var(--t-rec,#7a4fb5);border-radius:999px;padding:0 5px;line-height:1.5}
+  .room.rec .seat:not(.empty){border-color:var(--t-rec,#7a4fb5);cursor:pointer}.room.rec .seat:not(.empty):active{transform:scale(.95)}
   .hint{font-size:12.5px;color:var(--sub);text-align:center}
   .mode button[aria-pressed=true]{background:var(--t-homeroom,#1f7a4d);color:#fff;border-color:var(--t-homeroom,#1f7a4d)}
   @media (max-width:760px){ body{height:auto;min-height:100dvh;overflow:auto} .room{min-height:62vh} }
@@ -87,6 +89,7 @@
     <button class="btn" id="order">번호순</button>
     <button class="btn" id="byGrp" hidden title="모둠 편성의 지금 모둠끼리 붙어 앉게 (모둠마다 이웃한 자리)">🧩 모둠대로</button>
     <span class="seg mode"><button class="btn" id="lockM" aria-pressed="false" title="누른 자리를 고정 — 무작위 때 그대로">🔒 고정</button></span>
+    <span class="seg mode"><button class="btn" id="recM" aria-pressed="false" title="자리를 누르면 그 학생의 빠른 기록">✍️ 눌러 기록</button></span>
     <button class="btn" id="flip" aria-pressed="false">👀 학생 쪽에서 보기</button>
     <button class="btn" id="print">🖨 인쇄</button>
   </div>
@@ -106,7 +109,7 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  var KEY = "snseat_v1", cls = null, sel = -1, lockMode = false, flip = false;
+  var KEY = "snseat_v1", cls = null, sel = -1, lockMode = false, recMode = false, flip = false;
   function all(){ try{ var o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && o.c ? o : {v: 1, c: {}}; }catch(e){ return {v: 1, c: {}}; } }
   function saveAll(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){ TT.ui.toast("저장하지 못했습니다(저장 공간)."); } }
   function cur(){
@@ -130,9 +133,11 @@
     if(!cls){ room.innerHTML = ""; $("info").textContent = ""; TT.ui.needRoster(room); return; }
     var s = sync(cur()); put(s);
     $("nr").value = s.r; $("nc").value = s.c;
-    room.style.setProperty("--r", s.r); room.style.setProperty("--c", s.c); room.classList.toggle("flip", flip);
+    room.style.setProperty("--r", s.r); room.style.setProperty("--c", s.c); room.classList.toggle("flip", flip); room.classList.toggle("rec", recMode);
+    var today = {}; if(recMode){ var d0 = new Date(), td = d0.getFullYear() + "-" + ("0" + (d0.getMonth() + 1)).slice(-2) + "-" + ("0" + d0.getDate()).slice(-2); TT.notes.list().forEach(function(r){ if(r.date === td) today[r.k] = (today[r.k] || 0) + 1; }); }
+    function badge(no){ if(!recMode || !no) return ""; var st = cls.students.filter(function(x){ return String(x.no) === String(no); })[0], n = st && today[TT.notes.key(cls, st)]; return n ? '<sup title="오늘 기록 ' + n + '건">' + n + "</sup>" : ""; }
     room.innerHTML = s.seats.map(function(no, i){
-      return '<button type="button" class="seat' + (no ? "" : " empty") + (i === sel ? " sel" : "") + (s.lock[i] ? " lk" : "") + '" data-i="' + i + '">' + (no ? "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "번</i>" : "<i>빈자리</i>") + "</button>";
+      return '<button type="button" class="seat' + (no ? "" : " empty") + (i === sel ? " sel" : "") + (s.lock[i] ? " lk" : "") + '" data-i="' + i + '">' + (no ? "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "번</i>" : "<i>빈자리</i>") + badge(no) + "</button>";
     }).join("");
     var placed = s.seats.filter(Boolean).length, n = cls.students.length;
     $("info").textContent = cls.name + " · " + placed + "/" + n + "명 앉음" + (s.r * s.c < n ? " · ⚠ 자리가 " + (n - s.r * s.c) + "개 모자람" : "");
@@ -140,6 +145,7 @@
   }
   $("room").addEventListener("click", function(e){
     var b = e.target.closest(".seat"); if(!b) return; var i = +b.dataset.i, s = cur();
+    if(recMode){ if(s.seats[i]) TT.notes.quick({cls: cls.id, nos: [+s.seats[i]], src: "자리표"}); return; }
     if(lockMode){ if(s.lock[i]) delete s.lock[i]; else s.lock[i] = 1; put(s); draw(); return; }
     if(sel < 0){ sel = i; draw(); return; }
     if(sel !== i){
@@ -186,7 +192,11 @@
     put(s); sel = -1; if(anim) return; draw(); reveal(s, s.lock);
   };
   $("order").onclick = function(){ if(!cls) return; TT.ui.confirm("번호순으로 앉히기", "지금 자리표를 1번부터 차례로 다시 채웁니다. 고정도 풀립니다.", "번호순", function(){ var s = cur(); fillOrder(s); put(s); sel = -1; draw(); }); };
-  $("lockM").onclick = function(){ lockMode = !lockMode; this.setAttribute("aria-pressed", lockMode); $("hint").textContent = lockMode ? "🔒 고정 켜짐: 자리를 누르면 고정/해제 — 다 했으면 [🔒 고정]을 다시 누르세요" : "두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로"; sel = -1; draw(); };
+  var HINT = $("hint").textContent;
+  $("recM").hidden = !!TT.classroom;
+  $("recM").onclick = function(){ recMode = !recMode; if(recMode){ lockMode = false; $("lockM").setAttribute("aria-pressed", false); } this.setAttribute("aria-pressed", recMode); $("hint").textContent = recMode ? "✍️ 눌러 기록 켜짐: 학생 자리를 누르면 빠른 기록 · 보라 숫자는 오늘 남긴 기록 — 다 했으면 단추를 다시 누르세요" : HINT; sel = -1; draw(); };
+  window.addEventListener("tt-notes-change", function(){ if(recMode) draw(); });
+  $("lockM").onclick = function(){ if(recMode) $("recM").click(); lockMode = !lockMode; this.setAttribute("aria-pressed", lockMode); $("hint").textContent = lockMode ? "🔒 고정 켜짐: 자리를 누르면 고정/해제 — 다 했으면 [🔒 고정]을 다시 누르세요" : "두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로"; sel = -1; draw(); };
   $("flip").onclick = function(){ flip = !flip; this.setAttribute("aria-pressed", flip); draw(); };
   /* 🖨 인쇄: A4 가로 · 맨 위 학년 반 + 고정 문구 + 한 줄 · 왼쪽 3/4 자리표 · 오른쪽 1/4 명단 */
   $("print").onclick = function(){ if(!cls) return; var o = all(), P = (o.p || {})[cls.id] || {}; $("pFix").value = P.fix || ""; $("pMemo").value = P.memo || ""; $("pdlg").showModal(); };

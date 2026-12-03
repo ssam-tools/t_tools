@@ -57,6 +57,7 @@
     + ".ttn.qr .kws{min-height:30px}.ttn.qr textarea{height:44px;flex:none}"
     + "@media (max-width:600px){.ttn.qr{padding:10px;gap:6px;max-height:calc(100dvh - 10px)}.ttn.qr h2 small,.ttn.qr [data-k=last]{display:none}.ttn.qr .stu{grid-template-columns:repeat(4,minmax(0,1fr));max-height:28vh}.ttn.qr .stu button{font-size:12.5px;padding:5px 4px}.ttn.qr .stu button i{margin-right:2px}.ttn.qr .pickrow button{font-size:12.5px;padding:4px 8px}.ttn.qr .areas button{padding:3px 8px;font-size:12px}}"
     + ".ttn.qr [data-k=les]:empty,.ttn.qr [data-k=last]:empty{display:none}";
+  css += ".ttn .m1{height:6px;flex:none;border-radius:999px;background:var(--t-chip,#eceff3);overflow:hidden}.ttn .m1 i{display:block;height:100%;background:var(--t-rec,#7a4fb5);transform-origin:left;animation:ttm1 60s linear forwards}@keyframes ttm1{to{transform:scaleX(0)}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function dlg(html){
@@ -97,11 +98,12 @@
     if(!list.length){ TT.ui.toast("먼저 " + TN("roster", "", "학급 명렬표") + "에 나이스 명단을 올려 주세요."); return; }
     var now = classNow(list), home = R.home(d0);
     var c = list.filter(function(x){ return x.id === o.cls; })[0] || now || (home && home.students.length ? home : list[0]);
-    var area = o.area || (now ? "subj" : "beh"), picked = {}, sc = -1, kw = [];
+    if(o.cc){ var cx = list.filter(function(x){ return +x.grade * 100 + +x.cls === +o.cc; })[0]; if(!cx){ TT.ui.toast(TN("roster", "", "학급 명렬표") + "에 이 반 명단이 없습니다."); return; } c = cx; }
+    var area = o.area || (o.min1 || now ? "subj" : "beh"), picked = {}, sc = o.min1 ? 0 : -1, kw = [];
     (o.nos || []).forEach(function(n){ picked[n] = 1; });
-    var d = dlg('<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>'
+    var d = dlg((o.min1 ? '<h2>⏱️ 1분 기록 <small>눈에 띈 학생 → 한 일 → 저장</small></h2><div class="m1" aria-hidden="true"><i></i></div>' : '<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>')
       + '<div class="top"><select data-k="cls" aria-label="학급">' + list.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + ">" + (x === now ? "● " : x.id === d0.home ? "★ " : "") + esc(x.name) + "</option>"; }).join("") + "</select>"
-      + '<input type="date" data-k="date" value="' + ymd() + '" aria-label="날짜"><div class="areas">' + areaBtns(area) + "</div></div>"
+      + '<input type="date" data-k="date" value="' + esc(o.date || ymd()) + '" aria-label="날짜"><div class="areas">' + areaBtns(area) + "</div></div>"
       + '<div class="stu" role="group" aria-label="학생 고르기 (여러 명 가능)"></div>'
       + '<div class="pickrow" data-k="scs" role="group" aria-label="장면"><em>장면</em>' + SCENES.map(function(x, i){ return '<button type="button" data-sc="' + i + '" aria-pressed="false">' + x[0] + "</button>"; }).join("") + "</div>"
       + '<div class="pickrow kws" data-k="kws" role="group" aria-label="한 일"></div>'
@@ -133,7 +135,7 @@
       upd();
     }
     function sel(){ return c.students.filter(function(s){ return picked[s.no]; }); }
-    function les(){ return area === "subj" && c.grade && c.cls && N.lessonNow ? N.lessonNow(c.grade * 100 + c.cls) : ""; }   // 수업 기록장의 지금 차시
+    function les(){ if(o.les != null && area === "subj") return o.les; return area === "subj" && c.grade && c.cls && N.lessonNow ? N.lessonNow(c.grade * 100 + c.cls) : ""; }   // 수업 기록장의 지금 차시
     function upd(){
       var s = sel();
       q("[data-k=cnt]").textContent = s.length ? s.length + "명 선택 · " + N.area(area) : "학생을 골라 주세요 (여러 명 가능)";
@@ -156,11 +158,12 @@
       var s = sel(), text = body(), date = q("[data-k=date]").value || ymd();
       if(!s.length || !text) return;
       var l = les(); if(l && text.indexOf("[") !== 0) text = "[" + l + "] " + text;
-      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || "빠른 기록", text: text, sc: sc >= 0 ? SCENES[sc][0] : "", kw: kw.slice()}); });
+      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || (o.min1 ? "1분 기록" : "빠른 기록"), text: text, sc: sc >= 0 ? SCENES[sc][0] : "", kw: kw.slice()}); });
       TT.ui.toast(s.length === 1 ? (s[0].name || s[0].no + "번") + " 기록을 저장했습니다." : s.length + "명에게 같은 기록을 저장했습니다.");
       picked = {}; ta.value = ""; kw = []; drawKw(); drawStu();   // 장면은 남겨 이어서 기록
       window.dispatchEvent(new CustomEvent("tt-notes-change"));
     };
+    if(o.min1) q('[data-sc="0"]').setAttribute("aria-pressed", "true");
     drawKw(); drawStu(); setTimeout(function(){ (sel().length ? ta : q(".stu button") || ta).focus(); }, 0);
   }
 
