@@ -14,7 +14,8 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>부탁함 · 쌤 노트</title>
 <!--
-  🛠️ 부탁함 (PLAN_부탁함, v2.86): "고쳐 주세요·부탁해요·협조 구해요"를 한 곳에 — 선생님은 적기만, 담당은 링크 하나로(3단계)
+  🛠️ 부탁함 (PLAN_부탁함, v2.86~2.87): "고쳐 주세요·부탁해요·협조 구해요"를 한 곳에 — 선생님은 적기만, 담당은 링크 하나로(3단계)
+  · 3단계 담당 화면은 desk.html (링크 + 공용 비밀번호) · 4단계 쿨메신저 알림 문구 복사(보낸 뒤 · 부탁 보기)
   · 2단계(이 화면): 한 화면 입력(담당·위치·내용·급한 정도·기한·사진) + 내 부탁 목록과 상태(접수 → 처리 중 → 완료)
   · 저장(서버): 업무판 Ask.gs — 시트 '부탁함', 사진은 드라이브 비공개 폴더 '쌤노트_부탁함'
   · 이 기기 "tt_ask_v1" {me: 내 이름, keys: {부탁id: 열쇠}, places: [최근 위치], cache: {at, items:[{id, place, text, st, part, due, urg}]}}
@@ -99,6 +100,7 @@
     <h1>🛠️ 부탁함</h1>
   </div>
   <div class="bar">
+    <a class="btn" id="deskBtn" href="desk.html" title="주무관·행정실·정보부 담당 화면 — 받은 부탁 처리">🧰 담당 화면</a>
     <button type="button" class="btn primary" id="newBtn">＋ 새 부탁</button>
   </div>
 </header>
@@ -134,6 +136,17 @@
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
   function err(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않습니다" : /지원하지 않는 요청/.test(s) ? "업무판에 부탁함(Ask.gs)이 아직 없어요 — 담당자: board/Ask.gs 붙여 넣고 새 버전으로 배포" : s; }
+  function copy(t){ (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ TT.ui.toast("📋 복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
+  /* 담당 화면 주소: 우리 학교 기본 업무판이면 짧게, 다른 업무판이면 #b=배포ID */
+  function deskLink(){
+    var u = new URL("desk.html", location.href).href.split("#")[0].split("?")[0], d = (window.TT_GO_SCHOOLS || {})[""], id = (/\/s\/([A-Za-z0-9_-]+)\/exec/.exec(B.url || "") || [])[1];
+    return u + (B.url && B.url !== d && id ? "#b=" + id : "");
+  }
+  /* 4단계 · 쿨메신저 알림 문구: "[부탁함] 3-3 교실 형광등 교체 · 기한 12/5(금) — 확인: 링크" */
+  function msg(x){
+    var when = x.urg === "급함" ? "🔥 급함" : x.urg === "기한까지" && x.due ? "기한 " + dLab(x.due) : "모아서 처리";
+    return "[부탁함] " + (x.place ? x.place + " " : "") + x.text + " · " + when + (x.photo ? " · 사진 있음" : "") + " — " + myName() + "\n확인·처리: " + deskLink();
+  }
   function own(){ var o = L(); return Object.keys(o.keys).map(function(id){ return {id: id, key: o.keys[id]}; }); }
   /* 홈·주머니가 쓸 수 있게 이 기기에 짧게 남김 (처리가 끝난 것 알림용) */
   function cache(items){
@@ -252,9 +265,11 @@
   }
   function sent(part){
     view = "item"; draw();
+    var x = (list || []).filter(function(y){ return y.id === pick; })[0];
     var d = $("det");
     d.innerHTML = '<div class="empty"><div class="cheer">🦉🛠️</div><div><b>부탁했어요!</b><br>' + esc(part) + " 담당 선생님 화면에 올라갔어요. 처리되면 여기 상태가 바뀌어요.</div>"
-      + '<div class="row" style="justify-content:center"><button type="button" class="btn" id="sv">방금 부탁 보기</button><button type="button" class="btn primary" id="nx">＋ 하나 더 부탁</button></div></div>';
+      + '<div class="row" style="justify-content:center">' + (x ? '<button type="button" class="btn primary" id="cm">📋 쿨메신저 알림 문구</button>' : "") + '<button type="button" class="btn" id="sv">방금 부탁 보기</button><button type="button" class="btn" id="nx">＋ 하나 더 부탁</button></div><p class="muted">급한 일은 문구를 복사해 담당 선생님께 쿨메신저로 보내 주세요. 담당 선생님은 링크에서 늘 확인해요.</p></div>';
+    if($("cm")) $("cm").onclick = function(){ copy(msg(x)); };
     $("sv").onclick = function(){ draw(); };
     $("nx").onclick = function(){ view = "new"; draw(); };
   }
@@ -270,9 +285,10 @@
       + '<div class="steps">' + steps.map(function(s, k){ return '<div class="' + (k <= i ? "on" : "") + (k === i ? " now" : "") + '">' + s[0] + "<small>" + esc(k <= i ? s[1] : "") + "</small></div>"; }).join("") + "</div>"
       + (x.memo ? '<div class="memo">💬 ' + esc(x.memo) + "</div>" : "")
       + (x.photo ? '<button type="button" class="btn" id="pv" style="align-self:flex-start">📷 사진 보기</button>' : "")
-      + '<div class="go">' + (x.st === "접수" ? '<button type="button" class="btn" id="ed">✎ 고치기</button>' : "") + '<button type="button" class="btn danger" id="del">' + (x.st === "완료" ? "🗑 지우기" : "↩ 거두기") + "</button></div>"
+      + '<div class="go">' + (x.st !== "완료" ? '<button type="button" class="btn" id="cm" title="담당 선생님께 쿨메신저로 알리기">📋 알림 문구</button>' : "") + (x.st === "접수" ? '<button type="button" class="btn" id="ed">✎ 고치기</button>' : "") + '<button type="button" class="btn danger" id="del">' + (x.st === "완료" ? "🗑 지우기" : "↩ 거두기") + "</button></div>"
       + (x.st === "처리 중" ? '<p class="muted">담당 선생님이 처리하고 있어요 — 바꿀 것이 있으면 직접 알려 주세요.</p>' : x.st === "접수" ? '<p class="muted">담당 선생님이 확인하기 전까지 고칠 수 있어요.</p>' : "");
     if($("ed")) $("ed").onclick = function(){ editing = x; view = "new"; draw(); };
+    if($("cm")) $("cm").onclick = function(){ copy(msg(x)); };
     if($("pv")) $("pv").onclick = function(){ var b = this; b.disabled = true; b.textContent = "불러오는 중…";
       post({action: "askphoto", id: x.id, key: L().keys[x.id]}).then(function(r){ var im = document.createElement("img"); im.className = "pic"; im.alt = "부탁 사진"; im.src = "data:" + r.mime + ";base64," + r.data; b.replaceWith(im); })
         .catch(function(e){ TT.ui.toast(err(e)); b.disabled = false; b.textContent = "📷 사진 보기"; }); };
@@ -303,7 +319,7 @@
   window.TT_POCKET_TAKE = function(files){ var f = files && files[0]; if(!f || !/^image\//.test(f.type)) return false; window.__askFile = f; view = "new"; editing = null; draw(); return true; };
   if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)){
     m.innerHTML = '<div class="empty"><div class="big">📅</div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>부탁은 학교 업무판(구글 시트)에 모여 담당 선생님이 확인해요.<br><span class="muted">설정 → 시작 세팅 → 업무판 연결</span></div></div>';
-    $("newBtn").hidden = true;
+    $("newBtn").hidden = true; $("deskBtn").hidden = true;
   } else draw();
 })();
 </script>

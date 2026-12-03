@@ -80,6 +80,7 @@
     put("tt_staff_v1", {v: 1, list: staff, main: [], at: Date.now()});
     put("tt_inbox_v1", {me: ME, keys: {sd3: "demo"}, cache: {at: Date.now(), items: [{id: "sd1", title: "2학기 업무 인수인계서", due: ymd(addD(T0, 5)), kind: "file", done: false}, {id: "sd2", title: "가정통신문 배부 완료", due: ymd(addD(T0, 1)), kind: "check", done: true}]}});
     put("tt_ask_v1", {me: ME, keys: {ad1: "demo", ad2: "demo", ad3: "demo"}, places: ["3-3 교실", "3학년 교무실"]});   // v2.86 🛠️ 부탁함 견본
+    put("tt_askdesk_v1", {who: "김주무관", part: ""});   // v2.87 🧰 부탁함 담당 화면 견본
     var subjs = {"최국어":"국어","정영어":"영어","강과학":"과학","조사회":"사회","윤체육":"체육"}, teachers = [{name: ME, slots: slots}];
     Object.keys(subjs).forEach(function(t, ti){
       var sl = {}; for(var d = 1; d <= 5; d++) for(var p = 1; p <= 7; p++){ if((d * 3 + p + ti * 2) % 3 === 0){ var cc = 300 + ((d + p + ti) % 6) + 1; sl[d + "-" + p] = {code: String(cc), cls: cc, subj: subjs[t]}; } }
@@ -185,6 +186,16 @@
       {id: "ad2", at: at(-1, "13:10"), by: ME, part: "정보부", who: "정보 담당", place: "3-3 교실", text: "전자칠판 소리가 안 나요", photo: false, urg: "급함", due: ymd(addD(T0, -1)), st: "처리 중", memo: "스피커 선 주문했어요. 내일 오전에 바꿔 드릴게요.", doneAt: ""},
       {id: "ad3", at: at(-6, "10:05"), by: ME, part: "행정실", who: "서행정", place: "3학년 교무실", text: "A4 용지 2박스 부탁드려요", photo: false, urg: "기한까지", due: ymd(addD(T0, -3)), st: "완료", memo: "교무실 앞에 두었어요.", doneAt: ymd(addD(T0, -4))}]};
     if(b.action === "asknew") return {ok: true, id: "ad9", key: "demo", at: at(0, "09:00")};
+    if(b.action === "askall") return {ok: true, parts: ["주무관", "행정실", "정보부", "기타"], items: [   // 담당 화면 견본 (v2.87)
+      {id: "ab1", at: at(0, "08:20"), by: "최국어", part: "정보부", who: "", place: "2-1 교실", text: "전자칠판이 켜지지 않아요 (1교시 수업)", photo: false, urg: "급함", due: ymd(T0), st: "접수", memo: "", doneAt: ""},
+      {id: "ab2", at: at(-1, "13:10"), by: ME, part: "정보부", who: "정보 담당", place: "3-3 교실", text: "전자칠판 소리가 안 나요", photo: false, urg: "급함", due: ymd(addD(T0, -1)), st: "처리 중", memo: "스피커 선 주문했어요.", doneAt: ""},
+      {id: "ab3", at: at(-2, "10:40"), by: "강과학", part: "주무관", who: "", place: "과학실", text: "실험대 수도꼭지에서 물이 새요", photo: false, urg: "기한까지", due: ymd(addD(T0, 1)), st: "접수", memo: "", doneAt: ""},
+      {id: "ab4", at: at(-3, "15:02"), by: "조사회", part: "행정실", who: "", place: "1학년 교무실", text: "복사 용지 3박스 부탁드려요", photo: false, urg: "기한까지", due: ymd(addD(T0, 4)), st: "접수", memo: "", doneAt: ""},
+      {id: "ab5", at: at(0, "08:42"), by: ME, part: "주무관", who: "", place: "3-3 교실", text: "뒤쪽 형광등 2개가 나갔어요", photo: false, urg: "모아서", due: "", st: "접수", memo: "", doneAt: ""},
+      {id: "ab6", at: at(-1, "12:30"), by: "정영어", part: "주무관", who: "", place: "3-3 교실", text: "사물함 문 경첩이 헐거워요", photo: false, urg: "모아서", due: "", st: "접수", memo: "", doneAt: ""},
+      {id: "ab7", at: at(-2, "09:15"), by: "윤체육", part: "주무관", who: "", place: "본관 2층 화장실", text: "세면대 물이 잘 안 내려가요", photo: false, urg: "모아서", due: "", st: "접수", memo: "", doneAt: ""},
+      {id: "ab8", at: at(-6, "10:05"), by: ME, part: "행정실", who: "서행정", place: "3학년 교무실", text: "A4 용지 2박스 부탁드려요", photo: false, urg: "기한까지", due: ymd(addD(T0, -3)), st: "완료", memo: "교무실 앞에 두었어요.", doneAt: ymd(addD(T0, -4))}]};
+    if(b.action === "askset") return {ok: true, changed: (b.ids || []).length};
     return {ok: false, error: "견본 모드에서는 부탁을 고치거나 사진을 볼 수 없어요"};
   }
   function boardJson(body){
