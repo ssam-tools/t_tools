@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var DEV = 'ttv_device', CFG = 'ttv_vault', SES = 'ttv_session', META = 'ttv_meta', SRV = 'ttv_server';
-  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1'];
+  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
   var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1'];   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
   var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/?#\s]+|macros)\/s\/[\w-]+\/exec$/;
   var ITER = 310000, IDLE_MS = 20 * 60 * 1000;
@@ -141,6 +141,7 @@
     var c = active(); if (!c) return [];
     var meta = getMeta(), since = {};
     Object.keys(meta.keys).forEach(function (k) { since[k] = meta.keys[k].ver || 0; });
+    since.tt_clsbook_v1 = 8e15;   // 연락처 칸은 여기서 받지 않음
     var j = await call('vpull', { id: c.id, auth: c.auth, since: since, keys: mode() === 'classroom' ? CLASS_KEYS : undefined });
     var changed = [];
     for (var it of j.items || []) {
@@ -354,7 +355,7 @@
        자동 동기화(LOCAL_ONLY)에는 끼지 않습니다. */
     rsend: async function (key, obj) {
       var c = active(); if (!c) return { error: '보관함이 열려 있지 않아요.' };
-      if (key !== 'tt_remote_v1' && key !== 'tt_rstate_v1') return { error: 'key' };
+      if (key !== 'tt_remote_v1' && key !== 'tt_rstate_v1' && !(key === 'tt_clsbook_v1' && mode() === 'personal')) return { error: 'key' };
       try {
         var ver = Date.now(), data = await seal(c, key, JSON.stringify({ v: JSON.stringify(obj) }));
         var j = await call('vpush', { id: c.id, auth: c.auth, items: [{ key: key, ver: ver, data: data }] });
@@ -364,7 +365,7 @@
     },
     rget: async function (key, since) {
       var c = active(); if (!c) return { error: '보관함이 열려 있지 않아요.', off: true };
-      if (key !== 'tt_remote_v1' && key !== 'tt_rstate_v1') return { error: 'key' };
+      if (key !== 'tt_remote_v1' && key !== 'tt_rstate_v1' && !(key === 'tt_clsbook_v1' && mode() === 'personal')) return { error: 'key' };
       try {
         var s = {}; s[key] = since || 0;
         var j = await call('vpull', { id: c.id, auth: c.auth, since: s, keys: [key] });

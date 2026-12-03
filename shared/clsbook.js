@@ -1,5 +1,6 @@
-/* 쌤 노트 v2.95 · 🧑‍🎓 우리 반 학생·학부모 연락처 (PLAN_연락처 3·4단계)
-   - 담임만 아는 '우리 반 연락처 비밀번호'로 이 기기 안에서 잠가(AES-GCM 256 · PBKDF2 31만 번) 담습니다. 서버로 보내지 않습니다.
+/* 쌤 노트 v2.96 · 🧑‍🎓 우리 반 학생·학부모 연락처 (PLAN_연락처 3~5단계)
+   - 담임만 아는 '우리 반 연락처 비밀번호'로 이 기기 안에서 잠가(AES-GCM 256 · PBKDF2 31만 번) 담습니다.
+   - ☁ 선택(기본 꺼짐): 내 보관함으로 PC↔휴대폰 맞추기 — 잠긴 글자를 보관함 열쇠로 한 번 더 잠가 업무판에 올림. 학생별로 나중에 고친 쪽이 남고, 지운 것도 전해짐.
    - 저장 이름 ttcls_v1 (tt_ 밖) → 전체 백업·보관함 동기화·학교 세팅에 들어가지 않습니다. 비밀번호는 어디에도 저장하지 않습니다.
    - 3분 쓰지 않거나, 1분 넘게 다른 화면에 가 있으면 다시 잠깁니다. 교실 기기에서는 열 수 없습니다.
    - 자유 메모 칸은 없습니다. 찾기(전체 검색)·AI·인쇄에 번호가 들어가지 않습니다.
@@ -10,7 +11,7 @@
 (function(){
   "use strict";
   if(window.TT_CLS) return;
-  var KEY = "ttcls_v1", KW = "ttcls_wa", APP = "ssamnote-class", ITER = 310000, IDLE = 3 * 60000, AWAY = 60000, MINPW = 10;
+  var KEY = "ttcls_v1", KW = "ttcls_wa", KS = "ttcls_sync", BOX = "tt_clsbook_v1", APP = "ssamnote-class", ITER = 310000, IDLE = 3 * 60000, AWAY = 60000, MINPW = 10;
   var enc = new TextEncoder(), dec = new TextDecoder();
   var mem = null, timer = 0, hidAt = 0, subs = [], dlgs = [];
 
@@ -25,39 +26,134 @@
       return crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iter}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
     });
   }
-  function norm(d){ d = d || {}; return {v: 1, cls: String(d.cls || ""), list: Array.isArray(d.list) ? d.list : []}; }
-  function write(d, key, salt, rev){
+  function norm(d){ d = d || {}; return {v: 1, cls: String(d.cls || ""), born: +d.born || 0, list: Array.isArray(d.list) ? d.list : [], gone: d.gone && typeof d.gone === "object" ? d.gone : {}}; }
+  function write(d, key, salt, rev, meta){
     var iv = crypto.getRandomValues(new Uint8Array(12));
     return crypto.subtle.encrypt({name: "AES-GCM", iv: iv, additionalData: enc.encode(APP)}, key, enc.encode(JSON.stringify(d))).then(function(ct){
       var cur = raw(); if(rev && (!cur || cur.rev !== rev)) throw new Error("CONFLICT");
-      var env = {v: 1, salt: b64(salt), iter: ITER, iv: b64(iv), ct: b64(new Uint8Array(ct)), rev: Date.now() + "-" + Math.random().toString(36).slice(2, 6)};
+      var env = {v: 1, salt: b64(salt), iter: ITER, iv: b64(iv), ct: b64(new Uint8Array(ct)), pwAt: meta && meta.pwAt || 0, cut: meta && meta.cut || 0, prev: meta && meta.prev || [], rev: Date.now() + "-" + Math.random().toString(36).slice(2, 6)};
       localStorage.setItem(KEY, JSON.stringify(env));
       return env.rev;
     });
   }
-  function create(pass, d){
+  function create(pass, d, prev, cut){
     if(room()) return Promise.reject(new Error("ROOM"));
     if(String(pass).length < MINPW) return Promise.reject(new Error("SHORT"));
-    var salt = crypto.getRandomValues(new Uint8Array(16)), data = norm(d);
-    return keyOf(pass, salt, ITER).then(function(k){ return write(data, k, salt, null).then(function(rev){ mem = {d: data, k: k, salt: salt, rev: rev}; touch(); fire(); return data; }); });
+    var salt = crypto.getRandomValues(new Uint8Array(16)), data = norm(d), meta = {pwAt: Date.now(), cut: cut || 0, prev: (prev || []).slice(-8)};
+    if(!data.born) data.born = Date.now();
+    return keyOf(pass, salt, ITER).then(function(k){ return write(data, k, salt, null, meta).then(function(rev){ mem = {d: data, k: k, salt: salt, rev: rev, meta: meta}; touch(); fire(); return data; }); });
   }
   function open(pass){
     if(room()) return Promise.reject(new Error("ROOM"));
     var e = raw(); if(!e || !e.ct) return Promise.reject(new Error("EMPTY"));
     var salt = unb64(e.salt);
     return keyOf(pass, salt, +e.iter || ITER).then(function(k){
-      return crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(e.iv), additionalData: enc.encode(APP)}, k, unb64(e.ct))
-        .then(function(pt){ mem = {d: norm(J(dec.decode(new Uint8Array(pt)))), k: k, salt: salt, rev: e.rev}; touch(); fire(); return mem.d; }, function(){ throw new Error("PASS"); });
+      return unseal(e, k).then(function(d){ mem = {d: d, k: k, salt: salt, rev: e.rev, meta: {pwAt: e.pwAt || 0, cut: e.cut || 0, prev: e.prev || []}}; touch(); fire(); return mem.d; });
     });
   }
-  function save(d){
-    var m = mem; if(!m) return Promise.reject(new Error("LOCKED"));
-    var data = norm(d);
-    return write(data, m.k, m.salt, m.rev).then(function(rev){ m.rev = rev; m.d = data; touch(); return data; });
+  function unseal(e, k){
+    return crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(e.iv), additionalData: enc.encode(APP)}, k, unb64(e.ct))
+      .then(function(pt){ return norm(J(dec.decode(new Uint8Array(pt)))); }, function(){ throw new Error("PASS"); });
   }
+  /* 쓰기는 한 줄로 세움(저장과 맞추기가 겹치지 않게) */
+  var chain = Promise.resolve();
+  function queue(job){ var p = chain.then(job); chain = p.catch(function(){}); return p; }
+  function put(data){ var m = mem; if(!m) return Promise.reject(new Error("LOCKED")); return write(data, m.k, m.salt, m.rev, m.meta).then(function(rev){ m.rev = rev; m.d = data; return data; }); }
+  function idOf(e){ return e.no + "|" + String(e.name || "").replace(/\s+/g, ""); }
+  function body(e){ return JSON.stringify([e.no, e.name, e.s || "", e.g || [], e.first || ""]); }
+  /* 저장: 바뀐 학생에는 고친 때를, 지운 학생은 '지움'을 남김 */
+  function save(d){
+    return queue(function(){
+      if(!mem) throw new Error("LOCKED");
+      var data = norm(d), now = Date.now(), old = {}; mem.d.list.forEach(function(e){ old[idOf(e)] = e; });
+      var keep = {};
+      data.list.forEach(function(e){ var k = idOf(e), o = old[k]; keep[k] = 1; if(!o || body(o) !== body(e)) e.at = Math.max(now, (data.gone[k] || 0) + 1); });
+      Object.keys(old).forEach(function(k){ if(!keep[k]) data.gone[k] = Math.max(now, (old[k].at || 0) + 1); });
+      return put(data).then(function(x){ touch(); return x; });
+    });
+  }
+  /* 두 판 합치기: 학생마다 나중에 고친 쪽 · 지운 뒤에 다시 고친 것만 되살아남 */
+  function join(a, b){
+    var gone = {}, map = {}, order = [];
+    [a, b].forEach(function(d){ Object.keys(d.gone).forEach(function(k){ gone[k] = Math.max(gone[k] || 0, d.gone[k]); }); });
+    [a, b].forEach(function(d){ d.list.forEach(function(e){ var k = idOf(e), o = map[k];
+      if(!o){ map[k] = e; order.push(k); } else if((e.at || 0) > (o.at || 0)) map[k] = e;
+      else if(!e.at && !o.at){ var x = JSON.parse(JSON.stringify(o)); if(!x.s) x.s = e.s; if(!x.g.length) x.g = e.g; map[k] = x; } }); });
+    var born = a.born && b.born ? Math.min(a.born, b.born) : a.born || b.born;
+    return {v: 1, cls: a.cls || b.cls, born: born, gone: gone, list: order.filter(function(k){ return !(gone[k] && gone[k] >= (map[k].at || 0)); }).map(function(k){ return map[k]; })};
+  }
+  function canon(d){ return JSON.stringify([d.cls, d.born, d.list.map(function(e){ return [idOf(e), e.at || 0, body(e)]; }).sort(), Object.keys(d.gone).sort().map(function(k){ return [k, d.gone[k]]; })]); }
+
+  /* ── ☁ 내 보관함으로 맞추기 (선택) ── */
+  var sy = {st: "", at: 0, msg: "", remote: null}, syncing = null;
+  function syncOn(){ try{ return localStorage.getItem(KS) === "1"; }catch(e){ return false; } }
+  function syncSet(v){ try{ if(v) localStorage.setItem(KS, "1"); else localStorage.removeItem(KS); }catch(e){} if(!v) sy = {st: "", at: 0, msg: "", remote: null}; }
+  function vaultP(){
+    if(!window.TT_VAULT && !(window.TT && TT.vault)) return Promise.reject(new Error("NOVAULT"));
+    return new Promise(function(ok, no){ var n = 0; (function w(){ if(window.TT_VAULT) return ok(window.TT_VAULT()); if(++n > 40) return no(new Error("NOVAULT")); setTimeout(w, 100); })(); })
+      .then(function(v){ var s = v.status(); if(s.mode !== "personal" || !s.id) throw new Error("NOVAULT"); return v; });
+  }
+  function fetchBox(v){ return v.rget(BOX, 0).then(function(r){ if(!r || r.error) throw new Error("NET:" + (r && r.error || "")); return r.obj || null; }); }
+  function sendBox(v, obj){ return v.rsend(BOX, obj).then(function(r){ if(!r || r.error) throw new Error("NET:" + (r && r.error || "")); }); }
+  function sync(){
+    if(!mem || !syncOn() || room()) return Promise.resolve(sy);
+    if(syncing) return syncing;
+    sy.st = "busy"; paintSync();
+    syncing = queue(function(){
+      return vaultP().then(function(v){
+        return fetchBox(v).then(function(r){
+          if(!mem) return;
+          function push(){ return sendBox(v, raw()); }
+          function done(){ sy = {st: "ok", at: Date.now(), msg: "", remote: null}; }
+          if(!r) return push().then(done);
+          // '보관함에서도 지우기'의 때(wiped·cut)보다 먼저 만든 자료는 여기서도 지움. 새로 올린 판에도 그 때를 남겨 늦게 켠 기기에 전함
+          var cut = r.wiped || r.cut || 0;
+          if(cut && (mem.d.born || 0) < cut){ wipeHere(); toast("다른 기기에서 '보관함에서도 지우기'를 해서 이 기기의 우리 반 연락처도 지웠어요"); if(alive()) draw(); return; }
+          var newCut = cut > (mem.meta.cut || 0); if(newCut) mem.meta.cut = cut;
+          if(r.wiped) return put(mem.d).then(push).then(done);
+          if(r.salt !== b64(mem.salt)){
+            if((mem.meta.prev || []).indexOf(r.salt) >= 0) return push().then(done);   // 이 기기에서 비밀번호를 바꾼 뒤
+            sy = {st: "needpw", at: 0, msg: "", remote: r}; return;
+          }
+          return unseal(r, mem.k).then(function(rd){
+            if(!mem) return;
+            var m = join(mem.d, rd), changed = canon(m) !== canon(mem.d);
+            return (changed || newCut ? put(m) : Promise.resolve()).then(function(){ if(canon(m) !== canon(rd) || (mem.meta.cut || 0) > (r.cut || 0)) return push(); }).then(function(){ done(); sy.changed = changed; });
+          });
+        });
+      });
+    }).catch(function(e){ var m = String(e && e.message || e); sy = {st: "err", at: sy.at, msg: m === "NOVAULT" ? "보관함 연결이 필요해요" : "지금은 맞추지 못했어요", remote: null}; })
+      .then(function(){ syncing = null; paintSync(); if(sy.changed){ sy.changed = false; if(mem && !editing && !dlgs.length) draw(); } return sy; });
+    return syncing;
+  }
+  /* 보관함에 있는 판을 그 비밀번호로 받아 이 기기 것과 합침 */
+  function adopt(env, pass){
+    var salt = unb64(env.salt);
+    return keyOf(pass, salt, +env.iter || ITER).then(function(k){
+      return unseal(env, k).then(function(rd){
+        return queue(function(){
+          var had = mem ? mem.d : null, data = had ? join(had, rd) : rd, meta = {pwAt: env.pwAt || 0, cut: env.cut || 0, prev: env.prev || []};
+          return write(data, k, salt, null, meta).then(function(rev){ if(!mem || b64(mem.salt) !== env.salt) waOff(); mem = {d: data, k: k, salt: salt, rev: rev, meta: meta}; syncSet(true); sy = {st: "", at: 0, msg: "", remote: null}; touch(); return data; });
+        });
+      });
+    });
+  }
+  function boxGet(){ return vaultP().then(fetchBox); }
+  /* 이 기기에서 맞추기를 직접 켤 때: 예전에 '모두 지우기'를 했어도 지금 이 기기 자료는 새 자료로 올림 */
+  function turnOn(){
+    return vaultP().then(fetchBox).then(function(r){
+      var cut = r && (r.wiped || r.cut) || 0;
+      return queue(function(){ if(!mem) throw new Error("LOCKED"); if(cut && (mem.d.born || 0) < cut){ mem.d.born = Date.now(); mem.meta.cut = cut; return put(mem.d); } });
+    }).then(function(){ syncSet(true); sy.st = ""; return sync(); });
+  }
+  /* 이 기기 것으로 보관함을 덮음 (보관함 비밀번호를 모를 때) */
+  function overwrite(){ return vaultP().then(function(v){ return sendBox(v, raw()); }); }
+  function wipeEverywhere(){ return vaultP().then(function(v){ return sendBox(v, {wiped: Date.now()}); }).then(function(){ wipeHere(); }); }
   function repass(oldPass, newPass){
     if(String(newPass).length < MINPW) return Promise.reject(new Error("SHORT"));
-    return open(oldPass).then(function(d){ return create(newPass, d).then(function(x){ waOff(); return x; }); });   // 비밀번호가 바뀌면 지문 열기는 다시 켜기
+    return open(oldPass).then(function(){ if(!syncOn()) return null; return sync().then(function(s){ if(s.st !== "ok") throw new Error("NOSYNC"); }); })   // 맞춘 뒤에만 바꿔야 다른 기기 것이 안 사라짐
+      .then(function(){ var old = raw(); return create(newPass, mem.d, (old.prev || []).concat(old.salt), old.cut); })
+      .then(function(x){ waOff(); sync(); return x; });   // 비밀번호가 바뀌면 지문 열기는 다시 켜기
   }
 
   /* ── 👆 지문·기기 잠금 (WebAuthn PRF) ── */
@@ -116,19 +212,19 @@
   function data(){ return mem ? JSON.parse(JSON.stringify(mem.d)) : null; }
   function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, IDLE); }
   function close(){ var was = !!mem; mem = null; clearTimeout(timer); dlgs.splice(0).forEach(function(d){ d.innerHTML = ""; try{ d.close(); }catch(e){} d.remove(); }); if(was) fire(); }
-  function wipe(){ try{ localStorage.removeItem(KEY); }catch(e){} waOff(); close(); fire(); }
+  function wipeHere(){ try{ localStorage.removeItem(KEY); }catch(e){} waOff(); syncSet(false); close(); fire(); }
   function fire(){ subs.forEach(function(f){ try{ f(); }catch(e){} }); }
   document.addEventListener("visibilitychange", function(){
     if(document.hidden){ hidAt = Date.now(); if(mem){ clearTimeout(timer); timer = setTimeout(close, AWAY); } }
-    else if(mem){ if(hidAt && Date.now() - hidAt > AWAY) close(); else touch(); }
+    else if(mem){ if(hidAt && Date.now() - hidAt > AWAY) close(); else { touch(); sync(); } }
   });
   window.addEventListener("pagehide", close);
   window.addEventListener("storage", function(e){ if(e.key === KEY || e.key === null) close(); });
   function errText(e){
     var m = String(e && e.message || e);
     if(/^SAFE:/.test(m)) return m.slice(5);
-    return {WA: "지문·기기 잠금 확인을 하지 못했어요. 비밀번호로 열어 주세요.", NOPRF: "이 기기·브라우저는 안전한 지문 열기를 지원하지 않아요. 비밀번호로 열어 주세요.", ROOM: "교실 기기(공용)에서는 열 수 없어요.", SHORT: "비밀번호는 " + MINPW + "자 이상으로 정해 주세요.", PASS: "비밀번호가 맞지 않아요.", EMPTY: "아직 만든 연락처가 없어요.",
-            LOCKED: "다시 잠겼어요. 비밀번호를 넣고 해 주세요.", CONFLICT: "다른 창에서 먼저 바꿨어요. 다시 열어 주세요."}[m] || "저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.";
+    return {NOVAULT: "먼저 이 기기를 보관함에 '내 기기'로 연결해 주세요. (설정 → 기기 연결)", NOSYNC: "보관함과 맞춘 뒤에 바꿀 수 있어요. 인터넷을 확인하고, 위에 새 비밀번호 알림이 있으면 먼저 받아 주세요.", WA: "지문·기기 잠금 확인을 하지 못했어요. 비밀번호로 열어 주세요.", NOPRF: "이 기기·브라우저는 안전한 지문 열기를 지원하지 않아요. 비밀번호로 열어 주세요.", ROOM: "교실 기기(공용)에서는 열 수 없어요.", SHORT: "비밀번호는 " + MINPW + "자 이상으로 정해 주세요.", PASS: "비밀번호가 맞지 않아요.", EMPTY: "아직 만든 연락처가 없어요.",
+            LOCKED: "다시 잠겼어요. 비밀번호를 넣고 해 주세요.", CONFLICT: "다른 창에서 먼저 바꿨어요. 다시 열어 주세요."}[m] || (/^NET:/.test(m) ? "보관함에 연결하지 못했어요. " + m.slice(4) : "") || "저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요.";
   }
 
   /* ── 번호·표 읽기 ── */
@@ -267,13 +363,14 @@
       + ".clq{font:inherit;font-size:14px;height:36px;border:1px solid var(--line);border-radius:999px;padding:0 12px;width:180px;background:var(--card);color:var(--ink)}"
       + ".clf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub);flex:none}.clf[hidden]{display:none}.clf button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--accent);background:var(--accent-soft,#e6f0fa);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}"
       + ".clc .r .go{margin-left:auto;display:flex;gap:6px;align-self:center}.clc .r .go button{font-size:20px;width:48px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft,#e6f0fa);cursor:pointer}"
+      + ".clsy.warn{background:#fff3c4;color:#5c3f00}"
       + ".cwa{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-size:13.5px}.cwa p{margin:0}.cwa input{font:inherit;font-size:15px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card,#fff);color:var(--ink)}"
       + ".cld{border:0;border-radius:16px;padding:16px;width:min(720px,94vw);max-height:90dvh;box-sizing:border-box;background:var(--card,#fff);color:var(--ink)}.cld h3{margin:0 0 6px}.cld p{margin:0 0 8px;font-size:13px;color:var(--sub);line-height:1.6}"
       + ".cld textarea{width:100%;box-sizing:border-box;height:130px;font:13px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre;background:var(--card,#fff);color:var(--ink)}"
       + ".cld .tb{max-height:34dvh;overflow:auto;margin-top:8px}.cld table{width:100%;border-collapse:collapse;font-size:12.5px}.cld td,.cld th{padding:4px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.cld tr.w{background:#fff3c4;color:#5c3f00}"
       + ".cld .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}.cld .acts .sp{flex:1}"
       + "#cln label.note{display:flex;flex-direction:row;gap:8px;align-items:flex-start;text-align:left}#cln input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:1px 0 0;padding:0}"
-      + "@media (max-width:760px){.cld .acts .er:not(:empty){flex-basis:100%;order:-1}.clh .ft{display:none}.clq{order:9;width:100%}.clc .r{flex-wrap:nowrap}.clc .r i{min-width:44px}.clc .r b{font-size:17px}.clh .btn{padding:0 9px;font-size:13px}.clb{grid-template-columns:minmax(0,1fr)}.clg{grid-template-columns:repeat(3,minmax(0,1fr))}.clc{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:18px 18px 0 0;max-height:78dvh;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))}.clc.empty{display:none}.clc .x{display:inline-block}.cld .tb table{font-size:11.5px}}"
+      + "@media (max-width:760px){.cld .acts .er:not(:empty){flex-basis:100%;order:-1}.clh .ft{display:none}.clh:has(.clsy) .pl{display:none}.clq{order:9;width:100%}.clc .r{flex-wrap:nowrap}.clc .r i{min-width:44px}.clc .r b{font-size:17px}.clh .btn{padding:0 9px;font-size:13px}.clb{grid-template-columns:minmax(0,1fr)}.clg{grid-template-columns:repeat(3,minmax(0,1fr))}.clc{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:18px 18px 0 0;max-height:78dvh;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))}.clc.empty{display:none}.clc .x{display:inline-block}.cld .tb table{font-size:11.5px}}"
       + "@media print{.cl,.cld{display:none!important}}";
     document.head.appendChild(s);
   }
@@ -290,18 +387,19 @@
   function drawNew(){
     var H = home();
     box.innerHTML = '<form class="lock" id="cln" autocomplete="off"><b>🦉 우리 반 연락처 만들기</b>'
-      + '<span class="note">' + (H && H.students.length ? esc(H.name) + " " + H.students.length + "명" : "우리 반 명렬이 없어도 만들 수 있어요") + " · 학생·보호자 번호를 이 기기에만 잠가 담아요</span>"
+      + '<span class="note">' + (H && H.students.length ? esc(H.name) + " " + H.students.length + "명" : "우리 반 명렬이 없어도 만들 수 있어요") + " · 학생·보호자 번호를 이 기기에 잠가 담아요</span>"
       + '<input type="password" id="cp1" placeholder="새 우리 반 연락처 비밀번호 (' + MINPW + '자 이상)" aria-label="새 비밀번호" autocomplete="off">'
       + '<input type="password" id="cp2" placeholder="한 번 더" aria-label="새 비밀번호 확인" autocomplete="off">'
       + '<label class="note"><input type="checkbox" id="cok"> 학교의 수집·이용 동의 범위 안에서 담임 업무에만 쓰며, 개인정보보호 담당의 안내를 따르겠어요</label>'
       + '<span class="er" id="cle"></span><button type="submit" class="btn primary">만들기</button>'
-      + '<span class="note">비밀번호는 어디에도 저장하지 않아요. 잊으면 지우고 다시 붙여 넣어야 해요.</span></form>';
+      + '<span class="note">비밀번호는 어디에도 저장하지 않아요. 잊으면 지우고 다시 붙여 넣어야 해요.</span><button type="button" class="btn" id="cimp">☁ 다른 기기에서 만든 연락처 가져오기</button></form>';
+    document.getElementById("cimp").onclick = importBox;
     document.getElementById("cln").onsubmit = function(e){
       e.preventDefault(); var a = document.getElementById("cp1").value, b = document.getElementById("cp2").value, E = document.getElementById("cle");
       if(a.length < MINPW){ E.textContent = errText(new Error("SHORT")); return; }
       if(a !== b){ E.textContent = "두 번 넣은 비밀번호가 달라요."; return; }
       if(!document.getElementById("cok").checked){ E.textContent = "아래 확인에 표시해 주세요."; return; }
-      E.textContent = "만드는 중…"; sel = ""; editing = false;
+      E.textContent = "만드는 중…"; sel = ""; editing = false; syncSet(false);
       create(a, {cls: H ? H.name : ""}).then(function(){ draw(); paste(); }, function(x){ E.textContent = errText(x); });
     };
   }
@@ -310,12 +408,52 @@
       + '<span class="note">3분 쓰지 않으면 다시 잠겨요</span><button type="button" class="btn btn-sm" id="clf">비밀번호를 잊었어요</button></form>';
     var i = document.getElementById("clp"); if(!waInfo()) i.focus();
     var w = document.getElementById("clw");
-    if(w) w.onclick = function(){ var E = document.getElementById("cle"); E.textContent = "기기 확인 중…"; sel = ""; editing = false; waOpen().then(draw, function(x){ if(!alive()) return; draw(); var E2 = document.getElementById("cle"); if(E2) E2.textContent = errText(x); }); };
+    if(w) w.onclick = function(){ var E = document.getElementById("cle"); E.textContent = "기기 확인 중…"; sel = ""; editing = false; waOpen().then(opened, function(x){ if(!alive()) return; draw(); var E2 = document.getElementById("cle"); if(E2) E2.textContent = errText(x); }); };
     document.getElementById("clk").onsubmit = function(e){
       e.preventDefault(); var E = document.getElementById("cle"); if(!i.value) return; E.textContent = "여는 중…"; sel = ""; editing = false;
-      open(i.value).then(draw, function(x){ E.textContent = errText(x); });
+      open(i.value).then(opened, function(x){ E.textContent = errText(x); });
     };
-    document.getElementById("clf").onclick = function(){ if(confirm("비밀번호는 되살릴 수 없어요.\n이 기기의 우리 반 연락처를 지우고 새로 만들까요?")){ wipe(); draw(); } };
+    document.getElementById("clf").onclick = function(){ if(confirm("비밀번호는 되살릴 수 없어요.\n이 기기의 우리 반 연락처를 지우고 새로 만들까요?")){ wipeHere(); draw(); } };
+  }
+  function opened(){ draw(); sync(); }
+  /* 좁은 화면에서는 아이콘만(.ft 숨김) */
+  function syncText(){
+    if(!syncOn()) return "";
+    var x = sy.st === "busy" ? ["☁…", "맞추는 중"] : sy.st === "ok" ? ["☁✓", new Date(sy.at).toTimeString().slice(0, 5) + " 맞춤"] : sy.st === "err" ? ["⚠☁", sy.msg] : sy.st === "needpw" ? ["⚠🔑", "비밀번호 확인"] : ["☁", "맞추기"];
+    return x[0] + '<span class="ft"> ' + esc(x[1]) + "</span>";
+  }
+  function paintSync(){
+    if(!alive()) return;
+    var b = box.querySelector("[data-c=sync]"); if(b){ b.innerHTML = syncText(); b.title = b.textContent; b.classList.toggle("warn", sy.st === "err" || sy.st === "needpw"); }
+  }
+  /* 보관함의 연락처가 다른 비밀번호(다른 기기에서 만들었거나 바꿈)일 때 */
+  function askRemote(env){
+    var d = dialog('<h3>☁ 보관함의 연락처 비밀번호</h3><p>보관함에 있는 연락처가 이 기기와 <b>다른 비밀번호</b>로 잠겨 있어요. 다른 기기에서 쓰는 비밀번호를 넣으면 두 자료를 합치고, 이 기기도 그 비밀번호를 써요.</p>'
+      + '<input type="password" id="rp" placeholder="다른 기기의 우리 반 연락처 비밀번호" autocomplete="off" style="font:inherit;font-size:15px;height:40px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 10px">'
+      + '<div class="acts"><button type="button" class="btn btn-sm" data-w="over">모르겠어요 · 이 기기 것으로 덮기</button><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="ok">합치기</button></div>');
+    var E = d.querySelector(".er"), i = d.querySelector("#rp"); i.focus();
+    function go(){ if(!i.value) return; E.textContent = "여는 중…"; adopt(env, i.value).then(function(){ d.close(); draw(); sync(); }, function(x){ E.textContent = errText(x); }); }
+    i.onkeydown = function(ev){ if(ev.key === "Enter") go(); };
+    d.onclick = function(ev){
+      var w = ev.target.closest("[data-w]"); if(!w) return; var k = w.dataset.w;
+      if(k === "x") d.close(); else if(k === "ok") go();
+      else if(confirm("보관함의 연락처를 버리고 이 기기의 연락처로 바꿀까요?")){ E.textContent = "올리는 중…"; overwrite().then(function(){ d.close(); sy.st = ""; sync(); }, function(x){ E.textContent = errText(x); }); }
+    };
+  }
+  function importBox(){
+    var E = document.getElementById("cle"); E.textContent = "보관함을 확인하는 중…";
+    boxGet().then(function(env){
+      if(!alive()) return;
+      if(!env || env.wiped){ E.textContent = "보관함에 아직 연락처가 없어요. 먼저 만든 기기에서 ⚙ → ☁ 맞추기를 켜 주세요."; return; }
+      E.textContent = "";
+      var d = dialog('<h3>☁ 보관함에서 가져오기</h3><p>다른 기기에서 정한 <b>우리 반 연락처 비밀번호</b>를 넣으세요. 가져온 뒤에는 두 기기가 저절로 맞춰져요.</p>'
+        + '<input type="password" id="ip" placeholder="우리 반 연락처 비밀번호" autocomplete="off" style="font:inherit;font-size:15px;height:40px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 10px">'
+        + '<div class="acts"><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="ok">가져오기</button></div>');
+      var er = d.querySelector(".er"), i = d.querySelector("#ip"); i.focus();
+      function go(){ if(!i.value) return; er.textContent = "여는 중…"; adopt(env, i.value).then(function(){ d.close(); sel = ""; editing = false; draw(); sync(); }, function(x){ er.textContent = errText(x); }); }
+      i.onkeydown = function(ev){ if(ev.key === "Enter") go(); };
+      d.onclick = function(ev){ var w = ev.target.closest("[data-w]"); if(!w) return; if(w.dataset.w === "x") d.close(); else go(); };
+    }, function(x){ if(alive()) E.textContent = errText(x); });
   }
   /* 명렬 순서대로 + 명렬에 없는 저장 항목 */
   function people(){
@@ -328,8 +466,9 @@
   function drawOpen(){
     var L = people(), H = home(), n = L.filter(function(p){ return has(p.e); }).length, nOut = L.filter(function(p){ return p.out; }).length;
     box.innerHTML = '<div class="cl"><div class="clh"><b>' + esc(H ? H.name : mem.d.cls || "우리 반") + '</b><small>' + L.length + "명 · 번호 있음 " + n + (nOut ? " · 명렬에 없음 " + nOut : "") + (flash ? " · " + esc(flash) : "") + '</small><span class="sp"></span>'
+      + (syncOn() ? '<button type="button" class="btn btn-sm clsy" data-c="sync" aria-label="보관함과 맞추기">' + syncText() + "</button>" : "")
       + '<input type="search" class="clq" placeholder="🔎 이름·뒷번호 4자리" aria-label="이름이나 번호 뒷자리로 찾기" autocomplete="off" value="' + esc(fq) + '">'
-      + '<button type="button" class="btn btn-sm" data-c="paste">📋 붙여넣기<span class="ft">·파일</span></button><button type="button" class="btn btn-sm" data-c="add">＋</button><button type="button" class="btn btn-sm" data-c="set" title="비밀번호·지우기">⚙</button><button type="button" class="btn btn-sm" data-c="lock" aria-label="잠그기">🔒<span class="ft"> 잠그기</span></button></div>'
+      + '<button type="button" class="btn btn-sm" data-c="paste" title="붙여넣기·파일">📋<span class="pl"> 붙여넣기</span><span class="ft">·파일</span></button><button type="button" class="btn btn-sm" data-c="add">＋</button><button type="button" class="btn btn-sm" data-c="set" title="비밀번호·지우기">⚙</button><button type="button" class="btn btn-sm" data-c="lock" aria-label="잠그기">🔒<span class="ft"> 잠그기</span></button></div>'
       + '<div class="clf" hidden></div><div class="clb"><div class="clg">' + (L.map(function(p){ return '<button type="button" data-p="' + esc(p.key) + '" class="' + [p.key === sel ? "on" : "", has(p.e) ? "" : "none", p.out ? "out" : "", q && p.name.indexOf(q) >= 0 ? "hit" : ""].join(" ").trim() + '"' + (p.out ? ' title="지금 우리 반 명렬에 없어요"' : "") + "><i>" + (p.no || "") + "</i><span>" + esc(p.name) + "</span></button>"; }).join("")
         || '<div class="msg" style="grid-column:1/-1">[📋 붙여넣기·파일]로 넣어 주세요. 명렬표에서 <b>우리 반(★)</b>을 정해 두면 이름이 자동으로 맞춰져요.</div>') + "</div>" + card(L) + "</div></div>";
     flash = "";
@@ -383,6 +522,7 @@
     var p = ev.target.closest("[data-p]"); if(p){ if(p.hasAttribute("data-hit")) show(p.dataset.p); else { sel = sel === p.dataset.p ? "" : p.dataset.p; editing = false; draw(); } return; }
     var b = ev.target.closest("[data-c]"); if(!b) return; var c = b.dataset.c;
     if(c === "lock") close();
+    else if(c === "sync"){ if(sy.st === "needpw" && sy.remote) askRemote(sy.remote); else sync(); }
     else if(c === "paste") paste();
     else if(c === "set") settings();
     else if(c === "add"){ sel = "+"; editing = true; draw(); }
@@ -391,7 +531,7 @@
     else if(c === "shut"){ sel = ""; draw(); }
     else if(c === "del"){
       var x = people().filter(function(y){ return y.key === sel; })[0]; if(!x || !x.e || !confirm(x.name + " 학생의 연락처를 지울까요?")) return;
-      var d = data(), i = mem.d.list.indexOf(x.e); d.list.splice(i, 1); sel = ""; save(d).then(function(){ flash = "지웠어요"; draw(); }, function(e){ toast(errText(e)); });
+      var d = data(), i = mem.d.list.indexOf(x.e); d.list.splice(i, 1); sel = ""; save(d).then(function(){ flash = "지웠어요"; draw(); sync(); }, function(e){ toast(errText(e)); });
     }
   }
   /* 전화·문자: 번호가 든 링크는 누르는 순간에만 만들고 바로 지움 */
@@ -416,7 +556,7 @@
     var d = data(), i = p && p.e ? mem.d.list.indexOf(p.e) : -1;
     if(i >= 0) d.list[i] = e; else d.list.push(e);
     if(!has(e)) d.list.splice(i >= 0 ? i : d.list.length - 1, 1);
-    save(d).then(function(){ sel = no + "|" + name; editing = false; flash = "저장했어요"; draw(); }, function(x){ E.textContent = errText(x); });
+    save(d).then(function(){ sel = no + "|" + name; editing = false; flash = "저장했어요"; draw(); sync(); }, function(x){ E.textContent = errText(x); });
   }
   function dialog(html){
     var d = document.createElement("dialog"); d.className = "cld"; d.innerHTML = html; document.body.appendChild(d); dlgs.push(d); d.showModal();
@@ -453,13 +593,14 @@
       var nd = data(); nd.cls = H ? H.name : nd.cls; var n = 0;
       res.filter(function(x){ return x.ok; }).forEach(function(x){ var e = find(nd.list, x.no, x.name), m = merge(e, x); if(e) nd.list[nd.list.indexOf(e)] = m; else nd.list.push(m); n++; });
       ok.disabled = true;
-      save(nd).then(function(){ d.close(); flash = n + "명 저장했어요"; draw(); }, function(x){ ok.disabled = false; E.textContent = errText(x); });
+      save(nd).then(function(){ d.close(); flash = n + "명 저장했어요"; draw(); sync(); }, function(x){ ok.disabled = false; E.textContent = errText(x); });
     };
   }
   function settings(){
-    var d = dialog('<h3>⚙ 우리 반 연락처</h3><p>이 기기에만 잠긴 글자로 있어요. 전체 백업·보관함에는 아직 들어가지 않아요. 학년이 끝나면 지워 주세요.</p>'
+    var d = dialog('<h3>⚙ 우리 반 연락처</h3><p>잠긴 글자로만 저장해요. 전체 백업 파일에는 들어가지 않아요. 학년이 끝나면 지워 주세요.</p>'
+      + '<div id="csy" class="cwa" style="border-top:0;margin:0 0 10px;padding:0"></div>'
       + '<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:13.5px">비밀번호 바꾸기</b><input type="password" id="co" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="c1" placeholder="새 비밀번호 (' + MINPW + '자 이상)" autocomplete="off"><input type="password" id="c2" placeholder="새 비밀번호 한 번 더" autocomplete="off"></div><div id="cwa" class="cwa"></div>'
-      + '<div class="acts"><button type="button" class="btn" data-w="wipe" style="color:var(--danger)">연락처 모두 지우기</button><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="pw">바꾸기</button></div>');
+      + '<div class="acts"><button type="button" class="btn" data-w="wipe" style="color:var(--danger)">이 기기에서 지우기</button>' + (syncOn() ? '<button type="button" class="btn" data-w="wipeall" style="color:var(--danger)">보관함에서도 지우기</button>' : "") + '<span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="pw">바꾸기</button></div>');
     var E = d.querySelector(".er");
     function waPart(av){
       var P = d.querySelector("#cwa"); if(!P) return; var w = waInfo();
@@ -469,15 +610,25 @@
           + (window.TT_SAFE ? '<input type="password" id="ws" placeholder="금고 문구 (선택 · 교직원 휴대폰도 한 번에)" autocomplete="off">' : "") + '<button type="button" class="btn" data-w="waon">켜기</button>');
     }
     waAvail().then(waPart);
+    function syPart(){
+      var P = d.querySelector("#csy"); if(!P) return;
+      P.innerHTML = "<b>☁ 내 보관함으로 PC ↔ 휴대폰 맞추기</b>" + (syncOn()
+        ? "<p>켜져 있어요. 열 때와 저장할 때 맞추고, 학생별로 나중에 고친 쪽이 남아요. 다른 기기에서는 '☁ 가져오기'를 누르세요.</p>" + '<button type="button" class="btn" data-w="syoff">이 기기에서 끄기</button>'
+        : "<p>켜면 <b>두 번 잠근 글자</b>(연락처 비밀번호 + 보관함 비밀 문구)가 학교 업무판에 올라가요. 학교에서 허용한 경우에만 켜세요.</p>" + '<button type="button" class="btn" data-w="syon">켜기</button>');
+    }
+    syPart();
     d.onclick = function(ev){
       var w = ev.target.closest("[data-w]"); if(!w) return; var k = w.dataset.w;
       if(k === "x") d.close();
+      else if(k === "syon"){ E.textContent = "보관함을 확인하는 중…"; turnOn().then(function(s){ d.close(); draw(); if(s.st === "needpw") askRemote(s.remote); else toast(s.st === "ok" ? "☁ 보관함과 맞췄어요" : "☁ 켰어요 · " + (s.msg || "")); }, function(x){ E.textContent = errText(x); }); }
+      else if(k === "syoff"){ syncSet(false); d.close(); draw(); }
+      else if(k === "wipeall"){ if(confirm("보관함과 이 기기의 우리 반 연락처를 모두 지울까요?\n다른 기기의 것도 다음에 열 때 지워져요. 되살릴 수 없어요.")){ E.textContent = "지우는 중…"; wipeEverywhere().then(function(){ draw(); toast("모두 지웠어요"); }, function(x){ E.textContent = errText(x); }); } }
       else if(k === "waoff"){ waOff(); waAvail().then(waPart); E.textContent = "껐어요. 기기의 패스키 목록에서 '쌤 노트 연락처'를 지워도 돼요."; }
       else if(k === "waon"){
         var wp = d.querySelector("#wp").value, ws = d.querySelector("#ws"); if(!wp){ E.textContent = "우리 반 연락처 비밀번호를 넣어 주세요."; return; }
         E.textContent = "기기 확인 중…"; waEnable(wp, ws ? ws.value : "").then(function(){ E.textContent = "👆 켰어요. 다음부터 지문으로 열 수 있어요."; waPart(true); }, function(x){ E.textContent = errText(x); });
       }
-      else if(k === "wipe"){ if(confirm("이 기기의 우리 반 연락처를 모두 지울까요? 되살릴 수 없어요.")){ wipe(); draw(); toast("지웠어요"); } }
+      else if(k === "wipe"){ if(confirm(syncOn() ? "이 기기의 우리 반 연락처만 지울까요? 보관함의 것은 남아요." : "이 기기의 우리 반 연락처를 모두 지울까요? 되살릴 수 없어요.")){ wipeHere(); draw(); toast("지웠어요"); } }
       else{
         var o = d.querySelector("#co").value, a = d.querySelector("#c1").value;
         if(a !== d.querySelector("#c2").value){ E.textContent = "새 비밀번호가 서로 달라요."; return; }
@@ -489,7 +640,7 @@
   document.addEventListener("pointerdown", function(){ touch(); }, true);
   document.addEventListener("keydown", function(){ touch(); }, true);
 
-  window.TT_CLS = {render: render, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipe, repass: repass, room: room,
+  window.TT_CLS = {render: render, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};
