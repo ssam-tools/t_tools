@@ -282,14 +282,14 @@
     ["✏️ 한 줄 더하기", "나이스에 없는 학교 행사는 연간 업무에서 더해요.", "../year/", "연간 업무 열기"]]); }
   /* v2.83 📱 교실 기기 + 📌 학교 공통 게시물 (PLAN_교실화면 3단계)
      관리자가 PDF·그림을 올리면 모든 반 교실 화면 게시판에 한 번에 떠요. 쪽 그림은 이 기기에서 공용 비밀번호 열쇠로 잠가 업무판(RoomPost.gs) 드라이브에. */
-  var CPL = null, cpBusy = false;
+  var CPL = null, cpBusy = false, RD = null, CC = null, ck = "urg", rg = "all", rd = "0", rb = "교무실", rv = {};
   function secRoom(){
     var SL = [["always", "늘"], ["morning", "등교"], ["class", "수업"], ["lunch", "점심"], ["end", "종례"]];
     function ymd(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     function md(d){ return d ? (+d.slice(5, 7)) + "/" + (+d.slice(8)) : ""; }
     function paint(){
       var t = ymd(new Date()), L = (CPL || []).slice().sort(function(a, b){ return (a.until || "").localeCompare(b.until || ""); });
-      $("body").innerHTML = head("📱 교실 기기 · 📌 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'의 게시판에 모든 반(또는 한 학년)에 한 번에 띄워요. 우리 반 게시물은 담임 선생님이 🖥️ 우리 반 칠판에서 올려요.")
+      $("body").innerHTML = head("📱 교실 기기 · 📢 전체 알림 · 📌 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'에 모든 반(또는 학년·반)으로 한 번에 — 긴급 전달·공지(QR)·게시물. 기기 목록·원격 해제·보내기 기록도 여기서.")
         + '<div class="scr"><div class="grid2">'
         + '<div class="card"><h3>📌 공통 게시물 올리기</h3><div class="form" style="grid-template-columns:1fr 1fr">'
         + '<label>제목<input type="text" id="cT" maxlength="30" placeholder="예: 일과 운영 시간표"></label>'
@@ -298,9 +298,10 @@
         + '<label>잘 보일 때<select id="cS" style="font:inherit;height:38px;border:1px solid var(--line);border-radius:10px">' + SL.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></label></div>"
         + '<p><label class="btn primary" style="cursor:pointer">📄 PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
         + '<div class="card"><h3>📋 게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기">🗑</button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
-        + '<div class="card"><h3>🖥️ 교실 화면 연결</h3><p>전자칠판에서 쌤 노트를 열고 <b>교실 화면 만들기</b> → 학년·반 고르기 → 담임 선생님 휴대폰 승인. 기기 목록·원격 해제는 다음 단계에서 이곳에 생겨요.</p><p><a class="btn" href="../setup/#room">📷 교실 기기 QR</a> <a class="btn" href="../room/">🖥️ 우리 반 칠판</a></p></div>'
-        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요.</p><p><a class="btn" href="../../#settings">설정 열기</a></p></div>'
+        + castCards()
+        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 우리 반 칠판</a></p></div>'
         + "</div></div>";
+      wireCast();
       $("cF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) up(f); };
       $("body").querySelectorAll("[data-cd]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.cd; if(!confirm("이 공통 게시물을 모든 칠판에서 내리고 지울까요?")) return; save(CPL.filter(function(p){ return p.id !== id; }), "지움").then(function(){ TT_VAULT().then(function(Vt){ Vt.schFileDel(AD.state().tok, id); }); }); }; });
       $("body").querySelectorAll("[data-cr]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.cr; save(CPL.map(function(p){ return p.id === id ? Object.assign({}, p, {until: TT_CPOST.termEnd()}) : p; }), "다시 올림"); }; });
@@ -327,7 +328,74 @@
         });
       }).catch(function(e){ cpBusy = false; msg(e.message || "올리지 못했어요.", true); });
     }
+    /* ── v2.84 📢 전체 알림 · 🖥️ 교실 기기 목록 · 🕘 보내기 기록 (PLAN_교실화면 5단계 · 업무판 RoomCast.gs) ──
+       알림은 이 기기에서 공용 비밀번호 열쇠로 잠가 올리고(대상도 잠긴 글자 안), 교실 화면은 15초 안에 받아요. */
+    function ago(t){ if(!t) return "기록 없음"; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "방금" : m < 60 ? m + "분 전" : m < 1440 ? Math.round(m / 60) + "시간 전" : Math.round(m / 1440) + "일 전"; }
+    function hmm(t){ var d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+    function tgtText(T){ T = T || {}; return T.all ? "모든 반" : T.g && T.g.length ? T.g.map(function(g){ return g + "학년"; }).join("·") : T.cls && T.cls.length ? T.cls.map(function(c){ return Math.floor(c / 100) + "-" + (c % 100); }).join(", ") : "—"; }
+    function inTgt(T, cls){ T = T || {}; return !!(T.all || (T.g && T.g.indexOf(Math.floor(cls / 100)) >= 0) || (T.cls && T.cls.indexOf(cls) >= 0)); }
+    function castCards(){
+      var C = CC && CC.until > Date.now() ? CC : null, L = (RD && RD.list || []).slice().sort(function(a, b){ return (a.cls || 0) - (b.cls || 0); });
+      var tg = L.filter(function(d){ return C && inTgt(C.tgt, d.cls); }), ok = tg.filter(function(d){ return d.ack && d.ack.i === C.id; });
+      return '<div class="card"><h3>📢 전체 알림 띄우기</h3><div class="stabs" id="rk" style="margin-bottom:6px"><button type="button" data-k="urg" class="' + (ck === "urg" ? "on" : "") + '">📢 긴급 전달</button><button type="button" data-k="note" class="' + (ck === "note" ? "on" : "") + '">📣 공지 (QR)</button></div>'
+        + '<div class="form" style="grid-template-columns:1fr">' + '<label>글 (칠판 전체 화면에 크게)<input type="text" id="rT" maxlength="60" placeholder="' + (ck === "urg" ? "예: 3학년 학생은 모두 강당으로 모여요" : "예: 학교 생활 설문에 참여해 주세요") + '"></label>'
+        + (ck === "note" ? '<label>링크 (QR로 보여요 · https://)<input type="url" id="rU" maxlength="300" placeholder="https://forms.gle/…"></label>' : "") + "</div>"
+        + '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px">대상 <span class="stabs" id="rg">' + [["all", "모든 반"], ["1", "1학년"], ["2", "2학년"], ["3", "3학년"], ["cls", "반 고르기"]].map(function(x){ return '<button type="button" data-g="' + x[0] + '" class="' + (rg === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</span>"
+        + (rg === "cls" ? '<input type="text" id="rC" placeholder="예: 3-1, 3-2" style="font:inherit;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:130px">' : "") + "</p>"
+        + '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0">' + (ck === "note" ? '띄워 둘 때 <span class="stabs" id="rd">' + [["0", "오늘"], ["1", "내일까지"], ["7", "1주"]].map(function(x){ return '<button type="button" data-d="' + x[0] + '" class="' + (rd === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</span>" : "칠판 전체 화면 → 확인하면 닫히고 ‘오늘 알림’에 30분 남아요") + '<span style="flex:1"></span>보낸 곳 <input type="text" id="rB" maxlength="12" value="' + esc(rb) + '" style="font:inherit;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:100px"></p>'
+        + '<p><button type="button" class="btn primary" id="rS">' + (ck === "urg" ? "📢 칠판에 띄우기" : "📣 칠판에 공지 띄우기") + '</button> <span class="msg" id="rm">교실 화면은 15초 안에 받아요 · 학생 이름은 쓰지 말아 주세요</span></p>'
+        + (C ? '<div class="ugst" style="margin-top:6px;border-radius:10px;padding:8px 10px;background:' + (ok.length && ok.length === tg.length ? "#e2f4e9" : "#fff3d6") + ';font-size:13.5px;display:flex;gap:8px;align-items:center"><span>' + (C.k === "note" ? "📣" : "📢") + " 지금 떠 있음 · ‘" + esc(C.t) + "’ · " + tgtText(C.tgt) + " · 확인한 교실 <b>" + ok.length + "/" + tg.length + '</b></span><span style="flex:1"></span><button type="button" class="btn" id="rX" style="padding:3px 10px">내리기</button></div>' : "")
+        + "</div>"
+        + '<div class="card"><h3 style="display:flex;align-items:center;gap:6px">🖥️ 교실 기기 <span style="flex:1"></span><button type="button" class="ib" id="rR" title="새로 보기">⟳</button></h3>'
+        + (RD == null ? '<p>불러오는 중…</p>' : RD.err ? '<p class="er">' + esc(RD.err) + "</p>" : !L.length ? "<p>아직 연결된 교실 화면이 없어요. 전자칠판이 켜져 있으면 10분 안에 여기에 나와요.</p>"
+          : '<ul class="log">' + L.map(function(d){ var live = d.seen && Date.now() - d.seen < 20 * 60000; return '<li><b>' + (live ? "🟢 " : "⚪ ") + esc(d.label || (Math.floor(d.cls / 100) + "-" + (d.cls % 100))) + '</b><time>' + ago(d.seen) + '</time><span class="tag">v' + esc(d.v || "?") + "</span>" + (C && inTgt(C.tgt, d.cls) ? '<span class="tag" style="background:' + (d.ack && d.ack.i === C.id ? "#e2f4e9;color:#1a6a43" : "#fff3d6;color:#7a5200") + '">' + (d.ack && d.ack.i === C.id ? "✔ 확인" : "⏳ 아직") + "</span>" : "") + '<span style="flex:1"></span><button type="button" class="ib" data-ro="' + d.h + '" title="원격 해제 — 그 칠판이 15초 안에 반 열쇠를 지우고 연결 화면으로">해제</button><button type="button" class="ib" data-rdl="' + d.h + '" title="목록에서만 지우기">✕</button></li>'; }).join("") + "</ul>")
+        + '<p style="font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [해제] — 반 열쇠를 지우고 연결 화면으로 돌아가요. 다시 쓰려면 담임 선생님이 새로 연결해요.</p></div>'
+        + '<div class="card"><h3>🕘 보내기 기록</h3><ul class="log">' + ((RD && RD.log || []).slice(0, 8).map(function(x){ return "<li><time>" + hmm(x.at) + "</time><b>" + esc(x.by) + "</b><span>" + esc(x.w) + "</span></li>"; }).join("") || '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>";
+    }
+    function keep(){ if($("rT")) rv.t = $("rT").value; if($("rU")) rv.u = $("rU").value; if($("rC")) rv.c = $("rC").value; }
+    function wireCast(){
+      var B = $("body");
+      if($("rT")) $("rT").value = rv.t || ""; if($("rU")) $("rU").value = rv.u || ""; if($("rC")) $("rC").value = rv.c || "";
+      B.querySelectorAll("#rk [data-k]").forEach(function(b){ b.onclick = function(){ keep(); ck = b.dataset.k; paint(); }; });
+      B.querySelectorAll("#rg [data-g]").forEach(function(b){ b.onclick = function(){ keep(); rg = b.dataset.g; paint(); }; });
+      B.querySelectorAll("#rd [data-d]").forEach(function(b){ b.onclick = function(){ keep(); rd = b.dataset.d; paint(); }; });
+      if($("rB")) $("rB").onchange = function(){ rb = this.value.trim() || "교무실"; };
+      if($("rS")) $("rS").onclick = sendCast;
+      if($("rX")) $("rX").onclick = function(){ if(!confirm("모든 칠판에서 이 알림을 내릴까요?")) return; putCast(null, "내림 · " + (CC && CC.t || "")); };
+      if($("rR")) $("rR").onclick = function(){ RD = null; paint(); loadCast(); };
+      B.querySelectorAll("[data-ro]").forEach(function(b){ b.onclick = function(){ if(!confirm("이 교실 화면의 연결을 해제할까요? 그 칠판은 15초 안에 반 열쇠를 지우고 연결 화면으로 돌아가요.")) return; devOff(b.dataset.ro, false); }; });
+      B.querySelectorAll("[data-rdl]").forEach(function(b){ b.onclick = function(){ devOff(b.dataset.rdl, true); }; });
+    }
+    function rmsg(t, bad){ var m = $("rm"); if(m){ m.textContent = t; m.className = "msg" + (bad ? " er" : ""); } }
+    function sendCast(){
+      var t = ($("rT").value || "").replace(/\s+/g, " ").trim(), u = $("rU") ? ($("rU").value || "").trim() : "";
+      if(!t){ $("rT").focus(); return; }
+      if(u && !/^https:\/\/[^\s<>"']{4,290}$/.test(u)){ rmsg("링크는 https:// 로 시작해야 해요.", true); return; }
+      var T = rg === "all" ? {all: true} : rg === "cls" ? {cls: (($("rC") && $("rC").value) || "").split(/[,\s]+/).map(function(x){ var m = /^(\d)\D?(\d{1,2})$/.exec(x.trim()); return m ? +m[1] * 100 + +m[2] : 0; }).filter(Boolean)} : {g: [+rg]};
+      if(T.cls && !T.cls.length){ rmsg("반을 ‘3-1, 3-2’처럼 적어 주세요.", true); return; }
+      var names = (TT.roster.classes() || []).reduce(function(a, c){ return a.concat(c.students || []); }, []).filter(function(x){ return x.name && x.name.length >= 2 && t.indexOf(x.name) >= 0; }).map(function(x){ return x.name; });
+      if(names.length && !confirm("글에 학생 이름이 보여요: " + names.slice(0, 3).join(", ") + "\n칠판은 학생 모두가 보는 화면이에요. 그래도 띄울까요?")) return;
+      var now = Date.now(), d = new Date(), end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (+rd || 0), 23, 0, 0).getTime();
+      var o = {id: (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 16), k: ck, t: t.slice(0, 60), url: ck === "note" ? u : "", tgt: T, by: (rb || "교무실").slice(0, 12), at: now, d: ymd(d), until: ck === "urg" ? now + 30 * 60000 : end};
+      putCast(o, (ck === "urg" ? "긴급 전달" : "공지") + " · " + tgtText(T) + " · " + o.t);
+    }
+    function putCast(o, sum){
+      rmsg("잠가서 올리는 중…");
+      TT_VAULT().then(function(Vt){ return o ? Vt.castSeal(o) : ""; }).then(function(data){ return AD.call("rcput", {data: data, sum: sum.slice(0, 110), cid: o ? o.id : ""}); }).then(function(){
+        CC = o; rv = {}; toast(o ? "📢 칠판에 띄웠어요 — 15초 안에 떠요" : "알림을 내렸어요"); loadCast(true);
+      }, function(e){ var m = AD.errText(e); rmsg(/지원하지 않는 요청/.test(m) ? "업무판에 전체 알림 기능이 아직 없어요 (업무판 Apps Script에 RoomCast.gs — BOARD_SETUP 안내)" : m, true); });
+    }
+    function devOff(h, del){ AD.call("rdevoff", {h: h, del: !!del}).then(function(r){ RD = {list: r.list || [], log: r.log || []}; toast(del ? "목록에서 지웠어요" : "🖥️ 해제했어요 — 그 칠판은 15초 안에 닫혀요"); paint(); }, function(e){ toast(AD.errText(e)); }); }
+    function loadCast(keepC){
+      AD.call("rdevs").then(function(r){
+        RD = {list: r.list || [], log: r.log || []};
+        if(!r.cur || !r.cur.on){ CC = null; if(cur === "room") paint(); return; }
+        if(keepC && CC){ if(cur === "room") paint(); return; }
+        return TT_VAULT().then(function(Vt){ return Vt.castGet(0); }).then(function(x){ CC = x && x.obj || null; if(cur === "room") paint(); });
+      }, function(e){ var m = AD.errText(e); RD = {list: [], log: [], err: /지원하지 않는 요청/.test(m) ? "업무판에 교실 기기 목록 기능이 아직 없어요 (RoomCast.gs)" : m}; if(cur === "room") paint(); });
+    }
     paint();
+    setTimeout(function(){ loadCast(); }, 300);
     var need = window.TT_CPOST ? Promise.resolve() : new Promise(function(res){ var sc = document.createElement("script"); sc.src = "../../shared/cpost.js?v=" + TT.VERSION; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
     need.then(function(){ return new Promise(function(res, rej){ var n = 0; (function w(){ if(window.TT_VAULT) return res(TT_VAULT()); if(++n > 80) return rej(new Error("보관함 화면을 불러오지 못했어요.")); setTimeout(w, 100); })(); }); }).then(function(Vt){ return Vt.schList(); }).then(function(x){
       if(cur !== "room") return;

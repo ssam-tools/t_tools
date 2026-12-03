@@ -6,7 +6,9 @@
    · 저장 "tt_cboard_v1" (내 보관함으로 휴대폰·교무실 PC가 함께 씀, 교실 기기로는 가지 않음)
        {v:1, rooms:{"301":{id,k,auth,at}}, notes:{"301":[{id,t,pin,until,at}]}, urg:{"301":{id,t,at,ack,w10}}, dev:{"301":{seen,v}}, phr:[자주 쓰는 문구],
         v2.83 posts:{"301":[{id,t,n,pin,pinU,until,slot,at}]}(게시판 · 쪽 그림은 업무판 드라이브에 잠가서) · old:{"301":[지난 게시물]}
-              stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)}
+              stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)
+        v2.84 mode:{"301":{k:"off"|"exam",t,at,until}}(화면 끄기·시험 모드, 빠른 길로) · dq:{"301":{off,skip,own:{d,q,ask,c,a,e},rv}}(오늘의 한 문제) · duty:{"301":true}(주번 한 줄)
+              알림장 낼 것: notes[].col = {n: 전체, got:[번호]} → 칠판에는 "18/25 냄" 숫자만}
    · 화면: apps/room/ (우리 반 칠판) · 검색창 칩 [🏫 우리 반 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
 (function(){
   "use strict";
@@ -27,7 +29,7 @@
   function personal(){ try{ return !!J(localStorage.getItem("ttv_vault")) && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
 
   /* ── 저장 ── */
-  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
+  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
   function save(o){ o.at = Date.now(); TT.store.set(KEY, o); try{ window.dispatchEvent(new Event("tt-cboard")); }catch(e){} }
 
   /* ── 우리 반 ── */
@@ -65,7 +67,8 @@
     return {v: 1, day: today(), mute: !!(o.mute && o.mute[cls]), cls: cls, label: label(cls), school: S.name || "", by: S.teacher || "",
       neis: S.neisA && S.neisS ? {a: S.neisA, s: S.neisS, key: S.neisKey || ""} : null,
       periods: P, wk: wk, ev: ev,
-      notes: notesOf(cls).map(function(n){ return {id: n.id, t: n.t, pin: !!n.pin, until: n.until}; }),
+      notes: notesOf(cls).map(function(n){ var x = {id: n.id, t: n.t, pin: !!n.pin, until: n.until}; if(n.col) x.col = {n: +n.col.n || 0, k: (n.col.got || []).length}; return x; }),
+      dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null,
       posts: postsOf(cls).map(function(p){ return {id: p.id, t: p.t, n: p.n, pin: pinned(p), until: p.until, slot: p.slot || "always"}; }),
       stay: (function(L){ return L.length ? {d: today(), nos: L} : null; })(stayList(cls)),
       move: moveOf(cls), bell: !!o.bell[cls],
@@ -183,9 +186,48 @@
   function setMove(subj, place, cls){ cls = cls || myCls(); var o = load(), m = o.move[cls] = o.move[cls] || {}; place = String(place || "").trim().slice(0, 12); if(place) m[subj] = place; else delete m[subj]; save(o); return publish(cls, true); }
   function setBell(on, cls){ cls = cls || myCls(); var o = load(); o.bell[cls] = !!on; save(o); return publish(cls, true); }
 
+  /* ── v2.84 오늘의 한 문제 (공부 Gym 문제 은행 · shared/cq.js) — 칠판이 날짜로 문제를 고르고, 정답은 종례 때(또는 [정답 공개]) ──
+     선생님이 직접 낸 문제(own)가 오늘 날짜면 그것을 먼저. 정답(a·e)은 칠판 기기 안에만 두고 공개 전에는 보이지 않음. */
+  function dqOf(cls){ var d = load().dq[cls] || {}; return {off: !!d.off, skip: +d.skip || 0, own: d.own && d.own.d === today() ? d.own : null, rv: d.rv === today()}; }
+  function dqSnap(cls){ var d = dqOf(cls); if(d.off) return {off: true}; return {skip: d.skip, rv: d.rv ? today() : "", own: d.own ? {d: d.own.d, q: d.own.q, ask: d.own.ask || "", c: d.own.c || [], a: d.own.a, e: d.own.e || ""} : null}; }
+  function dqSet(ch, cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; Object.keys(ch || {}).forEach(function(k){ d[k] = ch[k]; }); save(o); return publish(cls, true); }
+  function reveal(cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; d.rv = today(); save(o); return fast(cls); }
+  /* ── v2.84 주번 (1인 1역·당번 tt_duty_v1과 같은 계산, 번호만) ── */
+  function dutyNos(cls){
+    try{
+      var h = home(); if(!h || +cls !== myCls()) return null;
+      var c = ((TT.store.get("tt_duty_v1", null) || {}).c || {})[h.id]; if(!c || !c.start) return null;
+      var n = c.jb == null ? 2 : +c.jb; if(!n) return null;
+      var skip = c.skip || {}, st = (h.students || []).filter(function(s){ return !skip[s.no]; }).sort(function(a, b){ return a.no - b.no; }); if(!st.length) return null;
+      function pd(s){ var a = String(s).split("-"); return new Date(+a[0], a[1] - 1, +a[2]); }
+      function mon(d){ d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var w = d.getDay(); d.setDate(d.getDate() + (w === 0 ? -6 : 1 - w)); return d; }
+      var t = new Date(), k;
+      if(c.jbFrom && c.jbAt){ var b = st.findIndex(function(s){ return s.no >= c.jbFrom; }); if(b < 0) b = 0; var w = Math.round((mon(t) - mon(pd(c.jbAt))) / (7 * 864e5)); k = ((b + w * n) % st.length + st.length) % st.length; }
+      else k = (Math.max(0, Math.floor((mon(t) - mon(pd(c.start))) / (7 * 864e5))) * n) % st.length;
+      var out = []; for(var j = 0; j < Math.min(n, st.length); j++) out.push(+st[(k + j) % st.length].no);
+      return {w: ymd(mon(t)), nos: out};
+    }catch(e){ return null; }
+  }
+  /* ── v2.84 알림장 '낼 것' — 담임이 번호를 눌러 낸 학생 표시, 칠판에는 "18/25 냄" 숫자만 ── */
+  function colToggle(id, no, cls){
+    cls = cls || myCls(); var o = load(), n = (o.notes[cls] || []).filter(function(x){ return x.id === id; })[0]; if(!n) return Promise.resolve({});
+    if(!n.col){ var h = home(); n.col = {n: h && h.students ? h.students.length : 0, got: []}; }
+    if(no === "on"){} else if(no === "off") delete n.col; else { no = +no; var i = n.col.got.indexOf(no); if(i >= 0) n.col.got.splice(i, 1); else n.col.got.push(no); }
+    save(o); return publish(cls, true);
+  }
+  /* ── v2.84 칠판 모드: 🌙 화면 끄기 · ⏱️ 시험 모드(큰 시계 + 남은 시간) — 빠른 길(15초) ── */
+  function setMode(k, opt, cls){
+    cls = cls || myCls(); opt = opt || {}; var o = load();
+    if(!k) delete o.mode[cls];
+    else o.mode[cls] = {k: k, t: String(opt.t || "").slice(0, 30), at: Date.now(), until: opt.min ? Date.now() + opt.min * 60000 : (k === "off" ? Date.now() + 8 * 3600000 : Date.now() + 50 * 60000)};
+    save(o); return fast(cls);
+  }
+  function modeOf(cls){ var m = load().mode[cls]; return m && m.until > Date.now() ? m : null; }
+  function fast(cls){ var r = room(cls); if(!r) return Promise.resolve({error: "nodev"}); return V().then(function(Vt){ return Vt.cbPush(r, "tt_remote_v1", remoteObj(cls)); }).then(function(x){ if(x.error && x.gone) gone(cls); return x; }).catch(function(e){ return {error: e.message}; }); }
+
   /* ── 보내기 ── */
   var busy = {};
-  function remoteObj(cls, n){ var u = load().urg[cls]; return {u: u && Date.now() - u.at < 30 * 60000 ? {id: u.id, t: u.t, at: u.at, by: u.by || ""} : null, n: n || Date.now()}; }
+  function remoteObj(cls, n){ var o = load(), u = o.urg[cls], d = o.dq[cls]; return {u: u && Date.now() - u.at < 30 * 60000 ? {id: u.id, t: u.t, at: u.at, by: u.by || ""} : null, md: modeOf(cls), rv: d && d.rv === today() ? today() : "", n: n || Date.now()}; }
   function publish(cls, force){
     cls = cls || myCls(); var r = room(cls); if(!r || !personal()) return Promise.resolve({skip: true});
     if(busy[cls]) return busy[cls];
@@ -232,7 +274,9 @@
     if(!room(cls)) return Promise.resolve({error: "nodev"});
     var o = load(), L = (o.notes[cls] || []).filter(alive);
     if(opt.pin) L.forEach(function(n){ n.pin = false; });                    // 고정은 반마다 1개
-    L.push({id: uid(), t: text, pin: !!opt.pin, until: opt.until || untilOf(text), at: Date.now()});
+    var nn = {id: uid(), t: text, pin: !!opt.pin, until: opt.until || untilOf(text), at: Date.now()};
+    if(opt.col){ var hh = home(); nn.col = {n: hh && hh.students ? hh.students.length : 0, got: []}; }   // v2.84 📥 낼 것
+    L.push(nn);
     o.notes[cls] = L.slice(-12); save(o);
     return publish(cls, true);
   }
@@ -331,6 +375,8 @@
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
     stay: stayParts, setStay: setStay, addStay: addStay, move: moveOf, setMove: setMove, setBell: setBell, classWeek: classWeek,
+    dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
+    colToggle: colToggle, setMode: setMode, mode: modeOf,
     setMute: function(on, cls){ cls = cls || myCls(); var o = load(); o.mute = o.mute || {}; o.mute[cls] = !!on; save(o); return publish(cls, true); },
     savePhr: function(L){ var o = load(); o.phr = (L || []).map(function(x){ return String(x).trim().slice(0, 40); }).filter(Boolean).slice(0, 10); save(o); }};
 

@@ -72,6 +72,10 @@
   .chips button{border:0;background:none;cursor:pointer;font-size:13px;padding:0 4px;color:var(--sub)}
   .mv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
   .mv label{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700}.mv input{flex:1;min-width:0;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+  .cgr{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.cgr button{font:inherit;font-size:13px;min-width:34px;height:30px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer}.cgr button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+  .nl li.colg{display:block;border-style:dashed}
+  .dqv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.55}.dqv p{margin:4px 0;font-weight:700}.dqv p small{color:var(--sub);font-weight:600}.dqv ol{margin:0;padding-left:22px;color:var(--sub)}.dqv li.ok{color:var(--ok);font-weight:800}
+  .mdb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}.mdb .on{background:var(--wait-soft);color:var(--wait);border-radius:8px;padding:3px 8px;font-weight:700}
   @media (max-width:760px){
     body{height:auto;min-height:100dvh;overflow:auto}
     main{grid-template-columns:minmax(0,1fr)}
@@ -107,8 +111,8 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  var C = window.TT_CBOARD, cls = C ? C.myCls() : 0, untilMode = "auto", pinOn = false, st = {};
-  var tab = (function(){ var q = new URLSearchParams(location.search).get("tab"); if(/^(note|post|time)$/.test(q || "")) return q; try{ return sessionStorage.getItem("ttroom_tab") || "note"; }catch(e){ return "note"; } })();
+  var C = window.TT_CBOARD, cls = C ? C.myCls() : 0, untilMode = "auto", pinOn = false, colOn = false, colOpen = "", st = {};
+  var tab = (function(){ var q = new URLSearchParams(location.search).get("tab"); if(/^(note|post|time|dq)$/.test(q || "")) return q; try{ return sessionStorage.getItem("ttroom_tab") || "note"; }catch(e){ return "note"; } })();
   var Q = new URLSearchParams(location.search), PAIR = (Q.get("pair") || "").replace(/\D/g, "");
   try{ if(PAIR || Q.get("go")) history.replaceState(null, "", location.pathname); }catch(e){}
   function personal(){ try{ return !!JSON.parse(localStorage.getItem("ttv_vault") || "null") && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
@@ -129,8 +133,8 @@
     if(!cls){ R.innerHTML = '<div class="card msg">우리 반이 아직 없어요. <a href="../roster/">학급 명렬표</a>에서 우리 반(★)을 정하면 칠판을 연결할 수 있어요. (교과 선생님의 칠판 보내기는 다음 단계에서 열려요)</div>'; return; }
     if(!personal()){ R.innerHTML = '<div class="card msg">칠판에 보내려면 이 기기를 <b>내 기기</b>로 보관함에 연결해야 해요.<br><a href="#" id="vOpen">기기 연결·동기화 열기</a></div>'; $("vOpen").onclick = function(e){ e.preventDefault(); if(TT.vault) TT.vault.open(); }; return; }
     if(!C.room(cls)){ R.innerHTML = pairHTML(); wirePair(); return; }
-    var tabs = '<div class="seg wide rtabs" id="rtab">' + [["note", "📋 알림장"], ["post", "📌 게시판"], ["time", "⏰ 시간 흐름"]].map(function(x){ return '<button type="button" data-t="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    if(tab === "post") postTab(R, tabs); else if(tab === "time") timeTab(R, tabs); else noteTab(R, tabs);
+    var tabs = '<div class="seg wide rtabs" id="rtab">' + [["note", "📋 알림장"], ["post", "📌 게시판"], ["time", "⏰ 시간 흐름"], ["dq", "🧩 한 문제"]].map(function(x){ return '<button type="button" data-t="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    if(tab === "post") postTab(R, tabs); else if(tab === "time") timeTab(R, tabs); else if(tab === "dq") dqTab(R, tabs); else noteTab(R, tabs);
     R.querySelectorAll("#rtab button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; try{ sessionStorage.setItem("ttroom_tab", tab); }catch(e){} right(); }; });
   }
   function noteTab(R, tabs){
@@ -139,11 +143,12 @@
       + '<div class="phr">' + o.phr.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + esc(p) + "</button>"; }).join("") + "</div>"
       + '<div class="row"><input type="text" id="uT" maxlength="60" placeholder="예: 반장, 학년실로 오세요" autocomplete="off"><button type="button" class="btn primary big" id="uB">📢 칠판에 띄우기</button></div>'
       + '<div id="ugst"></div></div>'
-      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small></h2>'
+      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label></h2>'
       + '<div class="row"><input type="text" id="nT" maxlength="80" placeholder="예: 내일 체육복, 수련회 동의서 금요일까지" autocomplete="off"><button type="button" class="btn primary" id="nB">칠판에 올리기</button></div>'
       + '<div class="opts">기한 <span class="seg" id="until"><button type="button" data-u="auto" aria-pressed="' + (untilMode === "auto") + '">글에서</button><button type="button" data-u="today" aria-pressed="' + (untilMode === "today") + '">오늘</button><button type="button" data-u="1" aria-pressed="' + (untilMode === "1") + '">내일</button><button type="button" data-u="7" aria-pressed="' + (untilMode === "7") + '">1주</button></span>'
-      + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + "</button></div>"
-      + '<ul class="nl">' + (L.length ? L.map(function(n){ return '<li class="' + (n.pin ? "pin" : "") + '"><span class="t">' + (n.pin ? "📌 " : "") + esc(n.t) + '</span><small>~' + dl(n.until) + '</small><button type="button" data-n="' + n.id + '" data-c="pin" title="' + (n.pin ? "고정 풀기" : "맨 위에 고정 (반마다 1개)") + '">📌</button><button type="button" data-n="' + n.id + '" data-c="del" title="칠판에서 내리기">🗑</button></li>'; }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
+      + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + '</button><button type="button" class="btn" id="colB" aria-pressed="' + colOn + '" style="padding:4px 10px;font-size:12.5px" title="낸 학생 수를 칠판에 ‘18/25 냄’처럼 (번호만)">' + (colOn ? "📥 낼 것 ✓" : "📥 낼 것") + "</button></div>"
+      + '<ul class="nl">' + (L.length ? L.map(function(n){ return '<li class="' + (n.pin ? "pin" : "") + '"><span class="t">' + (n.pin ? "📌 " : "") + esc(n.t) + '</span>' + (n.col ? '<button type="button" class="colc" data-cg="' + n.id + '" title="낸 학생 번호 누르기" style="font-size:12.5px;opacity:1;border:1px solid var(--line);border-radius:999px">📥 ' + (n.col.got || []).length + "/" + n.col.n + "</button>" : "") + '<small>~' + dl(n.until) + '</small><button type="button" data-n="' + n.id + '" data-c="pin" title="' + (n.pin ? "고정 풀기" : "맨 위에 고정 (반마다 1개)") + '">📌</button><button type="button" data-n="' + n.id + '" data-c="del" title="칠판에서 내리기">🗑</button></li>'
+        + (n.col && colOpen === n.id ? '<li class="colg">' + colGrid(n) + "</li>" : ""); }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
     ugState(u);
     R.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ var t = o.phr[+b.dataset.p], i = $("uT"); i.value = t; i.focus(); var k = t.indexOf("○"); if(k >= 0) i.setSelectionRange(k, k + 1); }; });
     $("uB").onclick = sendU; $("uT").onkeydown = function(e){ if(e.key === "Enter" && !e.isComposing) sendU(); };
@@ -151,6 +156,10 @@
     $("until").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ untilMode = b.dataset.u; $("uD").value = ""; right(); }; });
     $("uD").onchange = function(){ if(this.value){ untilMode = "date"; $("until").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
     $("pinB").onclick = function(){ pinOn = !pinOn; this.setAttribute("aria-pressed", pinOn); this.textContent = pinOn ? "📌 고정함" : "📌 고정"; };
+    $("colB").onclick = function(){ colOn = !colOn; this.setAttribute("aria-pressed", colOn); this.textContent = colOn ? "📥 낼 것 ✓" : "📥 낼 것"; };
+    $("dutyB").onchange = function(){ var on = this.checked; C.setDuty(on, cls).then(after(on ? (C.duty(cls) ? "🙋 이번 주 주번 " + C.duty(cls).nos.join(", ") + "번을 칠판에" : "1인 1역·당번에서 주번을 먼저 정해 주세요") : "주번 줄을 내렸어요")); };
+    R.querySelectorAll("[data-cg]").forEach(function(b){ b.onclick = function(){ colOpen = colOpen === b.dataset.cg ? "" : b.dataset.cg; right(); }; });
+    R.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ C.colToggle(colOpen, +b.dataset.cn, cls).then(function(){ draw(); }); right(); }; });
     R.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ C.editNote(b.dataset.n, b.dataset.c, cls).then(after("칠판에 반영했어요")); right(); draw(); }; });
     if(Q.get("go") === "urgent") setTimeout(function(){ $("uT").focus(); }, 200);
   }
@@ -230,6 +239,49 @@
     R.querySelectorAll("[data-m]").forEach(function(i){ i.onchange = function(){ C.setMove(i.dataset.m, i.value, cls).then(after(i.value.trim() ? "🚶 " + i.dataset.m + " → " + i.value.trim() : "이동 장소를 지웠어요")); draw(); }; });
     $("bl").onchange = function(){ C.setBell(this.checked, cls).then(after(this.checked ? "수업 5분 전 알림음을 켰어요" : "알림음을 껐어요")); };
   }
+  /* ── v2.84 📥 낼 것: 번호를 누르면 낸 학생 (칠판에는 숫자만) ── */
+  function colGrid(n){
+    var h = TT.roster.home(), nos = (h && h.students || []).map(function(x){ return +x.no; }).sort(function(a, b){ return a - b; }), got = n.col.got || [];
+    return '<div class="cgr">' + (nos.length ? nos.map(function(no){ return '<button type="button" data-cn="' + no + '" class="' + (got.indexOf(no) >= 0 ? "on" : "") + '">' + no + "</button>"; }).join("") : '<span class="priv">학급 명렬표가 없어요</span>') + '</div><div class="priv">낸 학생 번호를 눌러요 · 칠판에는 “' + got.length + "/" + n.col.n + ' 냄”만 보여요</div>';
+  }
+  /* ── v2.84 🧩 오늘의 한 문제 (칠판 화면과 같은 고르기: 요일마다 영역, 주마다 다음 문제) ── */
+  var DQR = {kor: "📖 국어", math: "🧮 수학", eng: "🔤 영어", sci: "🔬 과학", soc: "🌏 사회", his: "📜 한국사"};
+  function dqPick(skip){
+    var d = new Date(), w = d.getDay(); if(w < 1 || w > 5 || !window.TT_CQ) return null;
+    var wk = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7), room = ["", "kor", "math", "eng", "sci", wk % 2 ? "his" : "soc"][w], L = TT_CQ[room] || [];
+    if(!L.length) return null; var x = L[((wk + (skip || 0)) % L.length + L.length) % L.length];
+    return {room: room, id: x[0], q: x[1], ask: x[2], c: x[3]};
+  }
+  function dqTab(R, tabs){
+    if(!window.TT_CQ){ R.innerHTML = tabs + '<div class="card">문제를 불러오는 중…</div>'; var x = document.createElement("script"); x.src = "../../shared/cq.js?v=" + TT.VERSION; x.onload = function(){ if(tab === "dq") right(); }; document.head.appendChild(x); return; }
+    var D = C.dq(cls), P = D.own ? null : dqPick(D.skip), wkend = [0, 6].indexOf(new Date().getDay()) >= 0;
+    function uq(t){ return esc(t).replace(/\[([^\]]{1,40})\]/g, "<u>$1</u>"); }
+    R.innerHTML = tabs + '<div class="card"><h2>🧩 오늘의 한 문제 <span class="sp"></span><label style="font-size:13px;font-weight:700"><input type="checkbox" id="dqOn"' + (D.off ? "" : " checked") + '> 칠판에 보이기</label></h2>'
+      + (D.off ? '<div class="priv">꺼져 있어요 — 칠판에 오늘의 한 문제 칸이 나오지 않아요.</div>' : wkend ? '<div class="priv">주말에는 쉬어요. 월 국어 · 화 수학 · 수 영어 · 목 과학 · 금 사회/한국사(주마다 번갈아).</div>'
+        : D.own ? '<div class="dqv"><b>✏️ 선생님 문제</b><p>' + uq(D.own.q) + "</p>" + (D.own.c && D.own.c.length ? "<ol>" + D.own.c.map(function(c, i){ return "<li" + (i === +D.own.a ? ' class="ok"' : "") + ">" + esc(c) + "</li>"; }).join("") + "</ol>" : "") + '</div><div class="row" style="margin-top:6px"><button type="button" class="btn" id="dqOwnX">공부 Gym 문제로 돌아가기</button></div>'
+        : P ? '<div class="dqv"><b>' + DQR[P.room] + ' · 공부 Gym</b><p>' + uq(P.q) + (P.ask ? ' <small>' + esc(P.ask) + "</small>" : "") + "</p><ol>" + P.c.map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("") + '</ol></div><div class="row" style="margin-top:6px"><button type="button" class="btn" id="dqSkip">↻ 다른 문제로</button></div>' : '<div class="priv">오늘 낼 문제가 없어요.</div>')
+      + '<div class="priv" style="margin-top:6px">학생은 칠판의 QR로 공부 Gym에서 풀고(그 PT실 근육에 쌓임), 칠판에는 “우리 반 오늘 n명 도전!” 숫자만 · 정답·풀이는 <b>마지막 수업이 끝나면</b> 칠판에 공개돼요.</div>'
+      + (D.off || wkend ? "" : '<div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="dqRv"' + (D.rv ? " disabled" : "") + ">" + (D.rv ? "💡 정답 공개함" : "💡 지금 정답 공개") + "</button></div>") + "</div>"
+      + '<div class="card"><h2>✏️ 직접 내기 <span class="sp"></span><small>오늘 하루만 · 공부 Gym 문제 대신</small></h2>'
+      + '<div class="row"><input type="text" id="oQ" maxlength="120" placeholder="문제 (밑줄은 [ ]로 감싸기)" autocomplete="off"></div>'
+      + '<div class="mv" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + [0, 1, 2, 3].map(function(i){ return '<label>' + "①②③④"[i] + '<input type="text" data-oc="' + i + '" maxlength="40" placeholder="보기 (비워도 돼요)"></label>'; }).join("") + "</div>"
+      + '<div class="opts">정답 <span class="seg" id="oA">' + [0, 1, 2, 3].map(function(i){ return '<button type="button" data-a="' + i + '" aria-pressed="' + (i === 0) + '">' + "①②③④"[i] + "</button>"; }).join("") + '</span><input type="text" id="oE" maxlength="60" placeholder="풀이 한 줄 (종례 때 보여요)" style="flex:1;min-width:120px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 8px"><button type="button" class="btn primary" id="oS">칠판에 내기</button></div></div>';
+    var oa = 0;
+    $("dqOn").onchange = function(){ C.dqSet({off: !this.checked}, cls).then(after(this.checked ? "🧩 칠판에 한 문제를 보여요" : "한 문제 칸을 껐어요")); dqTab(R, tabs); wireTabs(); };
+    if($("dqSkip")) $("dqSkip").onclick = function(){ C.dqSet({skip: (D.skip || 0) + 1}, cls).then(after("↻ 다른 문제로 바꿨어요")); dqTab(R, tabs); wireTabs(); };
+    if($("dqOwnX")) $("dqOwnX").onclick = function(){ C.dqSet({own: null}, cls).then(after("공부 Gym 문제로 돌아갔어요")); dqTab(R, tabs); wireTabs(); };
+    if($("dqRv")) $("dqRv").onclick = function(){ C.reveal(cls).then(after("💡 칠판에 정답을 공개했어요 — 15초 안에")); dqTab(R, tabs); wireTabs(); };
+    $("oA").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ oa = +b.dataset.a; $("oA").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); }; });
+    $("oS").onclick = function(){
+      var q = $("oQ").value.trim(); if(!q) return $("oQ").focus();
+      var cs = Array.prototype.map.call(R.querySelectorAll("[data-oc]"), function(i){ return i.value.trim(); }), last = -1; cs.forEach(function(c, i){ if(c) last = i; }); cs = cs.slice(0, last + 1);
+      if(cs.length && cs.some(function(c){ return !c; })){ TT.ui.toast("보기는 ①부터 빈칸 없이 적어 주세요"); return; }
+      if(cs.length && oa >= cs.length){ TT.ui.toast("정답 번호에 보기가 없어요"); return; }
+      C.guard(q + " " + cs.join(" "), function(){
+        C.dqSet({own: {d: TTd(0), q: C.toNumbers(q), ask: "", c: cs.map(C.toNumbers), a: cs.length ? oa : -1, e: C.toNumbers($("oE").value.trim())}}, cls).then(after("✏️ 오늘의 한 문제를 칠판에 냈어요")); dqTab(R, tabs); wireTabs();
+      });
+    };
+  }
   function ugState(u){
     var el = $("ugst"); if(!el) return;
     if(!u || Date.now() - u.at > 30 * 60000){ el.innerHTML = ""; return; }
@@ -246,7 +298,7 @@
   function sendN(){
     var t = $("nT").value.trim(); if(!t) return $("nT").focus();
     var until = untilMode === "date" && $("uD").value ? $("uD").value : untilMode === "today" ? TTd(0) : untilMode === "1" ? TTd(1) : untilMode === "7" ? TTd(7) : C.untilOf(t);
-    C.guard(t, function(x){ C.addNote(x, {cls: cls, pin: pinOn, until: until}).then(after("📋 칠판 알림장에 올렸어요")); $("nT").value = ""; pinOn = false; right(); draw(); });
+    C.guard(t, function(x){ C.addNote(x, {cls: cls, pin: pinOn, until: until, col: colOn}).then(after("📋 칠판 알림장에 올렸어요")); $("nT").value = ""; pinOn = false; colOn = false; right(); draw(); });
   }
   function after(msg){ return function(r){ if(r && r.error) TT.ui.toast("칠판에 보내지 못했어요 · " + r.error); else TT.ui.toast(msg); draw(); }; }
   function draw(){ window.TT_ROOM_DRAW(); }
@@ -287,11 +339,28 @@
       + '<div class="dev"><span><i class="dot' + (live ? " on" : "") + '"></i><b>' + esc(C.label(cls)) + '</b> 칠판 · 마지막 접속 ' + (d.seen ? ago(d.seen) : "기록 없음") + '</span><span class="sp"></span>'
       + '<label><input type="checkbox" id="mu"' + (mute ? "" : " checked") + '> 긴급 전달 알림음</label>'
       + '<button type="button" class="btn" id="ul" style="padding:4px 10px;font-size:12.5px">기기 해제</button></div>'
+      + modeBar()
       + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요.</div>';
+    wireMode();
     top.innerHTML = '<i class="dot' + (live ? " on" : "") + '"></i>' + (live ? "칠판 켜짐" : "칠판 꺼짐 또는 확인 전");
     $("rf").onclick = function(){ poll(true); };
     $("mu").onchange = function(){ C.setMute(!this.checked, cls).then(after(this.checked ? "알림음을 켰어요" : "알림음을 껐어요")); };
     $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(){ TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
+  }
+  /* ── v2.84 🌙 화면 끄기 · ⏱️ 시험 모드 (15초 안에 칠판에) ── */
+  function modeBar(){
+    var M = C.mode(cls), left = M ? Math.max(0, Math.ceil((M.until - Date.now()) / 60000)) : 0;
+    return '<div class="mdb">' + (M ? '<span class="on">' + (M.k === "off" ? "🌙 화면 꺼짐" : "⏱️ 시험 모드 · " + left + "분 남음") + '</span><button type="button" class="btn" id="mdX" style="padding:4px 10px;font-size:12.5px">' + (M.k === "off" ? "다시 켜기" : "끝내기") + "</button>"
+      : '<button type="button" class="btn" id="mdOff" style="padding:4px 10px;font-size:12.5px">🌙 화면 끄기</button><button type="button" class="btn" id="mdEx" style="padding:4px 10px;font-size:12.5px">⏱️ 시험 모드</button><span>큰 시계 + 남은 시간 · 다시 켜면 그대로</span>') + "</div>";
+  }
+  function wireMode(){
+    if($("mdX")) $("mdX").onclick = function(){ C.setMode(null, null, cls).then(after("칠판 화면을 다시 켰어요")); dev(); };
+    if($("mdOff")) $("mdOff").onclick = function(){ C.setMode("off", null, cls).then(after("🌙 칠판 화면을 껐어요 — 15초 안에")); dev(); };
+    if($("mdEx")) $("mdEx").onclick = function(){
+      var m = prompt("시험 시간(분)을 적어 주세요", "45"); if(m == null) return; m = Math.max(1, Math.min(180, parseInt(m, 10) || 45));
+      var t = prompt("칠판에 보일 제목 (비우면 '시험 중')", "") || "";
+      C.setMode("exam", {min: m, t: t.trim()}, cls).then(after("⏱️ 시험 모드 " + m + "분 — 15초 안에")); dev();
+    };
   }
   var pT = null;
   function poll(now){

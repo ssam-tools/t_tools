@@ -280,6 +280,7 @@
     var d = await derive('ssamnote-board-post|' + pw, b64(enc.encode('ttcp-school-v1')));
     schK = { pw: pw, c: { id: 'school', k: d.k } }; return schK.c;
   }
+  async function castOpen(data) { try { var c = await schKey(); return J(await unseal(c, 'rcast', data)); } catch (e) { return null; } }
   function cpErr(e) {
     var m = String(e && e.message || e);
     if (/지원하지 않는 요청|알 수 없|unknown|cpput|cpget|cplist|cpdel|cpsetlist|is not defined|not a function/i.test(m)) return '업무판에 칠판 게시판 기능이 아직 없어요 (업무판 Apps Script에 RoomPost.gs를 넣어 주세요).';
@@ -531,6 +532,31 @@
       try { var c = await schKey(), data = await seal(c, 'schp_list', JSON.stringify(list || []));
         var j = await call('cpsetlist', { tok: tok, data: data, sum: sum || '' }); return { ok: true, tok: j.tok, exp: j.exp };
       } catch (e) { return { error: cpErr(e) }; }
+    },
+    /* ---------- v2.84 PLAN_교실화면 5단계: 관리자 전체 알림 · 교실 기기 목록 (board/RoomCast.gs) ----------
+       · 교실 화면 빠른 길(15초) 한 번에: 긴급 전달 칸(tt_remote_v1) + 학교 전체 알림 판(cast) + 원격 해제 여부(off)
+       · 전체 알림은 공용 비밀번호 열쇠로 잠가 둠(이름 'rcast') — 받을 반(대상)도 잠긴 글자 안에 */
+    cbPullFast: async function (cred, since, castVer) {
+      if (!cred || !cred.id || !cred.k) return { error: 'cred' };
+      try {
+        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: { tt_remote_v1: since || 0 }, keys: ['tt_remote_v1'], cast: castVer || 0 });
+        var out = { ok: true, ver: since || 0, off: !!j.off, castOk: !!j.castOk };
+        var it = (j.items || []).filter(function (x) { return x.key === 'tt_remote_v1'; })[0];
+        if (it && it.ver > (since || 0)) { var o = J(await unseal(cred, 'tt_remote_v1', it.data)); out.ver = it.ver; out.obj = o && o.v ? J(o.v) : null; }
+        if (j.cast && +j.cast.ver > (castVer || 0)) out.cast = { ver: +j.cast.ver, obj: j.cast.data ? await castOpen(j.cast.data) : null };
+        return out;
+      } catch (e) { return { error: errText(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    castGet: async function (castVer) {
+      try { var j = await call('rcget', {}); if (!(+j.ver > (castVer || 0))) return { ok: true, ver: castVer || 0 };
+        return { ok: true, ver: +j.ver, obj: j.data ? await castOpen(j.data) : null };
+      } catch (e) { return { error: errText(e) }; }
+    },
+    castSeal: async function (obj) { var c = await schKey(); return seal(c, 'rcast', JSON.stringify(obj || {})); },
+    devReport: async function (cred, info) {
+      if (!cred || !cred.id) return { error: 'cred' };
+      try { var j = await call('rdev', Object.assign({ id: cred.id, auth: cred.auth }, info || {})); return { ok: true, off: !!j.off }; }
+      catch (e) { return { error: errText(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
     },
     /* 칠판: 숫자 6자리 우편함 열기 → {code} (공개 열쇠와 고른 반을 우편함에 넣어 둠) */
     pairStart: async function (o) {

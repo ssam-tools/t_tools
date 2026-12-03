@@ -1896,11 +1896,43 @@
   function toast(t){ var el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 2300); }
   function sparkle(ch){ var w = document.createElement("div"); w.className = "spark"; for(var i = 0; i < 18; i++){ var s = document.createElement("i"); s.textContent = ch; s.style.left = Math.random() * 100 + "%"; s.style.animationDelay = Math.random() * .6 + "s"; w.appendChild(s); } document.body.appendChild(w); setTimeout(function(){ w.remove(); }, 2400); }
 
+  /* v2.84 🧩 교실 화면 '오늘의 한 문제' QR → 그 문제를 바로 풀기 (?dq=문항&dc=반 도전 코드)
+     문제는 shared/cq.js, 정답은 푼 뒤에 shared/cqa.js 에서. 풀면 그 PT실 근육(XP)에 쌓이고, 반 도전 수에는 무작위 기기 번호만 보냄(이름·점수 없음). */
+  var DQ = (function(){ var q = new URLSearchParams(location.search), id = q.get("dq"), dc = q.get("dc"); return id && /^[^<>"'&]{3,80}$/.test(id) ? {id: id, dc: dc && CLS_RE.test(dc) ? dc : ""} : null; })();
+  function dqJs(src, ok, cb){ if(ok()) return cb(); var x = document.createElement("script"); x.src = "../../shared/" + src; x.onload = cb; x.onerror = function(){ toast("문제를 불러오지 못했어요 · 인터넷을 확인해 주세요"); }; document.head.appendChild(x); }
+  function dqOpen(){
+    var Q = DQ; if(!Q) return; DQ = null;
+    try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    dqJs("cq.js", function(){ return typeof TT_CQ !== "undefined"; }, function(){
+      var hit = null, room = "";
+      Object.keys(TT_CQ).forEach(function(k){ TT_CQ[k].forEach(function(x){ if(x[0] === Q.id){ hit = x; room = k; } }); });
+      if(!hit){ toast("오늘의 한 문제를 찾지 못했어요"); return; }
+      var r = R[room] || {name: "", emo: "🧩"};
+      dlg('<h3>🧩 오늘의 한 문제 · ' + r.emo + " " + esc(r.name) + '</h3><p style="font-size:16.5px;line-height:1.6;font-weight:800;margin:0">' + esc(hit[1]).replace(/\[([^\]]{1,40})\]/g, "<u>$1</u>") + (hit[2] ? '<br><span class="muted" style="font-size:14px">' + esc(hit[2]) + "</span>" : "") + "</p>"
+        + '<div style="display:flex;flex-direction:column;gap:8px">' + hit[3].map(function(c, i){ return '<button class="btn sub" style="text-align:left" data-a2="dqans" data-i="' + i + '">' + "①②③④⑤⑥"[i] + " " + esc(c) + "</button>"; }).join("") + "</div>"
+        + '<p class="muted" style="margin:0;font-size:12.5px">교실 칠판에는 정답이 종례 때 공개돼요 · 기록은 이 휴대폰에만</p>');
+      handlers.dqans = function(t){
+        var pick = +t.dataset.i;
+        dqJs("cqa.js", function(){ return typeof TT_CQA !== "undefined"; }, function(){
+          var z = TT_CQA[hit[0]] || [-1, ""], ok = pick === z[0], g = ok ? 10 : 5;
+          if(R[room]){ addXP(room, g); save(); }
+          if(Q.dc && FBC.url && S.dqd !== TODAY){ S.dqd = TODAY; S.dqid = S.dqid || rid(); save();
+            fetch(FBC.url, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({type: "class", code: Q.dc, id: S.dqid, d: TODAY})}).catch(function(){}); }
+          if(ok) sparkle("💪");
+          dlg('<h3>' + (ok ? "💯 정답이에요!" : "😮 아쉬워요!") + '</h3><p style="font-size:15.5px;line-height:1.6;margin:0">정답 <b>' + "①②③④⑤⑥"[z[0]] + " " + esc(hit[3][z[0]] || "") + "</b>" + (z[1] ? '<br><span class="muted">' + esc(z[1]) + "</span>" : "") + "</p>"
+            + '<p class="muted" style="margin:0">' + esc(r.part || "") + " 근육 +" + g + " XP</p>"
+            + (R[room] ? '<button class="btn" data-a2="dqmore">💪 ' + esc(r.name) + " PT 이어서 하기</button>" : "") + '<button class="btn sub" data-x="1">닫기</button>');
+          handlers.dqmore = function(){ closeDlg(); go("room", room); };
+        });
+      };
+    });
+  }
   function boot(){
     load();
     var lm = applyLink(), msg = dailyCheck(); if(lm) msg = msg ? lm + " · " + msg : lm;
     go("home");
-    if(!S.nick) nickDlg(true, function(){ go("home"); startDlg(false); });
+    if(!S.nick) nickDlg(true, function(){ go("home"); if(DQ) dqOpen(); else startDlg(false); });
+    else if(DQ) setTimeout(dqOpen, 200);
     else if(!day().cond || !S.week || S.week.start !== monday(TODAY)) startDlg(false);
     if(msg) setTimeout(function(){ toast(msg); }, 400);
   }

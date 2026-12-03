@@ -106,7 +106,8 @@
       + "<p>" + esc(b.head || "") + "</p>" + (b.sub ? "<small>" + esc(b.sub) + "</small>" : "") + "</div>"
       + (acts ? '<div class="acts">' + acts + "</div>" : "")
       + (CRM ? "" : '<div class="bfoot">' + (b.next ? '<div class="bl nx"><span class="k">다음</span><span class="v">' + esc(b.next) + "</span></div>" : "")
-      + '<div class="bl"><span class="k">놓친 것</span><span class="v chips">' + miss + "</span></div></div>") + "</div>";
+      + '<div class="bl"><span class="k">놓친 것</span><span class="v chips">' + miss + "</span></div>"
+      + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '">🖥️ ' + esc(b.room[0]) + "</button></span></div>" : "") + "</div>") + "</div>";
   }
   function hrowHTML(){
     var p = P(), d = new Date(), s = (TT.school && TT.school.load ? TT.school.load() : {}) || {};
