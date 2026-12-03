@@ -107,7 +107,8 @@
       + (acts ? '<div class="acts">' + acts + "</div>" : "")
       + (CRM ? "" : '<div class="bfoot">' + (b.next ? '<div class="bl nx"><span class="k">다음</span><span class="v">' + esc(b.next) + "</span></div>" : "")
       + '<div class="bl"><span class="k">놓친 것</span><span class="v chips">' + miss + "</span></div>"
-      + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '">🖥️ ' + esc(b.room[0]) + "</button></span></div>" : "") + "</div>") + "</div>";
+      + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '">🖥️ ' + esc(b.room[0]) + "</button></span></div>" : "")
+      + (b.ask && b.ask.length ? '<div class="bl"><span class="k">부탁</span><span class="v chips">' + b.ask.map(function(x){ return '<button type="button" class="chip" data-bmiss="' + x[1] + '">' + esc(x[0]) + "</button>"; }).join("") + "</span></div>" : "") + "</div>") + "</div>";
   }
   function hrowHTML(){
     var p = P(), d = new Date(), s = (TT.school && TT.school.load ? TT.school.load() : {}) || {};
@@ -588,7 +589,7 @@
         b.innerHTML = h; b.hidden = !h;
       });
     }
-    function pick(k){ var r = res && res.rows && res.rows[k]; if(!r || !r.go) return; if(!r.memo) remember(q); try{ r.go(); }catch(e){} }   // v2.80 메모 글은 '최근 찾기'에 남기지 않음
+    function pick(k){ var r = res && res.rows && res.rows[k]; if(!r || !r.go) return; if(!r.memo && !r.ask) remember(q); try{ r.go(); }catch(e){} }   // v2.80 메모 글은 '최근 찾기'에 남기지 않음
     function clear(){ both(function(i){ i.value = ""; }); run(""); }
     function wire(k){
       var i = inp(k), b = box(k); if(!i || !b) return;

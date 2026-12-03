@@ -90,7 +90,11 @@
   @media (max-width:760px){
     .two,.frm{grid-template-columns:1fr} body{height:auto;min-height:100dvh;overflow:auto}
     #det{order:-1} .list{max-height:none} .parts{grid-template-columns:repeat(2,minmax(0,1fr))} .drop{min-height:84px}
+    .phTab{display:grid!important;grid-template-columns:1fr 1fr;flex:none} .phTab button{padding:8px 6px!important}
+    .two.ph-det > .box:first-child{display:none} .two.ph-list > #det{display:none}
+    .frm{gap:8px} .go .btn{flex:1} #newBtn{display:none} .drop{min-height:70px}
   }
+  .phTab{display:none}
 </style>
 </head>
 <body>
@@ -118,7 +122,7 @@
   var PARTS = [["주무관", "🔧", "시설·수리"], ["행정실", "🏢", "물품·예산"], ["정보부", "💻", "컴퓨터·칠판"], ["기타", "📌", "그 밖에"]];
   var URG = [["급함", "🔥 급함"], ["기한까지", "📅 기한까지"], ["모아서", "🧺 모아서"]];
   var ST = ["접수", "처리 중", "완료"];
-  var list = null, pick = "", view = "new", filt = "open", editing = null;
+  var list = null, pick = "", view = "new", filt = "open", editing = null, phTab = "det";
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function L(){ var o = TT.store.get(K, null) || {}; o.keys = o.keys || {}; o.places = Array.isArray(o.places) ? o.places : []; return o; }
   function S(o){ TT.store.set(K, o); }
@@ -150,10 +154,18 @@
   function own(){ var o = L(); return Object.keys(o.keys).map(function(id){ return {id: id, key: o.keys[id]}; }); }
   /* 홈·주머니가 쓸 수 있게 이 기기에 짧게 남김 (처리가 끝난 것 알림용) */
   function cache(items){
-    var o = L(); o.cache = {at: Date.now(), items: (items || []).map(function(x){ return {id: x.id, place: x.place, text: x.text.slice(0, 40), st: x.st, part: x.part, due: x.due, urg: x.urg}; })};
+    var o = L(); o.seen = (items || []).filter(function(x){ return x.st === "완료"; }).map(function(x){ return x.id; });   // v2.88 여기서 본 완료는 홈 브리핑에서 내림
+    o.cache = {at: Date.now(), items: (items || []).map(function(x){ return {id: x.id, place: x.place, text: x.text.slice(0, 40), st: x.st, part: x.part, due: x.due, urg: x.urg}; })};
     S(o); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){}
   }
+  /* v2.88 담당자 목록(관리 → 🛠️ 부탁함 담당): 담당 칸 아래에 이름 — 하루 한 번 새로 받음, 업무판이 예전 판이면 조용히 넘어감 */
+  function staffOf(p){ var o = L(), S = o.staff && o.staff.list || []; return S.filter(function(x){ return x.part === p; }).map(function(x){ return x.name; }); }
+  function loadStaff(){
+    var o = L(); if(o.staff && Date.now() - (o.staff.at || 0) < 864e5) return Promise.resolve();
+    return post({action: "askstaff"}).then(function(r){ var o2 = L(); o2.staff = {at: Date.now(), list: r.staff || []}; S(o2); }).catch(function(){ var o3 = L(); o3.staff = {at: Date.now(), list: (o3.staff && o3.staff.list) || []}; S(o3); });
+  }
   function load(){
+    loadStaff();
     return post({action: "askmine", own: own()}).then(function(r){
       var o = L(); (r.gone || []).forEach(function(id){ delete o.keys[id]; }); S(o);   // 지워진 부탁의 열쇠 정리
       list = (r.items || []).sort(function(a, b){ return ((a.st === "완료") - (b.st === "완료")) || (a.at < b.at ? 1 : -1); }); cache(list); return list;
@@ -185,17 +197,19 @@
     if(!me){ askName(); return; }
     if(!list){ wait(); load().then(draw).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big">⚠️</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
     var open = list.filter(function(x){ return x.st !== "완료"; }), done = list.length - open.length;
-    m.innerHTML = '<div class="two"><div class="box"><h2>📋 내 부탁 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2>'
+    m.innerHTML = '<div class="seg phTab" id="phT"><button type="button" data-t="det" aria-pressed="' + (phTab === "det") + '">' + (view === "item" ? "📄 부탁 보기" : "🛠️ 부탁하기") + '</button><button type="button" data-t="list" aria-pressed="' + (phTab === "list") + '">📋 내 부탁 ' + open.length + "</button></div>"   // v2.88 휴대폰: 한 번에 한 칸 (스크롤 없이)
+      + '<div class="two ph-' + phTab + '"><div class="box"><h2>📋 내 부탁 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2>'
       + '<div class="seg" id="ft"><button type="button" data-f="open">진행 중 ' + open.length + '</button><button type="button" data-f="done">완료 ' + done + "</button></div>"
       + '<div class="list" id="lst"></div><p class="muted">급하지 않은 일은 <b>🧺 모아서</b> — 담당 선생님이 같은 날 한 번에 처리해요</p></div><div class="box" id="det"></div></div>';
     $("chg").onclick = function(e){ e.preventDefault(); askName(); };
+    $("phT").onclick = function(e){ var b = e.target.closest("[data-t]"); if(!b) return; phTab = b.dataset.t; if(phTab === "det" && view === "item"){ view = "new"; editing = null; } draw(); };
     Array.prototype.forEach.call($("ft").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === filt)); b.onclick = function(){ filt = b.dataset.f; draw(); }; });
     var V = list.filter(function(x){ return filt === "done" ? x.st === "완료" : x.st !== "완료"; });
     $("lst").innerHTML = V.length ? V.map(function(x){
       var n = dLeft(x.due), sub = x.part + (x.due ? " · " + dLab(x.due) + (x.st !== "완료" && n != null && n < 0 ? " 지남" : "") : x.urg === "모아서" ? " · 모아서" : "") + " · " + String(x.at).slice(5, 10).replace("-", "/");
       return '<button type="button" class="it' + (x.st === "완료" ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (view === "item" && x.id === pick) + '"><span class="ic">' + (x.urg === "급함" && x.st !== "완료" ? "🔥" : partIc(x.part)) + "</span><b>" + esc((x.place ? x.place + " · " : "") + x.text) + "</b><small>" + esc(sub) + '</small><span class="tag s' + stI(x.st) + '">' + esc(x.st) + "</span></button>";
     }).join("") : '<div class="empty" style="flex:none;padding:18px 6px"><div>' + (filt === "done" ? "아직 끝난 부탁이 없어요." : "진행 중인 부탁이 없어요 🙂") + "</div></div>";
-    $("lst").onclick = function(e){ var b = e.target.closest("button[data-id]"); if(!b) return; pick = b.dataset.id; view = "item"; editing = null; draw(); };
+    $("lst").onclick = function(e){ var b = e.target.closest("button[data-id]"); if(!b) return; pick = b.dataset.id; view = "item"; editing = null; phTab = "det"; draw(); };
     if(view === "item"){ var x = list.filter(function(y){ return y.id === pick; })[0]; if(x){ detail(x); return; } view = "new"; }
     form(editing);
   }
@@ -205,9 +219,11 @@
     var d = $("det"), o = L(), home = null; try{ home = TT.roster.home(); }catch(e){}
     var P = o.places.slice(0, 5); if(home && home.grade && home.cls){ var hp = home.grade + "-" + home.cls + " 교실"; if(P.indexOf(hp) < 0) P.unshift(hp); }
     var F = ed ? {part: ed.part, place: ed.place, text: ed.text, urg: ed.urg, due: ed.due} : {part: o.lastPart || "주무관", place: "", text: "", urg: "모아서", due: ""};
+    var dft = ed ? null : draft; draft = null;                           // v2.88 검색창 '🛠️ 부탁' 칩이 채운 것
+    if(dft){ F = {part: dft.part || F.part, place: dft.place || "", text: dft.text || "", urg: dft.urg || "모아서", due: dft.due || ""}; setTimeout(function(){ TT.ui.toast("🦉 쌤비가 채워 뒀어요 — 담당·급한 정도만 보고 [부탁하기]"); }, 200); }
     var photo = null, noPhoto = false;
     d.innerHTML = '<h2>' + (ed ? "✎ 부탁 고치기" : "🛠️ 무엇을 부탁할까요?") + "</h2>"
-      + '<div class="parts" id="pt">' + PARTS.map(function(p){ return '<button type="button" data-p="' + p[0] + '" aria-pressed="' + (F.part === p[0]) + '"><b>' + p[1] + " " + p[0] + "</b><small>" + p[2] + "</small></button>"; }).join("") + "</div>"
+      + '<div class="parts" id="pt">' + PARTS.map(function(p){ var nm = staffOf(p[0]); return '<button type="button" data-p="' + p[0] + '" aria-pressed="' + (F.part === p[0]) + '" title="' + esc(p[2] + (nm.length ? " · 담당 " + nm.join(", ") : "")) + '"><b>' + p[1] + " " + p[0] + "</b><small>" + esc(nm.length ? nm[0] + (nm.length > 1 ? " 외 " + (nm.length - 1) : "") : p[2]) + "</small></button>"; }).join("") + "</div>"
       + '<div class="frm"><div>'
       + '<label class="f">어디서<input type="text" id="pl" maxlength="40" placeholder="예: 3-3 교실, 본관 2층 화장실" value="' + esc(F.place) + '"></label>'
       + (P.length ? '<div class="chips" id="pc">' + P.map(function(p){ return '<button type="button" data-v="' + esc(p) + '">' + esc(p) + "</button>"; }).join("") + "</div>" : "")
@@ -239,7 +255,8 @@
     $("ug").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; F.urg = b.dataset.u; Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); }); urgUI(); if(F.urg === "기한까지" && !$("du").value) $("du").focus(); };
     urgUI();
     if($("cx")) $("cx").onclick = function(){ editing = null; view = "item"; draw(); };
-    if(!ed && !PH()) setTimeout(function(){ try{ $("pl").focus(); }catch(e){} }, 50);
+    if(!ed && !PH() && !dft) setTimeout(function(){ try{ $("pl").focus(); }catch(e){} }, 50);
+    if(dft) setTimeout(function(){ try{ $("send").focus(); }catch(e){} }, 50);
     $("send").onclick = function(){
       var btn = this, place = $("pl").value.trim(), text = $("tx").value.trim(), due = F.urg === "급함" ? ymd() : $("du").value;
       if(text.length < 2){ TT.ui.toast("무엇을 부탁하는지 적어 주세요."); $("tx").focus(); return; }
@@ -314,8 +331,12 @@
   }
   function PH(){ return (typeof ttIsPhone === "function" && ttIsPhone()) || window.matchMedia("(max-width:760px)").matches; }
 
-  $("newBtn").onclick = function(){ view = "new"; editing = null; draw(); };
-  /* 쌤비 주머니에서 사진을 들고 왔을 때(5단계에서 연결): 새 부탁의 사진 칸에 넣어 둠 */
+  var draft = null;
+  try{ draft = JSON.parse(sessionStorage.getItem("tt_ask_draft") || "null"); sessionStorage.removeItem("tt_ask_draft"); }catch(e){}
+  if(draft){ view = "new"; editing = null; }
+  window.TT_ASK_DRAFT = function(){ try{ draft = JSON.parse(sessionStorage.getItem("tt_ask_draft") || "null"); sessionStorage.removeItem("tt_ask_draft"); }catch(e){} if(draft){ view = "new"; editing = null; if(list) draw(); } };
+  $("newBtn").onclick = function(){ view = "new"; editing = null; phTab = "det"; draw(); };
+  /* 쌤비 주머니에서 사진을 들고 왔을 때(v2.88 연결): 새 부탁의 사진 칸에 넣어 둠 */
   window.TT_POCKET_TAKE = function(files){ var f = files && files[0]; if(!f || !/^image\//.test(f.type)) return false; window.__askFile = f; view = "new"; editing = null; draw(); return true; };
   if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)){
     m.innerHTML = '<div class="empty"><div class="big">📅</div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>부탁은 학교 업무판(구글 시트)에 모여 담당 선생님이 확인해요.<br><span class="muted">설정 → 시작 세팅 → 업무판 연결</span></div></div>';

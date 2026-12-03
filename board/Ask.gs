@@ -1,11 +1,13 @@
-/* 쌤 노트 v2.86 · 🛠️ 부탁함 (PLAN_부탁함 1단계) — 수리·협조 요청을 한 곳에
+/* 쌤 노트 v2.88 · 🛠️ 부탁함 (PLAN_부탁함 1·5단계) — 수리·협조 요청을 한 곳에
    - 선생님: 공용 비밀번호로 부탁을 남깁니다. 남긴 기기에 '부탁 열쇠'가 남고(서버에는 해시만), 그 열쇠로 내 부탁의 상태를 보고 고치거나 거둡니다.
    - 담당(주무관·행정실·정보부 등): 공용 비밀번호로 열린 부탁을 보고 상태(접수 → 처리 중 → 완료)를 바꿉니다. (화면은 3단계)
    - 저장: 업무판 시트 '부탁함', 사진은 드라이브 비공개 폴더 '쌤노트_부탁함' (사진은 쌤 노트가 줄여서 1장, 2MB까지)
    - 개인정보: 학생 이름·얼굴은 넣지 않도록 화면에서 안내합니다. 이 서버는 요청 내용을 다른 곳으로 보내지 않습니다.
+   - v2.88 담당자 목록(askstaff · askstaffset): 관리자가 쌤 노트 🛡️ 관리 → 🛠️ 부탁함 담당에서 '담당 구분 + 이름'만 넣음 (Admin.gs 필요)
    - 정리: 완료된 지 1년 지난 부탁은 부탁함_정리(시간 트리거 권장: 매월 1회)로 지웁니다(사진은 휴지통으로).
    - 쓰는 법: Apps Script에 새 파일 Ask 를 만들어 붙여 넣고, Code.gs의 doPost 표에
        asknew: () => askNew_(req), askmine: () => askMine_(req), askedit: () => askEdit_(req), askall: () => askAll_(req), askset: () => askSet_(req), askphoto: () => askPhoto_(req),
+       askstaff: () => askStaff_(req), askstaffset: () => askStaffSet_(req),
      를 넣은 뒤 함수 목록에서 부탁함_시험 → [실행] → 권한 허용 → [배포 → 배포 관리 → ✏ 수정 → 새 버전 → 배포]. */
 const ASK_FOLDER = '쌤노트_부탁함', ASK_MAX = 2 * 1024 * 1024, ASK_KEEP_DAYS = 365;
 const ASK_H = ['id', '요청일', '요청자', '담당 구분', '담당자', '위치', '내용', '사진', '급한 정도', '기한', '상태', '처리 메모', '완료일', '열쇠'];
@@ -147,3 +149,24 @@ function 부탁함_시험() {
   Logger.log('부탁함: ' + askRows_().length + '개 (열린 것 ' + askRows_().map(askOne_).filter(function (it) { return it.st !== '완료'; }).length + '개)');
   const it = DriveApp.getFoldersByName(ASK_FOLDER); Logger.log('드라이브 폴더: ' + (it.hasNext() ? '있음' : '처음 사진을 올릴 때 만들어짐'));
 }
+
+/* v2.88 담당자 목록 (PLAN_부탁함 5단계) — 스크립트 속성 ASK_STAFF: [{part, name}] 이름과 담당 구분만 (전화번호 등은 넣지 않음)
+   askstaff: 공용 비밀번호로 읽기 (부탁 화면의 담당 이름 · 담당 화면의 이름 고르기 · 홈의 '나에게 온 부탁')
+   askstaffset: 관리자 모드(Admin.gs의 admNeed_)로만 바꾸기 */
+function askStaffList_() { try { const L = JSON.parse(PROPS_.getProperty('ASK_STAFF') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+function askStaff_(req) {
+  auth_(req.pw);
+  return { staff: askStaffList_(), parts: ASK_PART };
+}
+function askStaffSet_(req) {
+  const who = admNeed_(req, false);
+  const seen = {}, L = (Array.isArray(req.staff) ? req.staff : []).slice(0, 30).map(function (x) {
+    return { part: ASK_PART.indexOf(x && x.part) >= 0 ? x.part : '기타', name: askTx_(x && x.name, 20) };
+  }).filter(function (x) { const k = x.part + '|' + x.name; if (!x.name || seen[k]) return false; seen[k] = 1; return true; });
+  PROPS_.setProperty('ASK_STAFF', JSON.stringify(L));
+  try { if (typeof admLog_ === 'function') admLog_(who, '부탁함 담당자 ' + L.length + '명'); } catch (e) {}
+  const r = { staff: L };
+  if (req.tok && typeof admIssue_ === 'function') Object.assign(r, admIssue_(who));
+  return r;
+}
+

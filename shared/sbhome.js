@@ -156,7 +156,14 @@
     try{ var CBo = window.TT_CBOARD, bc = CBo && !TT.classroom ? CBo.myCls() : 0;
       if(bc && CBo.room(bc)){ var uu = CBo.load().urg[bc], md = CBo.mode(bc); BC.push(function(){ location.href = "apps/room/"; });
         b.room = [CBo.short(bc) + " 칠판 · 알림 " + CBo.notes(bc).length + " · 게시물 " + CBo.posts(bc).length + (uu && Date.now() - uu.at < 30 * 60000 ? (uu.ack ? " · 📢 확인됨" : " · 📢 확인 전") : "") + (md ? (md.k === "off" ? " · 🌙 꺼짐" : " · ⏱️ 시험 중") : ""), BC.length - 1]; } }catch(e){}
-    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; }
+    /* v2.88 (PLAN_부탁함 5단계) 부탁 한 줄: ✔ 끝난 내 부탁 · 진행 중 n · 🧰 나에게 온 부탁 n → 누르면 부탁함 / 담당 화면 */
+    try{ var AQ = window.TT_POCKET && TT_POCKET.ask ? TT_POCKET.ask() : null;
+      if(AQ){ b.ask = [];
+        if(AQ.done.length){ var d0 = AQ.done[0]; BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["✔ " + (d0.place ? d0.place + " " : "") + d0.text.slice(0, 14) + " 완료" + (AQ.done.length > 1 ? " 외 " + (AQ.done.length - 1) : ""), BC.length - 1]); }
+        else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["🛠️ 내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
+        if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["🧰 나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
+      } }catch(e){}
+    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; }
     return b;
   }
 

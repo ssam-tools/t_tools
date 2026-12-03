@@ -125,7 +125,7 @@
   function toast(t){ if(TT.ui && TT.ui.toast) TT.ui.toast(t); }
   var SEC = [
     ["school", "🏫", "학교 정보"], ["staff", "👥", "교직원"], ["roster", "🧑‍🎓", "학생 명렬"], ["cal", "📅", "학사일정"],
-    ["safe", "🔐", "금고"], ["lib", "📚", "자료실·짧은 주소"], ["room", "📱", "교실 기기"], ["fb", "💬", "의견함"], ["keys", "🔑", "비밀번호·열쇠", true], ["log", "🕘", "변경 기록"]
+    ["safe", "🔐", "금고"], ["lib", "📚", "자료실·짧은 주소"], ["room", "📱", "교실 기기"], ["ask", "🛠️", "부탁함 담당"], ["fb", "💬", "의견함"], ["keys", "🔑", "비밀번호·열쇠", true], ["log", "🕘", "변경 기록"]
   ];
   var cur = (location.hash || "").replace(/^#/, "") || sessionStorage.getItem("ttadm_sec") || "staff";
   var SA = null;          // 학교 세팅 A 묶음 {A, ver, books, hasB}
@@ -163,7 +163,7 @@
     try{ sessionStorage.setItem("ttadm_sec", cur); }catch(e){}
     if(!FB && !fbAsked && cur !== "fb"){ fbAsked = true; AD.call("fblist").then(fbKeep, function(){}); }   // 새 의견 수만 살짝
     $("body").onclick = null;
-    ({school: secSchool, staff: secStaff, roster: secRoster, cal: secCal, safe: secSafe, lib: secLib, room: secRoom, fb: secFb, keys: secKeys, log: secLog})[cur]();
+    ({school: secSchool, staff: secStaff, roster: secRoster, cal: secCal, safe: secSafe, lib: secLib, room: secRoom, ask: secAsk, fb: secFb, keys: secKeys, log: secLog})[cur]();
   }
   $("nav").addEventListener("click", function(e){
     var b = e.target.closest("[data-s]"); if(!b) return;
@@ -270,6 +270,41 @@
         upload(this, function(){ return putA(A, sum); }).then(function(){ if(!dirty){ lastOk = "✔ 올렸어요 · " + sum + " · 선생님 기기가 켤 때 저절로 반영돼요."; secStaff(); } });
       };
     }, function(e){ fail(e, secStaff); });
+  }
+
+  /* ───────── 🛠️ 부탁함 담당 (v2.88 PLAN_부탁함 5단계) — 담당 구분 + 이름만 (업무판 Ask.gs의 askstaff · askstaffset) ───────── */
+  function secAsk(){
+    var PT = [["주무관", "🔧"], ["행정실", "🏢"], ["정보부", "💻"], ["기타", "📌"]], rows = null, base = "";
+    var names = []; try{ names = (TT.staff.load() || []).map(function(x){ return x.name; }).filter(Boolean); }catch(e){}
+    busy("부탁함 담당자를 받는 중…");
+    AD.api("askstaff").then(function(r){ rows = (r.staff || []).map(function(x){ return {part: x.part, name: x.name}; }); base = JSON.stringify(rows); paint(); },
+      function(e){ var m = String(e && e.message || e); fail(/지원하지 않는/.test(m) ? new Error("학교 업무판의 부탁함(Ask.gs)이 예전 판이에요 — board/Ask.gs를 새로 붙여 넣고 doPost 표에 askstaff · askstaffset을 넣은 뒤 새 버전으로 배포해 주세요.") : e, secAsk); });
+    function paint(){
+      dirty = JSON.stringify(rows) !== base;
+      $("body").innerHTML = head("🛠️ 부탁함 담당", "선생님이 남긴 부탁이 누구에게 가는지 정해요. 이름과 담당 구분만 넣어요 — 부탁 화면에 담당 이름이 보이고, 담당 선생님 쌤 노트 홈에 '나에게 온 부탁'이 떠요.",
+          '<a class="btn" href="../ask/desk.html" target="_blank" rel="noopener">🧰 담당 화면 열기</a>')
+        + '<div class="scr"><div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">' + PT.map(function(p){
+          var L = rows.map(function(x, i){ return {x: x, i: i}; }).filter(function(o){ return o.x.part === p[0]; });
+          return '<div class="card"><h3>' + p[1] + " " + p[0] + ' <small style="color:var(--sub);font-weight:600">' + L.length + "명</small></h3>"
+            + (L.length ? L.map(function(o){ return '<div class="pw" style="margin:4px 0"><input type="text" data-i="' + o.i + '" list="askNames" maxlength="20" value="' + esc(o.x.name) + '" aria-label="' + p[0] + ' 담당 이름" style="font:inherit;font-size:14px;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:0"><button type="button" class="ib" data-del="' + o.i + '" title="빼기">✕</button></div>'; }).join("") : '<p>아직 없어요 — 이 구분의 부탁은 담당 화면에서 누구나 맡을 수 있어요.</p>')
+            + '<button type="button" class="btn" data-add="' + p[0] + '" style="margin-top:6px">＋ 담당 넣기</button></div>';
+        }).join("") + '</div><datalist id="askNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>"
+        + '<div class="foot"><span class="msg" id="fm">' + (dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : "🔒 전화번호·개인 연락처는 넣지 않아요. 담당 화면 링크는 부탁함 → 🧰 담당 화면에서 복사해요.") + '</span><button type="button" class="btn primary" id="up">💾 저장</button></div>';
+      var B = $("body");
+      B.oninput = function(e){ var i = e.target.dataset.i; if(i == null) return; rows[+i].name = e.target.value; dirty = JSON.stringify(rows) !== base; $("fm").textContent = dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : ""; };
+      B.onclick = function(e){
+        var a = e.target.closest("[data-add]"), d = e.target.closest("[data-del]");
+        if(a){ rows.push({part: a.dataset.add, name: ""}); paint(); var ins = B.querySelectorAll('input[data-i="' + (rows.length - 1) + '"]'); if(ins[0]) ins[0].focus(); return; }
+        if(d){ rows.splice(+d.dataset.del, 1); paint(); return; }
+        if(e.target.id === "up"){
+          var L = rows.map(function(x){ return {part: x.part, name: String(x.name || "").trim()}; }).filter(function(x){ return x.name; });
+          var btn = e.target; btn.disabled = true; btn.textContent = "저장 중…";
+          AD.call("askstaffset", {staff: L}).then(function(r){ rows = r.staff || L; base = JSON.stringify(rows); dirty = false; paint(); $("fm").className = "msg ok"; $("fm").textContent = "✔ 저장했어요 · " + rows.length + "명 — 선생님 기기에는 부탁함을 열 때 반영돼요.";
+            try{ var o = TT.store.get("tt_ask_v1", null) || {}; o.staff = {at: Date.now(), list: rows}; TT.store.set("tt_ask_v1", o); }catch(x){} },
+            function(er){ btn.disabled = false; btn.textContent = "💾 저장"; $("fm").className = "msg er"; $("fm").textContent = AD.errText(er); });
+        }
+      };
+    }
   }
 
   /* ───────── 🧑‍🎓 학생 명렬 · 📅 학사일정 · 📱 교실 기기 (지금 있는 화면으로) ───────── */

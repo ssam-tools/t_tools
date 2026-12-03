@@ -196,6 +196,7 @@
       {id: "ab7", at: at(-2, "09:15"), by: "윤체육", part: "주무관", who: "", place: "본관 2층 화장실", text: "세면대 물이 잘 안 내려가요", photo: false, urg: "모아서", due: "", st: "접수", memo: "", doneAt: ""},
       {id: "ab8", at: at(-6, "10:05"), by: ME, part: "행정실", who: "서행정", place: "3학년 교무실", text: "A4 용지 2박스 부탁드려요", photo: false, urg: "기한까지", due: ymd(addD(T0, -3)), st: "완료", memo: "교무실 앞에 두었어요.", doneAt: ymd(addD(T0, -4))}]};
     if(b.action === "askset") return {ok: true, changed: (b.ids || []).length};
+    if(b.action === "askstaff") return {ok: true, parts: ["주무관", "행정실", "정보부", "기타"], staff: [{part: "주무관", name: "김주무관"}, {part: "행정실", name: "서행정"}, {part: "정보부", name: "정보 담당"}]};   // v2.88 담당자 목록 견본
     return {ok: false, error: "견본 모드에서는 부탁을 고치거나 사진을 볼 수 없어요"};
   }
   function boardJson(body){

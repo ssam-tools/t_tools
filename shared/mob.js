@@ -163,9 +163,10 @@
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
     /* ④ 바로가기 */
-    var C = [["ext", "phone", "내선번호"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], ["cal", "school", "학사일정"],
+    var C = [["ext", "phone", "내선번호"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
-    h += '<nav class="fch" aria-label="학교 정보 바로가기">' + C.map(function(x){ return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b></button>"; }).join("") + "</nav>";
+    h += '<nav class="fch" aria-label="학교 정보 바로가기">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
+      return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";
     return h + "</div>";
   }
   function fillMeal(){
@@ -256,7 +257,7 @@
     if(a.dataset.mmo || a.dataset.mf === "memo"){ e.preventDefault(); if(window.TT_MEMO) TT_MEMO.open(a.dataset.mmo || ""); else TT.ui.toast("메모장을 여는 중이에요 — 잠시 뒤 다시 눌러 주세요"); return; }   // v2.80
     var f = a.dataset.mf; if(!f) return;
     e.preventDefault();
-    var go = {ext: "apps/school/?tab=ext", board: "apps/school/?tab=board", safe: "apps/school/?tab=safe", lib: "apps/lib/", card: "apps/stucard/"}[f];
+    var go = {ext: "apps/school/?tab=ext", board: "apps/school/?tab=board", safe: "apps/school/?tab=safe", lib: "apps/lib/", card: "apps/stucard/", ask: "apps/ask/"}[f];
     if(go){ location.href = BASE + go; return; }
     if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "tt") openTT("");
   });

@@ -61,6 +61,9 @@
   .login h2{margin:0;font-size:19px;font-weight:900}
   .login label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
   .login input[type=text],.login input[type=password]{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .login .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}
+  .login .chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+  .login .chips button:hover{border-color:var(--accent);color:var(--accent)}
   .login .chk{flex-direction:row;align-items:center;gap:6px;font-weight:600}
   .muted{font-size:12.5px;color:var(--sub);line-height:1.5}
   .pic{max-width:100%;max-height:180px;border-radius:8px;object-fit:contain;border:1px solid var(--line)}
@@ -136,17 +139,30 @@
     if(!URL0){ m.innerHTML = '<div class="login"><h2>🔗 업무판 주소가 없어요</h2><p class="muted">부탁함 담당 링크를 다시 받아 주세요.</p></div>'; return; }
     m.innerHTML = '<form class="login" id="lf"><h2>🧰 부탁함 담당 화면</h2><p class="muted">선생님들이 남긴 수리·협조 부탁을 확인하고 처리 상태를 바꿔요. 쌤 노트를 깔지 않아도 이 링크 하나면 돼요.</p>'
       + '<label>학교 공용 비밀번호<input type="password" id="pw" autocomplete="current-password" required value="' + esc(boardPw()) + '"></label>'
-      + '<label>내 이름 <span style="font-weight:600">(맡을 때 선생님께 보여요)</span><input type="text" id="nm" maxlength="20" placeholder="예: 김주무관" value="' + esc(o.who || "") + '" required></label>'
+      + '<label>내 이름 <span style="font-weight:600">(맡을 때 선생님께 보여요)</span><input type="text" id="nm" maxlength="20" placeholder="예: 김주무관" value="' + esc(o.who || "") + '" required></label>' + '<div class="chips" id="sc" hidden></div>'
       + '<label>내 담당<div class="seg" id="lp">' + PARTS.map(function(p){ return '<button type="button" data-p="' + p[0] + '" aria-pressed="' + ((o.part || "") === p[0]) + '">' + p[1] + "</button>"; }).join("") + "</div></label>"
       + '<label class="chk"><input type="checkbox" id="rm" checked> 이 기기에 기억하기 (공용 컴퓨터면 끄기)</label>'
       + (msg ? '<p style="color:var(--danger);font-weight:700;margin:0">' + esc(msg) + "</p>" : "")
       + '<button type="submit" class="btn primary" style="font-size:16px;padding:10px">열기</button></form>';
-    var part = o.part || "";
-    $("lp").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; part = b.dataset.p; Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); }); };
+    var part = o.part || "", SL = [];
+    function setPart(p){ part = p; Array.prototype.forEach.call($("lp").children, function(x){ x.setAttribute("aria-pressed", String(x.dataset.p === p)); }); }
+    $("lp").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; setPart(b.dataset.p); };
+    /* v2.88 관리 → 🛠️ 부탁함 담당에 이름이 있으면: 눌러서 이름·담당을 한 번에 */
+    function staffChips(L){
+      SL = L || []; var sc = $("sc"); if(!sc || !SL.length) return;
+      sc.hidden = false; sc.innerHTML = '<small class="muted" style="flex-basis:100%">담당자 목록에서 고르기</small>' + SL.map(function(x, i){ return '<button type="button" data-s="' + i + '">' + esc(x.name) + " · " + esc(x.part) + "</button>"; }).join("");
+      sc.onclick = function(e){ var b = e.target.closest("[data-s]"); if(!b) return; var x = SL[+b.dataset.s]; $("nm").value = x.name; setPart(x.part); };
+    }
+    if(boardPw()) post({action: "askstaff"}).then(function(r){ staffChips(r.staff); }).catch(function(){});
     $("lf").onsubmit = function(e){
       e.preventDefault(); var pw = $("pw").value.trim(), nm = $("nm").value.trim(), btn = this.querySelector("[type=submit]");
       if(!pw || !nm) return; btn.disabled = true; btn.textContent = "여는 중…";
-      post({action: "askall"}, pw).then(function(r){ setD({who: nm, part: part, pw: pw}, $("rm").checked); all = r.items || []; draw(); })
+      post({action: "askall"}, pw).then(function(r){
+        var hit = SL.filter(function(x){ return x.name === nm; })[0];
+        var go = function(){ setD({who: nm, part: part, pw: pw}, $("rm").checked); all = r.items || []; draw(); };
+        if(hit || part || SL.length) { if(hit && !part) part = hit.part; go(); return; }
+        post({action: "askstaff"}, pw).then(function(s2){ var h2 = (s2.staff || []).filter(function(x){ return x.name === nm; })[0]; if(h2 && !part) part = h2.part; go(); }, go);
+      })
         .catch(function(e2){ login(err(e2)); });
     };
   }

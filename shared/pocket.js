@@ -64,12 +64,54 @@
       }).catch(function(){});
   }
   setTimeout(inboxSync, 4000);
+  /* v2.88 🛠️ 부탁함 (PLAN_부탁함 5단계) — 첫 화면만 30분마다: 내 부탁 상태(열쇠가 있는 것만) · 담당자 목록(하루) · 내가 담당이면 나에게 온 부탁 수
+     이 기기 tt_ask_v1: cache(내 부탁) · seen(확인한 완료) · staff{at, list} · desk{at, part, n, urg} */
+  function askPost(B, o){ return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw}, o))}).then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error(r && r.error || "오류"); return r; }); }
+  function askMe(o){ var ib = TT.store.get("tt_inbox_v1", null) || {}; return o.me || ib.me || (TT.school.load() || {}).teacher || ""; }
+  function askSync(force){
+    if(CRM || /\/apps\//.test(location.pathname)) return;
+    var B = TT.store.get("tt_board_v1", null) || {}, o = TT.store.get("tt_ask_v1", null) || {};
+    if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url) || !tool("ask")) return;
+    if(!force && o.sync && Date.now() - o.sync < 30 * 60000) return;
+    o.sync = Date.now(); TT.store.set("tt_ask_v1", o);
+    var own = Object.keys(o.keys || {}).map(function(id){ return {id: id, key: o.keys[id]}; }), me = askMe(o), J = [];
+    if(own.length) J.push(askPost(B, {action: "askmine", own: own}).then(function(r){
+      var o2 = TT.store.get("tt_ask_v1", null) || {};
+      if(!Array.isArray(o2.seen)) o2.seen = (o2.cache && o2.cache.items || []).filter(function(x){ return x.st === "완료"; }).map(function(x){ return x.id; });   // 처음: 이미 끝난 것은 본 것으로
+      (r.gone || []).forEach(function(id){ if(o2.keys) delete o2.keys[id]; });
+      o2.cache = {at: Date.now(), items: (r.items || []).map(function(x){ return {id: x.id, place: x.place, text: String(x.text || "").slice(0, 40), st: x.st, part: x.part, due: x.due, urg: x.urg}; })};
+      TT.store.set("tt_ask_v1", o2);
+    }).catch(function(){}));
+    if(me) J.push((o.staff && Date.now() - (o.staff.at || 0) < 864e5 ? Promise.resolve({staff: o.staff.list}) : askPost(B, {action: "askstaff"}).then(function(r){ var o3 = TT.store.get("tt_ask_v1", null) || {}; o3.staff = {at: Date.now(), list: r.staff || []}; TT.store.set("tt_ask_v1", o3); return r; }))
+      .then(function(r){
+        var mine = (r.staff || []).filter(function(x){ return x.name === me; }).map(function(x){ return x.part; });
+        if(!mine.length){ var o4 = TT.store.get("tt_ask_v1", null) || {}; if(o4.desk){ delete o4.desk; TT.store.set("tt_ask_v1", o4); } return; }
+        return askPost(B, {action: "askall", part: mine.length === 1 ? mine[0] : ""}).then(function(a){
+          var L = (a.items || []).filter(function(x){ return x.st !== "완료" && mine.indexOf(x.part) >= 0; }), o5 = TT.store.get("tt_ask_v1", null) || {};
+          o5.desk = {at: Date.now(), part: mine.join("·"), n: L.length, urg: L.filter(function(x){ return x.urg === "급함"; }).length, newN: L.filter(function(x){ return x.st === "접수"; }).length};
+          TT.store.set("tt_ask_v1", o5);
+        });
+      }).catch(function(){}));
+    if(J.length) Promise.all(J).then(function(){ redraw(); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){} });
+  }
+  setTimeout(askSync, 5500);
+  /* 홈 브리핑이 쓰는 한 줄: 새로 끝난 내 부탁 · 진행 중 수 · 나에게 온 부탁 */
+  function askInfo(){
+    if(CRM || !tool("ask")) return null;
+    var o = TT.store.get("tt_ask_v1", null) || {}, I = o.cache && o.cache.items || [], seen = Array.isArray(o.seen) ? o.seen : [];
+    var done = I.filter(function(x){ return x.st === "완료" && seen.indexOf(x.id) < 0; }), open = I.filter(function(x){ return x.st !== "완료"; }).length, d = o.desk && o.desk.n ? o.desk : null;
+    if(!done.length && !open && !d) return null;
+    return {done: done, open: open, desk: d};
+  }
   function items(tips, opt){
     var L = [], s = step(), t = opt && opt.urgent ? null : todos(), ib = inbox();      // 급한 할 일은 쌤비가 이미 말함 → 주머니에는 빼고
     if(s) L.push(s);
     if(ib && ib.k === "late") L.push(ib);
     if(t) L.push(t);
     if(ib && ib.k !== "late") L.push(ib);
+    var aq = askInfo();                                                   // v2.88 🧰 나에게 온 부탁 · ✔ 끝난 내 부탁
+    if(aq && aq.desk) L.push({ic: "🧰", t: "나에게 온 부탁 " + aq.desk.n + "개", s: aq.desk.part + (aq.desk.urg ? " · 🔥 급함 " + aq.desk.urg : aq.desk.newN ? " · 새로 " + aq.desk.newN : ""), href: BASE + "apps/ask/desk.html", k: aq.desk.urg ? "late" : "todo"});
+    if(aq && aq.done.length) L.push({ic: "✔", t: (aq.done[0].place ? aq.done[0].place + " " : "") + aq.done[0].text + " 끝났어요", s: "부탁함" + (aq.done.length > 1 ? " · 그 밖에 " + (aq.done.length - 1) + "개" : ""), href: BASE + tool("ask").href, k: "todo"});
     var mo = memoItem(); if(mo) L.push(mo);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
     return L;
@@ -204,6 +246,31 @@
       after();
     }};
   }
+  /* v2.88 🛠️ 부탁 칩 (PLAN_부탁함 5단계): "3-3 형광등 나갔어요" → 부탁함에 위치·내용·담당·급한 정도를 채워서 열기 (보내기는 부탁함에서 한 번) */
+  var ASK_RE = /나갔|고장|안\s*돼|안\s*되|안\s*나와|안\s*나요|안\s*켜|고쳐|수리|교체|막혔|막힘|새요|샌다|누수|깨졌|부서|망가|떨어졌|헐거|삐걱|흔들려/;
+  function askGuess(t){
+    var s = t.replace(/^부탁\s*[:：]?\s*/, "").trim(), place = "", m;
+    if((m = s.match(/^(\d)\s*[-–]\s*(\d{1,2})\s*(반|교실)?\s*/))){ place = m[1] + "-" + m[2] + " 교실"; s = s.slice(m[0].length); }
+    else if((m = s.match(/^((?:본관|별관|신관|후관)?\s*\d?층?\s*[가-힣A-Za-z0-9]{0,8}(?:실|관|층|화장실|복도|계단|강당|체육관|도서관|운동장|현관|교무실|행정실|급식소|식당))\s+/))){ place = m[1].trim(); s = s.slice(m[0].length); }
+    var part = /전자\s*칠판|칠판\s*소리|컴퓨터|노트북|인터넷|와이파이|wifi|프린터|프로젝터|모니터|티비|TV|스피커|마이크|방송|태블릿|크롬북|로그인|계정/i.test(s) ? "정보부"
+      : /물품|구입|구매|비품|복사\s*용지|토너|예산|결재|지출|주문/.test(s) ? "행정실"
+      : /형광등|전등|불이|조명|문|창문|커튼|블라인드|수도|변기|세면대|에어컨|난방|히터|선풍기|책상|의자|사물함|벽|천장|바닥|못|열쇠|자물쇠|청소|쓰레기|페인트/.test(s) ? "주무관" : "";
+    var due = parseDate(t), urg = /급해|급함|급합|당장|지금\s*바로|빨리/.test(t) ? "급함" : due ? "기한까지" : "모아서";
+    if(urg !== "모아서") s = s.replace(/\s*(다음\s?주|이번\s?주)?\s*(오늘|내일|모레|[월화수목금토일]요일|\d{1,2}\s?[\/.]\s?\d{1,2}|\d{1,2}월\s?\d{1,2}일|\d{1,2}일)\s*까지/, " ").replace(/\s*(급해요|급합니다|급함|당장|지금\s*바로|빨리)\s*[!.]*/g, " ");   // 날짜·급함 말은 '언제까지'로 옮김
+    return {place: place, text: s.replace(/\s+/g, " ").trim().slice(0, 300), part: part, urg: urg, due: urg === "기한까지" ? due : ""};
+  }
+  function askRow(t){
+    var ask = /^부탁\s*[:：]/.test(t);
+    if(!ask && !ASK_RE.test(t)) return null;
+    var at = tool("ask"); if(!at || !at.href) return null;
+    var g = askGuess(t); if(g.text.length < 2) return null;
+    var how = g.urg === "급함" ? "🔥 급함" : g.urg === "기한까지" ? "📅 " + dLabel(g.due) + "까지" : "🧺 모아서";
+    return {ic: "🛠️", tx: "부탁함에 남기기 · <b>" + esc((g.place ? g.place + " · " : "") + g.text.slice(0, 50)) + "</b>", sub: (g.part ? g.part + " · " : "") + how + " · 누르면 부탁함에서 확인하고 [부탁하기]", ask: 1, go: function(){
+      try{ sessionStorage.setItem("tt_ask_draft", JSON.stringify(g)); }catch(e){}
+      after();
+      if(hereId() === "ask" && window.TT_ASK_DRAFT) window.TT_ASK_DRAFT(); else location.href = BASE + at.href;
+    }};
+  }
   function rec(q){
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
@@ -211,16 +278,17 @@
     var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 우리 반 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
     if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
     if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return cb;
+    var ak = askRow(t); if(ak && /^부탁\s*[:：]/.test(t)) return [ak];               // v2.88 '부탁:'으로 쓰면 부탁만
     var a = attRow(t); if(a) return [a];
     var s = stuRows(t); if(s.length) return s;
-    var d = todoRow(t); return (d ? [d] : []).concat(cb);
+    var d = todoRow(t); return (ak ? [ak] : []).concat(d ? [d] : [], cb);
   }
   /* 홈 큰 검색창: 업무판 찾기(TT_FIND.rows)가 할 일·학생 기록·종례는 이미 '입력'으로 보여 주므로, 없는 것(출결·상담 일지)만 맨 위에 */
   function wrapFind(){
     if(!window.TT_FIND || !TT_FIND.rows || TT_FIND.__pk) return;
     var o = TT_FIND.rows;
     TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
-      var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : false; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
+      var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : r.ic === "🛠️"; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
       if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 우리 반 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
       return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
     TT_FIND.__pk = 1;
@@ -250,12 +318,13 @@
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
     {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "우리 반 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
+    {id: "ask", re: /고장|수리|부탁|파손|누수/, nm: "부탁함 사진"},   // v2.88 고장 사진 → 부탁함 새 부탁에 (PLAN_부탁함 5단계)
     {id: "photo", img: 1, nm: "사진 파일명"},
     {id: "merge", any: 1, nm: "파일 합치기"}
   ];
   function RT(id){ return ROUTES.filter(function(r){ return r.id === id; })[0]; }
   function okRoute(r){ var t = tool(r.id); return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t) || hereId() === r.id); }
-  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n) && (r.id !== "room" || /\.(pdf|png|jpe?g|webp)$/i.test(n))) return r; } return /^image\//.test(f.type || "") ? RT("photo") : null; }
+  function byName(f){ var n = f.name || ""; for(var i = 0; i < ROUTES.length; i++){ var r = ROUTES[i]; if(r.re && r.re.test(n) && (r.id !== "room" || /\.(pdf|png|jpe?g|webp)$/i.test(n)) && (r.id !== "ask" || /^image\//.test(f.type || ""))) return r; } return /^image\//.test(f.type || "") ? RT("photo") : null; }
   async function byContent(f){
     if(!/\.(xlsx|xls|csv|html?|txt)$/i.test(f.name || "") || f.size > 15e6) return null;
     try{
@@ -277,10 +346,12 @@
     if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = RT("bonus");   // 가산점 양식은 이름이 제각각
     if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = RT("merge");   // 모르는 문서 여러 개 → 합치기
     var ibF = L.length === 1 && okRoute(RT("inbox")) && ibox().some(function(x){ return x.kind === "file"; });
-    if(one && okRoute(one) && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
+    if(hereId() === "ask" && L.length === 1 && /^image\//.test(L[0].type || "")) return send(L, RT("ask"));   // v2.88 부탁함 화면에서 던진 사진은 바로 새 부탁에
+    var askQ = one && one.id === "photo" && L.length === 1 && hereId() !== "photo" && okRoute(RT("ask"));          // 사진 한 장: 파일명 정리인지 고장 사진인지 고르기
+    if(one && okRoute(one) && !askQ && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
     var xl = L.some(function(f){ return /\.(xlsx|xls|csv|html?)$/i.test(f.name || ""); }), pdf = L.some(function(f){ return /\.pdf$/i.test(f.name || ""); }), img = L.some(function(f){ return /^image\//.test(f.type || ""); });
     var cbOk = !!(window.TT_CBOARD && TT_CBOARD.room && TT_CBOARD.room());
-    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
+    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, ask: img && L.length === 1, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
     var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).sort(function(a, b){ return (b.id === "inbox") - (a.id === "inbox"); }).slice(0, 3);   // 안 낸 파일 취합이 있으면 '제출함에 내기'를 맨 앞에 (한 번 눌러 확인)
     if(okRoute(RT("merge"))) O.push(RT("merge"));
     pend = {files: L, opts: O};
@@ -337,5 +408,5 @@
     window.addEventListener("dragend", function(){ setDrag(false); });
   }
 
-  window.TT_POCKET = {html: html, rec: rec, route: route, fit: fit, drag: function(){ return dragOn; }};
+  window.TT_POCKET = {html: html, rec: rec, route: route, fit: fit, drag: function(){ return dragOn; }, ask: askInfo, askSync: askSync};
 })();

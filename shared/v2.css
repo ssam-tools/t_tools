@@ -948,6 +948,7 @@ html.mob .mobF .fch{display:flex;flex-wrap:wrap;gap:6px}
 html.mob .mobF .fch button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);color:var(--t-ink);font:inherit;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.mob .mobF .fch button svg{color:var(--t-accent)}
 html.mob .mobF .fch button b{font-weight:500}
+html.mob .mobF .fch button em.bd{font-style:normal;font-size:11px;font-weight:800;background:var(--t-accent);color:#fff;border-radius:999px;padding:0 6px;min-width:16px;text-align:center}
 html.mob .mobF .fch button:active{transform:scale(.95);border-color:var(--t-accent)}
 html.mob .sbPhQ .pi{position:relative}
 html.mob .sbPhQ .pdot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#e5484d;border:2px solid var(--t-card)}
