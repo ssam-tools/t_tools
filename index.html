@@ -38,6 +38,8 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <link rel="preload" as="script" href="shared/clean.js">
 <link rel="preload" as="script" href="shared/focus.js">
 <link rel="preload" as="script" href="shared/today.js">
+<link rel="preload" as="script" href="shared/mask.js">
+<link rel="preload" as="script" href="shared/brief.js">
 <link rel="preload" as="script" href="shared/clock.js">
 <link rel="preload" as="script" href="shared/meal.js">
 <link rel="preload" as="script" href="shared/libd.js">
@@ -726,6 +728,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <script src="shared/today.js"></script>
 <script src="shared/clock.js"></script>
 <script src="shared/meal.js"></script>
+<script src="shared/mask.js"></script>
 <script src="shared/libd.js"></script>
 <script src="shared/libcache.js"></script>
 <script src="shared/schoolset.js"></script>
@@ -738,6 +741,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <script src="shared/short.js"></script>
 <script src="shared/sbhome.js"></script>
 <script src="shared/sbside.js"></script>
+<script src="shared/brief.js"></script>
 <script src="shared/talk.js?v=2.13.0"></script>
 <script>
 (function(){
@@ -901,7 +905,8 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
         {n: 2, ic: "🏫", t: "학교 세팅 받기", s: "교직원 · 학생 명렬 · 학사일정 · 시간표를 한 번에 (교실 기기 QR도 여기)", ok: setv(), fn: goTo("apps/setup/")},
         {n: 3, ic: "🙋", t: "내 정보", s: "내 이름 · 담임 반/교과 · 교과 칸 · 나이스 인증키", ok: me(), fn: clickMenu("mSchool")},
         {n: 4, ic: "✨", t: "자동 준비", s: "시기에 맞춰 쌤비가 미리 챙길 일 고르기", ok: auto(), opt: 1, fn: clickMenu("mAuto")},
-        {n: 5, ic: "☁️", t: "내 기기 연결", s: "교무실 PC · 휴대폰 · 전자칠판끼리 내 자료 맞추기", ok: vlt(), opt: 1, fn: clickMenu("mVault")}]; }},
+        {n: 5, ic: "☁️", t: "내 기기 연결", s: "교무실 PC · 휴대폰 · 전자칠판끼리 내 자료 맞추기", ok: vlt(), opt: 1, fn: clickMenu("mVault")},
+        {n: 6, ic: "🔔", t: "브리핑 알림", s: "출근·퇴근 쌤비 브리핑을 내 텔레그램으로", ok: !!(window.TT_BRIEF && TT_BRIEF.on()), opt: 1, fn: function(){ if(window.TT_BRIEF) TT_BRIEF.open(); }}]; }},
       look: {ic: "🎨", t: "꾸미기", sub: "화면 · 쌤비 · 도장판", rows: function(){ return [
         {ic: "🖼️", t: "화면", s: "테마 색 · 글꼴 · 글자 크기", fn: clickMenu("mFont")},
         {ic: "🧷", t: "바로가기", s: "홈에 둘 단추 고르기 · 자리 바꾸기 (휴대폰 6칸 · PC 한 줄)", fn: function(){ if(window.TT_SHORT) TT_SHORT.open(); }},
