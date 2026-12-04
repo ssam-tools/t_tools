@@ -1,4 +1,5 @@
 /* ⬛ 네모네모로직 + 🖨 퍼즐 출력물(스도쿠 · 계산 스도쿠 · 네모네모로직, 난이도 ★1~★5)
+   · 정답은 모두 이름 있는 그림(g_nonopics.js)이고 힌트 한 줄이 붙습니다.
    · 네모네모로직은 '한 줄씩 따지기'만으로 끝까지 풀리는 문제만 냅니다(그래서 답이 하나이고 찍지 않아도 됩니다).
    · 출력물에는 학생 정보가 저장되지 않습니다(반·번호·이름은 종이에 손으로 적는 빈 칸). */
 (function(){
@@ -7,21 +8,8 @@
   var LV = ["입문", "기초", "보통", "심화", "도전"];
   var NSIZE = [5, 8, 10, 12, 15];
 
-  /* ---------- 네모네모로직 만들기 ---------- */
-  var PICS = {
-    5: [["하트", ".#.#.|#####|#####|.###.|..#.."], ["집", "..#..|.###.|#####|##.##|##.##"], ["위 화살표", "..#..|.###.|#.#.#|..#..|..#.."], ["컵", "####.|#####|####.|.##..|####."], ["나무", "..#..|.###.|#####|..#..|.###."], ["더하기", ".###.|.###.|#####|.###.|.###."]],
-    10: [["하트", ".##....##.|####..####|##########|##########|##########|.########.|..######..|...####...|....##....|.........."],
-         ["집", "....##....|...####...|..######..|.########.|##########|.########.|.#..##..#.|.#..##..#.|.####..##.|.####..##."],
-         ["나무", "....##....|...####...|..######..|.########.|..######..|.########.|##########|....##....|....##....|..######.."],
-         ["우산", "....##....|..######..|.########.|##########|##########|....##....|....##....|....##....|.##.##....|..####...."],
-         ["로켓", "....##....|...####...|..######..|..##..##..|..##..##..|..######..|..######..|.########.|##########|##..##..##"],
-         ["파이(π)", ".#########|##########|#.##..##..|..##..##..|..##..##..|..##..##..|..##..##..|.###..##..|.##...####|##.....###"],
-         ["버섯", "...####...|..######..|.########.|##########|##########|..######..|...####...|...####...|...####...|..######.."],
-         ["물고기", "..........|...####...|..######.#|.#.#######|##########|##########|.########.|..######.#|...####...|.........."],
-         ["왕관", "..........|#...##...#|##..##..##|###.##.###|##########|##########|##########|.########.|##########|##########"],
-         ["음표", "....######|....######|....#....#|....#....#|....#....#|....#....#|.####..###|##### ####|####..####|.##....##."],
-         ["돛단배", ".....#....|....##....|...###....|..####....|.#####....|######....|.....#....|##########|.########.|..######.."]]
-  };
+  /* ---------- 네모네모로직 문제 고르기 (그림: g_nonopics.js) ---------- */
+  var PICS = K.NPICS;
   function clue(a){ var out = [], n = 0; a.forEach(function(v){ if(v === 1) n++; else if(n){ out.push(n); n = 0; } }); if(n) out.push(n); return out.length ? out : [0]; }
   /* 한 줄 풀기: line(0 모름 · 1 칠함 · 2 빈칸)에서 확실한 칸을 채워 돌려줌. 불가능하면 null */
   function solveLine(line, cl){
@@ -60,23 +48,18 @@
     var rows = sol.map(clue), cols = sol[0].map(function(_, c){ return clue(sol.map(function(r){ return r[c]; })); });
     return lineSolvable(rows, cols) ? {n: sol.length, sol: sol, rows: rows, cols: cols, name: name || ""} : null;
   }
-  function randomSol(n){
-    var half = Math.ceil(n / 2), sol = [], p = n <= 5 ? 56 : n <= 10 ? 58 : 60;
-    for(var r = 0; r < n; r++){ var row = new Array(n); for(var c = 0; c < half; c++){ var v = (r && ri(1, 100) <= 30) ? sol[r - 1][c] : (ri(1, 100) <= p ? 1 : 0); row[c] = row[n - 1 - c] = v; } sol.push(row); }
-    return sol;
-  }
-  function key(P){ return P.sol.map(function(r){ return r.join(""); }).join("/"); }
-  /* used: 이번에 이미 낸 문제 · 그림 문제(5·10칸)를 절반쯤 섞음 */
+  function parse(x){ var P = fromSol(x[2].split("|").map(function(r){ return r.split("").map(function(ch){ return ch === "#" ? 1 : 0; }); }), x[0]); if(P) P.hint = x[1]; return P; }
+  /* used: 이번에 이미 고른 그림은 빼고, 최근에 낸 것은 뒤로 미룸. 남은 그림이 없으면 null */
   function makeNono(lv, used){
     var n = NSIZE[lv - 1]; used = used || {};
-    var pics = (PICS[n] || []).map(function(x){ return fromSol(x[1].split("|").map(function(s){ return s.split("").map(function(ch){ return ch === "#" ? 1 : 0; }); }), x[0]); }).filter(function(P){ return P && !used[key(P)]; });
-    if(pics.length && ri(0, 1)){ var Q = K.pick(pics); used[key(Q)] = 1; return Q; }
-    for(var t = 0; t < 3000; t++){
-      var s = randomSol(n); if(s.some(function(r){ return r.every(function(v){ return !v; }); })) continue;
-      var P = fromSol(s); if(P && !used[key(P)]){ used[key(P)] = 1; return P; }
-    }
-    return pics[0] || null;
+    var seen = K.pref("nnSeen") || {}, old = seen[n] || [];
+    var left = PICS[n].filter(function(x){ return !used[n + x[0]]; }); if(!left.length) return null;
+    var other = left.filter(function(x){ return !used[x[0]]; }); if(other.length) left = other;   // 크기가 달라도 같은 그림은 한 번의 출력에서 되도록 피함
+    var fresh = left.filter(function(x){ return old.indexOf(x[0]) < 0; }); if(!fresh.length){ old = []; fresh = left; }
+    var x = K.pick(fresh); used[n + x[0]] = 1; used[x[0]] = 1; old.push(x[0]); seen[n] = old.slice(-(PICS[n].length - 1)); K.pref("nnSeen", seen);
+    return parse(x);
   }
+  function pool(lv){ return PICS[NSIZE[lv - 1]].length; }
 
   /* ---------- 그림(SVG): 화면과 종이에 같이 씀 ---------- */
   function nonoSVG(P, cur, opt){
@@ -130,41 +113,58 @@
     nono: {name: "네모네모로직", how: "숫자는 그 줄에서 이어서 칠할 칸 수예요. 숫자가 여럿이면 묶음 사이를 한 칸 이상 띄워요.",
       label: function(lv){ return NSIZE[lv - 1] + "×" + NSIZE[lv - 1]; },
       cap: function(lv){ return lv === 1 ? 6 : lv <= 3 ? 4 : 2; },
+      most: pool,
       make: function(lv, used){ return makeNono(lv, used); },
       svg: function(P, ans){ return nonoSVG(P, null, {answer: ans}); }}
   };
-  /* 쪽마다의 난이도: 'mix'면 ★1 → ★5로 올라감 */
-  function pageLevels(lv, pages){ var a = []; for(var i = 0; i < pages; i++) a.push(lv === "mix" ? (pages === 1 ? 1 : 1 + Math.round(i * 4 / (pages - 1))) : lv); return a; }
+  /* 쪽 나누기: 쪽마다 난이도 목록. 'mix'는 고른 개수만큼 쉬운 것부터 담고, 큰 문제가 있는 쪽은 자동으로 적게 */
+  function most(kd, lv){ return kd.most ? kd.most(lv) : 20; }
+  function plan(o){
+    var kd = KINDS[o.kind], list = [], pages = [], pg = [];
+    if(o.lv !== "mix"){
+      var per = Math.min(o.per, kd.cap(o.lv)), total = Math.min(per * o.pages, most(kd, o.lv));
+      for(var i = 0; i < total; i++) list.push(o.lv);
+    } else o.mix.forEach(function(c, i){ for(var j = 0; j < Math.min(c, most(kd, i + 1)); j++) list.push(i + 1); });
+    list.forEach(function(l){ var lim = Math.min.apply(null, pg.concat(l).map(function(x){ return kd.cap(x); }).concat(o.per)); if(pg.length && pg.length + 1 > lim){ pages.push(pg); pg = []; } pg.push(l); });
+    if(pg.length) pages.push(pg);
+    return pages;
+  }
   var GRID = {1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3]};
   function sheetHTML(title, how, items, per, answer){
     var g = GRID[per], hh = answer ? 255 : 238, ch = Math.floor(hh / g[1]) - 2;
     var s = '<section class="ps"><div class="ph"><b>' + title + "</b>" + (answer ? "" : "<span>___학년 ___반 ___번 이름 __________</span>") + "</div>" + (how ? '<p class="how">' + how + "</p>" : "") + '<div class="pgd" style="grid-template-columns:repeat(' + g[0] + ',1fr);grid-auto-rows:' + ch + 'mm">';
-    items.forEach(function(it){ s += '<figure><figcaption>' + it.cap + "</figcaption>" + it.svg + "</figure>"; });
+    items.forEach(function(it){ s += '<figure><figcaption>' + it.cap + "</figcaption>" + it.svg + (it.foot ? '<p class="ft">' + it.foot + "</p>" : "") + "</figure>"; });
     return s + "</div></section>";
   }
   var cssDone = false;
   function out(html){
-    if(!cssDone){ cssDone = true; K.css("#pzprt{display:none}@media print{@page{size:A4 portrait;margin:10mm}html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;padding:0!important;min-height:0!important}body>*:not(#pzprt){display:none!important}#pzprt{display:block!important;color:#000}#pzprt .ps{width:188mm;margin:0 auto;break-after:page;page-break-after:always;overflow:hidden}#pzprt .ps:last-child{break-after:auto;page-break-after:auto}#pzprt .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;border-bottom:2px solid #000;padding-bottom:2mm}#pzprt .ph b{font-size:15pt}#pzprt .ph span{font-size:10.5pt}#pzprt .how{font-size:9.5pt;margin:2mm 0}#pzprt .pgd{display:grid;gap:2mm 6mm;margin-top:2mm}#pzprt figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}#pzprt figcaption{font-size:9.5pt;font-weight:700;text-align:center;margin-bottom:1mm}#pzprt svg{flex:1;min-height:0;width:100%;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}"); }
+    if(!cssDone){ cssDone = true; K.css("#pzprt{display:none}@media print{@page{size:A4 portrait;margin:10mm}html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;padding:0!important;min-height:0!important}body>*:not(#pzprt){display:none!important}#pzprt{display:block!important;color:#000}#pzprt .ps{width:188mm;margin:0 auto;break-after:page;page-break-after:always;overflow:hidden}#pzprt .ps:last-child{break-after:auto;page-break-after:auto}#pzprt .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;border-bottom:2px solid #000;padding-bottom:2mm}#pzprt .ph b{font-size:15pt}#pzprt .ph span{font-size:10.5pt}#pzprt .how{font-size:9.5pt;margin:2mm 0}#pzprt .pgd{display:grid;gap:2mm 6mm;margin-top:2mm}#pzprt figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}#pzprt figcaption{font-size:9.5pt;font-weight:700;text-align:center;margin-bottom:1mm}#pzprt .ft{font-size:9.5pt;text-align:center;margin:1mm 0 0}#pzprt svg{flex:1;min-height:0;width:100%;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}"); }
     var p = document.getElementById("pzprt"); if(!p){ p = h("div"); p.id = "pzprt"; document.body.appendChild(p); }
     p.innerHTML = html; setTimeout(function(){ window.print(); }, 60);
   }
+  function figure(kind, P, cap, o){
+    var f = {cap: cap, svg: KINDS[kind].svg(P, false)};
+    if(kind === "nono") f.foot = (o.hint ? "힌트: " + P.hint + " · " : "") + "내가 찾은 그림: ________";
+    return f;
+  }
   function build(o, progress, done){
-    var kd = KINDS[o.kind], lvs = pageLevels(o.lv, o.pages), pages = [], answers = [], used = {}, no = 0, i = 0;
+    var kd = KINDS[o.kind], plans = plan(o), pages = [], answers = [], used = {}, no = 0, i = 0;
     (function next(){
-      if(i >= lvs.length){
+      if(i >= plans.length){
         var html = pages.join("");
         if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML(kd.name + " 정답", "", answers.slice(a, a + 6), 6, true);
         return done(html);
       }
-      var lv = lvs[i], per = Math.min(o.per, kd.cap(lv)), items = [];
-      progress(i + 1, lvs.length);
+      progress(i + 1, plans.length);
       setTimeout(function(){
-        for(var j = 0; j < per; j++){
-          var P = kd.make(lv, used); if(!P) continue; no++;
-          var cap = no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")";
-          items.push({cap: cap, svg: kd.svg(P, false)});
-          answers.push({cap: no + "번" + (P.name ? " · " + P.name : ""), svg: kd.svg(P, true)});
-        }
+        var items = [], lvs = plans[i];
+        lvs.forEach(function(lv){
+          var P = kd.make(lv, used); if(!P) return; no++;
+          items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")", o));
+          answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : ""), svg: kd.svg(P, true)});
+        });
+        var per = lvs.length === 3 ? 4 : lvs.length === 5 ? 6 : lvs.length;
+        if(o.lv !== "mix") per = Math.min(o.per, kd.cap(o.lv));
         pages.push(sheetHTML("🧩 " + kd.name, kd.how, items, per, false)); i++; next();
       }, 30);
     })();
@@ -172,26 +172,41 @@
   /* cur: {P} 지금 화면의 문제 (있으면 '이 문제만' 단추) */
   function openPrint(kind, lv, cur){
     var o = K.pref("pzp") || {per: 2, pages: 1, ans: true};
+    if(!o.mix) o.mix = [2, 0, 2, 0, 1]; if(o.hint === undefined) o.hint = true;
     o.kind = kind || o.kind || "sudoku"; o.lv = lv || o.lv || 2;
     var d = h("dialog", "pzdlg"), f = h("div"); d.appendChild(f); document.body.appendChild(d);
     f.appendChild(h("h2", "", "🖨 퍼즐 출력물 만들기"));
     function row(label){ var r = h("div", "pzr"); r.appendChild(h("span", "l", label)); var b = h("div", "pzo"); r.appendChild(b); f.appendChild(r); return b; }
-    var rk = row("퍼즐"), rl = row("난이도"), rp = row("한 장에"), rn = row("장 수"), ra = row("정답지"), info = h("p", "pzi"), foot = h("div", "pzf");
+    var rk = row("퍼즐"), rl = row("난이도"), rm = row("문제 수"), rp = row("한 장에"), rn = row("장 수"), ra = row("정답지"), rh = row("힌트"), info = h("p", "pzi"), foot = h("div", "pzf");
     f.appendChild(info); f.appendChild(foot);
     function chips(box, list, val, set){ box.innerHTML = ""; list.forEach(function(x){ var b = h("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(x[0] === val)); if(x[2]) b.disabled = true; b.onclick = function(){ set(x[0]); draw(); }; box.appendChild(b); }); }
+    function counters(kd){
+      rm.innerHTML = "";
+      LV.forEach(function(nm, i){
+        var max = Math.min(12, most(kd, i + 1)); if(o.mix[i] > max) o.mix[i] = max;
+        var box = h("div", "pzc" + (o.mix[i] ? " on" : "")); box.appendChild(h("span", "", "★" + (i + 1) + " " + nm)); box.appendChild(h("small", "", kd.label(i + 1)));
+        var line = h("div"), m = h("button", "", "−"), p = h("button", "", "+"); m.type = p.type = "button"; m.disabled = o.mix[i] <= 0; p.disabled = o.mix[i] >= max; m.setAttribute("aria-label", nm + " 줄이기"); p.setAttribute("aria-label", nm + " 늘리기");
+        m.onclick = function(){ o.mix[i]--; draw(); }; p.onclick = function(){ o.mix[i]++; draw(); };
+        line.appendChild(m); line.appendChild(h("b", "", String(o.mix[i]))); line.appendChild(p); box.appendChild(line); rm.appendChild(box);
+      });
+    }
     function draw(){
-      var kd = KINDS[o.kind], cap = o.lv === "mix" ? 6 : kd.cap(o.lv);
-      if(o.per > cap) o.per = cap;
+      var kd = KINDS[o.kind], mix = o.lv === "mix", cap = mix ? 6 : kd.cap(o.lv);
+      var per = Math.min(o.per, cap);
       chips(rk, [["sudoku", "🔲 스도쿠"], ["ken", "➗ 계산 스도쿠"], ["nono", "⬛ 네모네모로직"]], o.kind, function(v){ o.kind = v; });
-      chips(rl, LV.map(function(n, i){ return [i + 1, "★" + (i + 1) + " " + n]; }).concat([["mix", "📶 단계별"]]), o.lv, function(v){ o.lv = v; if(v === "mix" && o.pages < 5) o.pages = 5; });
-      chips(rp, [1, 2, 4, 6].map(function(n){ return [n, n + "문제", n > cap]; }), o.per, function(v){ o.per = v; });
+      chips(rl, LV.map(function(n, i){ return [i + 1, "★" + (i + 1) + " " + n]; }).concat([["mix", "🔀 섞어서"]]), o.lv, function(v){ o.lv = v; });
+      rm.parentNode.hidden = !mix; rn.parentNode.hidden = mix; rh.parentNode.hidden = o.kind !== "nono"; if(mix) counters(kd);
+      chips(rp, [1, 2, 4, 6].map(function(n){ return [n, n + "문제", n > cap]; }), per, function(v){ o.per = v; });
       chips(rn, [1, 2, 3, 5, 10].map(function(n){ return [n, n + "장"]; }), o.pages, function(v){ o.pages = v; });
       chips(ra, [[true, "뒤에 붙이기"], [false, "빼기"]], o.ans, function(v){ o.ans = v; });
-      var total = 0; pageLevels(o.lv, o.pages).forEach(function(l){ total += Math.min(o.per, kd.cap(l)); });
-      info.textContent = "A4 문제지 " + o.pages + "장 · " + total + "문제" + (o.ans ? " + 정답지 " + Math.ceil(total / 6) + "장" : "") + " · " + (o.lv === "mix" ? "★1부터 ★5까지 점점 어렵게" : "크기 " + kd.label(o.lv)) + ". 학생 수만큼은 인쇄 창의 '매수'에서 정해요.";
+      chips(rh, [[true, "문제지에 적기"], [false, "빼기"]], o.hint, function(v){ o.hint = v; });
+      var pl = plan(o), total = 0; pl.forEach(function(p){ total += p.length; });
+      var short = !mix && total < Math.min(o.per, cap) * o.pages;
+      info.textContent = !total ? "난이도별 + 단추로 문제 수를 골라 주세요." : "A4 문제지 " + pl.length + "장 · " + total + "문제" + (o.ans ? " + 정답지 " + Math.ceil(total / 6) + "장" : "") + (mix ? " · 쉬운 문제부터" + (o.kind === "nono" ? " (큰 문제는 한 장에 적게)" : "") : " · 크기 " + kd.label(o.lv)) + (short ? " · 이 난이도 그림은 " + total + "개까지" : "") + ". 학생 수만큼은 인쇄 창의 '매수'에서 정해요.";
+      go.disabled = !total;
     }
     foot.appendChild(btn("닫기", "", function(){ d.close(); }));
-    if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [{cap: cur.P.n + "×" + cur.P.n, svg: kd.svg(cur.P, false)}], 1, false) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name || "정답", svg: kd.svg(cur.P, true)}], 6, true) : "")); }));
+    if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true) : "")); }));
     var go = btn("🖨 만들어 인쇄", "primary", function(){ K.pref("pzp", o); go.disabled = true; build(o, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
@@ -206,8 +221,13 @@
     ".nnb svg{width:100%;height:100%;touch-action:none;user-select:none;cursor:pointer}",
     ".nns{display:flex;flex-direction:column;gap:10px;align-items:center;width:170px}",
     ".nns .seg{flex-direction:column;width:100%}",
+    ".nnh{display:block;font-size:15px;color:var(--ink);background:#fff8e1;border-radius:10px;padding:6px 10px;margin-bottom:6px}",
     "@media (max-width:760px){.nn{flex-direction:column;height:auto;padding:6px}.nnb{width:100%;height:auto;flex:none}.nnb svg{height:auto;max-height:62vh}.nns{width:100%}.nns .seg{flex-direction:row;justify-content:center}}",
-    "dialog.pzdlg{width:min(640px,94vw)}",
+    "dialog.pzdlg{width:min(660px,94vw);max-height:96vh;padding:16px 20px}",
+    ".pzr[hidden]{display:none}",
+    ".pzc{border:1px solid var(--line);border-radius:12px;padding:4px 6px;text-align:center;min-width:88px;font-size:12.5px;font-weight:800}.pzc.on{border-color:var(--accent);background:#eef5fd}.pzc small{display:block;font-size:11px;color:var(--sub)}.pzc div{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:2px}.pzc b{min-width:18px;font-size:16px}",
+    ".pzo .pzc button{width:28px;height:26px;padding:0;border-radius:8px;font-size:15px}",
+    "@media (max-height:760px){.pzr{margin-top:6px!important}.pzo button{padding:4px 11px}dialog p.pzi{margin-top:8px}}",
     ".pzr{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.pzr .l{flex:none;width:52px;font-weight:800;font-size:13.5px;padding-top:7px}",
     ".pzo{display:flex;flex-wrap:wrap;gap:6px}",
     ".pzo button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}",
@@ -225,9 +245,9 @@
     side.appendChild(seg); side.appendChild(btn("💡 한 칸 도움", "", hint)); side.appendChild(btn("↺ 다시", "", function(){ if(!NN) return; NN.cur = blank(NN.n); NN.done = false; draw(); })); side.appendChild(msg);
     wrap.appendChild(board); wrap.appendChild(side); el.appendChild(wrap);
     function blank(n){ return Array.from({length: n}, function(){ return new Array(n).fill(0); }); }
-    function fresh(){ msg.textContent = "만드는 중…"; var mine = lv; setTimeout(function(){ var used = {}; if(NN) used[key(NN)] = 1; var P = makeNono(mine, used); if(!P){ msg.textContent = "다시 눌러 주세요"; return; } NN = P; NN.lv = mine; NN.cur = blank(P.n); NN.done = false; K.S.whoosh(); draw(); }, 20); }
-    function draw(){ board.innerHTML = nonoSVG(NN, NN.cur); msg.textContent = NN.done ? "🎉 완성!" + (NN.name ? " " + NN.name : "") : "누르거나 끌어서 칠해요. 오른쪽 단추(마우스)는 ✕"; }
-    function check(){ if(NN.done) return; var ok = NN.cur.every(function(row, r){ return clue(row.map(function(v){ return v === 1 ? 1 : 0; })).join() === NN.rows[r].join(); }) && NN.cols.every(function(cl, c){ return clue(NN.cur.map(function(x){ return x[c] === 1 ? 1 : 0; })).join() === cl.join(); }); if(ok){ NN.done = true; draw(); K.S.win(); K.fireworks(4); K.big("🎉 완성!", NN.name || NN.n + "×" + NN.n + " 네모네모로직", "#2e9d5b", 2200); } }
+    function fresh(){ msg.textContent = "만드는 중…"; var mine = lv; setTimeout(function(){ var used = {}; if(NN) used[NN.n + NN.name] = 1; var P = makeNono(mine, used); if(!P){ msg.textContent = "다시 눌러 주세요"; return; } NN = P; NN.lv = mine; NN.cur = blank(P.n); NN.done = false; K.S.whoosh(); draw(); }, 20); }
+    function draw(){ board.innerHTML = nonoSVG(NN, NN.cur); msg.innerHTML = ""; msg.appendChild(h("b", "nnh", NN.done ? "🎉 정답: " + NN.name : "💭 힌트: " + NN.hint)); msg.appendChild(h("div", "", NN.done ? "새 문제에 도전해 봐요!" : "누르거나 끌어서 칠해요. 오른쪽 단추(마우스)는 ✕")); }
+    function check(){ if(NN.done) return; var ok = NN.cur.every(function(row, r){ return clue(row.map(function(v){ return v === 1 ? 1 : 0; })).join() === NN.rows[r].join(); }) && NN.cols.every(function(cl, c){ return clue(NN.cur.map(function(x){ return x[c] === 1 ? 1 : 0; })).join() === cl.join(); }); if(ok){ NN.done = true; draw(); K.S.win(); K.fireworks(4); K.big("🎉 " + NN.name + "!", NN.n + "×" + NN.n + " 네모네모로직 완성", "#2e9d5b", 2200); } }
     var paint = null;
     function at(e){ var t = document.elementFromPoint(e.clientX, e.clientY); return t && board.contains(t) && t.dataset && t.dataset.r != null ? [+t.dataset.r, +t.dataset.c] : null; }
     function set(p){ if(NN.cur[p[0]][p[1]] === paint) return; NN.cur[p[0]][p[1]] = paint; K.S.click(); draw(); check(); }
