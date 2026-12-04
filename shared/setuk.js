@@ -9,11 +9,14 @@
   "use strict";
   var KEY = "tt_saeteuk_v1";
   var DEF_LIMIT = {subj: 1500, beh: 900, auto: 1500, club: 1500, career: 1500};
+  /* 기재 유의 낱말 (2026 중학교 기재요령 '작성 시 유의사항'의 금지 항목) — 걸리면 알려 주고, 판단은 선생님이 합니다 */
+  var DEF_WORDS = ["토익", "TOEIC", "토플", "TOEFL", "텝스", "TEPS", "HSK", "JPT", "학원", "과외", "인강", "경시대회", "올림피아드", "교외 수상", "교외 대회", "해외 봉사", "논문", "특허", "부모 직업",
+    "대회", "표창", "감사장", "공로상", "모의고사", "인증시험", "검정시험", "자격증", "어학연수", "해외", "장학", "대학", "출간", "출판", "실용신안", "상표", "방과후", "MOOC"];
   var INTERNAL = ["과제 미제출", "집중 부족", "준비물 미지참", "지원 필요"];
   var fixed = [];
 
-  /* 나이스 글자 수(바이트): 한글 등 3, 영문·숫자·띄어쓰기·기호 1, 줄바꿈 2 */
-  function bytes(t){ t = String(t || "").replace(/\r\n/g, "\n"); var n = 0; for(var i = 0; i < t.length; i++){ var c = t.charCodeAt(i); n += c === 10 ? 2 : c < 128 ? 1 : 3; } return n; }
+  /* 나이스 글자 수(바이트): 한글 등 3, 영문·숫자·띄어쓰기·기호 1, 줄바꿈 1 (2026 기재요령) */
+  function bytes(t){ t = String(t || "").replace(/\r\n/g, "\n"); var n = 0; for(var i = 0; i < t.length; i++){ var c = t.charCodeAt(i); n += c < 128 ? 1 : 3; } return n; }
   function norm(t){ return String(t || "").replace(/\s+/g, ""); }
 
   function fromJournal(D){
@@ -38,6 +41,10 @@
       D.limVer = 2; changed = had;
     }
     D.limits = Object.assign({}, DEF_LIMIT, L);
+    if((D.wordsVer || 0) < 2){   // 전에 저장한 낱말 목록에도 새 낱말을 한 번만 더합니다
+      if(Array.isArray(D.words)) DEF_WORDS.forEach(function(w){ if(D.words.indexOf(w) < 0) D.words.push(w); });
+      D.wordsVer = 2; changed = changed || had;
+    }
     if(fromJournal(D)) changed = true;
     if(changed) save(D);
     return D;
@@ -110,8 +117,12 @@
     "칠판 풀이":"칠판 앞에서 풀이 과정을 설명함|칠판에 풀이를 적으며 발표함|친구들 앞에서 문제 해결 과정을 판서하며 설명함|풀이를 칠판에 정리해 전달함|앞에 나와 풀이 순서를 설명함|칠판 풀이를 맡아 해결 과정을 공유함",
     "친구 설명":"어려워하는 친구에게 풀이를 설명함|친구가 이해하도록 차근차근 안내함|자신이 이해한 내용을 친구에게 설명함|친구의 눈높이에 맞춰 풀이를 설명함|막힌 친구를 위해 방법을 풀어 설명함|친구와 풀이를 나누며 이해를 지원함",
     "과제 성실":"과제를 성실하게 수행함|주어진 과제를 꼼꼼히 해결함|과제를 책임 있게 완성함|맡은 과제를 충실히 이행함|과제 해결에 꾸준히 노력함|과제를 빠뜨리지 않고 챙겨 수행함",
-    "수행 우수":"수행평가에서 우수한 성취를 달성함|수행 과제를 높은 완성도로 해결함|수행평가 활동을 우수하게 수행함|수행 과제에서 뛰어난 결과를 산출함|평가 과제를 충실히 준비해 우수하게 완성함|수행 활동에서 돋보이는 결과를 제출함"
+    "수행 우수":"수행 과제의 요구 조건을 충족해 완성함|수행평가 과제를 충실하게 해결함|수행 과제를 정확하게 해결함|평가 과제를 꼼꼼히 준비해 완성함|수행 과제의 풀이 과정을 빠짐없이 작성함|수행 활동의 결과를 정리해 제출함"
   };
+  /* 문장 은행의 빈칸 [ ]이 남았는지 · AI에게 받은 글이 그대로인지 */
+  function hasBlank(t){ return /\[[^\[\]\n]{1,30}\]/.test(String(t || "")); }
+  function markAI(D, k, area, t){ var e = (D.drafts[k] || {})[area]; if(e && t) e.ai = (e.ai || []).concat(String(t).trim()).slice(-5); }
+  function aiRaw(D, k, area, t){ var n = norm(t); return (get(D, k, area).ai || []).some(function(a){ a = norm(a); return a.length >= 10 && n.indexOf(a) >= 0; }); }
   function internal(t){ return INTERNAL.indexOf(t) >= 0; }
   /* "…하며" 로 잇기 */
   function join(a){ return a.map(function(x, i){ return i < a.length - 1 ? x.replace(/함$/, "하며").replace(/음$/, "으며").replace(/줌$/, "주며") : x; }).join(", "); }
@@ -209,6 +220,6 @@
       return {t: t, recs: bv >= .18 ? [best] : [], exact: false};
     });
   }
-  window.TTSetuk = {KEY: KEY, DEF_LIMIT: DEF_LIMIT, bytes: bytes, load: load, save: save, get: get, put: put, drop: drop, areaDrafts: areaDrafts, words: function(r){ return parse(r).kw.filter(function(w){ return !!BANK[w]; }); }, split: split, similar: similar, evidence: evidence,
+  window.TTSetuk = {DEF_WORDS: DEF_WORDS, hasBlank: hasBlank, markAI: markAI, aiRaw: aiRaw, KEY: KEY, DEF_LIMIT: DEF_LIMIT, bytes: bytes, load: load, save: save, get: get, put: put, drop: drop, areaDrafts: areaDrafts, words: function(r){ return parse(r).kw.filter(function(w){ return !!BANK[w]; }); }, split: split, similar: similar, evidence: evidence,
     fixedNote: function(){ var s = fixed.join(" · "); fixed = []; return s; }};
 })();

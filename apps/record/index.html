@@ -114,12 +114,36 @@
   dialog .lim{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   dialog .lim input{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 6px}
   /* 문장 은행 */
-  .pb{list-style:none;max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}
-  .pb li{display:flex;gap:6px;align-items:flex-start}
-  .pb li button.t{flex:1;text-align:left;font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;line-height:1.45}
+  dialog.bk{width:min(900px,96vw);height:min(640px,calc(100vh - 16px));max-height:calc(100vh - 16px);padding:14px}
+  dialog.bk[open]{display:flex}
+  dialog.bk form{display:flex;flex-direction:column;gap:8px;width:100%;min-height:0;flex:1}
+  .bk .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bk h2{margin:0}.bk .sp{flex:1}
+  .bk select,.bk input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#fff;min-width:0}
+  .bk [hidden]{display:none!important}
+  .bkbody{display:flex;gap:10px;flex:1;min-height:0}
+  .bkcat{display:flex;flex-direction:column;gap:3px;width:178px;overflow:auto;flex:none}
+  .bkcat button{font:inherit;font-size:13px;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:5px 8px;cursor:pointer;white-space:nowrap}
+  .bkcat button small{color:var(--sub);margin-left:4px}
+  .bkcat button[aria-pressed=true]{background:#f0e8fa;border-color:#7a4fb5;font-weight:800}
+  .pb{list-style:none;flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;margin:0;padding:0}
+  .pb li{display:flex;gap:4px;align-items:flex-start}
+  .pb li button.t{flex:1;text-align:left;font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;line-height:1.5}
   .pb li button.t:hover{border-color:#7a4fb5;background:#f5f0fc}
-  .pb .x{border:0;background:none;color:#a0a9b3;font-size:16px;cursor:pointer;padding:4px}
-  .pbin{display:flex;gap:6px;margin-top:8px}.pbin input{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+  .pb mark,.bkfill mark{background:#fdf0c2;border-radius:4px;padding:0 2px;color:inherit}
+  .pb .used{font-size:11px;font-weight:800;color:#8a6a00;margin-left:6px;white-space:nowrap}
+  .pb .x{border:0;background:none;color:#8a939d;font-size:15px;cursor:pointer;padding:5px 4px}
+  .bkfill{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+  .bkfill label{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}
+  .bkfill label span{width:130px;flex:none}.bkfill label input{flex:1}
+  .bkfill .pre{border:1px dashed #7a4fb5;border-radius:10px;padding:10px 12px;line-height:1.6;font-size:14.5px;background:#fbf9fe}
+  .pbin{display:flex;gap:6px}.pbin input{flex:1}
+  @media (max-width:700px){
+    dialog.bk{height:calc(100dvh - 12px)}
+    .bkbody{flex-direction:column;gap:6px}
+    .bkcat{flex-direction:row;width:auto;padding-bottom:3px}.bkcat button{border-color:var(--line)}
+    .bk h2{font-size:16px}.bkfill label{flex-direction:column;align-items:stretch;gap:3px}.bkfill label span{width:auto}
+  }
   /* 기록 마감 점검표 (인쇄) */
   #chk{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:18px 24px}
   #chk h2{font-size:18px;margin-bottom:4px}
@@ -256,7 +280,7 @@
     <div class="bytes"><span id="byteTxt"></span><span class="muted" id="saved"></span></div>
     <div class="meter" id="meter"><i></i></div>
     <ul class="warns" id="warns"></ul>
-    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="학생 정보 없는 나만의 표현 모음">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="내 AI로 다듬기">🤖 AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
+    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="기본 문장과 내 문장 · 빈칸을 채워 넣기">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="내 AI로 다듬기">🤖 AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
   </section>
   <section class="col xcol" id="treeCol" aria-label="학급 기록 나무">
     <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
@@ -277,6 +301,7 @@
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/setuk.js"></script>
+<script src="../../shared/phrases.js"></script>
 <script src="../../shared/myai.js"></script>
 <script src="../../shared/notes.js"></script>
 <script src="../../shared/acts.js"></script>
@@ -287,7 +312,7 @@
   var N = TT.notes, SK = TTSetuk;
   /* 글자 수 기본값은 shared/setuk.js. 학교의 학교생활기록부 기재요령에 맞게 설정에서 바꿀 수 있습니다. */
   var DEF_LIMIT = SK.DEF_LIMIT;
-  var DEF_WORDS = ["토익", "TOEIC", "토플", "TOEFL", "텝스", "TEPS", "HSK", "JPT", "학원", "과외", "인강", "경시대회", "올림피아드", "교외 수상", "교외 대회", "해외 봉사", "논문", "특허", "부모 직업"];
+  var DEF_WORDS = SK.DEF_WORDS;
   var AREAS = N.AREAS.filter(function(a){ return a[0] !== "etc"; });
   var D = SK.load(); if(!Array.isArray(D.words)) D.words = DEF_WORDS.slice(); if(!D.few) D.few = 2;
   function save(){ SK.save(D); }
@@ -395,6 +420,8 @@
     if(s && s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) w.push(["bad", "학생 이름이 들어 있습니다. 생기부 문장에는 보통 이름을 쓰지 않습니다."]);
     var hit = D.words.filter(function(x){ return x && t.toLowerCase().indexOf(x.toLowerCase()) >= 0; });
     if(hit.length) w.push(["bad", "기재 유의 낱말: " + hit.join(", ") + " — 학교 기재요령을 확인하세요."]);
+    if(SK.hasBlank(t)) w.push(["bad", "빈칸 [ ]이 남아 있습니다. 직접 본 내용으로 채워 주세요."]);
+    if(s && SK.aiRaw(D, stuKey(s), area, t)) w.push(["bad", "AI가 준 글이 그대로 있습니다. 사실을 확인하고 선생님 문장으로 고쳐야 확정할 수 있어요."]);
     if(/^- /m.test(t)) w.push(["", "근거 기록을 붙인 '- ' 줄이 남아 있습니다. 문장으로 다듬은 뒤 지워 주세요."]);
     if(/ {2,}/.test(t)) w.push(["", "띄어쓰기가 두 번 이상 겹친 곳이 있습니다."]);
     if(/[!?~ㅋㅎ]{2,}|\^\^/.test(t)) w.push(["", "느낌표·물결·웃음 표시 등 생기부에 어울리지 않는 기호가 있습니다."]);
@@ -466,6 +493,8 @@
     if(okOf(k)){ copyNow(); return; }
     var stop = [];
     if(bytes(t) > D.limits[area]) stop.push("글자 수 초과");
+    if(SK.hasBlank(t)) stop.push("빈칸 [ ]이 남음");
+    if(SK.aiRaw(D, k, area, t)) stop.push("AI 글이 그대로 — 선생님 문장으로 고쳐 주세요");
     if(/^- /m.test(t)) stop.push("'- ' 근거 줄이 남음");
     if(s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) stop.push("학생 이름이 들어 있음");
     var bad = D.words.filter(function(x){ return x && t.toLowerCase().indexOf(x.toLowerCase()) >= 0; });
@@ -551,7 +580,7 @@
   $("mSet").onclick = function(){
     closeMenu();
     var d = document.createElement("dialog"), f = document.createElement("form"); d.appendChild(f); document.body.appendChild(d);
-    f.innerHTML = '<h2>글자 수·점검 낱말 설정</h2><p>기본값은 예시입니다. <b>학교의 학교생활기록부 기재요령</b>에 맞게 바꾸세요. 나이스 글자 수는 한글 3바이트, 영문·숫자·띄어쓰기 1바이트, 줄바꿈 2바이트로 셉니다.</p>'
+    f.innerHTML = '<h2>글자 수·점검 낱말 설정</h2><p>기본값은 예시입니다. <b>학교의 학교생활기록부 기재요령</b>에 맞게 바꾸세요. 나이스 글자 수는 한글 3바이트, 영문·숫자·띄어쓰기 1바이트, 줄바꿈 1바이트로 셉니다.</p>'
       + '<label class="f">영역별 최대 바이트</label><div class="lim">' + AREAS.map(function(a){ return '<label class="muted">' + a[1] + '<input type="number" min="100" max="9000" step="10" data-l="' + a[0] + '" value="' + D.limits[a[0]] + '"></label>'; }).join("") + "</div>"
       + '<label class="f">기록 적은 학생 기준 (이 영역 기록 수가 이보다 적으면 빨갛게)</label><input type="number" id="fewN" min="1" max="20" value="' + D.few + '" style="width:90px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 6px">'
       + '<label class="f">기재 유의 낱말 (쉼표로 구분)</label><textarea id="wds">' + esc(D.words.join(", ")) + "</textarea>"
@@ -619,7 +648,7 @@
     }
     function put(add){
       var t = q("[data-a]").value.trim(); if(!t) return;
-      SK.put(D, k, fa, add ? draftOf(k).replace(/\s+$/, "") + "\n\n" + t : t, !add); save(); d.close(); drawList(); drawDraft(); $("saved").textContent = "저장됨";
+      SK.put(D, k, fa, add ? draftOf(k).replace(/\s+$/, "") + "\n\n" + t : t, !add); SK.markAI(D, k, fa, q("[data-a]").value); save(); d.close(); drawList(); drawDraft(); $("saved").textContent = "저장됨";
     }
     q("[data-q]").value = p; q("[data-go]").onclick = send; q("[data-a]").oninput = count;
     q("[data-pw]").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); send(); } };
@@ -628,44 +657,98 @@
     state();
   }
 
-  /* ---------- 🗃️ 문장 은행: 학생 정보 없는 나만의 표현 ("tt_phrases_v1") ---------- */
-  var PK = "tt_phrases_v1";
-  function phrases(){ var o = TT.store.get(PK, null) || {}; return Array.isArray(o.list) ? o.list : []; }
-  function savePhrases(l){ TT.store.set(PK, {v: 1, list: l, updatedAt: Date.now()}); }
+  /* ---------- 🗃️ 문장 은행: 기본 문장(shared/phrases.js) + 내 문장("tt_phrases_v1" {list, hide}) ---------- */
+  var PK = "tt_phrases_v1", PH = TTPhrases, bankTab = "base", bankCat = {};
+  function store(){ var o = TT.store.get(PK, null) || {}; return {list: Array.isArray(o.list) ? o.list : [], hide: Array.isArray(o.hide) ? o.hide : []}; }
+  function keep(o){ TT.store.set(PK, {v: 1, list: o.list, hide: o.hide, updatedAt: Date.now()}); }
   function hasName(t){ return TT.roster.classes().some(function(c){ return c.students.some(function(x){ return x.name && x.name.length >= 2 && t.indexOf(x.name) >= 0; }); }); }
+  function marked(t){ return esc(t).replace(PH.BLANK, "<mark>$&</mark>"); }
   $("bank").onclick = function(){
-    var ta = $("draft"), selTxt = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim(), pos = ta.selectionEnd, fa = area;
-    var d = document.createElement("dialog"), f = document.createElement("form"); d.appendChild(f); document.body.appendChild(d);
+    flush(); var ta = $("draft"), s = stus()[sel], selTxt = ta.value.slice(ta.selectionStart, ta.selectionEnd).trim(), pos = ta.selectionEnd, fa = area, picking = null;
+    /* 같은 반 다른 학생 초안 */
+    var others = [], me = s ? stuKey(s) : "";
+    stus().forEach(function(x){ var k = stuKey(x); if(k === me) return; var t = ((D.drafts[k] || {})[fa] || {}).t; if(t) others.push({k: k, t: t.replace(/\s+/g, "")}); });
+    function otherTexts(){ return stus().map(stuKey).filter(function(k){ return k !== me; }).map(function(k){ return String(((D.drafts[k] || {})[fa] || {}).t || "").replace(/\s+/g, ""); }).filter(Boolean); }
+    /* 이 학생 기록의 활동 이름 → 빈칸 추천 */
+    var hints = []; if(me) N.list(me).forEach(function(r){ if(r.src === "지도·상담") return; var m = String(r.text).match(/^\[([^\]]+)\]/); if(m && hints.indexOf(m[1]) < 0) hints.push(m[1]); });
+    var d = document.createElement("dialog"), f = document.createElement("form"); d.className = "bk"; d.appendChild(f); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
-    function draw(){
-      var q = (f.querySelector("#pq") || {}).value || "", L = phrases().filter(function(p){ return (fa === "all" || p.area === fa) && (!q || p.text.indexOf(q) >= 0); });
-      f.querySelector(".pb").innerHTML = L.length ? L.map(function(p){ return '<li><button type="button" class="t" data-id="' + esc(p.id) + '">' + (fa === "all" ? '<span class="tag">' + esc(N.area(p.area)) + "</span> " : "") + esc(p.text) + '</button><button type="button" class="x" data-del="' + esc(p.id) + '" aria-label="지우기">×</button></li>'; }).join("") : '<li class="muted">아직 없습니다. 아래에 자주 쓰는 표현을 넣어 두세요. 누르면 초안의 커서 자리에 들어갑니다.</li>';
+    f.innerHTML = '<div class="row"><h2>🗃️ 문장 은행</h2><div class="seg" role="group" aria-label="은행"><button type="button" data-tab="base">기본</button><button type="button" data-tab="mine">내 문장 ⭐</button></div><span class="sp"></span><button type="button" class="btn" data-a="close">닫기</button></div>'
+      + '<div class="row" data-v="list"><select id="pa" aria-label="영역">' + AREAS.map(function(a){ return '<option value="' + a[0] + '"' + (a[0] === fa ? " selected" : "") + ">" + a[1] + "</option>"; }).join("") + '</select><input id="pq" placeholder="찾기 (예: 발표, 이차함수)" aria-label="문장 찾기" style="flex:1"><button type="button" class="btn" id="punhide" hidden></button></div>'
+      + '<div class="bkbody" data-v="list"><div class="bkcat" role="group" aria-label="묶음"></div><ul class="pb"></ul></div>'
+      + '<div class="pbin" data-v="list"><input id="pn" maxlength="300" aria-label="새 내 문장" placeholder="내 문장 더하기 (빈칸은 [ ]로)" value="' + esc(selTxt) + '"><button type="button" class="btn" id="padd">넣어 두기</button></div>'
+      + '<div class="bkfill" hidden></div>';
+    function q(x){ return f.querySelector(x); }
+    function items(){
+      var o = store(), kw = q("#pq").value.trim(), L = [];
+      if(bankTab === "mine") L = o.list.filter(function(p){ return p.area === fa; }).map(function(p){ return {t: p.text, id: p.id}; });
+      else (PH.B[fa] || []).forEach(function(g){ if(!kw && bankCat[fa] !== g[0]) return; g[1].forEach(function(t){ if(o.hide.indexOf(t) < 0 && (!kw || (g[0] + t).indexOf(kw) >= 0)) L.push({t: t}); }); });
+      if(kw && bankTab === "mine") L = L.filter(function(x){ return x.t.indexOf(kw) >= 0; });
+      var O = otherTexts();
+      L.forEach(function(x){ var re = PH.matcher(x.t); x.n = O.filter(function(t){ return re.test(t); }).length; });
+      return L.map(function(x, i){ x.i = i; return x; }).sort(function(a, b){ return a.n - b.n || a.i - b.i; });
     }
-    f.innerHTML = '<h2>🗃️ 문장 은행</h2><p>학생 이름·개인 정보 없이 자주 쓰는 표현만 모아 둡니다. 누르면 초안에 들어가고, 학생에 맞게 고쳐 쓰세요.</p>'
-      + '<div class="row" style="margin-top:6px"><select id="pa" style="padding:6px 8px">' + '<option value="all">모든 영역</option>' + AREAS.map(function(a){ return '<option value="' + a[0] + '"' + (a[0] === fa ? " selected" : "") + ">" + a[1] + "</option>"; }).join("") + '</select><input id="pq" placeholder="찾기" style="flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:6px 9px"></div>'
-      + '<ul class="pb"></ul><div class="pbin"><input id="pn" maxlength="300" placeholder="새 표현 (예: 문제를 여러 방법으로 풀어 보며 풀이 과정을 비교함)" value="' + esc(selTxt) + '"><button type="button" class="btn" id="padd">넣어 두기</button></div>'
-      + '<div class="acts"><span class="muted">' + (selTxt ? "초안에서 고른 글을 미리 넣어 두었어요" : "") + '</span><div class="r"><button type="button" class="btn" data-a="close">닫기</button></div></div>';
-    f.querySelector("#pa").onchange = function(){ fa = this.value; draw(); };
-    f.querySelector("#pq").oninput = draw;
-    f.querySelector("[data-a=close]").onclick = function(){ d.close(); };
-    f.querySelector("#padd").onclick = function(){
-      var t = f.querySelector("#pn").value.trim(); if(!t) return;
-      if(hasName(t)){ TT.ui.toast("학생 이름이 들어 있어 넣지 않았습니다. 이름을 빼고 넣어 주세요."); return; }
-      var l = phrases(); l.push({id: TT.util.uid(), area: fa === "all" ? area : fa, text: t}); savePhrases(l); f.querySelector("#pn").value = ""; draw();
-    };
-    f.querySelector(".pb").onclick = function(e){
-      var x = e.target.closest("[data-del]"); if(x){ savePhrases(phrases().filter(function(p){ return p.id !== x.dataset.del; })); draw(); return; }
-      var b = e.target.closest("[data-id]"); if(!b) return;
-      var p = phrases().filter(function(q){ return q.id === b.dataset.id; })[0]; if(!p) return;
-      var v = ta.value; ta.value = v.slice(0, pos) + p.text + v.slice(pos); ta.dispatchEvent(new Event("input")); d.close(); ta.focus(); ta.selectionStart = ta.selectionEnd = pos + p.text.length;
-    };
+    var shown = [];
+    function draw(){
+      var o = store(), G = PH.B[fa] || [], kw = q("#pq").value.trim();
+      if(!G.some(function(g){ return g[0] === bankCat[fa]; })) bankCat[fa] = G.length ? G[0][0] : "";
+      f.querySelectorAll("[data-tab]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.tab === bankTab); });
+      f.querySelectorAll("[data-v=list]").forEach(function(x){ x.hidden = !!picking; });
+      q(".bkfill").hidden = !picking;
+      q(".bkcat").hidden = !!picking || bankTab !== "base";
+      q(".bkcat").innerHTML = G.map(function(g){ return '<button type="button" data-cat="' + esc(g[0]) + '" aria-pressed="' + (!kw && g[0] === bankCat[fa]) + '">' + esc(g[0]) + "<small>" + g[1].length + "</small></button>"; }).join("");
+      var hid = (G.reduce(function(a, g){ return a.concat(g[1]); }, [])).filter(function(t){ return o.hide.indexOf(t) >= 0; }).length;
+      q("#punhide").hidden = !!picking || bankTab !== "base" || !hid; q("#punhide").textContent = "숨긴 " + hid + "문장 되살리기";
+      shown = items();
+      q(".pb").innerHTML = shown.length ? shown.map(function(x, i){ return '<li><button type="button" class="t" data-i="' + i + '">' + marked(x.t) + (x.n ? '<span class="used">우리 반 ' + x.n + "명 사용</span>" : "") + "</button>"
+        + (bankTab === "base" ? '<button type="button" class="x" data-star="' + i + '" title="내 문장에 담기" aria-label="내 문장에 담기">☆</button><button type="button" class="x" data-hide="' + i + '" title="이 문장 숨기기" aria-label="숨기기">×</button>' : '<button type="button" class="x" data-del="' + i + '" aria-label="지우기">×</button>') + "</li>"; }).join("")
+        : '<li class="muted">' + (bankTab === "mine" ? "아직 없어요. 기본 문장의 ☆를 누르거나 아래에 직접 넣어 두세요." : "찾는 문장이 없어요.") + "</li>";
+    }
+    function addMine(t){
+      if(hasName(t)){ TT.ui.toast("학생 이름이 들어 있어 넣지 않았습니다. 이름을 빼고 넣어 주세요."); return false; }
+      var o = store(); if(o.list.some(function(p){ return p.area === fa && p.text === t; })){ TT.ui.toast("이미 내 문장에 있어요."); return false; }
+      o.list.push({id: TT.util.uid(), area: fa, text: t}); keep(o); TT.ui.toast("내 문장에 담았습니다."); return true;
+    }
+    function openFill(t){
+      picking = t; var B = PH.blanks(t), box = q(".bkfill");
+      box.innerHTML = (B.length ? '<p class="muted">이 학생에게서 직접 본 내용으로 채워 주세요. 비운 칸은 [ ]로 남고, 다 채워야 확정할 수 있어요.</p>' : "") + B.map(function(b, i){ return "<label><span>" + esc(b.slice(1, -1)) + '</span><input data-b="' + i + '" maxlength="80" list="bkh" autocomplete="off"></label>'; }).join("")
+        + '<datalist id="bkh">' + hints.map(function(h){ return '<option value="' + esc(h) + '">'; }).join("") + '</datalist><div class="pre" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-a="back">← 목록</button><span class="sp"></span><button type="button" class="btn" data-a="mine">☆ 틀 담기</button><button type="button" class="btn primary" data-a="put">초안에 넣기</button></div>';
+      draw(); prev(); var first = box.querySelector("input"); if(first) first.focus();
+    }
+    function result(){ return PH.fill(picking, Array.prototype.map.call(f.querySelectorAll("[data-b]"), function(i){ return i.value.replace(/[\[\]]/g, ""); })); }
+    function prev(){ q(".bkfill .pre").innerHTML = marked(result()); }
+    function insert(){
+      var t = result(), v = ta.value, head = v.slice(0, pos), tail = v.slice(pos);
+      if(head && !/\s$/.test(head)) t = " " + t; if(tail && !/^\s/.test(tail)) t += " ";
+      ta.value = head + t + tail; ta.dispatchEvent(new Event("input")); d.close(); ta.focus(); ta.selectionStart = ta.selectionEnd = head.length + t.length;
+    }
+    q("#pa").onchange = function(){ fa = this.value; draw(); };
+    q("#pq").oninput = draw;
+    q("#punhide").onclick = function(){ var o = store(), all = (PH.B[fa] || []).reduce(function(a, g){ return a.concat(g[1]); }, []); o.hide = o.hide.filter(function(t){ return all.indexOf(t) < 0; }); keep(o); draw(); };
+    q("#padd").onclick = function(){ var t = q("#pn").value.trim(); if(t && addMine(t)){ q("#pn").value = ""; bankTab = "mine"; draw(); } };
+    f.addEventListener("submit", function(e){ e.preventDefault(); });
+    f.addEventListener("input", function(e){ if(e.target.dataset.b != null) prev(); });
+    f.addEventListener("keydown", function(e){ if(e.key !== "Enter" || e.isComposing || e.target.tagName !== "INPUT") return; e.preventDefault(); if(picking) insert(); else if(e.target.id === "pn") q("#padd").click(); });
+    f.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if(!b) return; var x = b.dataset;
+      if(x.a === "close") d.close();
+      else if(x.tab){ bankTab = x.tab; picking = null; draw(); }
+      else if(x.cat){ bankCat[fa] = x.cat; q("#pq").value = ""; draw(); q(".pb").scrollTop = 0; }
+      else if(x.i != null) openFill(shown[+x.i].t);
+      else if(x.star != null) addMine(shown[+x.star].t);
+      else if(x.hide != null){ var o = store(); o.hide.push(shown[+x.hide].t); keep(o); draw(); }
+      else if(x.del != null){ var o2 = store(), id = shown[+x.del].id; o2.list = o2.list.filter(function(p){ return p.id !== id; }); keep(o2); draw(); }
+      else if(x.a === "back"){ picking = null; draw(); }
+      else if(x.a === "mine") addMine(picking);
+      else if(x.a === "put") insert();
+    });
     draw(); d.showModal();
   };
 
   /* ---------- 🧾 기록 마감 점검표: 학생 × 영역 (기록 수 · 초안 바이트 · 점검) ---------- */
   function verdict(s, a){
     var t = ((D.drafts[stuKey(s)] || {})[a] || {}).t || "", b = bytes(t), lim = D.limits[a] || 1500;
-    var bad = b > lim || (s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) || D.words.some(function(w){ return w && t.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || /^- /m.test(t);
+    var bad = b > lim || (s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) || D.words.some(function(w){ return w && t.toLowerCase().indexOf(w.toLowerCase()) >= 0; }) || /^- /m.test(t) || SK.hasBlank(t) || SK.aiRaw(D, stuKey(s), a, t);
     return {b: b, lim: lim, st: !t ? (skipped(stuKey(s), a) ? "비워 둠" : "없음") : bad ? "점검 필요" : okOf(stuKey(s), a) ? "확정" : "작성 중"};
   }
   $("mCheck").onclick = function(){
@@ -745,6 +828,7 @@
         if(b > lim){ cnt.over++; why.push(["bad", "글자 수 초과 " + b.toLocaleString() + "/" + lim.toLocaleString() + "B"]); }
         var hit = D.words.filter(function(w){ return w && t.toLowerCase().indexOf(w.toLowerCase()) >= 0; });
         if(s.name && s.name.length >= 2 && t.indexOf(s.name) >= 0) hit.unshift("학생 이름");
+        if(SK.hasBlank(t)) hit.unshift("빈칸 [ ]");
         if(hit.length){ cnt.warn++; why.push(["bad", "유의: " + hit.join(", ")]); }
         if(dr && !nzSame(dr, t)){ cnt.diff++; why.push(["", "쌤 노트 초안과 다름"]); }
         if(!why.length) cnt.done++;

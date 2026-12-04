@@ -299,6 +299,7 @@
     r = r.trim(); if(!r) return;
     var D = TTSetuk.load(), cur = TTSetuk.get(D, handoff.k, handoff.area).t || "";
     TTSetuk.put(D, handoff.k, handoff.area, add && cur ? cur.replace(/\s+$/, "") + "\n\n" + r : r, !add);
+    TTSetuk.markAI(D, handoff.k, handoff.area, r);
     TTSetuk.save(D);
     var b = TTSetuk.bytes(TTSetuk.get(D, handoff.k, handoff.area).t), lim = D.limits[handoff.area] || 1500;
     TT.ui.toast(handoff.label + " 초안에 넣었습니다 · " + b.toLocaleString() + " / " + lim.toLocaleString() + "바이트" + (b > lim ? " (넘음)" : ""));
