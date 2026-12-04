@@ -1,5 +1,5 @@
 /* 쌤 노트 · ✨ AI로 다듬기 (TTPolish) — 생기부 도우미 전용 (PLAN_내AI연결 2차의 1단계)
-   재료(관찰 낱말 + 초안 문장) → 가리기 → 보낼 글 확인 → [내 AI로 보내기] 또는 [Claude용 복사 → 답 붙여 넣기] → 자동 점검 → 선생님이 골라 넣기
+   재료(관찰 낱말 + 실제 관찰한 장면 + 초안 문장) → 가리기 → 보낼 글 확인 → [내 AI로 보내기] 또는 [Claude용 복사 → 답 붙여 넣기] → 자동 점검 → 선생님이 골라 넣기
    · 보내는 글은 화면의 '보낼 글' 그대로입니다. 누르기 전에는 아무것도 나가지 않습니다.
    · 이름 → [학생N](shared/mask.js) · 은행 문장 빈칸에 채운 말과 따옴표 속 이름 → 〔N〕. 받은 답은 이 기기에서 되돌립니다.
    · 직접 쓴 문장은 처음에 꺼 둡니다(선생님이 보고 켭니다). 상담·건강·가정·수상 낱말이 있는 문장은 보낼 수 없습니다.
@@ -76,24 +76,38 @@
     var r = window.TTMask.mask(text, "", prevNames);
     return {text: r.text, names: r.map};
   }
-  function material(W, S){
+  var OBS = [["unit", "단원·주제"], ["when", "상황"], ["seen", "본 장면"], ["feel", "교사가 느낀 점"]];
+  function material(W, S, O){
     var T = newTokens(), out = [];
     if(W.length) out.push("[관찰 낱말] " + W.join(", "));
+    var F = OBS.map(function(f){ var v = String((O || {})[f[0]] || "").replace(/\s+/g, " ").trim(); return v ? "- " + f[1] + ": " + hide(v, [], T) : ""; }).filter(Boolean);
+    if(F.length) out.push("[실제 관찰한 장면]\n" + F.join("\n"));
     var L = S.filter(function(x){ return x.on && x.kind !== "block"; }).map(function(x){ return "- " + hide(x.t, x.spans, T); });
     if(L.length) out.push("[교사가 고른 문장]\n" + L.join("\n"));
     var m = maskAll(out.join("\n"), T);
     return {text: m.text, tokens: T.map, names: m.names};
   }
+  /* 목표 분량: 재료가 많을수록 길게. 낱말만 300~500 · 장면 1~2칸이나 고른 문장 600~900 · 장면 3칸 이상 900~ (영역 한도 안에서) */
+  function goal(body, lim){
+    var n = (String(body).match(/^- (단원·주제|상황|본 장면|교사가 느낀 점):/gm) || []).length;
+    var g = n >= 3 ? [900, 1500] : n || /\[교사가 고른 문장\]/.test(body) ? [600, 900] : [300, 500];
+    var hi = Math.min(g[1], lim);
+    return [Math.min(g[0], Math.floor(hi * 0.7)), hi];
+  }
   function prompt(body, areaName, lim, banned){
+    var g = goal(body, lim);
     return "중학교 학교생활기록부 '" + areaName + "' 문장을 다듬어 주세요.\n"
       + "[규칙]\n"
       + "- 아래 재료에 있는 사실만 씁니다. 활동·사례·성과·수치를 새로 지어내지 않습니다.\n"
       + "- 사실은 추가하지 말고, 관찰한 행동에서 자연스럽게 읽히는 태도와 의미는 풀어서 써 줘. 같은 말을 반복해 분량만 늘리지는 말아 줘.\n"
+      + "- 관찰 낱말과 장면은 '행동 → 드러난 태도 → 배움에서의 의미' 차례로 각각 1~2문장씩 풀어 쓰고, 마지막 문장에서 서로 연결해 종합합니다.\n"
+      + "- 없는 장면·발언·결과·성장은 만들지 않습니다.\n"
+      + "- 안마다 " + g[0] + "~" + g[1] + "바이트를 목표로 씁니다. 재료가 부족하면 억지로 채우지 말고 짧게 씁니다.\n"
       + "- 안마다 " + lim + "바이트 이하(한글 1자 3바이트, 영문·숫자·띄어쓰기 1바이트), '~함·~음' 문체, 학생 이름과 '이 학생'을 쓰지 않습니다.\n"
       + "- [학생1], 〔1〕 같은 표시는 글자 그대로 둡니다.\n"
       + "- 학교생활기록부 기재요령에 따라 교외 수상·대회, 어학·인증시험, 사교육, 논문·출간·특허, 특정 대학·기관·상호·강사 이름, 해외 활동, 부모의 직업·지위가 드러나는 내용을 쓰지 않습니다."
       + (banned && banned.length ? "\n- 다음 낱말도 쓰지 않습니다: " + banned.slice(0, 60).join(", ") : "")
-      + "\n\n[답 형식] 아래 제목을 그대로 쓰고 다른 설명은 넣지 않습니다.\n### 안1\n(문장)\n### 안2\n(다른 어휘와 짜임)\n### 안3\n(또 다른 어휘와 짜임)\n### 점검\n- 재료 가운데 기재요령에 걸릴 수 있는 부분과 이유, 대신 쓸 표현. 없으면 '걸리는 부분을 찾지 못함'\n\n"
+      + "\n\n[답 형식] 아래 제목을 그대로 쓰고 다른 설명은 넣지 않습니다.\n### 안1\n(문장)\n### 안2\n(다른 어휘와 짜임)\n### 안3\n(또 다른 어휘와 짜임)\n### 점검\n- 재료 가운데 기재요령에 걸릴 수 있는 부분과 이유, 대신 쓸 표현. 없으면 '걸리는 부분을 찾지 못함'\n- 재료가 부족하면 선생님이 더 적어 주면 좋은 관찰 정보 1~3가지\n\n"
       + body;
   }
   function parse(answer){
@@ -149,13 +163,15 @@
     + ".pol .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pol .chips em{font-style:normal;font-size:12px;color:var(--sub);font-weight:700}"
     + ".pol .chips button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;cursor:pointer}.pol .chips button[aria-pressed=true]{background:var(--accent,#2f6fb5);border-color:var(--accent,#2f6fb5);color:#fff}"
     + ".pol .out [data-use],.pol .in .go{flex:0 0 auto}.pol label.sn{display:flex;gap:7px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-size:13px;line-height:1.5;cursor:pointer}.pol label.sn small{display:block;color:var(--sub);font-size:11.5px}.pol label.sn.block{opacity:.65;cursor:default}"
+    + ".pol .obs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}.pol .obs .wide{grid-column:1/-1}.pol .obs .btn{padding:3px 10px;min-height:0;font-size:12.5px;justify-self:end}.pol details[data-obs] summary{cursor:pointer;min-height:0;padding:3px 10px;font-size:13px}.pol details[data-obs] summary small{color:var(--sub);font-size:11.5px}"
+    + ".pol .obs input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:4px 9px;width:100%;min-width:0;min-height:0;box-sizing:border-box;background:transparent;color:inherit}"
     + ".pol textarea,.pol input[type=password]{font:inherit;font-size:13px;line-height:1.55;border:1px solid var(--line);border-radius:9px;padding:6px 9px;width:100%;box-sizing:border-box;background:transparent;color:inherit}.pol textarea{resize:none}"
-    + ".pol [data-q]{flex:0 0 clamp(80px,19vh,150px)}.pol .note{font-size:11.5px;color:var(--sub);line-height:1.45;margin:0}.pol .msg{font-size:12.5px;margin:0;min-height:17px;color:var(--danger,#c0392b)}.pol .msg.ok{color:var(--ok,#1e7d46)}"
+    + ".pol [data-q]{flex:0 0 clamp(70px,13vh,120px)}.pol .note{font-size:11.5px;color:var(--sub);line-height:1.45;margin:0}.pol .msg{font-size:12.5px;margin:0;min-height:17px;color:var(--danger,#c0392b)}.pol .msg.ok{color:var(--ok,#1e7d46)}"
     + ".pol .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pol .btns a{font-size:12.5px}"
     + ".pol .opts{display:flex;gap:5px;flex-wrap:wrap}.pol [data-a]{flex:1 1 0;min-height:90px}.pol [data-paste]{flex:1 1 0;min-height:110px}"
     + ".pol ul.chk{list-style:none;margin:0;padding:0;gap:1px;font-size:12.5px;line-height:1.5;max-height:27%;overflow:auto;flex:0 0 auto}.pol ul.chk li{border:0;padding:0}.pol ul.chk li.bad{color:var(--danger,#c0392b)}.pol ul.chk li.ok{color:var(--ok,#1e7d46)}"
     + ".pol details{font-size:12.5px;flex:0 0 auto}.pol details div{max-height:18vh;overflow:auto;white-space:pre-wrap;line-height:1.55}.pol [hidden]{display:none!important}"
-    + "@media(max-width:760px){.pol .tabs{display:flex}.pol .cols{grid-template-columns:1fr}.pol[data-v=in] .out,.pol[data-v=out] .in{display:none}.pol .pane{overflow:auto}.pol .mat{flex:0 0 auto;max-height:30vh}.pol [data-q]{flex-basis:96px}.pol [data-a]{min-height:130px}.pol [data-use],.pol .in .go{position:sticky;bottom:0;background:var(--card,#fff);padding:6px 0;z-index:1}.pol .top{flex-wrap:wrap}.pol .top h2{flex:1 1 60%}.pol .top .sp{display:none}.pol .top .tabs{order:3;flex:1 1 100%}.pol .top .tabs button{flex:1;padding-block:4px}.pol .btns .btn{padding:6px 9px;font-size:12.5px}}";
+    + "@media(max-width:760px){.pol .tabs{display:flex}.pol .cols{grid-template-columns:1fr}.pol[data-v=in] .out,.pol[data-v=out] .in{display:none}.pol .pane{overflow:auto}.pol .mat{flex:0 0 auto;max-height:none}.pol [data-q]{flex-basis:96px}.pol [data-a]{min-height:130px}.pol [data-use],.pol .in .go{position:sticky;bottom:0;background:var(--card,#fff);padding:6px 0;z-index:1}.pol .top{flex-wrap:wrap}.pol .top h2{flex:1 1 60%}.pol .top .sp{display:none}.pol .top .tabs{order:3;flex:1 1 100%}.pol .top .tabs button{flex:1;padding-block:4px}.pol .btns .btn{padding:6px 9px;font-size:12.5px}}";
 
   /* o: {D, k, no, name, area, areaName, lim, banned, draft, onApply(text, add), onDocs(), onConnect, onRecord()} */
   function open(o){
@@ -163,7 +179,7 @@
     var AI = window.TTMyAI, room = AI.room();
     var W = words(o.k, o.area).map(function(w){ return {w: w, on: true}; });
     var S = sentences(o.D, o.k, o.area, o.draft);
-    var add = {sc: -1, kw: []}, mat = null, res = null, cur = 0, texts = [], busy = false;
+    var add = {sc: -1, kw: []}, obs = {}, obsOpen = true, kept = "", mat = null, res = null, cur = 0, texts = [], busy = false;
     var d = document.createElement("dialog"); d.className = "pk pol"; d.dataset.v = "in";
     d.innerHTML = '<form autocomplete="off"><div class="top"><h2>✨ AI로 다듬기 · ' + o.no + "번 " + esc(o.name || "") + " · " + esc(o.areaName) + '</h2><span class="sp"></span><div class="seg tabs"><button type="button" data-tab="in" aria-pressed="true">① 보내기</button><button type="button" data-tab="out" aria-pressed="false">② 결과</button></div><button type="button" class="btn" data-x="close">닫기</button></div>'
       + '<div class="cols"><section class="pane in"><h3>① 재료 <small>이름과 구체적인 말은 가려서 보내요</small></h3><div class="mat"></div>'
@@ -187,17 +203,33 @@
       return '<details data-add' + (W.length && add.sc < 0 ? "" : " open") + '><summary>' + (W.length ? "＋ 관찰 낱말 더 담기" : "관찰 낱말이 아직 없어요 — 직접 본 것을 여기서 담기") + '</summary><div class="chips" style="margin-top:4px"><em>장면</em>' + L.map(function(p){ return '<button type="button" data-sc="' + p.i + '" aria-pressed="' + (add.sc === p.i) + '">' + esc(p.x[0]) + "</button>"; }).join("") + "</div>"
         + (add.sc >= 0 ? '<div class="chips" style="margin-top:4px"><em>한 일</em>' + all[add.sc][2].map(function(w){ return '<button type="button" data-kw="' + esc(w) + '" aria-pressed="' + (add.kw.indexOf(w) >= 0) + '">' + esc(w) + "</button>"; }).join("") + '<button type="button" class="btn primary" data-x="keep"' + (add.kw.length ? "" : " disabled") + ">기록으로 담기</button></div>" : "") + "</details>";
     }
+    /* 실제 관찰한 장면: 적은 칸만 보냅니다. [기록에 남기기]를 누르면 이 학생 기록에도 저장 */
+    function obsBox(){
+      var subj = o.area === "subj";
+      var P = {unit: subj ? "예: 일차함수" : "예: 환경 정리", when: "개인·모둠·발표", seen: subj ? "무엇을 질문했는지, 어떤 방법을 시도했는지" : "무엇을 어떻게 했는지", feel: "선택"};
+      return '<details data-obs' + (obsOpen ? " open" : "") + '><summary>👀 실제 관찰한 장면 <small>본 것만 · 적을수록 글이 풍부해져요</small></summary><div class="obs">'
+        + OBS.map(function(f){ var k = f[0], nm = k === "unit" && !subj ? "활동·주제" : f[1]; return '<input data-ob="' + k + '"' + (k === "seen" ? ' class="wide"' : "") + ' aria-label="' + nm + '" maxlength="' + (k === "seen" ? 300 : 120) + '" value="' + esc(obs[k] || "") + '" placeholder="' + esc(nm + " (" + P[k] + ")") + '"' + (k === "when" ? ' list="polWhen"' : "") + ">"; }).join("")
+        + '<datalist id="polWhen"><option value="개인 활동"><option value="모둠 활동"><option value="발표"><option value="질문 시간"></datalist>'
+        + '<button type="button" class="btn" data-x="memo"' + (memoText() && memoText() !== kept ? "" : " disabled") + ">기록에 남기기</button></div></details>";
+    }
+    function memoText(){
+      var v = function(k){ return String(obs[k] || "").trim(); };
+      if(!v("seen") && !v("feel")) return "";
+      return (v("unit") ? "[" + v("unit").replace(/[\[\]]/g, "") + "] " : "") + [v("when") && v("seen") ? v("when") + " 중 " + v("seen") : v("seen"), v("feel")].filter(Boolean).join(". ");
+    }
     var NOTE = {bank: "은행 문장 · 채운 말은 가림", made: "초안 만들기 문장", own: "직접 쓴 문장 · 확인하고 켜 주세요", block: "상담·건강·가정·수상 관련 낱말 — 보내지 않아요"};
     function drawMat(){
       var h = W.length ? '<div class="chips"><em>관찰 낱말</em>' + W.map(function(x, i){ return '<button type="button" data-w="' + i + '" aria-pressed="' + x.on + '">' + esc(x.w) + "</button>"; }).join("") + "</div>" : "";
+      h += obsBox();
       h += S.map(function(x, i){ return '<label class="sn' + (x.kind === "block" ? " block" : "") + '"><input type="checkbox" data-s="' + i + '"' + (x.on ? " checked" : "") + (x.kind === "block" ? " disabled" : "") + "><span>" + esc(x.t) + "<small>" + NOTE[x.kind] + "</small></span></label>"; }).join("");
       q(".mat").innerHTML = h + scenes();
+      q("[data-obs]").ontoggle = function(){ obsOpen = this.open; };
     }
     function build(){
       var w = W.filter(function(x){ return x.on; }).map(function(x){ return x.w; });
-      mat = material(w, S);
-      mat.source = w.concat(S.filter(function(x){ return x.on; }).map(function(x){ return x.t; })).join("\n");
-      q("[data-q]").value = mat.text; q("[data-rule] div").textContent = prompt("", o.areaName, o.lim, o.banned).trim();
+      mat = material(w, S, obs);
+      mat.source = w.concat(OBS.map(function(f){ return String(obs[f[0]] || "").trim(); }).filter(Boolean), S.filter(function(x){ return x.on; }).map(function(x){ return x.t; })).join("\n");
+      q("[data-q]").value = mat.text; q("[data-rule] div").textContent = prompt(mat.text, o.areaName, o.lim, o.banned).replace(mat.text, "").trim();
       var n = Object.keys(mat.names).length, t = Object.keys(mat.tokens).length;
       q("[data-mask]").textContent = mat.text ? "🔒 가림: 이름 " + n + " · 구체적인 말 " + t : "재료를 고르거나 담아 주세요";
       lockBtns();
@@ -269,6 +301,11 @@
         add.kw.forEach(function(w){ var f = W.filter(function(z){ return z.w === w; })[0]; if(f) f.on = true; else W.push({w: w, on: true}); });
         add = {sc: -1, kw: []}; drawMat(); build(); say("낱말을 기록으로 담았어요.", true); if(o.onRecord) o.onRecord();
       }
+      else if(x.x === "memo"){
+        var txt = memoText(); if(!txt) return; var n = new Date(), z = function(v){ return (v < 10 ? "0" : "") + v; };
+        TT.notes.add({k: o.k, n: o.name, date: n.getFullYear() + "-" + z(n.getMonth() + 1) + "-" + z(n.getDate()), area: o.area, src: "빠른 기록", text: txt});
+        kept = txt; b.disabled = true; say("관찰한 장면을 이 학생 기록에 남겼어요.", true); if(o.onRecord) o.onRecord();
+      }
       else if(x.x === "send") send();
       else if(x.x === "copy") copy();
       else if(x.x === "set") AI.settings(function(){ if(d.isConnected){ say(""); lockBtns(); } });
@@ -278,6 +315,10 @@
       else if(x.x === "replace" || x.x === "append"){ var v = texts[cur].trim(); if(!v) return; d.close(); o.onApply(v, x.x === "append"); }
     });
     d.addEventListener("change", function(e){ var s = e.target.dataset.s; if(s != null){ S[+s].on = e.target.checked; build(); } });
+    d.addEventListener("input", function(e){
+      var k = e.target.dataset.ob; if(k == null) return; obs[k] = e.target.value; build(); say("");
+      var b = q('[data-x="memo"]'); b.disabled = !memoText() || memoText() === kept;
+    });
     q("[data-q]").oninput = lockBtns;
     q("[data-a]").oninput = function(){ texts[cur] = this.value; drawChecks(); };
     q("[data-paste]").oninput = function(){ if(this.value.trim().length < 20) return; if(this.value.indexOf("[답 형식]") >= 0){ say("복사한 요청문이에요. Claude가 준 답을 붙여 넣어 주세요."); return; } say(""); take(this.value); };
@@ -285,5 +326,5 @@
     q("[data-pw]").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); send(); } };
     drawMat(); build(); drawRes(); d.showModal();
   }
-  window.TTPolish = {open: open, _: {material: material, sentences: sentences, parse: parse, restore: restore, checks: checks, prompt: prompt, hide: hide, matchBank: matchBank, newTokens: newTokens, SENS: SENS}};
+  window.TTPolish = {open: open, _: {material: material, sentences: sentences, parse: parse, restore: restore, checks: checks, prompt: prompt, goal: goal, hide: hide, matchBank: matchBank, newTokens: newTokens, SENS: SENS}};
 })();
