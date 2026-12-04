@@ -896,7 +896,7 @@ var GYM_ENG = (function(){
   function blank(s){ return s.replace(/\[[^\]]+\]/, "_____"); }
   var vocab = W.map(function(v){
     var w = v[0], m = v[1], ex = v[2], e = w + ": " + m + " · " + plain(ex);
-    var mk = function(){ return {c: [m].concat(shuffle(W.filter(function(x){ return x[1] !== m; })).slice(0, 3).map(function(x){ return x[1]; })), a: 0}; };
+    var mk = function(){ return {c: [m].concat(shuffle(W.filter(function(x){ return x[1] !== m; })).slice(0, v[3] >= 3 ? 4 : 3).map(function(x){ return x[1]; })), a: 0}; };
     var base = {id: "eng:" + w, tag: "단어", vocab: true, lv: v[3] || 1, q: w, big: true, ask: "뜻은?", mk: mk, e: e, say: w};
     var spell = {id: "eng:sp:" + w, tag: "철자", spell: w, q: m + "  ·  " + blank(ex), ask: "빈칸에 들어갈 단어를 글자로 만들어요", e: e, nosrs: true, say: plain(ex)};
     var inS = {id: "eng:sm:" + w, tag: "문장 속 의미", q: ex, ask: "밑줄 친 단어의 뜻은?", mk: mk, e: e, nosrs: true, say: plain(ex)};

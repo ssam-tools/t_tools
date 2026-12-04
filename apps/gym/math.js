@@ -48,12 +48,12 @@ var GYM_MATH = (function(){
     "최대공약수": function(){
       var g = rnd(2, 15), x = rnd(2, 9), y = rnd(2, 9);
       if(x === y || gcd(x, y) !== 1) return G["최대공약수"]();
-      return {q: (g * x) + ", " + (g * y) + " 의 최대공약수는?", n: g, e: (g * x) + " = " + g + " × " + x + ", " + (g * y) + " = " + g + " × " + y};
+      return {q: (g * x) + ", " + (g * y) + "의 최대공약수는?", n: g, e: (g * x) + " = " + g + " × " + x + ", " + (g * y) + " = " + g + " × " + y};
     },
     "최소공배수": function(){
       var a = rnd(4, 30), b = rnd(4, 30);
       if(a === b || lcm(a, b) > 300 || gcd(a, b) === 1 && a * b > 200) return G["최소공배수"]();
-      return {q: a + ", " + b + " 의 최소공배수는?", n: lcm(a, b), e: "최소공배수 = 두 수의 곱 ÷ 최대공약수 = " + (a * b) + " ÷ " + gcd(a, b)};
+      return {q: a + ", " + b + "의 최소공배수는?", n: lcm(a, b), e: "최소공배수 = 두 수의 곱 ÷ 최대공약수 = " + (a * b) + " ÷ " + gcd(a, b)};
     },
     /* ── 정수와 유리수 (m.int) ── */
     "정수 덧셈·뺄셈": function(R){ var a = rnd(-R, R), b = rnd(-R, R), p = Math.random() < .5; return {q: P(a) + (p ? " + " : " − ") + P(b), n: p ? a + b : a - b, e: "부호가 같으면 더하고, 다르면 큰 수에서 작은 수를 빼요. 빼기는 부호를 바꿔 더하기로."}; },

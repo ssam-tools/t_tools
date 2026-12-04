@@ -823,7 +823,7 @@
     var g = fbTab === "gym", k = stOf(x), lab = {n: "새 글", d: "처리 중", c: "완료"}[k];
     var who = g ? "🧑‍🎓 " + esc(x.nick || "별명 없음") : "👩‍🏫 " + esc(x.name || "이름 없이");
     var meta = '<span class="st ' + k + '">' + lab + "</span><span>" + esc(x.at) + "</span><b>" + who + "</b>"
-      + (g ? "<span>" + esc(GK[x.type] || x.type || "") + "</span>" + (x.stars && Number(x.stars) ? "<span>" + "★".repeat(Math.min(5, Number(x.stars))) + "</span>" : "") + (x.wk ? "<span>" + esc(x.wk) + "</span>" : "") + (x.wish ? "<span>공개 희망 " + esc(x.wish) + "</span>" : "")
+      + (g ? "<span>" + esc(GK[x.type] || x.type || "") + "</span>" + (x.stars && Number(x.stars) ? "<span>" + "★".repeat(Math.min(5, Number(x.stars))) + "</span>" : "") + (x.wk ? "<span>" + esc(x.wk) + "주차</span>" : "") + (x.wish ? "<span>🙋 공개 희망</span>" : "")
            : "<span>📍 " + esc(x.page || "") + "</span><span>v" + esc(x.ver || "") + "</span>" + (x.mine ? "" : '<span title="예전 판에서 보낸 글이라 답변이 그 선생님께 저절로 가지 않아요">✉ 직접 전달</span>'));
     var sel = '<select data-fst="' + x.row + '" aria-label="처리">' + [["", "새 글"], ["처리 중", "처리 중"], ["완료", "완료"]].map(function(o){ var on = o[0] ? String(x.st || "") === o[0] : !x.st; return '<option value="' + o[0] + '"' + (on ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
       + (x.st && !/^(처리 중|완료)$/.test(x.st) ? '<option selected value="' + esc(x.st) + '">' + esc(x.st) + "</option>" : "") + "</select>";

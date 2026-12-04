@@ -220,8 +220,11 @@ var GYM_HIS = (function(){
     if((BROAD[e.t] || BROAD[d.t]) && e.y != null && d.y != null && e.y > -3000 && d.y > -3000 && Math.abs(e.y - d.y) <= 150) return false;
     return true;
   }
+  /* 앞 시대의 모습은 뒤 시대에도 이어진 것이 많음(예: 계급·고인돌·민무늬 토기·가락바퀴·사냥) → 뒤 시대의 '틀린 보기'로는 그 시대에만 맞는 사실만 씀 */
+  var ONLY = {"주로 동굴이나 막집에서 살았다.": 1, "주먹도끼 같은 뗀석기를 사용하였다.": 1, "농경과 목축이 시작되어 정착 생활을 하였다.": 1};
+  function eraOk(e, F){ return !(e.t === "시대" && F.e.t === "시대" && F.e.y < e.y) || !!ONLY[F.s]; }
   function others(e, n, near){
-    var pool = FACTS.filter(function(F){ return okFor(e, F.e); }), out = [], seen = {};
+    var pool = FACTS.filter(function(F){ return okFor(e, F.e) && eraOk(e, F); }), out = [], seen = {};
     var nearP = shuffle(pool.filter(function(F){ return Math.abs(stageOf(F.e) - stageOf(e)) <= 0 && F.e.u !== e.u; })), farP = shuffle(pool);
     var src = (near ? nearP.slice(0, Math.ceil(n / 2)) : []).concat(farP);
     for(var i = 0; i < src.length && out.length < n; i++){ if(!seen[src[i].s]){ seen[src[i].s] = 1; out.push(src[i]); } }
@@ -242,13 +245,13 @@ var GYM_HIS = (function(){
     /* ② 이름 찾기 */
     bank.push({id: "his:n:" + key, tag: "이름 찾기 · " + e.t, u: e.u, q: F.s, ask: "이 설명에 해당하는 " + josa(kindOf(e.t), "은", "는") + "?",
       mk: function(){
-        var same = shuffle(ENT.filter(function(d){ return d.t === e.t && d.n !== e.n && okFor(e, d); })), any = shuffle(ENT.filter(function(d){ return d.n !== e.n && okFor(e, d); }));
+        var same = shuffle(ENT.filter(function(d){ return d.t === e.t && d.n !== e.n && okFor(e, d) && eraOk(d, F); })), any = shuffle(ENT.filter(function(d){ return d.n !== e.n && okFor(e, d) && eraOk(d, F); }));
         var c = [], seen = {}; same.concat(any).forEach(function(d){ if(c.length < 3 && !seen[d.n]){ seen[d.n] = 1; c.push(d.n); } });
         return {c: [e.n].concat(c), a: 0};
       }, e: e.n + " — " + e.cl.join(" · ") + m3note(e)});
     /* ③ OX: 짝수 번째 사실은 맞는 짝, 홀수 번째는 다른 가족의 사실과 바꾼 틀린 짝 (늘 같은 짝으로 고정) */
     var tru = F.i % 2 === 0, alt = null;
-    if(!tru){ var cand = FACTS.filter(function(G){ return okFor(e, G.e) && stageOf(G.e) === stageOf(e) && G.e.u !== e.u; }); if(!cand.length) cand = FACTS.filter(function(G){ return okFor(e, G.e); }); alt = cand[(e.ix * 7 + F.i * 3) % cand.length]; }
+    if(!tru){ var cand = FACTS.filter(function(G){ return e.t === "시대" ? G.e.t === "시대" && G.e !== e && okFor(e, G.e) && eraOk(e, G) : okFor(e, G.e) && stageOf(G.e) === stageOf(e) && G.e.u !== e.u; }); if(!cand.length) cand = FACTS.filter(function(G){ return okFor(e, G.e); }); alt = cand[(e.ix * 7 + F.i * 3) % cand.length]; }
     bank.push({id: "his:x:" + key, tag: "OX · 짝 맞추기", u: e.u, q: e.n + " — " + (tru ? F.s : alt.s), c: ["O", "X"], a: tru ? 0 : 1, ox: true,
       e: tru ? e.n + " — " + F.s + " (맞는 짝)" + m3note(e) : "틀린 짝: '" + alt.s + "'는 " + alt.e.n + "에 대한 설명. " + e.n + " — " + F.s});
   });
