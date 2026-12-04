@@ -1,7 +1,7 @@
 /* 쌤 노트 · 🤖 내 AI 연결 (TTMyAI) — 선생님 개인 Gemini API 키 (PLAN_내AI연결 1차)
    · 키는 비밀번호로 잠가(PBKDF2 31만 번 → AES-GCM 256) 이 기기에만 둡니다. 저장 이름은 ttai_… (tt_ 밖) → 전체 백업·보관함 동기화에 안 들어갑니다.
    · 연 키는 이 화면의 메모리에만 있고, 10분 동안 쓰지 않거나 화면을 옮기면 다시 잠깁니다. 키는 주소(URL)에 넣지 않고 머리글로만 보냅니다.
-   · 교실 기기에서는 열지 않습니다. 1차에서 보내는 글은 생기부 도우미의 '관찰 낱말 요청문'뿐입니다(이름·메모·활동명 없음). */
+   · 교실 기기에서는 열지 않습니다. 보내는 글은 생기부 도우미 ✨ AI로 다듬기에서 선생님이 확인한 '보낼 글'뿐입니다(이름 가림). */
 (function(){
   "use strict";
   if(window.TTMyAI) return;
@@ -98,11 +98,11 @@
     function draw(){
       var on = has();
       d.innerHTML = '<form autocomplete="off"><h2>🤖 내 AI 연결</h2>' + (on
-        ? '<p>✅ <b>연결되어 있어요.</b> 쓰는 모델: <b data-m></b><br>생기부 도우미 → <b>🤖 AI → ⚡ 내 AI로 받기</b>에서 써요.</p><p>키를 바꾸려면 연결을 끊고 다시 연결해 주세요.</p><div class="msg" role="status"></div><div class="acts"><button type="button" class="btn" data-off style="color:var(--danger)">연결 끊기 (이 기기에서 키 지움)</button><button type="button" class="btn primary" data-x>닫기</button></div>'
+        ? '<p>✅ <b>연결되어 있어요.</b> 쓰는 모델: <b data-m></b><br>생기부 도우미 → <b>✨ AI → ✨ 내 AI로 보내기</b>에서 써요.</p><p>키를 바꾸려면 연결을 끊고 다시 연결해 주세요.</p><div class="msg" role="status"></div><div class="acts"><button type="button" class="btn" data-off style="color:var(--danger)">연결 끊기 (이 기기에서 키 지움)</button><button type="button" class="btn primary" data-x>닫기</button></div>'
         : '<p>① <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"><b>키 만들러 가기 (Google AI Studio) ↗</b></a> — 키는 Gemini API 전용으로 두세요.</p>'
           + '<label>② 키 붙여 넣기<input type="password" data-k autocomplete="off" spellcheck="false"></label>'
           + '<div class="two"><label>③ 잠금 비밀번호 (' + MINPW + '자 이상)<input type="password" data-p1 autocomplete="new-password"></label><label>한 번 더<input type="password" data-p2 autocomplete="new-password"></label></div>'
-          + '<p>🔒 키는 <b>이 기기에만</b> 잠가 두고 백업·보관함에 넣지 않아요. 보내는 것은 <b>관찰 낱말</b>뿐이에요(이름·메모·활동명 없음). 웹에서 키를 직접 쓰는 방식이라 <b>내 개인 기기</b>에서만 쓰고, 새어 나간 것 같으면 AI Studio에서 키를 지우세요. 무료 사용분은 구글이 제품 개선에 쓰고 사람이 볼 수 있어요.</p>'
+          + '<p>🔒 키는 <b>이 기기에만</b> 잠가 두고 백업·보관함에 넣지 않아요. 보내는 것은 <b>화면에서 확인한 글</b>뿐이에요(낱말·고른 문장, 이름은 가림). 웹에서 키를 직접 쓰는 방식이라 <b>내 개인 기기</b>에서만 쓰고, 새어 나간 것 같으면 AI Studio에서 키를 지우세요. 무료 사용분은 구글이 제품 개선에 쓰고 사람이 볼 수 있어요.</p>'
           + '<label class="ck"><input type="checkbox" data-ok><span>만 18세 이상 교사 본인의 개인 기기이며, 학교에서 AI 사용이 허용되는지 확인했어요. (구글 약관은 18세 미만이 접근할 만한 서비스에서의 사용을 금해요)</span></label>'
           + '<div class="msg" role="status"></div><div class="acts"><button type="button" class="btn" data-x>닫기</button><button type="submit" class="btn primary">④ 연결 시험</button></div>') + "</form>";
       var $ = function(q){ return d.querySelector(q); }, msg = $(".msg");
