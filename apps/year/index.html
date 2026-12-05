@@ -21,7 +21,7 @@
 <!--
   연간 업무: 해마다 같은 때 돌아오는 일을 달별로 적어 두면, 그때가 되면 첫 화면 2주 달력(📆)과 알림에 뜹니다.
   · 일마다 해당 도구로 바로 가는 단추가 붙습니다(예: 상담 주간 → 생활지도, 생기부 마감 → 생기부 도우미).
-  · 처음에는 일반적인 중학교 일정이 들어 있습니다. 학교 학사일정에 맞게 날짜를 고치세요.
+  · 예시 일정은 넣지 않습니다(v2.115). 업무 길잡이(guide.js)에서 맡은 업무를 골라 넣거나 직접 적습니다.
   · 저장 "tt_year_v1" {items:[{id, m, d, title, cat, tool, note}], done:{"연도|id":1}}
 -->
 <style>
@@ -55,6 +55,64 @@
   dialog .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   dialog .acts{display:flex;justify-content:space-between;margin-top:12px}dialog .acts .r{display:flex;gap:6px}
   @media (max-width:900px){ main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(160px,auto)} body{height:auto;min-height:100dvh;overflow:auto} }
+  /* 업무 길잡이 */
+  #tabs button{height:32px}
+  body.guide #m,body:not(.guide) #g,body.guide .sch,body:not(.guide) .gd{display:none!important}
+  #g.wg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:10px}
+  .wg-l,.wg-r{min-height:0;display:flex;flex-direction:column;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .wg-l input[type=search]{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;width:100%}
+  .wg-roles{display:flex;flex-wrap:wrap;gap:4px}
+  .wg-roles button{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 9px;cursor:pointer}
+  .wg-roles button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--t-on,#fff)}
+  .wg-list,.wg-body{flex:1;min-height:0;overflow:auto}
+  .wg-list h4{font-size:11.5px;color:var(--sub);margin:6px 0 2px;position:sticky;top:0;background:var(--card)}
+  .wg-it{display:flex;align-items:flex-start;border-radius:8px}.wg-it:hover,.wg-it.on{background:var(--accent-soft)}
+  .wg-it button{border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  .wg-it .star{color:var(--star);font-size:15px;padding:2px 5px;flex:none}
+  .wg-it .nm{flex:1;min-width:0;font-size:13px;padding:4px 4px 4px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .wg-it small{flex-basis:100%;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #g em{font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:0 6px;white-space:nowrap}
+  #g em.ok{background:var(--ok-soft);color:var(--ok)}#g em.warn{background:var(--danger-soft);color:var(--danger)}
+  .wg-src{font-size:11px;color:var(--sub);line-height:1.5}.wg-src a,.wg-empty a{color:var(--accent)}
+  .wg-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.wg-head h2{font-size:18px;font-weight:900}.wg-head small{color:var(--sub);font-size:11.5px}.wg-head .sp{flex:1}
+  .wg-head .btn{font-size:13px;padding:6px 10px}.wg-back{display:none}.wg-mon{display:flex;gap:4px}
+  .wg-bar{width:110px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.wg-bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+  .wg-alert{background:var(--danger-soft);color:var(--danger);border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:700}
+  .wg-cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+  .wg-side{min-height:0;display:flex;flex-direction:column;gap:8px}
+  .wg-body h3,.wg-files h3{font-size:12.5px;color:var(--accent);margin:8px 0 2px}.wg-body h3 button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+  #g .wg-body .muted{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.5}
+  #g .wg-now{display:none}
+  .wg-flow .goal{font-size:12.5px;color:var(--sub)}
+  .wg-step,.wg-todo{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.4;padding:3px 4px;border-radius:7px;cursor:pointer}
+  .wg-step:hover,.wg-todo:hover{background:var(--accent-soft)}
+  .wg-step input,.wg-todo input{width:15px;height:15px;margin-top:2px;flex:none;accent-color:var(--ok)}
+  .wg-step b{flex:none;width:58px;font-size:11.5px;color:var(--sub);padding-top:1px}.wg-step small{display:block;font-size:11.5px;color:var(--sub)}
+  .wg-todo.done span{text-decoration:line-through;color:var(--sub)}
+  .wg-act .btn{width:100%}
+  .wg-memo{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:800}.wg-memo small{font-weight:400;color:var(--danger);font-size:11px}
+  .wg-memo textarea{font:inherit;font-weight:400;font-size:13px;height:clamp(60px,14vh,120px);resize:none;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .wg-files{flex:1;min-height:60px;display:flex;flex-direction:column}.wg-files ul{flex:1;overflow:auto;list-style:none;font-size:12px;line-height:1.55;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+  .wg-empty{text-align:center;color:var(--sub);font-size:13px;line-height:1.7;padding:18px 8px}.wg-empty.big{font-size:14.5px;padding-top:8vh}
+  .wg-put{max-height:48vh;overflow:auto}.wg-put div{display:flex;gap:6px;align-items:center;margin:4px 0}.wg-put span{flex:1;min-width:0;font-size:13px}
+  dialog .wg-put select{width:76px;flex:none}dialog .wg-put input{width:64px;flex:none}
+  #wgPrint{display:none}
+  @media print{
+    @page{size:A4;margin:14mm}
+    body.guide{height:auto;overflow:visible;display:block;padding:0;background:#fff}
+    body.guide>*:not(#wgPrint){display:none!important}
+    body.guide #wgPrint{display:block;font-size:10pt;line-height:1.35;color:#000}
+    #wgPrint h1{font-size:15pt}#wgPrint h2{font-size:11.5pt;margin:8px 0 3px;border-bottom:1.5px solid #000}
+    #wgPrint table{width:100%;border-collapse:collapse}#wgPrint th,#wgPrint td{border:1px solid #777;padding:2px 5px;vertical-align:top;font-size:9pt;height:16px}
+    #wgPrint .memo{white-space:pre-wrap;border:1px solid #777;min-height:60px;padding:4px 6px}#wgPrint ul{margin-left:16px;columns:2;font-size:8.5pt}#wgPrint .s{font-size:8pt;color:#444}
+  }
+  @media (max-width:900px){
+    body.guide{height:100dvh!important;overflow:hidden!important}
+    #g.wg{grid-template-columns:minmax(0,1fr)}
+    #g.wg .wg-r{display:none}#g.wg.open .wg-r{display:flex}#g.wg.open .wg-l{display:none}
+    #g.wg:not(.open) .wg-l{display:flex}
+    .wg-back{display:inline-block}#g .wg-now{display:block;width:100%;color:var(--accent);flex:none}.wg-roles button{padding:2px 8px}.wg-cols{display:block;overflow:auto}.wg-cols .wg-body{overflow:visible}.wg-side{margin-top:8px}.wg-files ul{max-height:40vh}
+  }
 </style>
 </head>
 <body>
@@ -64,27 +122,31 @@
     <h1>📆 연간 업무 <span class="muted" style="font-size:13px;font-weight:700" id="yr"></span></h1>
   </div>
   <div class="bar">
-    <button type="button" class="btn" id="prevY">◀ 작년</button>
-    <button type="button" class="btn" id="nextY">내년 ▶</button>
-    <button type="button" class="btn primary" id="imp">📌 학사일정 붙여 넣기</button>
-    <button type="button" class="btn" id="add">＋ 일 더하기</button>
+    <div class="seg" id="tabs"><button type="button" data-tab="mine">📆 내 일정</button><button type="button" data-tab="guide">🧭 업무 길잡이</button></div>
+    <button type="button" class="btn sch" id="prevY">◀ 작년</button>
+    <button type="button" class="btn sch" id="nextY">내년 ▶</button>
+    <button type="button" class="btn primary sch" id="imp">📌 학사일정 붙여 넣기</button>
+    <button type="button" class="btn sch" id="add">＋ 일 더하기</button>
   </div>
 </header>
 <main class="panel" id="m"></main>
+<div id="g" class="wg"></div>
 <footer>
-  <span>체크하면 올해 끝냄 · 아이콘을 누르면 그 도구로 · 📌 학사일정(빨강 휴업 · 보라 시험) · 날짜가 있는 일은 첫 화면 달력에도 보입니다</span>
+  <span class="gd">★ 내 업무로 고르면 이달 할 일이 첫 화면에도 · 원본 내용과 올해 공문이 우선</span>
+  <span class="sch">체크하면 올해 끝냄 · 아이콘을 누르면 그 도구로 · 📌 학사일정(빨강 휴업 · 보라 시험) · 날짜가 있는 일은 첫 화면 달력에도 보입니다</span>
   <span class="priv">🔒 이 기기(와 내 보관함)에만</span>
 </footer>
 <script src="../../shared/tools.js"></script>
 <script>if(typeof ttPackWrite === "function") ttPackWrite("../../");</script>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/calendar.js"></script>
+<script src="guide.js"></script>
 <script>
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
   var KEY = "tt_year_v1";
-  /* 일반적인 중학교 연간 흐름(예시). [달, 날, 이름, 구분, 도구] — 날짜는 학교 학사일정에 맞게 고치세요. */
+  /* 예전 기본 예시(v2.114까지). 이제는 넣지 않고, 손대지 않은 예시를 한 번 걷어 내는 데만 씁니다. */
   var DEF = [
     [2,10,"다음 학년도 준비: 새 명렬표 올리기·우리 반 지정","담임","roster"],[2,12,"학년말 새 학년 정리(백업 후 비우기)","담임",""],[2,20,"다음 학년도 교과 진도 계획·차시 목록 정리","교과","journal"],[2,20,"신입생 교복 구매 안내 (시기 확인)","내업무",""],
     [3,3,"내 시간표 넣기","교과","timetable"],[3,4,"학생 기초 조사서·개인정보 동의서 수합","담임","submit"],[3,6,"1인 1역·당번 정하기","담임","duty"],[3,10,"학급 임원 선거","담임",""],[3,12,"진단평가","교과",""],[3,16,"장학금 신청 안내·서류 수합 (시기 확인)","내업무","submit"],[3,20,"학부모 총회 준비(가정통신문)","담임","ai"],[3,23,"학생맞춤통합지원 대상 학생 확인 (시기 확인)","내업무",""],[3,25,"1학기 상담 주간","담임","tardy"],
@@ -100,8 +162,15 @@
     [1,8,"학년말 인계 메모·자료 정리","담임","roster"],[1,15,"다음 학년 교과 자료 정리(문장 은행·채점 기준)","교과","record"]
   ];
   var TOOL = {}; TT_TOOLS.forEach(function(t){ if(t.href) TOOL[t.id] = t; });
-  var S = TT.store.get(KEY, null);
-  if(!S || !Array.isArray(S.items)){ S = {v: 1, items: DEF.map(function(x){ return {id: TT.util.uid(), m: x[0], d: x[1], title: x[2], cat: x[3], tool: x[4]}; }), done: {}}; save(); }
+  var S = TT.store.get(KEY, null), removed = 0;
+  if(!S || !Array.isArray(S.items)) S = {v: 2, items: [], done: {}};
+  else if((S.v || 1) < 2){   // 예시를 걷어 냄: 체크했거나 · 고쳤거나 · 메모를 적었거나 · 직접 넣은 일은 보존
+    var was = {}; DEF.forEach(function(x){ was[x.slice(0, 5).join("|")] = 1; if(x[4] === "mblue") was[x.slice(0, 4).join("|") + "|ai"] = 1; });
+    var ticked = {}; Object.keys(S.done || {}).forEach(function(k){ ticked[k.split("|")[1]] = 1; });
+    var n0 = S.items.length;
+    S.items = S.items.filter(function(x){ return ticked[x.id] || x.note || !was[[x.m, x.d, x.title, x.cat, x.tool].join("|")]; });
+    removed = n0 - S.items.length; S.v = 2; save();
+  }
   S.done = S.done || {};
   S.items.forEach(function(x){ if(x.tool === "ai" && /출제/.test(x.title)){ x.tool = "mblue"; } });   // 출제·검토 → 이원목적분류표 (9단계)
   function save(){ S.updatedAt = Date.now(); TT.store.set(KEY, S); }
@@ -130,8 +199,8 @@
     var ed = e.target.closest("[data-ed]"); if(ed){ edit(S.items.filter(function(x){ return x.id === ed.dataset.ed; })[0]); return; }
     var am = e.target.closest("[data-addm]"); if(am) edit(null, +am.dataset.addm);
   };
-  function edit(it, mo){
-    var isNew = !it; it = it || {id: TT.util.uid(), m: mo || (now.getMonth() + 1), d: 0, title: "", cat: "담임", tool: ""};
+  function edit(it, mo, seed){
+    var isNew = !it; it = it || (seed ? Object.assign({id: TT.util.uid()}, seed) : {id: TT.util.uid(), m: mo || (now.getMonth() + 1), d: 0, title: "", cat: "담임", tool: ""});
     var d = document.createElement("dialog"), f = document.createElement("form"); d.appendChild(f); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
     f.innerHTML = "<h2>" + (isNew ? "＋ 연간 업무 더하기" : "✎ 연간 업무 고치기") + "</h2>"
@@ -190,6 +259,24 @@
   $("prevY").onclick = function(){ Y--; draw(); };
   $("nextY").onclick = function(){ Y++; draw(); };
   draw();
+  /* ---------- 업무 길잡이 탭 ---------- */
+  var par = new URLSearchParams(location.search);
+  function tab(t){
+    document.body.classList.toggle("guide", t === "guide");
+    Array.prototype.forEach.call($("tabs").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.tab === t)); });
+    if(t !== "guide"){ S = TT.store.get(KEY, S); S.done = S.done || {}; draw(); }
+    try{ sessionStorage.setItem("tt_yeartab", t); }catch(e){}
+  }
+  $("tabs").onclick = function(e){ var b = e.target.closest("[data-tab]"); if(b) tab(b.dataset.tab); };
+  var gy = now.getMonth() + 1 >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  WorkGuide.init($("g"), {
+    order: ORDER, month: now.getMonth() + 1, year: function(){ return gy; },
+    addItem: function(o, id){ var it = S.items.filter(function(x){ return x.id === id; })[0]; if(!it){ it = {id: TT.util.uid()}; S.items.push(it); } Object.assign(it, o); save(); draw(); return it.id; },
+    edit: function(seed){ edit(null, seed.m, seed); }
+  });
+  var last = ""; try{ last = sessionStorage.getItem("tt_yeartab") || ""; }catch(e){}
+  tab(par.get("tab") === "guide" || par.get("task") ? "guide" : par.get("tab") === "mine" ? "mine" : last === "guide" ? "guide" : "mine");
+  if(removed) TT.ui.toast("예시 일정 " + removed + "개는 뺐어요. ‘업무 길잡이’에서 맡은 업무를 골라 넣어 보세요.");
 })();
 </script>
 </body>

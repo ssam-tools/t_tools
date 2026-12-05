@@ -290,6 +290,9 @@
       var Yr = TT.store.get("tt_year_v1", null), t0 = new Date(), ay = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1, cm = t0.getMonth() + 1;
       var ym = Yr && Array.isArray(Yr.items) ? Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).length : 0;
       if(ym) out.push({ic: "📆", t: TN("year", "", "연간 업무") + " 남음", n: ym + "건", href: "apps/year/", lv: "mid", tip: TN("year", "", "연간 업무") + ": 이번 달에 남은 일", hk: "sys|year", ids: Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).map(function(it){ return cm + "|" + it.id; })});
+      var WG = TT.store.get("tt_workguide_v1", null), gl = WG && WG.cache && WG.cache[cm] || [];   // 업무 길잡이: 고른 업무의 이달 단계 (일정에 넣은 것은 위 '연간 업무'에서 셈)
+      var gy = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1, gk = gl.filter(function(x){ return !(WG.done || {})[gy + "|" + cm + "|" + x[0]] && !(WG.put || {})[gy + "|" + x[0]]; });
+      if(gk.length) out.push({ic: "🧭", t: "이달 업무 흐름", n: gk.length + "건", href: "apps/year/?tab=guide&view=month", lv: "mid", tip: gk.slice(0, 5).map(function(x){ return x[1] + ": " + x[2]; }).join(" · "), hk: "sys|wguide", ids: gk.map(function(x){ return cm + "|" + x[0]; })});
     }catch(err){}
     try{   /* 보완 6단계: 같은 학년 반끼리 진도 차이 2차시 이상 */
       var JG = TT.store.get("tt_journal_v1", null);

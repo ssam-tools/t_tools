@@ -113,7 +113,7 @@ var TT_TOOLS = [
   {id:"bonus", pc:true,  icon:"🏅", cat:"care", menu:"student", group:"stu",  short:"가산점", in:"advisor", name:"가산점 계산", old:"가산점 자동 입력", desc:"수상경력·창체 파일을 올리면 가산점 양식을 자동으로 채웁니다.", href:"apps/bonus/", ready:true, home:true, months:[10,11], season:["end"]},
   /* ── 학교 ── (업무판 묶음의 '주간·월간 업무판'은 연결한 학교 업무판 주소로 그립니다) */
   {id:"schoolhub", icon:"🏫", cat:"work", menu:"school", group:"board", short:"업무판", name:"학교 업무판", desc:"주간·월간 업무판 · 연락처(교직원·내선) · 자주 보는 문서(자료실에서 ★)를 한 화면에.", href:"apps/school/", ready:true},
-  {id:"year", icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 학사일정 붙여 넣기 → 첫 화면 달력.", href:"apps/year/", ready:true},
+  {id:"year", icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 업무 길잡이(맡은 업무 흐름·인수인계장) · 학사일정 → 첫 화면 달력.", href:"apps/year/", ready:true},
   {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
   {id:"inbox",           icon:"📥", cat:"work", menu:"school", group:"work",  short:"제출함", name:"제출함", old:"의무연수", desc:"이수증·인수인계서·완료 확인을 한 곳에서 — 파일은 끌어다 놓거나 사진으로, 담당은 현황·미제출 문구·PDF 하나로 합치기.", href:"apps/inbox/", ready:true},

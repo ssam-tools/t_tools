@@ -1,0 +1,28 @@
+# 업무 길잡이 원본 목록 갱신: 주 1회(월 06:20 KST) + 수동 실행
+# 읽기 실패·급감이면 아무것도 바꾸지 않습니다(Actions에 실패로 표시).
+name: 업무 길잡이 갱신
+on:
+  schedule:
+    - cron: '20 21 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 원본 목록 읽기
+        run: python -I .github/scripts/workguide_build.py
+      - name: 바뀌었으면 올리기
+        run: |
+          if [ -z "$(git status --porcelain apps/year/guide.json)" ]; then echo "변경 없음"; exit 0; fi
+          git config user.name "ssam-guide-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apps/year/guide.json
+          git commit -m "업무 길잡이 원본 목록 자동 갱신"
+          git pull --rebase origin main
+          git push
