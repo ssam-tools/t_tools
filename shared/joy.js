@@ -78,7 +78,13 @@
     var n = Math.round((new Date(best.d + "T00:00:00") - new Date(t + "T00:00:00")) / 864e5);
     return {t: String(best.t).replace(/\s+/g, " ").trim().slice(0, 40), n: n, d: best.d};   // v2.51 일정 이름을 자르지 않음 (보여 주는 곳에서 줄 수로 맞춤)
   }
-  function examNear(){ var t = new Date(); t.setHours(0, 0, 0, 0); var a = ymd(new Date(t - 2 * 864e5)), b = ymd(new Date(+t + 5 * 864e5)); return events().some(function(e){ return e.d <= b && (e.to || e.d) >= a && (e.k === "exam" || /고사|시험/.test(e.t || "")); }); }
+  /* v2.115.10 시험 판정: 실제 시험만 · 시험 첫날~마지막 날(평일)만 '시험 기간', 5일 전부터는 D-n */
+  var EXAM_T = /고사|지필|시험|학력\s*평가|성취도\s*평가/, EXAM_NOT = /원안|출제|성적|확인|이의|결과|연수|감독|분석|정정|범위|계획|회의|협의|평가회|수행/;
+  function isExam(e){ var t = String(e.t || ""); return EXAM_T.test(t) && !EXAM_NOT.test(t); }
+  function examNear(){ var t = new Date(), a = ymd(t); if(t.getDay() === 0 || t.getDay() === 6) return false; return events().some(function(e){ return isExam(e) && e.d <= a && (e.to || e.d) >= a; }); }
+  function examSoon(){ var a = ymd(), lim = ymd(new Date(Date.now() + 5 * 864e5)), best = null;
+    events().forEach(function(e){ if(isExam(e) && e.d > a && e.d <= lim && (!best || e.d < best.d)) best = e; });
+    return best ? {t: String(best.t).replace(/\s+/g, " ").trim().slice(0, 30), n: Math.round((new Date(best.d + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5)} : null; }
   function season(){ var m = new Date().getMonth() + 1; return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter"; }
   var ACC = {spring: ["🌸", "봄 꽃 핀"], summer: ["🕶️", "여름 선글라스"], autumn: ["🍂", "가을 낙엽"], winter: ["🧣", "겨울 목도리"]};
 
@@ -361,7 +367,7 @@
     badges();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  TT.joy = {saved: saved, count: count, open: openAs, stamp: stamp, on: on, weekSaved: weekSaved, dday: dday, examNear: examNear, season: season,
+  TT.joy = {saved: saved, count: count, open: openAs, stamp: stamp, on: on, weekSaved: weekSaved, dday: dday, examNear: examNear, examSoon: examSoon, season: season,
             stamped: function(){ return !!load().stamps[ymd()]; }, stampable: stampable, monthStamps: monthStamps,
             found: found, streak: streak, acc: acc, setAcc: setAcc, yearCard: yearCard, treeNow: function(){ var n = growth(); var t = tree(n); t.n = n; return t; }, bubble: bubble, allSaved: allSaved};   // v2.8   // v2.0 쌤비 홈도 함께 씀
 })();
