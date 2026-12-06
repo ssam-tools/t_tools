@@ -15,6 +15,7 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
+<link rel="stylesheet" href="../../shared/stu.css">
 <title>지도·상담 · 쌤 노트</title>
 <!--
   지도·상담 (모든 반): 교과 시간 등 어느 반에서나 빠른 지도와 상담 일지를 씁니다. 출결·결석계·학부모 문자 같은 담임 내용은 없습니다.
@@ -35,8 +36,8 @@
   .hows button{border-radius:999px;padding:4px 12px;font-size:13.5px}.hows button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft,#eef4ff)}
   .grid{flex:1;min-height:0;display:grid;gap:6px;grid-auto-rows:minmax(40px,1fr)}
   .st{position:relative;font:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:var(--ink);min-width:0}
-  .st i{position:absolute;top:3px;left:6px;font-style:normal;font-size:10.5px;color:var(--sub)}
-  .st b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .st i{position:absolute;top:3px;left:6px;font-style:normal;font-size:var(--stu-no,12px);line-height:1.2;color:var(--sub)}
+  .st b{font-size:var(--stu-name,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .st small{font-size:11px;font-weight:700;color:var(--accent);min-height:14px}
   .st.has{background:var(--accent);border-color:var(--accent);color:#fff}.st.has i,.st.has small{color:#fff;opacity:.9}
   .st.sel{outline:3px solid var(--accent);outline-offset:1px}

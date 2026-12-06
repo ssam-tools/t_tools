@@ -12,6 +12,7 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
+<link rel="stylesheet" href="../../shared/stu.css">
 <title>제출물 체크 · 쌤 노트</title>
 <!--
   제출물 체크: 동의서·가정통신문 회신·신청서 등을 학생별로 표시하고 미제출자만 모아 봅니다.
@@ -35,8 +36,8 @@
   /* 학생 칸: 출결 입력 화면과 같은 모양 (5칸 격자 · 번호 왼쪽 위 · 이름 가운데 · 누르면 제출) */
   .grid{flex:1;min-height:0;display:grid!important;grid-template-columns:repeat(var(--gc,5),minmax(0,1fr))!important;grid-auto-rows:minmax(44px,1fr)!important;gap:6px;overflow:auto;align-content:stretch!important}
   .st{position:relative;font:inherit;border:1px solid var(--line);background:var(--card,#fff);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;color:var(--ink);min-height:44px;min-width:0}
-  .st i{position:absolute;top:3px;left:6px;font-style:normal;color:var(--sub);font-size:10.5px}
-  .st b{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .st i{position:absolute;top:3px;left:6px;font-style:normal;color:var(--sub);font-size:var(--stu-no,12px);line-height:1.2}
+  .st b{font-weight:700;font-size:var(--stu-name,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .st .mk{font-size:11px;font-weight:700;min-height:14px;line-height:14px}
   .st.y{background:var(--ok);border-color:var(--ok);color:#fff}.st.y i{color:inherit;opacity:.8}
   .st.x{background:#f3f4f6;border-style:dashed;color:#9aa5b1}

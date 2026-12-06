@@ -16,6 +16,7 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
+<link rel="stylesheet" href="../../shared/stu.css">
 <title>자리 배치 · 쌤 노트</title>
 <!--
   자리 배치 (개편 10단계): 명렬표 학생으로 교실 자리를 정합니다.
@@ -34,8 +35,8 @@
   .room.flip{transform:rotate(180deg)}.room.flip .seat>*{transform:rotate(180deg)}
   .seat{position:relative;font:inherit;border:1.5px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);min-height:0;padding:2px}
   .seat b{font-size:clamp(15px,2.6vh,24px);font-weight:800;line-height:1.1}
-  .seat i{font-style:normal;font-size:clamp(11px,1.5vh,13px);color:var(--sub)}
-  @media (max-width:760px){ .seat{min-width:0;overflow:hidden;padding:2px 1px} .seat b{font-size:clamp(11px,3.4vw,15px);letter-spacing:-.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip} .seat i{font-size:10.5px} }   /* v2.79.4 휴대폰: 이름이 옆 자리와 붙지 않게 칸 안에 */
+  .seat i{position:absolute;top:3px;left:6px;font-style:normal;font-size:var(--stu-no,12px);line-height:1.2;color:var(--sub)}
+  @media (max-width:760px){ .seat{min-width:0;overflow:hidden;padding:2px 1px} .seat b{font-size:clamp(11px,3.4vw,15px);letter-spacing:-.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip} .seat i{font-size:var(--stu-no,12px);left:4px} }   /* v2.79.4 휴대폰: 이름이 옆 자리와 붙지 않게 칸 안에 */
   .seat.empty{border-style:dashed;background:transparent;color:var(--t-faint,#9aa5b1)}
   .seat.sel{border-color:var(--t-homeroom,#1f7a4d);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-homeroom,#1f7a4d) 30%,transparent);background:color-mix(in srgb,var(--t-homeroom,#1f7a4d) 10%,#fff)}
   .seat.lk::after{content:"🔒";position:absolute;top:2px;right:4px;font-size:11px}
@@ -137,7 +138,7 @@
     var today = {}; if(recMode){ var d0 = new Date(), td = d0.getFullYear() + "-" + ("0" + (d0.getMonth() + 1)).slice(-2) + "-" + ("0" + d0.getDate()).slice(-2); TT.notes.list().forEach(function(r){ if(r.date === td) today[r.k] = (today[r.k] || 0) + 1; }); }
     function badge(no){ if(!recMode || !no) return ""; var st = cls.students.filter(function(x){ return String(x.no) === String(no); })[0], n = st && today[TT.notes.key(cls, st)]; return n ? '<sup title="오늘 기록 ' + n + '건">' + n + "</sup>" : ""; }
     room.innerHTML = s.seats.map(function(no, i){
-      return '<button type="button" class="seat' + (no ? "" : " empty") + (i === sel ? " sel" : "") + (s.lock[i] ? " lk" : "") + '" data-i="' + i + '">' + (no ? "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "번</i>" : "<i>빈자리</i>") + badge(no) + "</button>";
+      return '<button type="button" class="seat' + (no ? "" : " empty") + (i === sel ? " sel" : "") + (s.lock[i] ? " lk" : "") + '" data-i="' + i + '">' + (no ? "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "</i>" : "<i>빈자리</i>") + badge(no) + "</button>";
     }).join("");
     var placed = s.seats.filter(Boolean).length, n = cls.students.length;
     $("info").textContent = cls.name + " · " + placed + "/" + n + "명 앉음" + (s.r * s.c < n ? " · ⚠ 자리가 " + (n - s.r * s.c) + "개 모자람" : "");
@@ -172,7 +173,7 @@
       if(n <= 14){ els.forEach(function(e){ if(e.classList.contains("cv")){ var b = e.querySelector("b"); if(b) b.textContent = names[Math.floor(Math.random() * names.length)]; } }); tone(140 + Math.random() * 60, .05); return; }
       while(idx < els.length && !els[idx].classList.contains("cv")) idx++;
       if(idx >= els.length){ tone(523, .15); tone(784, .3, .12); done(); TT.ui.toast("🎲 새 자리 완성!"); return; }
-      var e = els[idx], no = s.seats[idx]; e.classList.remove("cv"); e.classList.add("rv"); e.innerHTML = "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "번</i>"; tone(600 + idx * 12, .07); idx++;
+      var e = els[idx], no = s.seats[idx]; e.classList.remove("cv"); e.classList.add("rv"); e.innerHTML = "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "</i>"; tone(600 + idx * 12, .07); idx++;
     }, 90);
   }
   function size(){

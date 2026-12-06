@@ -12,6 +12,7 @@
 <link rel="preload" as="script" href="../../shared/guidelogic.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
+<link rel="stylesheet" href="../../shared/stu.css">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <title>출결·결석계·상담 · 쌤 노트</title>
@@ -87,8 +88,8 @@ main{flex:1;min-height:0;overflow:hidden}
 .okbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .chips2{flex:1;min-height:0;display:grid;gap:6px;grid-auto-rows:minmax(46px,1fr);overflow:auto;align-content:stretch}
 .chip2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:2px;min-width:0;cursor:pointer;overflow:hidden}
-.chip2 .cn{position:absolute;top:3px;left:6px;font-size:10.5px;color:var(--muted)}
-.chip2 .cname{font-weight:700;font-size:14.5px;white-space:nowrap;line-height:1.2}
+.chip2 .cn{position:absolute;top:3px;left:6px;font-size:var(--stu-no,12px);line-height:1.2;color:var(--muted)}
+.chip2 .cname{font-weight:700;font-size:var(--stu-name,16px);white-space:nowrap;line-height:1.2}
 .chip2 .cst{font-size:11px;min-height:14px;line-height:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
 .chip2.has{background:var(--c);border-color:var(--c);color:var(--on)}
 .gview .gkinds{flex-wrap:wrap}.gview .gkinds .seg{flex:1 1 70px;min-height:38px}
@@ -153,7 +154,6 @@ main{flex:1;min-height:0;overflow:hidden}
   .split.two>.side{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
   .wkrow{grid-template-columns:minmax(120px,1.6fr) repeat(5,minmax(0,1fr)) 34px 84px}
   .chips2{grid-auto-rows:minmax(54px,1fr)}
-  .chip2 .cname{font-size:16px}
   .mo{display:none!important}
 }
 .todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

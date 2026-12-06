@@ -17,6 +17,7 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
+<link rel="stylesheet" href="../../shared/stu.css">
 <title>학생 카드 · 쌤 노트</title>
 <!--
   학생 카드 (개편 10단계): 학생 한 명의 기록 · 출결 · 상담 · 제출물을 한 화면에 모읍니다. 읽기만 하고, 고치기는 각 도구에서.
@@ -54,10 +55,10 @@
   .chips button b{font-weight:800;margin-left:2px}
   .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(64px,1fr);gap:8px}
-  .tc{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;cursor:pointer;font:inherit;text-align:left;color:var(--ink);min-width:0}
+  .tc{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;cursor:pointer;font:inherit;text-align:center;color:var(--ink);min-width:0}
   .tc:hover{border-color:var(--accent)}
-  .tc .nm2{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc .nm2 small{font-size:12px;font-weight:600;color:var(--sub);margin-right:5px}
-  .tc .bd{display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px;min-height:18px}
+  .tc .nm2{font-size:var(--stu-name,16px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tc .nm2 small{position:absolute;top:3px;left:6px;font-size:var(--stu-no,12px);line-height:1.2;font-weight:400;color:var(--sub)}
+  .tc .bd{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;font-size:12px;min-height:18px}
   .tc .bd span{border-radius:999px;padding:0 6px;background:var(--t-chip,#eceff3);color:var(--t-chip-ink,#4a5560);font-weight:700}
   .tc .bd .bad{background:var(--danger-soft);color:var(--danger)}
   .tc.f0{border-style:dashed;border-color:var(--accent)}
