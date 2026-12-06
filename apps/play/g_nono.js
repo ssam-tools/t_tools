@@ -104,8 +104,8 @@
   function gname(g){ return g ? "중" + g : ""; }
   /* v2.118 퍼즐마다 고를 수 있는 학년 (grades 가 없으면 전부) · 퍼즐 묶음 탭 */
   function grades(kd){ return !kd.grade ? [] : kd.grades || [0, 1, 2, 3]; }
-  var GROUPS = [["num", "🔢 숫자", ["ken", "magic", "pyramid", "kakuro"]], ["logic", "🧠 논리", ["sudoku", "nono", "match"]], ["shape", "📐 좌표·도형", ["dots"]]];
-  var KICON = {sudoku: "🔲", ken: "➗", nono: "⬛", magic: "🪄", pyramid: "🔺", kakuro: "➕", match: "🔥", dots: "📍"};
+  var GROUPS = [["num", "🔢 숫자", ["ken"]], ["logic", "🧠 논리", ["sudoku", "nono"]], ["shape", "📐 좌표·도형", []]];
+  var KICON = {sudoku: "🔲", ken: "➗", nono: "⬛"};
   function groupOf(k){ for(var i = 0; i < GROUPS.length; i++) if(GROUPS[i][2].indexOf(k) >= 0) return GROUPS[i][0]; return GROUPS[0][0]; }
   var KINDS = {
     sudoku: {name: "스도쿠", how: "가로줄·세로줄·굵은 칸마다 같은 수가 한 번씩 들어가요.", grade: true,
@@ -128,13 +128,13 @@
       svg: function(P, ans){ return nonoSVG(P, null, {answer: ans}); }}
   };
   /* 쪽 나누기: 쪽마다 난이도 목록. 'mix'는 고른 개수만큼 쉬운 것부터 담고, 큰 문제가 있는 쪽은 자동으로 적게 */
-  function most(kd, lv){ return kd.most ? kd.most(lv) : 20; }
+  function most(kd, lv, g){ return kd.most ? kd.most(lv, g) : 20; }
   function plan(o){
     var kd = KINDS[o.kind], list = [], pages = [], pg = [];
     if(o.lv !== "mix"){
-      var per = Math.min(o.per, kd.cap(o.lv)), total = Math.min(per * o.pages, most(kd, o.lv));
+      var per = Math.min(o.per, kd.cap(o.lv)), total = Math.min(per * o.pages, most(kd, o.lv, o.grade));
       for(var i = 0; i < total; i++) list.push(o.lv);
-    } else o.mix.forEach(function(c, i){ for(var j = 0; j < Math.min(c, most(kd, i + 1)); j++) list.push(i + 1); });
+    } else o.mix.forEach(function(c, i){ for(var j = 0; j < Math.min(c, most(kd, i + 1, o.grade)); j++) list.push(i + 1); });
     list.forEach(function(l){ var lim = Math.min.apply(null, pg.concat(l).map(function(x){ return kd.cap(x); }).concat(o.per)); if(pg.length && pg.length + 1 > lim){ pages.push(pg); pg = []; } pg.push(l); });
     if(pg.length) pages.push(pg);
     return pages;
@@ -208,7 +208,7 @@
     function counters(kd){
       rm.innerHTML = "";
       LV.forEach(function(nm, i){
-        var max = Math.min(12, most(kd, i + 1)); if(o.mix[i] > max) o.mix[i] = max;
+        var max = Math.min(12, most(kd, i + 1, o.grade)); if(o.mix[i] > max) o.mix[i] = max;
         var box = h("div", "pzc" + (o.mix[i] ? " on" : "")); box.appendChild(h("span", "", "★" + (i + 1) + " " + nm)); box.appendChild(h("small", "", kd.label(i + 1)));
         var line = h("div"), m = h("button", "", "−"), p = h("button", "", "+"); m.type = p.type = "button"; m.disabled = o.mix[i] <= 0; p.disabled = o.mix[i] >= max; m.setAttribute("aria-label", nm + " 줄이기"); p.setAttribute("aria-label", nm + " 늘리기");
         m.onclick = function(){ o.mix[i]--; draw(); }; p.onclick = function(){ o.mix[i]++; draw(); };
@@ -221,7 +221,7 @@
       var al = grades(kd), alN = al.filter(function(x){ return x; });
       if(kd.grade && (o.grade === "mix" ? alN.length < 2 : al.indexOf(o.grade) < 0)) o.grade = al[al.length - 1];
       rk.innerHTML = ""; var tabs = h("div", "pzt"), kc = h("div", "pzo"), grp = groupOf(o.kind); rk.appendChild(tabs); rk.appendChild(kc);
-      GROUPS.forEach(function(G){ var b = h("button", "", G[1]); b.type = "button"; b.setAttribute("aria-pressed", String(G[0] === grp)); b.onclick = function(){ if(G[0] !== grp){ o.kind = G[2][0]; draw(); } }; tabs.appendChild(b); });
+      GROUPS.forEach(function(G){ if(!G[2].length) return; var b = h("button", "", G[1]); b.type = "button"; b.setAttribute("aria-pressed", String(G[0] === grp)); b.onclick = function(){ if(G[0] !== grp){ o.kind = G[2][0]; draw(); } }; tabs.appendChild(b); });
       GROUPS.filter(function(G){ return G[0] === grp; })[0][2].forEach(function(k){ var b = h("button", "", KICON[k] + " " + KINDS[k].name); b.type = "button"; b.setAttribute("aria-pressed", String(k === o.kind)); b.onclick = function(){ o.kind = k; draw(); }; kc.appendChild(b); });
       chips(rg, GR.map(function(x){ return [x[0], x[0] ? x[1] + " " + x[2] : x[1], al.indexOf(x[0]) < 0, x[2]]; }).concat([["mix", "🔀 섞어서", alN.length < 2, "중1~중3 문제를 섞어요"]]), kd.grade ? o.grade : -1, function(v){ o.grade = v; });
       chips(rl, LV.map(function(n, i){ return [i + 1, "★" + (i + 1) + " " + n]; }).concat([["mix", "🔀 섞어서"]]), o.lv, function(v){ o.lv = v; });
@@ -247,7 +247,7 @@
     foot.appendChild(go);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }
-  K.PRINT = {open: openPrint, build: build, plan: plan, kinds: KINDS, out: out};
+  K.PRINT = {open: openPrint, build: build, plan: plan, kinds: KINDS, out: out, groups: GROUPS, icons: KICON};   // 다른 파일(g_print2·3)이 종류·묶음을 더함
 
   K.NONO = {make: makeNono, solvable: fromSol, pics: PICS};
 
@@ -266,6 +266,7 @@
     ".pzs{margin-right:auto;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}dialog .pzs input{width:72px!important;flex:none;font:inherit;font-size:14px;font-weight:700;padding:5px 8px;border:1px solid var(--line);border-radius:10px;text-align:center}",
     ".pzc{border:1px solid var(--line);border-radius:12px;padding:4px 6px;text-align:center;min-width:88px;font-size:12.5px;font-weight:800}.pzc.on{border-color:var(--accent);background:#eef5fd}.pzc small{display:block;font-size:11px;color:var(--sub)}.pzc div{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:2px}.pzc b{min-width:18px;font-size:16px}",
     ".pzo .pzc button{width:28px;height:26px;padding:0;border-radius:8px;font-size:15px}",
+    "@media (max-width:480px){dialog.pzdlg{padding:12px 14px}.pzr{margin-top:7px!important;gap:6px}.pzr .l{width:44px}.pzo button{padding:5px 9px!important;font-size:13px!important}.pzo{gap:5px}.pzt button{padding:3px 7px 4px!important}}",
     "@media (max-height:760px){.pzr{margin-top:6px!important}.pzo button{padding:4px 11px}dialog p.pzi{margin-top:8px}}",
     ".pzr{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.pzr .l{flex:none;width:52px;font-weight:800;font-size:13.5px;padding-top:7px}",
     ".pzo{display:flex;flex-wrap:wrap;gap:6px}",

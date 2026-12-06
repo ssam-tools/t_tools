@@ -21,6 +21,7 @@
 <link rel="preload" as="script" href="g_nono.js">
 <link rel="preload" as="script" href="g_new.js">
 <link rel="preload" as="script" href="g_print2.js">
+<link rel="preload" as="script" href="g_print3.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -36,7 +37,7 @@
       + (g_team2.js) 👏 369 게임 · 🍦 31 게임 · 📏 어림 대장 · ⚡ 3초 기억 · 🔎 오답 탐정 · ⚓ 좌표 해전
   · 🧠 퍼즐: 🔲 스도쿠 · ⬛ 네모네모로직(g_nono.js, 학습지 만들기) · 🔷 세 장 찾기 · 🎴 짝 맞추기 · 🗼 하노이 탑 · 🪄 마방진 · 🔥 성냥개비 식
       + (g_puzzle2.js) 🎯 15 게임 · 🥢 님 · 🚩 지뢰찾기 · 🔢 2048 · 🪣 물통 퍼즐 · ⚖️ 가짜 동전 저울 · 🧩 15 퍼즐 · 💡 불 끄기 · 🔳 점 잇기
-  · 🖨 학습지 만들기: g_nono.js(출력 창) + g_print2.js(마방진·수 피라미드·카쿠로 미니·성냥개비 식·좌표 점 잇기). 놀이 카드 오른쪽 위 🖨로도 열림.
+  · 🖨 학습지 만들기: g_nono.js(출력 창) + g_print2.js(마방진·수 피라미드·카쿠로 미니·성냥개비 식·좌표 점 잇기) + g_print3.js(24 만들기·4개의 4·한붓그리기). 놀이 카드 오른쪽 위 🖨로도 열림.
   · 같은 문제 되풀이 막기: 문제를 만드는 놀이는 최근에 낸 문제를 이 기기에 기억해 두고(tt_play_v1.recent) 겹치지 않게 새로 만듭니다(kit.js K.fresh).
   · 아래 모둠 점수 줄은 수업 도구 🏆 모둠 점수와 같은 자료(tt_class_v1.scores)입니다. 학생 이름은 쓰지 않습니다.
   · 문제는 🔢 문항 생성기 엔진(shared/mathgen.js)과 각 게임의 생성기로 그때그때 만듭니다.
@@ -214,6 +215,7 @@
 <script src="g_nono.js"></script>
 <script src="g_new.js"></script>
 <script src="g_print2.js"></script>
+<script src="g_print3.js"></script>
 <script src="math.js"></script>
 <script src="g_think.js"></script>
 <script>
@@ -225,7 +227,7 @@
   /* v2.58 학생용(?me): 혼자 하는 🧠 퍼즐 · 💡 생각 놀이만 — 모둠 점수·차례 없이 '나' 혼자 */
   var ME = !!window.TT_STUDENT, ME_OUT = {dots: 1};
   /* v2.118 놀이 카드 오른쪽 위 🖨: 학습지로 뽑을 수 있는 놀이 → 출력 창의 퍼즐 이름 (🔳 점 잇기 카드는 📍 좌표 점 잇기 학습지로) */
-  var PRINTABLE = {sudoku: "sudoku", nono: "nono", magic: "magic", pyramid: "pyramid", kakuro: "kakuro", match: "match", dots: "dots"};
+  var PRINTABLE = {sudoku: "sudoku", nono: "nono", magic: "magic", pyramid: "pyramid", kakuro: "kakuro", match: "match", dots: "dots", make: "make24"};
   if(ME){
     CATS = CATS.filter(function(c){ return c.id === "puzzle" || c.id === "think"; }).map(function(c){ return c.id === "puzzle" ? {id: c.id, name: "🧠 퍼즐", sub: "혼자 도전"} : c; });
     K.add = function(){}; K.award = function(){};

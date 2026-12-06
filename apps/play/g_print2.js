@@ -338,6 +338,11 @@
     make: function(lv, used, g){ return makeDots(lv, used, g); }, svg: dotsSVG,
     foot: dotsList};
 
+  /* 출력 창 묶음 탭에 넣기 */
+  var GR = K.PRINT.groups, IC = K.PRINT.icons;
+  function into(g, k, icon){ GR.filter(function(x){ return x[0] === g; })[0][2].push(k); IC[k] = icon; }
+  into("num", "magic", "🪄"); into("num", "pyramid", "🔺"); into("num", "kakuro", "➕"); into("logic", "match", "🔥"); into("shape", "dots", "📍");
+  K.PRINT.into = into;
   /* 시험용: 바깥(점검 스크립트)에서 부를 수 있게 */
   K.PRINT2 = {kkCount: kkCount, read: read, moves: moves, PICS: PICS, MCO: MCO, det3: det3, ORI: ORI};
 })();
