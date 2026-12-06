@@ -50,21 +50,33 @@
   function layer(){ var v = ""; try{ v = root.localStorage.getItem(LYK) || ""; }catch(e){} return v === "gg" ? "gg" : "me"; }
   function setLayer(v){ try{ root.localStorage.setItem(LYK, v === "gg" ? "gg" : "me"); }catch(e){} }
 
-  /* ── 반복 (v2.125): 매주 · 격주 · 매월 — 처음 날짜 포함 n번(최대 20). 매월은 그 달에 없는 날(31일 등)이면 달 마지막 날 ── */
-  var REPS = [["", "반복 안 함"], ["w4", "매주 4번"], ["w8", "매주 8번"], ["b4", "격주 4번"], ["m3", "매월 3번"], ["m6", "매월 6번"]];
+  /* ── 반복: 매주 · 격주 · 매월 · 매년 + 횟수(처음 날 포함). 코드는 "w8" 처럼 종류 글자 + 횟수 ── */
+  var FREQ = [["", "반복 안 함"], ["w", "매주"], ["b", "격주"], ["m", "매월"], ["y", "매년"]], DEFN = {w: 8, b: 4, m: 6, y: 3}, MAXN = {w: 52, b: 26, m: 24, y: 10};
   function repeatDates(date, code){
-    var m = /^([wbm])(\d{1,2})$/.exec(code || ""); if(!m) return [date];
-    var n = Math.min(20, Math.max(1, +m[2])), a = String(date).split("-").map(Number), out = [];
+    var m = /^([wbmy])(\d{1,2})$/.exec(code || ""); if(!m) return [date];
+    var n = Math.min(MAXN[m[1]], Math.max(1, +m[2])), a = String(date).split("-").map(Number), out = [];
     for(var i = 0; i < n; i++){
       var d;
-      if(m[1] === "m"){ var mm = a[1] - 1 + i, y = a[0] + Math.floor(mm / 12), mo = mm % 12, last = new Date(y, mo + 1, 0).getDate(); d = new Date(y, mo, Math.min(a[2], last)); }
+      if(m[1] === "m" || m[1] === "y"){ var mm = a[1] - 1 + (m[1] === "y" ? 12 * i : i), y = a[0] + Math.floor(mm / 12), mo = mm % 12, last = new Date(y, mo + 1, 0).getDate(); d = new Date(y, mo, Math.min(a[2], last)); }   // 그 달에 없는 날(31일·2/29)은 달 마지막 날
       else d = new Date(a[0], a[1] - 1, a[2] + i * (m[1] === "w" ? 7 : 14));
       out.push(ymd(d));
     }
     return out;
   }
-  function repLabel(code){ for(var i = 0; i < REPS.length; i++) if(REPS[i][0] === code) return REPS[i][1]; return ""; }
-  function repSelect(cur){ return '<select class="qaS" aria-label="반복" title="반복">' + REPS.map(function(r){ return '<option value="' + r[0] + '"' + (r[0] === (cur || "") ? " selected" : "") + ">" + r[1] + "</option>"; }).join("") + "</select>"; }
+  function repLabel(code){ var m = /^([wbmy])(\d{1,2})$/.exec(code || ""); if(!m) return ""; for(var i = 0; i < FREQ.length; i++) if(FREQ[i][0] === m[1]) return FREQ[i][1] + " " + Math.min(MAXN[m[1]], +m[2]) + "번"; return ""; }
+  function repSelect(cur){                                                    // 종류 선택 + 횟수 칸(종류를 골랐을 때만 보임)
+    var m = /^([wbmy])(\d{1,2})$/.exec(cur || ""), f = m ? m[1] : "", n = m ? +m[2] : "";
+    return '<select class="qaS" aria-label="반복 (얼마나 자주)" title="반복 — 같은 일정을 이 간격으로 여러 번 넣어요">' + FREQ.map(function(r){ return '<option value="' + r[0] + '"' + (r[0] === f ? " selected" : "") + ">" + r[1] + "</option>"; }).join("") + "</select>"
+      + '<span class="qaNw"' + (f ? "" : " hidden") + '><input class="qaN" type="number" inputmode="numeric" min="2" max="52" value="' + esc(n) + '" aria-label="반복 횟수 (처음 날 포함)" title="횟수 (처음 날 포함)"><span class="qaU">번</span></span>';
+  }
+  /* 종류 칸·횟수 칸이 든 곳(el)에서 코드를 읽음. 종류를 막 바꿨으면 기본 횟수를 채움 */
+  function repCode(el, changed){
+    var sl = el.querySelector(".qaS"), nn = el.querySelector(".qaN"), wrap = el.querySelector(".qaNw"); if(!sl) return "";
+    var f = sl.value; if(wrap) wrap.hidden = !f; if(!f) return "";
+    if(nn && (changed === "f" || !+nn.value)) nn.value = DEFN[f];
+    var n = Math.min(MAXN[f], Math.max(2, +(nn && nn.value) || DEFN[f]));
+    return f + n;
+  }
   function addMany(o, dates){                                                // 같은 일정을 여러 날에 (묶음 id 로 한 번에 지울 수 있음)
     var rep = dates.length > 1 ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4) : "", ids = [];
     dates.forEach(function(d){ var it = add({text: o.text, date: d, time: o.time, rep: rep, note: o.note}); if(it) ids.push(it.id); });
@@ -125,7 +137,7 @@
       if(i && focus){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
     }
     function prev(){ var p = el.querySelector(".qaP"); if(p) p.textContent = S.v ? preview(S.v, {date: S.date, time: S.tm, rep: S.rp}) : ""; }
-    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else if(c.contains("qaS")) S.rp = e.target.value; else return; prev(); });
+    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else if(c.contains("qaS") || c.contains("qaN")) S.rp = repCode(el, c.contains("qaS") ? "f" : ""); else return; prev(); });
     el.addEventListener("click", function(e){ var b = e.target.closest("[data-qly]"); if(!b) return; if(b.disabled){ TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; } setLayer(b.getAttribute("data-qly")); draw(true); });
     el.addEventListener("submit", function(e){
       e.preventDefault(); var r = submit(S.v, {date: S.date, time: S.tm, rep: S.rp});
@@ -141,22 +153,22 @@
     var d = document.getElementById("qaCp"); if(d){ try{ d.close(); }catch(e){} d.remove(); }
     d = document.createElement("dialog"); d.id = "qaCp"; d.setAttribute("aria-label", "일정 복사·반복");
     d.innerHTML = '<form method="dialog" class="qaCf"><b>' + esc((x.time ? x.time + " " : "") + title) + '</b><small>' + esc(label(x.date, "")) + ' 일정을 다른 날에도 넣어요</small>'
-      + '<label>복사할 첫 날<input type="date" class="qaD" value="' + esc(x.date) + '"></label><label>반복' + repSelect("") + '</label><p class="qaP"></p>'
+      + '<label>복사할 첫 날<input type="date" class="qaD" value="' + esc(x.date) + '"></label><label>반복 <span class="qaRw">' + repSelect("") + '</span></label><p class="qaP"></p>'
       + '<div class="qaA"><button type="submit" value="ok" class="p">넣기</button>' + (grp.length > 1 ? '<button type="button" data-qrm class="w">이 반복 ' + grp.length + '개 모두 지우기</button>' : "") + '<button type="submit" value="no">닫기</button></div></form>';
     document.body.appendChild(d);
     var dt = d.querySelector(".qaD"), sl = d.querySelector(".qaS"), pv = d.querySelector(".qaP");
-    function pp(){ var L = repeatDates(dt.value || x.date, sl.value); pv.textContent = "→ " + L.slice(0, 4).map(function(q){ return label(q, ""); }).join(", ") + (L.length > 4 ? " … 모두 " + L.length + "개" : ""); }
-    dt.addEventListener("input", pp); sl.addEventListener("input", pp); pp();
+    function pp(){ var L = repeatDates(dt.value || x.date, repCode(d)); pv.textContent = "→ " + L.slice(0, 4).map(function(q){ return label(q, ""); }).join(", ") + (L.length > 4 ? " … 모두 " + L.length + "개" : ""); }
+    dt.addEventListener("input", pp); d.addEventListener("input", function(e){ if(e.target.classList.contains("qaS")){ repCode(d, "f"); } pp(); }); pp();
     d.addEventListener("click", function(e){
       if(e.target === d){ d.close(); return; }
       if(e.target.closest("[data-qrm]")){ var ids = grp.map(function(y){ return y.id; }), keep = grp.slice(); undo(ids); d.close(); TT.ui.toast("반복 " + ids.length + "개를 지웠어요", function(){ var M2 = loadM(); keep.forEach(function(y){ M2.items.push(y); }); TT.store.set(MK, M2); try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e2){} }); }
     });
     d.addEventListener("close", function(){
       var ok = d.returnValue === "ok"; d.remove(); if(!ok) return;
-      var L = repeatDates(dt.value || x.date, sl.value), ids = addMany({text: title, time: x.time || "", note: x.note || ""}, L);
+      var L = repeatDates(dt.value || x.date, repCode(d)), ids = addMany({text: title, time: x.time || "", note: x.note || ""}, L);
       if(ids.length){ TT.ui.toast("✓ " + label(L[0], x.time || "") + " " + title + (ids.length > 1 ? " 외 " + (ids.length - 1) + "개" : ""), function(){ undo(ids); }); if(done) done(L[0]); }
     });
     d.showModal();
   }
-  root.TTQEvent = {copyDialog: copyDialog, repeatDates: repeatDates, mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
+  root.TTQEvent = {repCode: repCode, copyDialog: copyDialog, repeatDates: repeatDates, mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
 })(window);

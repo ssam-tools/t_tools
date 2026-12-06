@@ -298,7 +298,7 @@
     if(!side){
       side = document.createElement("aside"); side.id = "sbSide"; side.setAttribute("aria-label", "오늘 한눈에");
       document.body.appendChild(side);
-      side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaS")){ qa.rp = e.target.value; qaPrev(); } });
+      side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaS") || e.target.classList.contains("qaN")){ qa.rp = TTQEvent.repCode(side, e.target.classList.contains("qaS") ? "f" : ""); qaPrev(); } });
       side.addEventListener("focusin", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) qa.f = true; });
       side.addEventListener("focusout", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) setTimeout(function(){ if(!side.contains(document.activeElement) || !document.activeElement.classList.contains("qaI")) qa.f = false; }, 0); });
       side.addEventListener("submit", function(e){
