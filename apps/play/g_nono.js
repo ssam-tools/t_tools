@@ -104,7 +104,7 @@
   function gname(g){ return g ? "중" + g : ""; }
   /* v2.118 퍼즐마다 고를 수 있는 학년 (grades 가 없으면 전부) · 퍼즐 묶음 탭 */
   function grades(kd){ return !kd.grade ? [] : kd.grades || [0, 1, 2, 3]; }
-  var GROUPS = [["num", "🔢 숫자", ["ken"]], ["logic", "🧠 논리", ["sudoku", "nono"]], ["shape", "📐 좌표·도형", []]];
+  var GROUPS = [["num", "🔢 숫자", ["ken"]], ["logic", "🧠 논리", ["sudoku", "nono"]], ["shape", "📐 도형", []]];
   var KICON = {sudoku: "🔲", ken: "➗", nono: "⬛"};
   function groupOf(k){ for(var i = 0; i < GROUPS.length; i++) if(GROUPS[i][2].indexOf(k) >= 0) return GROUPS[i][0]; return GROUPS[0][0]; }
   var KINDS = {
