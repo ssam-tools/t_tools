@@ -12,7 +12,11 @@ var K = (function(){
   /* ---------- 작은 도우미 ---------- */
   function h(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
   function btn(text, cls, fn){ var b = h("button", "btn" + (cls ? " " + cls : ""), text); b.type = "button"; if(fn) b.onclick = fn; return b; }
-  function rnd(n){ var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  /* v2.117 회차 번호(시드): 학습지를 만들 때만 씀 — 같은 번호면 같은 문제·정답. 평소에는 예전처럼 무작위 */
+  var SEED = null;
+  function mkrng(s){ s = (s >>> 0) || 1; return function(){ s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function setSeed(fn){ SEED = fn || null; }
+  function rnd(n){ if(SEED) return Math.floor(SEED() * n); var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
   function ri(a, b){ return a + rnd(b - a + 1); }
   function pick(a){ return a[rnd(a.length)]; }
   function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -196,7 +200,7 @@ var K = (function(){
 
   return {
     recent: {list: recentList, add: remember, seen: seen}, fresh: fresh, turnRow: turnRow, seg: seg, awardSel: awardSel, award: award, applyPrize: applyPrize,
-    C: C, h: h, btn: btn, rnd: rnd, ri: ri, pick: pick, shuffle: shuffle, gcd: gcd, sleep: sleep, sg: sg,
+    C: C, h: h, btn: btn, rnd: rnd, mkrng: mkrng, setSeed: setSeed, ri: ri, pick: pick, shuffle: shuffle, gcd: gcd, sleep: sleep, sg: sg,
     S: S, tone: tone, noise: noise, sound: function(v){ if(v != null){ C.sound = !!v; save(); } return C.sound; },
     layer: layer, confetti: confetti, fireworks: fireworks, shake: shake, flash: flash, big: big, timer: timer, rollDice: rollDice, DIE: DIE,
     teams: teams, add: add, setScore: setScore, turn: function(){ return turn; }, setTurn: setTurn, nextTurn: nextTurn, setCount: setCount, resetScores: resetScores, rename: rename, setClass: setClass,

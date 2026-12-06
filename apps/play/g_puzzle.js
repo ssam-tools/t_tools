@@ -73,16 +73,16 @@
     var map = [0].concat(K.shuffle(Array.from({length: n}, function(_, i){ return i + 1; })));
     return rows.map(function(r){ return cols.map(function(c){ return map[g[r][c]]; }); });
   }
-  function countSol(grid, n, br, bc, cages, limit){
+  function countSol(grid, n, br, bc, cages, limit, A){
     var g = grid.map(function(r){ return r.slice(); }), cnt = 0, cell2cage = {};
     if(cages) cages.forEach(function(cg, k){ cg.cells.forEach(function(x){ cell2cage[x[0] * n + x[1]] = k; }); });
     function ok(r, c, v){
       for(var i = 0; i < n; i++){ if(g[r][i] === v || g[i][c] === v) return false; }
       if(br){ var r0 = r - r % br, c0 = c - c % bc; for(var a = 0; a < br; a++) for(var b = 0; b < bc; b++) if(g[r0 + a][c0 + b] === v) return false; }
       if(cages){ var cg = cages[cell2cage[r * n + c]]; g[r][c] = v; var vals = [], full = true; cg.cells.forEach(function(x){ var y = g[x[0]][x[1]]; if(y) vals.push(y); else full = false; }); g[r][c] = 0;
-        if(full && !cageOk(cg, vals)) return false;
-        if(!full && cg.op === "+" && vals.reduce(function(a, b){ return a + b; }, 0) >= cg.t) return false;
-        if(!full && cg.op === "×" && cg.t % vals.reduce(function(a, b){ return a * b; }, 1)) return false; }
+        if(full && !cageOk(cg, vals, A)) return false;
+        if(!A && !full && cg.op === "+" && vals.reduce(function(a, b){ return a + b; }, 0) >= cg.t) return false;
+        if(!A && !full && cg.op === "×" && cg.t % vals.reduce(function(a, b){ return a * b; }, 1)) return false; }
       return true;
     }
     function rec(){
@@ -93,7 +93,8 @@
     }
     rec(); return cnt;
   }
-  function cageOk(cg, v){
+  function cageOk(cg, v, A){
+    if(A) return A.eq(A.calc(cg.op, v.map(function(d){ return A.v[d]; })), cg.tv);
     if(cg.op === "") return v[0] === cg.t;
     if(cg.op === "+") return v.reduce(function(a, b){ return a + b; }, 0) === cg.t;
     if(cg.op === "×") return v.reduce(function(a, b){ return a * b; }, 1) === cg.t;
@@ -101,16 +102,57 @@
     if(cg.op === "÷") return Math.max(v[0], v[1]) === cg.t * Math.min(v[0], v[1]);
     return false;
   }
-  function makeSudoku(n, lv){
+
+  /* ---- v2.117 학년별 수 체계: 스도쿠 칸의 수(1~n)를 정수·유리수·제곱근 값으로 바꿔 쓴다 (풀이 규칙·정답이 하나뿐인지 검사는 그대로) ---- */
+  function g2(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a || 1; }
+  function fr(n, d){ if(d < 0){ n = -n; d = -d; } var g = g2(n, d); return [n / g, d / g]; }
+  function mstr(x){ return x < 0 ? "−" + (-x) : String(x); }
+  var SYS = {
+    1: {name: "정수", ops: ["+", "−", "×"],
+      vals: function(n){ return {3: [-1, 1, 2], 4: [-2, -1, 1, 2], 5: [-2, -1, 1, 2, 3], 6: [-3, -2, -1, 1, 2, 3]}[n]; },
+      add: function(a, b){ return a + b; }, mul: function(a, b){ return a * b; }, cmp: function(a, b){ return a - b; }, eq: function(a, b){ return a === b; }, str: mstr},
+    2: {name: "유리수", ops: ["+", "−", "×", "÷"],
+      vals: function(n){ return [[1, 2], [1, 1], [3, 2], [2, 1], [5, 2], [3, 1]].slice(0, n); },
+      add: function(a, b){ return fr(a[0] * b[1] + b[0] * a[1], a[1] * b[1]); }, mul: function(a, b){ return fr(a[0] * b[0], a[1] * b[1]); },
+      div: function(a, b){ return fr(a[0] * b[1], a[1] * b[0]); }, cmp: function(a, b){ return a[0] * b[1] - b[0] * a[1]; }, eq: function(a, b){ return a[0] === b[0] && a[1] === b[1]; },
+      str: function(a){ return a[1] === 1 ? mstr(a[0]) : mstr(a[0]) + "/" + a[1]; }},
+    3: {name: "제곱근", ops: ["+", "−", "×"],     /* a + b√2 꼴 (a·b 정수): 합·차·곱에 닫혀 있어 정답이 정확히 나온다 */
+      vals: function(n){ return [[1, 0], [0, 1], [2, 0], [0, 2], [3, 0], [0, 3]].slice(0, n); },
+      add: function(a, b){ return [a[0] + b[0], a[1] + b[1]]; }, mul: function(a, b){ return [a[0] * b[0] + 2 * a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; },
+      cmp: function(a, b){ var d = (a[0] - b[0]) + (a[1] - b[1]) * Math.SQRT2; return Math.abs(d) < 1e-9 ? 0 : d; }, eq: function(a, b){ return a[0] === b[0] && a[1] === b[1]; },
+      str: function(a){ var x = a[0], y = a[1], r = y === 0 ? "" : (y === 1 ? "" : y === -1 ? "−" : mstr(y)) + "√2"; return y === 0 ? mstr(x) : x === 0 ? r : mstr(x) + (y < 0 ? "−" + (y === -1 ? "" : -y) + "√2" : "+" + r); }}
+  };
+  function algebra(n, g){
+    var S = SYS[g]; if(!S) return null; var A = {g: g, name: S.name, ops: S.ops, v: [null].concat(S.vals(n)), str: S.str, eq: S.eq, cmp: S.cmp};
+    A.labels = A.v.map(function(x){ return x === null ? null : S.str(x); });
+    A.sub = function(hi, lo){ return S.add(hi, S.mul(lo, this.neg1)); };
+    A.neg1 = g === 2 ? [-1, 1] : g === 3 ? [-1, 0] : -1;
+    A.calc = function(op, v){
+      if(op === "") return v[0];
+      if(op === "+") return v.reduce(function(a, b){ return S.add(a, b); });
+      if(op === "×") return v.reduce(function(a, b){ return S.mul(a, b); });
+      var hi = S.cmp(v[0], v[1]) >= 0 ? v[0] : v[1], lo = hi === v[0] ? v[1] : v[0];
+      return op === "−" ? A.sub(hi, lo) : S.div(hi, lo);
+    };
+    return A;
+  }
+  /* 스도쿠 칸 기호(풀이 규칙은 숫자와 똑같고, 칸에 적힌 수가 학년 수 체계로 바뀐다) */
+  var SYMS = {
+    1: {4: ["−2", "−1", "1", "2"], 6: ["−3", "−2", "−1", "1", "2", "3"], 9: ["−4", "−3", "−2", "−1", "0", "1", "2", "3", "4"]},
+    2: {4: ["−1", "−1/2", "1/2", "1"], 6: ["−3/2", "−1", "−1/2", "1/2", "1", "3/2"], 9: ["−2", "−3/2", "−1", "−1/2", "0", "1/2", "1", "3/2", "2"]},
+    3: {4: ["1", "√2", "√3", "2"], 6: ["1", "√2", "√3", "2", "√5", "√6"], 9: ["1", "√2", "√3", "2", "√5", "√6", "√7", "2√2", "3"]}
+  };
+  function makeSudoku(n, lv, g){
     var b = BOX[n], sol = latin(n, b[0], b[1]), puz = sol.map(function(r){ return r.slice(); });
     var cells = K.shuffle(Array.from({length: n * n}, function(_, i){ return i; })), keep = {4: [9, 6, 4], 6: [22, 16, 11], 9: [44, 33, 24]}[n][lv - 1], filled = n * n;
     for(var k = 0; k < cells.length && filled > keep; k++){
       var r = Math.floor(cells[k] / n), c = cells[k] % n, v = puz[r][c]; puz[r][c] = 0;
       if(countSol(puz, n, b[0], b[1], null, 2) !== 1) puz[r][c] = v; else filled--;
     }
-    return {n: n, sol: sol, puz: puz, box: b, cages: null};
+    return {n: n, sol: sol, puz: puz, box: b, cages: null, g: g || 0, syms: g && SYMS[g] ? [null].concat(SYMS[g][n]) : null};
   }
-  function makeKen(n){
+  function makeKen(n, g){
+    var A = g ? algebra(n, g) : null;
     for(var tryN = 0; tryN < 40; tryN++){
       var sol = latin(n, 1, 1), own = {}, cages = [], order = K.shuffle(Array.from({length: n * n}, function(_, i){ return i; }));
       order.forEach(function(id){
@@ -120,13 +162,18 @@
           if(!nb.length) break; var p = pick(nb); own[p[0] * n + p[1]] = cages.length; cg.push(p);
         }
         var v = cg.map(function(x){ return sol[x[0]][x[1]]; }), op, t;
+        if(A){
+          var wv = v.map(function(d){ return A.v[d]; });
+          op = v.length === 1 ? "" : v.length === 2 ? pick(g === 3 ? ["×", "×", "+", "−"] : A.ops) : pick(g === 3 ? ["×", "×", "+"] : ["+", "×"]);   // 제곱근 묶음은 곱을 많이 내서 적힌 수가 너무 길어지지 않게
+          cages.push({cells: cg, op: op, tv: A.calc(op, wv), ts: A.str(A.calc(op, wv))}); return;
+        }
         if(v.length === 1){ op = ""; t = v[0]; }
         else if(v.length === 2){ var hi = Math.max(v[0], v[1]), lo = Math.min(v[0], v[1]), ch = ["+", "−", "×"]; if(hi % lo === 0) ch.push("÷", "÷"); op = pick(ch); t = op === "+" ? hi + lo : op === "−" ? hi - lo : op === "×" ? hi * lo : hi / lo; }
         else { op = pick(["+", "×"]); t = op === "+" ? v.reduce(function(a, b){ return a + b; }, 0) : v.reduce(function(a, b){ return a * b; }, 1); }
         cages.push({cells: cg, op: op, t: t});
       });
       var empty = sol.map(function(r){ return r.map(function(){ return 0; }); });
-      if(countSol(empty, n, 0, 0, cages, 2) === 1) return {n: n, sol: sol, puz: empty, box: null, cages: cages, own: own};
+      if(countSol(empty, n, 0, 0, cages, 2, A) === 1) return {n: n, sol: sol, puz: empty, box: null, cages: cages, own: own, g: g || 0, syms: A ? A.labels : null};
     }
     return null;
   }

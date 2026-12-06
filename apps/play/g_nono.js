@@ -50,13 +50,13 @@
   }
   function parse(x){ var P = fromSol(x[2].split("|").map(function(r){ return r.split("").map(function(ch){ return ch === "#" ? 1 : 0; }); }), x[0]); if(P) P.hint = x[1]; return P; }
   /* used: 이번에 이미 고른 그림은 빼고, 최근에 낸 것은 뒤로 미룸. 남은 그림이 없으면 null */
-  function makeNono(lv, used){
+  function makeNono(lv, used, noMem){
     var n = NSIZE[lv - 1]; used = used || {};
-    var seen = K.pref("nnSeen") || {}, old = seen[n] || [];
+    var seen = noMem ? {} : K.pref("nnSeen") || {}, old = seen[n] || [];
     var left = PICS[n].filter(function(x){ return !used[n + x[0]]; }); if(!left.length) return null;
     var other = left.filter(function(x){ return !used[x[0]]; }); if(other.length) left = other;   // 크기가 달라도 같은 그림은 한 번의 출력에서 되도록 피함
     var fresh = left.filter(function(x){ return old.indexOf(x[0]) < 0; }); if(!fresh.length){ old = []; fresh = left; }
-    var x = K.pick(fresh); used[n + x[0]] = 1; used[x[0]] = 1; old.push(x[0]); seen[n] = old.slice(-(PICS[n].length - 1)); K.pref("nnSeen", seen);
+    var x = K.pick(fresh); used[n + x[0]] = 1; used[x[0]] = 1; old.push(x[0]); if(!noMem){ seen[n] = old.slice(-(PICS[n].length - 1)); K.pref("nnSeen", seen); }
     return parse(x);
   }
   function pool(lv){ return PICS[NSIZE[lv - 1]].length; }
@@ -89,32 +89,37 @@
       if(r){ var b = P.cages ? P.own[id - n] !== P.own[id] : r % P.box[0] === 0, d = "M" + x + " " + y + "h" + U; if(b) thick += d; else thin += d; }
       if(c){ var b2 = P.cages ? P.own[id - 1] !== P.own[id] : c % P.box[1] === 0, d2 = "M" + x + " " + y + "v" + U; if(b2) thick += d2; else thin += d2; }
       var v = ans ? P.sol[r][c] : P.puz[r][c];
-      if(v) s += '<text x="' + (x + U / 2) + '" y="' + (y + (P.cages ? 16 : 14.5)) + '" font-size="' + (P.cages ? 10.5 : 12.5) + '" text-anchor="middle">' + v + "</text>";
-      if(P.cages){ var cg = P.cages[P.own[id]], f = cg.cells.slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; })[0]; if(f[0] === r && f[1] === c) s += '<text x="' + (x + 1.6) + '" y="' + (y + 6.4) + '" font-size="5.8">' + cg.t + cg.op + "</text>"; }
+      if(v){ var lb = P.syms ? P.syms[v] : String(v), f0 = P.cages ? 10.5 : 12.5, fz = Math.min(f0, 17 / (0.62 * lb.length));
+        s += '<text x="' + (x + U / 2) + '" y="' + (y + (P.cages ? 16 : 14.5)) + '" font-size="' + (+fz.toFixed(2)) + '" text-anchor="middle">' + lb + "</text>"; }
+      if(P.cages){ var cg = P.cages[P.own[id]], f = cg.cells.slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; })[0];
+        if(f[0] === r && f[1] === c){ var lt = cg.ts != null ? cg.ts : String(cg.t); if(cg.ts != null && /.[+\u2212]/.test(lt)) lt = "(" + lt + ")"; lt += cg.op;
+          s += '<text x="' + (x + 1.6) + '" y="' + (y + 6.4) + '" font-size="' + (+Math.min(5.8, 18 / (0.58 * lt.length)).toFixed(2)) + '">' + lt + "</text>"; } }
     }
     if(thin) line(thin, false); line(thick, true);
     return s + "</svg>";
   }
 
-  /* ---------- 🖨 퍼즐 출력물 ---------- */
+  /* ---------- 🖨 학습지 만들기(퍼즐 출력물): 학년 · 난이도 ★ · 회차 번호 ---------- */
+  var GR = [[0, "기본", "1~n 숫자"], [1, "중1", "정수"], [2, "중2", "유리수"], [3, "중3", "제곱근"]];
+  function gname(g){ return g ? "중" + g : ""; }
   var KINDS = {
-    sudoku: {name: "스도쿠", how: "가로줄·세로줄·굵은 칸마다 숫자가 한 번씩 들어가요.",
+    sudoku: {name: "스도쿠", how: "가로줄·세로줄·굵은 칸마다 같은 수가 한 번씩 들어가요.", grade: true,
       spec: [[4, 1], [6, 1], [9, 1], [9, 2], [9, 3]],
       label: function(lv){ var s = this.spec[lv - 1]; return s[0] + "×" + s[0]; },
       cap: function(){ return 6; },
-      make: function(lv){ var s = this.spec[lv - 1]; return K.SUDOKU.make(s[0], s[1]); },
+      make: function(lv, used, g){ var s = this.spec[lv - 1]; return K.SUDOKU.make(s[0], s[1], g); },
       svg: sudokuSVG},
-    ken: {name: "계산 스도쿠", how: "가로·세로에 숫자가 한 번씩. 굵은 묶음의 수를 계산하면 왼쪽 위 수가 돼요(− ÷ 는 큰 수에서).",
+    ken: {name: "계산 스도쿠", how: "가로·세로에 같은 수가 한 번씩. 굵은 묶음의 수를 계산하면 왼쪽 위 수가 돼요(− ÷ 는 큰 수에서).", grade: true,
       spec: [3, 4, 4, 5, 6],
       label: function(lv){ var n = this.spec[lv - 1]; return n + "×" + n; },
       cap: function(){ return 6; },
-      make: function(lv){ var n = this.spec[lv - 1], P = null; for(var i = 0; i < 5 && !P; i++) P = K.SUDOKU.ken(n); return P; },
+      make: function(lv, used, g){ var n = this.spec[lv - 1], P = null; for(var i = 0; i < 5 && !P; i++) P = K.SUDOKU.ken(n, g); return P; },
       svg: sudokuSVG},
-    nono: {name: "네모네모로직", how: "숫자는 그 줄에서 이어서 칠할 칸 수예요. 숫자가 여럿이면 묶음 사이를 한 칸 이상 띄워요.",
+    nono: {name: "네모네모로직", how: "숫자는 그 줄에서 이어서 칠할 칸 수예요. 숫자가 여럿이면 묶음 사이를 한 칸 이상 띄워요.", grade: false,
       label: function(lv){ return NSIZE[lv - 1] + "×" + NSIZE[lv - 1]; },
       cap: function(lv){ return lv === 1 ? 6 : lv <= 3 ? 4 : 2; },
       most: pool,
-      make: function(lv, used){ return makeNono(lv, used); },
+      make: function(lv, used, g, noMem){ return makeNono(lv, used, noMem); },
       svg: function(P, ans){ return nonoSVG(P, null, {answer: ans}); }}
   };
   /* 쪽 나누기: 쪽마다 난이도 목록. 'mix'는 고른 개수만큼 쉬운 것부터 담고, 큰 문제가 있는 쪽은 자동으로 적게 */
@@ -130,56 +135,69 @@
     return pages;
   }
   var GRID = {1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3]};
-  function sheetHTML(title, how, items, per, answer){
-    var g = GRID[per], hh = answer ? 255 : 238, ch = Math.floor(hh / g[1]) - 2;
+  /* tag: 쪽 아래 한 줄(회차 번호 · 제작자). 학생 정보는 없고, 이름·반 칸은 빈칸으로 인쇄 */
+  function sheetHTML(title, how, items, per, answer, tag){
+    var g = GRID[per], hh = answer ? 247 : 230, ch = Math.floor(hh / g[1]) - 2;
     var s = '<section class="ps"><div class="ph"><b>' + title + "</b>" + (answer ? "" : "<span>___학년 ___반 ___번 이름 __________</span>") + "</div>" + (how ? '<p class="how">' + how + "</p>" : "") + '<div class="pgd" style="grid-template-columns:repeat(' + g[0] + ',1fr);grid-auto-rows:' + ch + 'mm">';
     items.forEach(function(it){ s += '<figure><figcaption>' + it.cap + "</figcaption>" + it.svg + (it.foot ? '<p class="ft">' + it.foot + "</p>" : "") + "</figure>"; });
-    return s + "</div></section>";
+    s += "</div>";
+    if(tag) s += '<p class="pf"><span>' + tag[0] + "</span><span>" + (tag[1] || "") + "</span></p>";
+    return s + "</section>";
   }
   var cssDone = false;
   function out(html){
-    if(!cssDone){ cssDone = true; K.css("#pzprt{display:none}@media print{@page{size:A4 portrait;margin:10mm}html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;padding:0!important;min-height:0!important}body>*:not(#pzprt){display:none!important}#pzprt{display:block!important;color:#000}#pzprt .ps{width:188mm;margin:0 auto;break-after:page;page-break-after:always;overflow:hidden}#pzprt .ps:last-child{break-after:auto;page-break-after:auto}#pzprt .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;border-bottom:2px solid #000;padding-bottom:2mm}#pzprt .ph b{font-size:15pt}#pzprt .ph span{font-size:10.5pt}#pzprt .how{font-size:9.5pt;margin:2mm 0}#pzprt .pgd{display:grid;gap:2mm 6mm;margin-top:2mm}#pzprt figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}#pzprt figcaption{font-size:9.5pt;font-weight:700;text-align:center;margin-bottom:1mm}#pzprt .ft{font-size:9.5pt;text-align:center;margin:1mm 0 0}#pzprt svg{flex:1;min-height:0;width:100%;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}"); }
+    if(!cssDone){ cssDone = true; K.css("#pzprt{display:none}@media print{@page{size:A4 portrait;margin:10mm}html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;padding:0!important;min-height:0!important}body>*:not(#pzprt){display:none!important}#pzprt{display:block!important;color:#000}#pzprt .ps{width:188mm;margin:0 auto;break-after:page;page-break-after:always;overflow:hidden}#pzprt .ps:last-child{break-after:auto;page-break-after:auto}#pzprt .ph{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;border-bottom:2px solid #000;padding-bottom:2mm}#pzprt .ph b{font-size:15pt}#pzprt .ph span{font-size:10.5pt}#pzprt .how{font-size:9.5pt;margin:2mm 0}#pzprt .pgd{display:grid;gap:2mm 6mm;margin-top:2mm}#pzprt figure{margin:0;display:flex;flex-direction:column;min-width:0;min-height:0}#pzprt figcaption{font-size:9.5pt;font-weight:700;text-align:center;margin-bottom:1mm}#pzprt .ft{font-size:9pt;text-align:center;margin:1mm 0 0}#pzprt .pf{display:flex;justify-content:space-between;font-size:8pt;margin:1.5mm 0 0;color:#222}#pzprt svg{flex:1;min-height:0;width:100%;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}"); }
     var p = document.getElementById("pzprt"); if(!p){ p = h("div"); p.id = "pzprt"; document.body.appendChild(p); }
     p.innerHTML = html; setTimeout(function(){ window.print(); }, 60);
   }
   function figure(kind, P, cap, o){
     var f = {cap: cap, svg: KINDS[kind].svg(P, false)};
     if(kind === "nono") f.foot = (o.hint ? "힌트: " + P.hint + " · " : "") + "내가 찾은 그림: ________";
+    else if(P.syms) f.foot = "쓰는 수: " + P.syms.slice(1).join(" , ");
     return f;
   }
+  var CREDIT = "jidangmath가 Claude와 함께 제작";
+  /* 회차 번호(1~9999): 같은 설정·같은 번호면 같은 문제·같은 정답. 쪽마다 번호-쪽 으로 인쇄 */
   function build(o, progress, done){
-    var kd = KINDS[o.kind], plans = plan(o), pages = [], answers = [], used = {}, no = 0, i = 0;
+    var kd = KINDS[o.kind], plans = plan(o), pages = [], answers = [], used = {}, no = 0, i = 0, base = o.seed || K.ri(1000, 9999), cr = o.credit ? CREDIT : "";
     (function next(){
       if(i >= plans.length){
         var html = pages.join("");
-        if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML(kd.name + " 정답", "", answers.slice(a, a + 6), 6, true);
-        return done(html);
+        if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML(kd.name + " 정답" + (kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : ""), "", answers.slice(a, a + 6), 6, true, ["회차 " + base + " 정답 " + (a / 6 + 1), cr]);
+        return done(html, base);
       }
       progress(i + 1, plans.length);
       setTimeout(function(){
         var items = [], lvs = plans[i];
-        lvs.forEach(function(lv){
-          var P = kd.make(lv, used); if(!P) return; no++;
-          items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")", o));
-          answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : ""), svg: kd.svg(P, true)});
-        });
+        K.setSeed(K.mkrng(base * 1009 + i * 7919 + 17));
+        try {
+          lvs.forEach(function(lv){
+            var g = !kd.grade ? 0 : o.grade === "mix" ? K.pick([1, 2, 3]) : o.grade, P = kd.make(lv, used, g, true); if(!P) return; no++;
+            items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")" + (P.g ? " · " + gname(P.g) : ""), o));
+            answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : ""), svg: kd.svg(P, true)});
+          });
+        } finally { K.setSeed(null); }
         var per = lvs.length === 3 ? 4 : lvs.length === 5 ? 6 : lvs.length;
         if(o.lv !== "mix") per = Math.min(o.per, kd.cap(o.lv));
-        pages.push(sheetHTML("🧩 " + kd.name, kd.how, items, per, false)); i++; next();
+        var gt = kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : "";
+        pages.push(sheetHTML("🧩 " + kd.name + gt, kd.how, items, per, false, ["회차 " + base + "-" + (i + 1), cr])); i++; next();
       }, 30);
     })();
   }
   /* cur: {P} 지금 화면의 문제 (있으면 '이 문제만' 단추) */
   function openPrint(kind, lv, cur){
     var o = K.pref("pzp") || {per: 2, pages: 1, ans: true};
-    if(!o.mix) o.mix = [2, 0, 2, 0, 1]; if(o.hint === undefined) o.hint = true;
-    o.kind = kind || o.kind || "sudoku"; o.lv = lv || o.lv || 2;
+    if(!o.mix) o.mix = [2, 0, 2, 0, 1]; if(o.hint === undefined) o.hint = true; if(o.credit === undefined) o.credit = true; if(o.grade === undefined) o.grade = 0;
+    o.kind = kind || o.kind || "sudoku"; o.lv = lv || o.lv || 2; if(!KINDS[o.kind]) o.kind = "sudoku";
+    var seedTxt = "";
     var d = h("dialog", "pzdlg"), f = h("div"); d.appendChild(f); document.body.appendChild(d);
-    f.appendChild(h("h2", "", "🖨 퍼즐 출력물 만들기"));
+    f.appendChild(h("h2", "", "🖨 학습지 만들기"));
     function row(label){ var r = h("div", "pzr"); r.appendChild(h("span", "l", label)); var b = h("div", "pzo"); r.appendChild(b); f.appendChild(r); return b; }
-    var rk = row("퍼즐"), rl = row("난이도"), rm = row("문제 수"), rp = row("한 장에"), rn = row("장 수"), ra = row("정답지"), rh = row("힌트"), info = h("p", "pzi"), foot = h("div", "pzf");
+    var rk = row("퍼즐"), rg = row("학년"), rl = row("난이도"), rm = row("문제 수"), ramt = row("분량"), rp = h("div", "pzo"), rn = h("div", "pzo"), ro = row("더하기"), info = h("p", "pzi"), foot = h("div", "pzf");
+    ramt.appendChild(rp); ramt.appendChild(rn);
     f.appendChild(info); f.appendChild(foot);
-    function chips(box, list, val, set){ box.innerHTML = ""; list.forEach(function(x){ var b = h("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(x[0] === val)); if(x[2]) b.disabled = true; b.onclick = function(){ set(x[0]); draw(); }; box.appendChild(b); }); }
+    function chips(box, list, val, set){ box.innerHTML = ""; list.forEach(function(x){ var b = h("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(x[0] === val)); if(x[2]) b.disabled = true; if(x[3]) b.title = x[3]; b.onclick = function(){ set(x[0]); draw(); }; box.appendChild(b); }); }
+    function tog(box, label, val, set){ var b = h("button", "", (val ? "✓ " : "") + label); b.type = "button"; b.setAttribute("aria-pressed", String(!!val)); b.onclick = function(){ set(!val); draw(); }; box.appendChild(b); }
     function counters(kd){
       rm.innerHTML = "";
       LV.forEach(function(nm, i){
@@ -194,24 +212,32 @@
       var kd = KINDS[o.kind], mix = o.lv === "mix", cap = mix ? 6 : kd.cap(o.lv);
       var per = Math.min(o.per, cap);
       chips(rk, [["sudoku", "🔲 스도쿠"], ["ken", "➗ 계산 스도쿠"], ["nono", "⬛ 네모네모로직"]], o.kind, function(v){ o.kind = v; });
+      chips(rg, GR.map(function(x){ return [x[0], x[0] ? x[1] + " " + x[2] : x[1], !kd.grade, x[2]]; }).concat([["mix", "🔀 섞어서", !kd.grade, "중1~중3 문제를 섞어요"]]), kd.grade ? o.grade : -1, function(v){ o.grade = v; });
       chips(rl, LV.map(function(n, i){ return [i + 1, "★" + (i + 1) + " " + n]; }).concat([["mix", "🔀 섞어서"]]), o.lv, function(v){ o.lv = v; });
-      rm.parentNode.hidden = !mix; rn.parentNode.hidden = mix; rh.parentNode.hidden = o.kind !== "nono"; if(mix) counters(kd);
+      rm.parentNode.hidden = !mix; rn.hidden = mix; if(mix) counters(kd);
       chips(rp, [1, 2, 4, 6].map(function(n){ return [n, n + "문제", n > cap]; }), per, function(v){ o.per = v; });
       chips(rn, [1, 2, 3, 5, 10].map(function(n){ return [n, n + "장"]; }), o.pages, function(v){ o.pages = v; });
-      chips(ra, [[true, "뒤에 붙이기"], [false, "빼기"]], o.ans, function(v){ o.ans = v; });
-      chips(rh, [[true, "문제지에 적기"], [false, "빼기"]], o.hint, function(v){ o.hint = v; });
+      ro.innerHTML = ""; tog(ro, "정답지", o.ans, function(v){ o.ans = v; });
+      if(o.kind === "nono") tog(ro, "힌트", o.hint, function(v){ o.hint = v; });
+      tog(ro, "제작자 표기", o.credit, function(v){ o.credit = v; });
       var pl = plan(o), total = 0; pl.forEach(function(p){ total += p.length; });
       var short = !mix && total < Math.min(o.per, cap) * o.pages;
-      info.textContent = !total ? "난이도별 + 단추로 문제 수를 골라 주세요." : "A4 문제지 " + pl.length + "장 · " + total + "문제" + (o.ans ? " + 정답지 " + Math.ceil(total / 6) + "장" : "") + (mix ? " · 쉬운 문제부터" + (o.kind === "nono" ? " (큰 문제는 한 장에 적게)" : "") : " · 크기 " + kd.label(o.lv)) + (short ? " · 이 난이도 그림은 " + total + "개까지" : "") + ". 학생 수만큼은 인쇄 창의 '매수'에서 정해요.";
+      var gtxt = !kd.grade ? "학년 구분 없음" : o.grade === "mix" ? "중1~3 섞어서" : o.grade ? gname(o.grade) + " " + GR[o.grade][2] : "기본 숫자";
+      info.textContent = !total ? "난이도별 + 단추로 문제 수를 골라 주세요." : gtxt + " · " + (mix ? "★ 섞어서" : "★" + o.lv + " " + LV[o.lv - 1] + " " + kd.label(o.lv)) + " · 문제지 " + pl.length + "장 · " + total + "문제" + (o.ans ? " + 정답지 " + Math.ceil(total / 6) + "장" : "") + (short ? " (이 난이도 그림은 " + total + "개까지)" : "") + ". 쪽마다 회차 번호가 찍혀요.";
       go.disabled = !total;
     }
+    foot.appendChild(h("label", "pzs", "회차 번호 "));
+    var si = h("input"); si.type = "text"; si.inputMode = "numeric"; si.maxLength = 4; si.placeholder = "자동"; si.title = "같은 설정에 같은 번호(1~9999)를 넣으면 같은 문제·정답이 나와요"; si.setAttribute("aria-label", "회차 번호");
+    si.oninput = function(){ si.value = si.value.replace(/\D/g, "").slice(0, 4); seedTxt = si.value; };
+    foot.lastChild.appendChild(si);
     foot.appendChild(btn("닫기", "", function(){ d.close(); }));
-    if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true) : "")); }));
-    var go = btn("🖨 만들어 인쇄", "primary", function(){ K.pref("pzp", o); go.disabled = true; build(o, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
+    if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false, ["", o.credit ? CREDIT : ""]) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true, ["", o.credit ? CREDIT : ""]) : "")); }));
+    var go = btn("🖨 만들어 인쇄", "primary", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); var oo = {}; for(k in o) oo[k] = o[k]; oo.seed = seedTxt ? Math.max(1, +seedTxt) : 0; go.disabled = true; build(oo, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }
-  K.PRINT = {open: openPrint};
+  K.PRINT = {open: openPrint, build: build, plan: plan, kinds: KINDS, out: out};
+
   K.NONO = {make: makeNono, solvable: fromSol, pics: PICS};
 
   /* ---------- ⬛ 네모네모로직 놀이 ---------- */
@@ -224,7 +250,9 @@
     ".nnh{display:block;font-size:15px;color:var(--ink);background:#fff8e1;border-radius:10px;padding:6px 10px;margin-bottom:6px}",
     "@media (max-width:760px){.nn{flex-direction:column;height:auto;padding:6px}.nnb{width:100%;height:auto;flex:none}.nnb svg{height:auto;max-height:62vh}.nns{width:100%}.nns .seg{flex-direction:row;justify-content:center}}",
     "dialog.pzdlg{width:min(660px,94vw);max-height:96vh;padding:16px 20px}",
-    ".pzr[hidden]{display:none}",
+    ".pzr[hidden],.pzo[hidden]{display:none}",
+    ".pzo:has(>.pzo){gap:6px 14px}.pzo .pzo{gap:6px}",
+    ".pzs{margin-right:auto;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}dialog .pzs input{width:72px!important;flex:none;font:inherit;font-size:14px;font-weight:700;padding:5px 8px;border:1px solid var(--line);border-radius:10px;text-align:center}",
     ".pzc{border:1px solid var(--line);border-radius:12px;padding:4px 6px;text-align:center;min-width:88px;font-size:12.5px;font-weight:800}.pzc.on{border-color:var(--accent);background:#eef5fd}.pzc small{display:block;font-size:11px;color:var(--sub)}.pzc div{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:2px}.pzc b{min-width:18px;font-size:16px}",
     ".pzo .pzc button{width:28px;height:26px;padding:0;border-radius:8px;font-size:15px}",
     "@media (max-height:760px){.pzr{margin-top:6px!important}.pzo button{padding:4px 11px}dialog p.pzi{margin-top:8px}}",
