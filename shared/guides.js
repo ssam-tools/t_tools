@@ -9,6 +9,9 @@ var TT_GUIDES = [
   {id: "show-t", ic: "🎤", who: "선생님", kind: "소개 발표", t: "쌤 노트 소개 발표", d: "14장 · 연수·협의회에서 견본 화면을 띄워 소개", href: "apps/guide/intro-teacher.html", ready: true, kw: "ppt 발표 소개 연수 슬라이드"},
   {id: "show-s", ic: "🎤", who: "학생", kind: "소개 발표", t: "공부 Gym 소개 발표", d: "7장 · 학급·조회 시간에 공부 Gym 소개 + QR", href: "apps/guide/intro-student.html", ready: true, kw: "ppt 발표 소개 학생 공부 gym"},
   {id: "film-t", ic: "🎬", who: "선생님", kind: "소개 영상", t: "선생님용 소개 영상", d: "45초 · 쌤 노트로 보내는 하루", href: "apps/guide/media/teacher.mp4", ready: true, kw: "영상 숏츠 릴스 광고 소개 mp4"},
+  {id: "film-t1", ic: "🎬", who: "선생님", kind: "소개 영상", t: "담임 김쌤비의 하루 ① 칠판이 먼저 말을 건다", d: "1분 46초 · 교실 우리 반 화면 · 알림장 · 긴급 전달 (연수·교무회의용 가로 영상, 견본 화면)", href: "apps/guide/media/part1.mp4", ready: true, kw: "영상 3부작 1부 담임 김쌤비 칠판 우리 반 화면 알림장 긴급 전달 전자칠판 mp4 가로"},
+  {id: "film-t2", ic: "🎬", who: "선생님", kind: "소개 영상", t: "담임 김쌤비의 하루 ② 수업 시간, 칠판 하나로 네 가지 수업", d: "준비 중 · 내 번호로 열기 · 교과서 · 교실 도구 · 수학 실험실 · 놀이터", href: "", ready: false, kw: "영상 3부작 2부 수업 교과서 교실 도구 수학 실험실 놀이터"},
+  {id: "film-t3", ic: "🎬", who: "선생님", kind: "소개 영상", t: "담임 김쌤비의 하루 ③ 퇴근 전, 기록이 생기부 초안이 되다", d: "준비 중 · 1분 기록 · 학생 카드 · 생기부 도우미", href: "", ready: false, kw: "영상 3부작 3부 1분 기록 학생 카드 생기부 도우미"},
   {id: "film-s", ic: "🎬", who: "학생", kind: "소개 영상", t: "학생용 소개 영상", d: "25초 · 공부 Gym 레벨 업", href: "apps/guide/media/student.mp4", ready: true, kw: "영상 숏츠 릴스 광고 학생 mp4"},
   {id: "try", ic: "🎮", who: "누구나", kind: "체험", t: "견본으로 먼저 써 보기", d: "가짜 학교 자료로 모든 화면을 눌러 보기 (내 자료는 그대로)", href: "index.html?demo=1", ready: true, kw: "견본 체험 데모 미리 써 보기"}
 ];

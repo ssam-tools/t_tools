@@ -59,7 +59,7 @@
       try{ var u = new URL(R + path, location.href).href; return window.TTQR ? TTQR.svg(u) : ""; }catch(e){ return ""; }
     }
     function steps(p){
-      return '<div class="fig"><div class="noshot">' + (p.qr ? '<div class="qrb" title="' + esc(p.qr) + '">' + qrSvg(p.qr) + "</div>" : '<div class="big">' + (p.big || "🦉") + "</div>")
+      return '<div class="fig"><div class="noshot">' + (p.sImg ? '<img src="shots/' + p.sImg + '.webp" alt="' + esc(p.t) + ' 화면 (견본)" style="width:100%;max-width:760px;height:auto;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.15)">' : "") + (p.sImg ? "" : p.qr ? '<div class="qrb" title="' + esc(p.qr) + '">' + qrSvg(p.qr) + "</div>" : '<div class="big">' + (p.big || "🦉") + "</div>")
         + (p.head ? '<b class="hd">' + p.head + "</b>" : "")
         + (p.steps ? '<div class="steps">' + p.steps.map(function(s, k){ return "<div><b>" + (s[2] || k + 1) + "</b>" + s[0] + (s[1] ? "<small>" + s[1] + "</small>" : "") + "</div>"; }).join("") + "</div>" : "")
         + (p.note ? '<small class="nt">' + p.note + "</small>" : "") + "</div></div>";

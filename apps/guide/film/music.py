@@ -306,6 +306,72 @@ def student():
     return M.out(fade_out=1.3)
 
 
+# ───────── 3부작 1부 106초 (가로) ─────────
+def part1():
+    M = Mix(106)
+    prog = ["C", "G", "Am", "F"]
+    melody_a = [[76, None, 74, 76, None, 79, 76, None], [74, None, 71, 74, None, 79, 74, None],
+                [72, None, 76, 72, None, 69, 72, 74], [72, None, 69, 72, None, 77, 76, 74]]
+    melody_b = [[79, 79, 76, 79, None, 84, 79, 76], [79, None, 74, 79, None, 83, 81, 79],
+                [76, 79, 81, 76, None, 72, 76, 79], [77, None, 81, 77, 76, None, 74, 72]]
+    def bell(t, g=0.5):                       # 학교 종: 높은 종소리 여러 번
+        for k, m in enumerate([84, 79, 84, 79]):
+            M.add(t + k * 0.45, glock(m + 12, 1.1), g, pan=0.0)
+    def ding(t, hi=True, g=0.5):
+        M.add(t, glock(88 if hi else 83, 0.8), g); M.add(t + 0.12, glock(91 if hi else 86, 0.9), g)
+    # 0~4 제목: 반짝 + 패드
+    for i, m in enumerate([72, 76, 79, 84, 88]):
+        M.add(0.1 + i * 0.18, glock(m, 1.0), 0.32, pan=-0.4 + i * 0.2)
+    M.add(0.2, pad(CH["C"], 3.8), 0.3)
+    # 4~19 판서 장면: 잔잔
+    for b in range(2, 10):
+        t0 = 2 * b; ch = prog[b % 4]
+        M.add(t0, pad(CH[ch], 2.05), 0.22)
+        for k in range(4): M.add(t0 + k * BEAT, tick(k % 2 == 0), 0.18)
+        for k, m in enumerate(melody_a[b % 4]):
+            if m and k % 2 == 0: M.add(t0 + k * 0.25, pluck(m - 12, 0.5), 0.22, pan=0.2)
+        M.add(t0, bass(ROOT[ch], 0.9), 0.3)
+    bell(11.0, 0.55)
+    M.add(14.0, riser(2.0, 200, 1200), 0.12)
+    # 18.8: 칠판이 켜짐 — 쿵
+    M.add(18.8, kick(0.4, 1.0), 0.8); M.add(18.8, crash(), 0.35)
+    # 19~82 본 박자
+    for b in range(10, 41):
+        t0 = 2 * b; ch = prog[b % 4]; big = t0 >= 52
+        for k in range(4):
+            M.add(t0 + k * BEAT, kick(0.35, 1.0), 0.75)
+            if k in (1, 3): M.add(t0 + k * BEAT, clap(), 0.4, pan=0.05)
+            M.add(t0 + k * BEAT, hat(), 0.14, pan=0.3); M.add(t0 + k * BEAT + 0.25, hat(open_=(k % 2 == 1)), 0.17, pan=0.3)
+        for k in range(8): M.add(t0 + k * 0.25, bass(ROOT[ch] + (12 if k % 4 == 3 else 0), 0.24), 0.5)
+        for k in range(4):
+            for m in CH[ch]: M.add(t0 + k * BEAT + 0.25, epiano(m + 12, 0.22), 0.1, pan=-0.25)
+        mel = (melody_b if big else melody_a)[b % 4]
+        for k, m in enumerate(mel):
+            if m: M.add(t0 + k * 0.25, pluck(m, 0.5), 0.36, pan=0.2)
+        if big: M.add(t0, pad(CH[ch], 2.05), 0.12)
+    # 장면 효과음
+    M.add(52.0, boom(), 0.3)
+    M.add(58.4, glock(91, 0.4), 0.4); ding(59.2, True, 0.4)        # 칠판에 보냄
+    M.add(70.0, glock(91, 0.4), 0.4); ding(71.0, False, 0.6); ding(71.5, False, 0.6)   # 긴급
+    M.add(76.4, glock(91, 0.4), 0.4); ding(77.0, True, 0.5)        # 확인
+    # 82~: 1교시 종 · 긴장
+    bell(83.2, 0.6)
+    for b in range(41, 49):
+        t0 = 2 * b
+        M.add(t0, pad(CH[prog[b % 4]], 2.05), 0.22)
+        for k in range(4): M.add(t0 + k * BEAT, tick(k % 2 == 0), 0.16 if t0 > 86 else 0.0)
+        M.add(t0, bass(ROOT[prog[b % 4]], 0.9), 0.3)
+    M.add(90.0, riser(7.8, 200, 4000), 0.3)
+    for k in range(8): M.add(94 + k * 0.5, tick(True), 0.2 + k * 0.03)
+    for k in range(8): M.add(97.0 + k * 0.125, clap(0.1), 0.15 + k * 0.05)
+    # 98: 다음 편 예고 — 쾅 + 밝은 마무리
+    M.add(98.0, boom(), 0.9); M.add(98.0, crash(3.0), 0.5); M.add(98.0, pad(CH["F"], 4.0), 0.3)
+    for i, m in enumerate([72, 77, 81, 84]): M.add(98.1 + i * 0.12, glock(m, 1.4), 0.35, pan=-0.3 + i * 0.2)
+    M.add(102.0, pad(CH["C"], 4.2), 0.28)
+    for i, m in enumerate([72, 76, 79, 84]): M.add(102.1 + i * 0.1, glock(m, 2.0), 0.3)
+    return M.out(fade_out=2.2)
+
+
 def save(x, path):
     data = (np.clip(x.T, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as w:
@@ -315,5 +381,5 @@ def save(x, path):
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "teacher"
     out = sys.argv[2] if len(sys.argv) > 2 else which + ".wav"
-    save(teacher() if which == "teacher" else student(), out)
+    save(teacher() if which == "teacher" else part1() if which == "part1" else student(), out)
     print("saved", out)
