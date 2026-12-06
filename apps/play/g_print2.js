@@ -313,8 +313,9 @@
     var zx = R[0] <= 0 ? X(0) : ox, zy = R[0] <= 0 ? Y(0) : oy + G;
     s += '<path d="M' + (ox - 2) + " " + zy + "H" + (ox + G + 3) + "M" + zx + " " + (oy + G + 2) + "V" + (oy - 3) + '" stroke="#111" stroke-width=".9"/>';
     s += txt(ox + G + 3, zy - 1.5, "x", 4.2, ' font-style="italic"') + txt(zx + 3, oy - 1, "y", 4.2, ' font-style="italic"');
-    for(k = 0; k <= n; k++){ var w = R[0] + k; if(w === 0 && R[0] < 0){ s += txt(zx - 2.2, zy + 4, "O", 3.2); continue; }
-      s += txt(X(w), zy + 4, ms(w), 3.1) + (w ? txt(zx - 2.8, Y(w) + 1.1, ms(w), 3.1) : ""); }
+    var tf = Math.min(4.4, Math.max(3.1, u * 0.7));
+    for(k = 0; k <= n; k++){ var w = R[0] + k; if(w === 0 && R[0] < 0){ s += txt(zx - 2.4, zy + 4.6, "O", tf); continue; }
+      s += txt(X(w), zy + 4.6, ms(w), tf) + (w ? txt(zx - 2.8, Y(w) + 1.4, ms(w), tf) : ""); }
     if(ans){
       P.strokes.forEach(function(st){ s += '<path d="M' + st.map(function(p){ return X(p[0]) + " " + Y(p[1]); }).join("L") + '" fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/>'; });
       P.pts.forEach(function(p){ s += '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r=".9" fill="#111"/>'; });
@@ -341,6 +342,7 @@
   /* 출력 창 묶음 탭에 넣기 */
   var GR = K.PRINT.groups, IC = K.PRINT.icons;
   function into(g, k, icon){ GR.filter(function(x){ return x[0] === g; })[0][2].push(k); IC[k] = icon; }
+  KINDS.dots.ansPer = 4;   // 정답 쪽 글씨가 6pt 아래로 안 내려가게
   into("num", "magic", "🪄"); into("num", "pyramid", "🔺"); into("num", "kakuro", "➕"); into("logic", "match", "🔥"); into("shape", "dots", "📍");
   K.PRINT.into = into;
   /* 시험용: 바깥(점검 스크립트)에서 부를 수 있게 */

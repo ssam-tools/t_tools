@@ -446,6 +446,7 @@
     foot: function(P){ return P.sp.t === "dice" ? "주사위·동전이 없으면 이웃과 나누어 던지거나 쌤 노트 놀이터의 주사위로 해도 돼요." : "동전·주사위가 없으면 쌤 노트 놀이터의 주사위·동전 놀이로 해도 돼요."; },
     ansCap: function(P){ return fracTxt(P.pr); }};
 
+  KINDS.cube.ansPer = 4;
   K.PRINT.into("shape", "pent", "🧩"); K.PRINT.into("shape", "cube", "🧱"); K.PRINT.into("shape", "prob", "🎲");
   K.PRINT4 = {ORI: ORI, PENT: PENT, tile: tile, views: views, maxMin: maxMin, probOf: probOf, enumSpace: enumSpace, EVT: EVT};
 })();

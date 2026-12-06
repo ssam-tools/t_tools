@@ -93,7 +93,7 @@
         s += '<text x="' + (x + U / 2) + '" y="' + (y + (P.cages ? 16 : 14.5)) + '" font-size="' + (+fz.toFixed(2)) + '" text-anchor="middle">' + lb + "</text>"; }
       if(P.cages){ var cg = P.cages[P.own[id]], f = cg.cells.slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; })[0];
         if(f[0] === r && f[1] === c){ var lt = cg.ts != null ? cg.ts : String(cg.t); if(cg.ts != null && /.[+\u2212]/.test(lt)) lt = "(" + lt + ")"; lt += cg.op;
-          s += '<text x="' + (x + 1.6) + '" y="' + (y + 6.4) + '" font-size="' + (+Math.min(5.8, 18 / (0.58 * lt.length)).toFixed(2)) + '">' + lt + "</text>"; } }
+          s += '<text x="' + (x + 1.6) + '" y="' + (y + 6.4) + '" font-size="' + (+Math.min(5.8, 19 / (0.56 * lt.replace(/[()]/g, "").length + 0.7 * (lt.length - lt.replace(/[()]/g, "").length))).toFixed(2)) + '">' + lt + "</text>"; } }
     }
     if(thin) line(thin, false); line(thick, true);
     return s + "</svg>";
@@ -117,7 +117,7 @@
     ken: {name: "계산 스도쿠", how: "가로·세로에 같은 수가 한 번씩. 굵은 묶음의 수를 계산하면 왼쪽 위 수가 돼요(− ÷ 는 큰 수에서).", grade: true,
       spec: [3, 4, 4, 5, 6],
       label: function(lv){ var n = this.spec[lv - 1]; return n + "×" + n; },
-      cap: function(){ return 6; },
+      cap: function(lv){ return lv <= 3 ? 6 : lv === 4 ? 4 : 2; },
       make: function(lv, used, g){ var n = this.spec[lv - 1], P = null; for(var i = 0; i < 5 && !P; i++) P = K.SUDOKU.ken(n, g); return P; },
       svg: sudokuSVG},
     nono: {name: "네모네모로직", how: "숫자는 그 줄에서 이어서 칠할 칸 수예요. 숫자가 여럿이면 묶음 사이를 한 칸 이상 띄워요.", grade: false,
@@ -170,7 +170,7 @@
     (function next(){
       if(i >= plans.length){
         var html = pages.join("");
-        if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML((o.preAns || "") + kd.name + " 정답" + (kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : ""), "", answers.slice(a, a + 6), 6, true, ["회차 " + base + " 정답 " + (a / 6 + 1), cr]);
+        if(o.ans) for(var a = 0, ap = kd.ansPer || 6; a < answers.length; a += ap) html += sheetHTML((o.preAns || "") + kd.name + " 정답" + (kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : ""), "", answers.slice(a, a + ap), ap, true, ["회차 " + base + " 정답 " + (a / ap + 1), cr]);
         return done(html, base);
       }
       progress(i + 1, plans.length);

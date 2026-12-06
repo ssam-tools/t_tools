@@ -392,6 +392,7 @@
 
   K.css("@media (max-width:400px){dialog.pzdlg .pzo button{padding:4px 6px!important;font-size:12px!important}dialog.pzdlg .pzo{gap:4px}dialog.pzdlg .pzr{margin-top:4px!important}dialog.pzdlg{padding-top:8px!important;padding-bottom:10px!important}dialog.pzdlg h2{margin:2px 0 6px!important;font-size:17px}dialog.pzdlg p.pzi{margin:6px 0 4px!important;padding:6px 10px!important;font-size:12.5px}dialog.pzdlg .pzo .pzc button{padding:0!important}}");
   K.PRINT.groups.push(["code", "🔐 암호", []]);
+  KINDS.maze.ansPer = 2;   // 정답 쪽은 길이 보이게 쪽당 2개(6개면 글씨 3pt)
   K.PRINT.into("logic", "crypt", "🕵️"); K.PRINT.into("logic", "maze", "🧭"); K.PRINT.into("code", "caesar", "🔐");
   K.PRINT3b = {cntAdd: cntAdd, cntMul: cntMul, cntEq: cntEq, countPaths: countPaths, shift: shift, affine: affine, MSG: MSG};
 })();
