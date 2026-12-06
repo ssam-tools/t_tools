@@ -162,7 +162,7 @@
   /* ── ② 작은 달력 ── */
   function mine(){                                                      // 이 기기 자료 (업무판으로 보내지 않음)
     var out = [];
-    var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date && !x.done) out.push({d: x.date, t: x.text, k: "me", todo: x.id}); });
+    var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date && !x.done) out.push({d: x.date, t: x.text, k: "me", todo: x.id, note: x.note || ""}); });
     /* v2.61 학사일정은 공통 정리(TT.cal): 같은 날 중복 없이 · 이어지는 일정은 rg(기간)로 묶어 목록에서 한 줄 */
     TT.cal.days().forEach(function(e){ out.push({d: e.d, t: e.t, k: e.k === "off" || /방학|휴업|공휴|재량|개교기념/.test(e.t) ? "off" : "sch", rg: e.from !== e.to ? {d: e.from, to: e.to} : null, dim: TT.cal.other(e.t)}); });
     var Yr = TT.store.get("tt_year_v1", null), t0 = new Date(), ay = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1;
@@ -208,7 +208,7 @@
     return '<div class="li fc k-' + x.k + " lv-" + (g ? "ref" : lvOf(x)) + (x.dim ? " dim" : "") + (g ? " gone" : "") + '" title="' + esc(x.t + (x.rg ? " · " + TT.cal.when(x.rg) : "") + (x.dim ? " · 다른 학년" : "")) + '">'
       + (g ? '<button type="button" class="fcMore" data-fback="' + i + '">되살리기</button>' : '<button type="button" class="fcCk" data-fdone="' + i + '" aria-label="' + esc(x.t) + (x.todo || x.year ? " 끝냈어요" : " 치우기") + '" title="' + (x.todo || x.year ? "끝냈어요" : "치우기 (원본은 그대로)") + '"></button>')
       + (noDate ? "" : '<span class="dt0">' + (left === 0 ? "오늘" : dt) + "</span>")
-      + '<span class="tx">' + esc(x.t) + (noDate && x.rg ? ' <em class="rg">' + TT.cal.when(x.rg, {dow: false}) + "</em>" : "") + "</span>"
+      + '<span class="tx">' + esc(x.t) + (noDate && x.rg ? ' <em class="rg">' + TT.cal.when(x.rg, {dow: false}) + "</em>" : "") + (x.note ? ' <em class="rg">🎒 ' + esc(x.note) + "</em>" : "") + "</span>"
       + (g || x.k === "gg" || !window.TTLayers || TTLayers.room() ? "" : '<button type="button" class="fcGa" data-gadd="' + i + '" title="구글 캘린더에 추가" aria-label="' + esc(x.t) + ' 구글 캘린더에 추가">' + TTLayers.ic("calendar", 13) + "</button>")
       + (g || !x.todo || !window.TTQEvent ? "" : '<button type="button" class="fcGa" data-qcp="' + esc(x.todo) + '" title="다른 날로 복사 · 반복" aria-label="' + esc(x.t) + ' 복사·반복">⧉</button>')
       + (g ? "" : '<button type="button" class="fcSt' + (on ? " on" : "") + '" data-fstar="' + i + '" aria-pressed="' + on + '" title="중요 표시">★</button>') + "</div>";

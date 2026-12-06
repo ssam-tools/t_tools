@@ -88,7 +88,7 @@
   function compose(c, ds, mealLine){
     var d = dt(ds), today = ymd(new Date()), isToday = ds === today;
     var all = todos().filter(function(x){ return !(c.skip || {})[x.id]; }), open = all.filter(function(x){ return !x.done; });
-    var text = function(x){ return x.text; };
+    var text = function(x){ return x.text + (x.note ? " (준비: " + x.note + ")" : ""); };
     var L = lessons(d), chg = L.filter(function(s){ return s.chg; });
     var ev = events(ds, ds).map(function(e){ return clean(e.t, 1); });
     var bag = ((TT.store.get("tt_close_v1", null) || {}).items || []).filter(function(x){ return !x.done && x.date === ds; });
