@@ -94,6 +94,8 @@
     /* 내 할 일 */
     var td = [["기말고사 문항 검토 제출", 0],["상담 주간 학부모 안내 문자", 1],["수행평가 점수 입력", 3],["교복 물려주기 신청서 정리", 5]];
     put("tt_mytodo_v1", {items: td.map(function(x, i){ return {id: "demo_t" + i, text: x[0], date: ymd(schoolDay(T0, x[1]) ), done: false, created: Date.now()}; })});
+    /* v2.116 구글 일정 견본 (가짜 — 📅 구글 칩·점·층 설명 그림용) */
+    put("ttgc_ev", {at: Date.now(), how: "file", items: [[1, "18:30 치과 예약"], [3, "학부모 면담 준비"], [4, "아이 학예회"], [9, "친구 모임"]].map(function(x){ var dd = ymd(schoolDay(T0, x[0])); return {d: dd, to: dd, t: x[1]}; })});
     /* 우리 반 출결·지도 (3학년 3반) */
     var att = {}, mark = function(dd, no, r){ var k = ymd(dd); (att[k] = att[k] || {})[String(no)] = r; };
     mark(schoolDay(T0, -1), 7, {t: "L"}); mark(schoolDay(T0, -2), 7, {t: "L"}); mark(schoolDay(T0, -4), 12, {t: "L"});

@@ -53,6 +53,7 @@
     else if(!now && !oth && n > 0 && n <= 60 && K.big(g.t)) tag = "<em>D-" + n + "</em>";
     if(oth) tag += '<em class="og">다른 학년</em>';
     var c = catOf(g), dt = "<small>" + when(g, td) + "</small>";
+    if(g.src === "ly:me") tag += '<em class="ly me">내</em>'; else if(g.src === "ly:gg"){ tag += '<em class="ly gg">구글</em>'; c = "gg"; }   // v2.116 층 이름표
     return '<div class="r ev' + (now ? " on" : "") + (oth ? " dim" : "") + (g.to < td ? " past" : "") + '"' + (g.d !== g.to ? ' title="' + esc(md(g.d) + " ~ " + md(g.to)) + '"' : "") + ">"
       + (dateFirst ? dt : "") + '<b class="cd c-' + c + '" aria-hidden="true"></b><span>' + esc(g.t) + tag + "</span>" + (dateFirst ? "" : dt) + "</div>";
   }
@@ -135,6 +136,17 @@
     var d = new Date(), L = []; try{ L = S.board(d); var e2 = new Date(end); if(e2.getMonth() !== d.getMonth()) L = L.concat(S.board(e2)); }catch(e){}
     return L.filter(function(x){ return x.d >= td && x.d <= end; });
   }
+  /* v2.116 (PLAN_일정층) 이번 주 일정에 🙋 내 일정(내 할 일·연간 업무) · 📅 구글을 층으로 더함 — src 에 층을 적어 묶은 뒤에도 알아봄 */
+  function mineWeek(td, end){
+    var L = [], y0 = new Date(), ay = y0.getMonth() >= 2 ? y0.getFullYear() : y0.getFullYear() - 1, have = {};
+    try{
+      var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date && !x.done && x.date >= td && x.date <= end) L.push({d: x.date, t: x.text, k: "evt", src: "ly:me"}); });
+      var Yr = TT.store.get("tt_year_v1", null); if(Yr && Array.isArray(Yr.items)) Yr.items.forEach(function(it){ if(!it.d || (Yr.done || {})[ay + "|" + it.id]) return; var yy = it.m <= 2 ? ay + 1 : ay, dd = yy + "-" + pad(it.m) + "-" + pad(it.d); if(dd >= td && dd <= end) L.push({d: dd, t: it.title, k: "evt", src: "ly:me"}); });
+    }catch(e){}
+    L.forEach(function(x){ have[x.d + "|" + String(x.t).replace(/\s/g, "")] = 1; });
+    if(window.TTLayers && TTLayers.hasGoogle()) TTLayers.googleItems().forEach(function(g){ if(g.d >= td && g.d <= end && !have[g.d + "|" + String(g.t).replace(/\s/g, "")]) L.push({d: g.d, t: g.t, k: "evt", src: "ly:gg"}); });
+    return L.filter(function(x){ return !window.TTLayers || TTLayers.show(x.src === "ly:gg" ? "gg" : "me"); });
+  }
   var wk = [];
   function findHTML(){
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
@@ -152,7 +164,8 @@
     /* ③ 이번 주 일정 (학사일정 + 학교 업무판, 오늘부터 7일) */
     var e7 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6), end = ymd(e7), G7 = myGrades();
     /* v2.60 학사일정 + 업무판을 한 번에 정리 (같은 날 같은 내용 한 줄 · 이어지는 날은 기간) */
-    var E = group(cal().filter(function(e){ return e.d >= addD(td, -40) && e.d <= end; }).concat(boardWeek(td, end))).filter(function(g){ return g.to >= td; });
+    var SCH = !window.TTLayers || TTLayers.show("sch");
+    var E = group((SCH ? cal().filter(function(e){ return e.d >= addD(td, -40) && e.d <= end; }).concat(boardWeek(td, end)) : []).concat(room() ? [] : mineWeek(td, end))).filter(function(g){ return g.to >= td; });
     /* v2.90 (PLAN_덜어내기) 치운 일정은 빼고, 동그라미로 치우기 · 중요도 표시 */
     var F0 = window.TT_FOCUS, nGone = 0;
     if(F0) E = E.filter(function(g){ var hid = F0.hidden(F0.evKey(g.d, g.t), {d: g.d, again: /마감|제출|시험|고사|평가/.test(g.t)}); if(hid) nGone++; return !hid; });
@@ -163,6 +176,7 @@
       return row.replace('class="r ev', 'class="r lv-' + lv + ' ev').replace(">", '><button type="button" class="fcCk" data-fmk="' + i + '" aria-label="' + esc(g.t) + ' 치우기"></button>');
     }
     h += '<section class="fc"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="cal">더 보기 ›</button>' : "") + "</h4>";
+    if(window.TTLayers && !room()) h += TTLayers.chipsHTML();
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
     if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
@@ -375,6 +389,11 @@
     if(go){ location.href = BASE + go; return; }
     if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "tt") openTT("");
   });
+  document.addEventListener("click", function(e){                       // v2.116 층 칩
+    if(!HOME || !ph() || !window.TTLayers || !e.target.closest || !e.target.closest(".lyChips")) return;
+    e.preventDefault(); TTLayers.onClick(e.target);
+  });
+  window.addEventListener("tt-layer-change", function(){ if(HOME && ph() && view() === "find") drawHome(); });
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("[data-fmk],[data-fmgone]"); if(!b || !window.TT_FOCUS) return;
     e.preventDefault();

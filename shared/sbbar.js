@@ -364,6 +364,15 @@
     var c = nCfg(), now = new Date(), td = ymdS(now), n = doy(now), out = [];
     try{ var FM = (TT.store.get("tt_fb_mine_v1", null) || {}).list || [], nr = FM.filter(function(x){ return x.reply && !x.seen; }).length;   // v2.54 보낸 의견에 온 답(늘 맨 앞)
       if(nr) out.push({k: "info", tag: "📬 답이 왔어요", t: "보낸 의견에 답이 " + nr + "개 왔어요 · 눌러서 보기", href: BASE + "?fb=1"}); }catch(e){}
+    if(!c.off.info && window.TTLayers && !TT.classroom){                                    // v2.116 (PLAN_일정층) 오늘 층별 개수 한 줄 (이 기기에서만 셈)
+      try{
+        var sN = TT.cal.days(td, td).length, mN = 0, gN = TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === td; }).length : 0;
+        var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date === td && !x.done) mN++; });
+        var Yr0 = TT.store.get("tt_year_v1", null), ay0 = now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1;
+        if(Yr0 && Array.isArray(Yr0.items)) Yr0.items.forEach(function(it){ if(it.d && !(Yr0.done || {})[ay0 + "|" + it.id] && (it.m <= 2 ? ay0 + 1 : ay0) + "-" + (it.m < 10 ? "0" : "") + it.m + "-" + (it.d < 10 ? "0" : "") + it.d === td) mN++; });
+        if(sN + mN + gN) out.push({k: "info", tag: "오늘 일정", t: "🏫 학교 " + sN + " · 🙋 내 일정 " + mN + (TTLayers.hasGoogle() ? " · 📅 구글 " + gN : "") + (!mN && !gN && sN ? " — 내 일정은 비어 있는 날이에요 🎉" : "")});
+      }catch(e){}
+    }
     if(!c.off.tip){
       var E = TT.cal.list(td), lim = ymdS(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 10)), ev = null;
       E.filter(function(e){ return e && e.d > td && e.d <= lim && e.t; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; }).some(function(e){

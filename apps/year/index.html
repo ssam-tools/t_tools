@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
-<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}.gad{flex:none;border:0;background:transparent;font:inherit;font-size:11px;color:var(--sub,#5b6673);cursor:pointer;padding:0 3px}.gad:hover{color:var(--accent,#2c6)}
+</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
 <!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
@@ -140,6 +141,7 @@
 <script>if(typeof ttPackWrite === "function") ttPackWrite("../../");</script>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/calendar.js"></script>
+<script src="../../shared/layers.js"></script>
 <script src="guide.js"></script>
 <script>
 (function(){
@@ -194,13 +196,14 @@
         + evs(mo).map(function(e){ return '<li class="ev ' + e.k + '"><span class="pin">📌</span><span class="d">' + TT.cal.when(e, {dow: false}) + '</span><span class="t" title="학사일정' + (e.d !== e.to ? " · " + TT.cal.when(e) : "") + '">' + esc(e.t) + "</span></li>"; }).join("")
         + L.map(function(x){
             var t = TOOL[x.tool], done = !!S.done[dkey(x)];
-            return '<li class="' + (done ? "done" : "") + '"><input type="checkbox" data-done="' + x.id + '" ' + (done ? "checked" : "") + ' aria-label="끝냄"><span class="d">' + (x.d ? mo + "/" + x.d : "") + '</span><span class="cat c-' + esc(x.cat) + '">' + esc(x.cat === "내업무" ? "내 업무" : x.cat) + '</span><span class="t" data-ed="' + x.id + '" title="' + esc(x.title) + (x.note ? " · " + esc(x.note) : "") + '">' + esc(x.title) + "</span>" + (t ? '<a class="go" href="../../' + t.href + '" title="' + esc(t.name) + ' 열기">' + t.icon + "</a>" : "") + "</li>";
+            return '<li class="' + (done ? "done" : "") + '"><input type="checkbox" data-done="' + x.id + '" ' + (done ? "checked" : "") + ' aria-label="끝냄"><span class="d">' + (x.d ? mo + "/" + x.d : "") + '</span><span class="cat c-' + esc(x.cat) + '">' + esc(x.cat === "내업무" ? "내 업무" : x.cat) + '</span><span class="t" data-ed="' + x.id + '" title="' + esc(x.title) + (x.note ? " · " + esc(x.note) : "") + '">' + esc(x.title) + "</span>" + (x.d && window.TTLayers && !TTLayers.room() ? '<button type="button" class="gad" data-gadd="' + x.id + '" title="구글 캘린더에 추가" aria-label="구글 캘린더에 추가">📅+</button>' : "") + (t ? '<a class="go" href="../../' + t.href + '" title="' + esc(t.name) + ' 열기">' + t.icon + "</a>" : "") + "</li>";
           }).join("") + "</ul></section>";
     }).join("");
   }
   $("m").onclick = function(e){
     var c = e.target.closest("[data-done]");
     if(c){ var k = Y + "|" + c.dataset.done; if(c.checked) S.done[k] = 1; else delete S.done[k]; save(); draw(); return; }
+    var ga = e.target.closest("[data-gadd]"); if(ga){ var gi = S.items.filter(function(x){ return x.id === ga.dataset.gadd; })[0]; if(gi && gi.d){ var gd = yearOf(gi.m) + "-" + String(gi.m).padStart(2, "0") + "-" + String(gi.d).padStart(2, "0"); TTLayers.addToGoogle({d: gd, to: gd, t: gi.title, note: gi.note || ""}); } return; }   // v2.116 구글 캘린더에 추가
     var ed = e.target.closest("[data-ed]"); if(ed){ edit(S.items.filter(function(x){ return x.id === ed.dataset.ed; })[0]); return; }
     var am = e.target.closest("[data-addm]"); if(am) edit(null, +am.dataset.addm);
   };

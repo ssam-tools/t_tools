@@ -1173,3 +1173,19 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
 #sbRail .tl:has(.tg) > .ti,#sbRail .tl:has(.tg) > .tg.op{flex:0 0 100%;box-sizing:border-box}
 #sbRail .tl:has(.tg) > .tg:not(.op){flex:0 0 auto;width:auto;gap:4px;margin:3px 0 0;padding:4px 8px}
 #sbRail .tl:has(.tg) > .tg:not(.op) em::after{content:""}
+
+/* v2.116 📅 일정 층 칩 (PLAN_일정층) — 홈 달력(#sbSide)·휴대폰 찾기(.mobF) 한 줄 */
+.lyChips{display:flex;align-items:center;gap:4px;margin:0 0 6px;flex-wrap:nowrap;overflow:hidden}
+.lyChips button{flex:none;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);font:inherit;font-size:11.5px;font-weight:600;line-height:1;padding:5px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.lyChips button[aria-pressed="true"]{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-ink)}
+.lyChips .lyHide{margin-left:auto;padding:4px 6px;font-size:12px}
+.lyChips .lyHide[aria-pressed="true"]{background:#FDECEA;border-color:#D9483B}
+#sbSide .dots .k-gg{background:#6B84A8}#sbSide .sdL .li.k-gg::before{background:#6B84A8}
+#sbSide .fcGa{flex:none;border:0;background:transparent;padding:0 2px;font:inherit;font-size:11px;line-height:1;cursor:pointer;color:var(--t-sub);visibility:hidden}
+#sbSide .sdL .li.fc:hover .fcGa,#sbSide .sdL .li.fc:focus-within .fcGa{visibility:visible}
+@media (hover:none){#sbSide .fcGa{visibility:visible}}
+html.mob .mobF .fev .ly{font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 6px;margin-left:5px;background:var(--t-chip);color:var(--t-sub)}
+html.mob .mobF .fev .ly.gg{background:#E6ECF5;color:#4A6288}html.mob .mobF .fev .ly.me{background:#E3F3EA;color:#2E7D4F}
+html.mob .mobF .fev .cd.c-gg{background:#6B84A8}
+#sbSide .lyChips{gap:3px}#sbSide .lyChips button{padding:5px 7px;font-size:11px}#sbSide .lyChips .e{display:none}#sbSide .lyChips .lyHide{padding:4px 5px}
+.lyChips .e{font-style:normal;margin-right:2px}

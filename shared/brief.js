@@ -11,7 +11,7 @@
   var QUOTES = ["오늘도 선생님 편이에요.", "한 번에 하나씩, 충분해요.", "따뜻한 한마디가 하루를 바꿔요.", "급한 것부터, 나머지는 천천히.", "물 한 잔 먼저 드세요.",
     "작은 칭찬 하나 건네 볼까요?", "완벽보다 꾸준함이에요.", "어려운 일은 나누면 가벼워져요.", "선생님의 하루도 소중해요.", "수고는 쌓이고 있어요.",
     "잠깐 창밖을 보는 것도 일이에요.", "내일의 나를 위해 한 줄 남겨요.", "웃을 일이 하나는 있을 거예요."];
-  var DEF = {on: false, url: "", key: "", am: "07:40", pm: "15:10", meal: true, quote: true, titles: true, skip: {}};
+  var DEF = {on: false, url: "", key: "", am: "07:40", pm: "15:10", meal: true, quote: true, titles: true, gg: false, skip: {}};
 
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -103,7 +103,9 @@
     if(chg.length) am.push("🔁 교체: " + chg.map(function(s){ return s.n + "교시 " + cls(s); }).join(", "));
     am.push(block(c, "📣 종례 때 전할 말", bag.map(text)));
     if(doc.length) am.push("👥 남은 서류: " + doc.join(" · "));
-    if(ev.length) am.push("📅 " + ev.slice(0, 3).join(" · "));
+    if(ev.length) am.push("🏫 학교 일정: " + ev.slice(0, 3).join(" · "));   // v2.116 학교 일정 구분 (구글 일정은 아래 선택 칸을 켠 때만)
+    var gg = c.gg && window.TTLayers && !TTLayers.room() && TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === ds; }).map(function(x){ return clean(x.t, 0); }) : [];
+    if(gg.length) am.push("📅 구글 일정: " + gg.slice(0, 3).join(" · ") + (gg.length > 3 ? " 외 " + (gg.length - 3) : ""));
     am.push(dday(ds));
     if(wd === 1) am.push(span("이번 주", ymd(addD(d, 1)), ymd(addD(d, 4))));
     am.push(mealLine, quote(c, d, 0));
@@ -204,7 +206,7 @@
       + '<label class="f">연결 열쇠<input type="password" id="brfKey" value="' + esc(c.key) + '" autocomplete="off"></label>'
       + '<div class="r"><button type="button" class="btn primary" data-b="test">🧪 연결 시험(지금 보내기)</button><button type="button" class="btn" data-b="how">처음 연결하는 법</button></div>'
       + '<div class="r"><label class="f">🌅 출근<input type="time" id="brfAm" value="' + esc(c.am) + '"></label><label class="f">🌇 퇴근<input type="time" id="brfPm" value="' + esc(c.pm) + '"></label></div>'
-      + '<div class="r"><label class="ck"><input type="checkbox" id="brfTi"' + (c.titles ? " checked" : "") + '> 할 일 제목</label><label class="ck"><input type="checkbox" id="brfMe"' + (c.meal ? " checked" : "") + '> 급식</label><label class="ck"><input type="checkbox" id="brfQu"' + (c.quote ? " checked" : "") + "> 쌤비 한마디</label></div>"
+      + '<div class="r"><label class="ck"><input type="checkbox" id="brfTi"' + (c.titles ? " checked" : "") + '> 할 일 제목</label><label class="ck"><input type="checkbox" id="brfMe"' + (c.meal ? " checked" : "") + '> 급식</label><label class="ck"><input type="checkbox" id="brfQu"' + (c.quote ? " checked" : "") + "> 쌤비 한마디</label>" + (window.TTLayers && TTLayers.hasGoogle() ? '<label class="ck" title="기본은 보내지 않아요 · 켜면 구글 일정 제목(이름은 가림)이 텔레그램으로 가요"><input type="checkbox" id="brfGg"' + (c.gg ? " checked" : "") + "> 구글 일정 제목</label>" : "") + "</div>"
       + skipList(c)
       + '<div class="r"><button type="button" class="btn primary" data-b="on">' + (c.on ? "💾 저장하고 다시 올리기" : "🔔 알림 켜기") + "</button>" + (connected(c) ? '<button type="button" class="btn" data-b="off">연결 끊기</button>' : "") + "</div>"
       + '<p class="msg">' + esc(stText(c)) + "</p></div>"
@@ -216,6 +218,7 @@
     var c = load(), u = $("#brfUrl").value.trim(), k = $("#brfKey").value.trim();
     c.url = u; c.key = k; c.am = $("#brfAm").value || DEF.am; c.pm = $("#brfPm").value || DEF.pm;
     c.titles = $("#brfTi").checked; c.meal = $("#brfMe").checked; c.quote = $("#brfQu").checked;
+    c.gg = !!($("#brfGg") && $("#brfGg").checked);
     return c;
   }
   function click(e){
