@@ -9,7 +9,7 @@
 (function(root){
   "use strict";
   if(root.TTLayers) return;
-  var SEL = "tt_layer_v1", HID = "tt_layer_hide", GE = "ttgc_ev", GU = "ttgc_u", APP = "ssamnote-gcal", ITER = 310000, IDLE = 10 * 60000, MINPW = 6;
+  var SEL = "tt_layer_v1", HID = "tt_layer_hide", GE = "ttgc_ev", GU = "ttgc_u", APP = "ssamnote-gcal", ITER = 310000, MINPW = 6;
   var enc = typeof TextEncoder !== "undefined" ? new TextEncoder() : null, dec = typeof TextDecoder !== "undefined" ? new TextDecoder() : null;
   var mem = null, timer = 0;
 
@@ -192,8 +192,10 @@
       return root.crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iter}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
     });
   }
-  function lock(){ mem = null; clearTimeout(timer); }
-  function touch(){ clearTimeout(timer); timer = setTimeout(lock, IDLE); }
+  var SK = "ttgc_s", KEEP = 8 * 3600000;   /* 이 탭(브라우저)을 닫을 때까지 · 최대 8시간 — 한 번 비밀번호를 넣으면 홈을 열 때마다 저절로 새로 받음 */
+  function lock(){ mem = null; clearTimeout(timer); try{ root.sessionStorage.removeItem(SK); }catch(e){} }
+  function touch(){ clearTimeout(timer); timer = setTimeout(lock, KEEP); try{ root.sessionStorage.setItem(SK, JSON.stringify({l: mem, at: Date.now()})); }catch(e){} }
+  (function restore(){ try{ var o = JSON.parse(root.sessionStorage.getItem(SK) || "null"); if(o && o.l && o.l.u && Date.now() - o.at < KEEP && !room() && LS(GU)){ mem = o.l; touch(); } else root.sessionStorage.removeItem(SK); }catch(e){} })();
   function unlocked(){ return !!mem; }
   var URLRE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{10,}\/exec$/;
   function storeLink(link, pass){
@@ -234,8 +236,10 @@
     if(!mem) return Promise.reject(new Error("잠겨 있어요. 비밀번호를 넣어 주세요."));
     touch(); return fetchRelay(mem).then(function(L){ return saveEv(L, "relay"); });
   }
-  /* 열려 있으면 5분마다 저절로 새로 받기 */
-  setInterval(function(){ if(mem && Date.now() - lastAt() > 5 * 60000 && root.document && root.document.visibilityState === "visible") refresh().catch(function(){}); }, 60000);
+  /* 열려 있으면 5분마다 · 홈을 열 때 저절로 새로 받기 */
+  function auto(min){ if(mem && Date.now() - lastAt() > min * 60000 && root.document && root.document.visibilityState === "visible") refresh().catch(function(){}); }
+  setInterval(function(){ auto(5); }, 60000);
+  if(root.document){ root.document.addEventListener("visibilitychange", function(){ auto(2); }); setTimeout(function(){ auto(2); }, 1500); }   /* 홈을 열 때·다시 돌아올 때 */
 
   /* ── 쌤 노트 → 구글 ── */
   function addUrl(it){
@@ -318,7 +322,7 @@
         + '<p>구글 캘린더 → ⚙️ 설정 → <b>가져오기/내보내기 → 내보내기</b>로 받은 압축 파일을 풀고, 안의 <b>.ics</b> 파일을 고르세요. (바뀐 일정은 다시 불러오면 새로 바뀌어요)</p>'
         + '<input type="file" data-f accept=".ics,text/calendar">'
         + '<details' + (link ? " open" : "") + '><summary>② 저절로 새로 받기 (선생님 본인 구글 앱스 스크립트)</summary><div class="bx" style="margin-top:6px">'
-        + (link ? '<p>🔒 중계 주소가 이 기기에 잠겨 있어요. ' + (unlocked() ? "지금 열려 있어요(10분)." : "새로 받으려면 비밀번호를 넣어 주세요.") + '</p><label>잠금 비밀번호<input type="password" data-pw autocomplete="current-password"></label><div class="acts"><button type="button" class="btn primary" data-go>↻ 지금 새로 받기</button><button type="button" class="btn" data-off>연결 끊기·일정 지우기</button></div>'
+        + (link ? '<p>🔒 중계 주소가 이 기기에 잠겨 있어요. ' + (unlocked() ? "지금 열려 있어요 — 이 브라우저를 닫을 때까지(최대 8시간) 홈을 열 때마다 저절로 새로 받아요." : "비밀번호를 한 번 넣으면 이 브라우저를 닫을 때까지 저절로 새로 받아요.") + '</p><label>잠금 비밀번호<input type="password" data-pw autocomplete="current-password"></label><div class="acts"><button type="button" class="btn primary" data-go>↻ 지금 새로 받기</button><button type="button" class="btn" data-off>연결 끊기·일정 지우기</button></div>'
           : '<p>구글의 비공개 주소는 브라우저가 직접 읽을 수 없어서, <b>내 구글 계정의 작은 중계</b>를 한 번 만들어요. 제목·날짜만 보내요.</p>'
             + '<ol style="margin:0 0 0 18px;font-size:13px;line-height:1.6"><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com ↗</a> 에서 새 프로젝트를 만들고 아래 글을 붙여 넣어요. <b>\'여기에-나만의-비밀문구\'</b>는 나만 아는 문구로 바꿔요.</li><li>배포 → 새 배포 → 유형 <b>웹 앱</b> → 실행: <b>나</b> / 액세스: <b>모든 사용자</b> → 배포(권한 허용)</li><li>나온 <b>웹 앱 URL</b>과 비밀문구를 아래에 넣어요.</li></ol>'
             + '<textarea readonly data-code></textarea><button type="button" class="btn" data-cp>스크립트 글 복사</button>'
@@ -368,6 +372,6 @@
     layer: sel, set: set, show: show, kindLayer: kindLayer, has: has, hidden: hidden, setHidden: setHidden, chipsHTML: chipsHTML, onClick: onClick,
     hasGoogle: hasGoogle, googleItems: googleItems, lastAt: lastAt, hasLink: hasLink, unlocked: unlocked, unlock: unlock, refresh: refresh, clear: clearGoogle,
     addUrl: addUrl, ic: ic, addToGoogle: addToGoogle, buildICS: buildICS, exportSchool: exportSchool, settings: settings, mask: mask, room: room,
-    _t: {parseICS: parseICS, fromRelay: fromRelay, addDay: addDay, expand: expand, URLRE: URLRE}
+    _t: {storeLink: storeLink, parseICS: parseICS, fromRelay: fromRelay, addDay: addDay, expand: expand, URLRE: URLRE}
   };
 })(typeof window !== "undefined" ? window : globalThis);
