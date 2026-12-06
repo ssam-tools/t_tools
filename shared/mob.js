@@ -262,8 +262,10 @@
     }).join("");
     h += '<section><h3>설정</h3><div class="g">'
       + [["short", "🧷", "바로가기"], ["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["help", "❓", "도움·의견"]].map(function(x){ return '<button type="button" data-mh="' + x[0] + '"><span>' + tIcon(null, x[1], 20) + "</span><b>" + x[2] + "</b></button>"; }).join("") + "</div></section>";
+    h += '<button type="button" class="mobCredit" data-mcredit title="제작 히스토리 보기">쌤 노트 v' + esc(TT.VERSION) + ' · 제작 jidangmath × Claude<span>무엇이 바뀌었나 ›</span></button>';   // v2.127.2 버전·히스토리는 전체 맨 아래에만 (홈·찾기에서는 뺌)
     return h;
   }
+  document.addEventListener("click", function(e){ var c = e.target.closest && e.target.closest("[data-mcredit]"); if(!c) return; e.preventDefault(); var cr = document.getElementById("sbCredit"); if(cr) cr.click(); });
   var nav = null, box = null;
   function drawHome(){
     if(!HOME) return;
