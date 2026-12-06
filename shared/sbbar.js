@@ -370,7 +370,7 @@
         var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date === td && !x.done) mN++; });
         var Yr0 = TT.store.get("tt_year_v1", null), ay0 = now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1;
         if(Yr0 && Array.isArray(Yr0.items)) Yr0.items.forEach(function(it){ if(it.d && !(Yr0.done || {})[ay0 + "|" + it.id] && (it.m <= 2 ? ay0 + 1 : ay0) + "-" + (it.m < 10 ? "0" : "") + it.m + "-" + (it.d < 10 ? "0" : "") + it.d === td) mN++; });
-        if(sN + mN + gN) out.push({k: "info", tag: "오늘 일정", t: "🏫 학교 " + sN + " · 🙋 내 일정 " + mN + (TTLayers.hasGoogle() ? " · 📅 구글 " + gN : "") + (!mN && !gN && sN ? " — 내 일정은 비어 있는 날이에요 🎉" : "")});
+        if(sN + mN + gN) out.push({k: "info", tag: "오늘 일정", t: "학교 " + sN + " · 내 일정 " + mN + (TTLayers.hasGoogle() ? " · 구글 " + gN : "") + (!mN && !gN && sN ? " — 내 일정은 비어 있는 날이에요" : "")});
       }catch(e){}
     }
     if(!c.off.tip){

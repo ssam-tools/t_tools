@@ -275,11 +275,19 @@
   }
 
   /* ── 칩 한 줄 (홈 달력 · 휴대폰 찾기가 함께 씀) ── */
+  /* 쌤 노트 선(線) 아이콘 세트(sbart.js)를 그대로 씀 — 이모지는 쓰지 않음 */
+  var IC = {   /* sbart.js 의 같은 이름 아이콘 — 아직 안 받아졌어도 같은 모양이 나오게 */
+    school: '<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M10 10h4"/>', pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+  function ic(n, sz){
+    if(root.TT_SBART && root.TT_SBART.icon){ var r = root.TT_SBART.icon(n, sz || 14); if(r) return r; }
+    return IC[n] ? '<svg viewBox="0 0 24 24" width="' + (sz || 14) + '" height="' + (sz || 14) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IC[n] + "</svg>" : "";
+  }
   function chipsHTML(){
     if(room()) return "";
-    var cur = hidden() ? "sch" : sel(), L = [["all", "전체"], ["sch", '<i class="e">🏫</i>학교'], ["me", '<i class="e">🙋</i>내 일정']]; if(hasGoogle()) L.push(["gg", '<i class="e">📅</i>구글']);
+    var cur = hidden() ? "sch" : sel(), L = [["all", "전체"], ["sch", ic("school") + "학교"], ["me", ic("pencil") + "내 일정"]]; if(hasGoogle()) L.push(["gg", ic("cloud") + "구글"]);
     return '<div class="lyChips" role="group" aria-label="일정 층">' + L.map(function(x){ return '<button type="button" data-ly="' + x[0] + '" class="ly-' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + x[1] + "</button>"; }).join("")
-      + '<button type="button" class="lyHide" data-lyhide aria-pressed="' + hidden() + '" title="화면 공유·공용 PC에서 내 일정·구글을 가려요" aria-label="내 일정 가리기">' + (hidden() ? "🙈" : "👁️") + "</button></div>";
+      + '<button type="button" class="lyHide" data-lyhide aria-pressed="' + hidden() + '" title="화면 공유·공용 PC에서 내 일정·구글을 가려요" aria-label="내 일정 가리기">' + ic("eye", 15) + "</button></div>";
   }
   /* 칩을 눌렀으면 처리하고 true */
   function onClick(el){
@@ -359,7 +367,7 @@
   root.TTLayers = {
     layer: sel, set: set, show: show, kindLayer: kindLayer, has: has, hidden: hidden, setHidden: setHidden, chipsHTML: chipsHTML, onClick: onClick,
     hasGoogle: hasGoogle, googleItems: googleItems, lastAt: lastAt, hasLink: hasLink, unlocked: unlocked, unlock: unlock, refresh: refresh, clear: clearGoogle,
-    addUrl: addUrl, addToGoogle: addToGoogle, buildICS: buildICS, exportSchool: exportSchool, settings: settings, mask: mask, room: room,
+    addUrl: addUrl, ic: ic, addToGoogle: addToGoogle, buildICS: buildICS, exportSchool: exportSchool, settings: settings, mask: mask, room: room,
     _t: {parseICS: parseICS, fromRelay: fromRelay, addDay: addDay, expand: expand, URLRE: URLRE}
   };
 })(typeof window !== "undefined" ? window : globalThis);

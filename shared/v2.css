@@ -1189,3 +1189,7 @@ html.mob .mobF .fev .ly.gg{background:#E6ECF5;color:#4A6288}html.mob .mobF .fev 
 html.mob .mobF .fev .cd.c-gg{background:#6B84A8}
 #sbSide .lyChips{gap:3px}#sbSide .lyChips button{padding:5px 7px;font-size:11px}#sbSide .lyChips .e{display:none}#sbSide .lyChips .lyHide{padding:4px 5px}
 .lyChips .e{font-style:normal;margin-right:2px}
+/* v2.116.1 칩·단추 아이콘은 쌤 노트 선 아이콘 (이모지 없음) */
+.lyChips button{display:inline-flex;align-items:center;gap:4px}.lyChips button svg{flex:none;display:block}
+.lyChips .lyHide{padding:4px 7px}#sbSide .lyChips button svg{display:none}#sbSide .lyChips .lyHide svg{display:block}
+#sbSide .fcGa{display:inline-flex;align-items:center}#sbSide .fcGa svg{display:block}
