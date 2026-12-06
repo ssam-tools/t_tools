@@ -170,7 +170,7 @@
     (function next(){
       if(i >= plans.length){
         var html = pages.join("");
-        if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML(kd.name + " 정답" + (kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : ""), "", answers.slice(a, a + 6), 6, true, ["회차 " + base + " 정답 " + (a / 6 + 1), cr]);
+        if(o.ans) for(var a = 0; a < answers.length; a += 6) html += sheetHTML((o.preAns || "") + kd.name + " 정답" + (kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : ""), "", answers.slice(a, a + 6), 6, true, ["회차 " + base + " 정답 " + (a / 6 + 1), cr]);
         return done(html, base);
       }
       progress(i + 1, plans.length);
@@ -187,7 +187,7 @@
         var per = lvs.length === 3 ? 4 : lvs.length === 5 ? 6 : lvs.length;
         if(o.lv !== "mix") per = Math.min(o.per, kd.cap(o.lv));
         var gt = kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : "";
-        pages.push(sheetHTML("🧩 " + kd.name + gt, (kd.hows && kd.hows[o.grade]) || kd.how, items, per, false, ["회차 " + base + "-" + (i + 1), cr])); i++; next();
+        pages.push(sheetHTML((o.pre || "🧩 ") + kd.name + gt, ((kd.hows && kd.hows[o.grade]) || kd.how) + (o.howAdd || ""), items, per, false, ["회차 " + base + "-" + (i + 1), cr])); i++; next();
       }, 30);
     })();
   }
@@ -245,9 +245,10 @@
     if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false, ["", o.credit ? CREDIT : ""]) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true, ["", o.credit ? CREDIT : ""]) : "")); }));
     var go = btn("🖨 만들어 인쇄", "primary", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); var oo = {}; for(k in o) oo[k] = o[k]; oo.seed = seedTxt ? Math.max(1, +seedTxt) : 0; go.disabled = true; build(oo, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
+    if(K.PRINT.event) foot.insertBefore(btn("📦 행사 꾸러미", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.event(); }), foot.firstChild.nextSibling);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }
-  K.PRINT = {open: openPrint, build: build, plan: plan, kinds: KINDS, out: out, groups: GROUPS, icons: KICON};   // 다른 파일(g_print2·3)이 종류·묶음을 더함
+  K.PRINT = {open: openPrint, build: build, plan: plan, kinds: KINDS, out: out, groups: GROUPS, icons: KICON, sheet: sheetHTML, figure: figure, credit: CREDIT, gname: gname, LV: LV};   // 다른 파일(g_print2·3)이 종류·묶음을 더함
 
   K.NONO = {make: makeNono, solvable: fromSol, pics: PICS};
 
