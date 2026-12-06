@@ -163,28 +163,33 @@
     var S = window.TT_SBSIDE; if(!S || !S.month) return "";
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + mo.off, 1), L = [];
     try{ L = S.month(D); }catch(e){}
-    var by = {}, mk0 = ymd(D).slice(0, 7);
+    var by = {}, mk0 = ymd(D).slice(0, 7), G = myGrades(), rank = {me: 0, gg: 0, off: 1, sch: 1, bd: 2};
     L.forEach(function(x){ var a = x.rg ? x.rg.d : x.d, z = x.rg ? x.rg.to : x.d; for(var c = a, g = 0; c <= z && g < 62; c = addD(c, 1), g++){ if(c.slice(0, 7) === mk0) (by[c] = by[c] || []).push(x); } });
-    var h = '<section class="fc fmon"><h4><button type="button" class="fmT" data-mmo2="tog" aria-expanded="' + mo.open + '">' + icon("calendar", 16) + " " + (mo.off ? (D.getMonth() + 1) + "월" : "이번 달") + " 일정 <em>" + L.length + "</em><i>" + (mo.open ? "▴" : "▾") + "</i></button></h4>";
-    if(!mo.open) return h + "</section>";
-    h += '<div class="fmN"><button type="button" data-mmo2="-1" aria-label="이전 달">‹</button><b>' + D.getFullYear() + "년 " + (D.getMonth() + 1) + '월</b><button type="button" data-mmo2="1" aria-label="다음 달">›</button>' + (mo.off ? '<button type="button" class="tdb" data-mmo2="0">오늘</button>' : "") + "</div>";
-    h += '<div class="fmG">' + DOW.split("").map(function(x, i){ return '<span class="hd' + (i === 0 ? " su" : i === 6 ? " sa" : "") + '">' + x + "</span>"; }).join("");
-    for(var i = 0; i < D.getDay(); i++) h += "<span></span>";
-    var last = new Date(D.getFullYear(), D.getMonth() + 1, 0).getDate();
-    for(var dd = 1; dd <= last; dd++){
-      var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = by[k] || [], kinds = {}; X.forEach(function(x){ kinds[x.k] = 1; });
-      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === mo.pick ? " pk" : "") + (k < td ? " past" : "") + '" data-mmo2="d:' + k + '">' + dd + '<span class="dots">'
-        + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
-    }
-    h += "</div>";
-    var rows, head, G = myGrades(), rank = {me: 0, gg: 0, off: 1, sch: 1, bd: 2};
-    if(mo.pick){ rows = (by[mo.pick] || []).slice(); head = md(mo.pick); }
-    else{ var from = mo.off === 0 ? td : ""; rows = L.filter(function(x){ return !from || (x.rg ? x.rg.to : x.d) >= from; }); head = mo.off < 0 ? "이 달 일정" : mo.off ? "이 달 할 일" : "이번 달 남은 일"; }
+    var rows, head, e7 = addD(td, 6);
+    if(mo.open && mo.pick){ rows = (by[mo.pick] || []).slice(); head = md(mo.pick); }
+    else{ rows = L.filter(function(x){ var z = x.rg ? x.rg.to : x.d; return mo.off === 0 ? z > e7 : true; }); head = mo.off < 0 ? "이 달 일정" : mo.off ? "이 달 할 일" : "이번 주 이후"; }   // 이번 달은 위 '이번 주 일정'과 겹치지 않게 그다음부터
     rows.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : (rank[a.k] || 0) - (rank[b.k] || 0); });
-    h += '<div class="fmL"><div class="lh"><span>' + esc(head) + "</span>" + (mo.pick ? '<button type="button" data-mmo2="x" aria-label="날짜 선택 해제">✕</button>' : "") + "</div>"
-      + (rows.length ? rows.slice(0, mo.pick ? 20 : 12).map(function(x){
-          return evRow({d: x.rg ? x.rg.d : x.d, to: x.rg ? x.rg.to : x.d, t: x.t, src: x.k === "me" ? "ly:me" : x.k === "gg" ? "ly:gg" : ""}, td, G, true); }).join("") + (!mo.pick && rows.length > 12 ? '<div class="fmMore">… ' + (rows.length - 12) + "개 더 — 날짜를 눌러 보세요</div>" : "") : none(mo.pick ? "이 날은 일정이 없어요." : "남은 일정이 없어요."))
-      + (plusOn() ? '<button type="button" class="fmAdd" data-mmo2="add">＋ ' + (mo.pick ? md(mo.pick) + " 일정 넣기" : "일정 넣기") + "</button>" : "") + "</div></section>";
+    var mlabel = mo.off ? (D.getMonth() + 1) + "월" : "이번 달";
+    var h = '<section class="fc fmon"><h4>' + icon("calendar", 16) + " " + mlabel + " 일정" + '<button type="button" data-mmo2="tog" aria-expanded="' + mo.open + '">' + (mo.open ? "달력 접기 ▴" : "달력 보기 ▾") + "</button></h4>";
+    if(mo.open){
+      h += '<div class="fmN"><button type="button" data-mmo2="-1" aria-label="이전 달">‹</button><b>' + D.getFullYear() + "년 " + (D.getMonth() + 1) + '월</b><button type="button" data-mmo2="1" aria-label="다음 달">›</button>' + (mo.off ? '<button type="button" class="tdb" data-mmo2="0">오늘</button>' : "") + "</div>";
+      h += '<div class="fmG">' + DOW.split("").map(function(x, i){ return '<span class="hd' + (i === 0 ? " su" : i === 6 ? " sa" : "") + '">' + x + "</span>"; }).join("");
+      for(var i = 0; i < D.getDay(); i++) h += "<span></span>";
+      var last = new Date(D.getFullYear(), D.getMonth() + 1, 0).getDate();
+      for(var dd = 1; dd <= last; dd++){
+        var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = by[k] || [], kinds = {}; X.forEach(function(x){ kinds[x.k] = 1; });
+        h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === mo.pick ? " pk" : "") + (k < td ? " past" : "") + '" data-mmo2="d:' + k + '">' + dd + '<span class="dots">'
+          + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
+      }
+      h += "</div>";
+    }
+    var cap = mo.open && mo.pick ? 20 : 5;
+    h += '<div class="fmL">' + (mo.open ? '<div class="lh"><span>' + esc(head) + "</span>" + (mo.pick ? '<button type="button" data-mmo2="x" aria-label="날짜 선택 해제">✕</button>' : "") + "</div>" : "")
+      + (rows.length ? '<div class="fev">' + rows.slice(0, cap).map(function(x){
+          return evRow({d: x.rg ? x.rg.d : x.d, to: x.rg ? x.rg.to : x.d, t: x.t, src: x.k === "me" ? "ly:me" : x.k === "gg" ? "ly:gg" : ""}, td, G, true); }).join("") + "</div>"
+          + (rows.length > cap ? '<button type="button" class="fcMore" data-mmo2="tog">+ ' + (rows.length - cap) + "개 더 — 달력에서 날짜별로 보기</button>" : "")
+        : none(mo.open && mo.pick ? "이 날은 일정이 없어요." : mo.off === 0 ? "이번 주 이후 이번 달 일정이 없어요." : "일정이 없어요."))
+      + (mo.open && plusOn() ? '<button type="button" class="fmAdd" data-mmo2="add">＋ ' + (mo.pick ? md(mo.pick) + " 일정 넣기" : "일정 넣기") + "</button>" : "") + "</div></section>";
     return h;
   }
   document.addEventListener("click", function(e){
@@ -262,7 +267,7 @@
     }).join("");
     h += '<section><h3>설정</h3><div class="g">'
       + [["short", "🧷", "바로가기"], ["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["help", "❓", "도움·의견"]].map(function(x){ return '<button type="button" data-mh="' + x[0] + '"><span>' + tIcon(null, x[1], 20) + "</span><b>" + x[2] + "</b></button>"; }).join("") + "</div></section>";
-    h += '<button type="button" class="mobCredit" data-mcredit title="제작 히스토리 보기">쌤 노트 v' + esc(TT.VERSION) + ' · 제작 jidangmath × Claude<span>무엇이 바뀌었나 ›</span></button>';   // v2.127.2 버전·히스토리는 전체 맨 아래에만 (홈·찾기에서는 뺌)
+    h += '<button type="button" class="mobCredit" data-mcredit title="제작 히스토리 보기">쌤 노트 v' + esc(TT.VERSION) + ' · 제작 jidangmath × Claude</button>';   // v2.127.2 버전·히스토리는 전체 맨 아래에만 (홈·찾기에서는 뺌)
     return h;
   }
   document.addEventListener("click", function(e){ var c = e.target.closest && e.target.closest("[data-mcredit]"); if(!c) return; e.preventDefault(); var cr = document.getElementById("sbCredit"); if(cr) cr.click(); });
