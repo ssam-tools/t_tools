@@ -1246,3 +1246,23 @@ html.mob #mobNav .mobPlus span{display:grid;place-items:center;width:46px;height
 .mobF .fmL .lh button{border:0;background:transparent;color:var(--t-faint);font-size:14px;cursor:pointer;padding:4px 8px}
 .mobF .fmMore{font-size:12.5px;color:var(--t-sub);padding:6px 0}
 .mobF .fmAdd{width:100%;margin-top:8px;border:1px dashed var(--t-accent);background:var(--t-accent-soft);color:var(--t-ink);font:inherit;font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer}
+
+/* v2.125 반복 · 복사 */
+#sbSide .qaS{flex:1 1 100%;min-width:0;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:12px;padding:4px;border-radius:9px}
+.mobSh .qaS{flex:1 1 100%;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:16px;padding:10px;border-radius:12px}
+#sbSide .sdL .li.fc:hover .fcGa[data-qcp],#sbSide .sdL .li.fc:focus-within .fcGa[data-qcp]{visibility:visible}
+#sbSide .fcGa[data-qcp]{font-size:13px}
+#qaCp{border:0;border-radius:16px;padding:0;width:min(380px,94vw);box-shadow:0 18px 50px rgba(20,40,70,.28);background:var(--t-card,#fff);color:var(--t-ink,#1f2a37);font-family:var(--t-font)}
+#qaCp::backdrop{background:rgba(20,30,45,.35)}
+#qaCp .qaCf{display:flex;flex-direction:column;gap:10px;padding:18px}
+#qaCp small{color:var(--t-sub,#5b6775)}
+#qaCp label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--t-sub,#5b6775)}
+#qaCp input,#qaCp select{border:1px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);color:var(--t-ink,#1f2a37);font:inherit;font-size:15px;padding:9px;border-radius:10px}
+#qaCp .qaP{font-size:13px;font-weight:600;margin:0}
+#qaCp .qaA{display:flex;gap:8px;flex-wrap:wrap}
+#qaCp .qaA button{border:1px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);color:inherit;font:inherit;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer}
+#qaCp .qaA .p{background:var(--t-accent,#2f6fb5);border-color:transparent;color:#fff;font-weight:700}
+#qaCp .qaA .w{color:#D9483B}
+#sbSide .qaR{flex-wrap:wrap}
+#sbSide .qaI{flex:1 1 100%}
+#sbSide .qaS{flex:1 1 0;min-width:0}

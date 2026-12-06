@@ -48,6 +48,27 @@
   function layer(){ var v = ""; try{ v = root.localStorage.getItem(LYK) || ""; }catch(e){} return v === "gg" ? "gg" : "me"; }
   function setLayer(v){ try{ root.localStorage.setItem(LYK, v === "gg" ? "gg" : "me"); }catch(e){} }
 
+  /* ── 반복 (v2.125): 매주 · 격주 · 매월 — 처음 날짜 포함 n번(최대 20). 매월은 그 달에 없는 날(31일 등)이면 달 마지막 날 ── */
+  var REPS = [["", "반복 안 함"], ["w4", "매주 4번"], ["w8", "매주 8번"], ["b4", "격주 4번"], ["m3", "매월 3번"], ["m6", "매월 6번"]];
+  function repeatDates(date, code){
+    var m = /^([wbm])(\d{1,2})$/.exec(code || ""); if(!m) return [date];
+    var n = Math.min(20, Math.max(1, +m[2])), a = String(date).split("-").map(Number), out = [];
+    for(var i = 0; i < n; i++){
+      var d;
+      if(m[1] === "m"){ var mm = a[1] - 1 + i, y = a[0] + Math.floor(mm / 12), mo = mm % 12, last = new Date(y, mo + 1, 0).getDate(); d = new Date(y, mo, Math.min(a[2], last)); }
+      else d = new Date(a[0], a[1] - 1, a[2] + i * (m[1] === "w" ? 7 : 14));
+      out.push(ymd(d));
+    }
+    return out;
+  }
+  function repLabel(code){ for(var i = 0; i < REPS.length; i++) if(REPS[i][0] === code) return REPS[i][1]; return ""; }
+  function repSelect(cur){ return '<select class="qaS" aria-label="반복" title="반복">' + REPS.map(function(r){ return '<option value="' + r[0] + '"' + (r[0] === (cur || "") ? " selected" : "") + ">" + r[1] + "</option>"; }).join("") + "</select>"; }
+  function addMany(o, dates){                                                // 같은 일정을 여러 날에 (묶음 id 로 한 번에 지울 수 있음)
+    var rep = dates.length > 1 ? "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4) : "", ids = [];
+    dates.forEach(function(d){ var it = add({text: o.text, date: d, time: o.time, rep: rep}); if(it) ids.push(it.id); });
+    return ids;
+  }
+
   /* ── 저장 / 되돌리기 ── */
   function loadM(){ var M = TT.store.get(MK, null); return M && Array.isArray(M.items) ? M : {items: []}; }
   function add(o){                                                         // o: {text, date, time, layer, rep}
@@ -68,19 +89,19 @@
     opt = opt || {}; var P = parse(txt, opt.date);
     if(opt.time && !P.time) P.time = opt.time;                              // 시간 칸에서 고른 시간
     if(!P.text){ return {ok: false, msg: "일정 제목을 적어 주세요"}; }
-    var ly = opt.layer || layer(), it = add({text: P.text, date: P.date, time: P.time});
+    var ly = opt.layer || layer(), dates = repeatDates(P.date, opt.rep), ids = addMany({text: P.text, time: P.time}, dates), it = ids.length ? {id: ids[0]} : null;
     if(!it) return {ok: false, msg: "저장하지 못했어요"};
     if(ly === "gg" && root.TTLayers && TTLayers.addToGoogle && !(TT.classroom)){ TTLayers.addToGoogle({d: P.date, to: P.date, t: P.text, tm: P.time}); }
-    var msg = "✓ " + label(P.date, P.time) + " " + P.text + (ly === "gg" ? " · 구글 창도 열었어요" : "");
-    TT.ui.toast(msg, function(){ undo([it.id]); });
-    return {ok: true, item: it, msg: msg, parsed: P};
+    var msg = "✓ " + label(P.date, P.time) + " " + P.text + (ids.length > 1 ? " · " + repLabel(opt.rep) + " (" + ids.length + "개)" : "") + (ly === "gg" ? " · 구글 창은 첫 날만 열었어요" : "");
+    TT.ui.toast(msg, function(){ undo(ids); });
+    return {ok: true, item: it, ids: ids, msg: msg, parsed: P};
   }
   /* 입력하는 동안 보여 줄 미리보기 글 */
   function preview(txt, opt){
     opt = opt || {}; var v = String(txt || "").trim(); if(!v) return "";
     var P = parse(v, opt.date); if(opt.time && !P.time) P.time = opt.time;
     if(!P.text) return "제목도 적어 주세요";
-    return "→ " + label(P.date, P.time) + " · " + P.text + (P.found.date ? "" : "  (날짜 말이 없어 고른 날로)");
+    return "→ " + label(P.date, P.time) + " · " + P.text + (opt.rep ? " · " + repLabel(opt.rep) : "") + (P.found.date ? "" : "  (날짜 말이 없어 고른 날로)");
   }
 
   /* ── PC 달력 아래 입력줄 HTML (sbside 가 붙임) ── */
@@ -89,27 +110,51 @@
     return '<form class="qaF" data-qa autocomplete="off" aria-label="일정 빠르게 넣기">'
       + '<div class="qaR"><input class="qaI" type="text" maxlength="100" placeholder="일정 적고 Enter" title="예: 금요일 3시 교직원회의 · 3교시 시험 감독" aria-label="일정" value="' + esc(st.v || "") + '">'
       + (st.dateField ? '<input class="qaD" type="date" aria-label="날짜 (문장에 날짜 말이 없을 때)" title="날짜 (문장에 날짜 말이 없을 때)" value="' + esc(st.date || "") + '">' : "")
-      + '<input class="qaT" type="time" aria-label="시간 (선택)" title="시간 (선택)" value="' + esc(st.tm || "") + '"><button type="submit" class="qaB" aria-label="일정 넣기" title="넣기">＋</button></div>'
+      + repSelect(st.rp) + '<input class="qaT" type="time" aria-label="시간 (선택)" title="시간 (선택)" value="' + esc(st.tm || "") + '"><button type="submit" class="qaB" aria-label="일정 넣기" title="넣기">＋</button></div>'
       + '<div class="qaC" role="group" aria-label="어디에 넣을까요">' + layers().map(function(x){
           return '<button type="button" data-qly="' + x.k + '"' + (x.ok ? "" : " disabled") + ' aria-pressed="' + (x.ok && x.k === ly) + '" title="' + esc(x.tip || "") + '">' + esc(x.t) + "</button>"; }).join("") + "</div>"
       + '<div class="qaP" aria-live="polite">' + esc(st.v ? preview(st.v, st) : "") + "</div></form>";
   }
   /* 휴대폰 ＋ 창처럼 따로 쓰는 입력창: el 안에 그리고, 쓰기·칩·Enter 를 처리. opt: {date, onDone(결과)} */
   function mount(el, opt){
-    opt = opt || {}; var S = {v: "", tm: "", date: opt.date || ymd(new Date()), dateField: true};
+    opt = opt || {}; var S = {v: "", tm: "", rp: "", date: opt.date || ymd(new Date()), dateField: true};
     function draw(focus){
       el.innerHTML = formHTML(S); var i = el.querySelector(".qaI");
       if(i && focus){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
     }
-    function prev(){ var p = el.querySelector(".qaP"); if(p) p.textContent = S.v ? preview(S.v, {date: S.date, time: S.tm}) : ""; }
-    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else return; prev(); });
+    function prev(){ var p = el.querySelector(".qaP"); if(p) p.textContent = S.v ? preview(S.v, {date: S.date, time: S.tm, rep: S.rp}) : ""; }
+    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else if(c.contains("qaS")) S.rp = e.target.value; else return; prev(); });
     el.addEventListener("click", function(e){ var b = e.target.closest("[data-qly]"); if(!b) return; if(b.disabled){ TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; } setLayer(b.getAttribute("data-qly")); draw(true); });
     el.addEventListener("submit", function(e){
-      e.preventDefault(); var r = submit(S.v, {date: S.date, time: S.tm});
+      e.preventDefault(); var r = submit(S.v, {date: S.date, time: S.tm, rep: S.rp});
       if(!r.ok){ TT.ui.toast(r.msg); return; }
       if(opt.onDone) opt.onDone(r);
     });
     draw(true); return {draw: draw};
   }
-  root.TTQEvent = {mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
+  /* 일정 하나를 다른 날로 복사 · 반복해서 넣기 (+ 반복 묶음 한 번에 지우기). 내 일정(내 할 일 항목)만 */
+  function copyDialog(id, done){
+    var M = loadM(), x = M.items.filter(function(y){ return y.id === id; })[0]; if(!x || !x.date) return;
+    var title = String(x.text || "").replace(/^\d{2}:\d{2}\s/, ""), grp = x.rep ? M.items.filter(function(y){ return y.rep === x.rep; }) : [];
+    var d = document.getElementById("qaCp"); if(d){ try{ d.close(); }catch(e){} d.remove(); }
+    d = document.createElement("dialog"); d.id = "qaCp"; d.setAttribute("aria-label", "일정 복사·반복");
+    d.innerHTML = '<form method="dialog" class="qaCf"><b>' + esc((x.time ? x.time + " " : "") + title) + '</b><small>' + esc(label(x.date, "")) + ' 일정을 다른 날에도 넣어요</small>'
+      + '<label>복사할 첫 날<input type="date" class="qaD" value="' + esc(x.date) + '"></label><label>반복' + repSelect("") + '</label><p class="qaP"></p>'
+      + '<div class="qaA"><button type="submit" value="ok" class="p">넣기</button>' + (grp.length > 1 ? '<button type="button" data-qrm class="w">이 반복 ' + grp.length + '개 모두 지우기</button>' : "") + '<button type="submit" value="no">닫기</button></div></form>';
+    document.body.appendChild(d);
+    var dt = d.querySelector(".qaD"), sl = d.querySelector(".qaS"), pv = d.querySelector(".qaP");
+    function pp(){ var L = repeatDates(dt.value || x.date, sl.value); pv.textContent = "→ " + L.slice(0, 4).map(function(q){ return label(q, ""); }).join(", ") + (L.length > 4 ? " … 모두 " + L.length + "개" : ""); }
+    dt.addEventListener("input", pp); sl.addEventListener("input", pp); pp();
+    d.addEventListener("click", function(e){
+      if(e.target === d){ d.close(); return; }
+      if(e.target.closest("[data-qrm]")){ var ids = grp.map(function(y){ return y.id; }), keep = grp.slice(); undo(ids); d.close(); TT.ui.toast("반복 " + ids.length + "개를 지웠어요", function(){ var M2 = loadM(); keep.forEach(function(y){ M2.items.push(y); }); TT.store.set(MK, M2); try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e2){} }); }
+    });
+    d.addEventListener("close", function(){
+      var ok = d.returnValue === "ok"; d.remove(); if(!ok) return;
+      var L = repeatDates(dt.value || x.date, sl.value), ids = addMany({text: title, time: x.time || ""}, L);
+      if(ids.length){ TT.ui.toast("✓ " + label(L[0], x.time || "") + " " + title + (ids.length > 1 ? " 외 " + (ids.length - 1) + "개" : ""), function(){ undo(ids); }); if(done) done(L[0]); }
+    });
+    d.showModal();
+  }
+  root.TTQEvent = {copyDialog: copyDialog, repeatDates: repeatDates, mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
 })(window);

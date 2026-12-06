@@ -210,6 +210,7 @@
       + (noDate ? "" : '<span class="dt0">' + (left === 0 ? "오늘" : dt) + "</span>")
       + '<span class="tx">' + esc(x.t) + (noDate && x.rg ? ' <em class="rg">' + TT.cal.when(x.rg, {dow: false}) + "</em>" : "") + "</span>"
       + (g || x.k === "gg" || !window.TTLayers || TTLayers.room() ? "" : '<button type="button" class="fcGa" data-gadd="' + i + '" title="구글 캘린더에 추가" aria-label="' + esc(x.t) + ' 구글 캘린더에 추가">' + TTLayers.ic("calendar", 13) + "</button>")
+      + (g || !x.todo || !window.TTQEvent ? "" : '<button type="button" class="fcGa" data-qcp="' + esc(x.todo) + '" title="다른 날로 복사 · 반복" aria-label="' + esc(x.t) + ' 복사·반복">⧉</button>')
       + (g ? "" : '<button type="button" class="fcSt' + (on ? " on" : "") + '" data-fstar="' + i + '" aria-pressed="' + on + '" title="중요 표시">★</button>') + "</div>";
   }
   function finish(x){
@@ -226,10 +227,10 @@
     return L.filter(function(x){ return (x.rg ? x.rg.to : x.d) >= td && isGone(x); }).map(function(x){ return {key: keyOf(x), label: x.t, sub: x.rg ? TT.cal.when(x.rg, {dow: false}) : TT.cal.when({d: x.d, to: x.d}, {dow: false})}; });
   });
   /* v2.123 (PLAN_빠른일정) 달력 아래 빠른 입력줄: 문장 + 시간(선택) + 층 칩. 고른 날(없으면 오늘, 문장에 날짜 말이 있으면 그 날) */
-  var qa = {v: "", tm: "", f: false};
+  var qa = {v: "", tm: "", rp: "", f: false};
   function qaOn(){ return window.TTQEvent && !TT.classroom && !(window.TTLayers && TTLayers.room()); }
-  function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, date: st.pick || ymd(new Date())}) : ""; }
-  function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm}) : ""; }
+  function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, rp: qa.rp, date: st.pick || ymd(new Date())}) : ""; }
+  function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm, rep: qa.rp}) : ""; }
   function calHTML(){
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
     L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
@@ -297,19 +298,20 @@
     if(!side){
       side = document.createElement("aside"); side.id = "sbSide"; side.setAttribute("aria-label", "오늘 한눈에");
       document.body.appendChild(side);
-      side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } });
+      side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaS")){ qa.rp = e.target.value; qaPrev(); } });
       side.addEventListener("focusin", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) qa.f = true; });
       side.addEventListener("focusout", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) setTimeout(function(){ if(!side.contains(document.activeElement) || !document.activeElement.classList.contains("qaI")) qa.f = false; }, 0); });
       side.addEventListener("submit", function(e){
         if(!e.target.hasAttribute("data-qa")) return; e.preventDefault();
         if(!window.TTQEvent) return;
-        var r = TTQEvent.submit(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm});
+        var r = TTQEvent.submit(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm, rep: qa.rp});
         if(!r.ok){ TT.ui.toast(r.msg); return; }
-        qa.v = ""; qa.tm = ""; qa.f = true; if(r.parsed && r.parsed.date) st.pick = r.parsed.date;   // 넣은 날을 보여 줌
+        qa.v = ""; qa.tm = ""; qa.rp = ""; qa.f = true; if(r.parsed && r.parsed.date) st.pick = r.parsed.date;   // 넣은 날을 보여 줌
         var dm = new Date(); if(r.parsed){ var py = +r.parsed.date.slice(0, 4), pm = +r.parsed.date.slice(5, 7); st.mon = (py - dm.getFullYear()) * 12 + (pm - 1 - dm.getMonth()); }
         paint();
       });
       side.addEventListener("click", function(e){
+        var qc = e.target.closest("[data-qcp]"); if(qc){ if(window.TTQEvent) TTQEvent.copyDialog(qc.getAttribute("data-qcp")); return; }
         var ql = e.target.closest("[data-qly]"); if(ql){ if(window.TTQEvent && !ql.disabled){ TTQEvent.setLayer(ql.getAttribute("data-qly")); qa.f = true; paint(); } else TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; }
         if(window.TTLayers && TTLayers.onClick(e.target)){ st.pick = ""; paint(); return; }                    // v2.116 층 칩
         var ga = e.target.closest("[data-gadd]"); if(ga){ var gx = shown[+ga.getAttribute("data-gadd")]; if(gx && window.TTLayers) TTLayers.addToGoogle({d: gx.rg ? gx.rg.d : gx.d, to: gx.rg ? gx.rg.to : gx.d, t: gx.t}); return; }   // v2.116 구글 캘린더에 추가
