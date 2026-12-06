@@ -29,7 +29,8 @@
   .g th,.g td{border-bottom:1px solid #eef1f4;padding:3px 6px;text-align:center;white-space:nowrap}
   .g thead th{position:sticky;top:0;background:#f7f9fb;z-index:2;font-size:12.5px;border-bottom:1px solid var(--line)}
   .g thead th small{display:block;font-weight:400;color:var(--sub)}
-  .g td.nm{text-align:left;font-weight:700}
+  .g td.nm{text-align:left;font-weight:700;font-size:var(--stu-name-row)}
+  .g td.sno{color:var(--sub);font-size:var(--stu-no-row)}
   .g tr.ab td{opacity:.45}
   .lv{display:inline-flex;gap:2px}
   .lv button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 7px;cursor:pointer;color:var(--sub);min-width:30px}
@@ -60,6 +61,7 @@
   #prt .pb{display:flex;gap:8px;margin-bottom:8px}
   @media print{ body > *:not(#prt){display:none!important} #prt{position:static;padding:0} #prt .pb{display:none} }
 </style>
+<link rel="stylesheet" href="../../shared/stu.css">
 </head>
 <body>
 <header>
@@ -139,7 +141,7 @@
         return '<td><span class="lv">' + opts.map(function(o, j){ var val = a.mode === "score" ? o : o; return '<button type="button" data-no="' + s.no + '" data-i="' + i + '" data-v="' + esc(val) + '" aria-pressed="' + (String(v[i]) === String(val)) + '" title="' + esc(a.levels[j] || "") + (it.desc && it.desc[j] ? " · " + esc(it.desc[j]) : "") + '">' + esc(a.mode === "score" ? o : o) + "</button>"; }).join("") + "</span></td>";
       }).join("");
       var t = total(a, r);
-      return '<tr class="' + (r.ab ? "ab" : "") + '"><td>' + s.no + '</td><td class="nm">' + esc(s.name || "") + (GM ? (function(gi){ return gi < 0 ? "" : ' <small style="font-weight:800;color:' + TT.groups.color(gi) + '">' + TT.groups.name(gi) + "</small>"; })(TT.groups.of(cls.id, s.no)) : "") + "</td>" + cells + '<td class="tot">' + (t == null ? "" : t) + '</td><td><input class="obs" data-no="' + s.no + '" maxlength="300" value="' + esc(r.obs || "") + '" placeholder="예: 두 가지 풀이를 비교해 설명함"></td><td><button type="button" class="abb" data-ab="' + s.no + '" aria-pressed="' + !!r.ab + '">결시</button></td></tr>';
+      return '<tr class="' + (r.ab ? "ab" : "") + '"><td class="sno">' + s.no + '</td><td class="nm">' + esc(s.name || "") + (GM ? (function(gi){ return gi < 0 ? "" : ' <small style="font-weight:800;color:' + TT.groups.color(gi) + '">' + TT.groups.name(gi) + "</small>"; })(TT.groups.of(cls.id, s.no)) : "") + "</td>" + cells + '<td class="tot">' + (t == null ? "" : t) + '</td><td><input class="obs" data-no="' + s.no + '" maxlength="300" value="' + esc(r.obs || "") + '" placeholder="예: 두 가지 풀이를 비교해 설명함"></td><td><button type="button" class="abb" data-ab="' + s.no + '" aria-pressed="' + !!r.ab + '">결시</button></td></tr>';
     }).join("");
     m.innerHTML = '<div class="tw"><table class="g"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div><div class=\"stat\" id=\"stat\"></div>";
     stat();

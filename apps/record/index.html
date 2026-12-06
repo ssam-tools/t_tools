@@ -211,7 +211,7 @@
   .tiles b{display:block;font-size:clamp(17px,3.2vh,26px);color:var(--ink)}.tiles .bad b{color:var(--danger)}.tiles .ok b{color:var(--ok)}
   .dgrid{flex:1;min-height:0;overflow:auto;display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:minmax(40px,1fr)}
   .dgrid button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;padding:2px;min-width:0}
-  .dgrid button b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgrid small{font-size:11.5px;color:var(--sub)}
+  .dgrid button{position:relative}.dgrid button i{position:absolute;left:5px;top:2px;font-style:normal;font-size:var(--stu-no);color:var(--sub)}.dgrid button b{font-size:var(--stu-name-row);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgrid small{font-size:11.5px;color:var(--sub)}
   .dgrid .ok{background:var(--ok-soft);border-color:var(--ok)}.dgrid .mid{background:var(--star-soft);border-color:#e0a100}.dgrid .bad{background:var(--danger-soft);border-color:var(--danger)}.dgrid .skip{opacity:.55}
   .dueacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #views{display:none}
@@ -233,6 +233,7 @@
     header .bar{flex-wrap:wrap;gap:6px}#clsSel{flex:1;min-width:0;width:0}header .bar .seg{order:5;width:100%}header .bar .seg button{flex:1}header .bar .btn{padding:5px 9px;font-size:13px}#areas button{padding:5px 7px;font-size:12.5px}
   }
 </style>
+<link rel="stylesheet" href="../../shared/stu.css">
 </head>
 <body>
 <header>
@@ -547,7 +548,7 @@
     $("dgrid").innerHTML = stus().map(function(s, i){
       var c = ready(by[stuKey(s)] || [])[area], v = verdict(s, area); t[v.st]++; if(c < D.few) t.few++;
       var cl = v.st === "확정" ? "ok" : v.st === "작성 중" ? "mid" : v.st === "점검 필요" ? "bad" : v.st === "비워 둠" ? "skip" : "";
-      return '<button type="button" class="' + cl + '" data-i="' + i + '" title="' + esc(s.no + "번 " + (s.name || "") + " · 근거 " + c + "건 · " + v.st) + '"><b>' + s.no + " " + esc(s.name || "") + "</b><small>" + (v.st === "없음" ? "" : v.st + " · ") + "근거 " + c + "</small></button>";
+      return '<button type="button" class="' + cl + '" data-i="' + i + '" title="' + esc(s.no + "번 " + (s.name || "") + " · 근거 " + c + "건 · " + v.st) + '"><i>' + s.no + "</i><b>" + esc(s.name || "") + "</b><small>" + (v.st === "없음" ? "" : v.st + " · ") + "근거 " + c + "</small></button>";
     }).join("");
     var left = stus().length - t["확정"] - t["비워 둠"];
     $("tiles").innerHTML = [[t.few, "기록 적은 학생", t.few ? "bad" : "ok"], [t["확정"], "확정", "ok"], [t["작성 중"], "작성 중", ""], [t["점검 필요"], "점검 필요", t["점검 필요"] ? "bad" : ""], [left, "확정까지 남음", left ? "" : "ok"]].map(function(x){ return '<div class="' + x[2] + '"><b>' + x[0] + "</b>" + x[1] + "</div>"; }).join("");

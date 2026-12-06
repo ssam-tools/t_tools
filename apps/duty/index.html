@@ -55,7 +55,7 @@
   .clean{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px dashed #e8b4ad;background:#fff7f5;border-radius:14px;padding:6px 10px;min-height:44px}
   .clean .ch{font-weight:800;color:#b3261e;margin-right:4px}
   .clean .cs{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #f0c4be;border-radius:12px;padding:3px 4px 3px 10px;font-size:14px}
-  .clean .cs b{font-size:16px}.clean .cs small{color:var(--sub);font-size:12px}
+  .clean .cs b{font-size:var(--stu-name-row)}.clean .cs b i{font-style:normal;font-weight:400;color:var(--sub);font-size:var(--stu-no-row);margin-right:4px}.clean .cs small{color:var(--sub);font-size:12px}
   .clean .cs button{border:0;border-radius:9px;background:#2d8a5b;color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:4px 9px;cursor:pointer}
   .clean .none{color:var(--sub);font-size:13.5px}
   .role .who.m2{font-size:clamp(17px,3.2vh,28px)}.role .who.m{font-size:clamp(14px,2.5vh,22px)}
@@ -64,6 +64,7 @@
   @media print{ .side,.bh .btn{display:none!important} main{grid-template-columns:1fr} }
   @media (max-width:760px){ main{grid-template-columns:minmax(0,1fr)} body{height:auto;min-height:100dvh;overflow:auto} .board,.side{min-width:0} .bh{flex-wrap:wrap;gap:6px} .bh h2{flex:1 1 auto;text-align:center} .bh .sp{display:none} .roles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:auto} }
 </style>
+<link rel="stylesheet" href="../../shared/stu.css">
 </head>
 <body>
 <header>
@@ -172,7 +173,7 @@
     el.hidden = false;
     var P = TT_CLEAN.pending(cls.id);
     el.innerHTML = '<span class="ch">🧹 청소 당번 ' + P.length + "명</span>" + (P.length ? P.map(function(p){
-      return '<span class="cs" title="' + esc(p.items.map(function(x){ return TT_CLEAN.md(x.d) + " " + x.why; }).join("\n")) + '"><b>' + p.no + " " + esc(p.name) + "</b><small>" + esc(p.items.map(function(x){ return x.why + " " + TT_CLEAN.md(x.d); }).slice(0, 2).join(", ")) + (p.items.length > 2 ? " 외 " + (p.items.length - 2) : "") + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + '</small><button type="button" data-cl="' + p.no + '" title="청소 1회 완료 (가장 오래된 것부터)">✔ 완료</button></span>';
+      return '<span class="cs" title="' + esc(p.items.map(function(x){ return TT_CLEAN.md(x.d) + " " + x.why; }).join("\n")) + '"><b><i>' + p.no + "</i>" + esc(p.name) + "</b><small>" + esc(p.items.map(function(x){ return x.why + " " + TT_CLEAN.md(x.d); }).slice(0, 2).join(", ")) + (p.items.length > 2 ? " 외 " + (p.items.length - 2) : "") + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + '</small><button type="button" data-cl="' + p.no + '" title="청소 1회 완료 (가장 오래된 것부터)">✔ 완료</button></span>';
     }).join("") : '<span class="none">청소할 학생이 없어요 · 무단지각·고른 지도·마감 지난 미제출이 생기면 여기에 쌓여요</span>');
   }
   function draw(){
