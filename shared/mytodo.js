@@ -52,7 +52,7 @@
       var dl = x.date ? dateLabel(x.date) : null;
       h += '<li class="' + (x.done ? "done" : "") + '" data-id="' + esc(x.id) + '">'
         + '<input type="checkbox" ' + (x.done ? "checked" : "") + ' data-act="check" aria-label="끝냄 표시">'
-        + '<span class="tx" data-act="edit" title="눌러서 고치기">' + esc(x.text) + (x.note ? ' <small style="color:var(--sub,#5b6775);font-size:12px">🎒 ' + esc(x.note) + "</small>" : "") + "</span>"
+        + '<span class="tx" data-act="edit" title="눌러서 고치기">' + esc(x.text) + (x.note ? ' <small style="color:var(--sub,#5b6775);font-size:12px">준비물 ' + esc(x.note) + "</small>" : "") + "</span>"
         + (dl ? '<span class="dt ' + dl.cls + '">' + dl.txt + "</span>" : "")
         + '<button type="button" class="x" data-act="del" title="지우기" aria-label="지우기">×</button></li>';
     });

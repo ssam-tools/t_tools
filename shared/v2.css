@@ -1287,3 +1287,34 @@ html.mob .mobF .fmL .lh{margin-bottom:6px}
 html.mob .mobF .fmL .fcMore{margin-top:6px}
 html.mob .mobF .fmon .fmN{margin-top:0}
 html.mob .mobF .fmon h4 + .fmL{border-top:0;margin-top:0;padding-top:0}
+
+/* v2.128 빠르게 추가(일정·할 일·메모) — 휴대폰 판을 쌤 노트 기본 모양(라벨 + 16px 입력 + 알약 칩 + 선 그림 아이콘)으로 */
+html.mob .fchH{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--t-sub)}
+html.mob #mobNav .mobPlus span svg{width:22px;height:22px}
+.mobSh .qaSg{display:flex;gap:6px;margin:2px 0 14px}
+.mobSh .qaSg button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer}
+.mobSh .qaSg button[aria-pressed="true"]{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-ink)}
+.mobSh .qaSg svg{color:var(--t-accent)}
+.mobSh .qaR{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mobSh .qaL{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--t-sub)}
+.mobSh .qaL:first-child{grid-column:1/-1}
+.mobSh .qaI,.mobSh .qaD,.mobSh .qaT,.mobSh .qaS,.mobSh .qaN{width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:16px;padding:0 14px;border-radius:12px}
+.mobSh textarea.qaI{padding:12px 14px;min-height:112px;resize:vertical;line-height:1.5}
+.mobSh .qaI:focus,.mobSh .qaD:focus,.mobSh .qaT:focus,.mobSh .qaS:focus{outline:2px solid var(--t-accent);outline-offset:0;border-color:transparent}
+.mobSh .qaS{flex:none}.mobSh .qaNw{flex:none}
+.mobSh .qaL .qaNw{display:flex;gap:6px;align-items:center;margin-top:6px}
+.mobSh .qaB{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;background:var(--t-accent);color:#fff;font:inherit;font-size:16px;font-weight:700;border-radius:12px;cursor:pointer}
+.mobSh .qaB::after{content:none}
+.mobSh .qaB b{font-weight:700}
+.mobSh .qaC{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mobSh .qaC button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer}
+.mobSh .qaC button[aria-pressed="true"]{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-ink)}
+.mobSh .qaC svg{color:var(--t-accent)}
+.mobSh .qaP{font-size:14px;color:var(--t-ink);font-weight:600;margin-top:10px}
+.mobSh .qaH{font-size:12.5px;color:var(--t-sub);line-height:1.6;margin:12px 0 0}
+/* PC 입력줄 아이콘 */
+#sbSide .qaC svg{color:var(--t-accent);flex:none}
+#sbSide .qaC button{display:inline-flex;align-items:center;gap:4px}
+#sbSide .qaB{display:grid;place-items:center;padding:0}
+#sbSide .qaB svg{width:16px;height:16px}
+.mobSh .qaR>.qaL:nth-child(4){grid-column:1/-1}

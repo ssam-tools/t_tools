@@ -131,13 +131,13 @@
     var v = view(), pl = plusOn();
     return TABS.map(function(t){
       var a = '<a href="' + esc(BASE + t[3]) + '" data-mt="' + t[0] + '"' + (t[0] === v ? ' class="on" aria-current="page"' : "") + "><span>" + icon(t[1], 22) + (t[0] === "all" && helpDot() ? '<i class="pdot" aria-label="보낸 의견에 답"></i>' : "") + "</span><b>" + t[2] + "</b></a>";
-      return t[0] === "find" && pl ? a + '<button type="button" class="mobPlus" data-mplus aria-label="일정 빠르게 넣기" title="일정 빠르게 넣기"><span>＋</span><b>일정</b></button>' : a;
+      return t[0] === "find" && pl ? a + '<button type="button" class="mobPlus" data-mplus aria-label="빠르게 추가" title="빠르게 추가 (일정 · 할 일 · 메모)"><span>' + icon("plus", 22) + '</span><b>추가</b></button>' : a;
     }).join("");
   }
   /* v2.123 ＋ 버튼: 아래에서 올라오는 판에 문장 입력 + 시간 + 층 칩 (PC 달력 아래 입력줄과 같은 규칙, TTQEvent.mount) */
   function quickAdd(date){
     if(!plusOn()) return;
-    var bd = sheet("일정 빠르게 넣기", '<div class="qaM"></div><p class="qaH">예: 금요일 3시 교직원회의 · 12/20 종업식 · 내일 오전 9시 반 상담<br>날짜 말이 없으면 아래 날짜로 들어가요. 이 기기에만 저장돼요.</p>');
+    var bd = sheet("빠르게 추가", '<div class="qaM"></div><p class="qaH">일정은 “금요일 3시 교직원회의”처럼 쓰면 날짜·시간을 읽어요. 이 기기에만 저장돼요.</p>');
     TTQEvent.mount(bd.querySelector(".qaM"), {date: date || ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */
@@ -244,9 +244,9 @@
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
     /* ④ 바로가기 */
-    var C = [room() ? null : ["rec", "pencil", "빠른 기록"], ["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
+    var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
-    h += '<nav class="fch" aria-label="학교 정보 바로가기">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
+    h += '<div class="fchH">자주 찾는 곳</div><nav class="fch" aria-label="자주 찾는 곳">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
       return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";
     return h + "</div>";
   }

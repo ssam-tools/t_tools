@@ -46,7 +46,8 @@
   }
 
   /* ── 층 ── */
-  function layers(){ return [{k: "me", t: "🙋 내 일정", ok: true}, {k: "gg", t: "📅 구글", ok: true, tip: "내 일정에 저장하고, 구글 '일정 만들기' 창도 열어요"}, {k: "sch", t: "🏫 학교", ok: false, tip: "학교 일정은 학교 업무판에서 넣어 주세요 (쌤 노트에서 업무판에 쓰는 기능은 아직 없어요)"}]; }
+  function ico(n, sz){ try{ if(root.TTLayers && TTLayers.ic) return TTLayers.ic(n, sz || 14); if(root.TT_SBART && TT_SBART.icon) return TT_SBART.icon(n, sz || 14); }catch(e){} return ""; }
+  function layers(){ return [{k: "me", t: "내 일정", ic: "pencil", ok: true}, {k: "gg", t: "구글", ic: "cloud", ok: true, tip: "내 일정에 저장하고, 구글 '일정 만들기' 창도 열어요"}, {k: "sch", t: "학교", ic: "school", ok: false, tip: "학교 일정은 학교 업무판에서 넣어 주세요 (쌤 노트에서 업무판에 쓰는 기능은 아직 없어요)"}]; }
   function layer(){ var v = ""; try{ v = root.localStorage.getItem(LYK) || ""; }catch(e){} return v === "gg" ? "gg" : "me"; }
   function setLayer(v){ try{ root.localStorage.setItem(LYK, v === "gg" ? "gg" : "me"); }catch(e){} }
 
@@ -115,32 +116,87 @@
     opt = opt || {}; var v = String(txt || "").trim(); if(!v) return "";
     var P = parse(v, opt.date); if(opt.time && !P.time) P.time = opt.time;
     if(!P.text) return "제목도 적어 주세요";
-    return "→ " + label(P.date, P.time) + " · " + P.text + (P.note ? " · 🎒 " + P.note : "") + (opt.rep ? " · " + repLabel(opt.rep) : "") + (P.found.date ? "" : "  (날짜 말이 없어 고른 날로)");
+    return "→ " + label(P.date, P.time) + " · " + P.text + (P.note ? " · 준비물 " + P.note : "") + (opt.rep ? " · " + repLabel(opt.rep) : "") + (P.found.date ? "" : "  (날짜 말이 없어 고른 날로)");
   }
 
   /* ── PC 달력 아래 입력줄 HTML (sbside 가 붙임) ── */
+  function field(st, lab, html){ return st.labels ? '<label class="qaL"><span>' + lab + "</span>" + html + "</label>" : html; }
   function formHTML(st){
     var ly = layer();
     return '<form class="qaF" data-qa autocomplete="off" aria-label="일정 빠르게 넣기">'
-      + '<div class="qaR"><input class="qaI" type="text" maxlength="100" placeholder="일정 적고 Enter" title="예: 금요일 3시 교직원회의 · 3교시 시험 감독 · 내일 현장학습 준비물 도시락" aria-label="일정" value="' + esc(st.v || "") + '">'
-      + (st.dateField ? '<input class="qaD" type="date" aria-label="날짜 (문장에 날짜 말이 없을 때)" title="날짜 (문장에 날짜 말이 없을 때)" value="' + esc(st.date || "") + '">' : "")
-      + repSelect(st.rp) + '<input class="qaT" type="time" aria-label="시간 (선택)" title="시간 (선택)" value="' + esc(st.tm || "") + '"><button type="submit" class="qaB" aria-label="일정 넣기" title="넣기">＋</button></div>'
+      + '<div class="qaR">' + field(st, "일정 제목", '<input class="qaI" type="text" maxlength="100" placeholder="일정 적고 Enter" title="예: 금요일 3시 교직원회의 · 3교시 시험 감독 · 내일 현장학습 준비물 도시락" aria-label="일정" value="' + esc(st.v || "") + '">')
+      + (st.dateField ? field(st, "날짜", '<input class="qaD" type="date" aria-label="날짜 (문장에 날짜 말이 없을 때)" title="날짜 (문장에 날짜 말이 없을 때)" value="' + esc(st.date || "") + '">') : "")
+      + field(st, "시간 (선택)", '<input class="qaT" type="time" aria-label="시간 (선택)" title="시간 (선택)" value="' + esc(st.tm || "") + '">')
+      + field(st, "반복", repSelect(st.rp))
+      + '<button type="submit" class="qaB" aria-label="일정 넣기" title="넣기">' + ico("plus", st.labels ? 18 : 16) + (st.labels ? "<b>일정 넣기</b>" : "") + "</button></div>"
       + '<div class="qaC" role="group" aria-label="어디에 넣을까요">' + layers().map(function(x){
-          return '<button type="button" data-qly="' + x.k + '"' + (x.ok ? "" : " disabled") + ' aria-pressed="' + (x.ok && x.k === ly) + '" title="' + esc(x.tip || "") + '">' + esc(x.t) + "</button>"; }).join("") + "</div>"
+          return '<button type="button" data-qly="' + x.k + '"' + (x.ok ? "" : " disabled") + ' aria-pressed="' + (x.ok && x.k === ly) + '" title="' + esc(x.tip || "") + '">' + ico(x.ic, 14) + esc(x.t) + "</button>"; }).join("") + "</div>"
       + '<div class="qaP" aria-live="polite">' + esc(st.v ? preview(st.v, st) : "") + "</div></form>";
   }
-  /* 휴대폰 ＋ 창처럼 따로 쓰는 입력창: el 안에 그리고, 쓰기·칩·Enter 를 처리. opt: {date, onDone(결과)} */
+  /* 할 일 · 메모 (휴대폰 ＋ 창 · v2.128) — 일정과 같은 입력 방식, 칸만 다름. 이 기기에만 저장 */
+  var MODES = [["ev", "일정", "calendar"], ["todo", "할 일", "list"], ["memo", "메모", "pencil"]];
+  function modeGet(){ var v = ""; try{ v = root.localStorage.getItem("tt_qev_mode") || ""; }catch(e){} return v === "todo" || v === "memo" ? v : "ev"; }
+  function modeSet(v){ try{ root.localStorage.setItem("tt_qev_mode", v); }catch(e){} }
+  function todoForm(st){
+    return '<form class="qaF" data-qa-todo autocomplete="off" aria-label="할 일 넣기"><div class="qaR">'
+      + field({labels: 1}, "할 일", '<input class="qaI" type="text" maxlength="120" placeholder="할 일 적고 Enter" title="예: 내일 공문 회신 · 12/20 성적 입력" aria-label="할 일" value="' + esc(st.v || "") + '">')
+      + field({labels: 1}, "마감일 (선택)", '<input class="qaD" type="date" aria-label="마감일 (선택)" value="' + esc(st.date || "") + '">')
+      + '<button type="submit" class="qaB" aria-label="할 일 넣기">' + ico("plus", 18) + "<b>할 일 넣기</b></button></div>"
+      + '<div class="qaP" aria-live="polite">' + esc(todoPreview(st)) + "</div></form>";
+  }
+  function memoForm(st){
+    return '<form class="qaF" data-qa-memo autocomplete="off" aria-label="메모 넣기"><div class="qaR">'
+      + field({labels: 1}, "메모", '<textarea class="qaI qaX" rows="4" maxlength="2000" placeholder="떠오른 것을 적어 두세요" aria-label="메모">' + esc(st.v || "") + "</textarea>")
+      + '<button type="submit" class="qaB" aria-label="메모 넣기">' + ico("plus", 18) + "<b>메모 넣기</b></button></div></form>";
+  }
+  function todoParse(st){
+    var t = String(st.v || "").replace(/\s+/g, " ").trim(), date = st.date || "", rest = t;
+    try{ if(root.TT_FIND && TT_FIND.parseDate){ var p = TT_FIND.parseDate(t); if(p && p.date){ date = p.date; rest = (p.rest || "").trim(); } } }catch(e){}
+    return {text: rest, date: date};
+  }
+  function todoPreview(st){ if(!st.v) return ""; var P = todoParse(st); return P.text ? "→ " + P.text + (P.date ? " · 마감 " + label(P.date, "") : " · 날짜 없이") : "제목도 적어 주세요"; }
+  function addTodo(P){
+    var M = loadM(), it = {id: uid(), text: P.text.slice(0, 120), date: P.date || "", done: false, created: Date.now(), from: "qevent"};
+    M.items.push(it); if(!TT.store.set(MK, M)){ TT.ui.toast("저장하지 못했어요"); return null; }
+    try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e){}
+    return it;
+  }
+  function addMemo(text){
+    if(!root.TT_MEMO || !TT_MEMO.add) return null;
+    var x = TT_MEMO.add(text); return x || null;
+  }
+  function undoMemo(id){ try{ var d = TT.store.get("tt_memo_v1", null); if(d && d.items){ d.items = d.items.filter(function(y){ return y.id !== id; }); TT.store.set("tt_memo_v1", d); root.dispatchEvent(new CustomEvent("tt-memo-change", {detail: "undo"})); } }catch(e){} }
+
+  /* 휴대폰 ＋ 창: [일정 | 할 일 | 메모] 선택 + 그 칸들. el 안에 그리고 쓰기·칩·Enter 를 처리. opt: {date, onDone(결과)} */
   function mount(el, opt){
-    opt = opt || {}; var S = {v: "", tm: "", rp: "", date: opt.date || ymd(new Date()), dateField: true};
+    opt = opt || {}; var S = {v: "", tm: "", rp: "", date: opt.date || ymd(new Date()), dateField: true, labels: true}, T = {v: "", date: ""}, M = {v: ""}, mode = modeGet();
+    function tabs(){ return '<div class="qaSg" role="group" aria-label="무엇을 넣을까요">' + MODES.map(function(m){ return '<button type="button" data-qmode="' + m[0] + '" aria-pressed="' + (m[0] === mode) + '">' + ico(m[2], 14) + m[1] + "</button>"; }).join("") + "</div>"; }
     function draw(focus){
-      el.innerHTML = formHTML(S); var i = el.querySelector(".qaI");
+      el.innerHTML = tabs() + (mode === "todo" ? todoForm(T) : mode === "memo" ? memoForm(M) : formHTML(S)); var i = el.querySelector(".qaI");
       if(i && focus){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
     }
-    function prev(){ var p = el.querySelector(".qaP"); if(p) p.textContent = S.v ? preview(S.v, {date: S.date, time: S.tm, rep: S.rp}) : ""; }
-    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else if(c.contains("qaS") || c.contains("qaN")) S.rp = repCode(el, c.contains("qaS") ? "f" : ""); else return; prev(); });
-    el.addEventListener("click", function(e){ var b = e.target.closest("[data-qly]"); if(!b) return; if(b.disabled){ TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; } setLayer(b.getAttribute("data-qly")); draw(true); });
+    function prev(){ var p = el.querySelector(".qaP"); if(!p) return; p.textContent = mode === "todo" ? todoPreview(T) : S.v ? preview(S.v, {date: S.date, time: S.tm, rep: S.rp}) : ""; }
+    el.addEventListener("input", function(e){
+      var c = e.target.classList;
+      if(mode === "todo"){ if(c.contains("qaI")) T.v = e.target.value; else if(c.contains("qaD")) T.date = e.target.value; else return; prev(); return; }
+      if(mode === "memo"){ if(c.contains("qaI")) M.v = e.target.value; return; }
+      if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else if(c.contains("qaS") || c.contains("qaN")) S.rp = repCode(el, c.contains("qaS") ? "f" : ""); else return; prev(); });
+    el.addEventListener("click", function(e){
+      var m = e.target.closest("[data-qmode]"); if(m){ mode = m.getAttribute("data-qmode"); modeSet(mode); if(opt.onMode) opt.onMode(mode); draw(true); return; }
+      var b = e.target.closest("[data-qly]"); if(!b) return; if(b.disabled){ TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; } setLayer(b.getAttribute("data-qly")); draw(true); });
     el.addEventListener("submit", function(e){
-      e.preventDefault(); var r = submit(S.v, {date: S.date, time: S.tm, rep: S.rp});
+      e.preventDefault();
+      if(mode === "todo"){
+        var P = todoParse(T); if(!P.text){ TT.ui.toast("할 일을 적어 주세요"); return; }
+        var it = addTodo(P); if(!it) return; TT.ui.toast("✓ 할 일에 넣었어요" + (P.date ? " · " + label(P.date, "") : ""), function(){ var M2 = loadM(); M2.items = M2.items.filter(function(y){ return y.id !== it.id; }); TT.store.set(MK, M2); try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e2){} });
+        if(opt.onDone) opt.onDone({ok: true}); return;
+      }
+      if(mode === "memo"){
+        var tx = String(M.v || "").trim(); if(!tx){ TT.ui.toast("메모를 적어 주세요"); return; }
+        var mm = addMemo(tx); if(!mm){ TT.ui.toast("메모를 저장하지 못했어요"); return; }
+        TT.ui.toast("✓ 메모에 넣었어요", function(){ undoMemo(mm.id); }); if(opt.onDone) opt.onDone({ok: true}); return;
+      }
+      var r = submit(S.v, {date: S.date, time: S.tm, rep: S.rp});
       if(!r.ok){ TT.ui.toast(r.msg); return; }
       if(opt.onDone) opt.onDone(r);
     });
@@ -170,5 +226,5 @@
     });
     d.showModal();
   }
-  root.TTQEvent = {repCode: repCode, copyDialog: copyDialog, repeatDates: repeatDates, mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
+  root.TTQEvent = {ico: ico, repCode: repCode, copyDialog: copyDialog, repeatDates: repeatDates, mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
 })(window);

@@ -208,7 +208,7 @@
     return '<div class="li fc k-' + x.k + " lv-" + (g ? "ref" : lvOf(x)) + (x.dim ? " dim" : "") + (g ? " gone" : "") + '" title="' + esc(x.t + (x.rg ? " · " + TT.cal.when(x.rg) : "") + (x.dim ? " · 다른 학년" : "")) + '">'
       + (g ? '<button type="button" class="fcMore" data-fback="' + i + '">되살리기</button>' : '<button type="button" class="fcCk" data-fdone="' + i + '" aria-label="' + esc(x.t) + (x.todo || x.year ? " 끝냈어요" : " 치우기") + '" title="' + (x.todo || x.year ? "끝냈어요" : "치우기 (원본은 그대로)") + '"></button>')
       + (noDate ? "" : '<span class="dt0">' + (left === 0 ? "오늘" : dt) + "</span>")
-      + '<span class="tx">' + esc(x.t) + (noDate && x.rg ? ' <em class="rg">' + TT.cal.when(x.rg, {dow: false}) + "</em>" : "") + (x.note ? ' <em class="rg">🎒 ' + esc(x.note) + "</em>" : "") + "</span>"
+      + '<span class="tx">' + esc(x.t) + (noDate && x.rg ? ' <em class="rg">' + TT.cal.when(x.rg, {dow: false}) + "</em>" : "") + (x.note ? ' <em class="rg">준비물 ' + esc(x.note) + "</em>" : "") + "</span>"
       + (g || x.k === "gg" || !window.TTLayers || TTLayers.room() ? "" : '<button type="button" class="fcGa" data-gadd="' + i + '" title="구글 캘린더에 추가" aria-label="' + esc(x.t) + ' 구글 캘린더에 추가">' + TTLayers.ic("calendar", 13) + "</button>")
       + (g || !x.todo || !window.TTQEvent ? "" : '<button type="button" class="fcGa" data-qcp="' + esc(x.todo) + '" title="다른 날로 복사 · 반복" aria-label="' + esc(x.t) + ' 복사·반복">⧉</button>')
       + (g ? "" : '<button type="button" class="fcSt' + (on ? " on" : "") + '" data-fstar="' + i + '" aria-pressed="' + on + '" title="중요 표시">★</button>') + "</div>";
