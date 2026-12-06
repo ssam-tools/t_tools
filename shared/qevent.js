@@ -1,0 +1,115 @@
+/* 쌤 노트 v2.123 · ⚡ 빠른 일정 입력 (TTQEvent) — PLAN_빠른일정
+   · 한 줄 문장("금요일 3시 교직원회의")을 읽어 날짜·시간·제목으로 나눕니다. 규칙 기반이라 AI·인터넷을 쓰지 않습니다.
+     날짜 말은 업무판 찾기와 같은 규칙(TT_FIND.parseDate), 시간 말은 여기서: 오후 3시 30분 · 3시 · 3시 반 · 15:30  ('3교시'·'2시간'은 시각이 아님)
+     시간 없이 '3시'만 쓰면 1~6시는 오후, 7~11시는 오전으로 봅니다.
+   · 저장은 새 저장소 없이 내 할 일(tt_mytodo_v1) 항목에 ev:1·time 칸만 더함 → 달력·휴대폰·쌤비 쪽지·백업이 그대로 읽음. 제목 앞에 "15:00 "을 붙임(구글 층과 같은 방식).
+   · 층: me(내 일정, 기본) / gg(내 일정에 저장 + 구글 '일정 만들기' 창 열기) / sch(학교 — 업무판에 쓰는 통로가 없어 아직 비활성).
+   · 이 기기 안에서만 저장합니다. */
+(function(root){
+  "use strict";
+  if(root.TTQEvent) return;
+  var LYK = "tt_qev_layer", MK = "tt_mytodo_v1", DOW = "일월화수목금토";
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function uid(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function hm(h, m){ return pad(h) + ":" + pad(m); }
+
+  /* 시간 말 → {t:"HH:MM", rest} (없으면 t:"") */
+  function parseTime(txt){
+    var s = " " + String(txt || "") + " ", m;
+    m = /\s(\d{1,2}):([0-5]\d)(?=\s|$|[^\d])/.exec(s);
+    if(m && +m[1] < 24){ return {t: hm(+m[1], +m[2]), rest: (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()}; }
+    m = /(오전|오후|아침|낮|저녁|밤)?\s?(\d{1,2})\s?시(?!간)\s?(?:(\d{1,2})\s?분|(반))?/.exec(s);
+    if(m && +m[2] >= 0 && +m[2] <= 24 && (m[3] == null || +m[3] < 60)){
+      var h = +m[2], mi = m[4] ? 30 : m[3] ? +m[3] : 0, ap = m[1] || "";
+      if(/오후|저녁|낮|밤/.test(ap)){ if(h < 12) h += 12; }
+      else if(/오전|아침/.test(ap)){ if(h === 12) h = 0; }
+      else if(h >= 1 && h <= 6) h += 12;                                    // 말 없이 1~6시 → 오후
+      if(h > 23) return {t: "", rest: String(txt || "").trim()};
+      return {t: hm(h, mi), rest: (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()};
+    }
+    return {t: "", rest: String(txt || "").trim()};
+  }
+  /* 문장 → {date, time, text, found:{date,time}} (date 는 못 읽으면 defDate) */
+  function parse(txt, defDate){
+    var v = String(txt || "").replace(/\s+/g, " ").trim(), T = parseTime(v), D = {date: "", rest: T.rest};
+    try{ if(root.TT_FIND && TT_FIND.parseDate){ var p = TT_FIND.parseDate(T.rest); if(p && p.date){ D = {date: p.date, rest: p.rest}; } } }catch(e){}
+    var title = (D.rest || "").replace(/^[\s,·\-–:]+|[\s,·\-–:]+$/g, "").trim();
+    return {date: D.date || defDate || ymd(new Date()), time: T.t, text: title, found: {date: !!D.date, time: !!T.t}};
+  }
+  function label(date, time){
+    var p = String(date).split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return (+p[1]) + "/" + (+p[2]) + "(" + DOW[d.getDay()] + ")" + (time ? " " + time : "");
+  }
+
+  /* ── 층 ── */
+  function layers(){ return [{k: "me", t: "🙋 내 일정", ok: true}, {k: "gg", t: "📅 구글", ok: true, tip: "내 일정에 저장하고, 구글 '일정 만들기' 창도 열어요"}, {k: "sch", t: "🏫 학교", ok: false, tip: "학교 일정은 학교 업무판에서 넣어 주세요 (쌤 노트에서 업무판에 쓰는 기능은 아직 없어요)"}]; }
+  function layer(){ var v = ""; try{ v = root.localStorage.getItem(LYK) || ""; }catch(e){} return v === "gg" ? "gg" : "me"; }
+  function setLayer(v){ try{ root.localStorage.setItem(LYK, v === "gg" ? "gg" : "me"); }catch(e){} }
+
+  /* ── 저장 / 되돌리기 ── */
+  function loadM(){ var M = TT.store.get(MK, null); return M && Array.isArray(M.items) ? M : {items: []}; }
+  function add(o){                                                         // o: {text, date, time, layer, rep}
+    var title = String(o.text || "").trim().slice(0, 100); if(!title || !o.date) return null;
+    var M = loadM(), it = {id: uid(), text: (o.time ? o.time + " " : "") + title, date: o.date, done: false, created: Date.now(), ev: 1, from: "qevent"};
+    if(o.time) it.time = o.time; if(o.rep) it.rep = o.rep;
+    M.items.push(it);
+    if(!TT.store.set(MK, M)){ TT.ui.toast("저장하지 못했어요 (저장 공간을 확인해 주세요)"); return null; }
+    try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e){}
+    return it;
+  }
+  function undo(ids){
+    var M = loadM(); M.items = M.items.filter(function(x){ return ids.indexOf(x.id) < 0; });
+    TT.store.set(MK, M); try{ root.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "qevent"})); }catch(e){}
+  }
+  /* 문장 하나를 읽어 저장. 결과 {ok, item, msg} */
+  function submit(txt, opt){
+    opt = opt || {}; var P = parse(txt, opt.date);
+    if(opt.time && !P.time) P.time = opt.time;                              // 시간 칸에서 고른 시간
+    if(!P.text){ return {ok: false, msg: "일정 제목을 적어 주세요"}; }
+    var ly = opt.layer || layer(), it = add({text: P.text, date: P.date, time: P.time});
+    if(!it) return {ok: false, msg: "저장하지 못했어요"};
+    if(ly === "gg" && root.TTLayers && TTLayers.addToGoogle && !(TT.classroom)){ TTLayers.addToGoogle({d: P.date, to: P.date, t: P.text, tm: P.time}); }
+    var msg = "✓ " + label(P.date, P.time) + " " + P.text + (ly === "gg" ? " · 구글 창도 열었어요" : "");
+    TT.ui.toast(msg, function(){ undo([it.id]); });
+    return {ok: true, item: it, msg: msg, parsed: P};
+  }
+  /* 입력하는 동안 보여 줄 미리보기 글 */
+  function preview(txt, opt){
+    opt = opt || {}; var v = String(txt || "").trim(); if(!v) return "";
+    var P = parse(v, opt.date); if(opt.time && !P.time) P.time = opt.time;
+    if(!P.text) return "제목도 적어 주세요";
+    return "→ " + label(P.date, P.time) + " · " + P.text + (P.found.date ? "" : "  (날짜 말이 없어 고른 날로)");
+  }
+
+  /* ── PC 달력 아래 입력줄 HTML (sbside 가 붙임) ── */
+  function formHTML(st){
+    var ly = layer();
+    return '<form class="qaF" data-qa autocomplete="off" aria-label="일정 빠르게 넣기">'
+      + '<div class="qaR"><input class="qaI" type="text" maxlength="100" placeholder="일정 적고 Enter" title="예: 금요일 3시 교직원회의 · 3교시 시험 감독" aria-label="일정" value="' + esc(st.v || "") + '">'
+      + (st.dateField ? '<input class="qaD" type="date" aria-label="날짜 (문장에 날짜 말이 없을 때)" title="날짜 (문장에 날짜 말이 없을 때)" value="' + esc(st.date || "") + '">' : "")
+      + '<input class="qaT" type="time" aria-label="시간 (선택)" title="시간 (선택)" value="' + esc(st.tm || "") + '"><button type="submit" class="qaB" aria-label="일정 넣기" title="넣기">＋</button></div>'
+      + '<div class="qaC" role="group" aria-label="어디에 넣을까요">' + layers().map(function(x){
+          return '<button type="button" data-qly="' + x.k + '"' + (x.ok ? "" : " disabled") + ' aria-pressed="' + (x.ok && x.k === ly) + '" title="' + esc(x.tip || "") + '">' + esc(x.t) + "</button>"; }).join("") + "</div>"
+      + '<div class="qaP" aria-live="polite">' + esc(st.v ? preview(st.v, st) : "") + "</div></form>";
+  }
+  /* 휴대폰 ＋ 창처럼 따로 쓰는 입력창: el 안에 그리고, 쓰기·칩·Enter 를 처리. opt: {date, onDone(결과)} */
+  function mount(el, opt){
+    opt = opt || {}; var S = {v: "", tm: "", date: opt.date || ymd(new Date()), dateField: true};
+    function draw(focus){
+      el.innerHTML = formHTML(S); var i = el.querySelector(".qaI");
+      if(i && focus){ i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){} }
+    }
+    function prev(){ var p = el.querySelector(".qaP"); if(p) p.textContent = S.v ? preview(S.v, {date: S.date, time: S.tm}) : ""; }
+    el.addEventListener("input", function(e){ var c = e.target.classList; if(c.contains("qaI")) S.v = e.target.value; else if(c.contains("qaT")) S.tm = e.target.value; else if(c.contains("qaD")) S.date = e.target.value || S.date; else return; prev(); });
+    el.addEventListener("click", function(e){ var b = e.target.closest("[data-qly]"); if(!b) return; if(b.disabled){ TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; } setLayer(b.getAttribute("data-qly")); draw(true); });
+    el.addEventListener("submit", function(e){
+      e.preventDefault(); var r = submit(S.v, {date: S.date, time: S.tm});
+      if(!r.ok){ TT.ui.toast(r.msg); return; }
+      if(opt.onDone) opt.onDone(r);
+    });
+    draw(true); return {draw: draw};
+  }
+  root.TTQEvent = {mount: mount, parse: parse, parseTime: parseTime, preview: preview, submit: submit, add: add, undo: undo, layer: layer, setLayer: setLayer, label: label, formHTML: formHTML};
+})(window);

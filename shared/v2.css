@@ -917,13 +917,13 @@ html.sbMini #sbRail .tg{display:none}
 
 /* ---------- v2.56 📱 휴대폰 화면 (shared/mob.js · PLAN_모바일): ✏️ 적기 · 🔎 찾기 · ☰ 전체 ---------- */
 #mobNav,#mobView,#mobHead{display:none}
-html.mob #mobNav:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--t-card);border-top:1px solid var(--t-line);padding:4px 8px calc(4px + env(safe-area-inset-bottom));font-family:var(--t-font)}
+html.mob #mobNav:not([hidden]){display:grid;grid-template-columns:repeat(var(--mn,3),1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--t-card);border-top:1px solid var(--t-line);padding:4px 8px calc(4px + env(safe-area-inset-bottom));font-family:var(--t-font)}
 html.mob #mobNav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--t-sub);text-decoration:none;font-size:12.5px;border-radius:12px;-webkit-tap-highlight-color:transparent}
 html.mob #mobNav a b{font-weight:600}
 html.mob #mobNav a span{display:grid;place-items:center;width:46px;height:30px;border-radius:15px}
 html.mob #mobNav a.on{color:var(--t-accent)}
 /* v2.106 선택 표시는 한 조각이 탭을 따라 미끄러짐 · 밀기 안내 · 판 손잡이 */
-html.mob #mobNav::before{content:"";position:absolute;top:var(--mt,5px);left:calc(8px + (100% - 16px) * (var(--mi,0) + .5) / 3 - 23px);width:46px;height:30px;border-radius:15px;background:var(--t-accent-soft);transition:left .26s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+html.mob #mobNav::before{content:"";position:absolute;top:var(--mt,5px);left:calc(8px + (100% - 16px) * (var(--mi,0) + .5) / var(--mn,3) - 23px);width:46px;height:30px;border-radius:15px;background:var(--t-accent-soft);transition:left .26s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
 #mobHint{display:none}
 html.mob #mobHint{display:flex;align-items:center;gap:10px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid var(--t-accent);border-radius:16px;background:var(--t-card);color:var(--t-ink);font:inherit;font-family:var(--t-font);text-align:left;box-shadow:0 8px 24px rgba(20,40,70,.18);cursor:pointer}
 #mobHint i{font-style:normal;font-size:24px}
@@ -1193,3 +1193,34 @@ html.mob .mobF .fev .cd.c-gg{background:#6B84A8}
 .lyChips button{display:inline-flex;align-items:center;gap:4px}.lyChips button svg{flex:none;display:block}
 .lyChips .lyHide{padding:4px 7px}#sbSide .lyChips button svg{display:none}#sbSide .lyChips .lyHide svg{display:block}
 #sbSide .fcGa{display:inline-flex;align-items:center}#sbSide .fcGa svg{display:block}
+
+/* v2.123 ⚡ 빠른 일정 입력줄 (PLAN_빠른일정) — 홈 달력 아래 목록 위 */
+#sbSide .qaF{margin:2px 0 6px;display:flex;flex-direction:column;gap:4px}
+#sbSide .qaR{display:flex;gap:4px;align-items:center}
+#sbSide .qaI{flex:1 1 auto;min-width:0;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:12.5px;padding:6px 8px;border-radius:9px}
+#sbSide .qaI:focus{outline:2px solid var(--t-accent);outline-offset:0;border-color:transparent}
+#sbSide .qaT{flex:none;width:78px;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:12px;padding:5px 4px;border-radius:9px}
+#sbSide .qaB{flex:none;border:0;background:var(--t-accent);color:#fff;font:inherit;font-size:15px;font-weight:700;line-height:1;width:30px;height:30px;border-radius:9px;cursor:pointer}
+#sbSide .qaC{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden}
+#sbSide .qaC button{flex:none;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);font:inherit;font-size:11px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;cursor:pointer}
+#sbSide .qaC button[aria-pressed="true"]{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-ink)}
+#sbSide .qaC button:disabled{opacity:.45;cursor:help}
+#sbSide .qaP{font-size:11px;color:var(--t-sub);min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbSide .qaP:empty{display:none}
+
+/* v2.123 ＋ 일정 빠르게 넣기 (휴대폰 하단 메뉴 · 판) */
+html.mob #mobNav .mobPlus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:transparent;color:var(--t-sub);font:inherit;font-size:12.5px;-webkit-tap-highlight-color:transparent;cursor:pointer}
+html.mob #mobNav .mobPlus b{font-weight:600}
+html.mob #mobNav .mobPlus span{display:grid;place-items:center;width:46px;height:30px;border-radius:15px;background:var(--t-accent);color:#fff;font-size:22px;font-weight:700;line-height:1}
+.mobSh .qaF{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.mobSh .qaR{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mobSh .qaI{flex:1 1 100%;min-width:0;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:16px;padding:12px;border-radius:12px}
+.mobSh .qaD,.mobSh .qaT{flex:1 1 40%;min-width:0;box-sizing:border-box;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:16px;padding:10px;border-radius:12px}
+.mobSh .qaB{flex:1 1 100%;border:0;background:var(--t-accent);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:13px;border-radius:12px;cursor:pointer}
+.mobSh .qaC{display:flex;gap:6px;flex-wrap:wrap}
+.mobSh .qaC button{border:1px solid var(--t-line);background:var(--t-card);color:var(--t-sub);font:inherit;font-size:14px;font-weight:600;padding:9px 12px;border-radius:999px;cursor:pointer}
+.mobSh .qaC button[aria-pressed="true"]{background:var(--t-accent-soft);border-color:var(--t-accent);color:var(--t-ink)}
+.mobSh .qaC button:disabled{opacity:.45}
+.mobSh .qaP{font-size:14px;color:var(--t-ink);font-weight:600}.mobSh .qaP:empty{display:none}
+.mobSh .qaH{font-size:12.5px;color:var(--t-sub);line-height:1.6;margin:10px 0 0}
+.mobSh .qaB::after{content:" 일정 넣기"}

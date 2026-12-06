@@ -244,6 +244,11 @@
   /* ── 쌤 노트 → 구글 ── */
   function addUrl(it){
     var d = String(it.d).replace(/-/g, ""), e = addDay(it.to || it.d, 1).replace(/-/g, "");
+    if(it.tm && /^\d{2}:\d{2}$/.test(it.tm)){                                   // v2.123 시간이 있으면 한 시간짜리 일정 (이 기기 시간대)
+      var h = +it.tm.slice(0, 2), mi = +it.tm.slice(3), a = new Date(+it.d.slice(0, 4), +it.d.slice(5, 7) - 1, +it.d.slice(8, 10), h, mi), b = new Date(a.getTime() + 36e5);
+      var f = function(x){ return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + "T" + pad(x.getHours()) + pad(x.getMinutes()) + "00"; };
+      d = f(a); e = f(b);
+    }
     return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(mask(it.t)) + "&dates=" + d + "/" + e + (it.note ? "&details=" + encodeURIComponent(mask(it.note)) : "");
   }
   function addToGoogle(it){ try{ root.open(addUrl(it), "_blank", "noopener"); }catch(e){} }

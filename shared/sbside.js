@@ -225,6 +225,11 @@
     var t = new Date(), td = ymd(t), L = mine().concat(boardItems(new Date(t.getFullYear(), t.getMonth(), 1)), boardItems(new Date(t.getFullYear(), t.getMonth() + 1, 1))).filter(lyShow);
     return L.filter(function(x){ return (x.rg ? x.rg.to : x.d) >= td && isGone(x); }).map(function(x){ return {key: keyOf(x), label: x.t, sub: x.rg ? TT.cal.when(x.rg, {dow: false}) : TT.cal.when({d: x.d, to: x.d}, {dow: false})}; });
   });
+  /* v2.123 (PLAN_빠른일정) 달력 아래 빠른 입력줄: 문장 + 시간(선택) + 층 칩. 고른 날(없으면 오늘, 문장에 날짜 말이 있으면 그 날) */
+  var qa = {v: "", tm: "", f: false};
+  function qaOn(){ return window.TTQEvent && !TT.classroom && !(window.TTLayers && TTLayers.room()); }
+  function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, date: st.pick || ymd(new Date())}) : ""; }
+  function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm}) : ""; }
   function calHTML(){
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
     L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
@@ -260,6 +265,7 @@
       lst = lst.filter(function(x, i){ return keep.indexOf(i) >= 0; });
     }
     h += '<div class="sdL"><div class="lh"><span>' + esc(head) + (total ? ' <em class="ct">' + total + "</em>" : "") + "</span>" + (st.pick ? '<button type="button" data-day="">✕</button>' : "") + "</div>"
+      + qaForm()
       + (lst.length ? lst.map(function(x){ return liHTML(x, !!st.pick); }).join("") : '<div class="li none">' + (st.pick ? "일정이 없어요" : gone.length ? "깔끔해요! 🦉" : "남은 일정이 없어요") + "</div>")
       + (!st.pick && total > 5 ? '<button type="button" class="fcMore" data-fall>' + (st.all ? "접기" : "+ " + (total - 5) + "개 더 보기") + "</button>" : "")
       + (!st.pick && gone.length ? '<button type="button" class="fcMore" data-fgone>🧹 치운 것 ' + gone.length + "</button>" : "")
@@ -291,7 +297,20 @@
     if(!side){
       side = document.createElement("aside"); side.id = "sbSide"; side.setAttribute("aria-label", "오늘 한눈에");
       document.body.appendChild(side);
+      side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } });
+      side.addEventListener("focusin", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) qa.f = true; });
+      side.addEventListener("focusout", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) setTimeout(function(){ if(!side.contains(document.activeElement) || !document.activeElement.classList.contains("qaI")) qa.f = false; }, 0); });
+      side.addEventListener("submit", function(e){
+        if(!e.target.hasAttribute("data-qa")) return; e.preventDefault();
+        if(!window.TTQEvent) return;
+        var r = TTQEvent.submit(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm});
+        if(!r.ok){ TT.ui.toast(r.msg); return; }
+        qa.v = ""; qa.tm = ""; qa.f = true; if(r.parsed && r.parsed.date) st.pick = r.parsed.date;   // 넣은 날을 보여 줌
+        var dm = new Date(); if(r.parsed){ var py = +r.parsed.date.slice(0, 4), pm = +r.parsed.date.slice(5, 7); st.mon = (py - dm.getFullYear()) * 12 + (pm - 1 - dm.getMonth()); }
+        paint();
+      });
       side.addEventListener("click", function(e){
+        var ql = e.target.closest("[data-qly]"); if(ql){ if(window.TTQEvent && !ql.disabled){ TTQEvent.setLayer(ql.getAttribute("data-qly")); qa.f = true; paint(); } else TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; }
         if(window.TTLayers && TTLayers.onClick(e.target)){ st.pick = ""; paint(); return; }                    // v2.116 층 칩
         var ga = e.target.closest("[data-gadd]"); if(ga){ var gx = shown[+ga.getAttribute("data-gadd")]; if(gx && window.TTLayers) TTLayers.addToGoogle({d: gx.rg ? gx.rg.d : gx.d, to: gx.rg ? gx.rg.to : gx.d, t: gx.t}); return; }   // v2.116 구글 캘린더에 추가
         var b = e.target.closest("[data-abk],[data-nundo],[data-v],[data-cm],[data-day],[data-neis],[data-napply],[data-nclose],[data-nkey],[data-nsch],[data-act],[data-hist],[data-fdone],[data-fback],[data-fstar],[data-fall],[data-fgone]"); if(!b) return;
@@ -334,6 +353,7 @@
       + '<section class="sdC sdK" aria-label="달력">' + calHTML() + "</section>";
     var k2 = side.querySelector("#sdKey"); if(k2){ k2.value = kv; if(kf || (N && !N.f)){ k2.focus(); N.f = 1; } }
     var l2 = side.querySelector(".sdL"); if(l2 && sy) l2.scrollTop = sy;
+    var qi = side.querySelector(".qaI"); if(qi && qa.f && document.activeElement !== qi){ qi.focus(); try{ qi.setSelectionRange(qi.value.length, qi.value.length); }catch(x){} }
   }
   document.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target && e.target.id === "sdKey" && !e.isComposing){ e.preventDefault(); saveKey(); } });
   var rT = 0; function soon(){ clearTimeout(rT); rT = setTimeout(paint, 80); }

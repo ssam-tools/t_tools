@@ -126,9 +126,19 @@
   var TABS = [["write", "home", "홈", ""], ["find", "search", "찾기", "#find"], ["all", "list", "전체", "#all"]];
   function view(){ var h = (location.hash || "").replace(/^#/, ""); return h === "find" || h === "all" ? h : "write"; }
   function helpDot(){ var S = window.TT_SHORT; return !!(S && S.list("phone").indexOf("help") < 0 && S.dot("help")); }   // '도움·의견' 칸을 뺐으면 답 알림은 전체 탭에
+  function plusOn(){ return !room() && !!window.TTQEvent; }                                     // v2.123 ＋ 일정 빠르게 넣기 (교실 기기 제외)
   function navHTML(){
-    var v = view();
-    return TABS.map(function(t){ return '<a href="' + esc(BASE + t[3]) + '" data-mt="' + t[0] + '"' + (t[0] === v ? ' class="on" aria-current="page"' : "") + "><span>" + icon(t[1], 22) + (t[0] === "all" && helpDot() ? '<i class="pdot" aria-label="보낸 의견에 답"></i>' : "") + "</span><b>" + t[2] + "</b></a>"; }).join("");
+    var v = view(), pl = plusOn();
+    return TABS.map(function(t){
+      var a = '<a href="' + esc(BASE + t[3]) + '" data-mt="' + t[0] + '"' + (t[0] === v ? ' class="on" aria-current="page"' : "") + "><span>" + icon(t[1], 22) + (t[0] === "all" && helpDot() ? '<i class="pdot" aria-label="보낸 의견에 답"></i>' : "") + "</span><b>" + t[2] + "</b></a>";
+      return t[0] === "find" && pl ? a + '<button type="button" class="mobPlus" data-mplus aria-label="일정 빠르게 넣기" title="일정 빠르게 넣기"><span>＋</span><b>일정</b></button>' : a;
+    }).join("");
+  }
+  /* v2.123 ＋ 버튼: 아래에서 올라오는 판에 문장 입력 + 시간 + 층 칩 (PC 달력 아래 입력줄과 같은 규칙, TTQEvent.mount) */
+  function quickAdd(){
+    if(!plusOn()) return;
+    var bd = sheet("일정 빠르게 넣기", '<div class="qaM"></div><p class="qaH">예: 금요일 3시 교직원회의 · 12/20 종업식 · 내일 오전 9시 반 상담<br>날짜 말이 없으면 아래 날짜로 들어가요. 이 기기에만 저장돼요.</p>');
+    TTQEvent.mount(bd.querySelector(".qaM"), {date: ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */
   function boardWeek(td, end){
@@ -223,7 +233,8 @@
     if(!nav){ nav = document.createElement("nav"); nav.id = "mobNav"; nav.setAttribute("aria-label", "휴대폰 메뉴"); document.body.appendChild(nav); }
     nav.hidden = false; nav.innerHTML = navHTML();
     var v = view(); R.setAttribute("data-mv", v);
-    nav.style.setProperty("--mi", TABS.map(function(t){ return t[0]; }).indexOf(v));   // v2.106 탭 표시가 미끄러져 따라감
+    var pl = plusOn(); nav.style.setProperty("--mn", pl ? 4 : 3);
+    nav.style.setProperty("--mi", TABS.map(function(t){ return t[0]; }).indexOf(v) + (pl && v === "all" ? 1 : 0));   // ＋ 칸이 찾기 다음에 끼므로 전체는 한 칸 더   // v2.106 탭 표시가 미끄러져 따라감
     hintLater();
     if(!box){ box = document.createElement("div"); box.id = "mobView"; var hero = document.getElementById("sbHero"); (hero && hero.parentNode ? hero.parentNode : document.body).insertBefore(box, hero ? hero.nextSibling : null); }
     box.hidden = v === "write";
@@ -368,6 +379,7 @@
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
     if(!ph()) return;
+    if(e.target.closest && e.target.closest("[data-mplus]")){ e.preventDefault(); quickAdd(); return; }
     var a = e.target.closest("[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
     if(!a) return;
     if(a.matches("#mobHead .bk")){                                       // 뒤로: 쌤 노트 안에서 왔으면 브라우저 뒤로, 아니면 원래 탭
