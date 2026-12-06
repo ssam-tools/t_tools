@@ -135,10 +135,10 @@
     }).join("");
   }
   /* v2.123 ＋ 버튼: 아래에서 올라오는 판에 문장 입력 + 시간 + 층 칩 (PC 달력 아래 입력줄과 같은 규칙, TTQEvent.mount) */
-  function quickAdd(){
+  function quickAdd(date){
     if(!plusOn()) return;
     var bd = sheet("일정 빠르게 넣기", '<div class="qaM"></div><p class="qaH">예: 금요일 3시 교직원회의 · 12/20 종업식 · 내일 오전 9시 반 상담<br>날짜 말이 없으면 아래 날짜로 들어가요. 이 기기에만 저장돼요.</p>');
-    TTQEvent.mount(bd.querySelector(".qaM"), {date: ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
+    TTQEvent.mount(bd.querySelector(".qaM"), {date: date || ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */
   function boardWeek(td, end){
@@ -157,6 +157,44 @@
     if(window.TTLayers && TTLayers.hasGoogle()) TTLayers.googleItems().forEach(function(g){ if(g.d >= td && g.d <= end && !have[g.d + "|" + String(g.t).replace(/\s/g, "")]) L.push({d: g.d, t: g.t, k: "evt", src: "ly:gg"}); });
     return L.filter(function(x){ return !window.TTLayers || TTLayers.show(x.src === "ly:gg" ? "gg" : "me"); });
   }
+  /* v2.123 이번 달 일정 + 달력 — 접었다 펴는 줄 (기본 접힘 · 화면이 길어지지 않게). 날짜를 누르면 그날 목록 + [＋ 이 날 일정] */
+  var mo = {open: false, off: 0, pick: ""};
+  function monthHTML(td){
+    var S = window.TT_SBSIDE; if(!S || !S.month) return "";
+    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + mo.off, 1), L = [];
+    try{ L = S.month(D); }catch(e){}
+    var by = {}, mk0 = ymd(D).slice(0, 7);
+    L.forEach(function(x){ var a = x.rg ? x.rg.d : x.d, z = x.rg ? x.rg.to : x.d; for(var c = a, g = 0; c <= z && g < 62; c = addD(c, 1), g++){ if(c.slice(0, 7) === mk0) (by[c] = by[c] || []).push(x); } });
+    var h = '<section class="fc fmon"><h4><button type="button" class="fmT" data-mmo2="tog" aria-expanded="' + mo.open + '">' + icon("calendar", 16) + " " + (mo.off ? (D.getMonth() + 1) + "월" : "이번 달") + " 일정 <em>" + L.length + "</em><i>" + (mo.open ? "▴" : "▾") + "</i></button></h4>";
+    if(!mo.open) return h + "</section>";
+    h += '<div class="fmN"><button type="button" data-mmo2="-1" aria-label="이전 달">‹</button><b>' + D.getFullYear() + "년 " + (D.getMonth() + 1) + '월</b><button type="button" data-mmo2="1" aria-label="다음 달">›</button>' + (mo.off ? '<button type="button" class="tdb" data-mmo2="0">오늘</button>' : "") + "</div>";
+    h += '<div class="fmG">' + DOW.split("").map(function(x, i){ return '<span class="hd' + (i === 0 ? " su" : i === 6 ? " sa" : "") + '">' + x + "</span>"; }).join("");
+    for(var i = 0; i < D.getDay(); i++) h += "<span></span>";
+    var last = new Date(D.getFullYear(), D.getMonth() + 1, 0).getDate();
+    for(var dd = 1; dd <= last; dd++){
+      var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = by[k] || [], kinds = {}; X.forEach(function(x){ kinds[x.k] = 1; });
+      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === mo.pick ? " pk" : "") + (k < td ? " past" : "") + '" data-mmo2="d:' + k + '">' + dd + '<span class="dots">'
+        + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
+    }
+    h += "</div>";
+    var rows, head, G = myGrades(), rank = {me: 0, gg: 0, off: 1, sch: 1, bd: 2};
+    if(mo.pick){ rows = (by[mo.pick] || []).slice(); head = md(mo.pick); }
+    else{ var from = mo.off === 0 ? td : ""; rows = L.filter(function(x){ return !from || (x.rg ? x.rg.to : x.d) >= from; }); head = mo.off < 0 ? "이 달 일정" : mo.off ? "이 달 할 일" : "이번 달 남은 일"; }
+    rows.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : (rank[a.k] || 0) - (rank[b.k] || 0); });
+    h += '<div class="fmL"><div class="lh"><span>' + esc(head) + "</span>" + (mo.pick ? '<button type="button" data-mmo2="x" aria-label="날짜 선택 해제">✕</button>' : "") + "</div>"
+      + (rows.length ? rows.slice(0, mo.pick ? 20 : 12).map(function(x){
+          return evRow({d: x.rg ? x.rg.d : x.d, to: x.rg ? x.rg.to : x.d, t: x.t, src: x.k === "me" ? "ly:me" : x.k === "gg" ? "ly:gg" : ""}, td, G, true); }).join("") + (!mo.pick && rows.length > 12 ? '<div class="fmMore">… ' + (rows.length - 12) + "개 더 — 날짜를 눌러 보세요</div>" : "") : none(mo.pick ? "이 날은 일정이 없어요." : "남은 일정이 없어요."))
+      + (plusOn() ? '<button type="button" class="fmAdd" data-mmo2="add">＋ ' + (mo.pick ? md(mo.pick) + " 일정 넣기" : "일정 넣기") + "</button>" : "") + "</div></section>";
+    return h;
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest("[data-mmo2]"); if(!b || !HOME || !ph()) return;
+    e.preventDefault(); var a = b.getAttribute("data-mmo2");
+    if(a === "tog") mo.open = !mo.open; else if(a === "add"){ quickAdd(mo.pick || ""); return; }
+    else if(a === "x") mo.pick = ""; else if(a === "0"){ mo.off = 0; mo.pick = ""; } else if(a === "1" || a === "-1"){ mo.off += +a; mo.pick = ""; }
+    else if(a.indexOf("d:") === 0){ var k = a.slice(2); mo.pick = mo.pick === k ? "" : k; }
+    drawHome();
+  });
   var wk = [];
   function findHTML(){
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
@@ -191,6 +229,7 @@
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
     if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
     h += "</section>";
+    h += monthHTML(td);
     /* v2.80 ④ 📝 내 메모 — 📌 고정 먼저 + 최근, 최대 3줄 · 없으면 칸을 숨김 (적는 곳은 홈 '말로 기록' · 검색창 '- 생각') */
     if(!room()){
       var MO = (TT.store.get("tt_memo_v1", null) || {}).items || [];
@@ -379,7 +418,7 @@
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
     if(!ph()) return;
-    if(e.target.closest && e.target.closest("[data-mplus]")){ e.preventDefault(); quickAdd(); return; }
+    if(e.target.closest && e.target.closest("[data-mplus]")){ e.preventDefault(); quickAdd(view() === "find" && mo.open ? mo.pick : ""); return; }
     var a = e.target.closest("[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
     if(!a) return;
     if(a.matches("#mobHead .bk")){                                       // 뒤로: 쌤 노트 안에서 왔으면 브라우저 뒤로, 아니면 원래 탭

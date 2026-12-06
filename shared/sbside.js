@@ -362,6 +362,13 @@
   window.addEventListener("storage", function(e){ if(!e.key || /^tt_/.test(e.key)) soon(); });
   new MutationObserver(soon).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   (function tick(){ setTimeout(function(){ if(document.visibilityState === "visible") paint(); tick(); }, 60500 - Date.now() % 60000); })();
-  window.TT_SBSIDE = {render: soon, paint: paint, check: neisCheck, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
+  /* v2.123 휴대폰 찾기 '이번 달' 접이식 달력: 그 달 일정 (고른 층만 · 치운 것 빼고 · 같은 날 같은 제목은 한 줄) */
+  function monthItems(D){
+    D = D || new Date(); var mk = monthKey(D), seen = {};
+    return mine().concat(boardItems(new Date(D.getFullYear(), D.getMonth(), 1))).filter(lyShow).filter(function(x){
+      if(String(x.rg ? x.rg.d : x.d).slice(0, 7) !== mk && String(x.d).slice(0, 7) !== mk) return false;
+      if(isGone(x)) return false; var q = (x.rg ? x.rg.d + "~" : x.d) + x.t; if(seen[q]) return false; seen[q] = 1; return true; });
+  }
+  window.TT_SBSIDE = {render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
   if(location.hash) soon(); else paint();   // v2.58.1 첫 화면은 바로 그림(80ms 늦게 그려 가운데가 옮겨 가던 문제)
 })();
