@@ -1,4 +1,4 @@
-/* ⬛ 네모네모로직 + 🖨 퍼즐 출력물(스도쿠 · 계산 스도쿠 · 네모네모로직, 난이도 ★1~★5)
+/* ⬛ 네모네모로직 + 🖨 퍼즐 출력물(스도쿠 · 계산 스도쿠 · 네모네모로직, 난이도 ★1~★5 · v2.118부터 다른 퍼즐 5종은 g_print2.js)
    · 정답은 모두 이름 있는 그림(g_nonopics.js)이고 힌트 한 줄이 붙습니다.
    · 네모네모로직은 '한 줄씩 따지기'만으로 끝까지 풀리는 문제만 냅니다(그래서 답이 하나이고 찍지 않아도 됩니다).
    · 출력물에는 학생 정보가 저장되지 않습니다(반·번호·이름은 종이에 손으로 적는 빈 칸). */
@@ -102,6 +102,11 @@
   /* ---------- 🖨 학습지 만들기(퍼즐 출력물): 학년 · 난이도 ★ · 회차 번호 ---------- */
   var GR = [[0, "기본", "1~n 숫자"], [1, "중1", "정수"], [2, "중2", "유리수"], [3, "중3", "제곱근"]];
   function gname(g){ return g ? "중" + g : ""; }
+  /* v2.118 퍼즐마다 고를 수 있는 학년 (grades 가 없으면 전부) · 퍼즐 묶음 탭 */
+  function grades(kd){ return !kd.grade ? [] : kd.grades || [0, 1, 2, 3]; }
+  var GROUPS = [["num", "🔢 숫자", ["ken", "magic", "pyramid", "kakuro"]], ["logic", "🧠 논리", ["sudoku", "nono", "match"]], ["shape", "📐 좌표·도형", ["dots"]]];
+  var KICON = {sudoku: "🔲", ken: "➗", nono: "⬛", magic: "🪄", pyramid: "🔺", kakuro: "➕", match: "🔥", dots: "📍"};
+  function groupOf(k){ for(var i = 0; i < GROUPS.length; i++) if(GROUPS[i][2].indexOf(k) >= 0) return GROUPS[i][0]; return GROUPS[0][0]; }
   var KINDS = {
     sudoku: {name: "스도쿠", how: "가로줄·세로줄·굵은 칸마다 같은 수가 한 번씩 들어가요.", grade: true,
       spec: [[4, 1], [6, 1], [9, 1], [9, 2], [9, 3]],
@@ -152,14 +157,16 @@
   }
   function figure(kind, P, cap, o){
     var f = {cap: cap, svg: KINDS[kind].svg(P, false)};
-    if(kind === "nono") f.foot = (o.hint ? "힌트: " + P.hint + " · " : "") + "내가 찾은 그림: ________";
+    if(KINDS[kind].foot) f.foot = KINDS[kind].foot(P, o);
+    else if(kind === "nono") f.foot = (o.hint ? "힌트: " + P.hint + " · " : "") + "내가 찾은 그림: ________";
     else if(P.syms) f.foot = "쓰는 수: " + P.syms.slice(1).join(" , ");
     return f;
   }
   var CREDIT = "jidangmath가 Claude와 함께 제작";
   /* 회차 번호(1~9999): 같은 설정·같은 번호면 같은 문제·같은 정답. 쪽마다 번호-쪽 으로 인쇄 */
   function build(o, progress, done){
-    var kd = KINDS[o.kind], plans = plan(o), pages = [], answers = [], used = {}, no = 0, i = 0, base = o.seed || K.ri(1000, 9999), cr = o.credit ? CREDIT : "";
+    var kd = KINDS[o.kind]; if(kd.grade && o.grade !== "mix" && grades(kd).indexOf(o.grade) < 0) o.grade = grades(kd).slice(-1)[0];
+    var plans = plan(o), pages = [], answers = [], used = {}, no = 0, i = 0, base = o.seed || K.ri(1000, 9999), cr = o.credit ? CREDIT : "";
     (function next(){
       if(i >= plans.length){
         var html = pages.join("");
@@ -172,15 +179,15 @@
         K.setSeed(K.mkrng(base * 1009 + i * 7919 + 17));
         try {
           lvs.forEach(function(lv){
-            var g = !kd.grade ? 0 : o.grade === "mix" ? K.pick([1, 2, 3]) : o.grade, P = kd.make(lv, used, g, true); if(!P) return; no++;
+            var g = !kd.grade ? 0 : o.grade === "mix" ? K.pick(grades(kd).filter(function(x){ return x; })) : o.grade, P = kd.make(lv, used, g, true); if(!P) return; no++;
             items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")" + (P.g ? " · " + gname(P.g) : ""), o));
-            answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : ""), svg: kd.svg(P, true)});
+            answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : "") + (kd.ansCap ? " · " + kd.ansCap(P) : ""), svg: kd.svg(P, true)});
           });
         } finally { K.setSeed(null); }
         var per = lvs.length === 3 ? 4 : lvs.length === 5 ? 6 : lvs.length;
         if(o.lv !== "mix") per = Math.min(o.per, kd.cap(o.lv));
         var gt = kd.grade && o.grade ? " · " + (o.grade === "mix" ? "중1~3" : gname(o.grade)) : "";
-        pages.push(sheetHTML("🧩 " + kd.name + gt, kd.how, items, per, false, ["회차 " + base + "-" + (i + 1), cr])); i++; next();
+        pages.push(sheetHTML("🧩 " + kd.name + gt, (kd.hows && kd.hows[o.grade]) || kd.how, items, per, false, ["회차 " + base + "-" + (i + 1), cr])); i++; next();
       }, 30);
     })();
   }
@@ -211,8 +218,12 @@
     function draw(){
       var kd = KINDS[o.kind], mix = o.lv === "mix", cap = mix ? 6 : kd.cap(o.lv);
       var per = Math.min(o.per, cap);
-      chips(rk, [["sudoku", "🔲 스도쿠"], ["ken", "➗ 계산 스도쿠"], ["nono", "⬛ 네모네모로직"]], o.kind, function(v){ o.kind = v; });
-      chips(rg, GR.map(function(x){ return [x[0], x[0] ? x[1] + " " + x[2] : x[1], !kd.grade, x[2]]; }).concat([["mix", "🔀 섞어서", !kd.grade, "중1~중3 문제를 섞어요"]]), kd.grade ? o.grade : -1, function(v){ o.grade = v; });
+      var al = grades(kd), alN = al.filter(function(x){ return x; });
+      if(kd.grade && (o.grade === "mix" ? alN.length < 2 : al.indexOf(o.grade) < 0)) o.grade = al[al.length - 1];
+      rk.innerHTML = ""; var tabs = h("div", "pzt"), kc = h("div", "pzo"), grp = groupOf(o.kind); rk.appendChild(tabs); rk.appendChild(kc);
+      GROUPS.forEach(function(G){ var b = h("button", "", G[1]); b.type = "button"; b.setAttribute("aria-pressed", String(G[0] === grp)); b.onclick = function(){ if(G[0] !== grp){ o.kind = G[2][0]; draw(); } }; tabs.appendChild(b); });
+      GROUPS.filter(function(G){ return G[0] === grp; })[0][2].forEach(function(k){ var b = h("button", "", KICON[k] + " " + KINDS[k].name); b.type = "button"; b.setAttribute("aria-pressed", String(k === o.kind)); b.onclick = function(){ o.kind = k; draw(); }; kc.appendChild(b); });
+      chips(rg, GR.map(function(x){ return [x[0], x[0] ? x[1] + " " + x[2] : x[1], al.indexOf(x[0]) < 0, x[2]]; }).concat([["mix", "🔀 섞어서", alN.length < 2, "중1~중3 문제를 섞어요"]]), kd.grade ? o.grade : -1, function(v){ o.grade = v; });
       chips(rl, LV.map(function(n, i){ return [i + 1, "★" + (i + 1) + " " + n]; }).concat([["mix", "🔀 섞어서"]]), o.lv, function(v){ o.lv = v; });
       rm.parentNode.hidden = !mix; rn.hidden = mix; if(mix) counters(kd);
       chips(rp, [1, 2, 4, 6].map(function(n){ return [n, n + "문제", n > cap]; }), per, function(v){ o.per = v; });
@@ -222,7 +233,7 @@
       tog(ro, "제작자 표기", o.credit, function(v){ o.credit = v; });
       var pl = plan(o), total = 0; pl.forEach(function(p){ total += p.length; });
       var short = !mix && total < Math.min(o.per, cap) * o.pages;
-      var gtxt = !kd.grade ? "학년 구분 없음" : o.grade === "mix" ? "중1~3 섞어서" : o.grade ? gname(o.grade) + " " + GR[o.grade][2] : "기본 숫자";
+      var gtxt = !kd.grade ? "학년 구분 없음" : o.grade === "mix" && alN.length < 3 ? alN.map(gname).join("·") + " 섞어서" : o.grade === "mix" ? "중1~3 섞어서" : o.grade ? gname(o.grade) + " " + GR[o.grade][2] : "기본 숫자";
       info.textContent = !total ? "난이도별 + 단추로 문제 수를 골라 주세요." : gtxt + " · " + (mix ? "★ 섞어서" : "★" + o.lv + " " + LV[o.lv - 1] + " " + kd.label(o.lv)) + " · 문제지 " + pl.length + "장 · " + total + "문제" + (o.ans ? " + 정답지 " + Math.ceil(total / 6) + "장" : "") + (short ? " (이 난이도 그림은 " + total + "개까지)" : "") + ". 쪽마다 회차 번호가 찍혀요.";
       go.disabled = !total;
     }
@@ -258,6 +269,8 @@
     "@media (max-height:760px){.pzr{margin-top:6px!important}.pzo button{padding:4px 11px}dialog p.pzi{margin-top:8px}}",
     ".pzr{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.pzr .l{flex:none;width:52px;font-weight:800;font-size:13.5px;padding-top:7px}",
     ".pzo{display:flex;flex-wrap:wrap;gap:6px}",
+    ".pzt{display:flex;gap:2px;margin-bottom:6px;border-bottom:2px solid var(--line);width:100%}.pzo .pzt button{font:inherit;font-size:13px;font-weight:800;border:0;background:none;color:var(--sub);border-radius:0;padding:4px 10px 5px;margin-bottom:-2px;border-bottom:3px solid transparent;cursor:pointer}.pzo .pzt button[aria-pressed=true]{background:none;color:var(--accent);border-color:transparent;border-bottom-color:var(--accent)}",
+    ".pzr>.pzo:has(>.pzt){flex-direction:column;flex-wrap:nowrap;gap:0;flex:1;min-width:0}",
     ".pzo button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}",
     ".pzo button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.pzo button:disabled{opacity:.3;cursor:default}",
     "dialog p.pzi{margin-top:12px;background:#fff8e1;border-radius:10px;padding:8px 12px;color:var(--ink)}",
