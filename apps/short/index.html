@@ -96,7 +96,8 @@
     return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw}, o))})
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
-  function adm(){ try{ return sessionStorage.getItem("tt_lib_admin") || ""; }catch(e){ return ""; } }   // v2.131.2: 최고 관리자 모드(이 창)에서는 남이 만든 것도 지우기
+  function adm(){ try{ return sessionStorage.getItem("tt_lib_admin") || ""; }catch(e){ return ""; } }
+  function atok(){ try{ var s = JSON.parse(sessionStorage.getItem("ttadm_s") || "null"); return s && s.role === "super" && s.exp > Date.now() ? s.tok : ""; }catch(e){ return ""; } }   // 관리자 모드 표(비밀번호 대신)   // v2.131.2: 최고 관리자 모드(이 창)에서는 남이 만든 것도 지우기
   function err(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않아요." : /지원하지 않는 요청/.test(s) ? "업무판 Code.gs가 예전 것이에요 (관리자: 새 Code.gs로 바꾸고 새 버전으로 배포)." : s; }
   /* 이 학교 짧은 주소의 앞부분: g/schools.js 에 있으면 g/?(학교키/)이름, 없으면 g/?b=배포ID&c=이름 */
   function prefix(){
@@ -157,7 +158,7 @@
     var q = filt.trim().toLowerCase(), R = L.filter(function(x){ return !q || (x.code + " " + x.title + " " + x.by).toLowerCase().indexOf(q) >= 0; });
     if(!R.length){ t.innerHTML = '<div class="empty">' + (L.length ? "맞는 짧은 주소가 없어요." : "아직 만든 짧은 주소가 없어요.<br><small>왼쪽에서 처음 만들어 보세요.</small>") + "</div>"; return; }
     t.innerHTML = "<table><thead><tr><th>짧은 이름</th><th>무엇인지 · 원래 주소</th><th>만든 사람</th><th>열린 수</th><th></th></tr></thead><tbody>" + R.map(function(x){
-      var mine = !!ME.mine[x.code.toLowerCase()] || !!adm();
+      var mine = !!ME.mine[x.code.toLowerCase()] || !!adm() || !!atok();
       return '<tr><td class="c"><b>' + esc(x.code) + '</b></td><td><div>' + esc(x.title || "") + '</div><div class="u" title="' + esc(x.url) + '">' + esc(x.url) + '</div></td><td class="n">' + esc(x.by || "") + "<br>" + esc(x.at || "") + '</td><td class="n">' + x.hits + '</td><td class="a"><button class="btn" type="button" data-cp="' + esc(x.code) + '">복사</button> <button class="btn" type="button" data-qr="' + esc(x.code) + '">QR</button>' + (mine ? ' <button class="btn" type="button" data-del="' + esc(x.code) + '">지우기</button>' : "") + "</td></tr>";
     }).join("") + "</tbody></table>";
   }
@@ -167,7 +168,7 @@
     if(b.dataset.qr) bigQR(b.dataset.qr);
     if(b.dataset.del){
       if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "정말 지우기"; return; }
-      post({action: "godel", code: b.dataset.del, tok: ME.mine[b.dataset.del.toLowerCase()] || "", admin: adm()}).then(function(){ delete ME.mine[b.dataset.del.toLowerCase()]; TT.store.set(KEY, ME); if(last && last.toLowerCase() === b.dataset.del.toLowerCase()){ last = null; $("res").innerHTML = ""; } load(); }).catch(function(x){ TT.ui.toast(err(x)); });
+      post({action: "godel", code: b.dataset.del, tok: ME.mine[b.dataset.del.toLowerCase()] || "", atok: atok(), admin: atok() ? "" : adm()}).then(function(){ delete ME.mine[b.dataset.del.toLowerCase()]; TT.store.set(KEY, ME); if(last && last.toLowerCase() === b.dataset.del.toLowerCase()){ last = null; $("res").innerHTML = ""; } load(); }).catch(function(x){ TT.ui.toast(err(x)); });
     }
   });
   draw();

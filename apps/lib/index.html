@@ -168,7 +168,8 @@
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
   var CATS = ["규정", "교육계획", "생활기록부", "학사·평가", "서식", "업무 안내", "연수 자료", "기타"];
-  var B = TT.store.get("tt_board_v1", null) || {}, items = [], cat = "전체", onlyNew = true, admin = sessionStorage.getItem("tt_lib_admin") || "", canAsk = false;
+  function atok(){ try{ var s = JSON.parse(sessionStorage.getItem("ttadm_s") || "null"); return s && s.role === "super" && s.exp > Date.now() ? s.tok : ""; }catch(e){ return ""; } }
+  var B = TT.store.get("tt_board_v1", null) || {}, items = [], cat = "전체", onlyNew = true, admin = sessionStorage.getItem("tt_lib_admin") || (atok() ? "1" : ""), canAsk = false;
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function mine(){ var o = TT.store.get("tt_lib_v1", null) || {}; o.mine = o.mine || {}; return o; }
   function kb(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
@@ -590,7 +591,7 @@
   function del(id){
     var x = items.filter(function(i){ return i.id === id; })[0]; if(!x) return;
     TT.ui.confirm("자료 지우기", "'" + x.title + "'을(를) 자료실에서 지웁니다. 드라이브 휴지통으로 옮겨집니다.", "지우기", function(){
-      var o = mine(); post({action: "libdel", id: id, tok: o.mine[id] || "", admin: admin}).then(function(){ delete o.mine[id]; TT.store.set("tt_lib_v1", o); var st = TT.store.get("tt_lib_star_v1", null) || {}; if(st.ids && st.ids[id]){ delete st.ids[id]; TT.store.set("tt_lib_star_v1", st); } TT.ui.toast("지웠습니다."); load(); }).catch(function(e){ TT.ui.toast(err(e)); });
+      var o = mine(); post({action: "libdel", id: id, tok: o.mine[id] || "", atok: atok(), admin: atok() ? "" : admin}).then(function(){ delete o.mine[id]; TT.store.set("tt_lib_v1", o); var st = TT.store.get("tt_lib_star_v1", null) || {}; if(st.ids && st.ids[id]){ delete st.ids[id]; TT.store.set("tt_lib_star_v1", st); } TT.ui.toast("지웠습니다."); load(); }).catch(function(e){ TT.ui.toast(err(e)); });
     });
   }
 
@@ -627,7 +628,7 @@
         var tok = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
         var r = await post({action: "libup", name: F.name || x.name, mime: F.mime || "application/octet-stream", data: b64, title: nt, cat: nc, by: nb, desc: nd, replace: "", tok: tok, pages: pages});
         var o = mine();
-        try{ await post({action: "libdel", id: id, tok: o.mine[id] || "", admin: admin}); }
+        try{ await post({action: "libdel", id: id, tok: o.mine[id] || "", atok: atok(), admin: atok() ? "" : admin}); }
         catch(de){ try{ await post({action: "libdel", id: r.id, tok: tok, admin: ""}); }catch(z){} throw new Error("이 자료를 고칠 권한이 없어요 (⋯ → 관리자 모드에서 비밀번호를 확인해 주세요). " + err(de)); }
         delete o.mine[id]; o.mine[r.id] = tok; TT.store.set("tt_lib_v1", o);
         var st = TT.store.get("tt_lib_star_v1", null) || {}; if(st.ids && st.ids[id]){ st.ids[r.id] = {t: nt, at: st.ids[id].at || Date.now()}; delete st.ids[id]; TT.store.set("tt_lib_star_v1", st); }
