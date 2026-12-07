@@ -301,6 +301,7 @@
     var row = M.rowFor(t), H = M.hits(t), i = -1;
     R = R.slice();
     for(var k = 0; k < R.length; k++){ if(R[k] && R[k].h === "입력"){ i = k; break; } }
+    if(row && /^(할\s*일|todo|종례|소식)\s*[:：]/i.test(t)) row = null;   // v2.132 "할 일:"·"종례:"을 직접 쓰면 메모 칸을 끼우지 않음 (전엔 메모가 맨 앞에 와서 "할 일:"이 글에 붙은 채 메모로 저장됨)
     if(row){
       var clear = /까지|마감|제출|챙기|보내기|올리기|해야|회의|연락/.test(t) || (window.TT_FIND && TT_FIND.parseDate && (TT_FIND.parseDate(t) || {}).date);
       if(i < 0) R.push({h: "입력"}, row);

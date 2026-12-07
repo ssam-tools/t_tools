@@ -556,10 +556,12 @@
       TT.store.set("tt_mytodo_v1", M); window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "rail"}));
       TT.ui.toast("📝 내 할 일에 넣었습니다" + (m ? " · " + m[1] : "")); clear();
     }
+    var TDP = /^(할\s*일|todo)\s*[:：]\s*\S/i;
     function run(v){
       q = String(v == null ? "" : v); var t = q.trim(), p = prov();
       if(!t){ try{ p.clear && p.clear(); }catch(e){} res = null; paint(); return; }
       if(t.charAt(0) === "+"){ try{ p.clear && p.clear(); }catch(e){} show(todoRow(t)); return; }
+      if(/^(할\s*일|todo)\s*[:：]/i.test(t)){ try{ p.clear && p.clear(); }catch(e){} show(todoRow("+ " + t.replace(/^(할\s*일|todo)\s*[:：]\s*/i, ""))); return; }   // v2.132 "할 일: …"도 "+ …"와 같이 (전엔 메모로 저장됨)
       if(t.charAt(0) === "-"){ try{ p.clear && p.clear(); }catch(e){} var mr = window.TT_MEMO && TT_MEMO.rowFor(t); res = mr ? {n: null, rows: [mr]} : {n: null, rows: [], note: "- 다음에 메모를 적어 주세요"}; sel = 0; paint(); return; }   // v2.80 바로 메모
       if(/^\d{1,4}$/.test(t) && p.page){ show({n: null, rows: [{ic: "↪", tx: "<b>" + t + "쪽</b>으로 가기", sub: "Enter", go: function(){ p.page(+t); }}]}); return; }
       try{ p.find(t); }catch(e){ show({n: 0, rows: [], note: "찾지 못했어요"}); }
@@ -599,7 +601,7 @@
       var i = inp(k), b = box(k); if(!i || !b) return;
       i.addEventListener("focus", function(){ act = k; if(!i.value) paint(); });
       i.addEventListener("blur", function(){ setTimeout(function(){ if(!q.trim()) paint(); }, 200); });
-      i.addEventListener("input", function(){ act = k; both(function(o){ if(o !== i) o.value = i.value; }); clearTimeout(T); var v = i.value; paint(); T = setTimeout(function(){ run(v); }, /^\s*[+\-]/.test(v) ? 0 : 220); });
+      i.addEventListener("input", function(){ act = k; both(function(o){ if(o !== i) o.value = i.value; }); clearTimeout(T); var v = i.value; paint(); T = setTimeout(function(){ run(v); }, /^\s*([+\-]|(할\s*일|todo)\s*[:：])/i.test(v) ? 0 : 220); });
       i.addEventListener("keydown", function(e){
         if(e.isComposing) return;
         var p = prov(), n = res && res.rows ? res.rows.length : 0;
@@ -612,8 +614,8 @@
         if(e.key !== "Enter") return;
         e.preventDefault(); clearTimeout(T);
         var v = i.value.trim(); if(!v) return;
-        if(v !== q.trim()){ run(i.value); if(v.charAt(0) !== "+" && v.charAt(0) !== "-" && !/^\d{1,4}$/.test(v)) return; }
-        if(v.charAt(0) === "+" || v.charAt(0) === "-" || (/^\d{1,4}$/.test(v) && p.page)){ pick(0); return; }
+        if(v !== q.trim()){ run(i.value); if(v.charAt(0) !== "+" && v.charAt(0) !== "-" && !TDP.test(v) && !/^\d{1,4}$/.test(v)) return; }
+        if(v.charAt(0) === "+" || v.charAt(0) === "-" || TDP.test(v) || (/^\d{1,4}$/.test(v) && p.page)){ pick(0); return; }
         if(p.step && res && res.n){ remember(v); p.step(e.shiftKey ? -1 : 1); return; }
         if(n) pick(sel);
       });
