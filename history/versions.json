@@ -1,5 +1,14 @@
 [
 {
+"v": "2.131.3",
+"date": "2026-12-07T09:15",
+"end": "2026-12-07T21:54",
+"msgs": [
+"관리자 지우기: 관리자 모드 표로 지우고 기록 남김, 서버 배포 33 (v2.131.3)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-gckzpz"
+]
+},
+{
 "v": "2.131.2",
 "date": "2026-12-07T09:01",
 "end": "2026-12-07T09:07",
