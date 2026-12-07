@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.132.0";
+  var VERSION = "2.133.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1214,7 +1214,13 @@ var TT = (function(){
     var BIG = /방학식|종업식|졸업식|입학식|개학|수학여행|체육대회|축제|수련회|현장체험|고사|시험|모의고사/;
     function big(t){ return BIG.test(t || ""); }
     function dday(a, b){ return Math.round((dt(b) - dt(a)) / 864e5); }
-    return {KEY: KEY, raw: raw, group: group, list: list, days: days, when: when, md: md, cat: cat, grades: grades, other: other, big: big, dday: dday, same: same, merge: merge,
+    /* v2.133 업무판 글 "[교무운영] -임시모임" → {dp:"교무", t:"임시모임"} — 내용을 앞에, 부서는 2글자 약칭으로 뒤에 (치우기 열쇠는 원래 글 그대로) */
+    function dsplit(t){
+      t = String(t || ""); var m = t.match(/^\s*\[([^\]]{1,12})\]\s*([\s\S]*)$/); if(!m) return {dp: "", t: t};
+      var c = m[2].replace(/^[\s\-–—:·.,]+/, "").trim(), dp = m[1].replace(/\s/g, "").replace(/(부|실)$/, "");
+      return {dp: dp.length > 2 ? dp.slice(0, 2) : dp, t: c || m[2].trim() || t};
+    }
+    return {dsplit: dsplit, KEY: KEY, raw: raw, group: group, list: list, days: days, when: when, md: md, cat: cat, grades: grades, other: other, big: big, dday: dday, same: same, merge: merge,
       CATS: [["exam", "시험"], ["off", "쉬는 날"], ["evt", "행사"], ["edu", "교육"], ["self", "자치"]]};
   })();
 

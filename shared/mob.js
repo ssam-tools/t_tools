@@ -48,14 +48,17 @@
   function when(g, td){ return K.when(g, {today: td}); }
   /* 한 줄: [색 점] 일정 [D-day / 진행 중 / 다른 학년]  날짜 */
   function evRow(g, td, G, dateFirst){
+    var sp = g.k === "bd" || g.k === "sch" || g.k === "off" ? K.dsplit(g.t) : null, dp = sp && sp.dp ? sp.dp : "", full = g.t;   // v2.133 업무판 부서는 내용 뒤 작은 칩으로
+    if(dp) g = Object.assign({}, g, {t: sp.t});
     var now = g.d <= td && g.to >= td, oth = otherGrade(g.t, G), n = dDiff(td, g.d), tag = "";
     if(now && g.d !== g.to) tag = "<em>진행 중</em>";
     else if(!now && !oth && n > 0 && n <= 60 && K.big(g.t)) tag = "<em>D-" + n + "</em>";
     if(oth) tag += '<em class="og">다른 학년</em>';
     var c = catOf(g), dt = "<small>" + when(g, td) + "</small>";
     if(g.src === "ly:me") tag += '<em class="ly me">내</em>'; else if(g.src === "ly:gg"){ tag += '<em class="ly gg">구글</em>'; c = "gg"; }   // v2.116 층 이름표
-    return '<div class="r ev' + (now ? " on" : "") + (oth ? " dim" : "") + (g.to < td ? " past" : "") + '"' + (g.d !== g.to ? ' title="' + esc(md(g.d) + " ~ " + md(g.to)) + '"' : "") + ">"
-      + (dateFirst ? dt : "") + '<b class="cd c-' + c + '" aria-hidden="true"></b><span>' + esc(g.t) + tag + "</span>" + (dateFirst ? "" : dt) + "</div>";
+    if(dateFirst === 0) dt = "";   // 판: 날짜는 머리줄에 한 번만
+    return '<div class="r ev' + (now ? " on" : "") + (oth ? " dim" : "") + (g.to < td ? " past" : "") + '"' + (dp || g.d !== g.to ? ' title="' + esc((dp ? full + " " : "") + (g.d !== g.to ? md(g.d) + " ~ " + md(g.to) : "")) + '"' : "") + ">"
+      + (dateFirst ? dt : "") + '<b class="cd c-' + c + '" aria-hidden="true"></b><span>' + esc(g.t) + tag + "</span>" + (dp ? '<em class="dp">' + esc(dp) + "</em>" : "") + (dateFirst ? "" : dt) + "</div>";
   }
   function evList(L, td, G, months){
     var h = "", lm = "";
@@ -186,7 +189,7 @@
     var cap = mo.open && mo.pick ? 20 : 5;
     h += '<div class="fmL">' + (mo.open ? '<div class="lh"><span>' + esc(head) + "</span>" + (mo.pick ? '<button type="button" data-mmo2="x" aria-label="날짜 선택 해제">✕</button>' : "") + "</div>" : "")
       + (rows.length ? '<div class="fev">' + rows.slice(0, cap).map(function(x){
-          return evRow({d: x.rg ? x.rg.d : x.d, to: x.rg ? x.rg.to : x.d, t: x.t, src: x.k === "me" ? "ly:me" : x.k === "gg" ? "ly:gg" : ""}, td, G, true); }).join("") + "</div>"
+          return evRow({d: x.rg ? x.rg.d : x.d, to: x.rg ? x.rg.to : x.d, t: x.t, k: x.k, src: x.k === "me" ? "ly:me" : x.k === "gg" ? "ly:gg" : ""}, td, G, true); }).join("") + "</div>"
           + (rows.length > cap ? '<button type="button" class="fcMore" data-mmo2="tog">+ ' + (rows.length - cap) + "개 더 — 달력에서 날짜별로 보기</button>" : "")
         : none(mo.open && mo.pick ? "이 날은 일정이 없어요." : mo.off === 0 ? "이번 주 이후 이번 달 일정이 없어요." : "일정이 없어요."))
       + (mo.open && plusOn() ? '<button type="button" class="fmAdd" data-mmo2="add">＋ ' + (mo.pick ? md(mo.pick) + " 일정 넣기" : "일정 넣기") + "</button>" : "") + "</div></section>";
@@ -200,6 +203,33 @@
     else if(a.indexOf("d:") === 0){ var k = a.slice(2); mo.pick = mo.pick === k ? "" : k; }
     drawHome();
   });
+  /* v2.133 '이번 주 전체' 판: 오늘부터 7일의 학사일정 · 업무판 · 내 일정(구글)을 날짜별로 */
+  var wf = "all";
+  function weekSheetHTML(td){
+    var end = addD(td, 6), G = myGrades(), F0 = window.TT_FOCUS, A = [], B = [], M = [];
+    try{ A = cal().filter(function(e){ return e.d >= addD(td, -40) && e.d <= end; }); B = boardWeek(td, end); M = room() ? [] : mineWeek(td, end); }catch(e){}
+    var src = wf === "sch" ? A : wf === "bd" ? B : wf === "me" ? M : A.concat(B, M);
+    var E = group(src).filter(function(g){ return g.to >= td; });
+    if(F0) E = E.filter(function(g){ return !F0.hidden(F0.evKey(g.d, g.t), {d: g.d, again: /마감|제출|시험|고사|평가/.test(g.t)}); });
+    var L = [["all", "전체"], ["sch", "학사일정"], ["bd", "업무판"]].concat(room() ? [] : [["me", "내 일정"]]);
+    var h = '<div class="wkChips" role="group" aria-label="보기 고르기">' + L.map(function(x){ return '<button type="button" data-wf="' + x[0] + '" aria-pressed="' + (wf === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    if(!E.length) return h + none(wf === "bd" ? "이번 주 업무판 일정이 없어요." : "이번 주 일정이 없어요.");
+    var by = {}, ord = [];
+    E.forEach(function(g){ var k = g.d <= td ? td : g.d; if(!by[k]){ by[k] = []; ord.push(k); } by[k].push(g); });
+    ord.sort();
+    h += '<div class="ls wkL">' + ord.map(function(k){
+      return '<div class="r mh">' + (k === td ? "오늘 · " : "") + md(k) + "</div>" + by[k].map(function(g){ return evRow(g, td, G, 0); }).join(""); }).join("") + "</div>";
+    return h + '<button type="button" class="other" data-wf="cal">학사일정 전체 보기 ›</button><p class="no wkHint">줄을 누르면 전체 글이 보여요.</p>';
+  }
+  function openWeek(){
+    var td = ymd(new Date()), bd = sheet("🗓️ 이번 주 일정", weekSheetHTML(td));
+    if(bd.__wk) return; bd.__wk = 1;
+    bd.addEventListener("click", function(e){
+      var b = e.target.closest && e.target.closest("[data-wf]");
+      if(b){ var v = b.getAttribute("data-wf"); if(v === "cal"){ openCal(); return; } wf = v; bd.innerHTML = weekSheetHTML(td); return; }
+      var r = e.target.closest && e.target.closest(".r.ev"); if(r) r.classList.toggle("wrap");
+    });
+  }
   var wk = [];
   function findHTML(){
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
@@ -228,7 +258,7 @@
       var k = F0.evKey(g.d, g.t), lv = F0.level({d: g.d <= td && g.to >= td ? td : g.d, t: g.t, dim: otherGrade(g.t, G7), star: F0.starred(k)});
       return row.replace('class="r ev', 'class="r lv-' + lv + ' ev').replace(">", '><button type="button" class="fcCk" data-fmk="' + i + '" aria-label="' + esc(g.t) + ' 치우기"></button>');
     }
-    h += '<section class="fc"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="cal">더 보기 ›</button>' : "") + "</h4>";
+    h += '<section class="fc"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="week">더 보기 ›</button>' : "") + "</h4>";
     if(window.TTLayers && !room()) h += TTLayers.chipsHTML();
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
@@ -445,7 +475,7 @@
     e.preventDefault();
     var go = {ext: "apps/school/?tab=ext", board: "apps/school/?tab=board", safe: "apps/school/?tab=safe", lib: "apps/lib/", card: "apps/stucard/", ask: "apps/ask/"}[f];
     if(go){ location.href = BASE + go; return; }
-    if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "tt") openTT("");
+    if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "week") openWeek(); else if(f === "tt") openTT("");
   });
   document.addEventListener("click", function(e){                       // v2.116 층 칩
     if(!HOME || !ph() || !window.TTLayers || !e.target.closest || !e.target.closest(".lyChips")) return;
