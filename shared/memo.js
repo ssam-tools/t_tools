@@ -272,7 +272,7 @@
   function rowFor(text){
     if(ROOM) return null;
     var t = String(text || "").trim().replace(/^-\s*/, "").replace(/^메모\s*[:：]\s*/, "").trim(); if(t.length < 2) return null;
-    return {ic: "💡", tx: "메모로 남기기 · <b>" + esc(t.slice(0, 60)) + "</b>", sub: "📝 내 메모 · 누르면 저장 (맨 앞에 - 를 쓰면 바로)", memo: 1, go: function(){
+    return {kd: "memo", ic: "📝", tx: "메모로 남기기 · <b>" + esc(t.slice(0, 60)) + "</b>", sub: "📝 내 메모 · 누르면 저장 (맨 앞에 - 를 쓰면 바로)", memo: 1, go: function(){
       var x = add(t); if(!x){ TT.ui.toast("저장하지 못했어요"); return; }
       TT.ui.toast("💡 메모로 남겼어요 · " + live().length + "개", function(){ purge(x.id); });
       after();

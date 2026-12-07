@@ -1325,3 +1325,10 @@ html.mob #mobNav .mobPlus span svg{width:22px;height:22px}
 #sbSide .qaT,#sbSide .qaS,#sbSide .qaB{height:32px;box-sizing:border-box}
 #sbSide .qaB{width:32px}
 #sbSide .qaI{height:34px;box-sizing:border-box}
+
+/* v2.132 저장할 곳 칩 (할 일 · 메모 · 종례) — 검색 결과 맨 위 */
+.sbRes .sbKd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 4px 8px}
+.sbRes .sbKd span{font-size:12.5px;color:var(--t-sub);margin-right:2px}
+.sbRes .sbKd button{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border:1px solid var(--t-line);border-radius:999px;background:var(--t-chip);color:var(--t-ink);font:inherit;font-size:14px;cursor:pointer}
+.sbRes .sbKd button[aria-pressed="true"]{border-color:var(--t-accent);background:var(--t-accent-soft);color:var(--t-accent);font-weight:700}
+html.mob .sbRes .sbKd button{height:44px;padding:0 16px}

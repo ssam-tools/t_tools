@@ -344,6 +344,10 @@
     if(Q.sel >= pk.length) Q.sel = 0;
     var h = '<div class="sbRes"><div class="rh"><b>‘' + esc(Q.q) + '’ 찾은 결과 <span class="c">' + pk.length + '</span></b><span class="hint"></span><button type="button" class="sbAdd" data-qclose>닫기 ✕</button></div>';
     if(!R0.length) return h + '<p class="sbEmpty">맞는 것이 없어요.</p></div>';
+    var KD = {todo: ["check", "할 일"], memo: ["pencil", "메모"], bag: ["megaphone", "종례"]}, ks = [], cs = pk[Q.sel] && (pk[Q.sel].kd || (pk[Q.sel].memo ? "memo" : ""));
+    pk.forEach(function(r){ var k = r.kd || (r.memo ? "memo" : ""); if(KD[k] && ks.indexOf(k) < 0) ks.push(k); });
+    if(ks.length > 1) h += '<div class="sbKd" role="group" aria-label="어디에 저장할지 고르기"><span>저장할 곳</span>' + ["todo", "memo", "bag"].filter(function(k){ return ks.indexOf(k) >= 0; }).map(function(k){   // v2.132 저장 전에 할 일·메모·종례를 눈으로 보고 고름
+      return '<button type="button" data-kd="' + k + '" aria-pressed="' + (cs === k) + '">' + (ART && ART.icon ? ART.icon(KD[k][0], 16) : "") + KD[k][1] + "</button>"; }).join("") + "</div>";
     h += '<ul class="sbList">' + R0.map(function(r, k){
       if(r.h) return '<li class="rgh">' + r.h + "</li>";
       var on = !r.bag && ++i === Q.sel;
@@ -438,6 +442,7 @@
   host.addEventListener("click", function(e){
     var t = e.target.closest("button,a"); if(!t) return;
     if(t.hasAttribute("data-qclose")){ doneSearch(); return; }
+    if(t.hasAttribute("data-kd")){ var kk = t.dataset.kd, ix = picks().findIndex(function(r){ return (r.kd || (r.memo ? "memo" : "")) === kk; }); if(ix >= 0){ Q.sel = ix; render(); } return; }
     if(t.hasAttribute("data-r")){ runRow(+t.dataset.r, t.hasAttribute("data-b") ? +t.dataset.b : null); return; }
     if(t.hasAttribute("data-mid")){ var it = mid[+t.dataset.mid]; if(it && it.el) it.el.click(); return; }
     if(t.hasAttribute("data-open")){ openG[t.dataset.open] = 1; render(); return; }

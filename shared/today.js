@@ -660,20 +660,20 @@
       m0 = m2;
     }else if(m1){                                                            // 개편 9단계: "할 일: …" → 내 할 일
       var pd1 = parseDate(m1[1]);
-      act.push({ic: "📝", tx: "내 할 일에 넣기 · <b>" + esc(pd1.rest || m1[1]) + "</b>", sub: dLabel(pd1.date), go: function(){ addTodo(pd1.rest || m1[1], pd1.date); }});
+      act.push({kd: "todo", ic: "✅", tx: "내 할 일에 넣기 · <b>" + esc(pd1.rest || m1[1]) + "</b>", sub: dLabel(pd1.date), go: function(){ addTodo(pd1.rest || m1[1], pd1.date); }});
       m0 = m1;                                                         // 아래 찾기는 건너뜀
     }else if(m0){
       var pd0 = parseDate(m0[1]), dd = pd0.date || closeDay();
-      act.push({ic: "📣", tx: "종례 바구니에 넣기 · <b>" + esc(pd0.rest || m0[1]) + "</b>", sub: dLabel(dd) + " 종례", go: function(){ addBag(pd0.rest || m0[1], dd); }});
+      act.push({kd: "bag", ic: "📣", tx: "종례 바구니에 넣기 · <b>" + esc(pd0.rest || m0[1]) + "</b>", sub: dLabel(dd) + " 종례", go: function(){ addBag(pd0.rest || m0[1], dd); }});
     }else{
       var pd = parseDate(qq), first = qq.split(/\s+/)[0], ST = students();
       var who = ST.filter(function(x){ return x.s.name === first; })[0];
       if(qq.length >= 2){
-        var todo = {ic: "📝", tx: "내 할 일에 넣기 · <b>" + esc(pd.rest || qq) + "</b>", sub: dLabel(pd.date), go: function(){ addTodo(pd.rest || qq, pd.date); }};
+        var todo = {kd: "todo", ic: "✅", tx: "내 할 일에 넣기 · <b>" + esc(pd.rest || qq) + "</b>", sub: dLabel(pd.date), go: function(){ addTodo(pd.rest || qq, pd.date); }};
         var rec = who && qq.length > first.length ? {ic: "✍️", tx: "학생 기록 · <b>" + esc(who.s.name) + "</b> " + esc(qq.slice(first.length).trim()), sub: esc(who.c.name),
           go: function(){ closeFind(); TT.notes.quick({cls: who.c.id, nos: [who.s.no], text: qq.slice(first.length).trim(), src: "첫 화면 빠른 입력"}); }} : null;
         if(rec && !pd.date) act.push(rec, todo); else { act.push(todo); if(rec) act.push(rec); }
-        act.push({ic: "📣", tx: "종례 바구니에 넣기 · <b>" + esc(pd.rest || qq) + "</b>", sub: dLabel(pd.date || closeDay()) + " 종례", go: function(){ addBag(pd.rest || qq, pd.date || closeDay()); }});
+        act.push({kd: "bag", ic: "📣", tx: "종례 바구니에 넣기 · <b>" + esc(pd.rest || qq) + "</b>", sub: dLabel(pd.date || closeDay()) + " 종례", go: function(){ addBag(pd.rest || qq, pd.date || closeDay()); }});
       }
     }
     var T = m0 ? [] : (typeof TT_TOOLS === "undefined" ? [] : TT_TOOLS).filter(function(t){
