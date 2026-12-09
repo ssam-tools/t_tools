@@ -736,6 +736,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <script src="shared/sbart.js"></script>
 <script src="shared/ssambi.js"></script>
 <script src="shared/quick.js"></script>
+<script src="shared/autostart.js"></script>
 <script src="shared/me.js"></script>
 <script src="shared/sbbar.js"></script>
 <script src="shared/short.js"></script>
@@ -923,7 +924,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
         {ic: "📘", t: "쌤 노트 안내서", s: "설명서 · 소개 발표 · 소개 영상 · 견본 · 도구 화면에서는 왼쪽 메뉴의 ?", fn: goTo("apps/guide/")},
         {ic: "🦉", t: "처음 사용 안내", s: "쌤 노트 쓰는 법", fn: clickMenu("mHelp")},
         {ic: "⌨️", t: "단축키 안내", s: "/ 찾기 · Alt+1~6 메뉴 · Alt+B 쌤비 · ?", fn: clickMenu("mKeys")},
-        {ic: "📲", t: "앱 설치하기", s: "바탕화면·홈 화면에 쌤비 아이콘", fn: clickMenu("mInstall")},
+        {ic: "📲", t: "앱 설치하기", s: "바탕화면·홈 화면 아이콘 · 켜면 저절로 열기", fn: clickMenu("mInstall")},
         {ic: "💬", t: "의견 보내기", s: (window.TT_FBM && TT_FBM.unseen() ? "📬 보낸 의견에 답이 " + TT_FBM.unseen() + "개 왔어요 · " : "") + "불편한 점 · 아이디어를 담당 선생님께", fn: clickMenu("mFeedback")}]; }}
     };
     function startSt(){ var R = D.start.rows().filter(function(r){ return !PH() || !PH_ROW[r.t]; }), need = R.filter(function(r){ return !r.opt; }), done = need.filter(function(r){ return r.ok; }).length, nx = need.filter(function(r){ return !r.ok; })[0];
@@ -1335,13 +1336,19 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   var installEvt = null;
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); installEvt = e; });
   /* v2.8 앱 설치하기: 늘 보임 — 브라우저가 바로 설치를 허락하면 설치 창, 아니면 방법 안내 (아이콘 = 쌤비, 이름 = 쌤 노트) */
-  $("mInstall").onclick = function(){
-    closeMenu();
-    if(installEvt){ installEvt.prompt(); installEvt.userChoice && installEvt.userChoice.then(function(c){ if(c && c.outcome === "accepted") TT.ui.toast("🦉 쌤 노트를 앱으로 설치했어요"); }); installEvt = null; return; }
-    if(matchMedia("(display-mode: standalone)").matches || navigator.standalone){ TT.ui.toast("🦉 지금 쌤 노트 앱으로 열려 있어요"); return; }
+  /* v2.134 앱 설치하기 = ① 설치 + ② 켜면 저절로 열기 마법사 (shared/autostart.js · PLAN_자동실행) */
+  function doInstall(cb){
+    if(installEvt){ var ev = installEvt; installEvt = null; ev.prompt(); ev.userChoice && ev.userChoice.then(function(c){ var ok = !!(c && c.outcome === "accepted"); if(ok) TT.ui.toast("🦉 쌤 노트를 앱으로 설치했어요"); cb(ok); }); return; }
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent), and = /Android/.test(navigator.userAgent);
     TT.ui.confirm("📲 앱 설치하기", ios ? "사파리 아래쪽 공유 단추(□↑) → '홈 화면에 추가' → 이름 '쌤 노트' → 추가" : and ? "크롬 오른쪽 위 ⋮ → '앱 설치' 또는 '홈 화면에 추가' → 설치" : "크롬·엣지 주소창 오른쪽의 설치 아이콘(⊕ 또는 □↓)을 누르거나, 브라우저 메뉴 ⋮ → '쌤 노트 설치'를 누르세요. 바탕화면과 시작 메뉴에 쌤비 아이콘이 생깁니다.", "알겠어요", function(){});
+  }
+  window.addEventListener("appinstalled", function(){ if(window.TT_AUTOSTART) TT_AUTOSTART.open({after: true, installed: true}); });
+  $("mInstall").onclick = function(){
+    closeMenu();
+    if(window.TT_AUTOSTART){ TT_AUTOSTART.open({install: doInstall}); if(TT_AUTOSTART.nudge) TT_AUTOSTART.nudge(); return; }
+    doInstall(function(){});
   };
+  if(window.TT_AUTOSTART) TT_AUTOSTART.nudge();
   /* v2.8.1 의견 보내기: 학교 업무판(Apps Script) '의견' 시트로 — 연결 전이면 복사해서 쿨메신저로 */
   function copyTxt(t){ try{ return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return false; }); }catch(e){ return Promise.resolve(false); } }
   $("mFeedback").onclick = function(){ closeMenu(); $("fbErr").textContent = ""; $("fbOk").disabled = false; $("fbName").value = (TT.school.load().teacher || ""); $("dlgFb").showModal(); setTimeout(function(){ $("fbText").focus(); }, 0); };
