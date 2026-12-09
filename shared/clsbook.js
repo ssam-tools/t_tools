@@ -779,6 +779,25 @@
     /* v2.134 한 번에 열기: 다른 칸에서 넣은 문구를 이 기기 안에서만 맞춰 봄(서버로 보내지 않음). 맞으면 true */
     tryOpen: function(pw){ if(mem || room() || !raw() || !pw) return Promise.resolve(false); return open(pw).then(function(){ changed(); return true; }, function(){ return false; }); },
     onPass: null,
+    /* v2.138 '전체' 한 목록: 번호는 내보내지 않고 이름·역할만. 걸기·문자·복사는 번호 키로 이 안에서 처리 */
+    on: function(f){ subs.push(f); },
+    rows: function(t){
+      if(!mem) return null; var d = digits(t), isNum = /^[\d\s\-]+$/.test(t || "") && d.length >= 4, qq = nk(t || ""), out = [];
+      people().forEach(function(p){
+        if(!has(p.e)) return;
+        keysOf(p.e).forEach(function(k){
+          var n = numOf(p.e, k); if(qq && !(isNum ? digits(n).slice(-d.length) === d : p.name.indexOf(qq) >= 0)) return;
+          out.push({id: p.key + "\u0001" + k, no: p.no, name: p.name, role: roleName(p.e, k)});
+        });
+      });
+      return out;
+    },
+    act: function(id, kind){
+      if(!mem) return; var i = String(id).split("\u0001"), x = people().filter(function(y){ return y.key === i[0]; })[0]; if(!x || !x.e) return;
+      var v = numOf(x.e, i[1]), n = digits(v); if(!n) return; touch();
+      if(kind === "copy"){ copy(v, "번호를 복사했어요 · 30초 뒤 비워요"); return; }
+      var a = document.createElement("a"); a.href = (kind === "sms" ? "sms:" : "tel:") + n; document.body.appendChild(a); a.click(); a.remove();
+    },
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};
