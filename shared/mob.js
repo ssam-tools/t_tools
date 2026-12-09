@@ -253,10 +253,47 @@
     });
   }
   var wk = [];
+  /* v2.137 한눈에형 카드 켜고 끄기(이 기기만: sb_full_hide) · 우리 반 · 챙길 것 · 날씨 카드 */
+  var CARDS = [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]];
+  function hiddenCards(){ try{ var a = JSON.parse(localStorage.getItem("sb_full_hide") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function extraCards(HID){
+    var h = "", td = ymd(new Date()), wd = new Date().getDay(), wkDay = wd >= 1 && wd <= 5;
+    /* 우리 반: 오늘 출결 숫자만(이름은 쓰지 않음) — 담임 반이 있고 생활지도 자료가 있을 때 */
+    try{
+      var home = TT.roster.home(), G = TT.store.get("tt_guide_v1", null);
+      if(HID.indexOf("my") < 0 && home && (home.students || []).length && G && !room()){
+        var T = (G.att || {})[td] || {}, ab = 0, lt = 0, ea = 0, any = Object.keys(T).length;
+        (home.students || []).forEach(function(st){ var r = T[String(st.no)]; if(!r) return; if(r.t === "A") ab++; else if(r.t === "L") lt++; else ea++; });
+        var body = !wkDay ? "오늘은 수업이 없는 날이에요." : any ? '<div class="fcn"><span><b>' + ab + "</b>결석</span><span><b>" + lt + "</b>지각</span><span><b>" + ea + "</b>그 밖</span></div>" : "오늘 출결을 아직 입력하지 않았어요.";
+        h += '<section class="fc' + (wkDay && !any ? " urg" : "") + '"><h4>' + icon("roster", 16) + " 우리 반 " + esc(home.name || "") + '<a class="fcGo" href="' + BASE + 'apps/tardy/">출결 ›</a></h4>' + (wkDay && !any ? '<p class="no">' + body + "</p>" : body.charAt(0) === "<" ? body : '<p class="no">' + body + "</p>") + "</section>";
+      }
+    }catch(e){}
+    /* 챙길 것: 다가오는 D-day · 시험 · 부탁함 */
+    try{
+      if(HID.indexOf("care") < 0){
+        var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, L = [], urg = false;
+        var dd = J && J.dday ? J.dday() : null; if(dd) L.push('<div class="r"><small>D-' + dd.n + "</small><span>" + esc(dd.t) + "</span></div>");
+        var ex = J && J.examSoon ? J.examSoon() : null; if(ex){ L.push('<div class="r"><small>D-' + ex.n + "</small><span>" + esc(ex.t) + "</span></div>"); if(ex.n <= 1) urg = true; }
+        var aq = window.TT_POCKET && TT_POCKET.ask ? TT_POCKET.ask() : null; if(aq && aq.desk && aq.desk.n) L.push('<div class="r"><small>부탁함</small><span>나에게 온 부탁 ' + aq.desk.n + "건</span></div>");
+        if(L.length) h += '<section class="fc' + (urg ? " urg" : "") + '"><h4>' + icon("alarm", 16) + " 챙길 것</h4><div class=\"fev\">" + L.join("") + "</div></section>";
+      }
+    }catch(e){}
+    /* 날씨 (이미 받아 둔 것만 · 없으면 칸을 숨김) */
+    try{
+      if(HID.indexOf("wx") < 0 && window.TT_WX && TT_WX.data){
+        var D = TT_WX.data();
+        if(D && isFinite(D.temp)) h += '<section class="fc"><h4>' + icon("sun", 16) + " 오늘 날씨<small>" + D.temp + "°</small></h4><div class=\"ml\">" + esc(D.now.tx) + " · 최저 " + D.min + "° / 최고 " + D.max + "°"
+          + (D.raining ? " · 지금 비" : D.rain != null ? " · 비 소식" : "") + (D.dust ? " · 미세먼지 " + esc(D.dust[0]) : "") + "</div></section>";
+      }
+    }catch(e){}
+    return h;
+  }
   function findHTML(o){
     o = o || {};
+    var FH = o.pc || o.full, HID = FH ? hiddenCards() : [];
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
     /* ① 오늘 내 수업 */
+    var s0 = h.length;
     var T = []; try{ T = TT.timetable.day(); }catch(e){}
     var cur = T.filter(function(s){ return m >= s.start && m < s.end; })[0], nx = T.filter(function(s){ return s.start > m; })[0];
     var tag = cur ? "지금 " + cur.n + "교시" : nx ? "다음 " + nx.n + "교시 · " + (nx.start - m >= 60 ? Math.floor((nx.start - m) / 60) + "시간 " : "") + ((nx.start - m) % 60) + "분 뒤" : T.length ? "오늘 수업 끝 👏" : "";
@@ -265,8 +302,10 @@
         return '<div class="p' + (on ? " on" : "") + (past ? " past" : "") + '"><i>' + s.n + "</i><b>" + esc(cls(s)) + "</b>" + (s.chg ? "<em>교체</em>" : "") + "</div>"; }).join("") + "</div>"
       : none(TT.timetable.has() ? "오늘은 수업이 없어요." : "내 시간표가 아직 없어요.");
     h += "</section>";
+    if(HID.indexOf("cls") >= 0) h = h.slice(0, s0);
+    else if(cur || (nx && nx.start - m <= 10)) h = h.slice(0, s0) + h.slice(s0).replace('<section class="fc">', '<section class="fc urg">');   // 지금 수업 중이거나 10분 안에 시작이면 강조
     /* ② 오늘 급식 */
-    h += '<section class="fc"><h4>' + icon("meal", 16) + ' 오늘 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div></section>";
+    if(HID.indexOf("meal") < 0) h += '<section class="fc"><h4>' + icon("meal", 16) + ' 오늘 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div></section>";
     /* ③ 이번 주 일정 (학사일정 + 학교 업무판, 오늘부터 7일) */
     var e7 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6), end = ymd(e7), G7 = myGrades();
     /* v2.60 학사일정 + 업무판을 한 번에 정리 (같은 날 같은 내용 한 줄 · 이어지는 날은 기간) */
@@ -281,22 +320,25 @@
       var k = F0.evKey(g.d, g.t), lv = F0.level({d: g.d <= td && g.to >= td ? td : g.d, t: g.t, dim: otherGrade(g.t, G7), star: F0.starred(k)});
       return row.replace('class="r ev', 'class="r lv-' + lv + ' ev').replace(">", '><button type="button" class="fcCk" data-fmk="' + i + '" aria-label="' + esc(g.t) + ' 치우기"></button>');
     }
-    h += '<section class="fc"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="week">더 보기 ›</button>' : "") + "</h4>";
+    s0 = h.length;
+    var weekUrg = E.some(function(g){ return g.d <= td && g.to >= td && /마감|제출|시험|고사|평가/.test(g.t); });
+    h += '<section class="fc' + (weekUrg ? " urg" : "") + '"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="week">더 보기 ›</button>' : "") + "</h4>";
     if(window.TTLayers && !room()) h += TTLayers.chipsHTML();
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
     if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
     h += "</section>";
+    if(HID.indexOf("week") >= 0) h = h.slice(0, s0);
     if(!o.pc) h += monthHTML(td);
     /* v2.80 ④ 📝 내 메모 — 📌 고정 먼저 + 최근, 최대 3줄 · 없으면 칸을 숨김 (적는 곳은 홈 '말로 기록' · 검색창 '- 생각') */
     if(!room()){
       var MO = (TT.store.get("tt_memo_v1", null) || {}).items || [];
       MO = MO.filter(function(x){ return x && !x.del; }).sort(function(a, b){ return (!!b.pin - !!a.pin) || (b.at - a.at); });
-      if(MO.length) h += '<section class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
+      if(MO.length && HID.indexOf("memo") < 0) h += '<section class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
         + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
-    if(o.pc || o.full) return h + "</div>";
+    if(FH) return h + extraCards(HID) + "</div>";
     /* ④ 바로가기 */
     var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
@@ -533,5 +575,5 @@
   try{ window.matchMedia("(max-width:760px)").addEventListener("change", draw); }catch(e){}
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
   window.addEventListener("load", draw);
-  window.TT_MOB = {cards: function(o){ return findHTML(o || {pc: 1}); }, fillMeal: fillMeal, redraw: function(){ drawHome(); }, open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
+  window.TT_MOB = {CARDS: CARDS, cards: function(o){ return findHTML(o || {pc: 1}); }, fillMeal: fillMeal, redraw: function(){ drawHome(); }, open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
 })();

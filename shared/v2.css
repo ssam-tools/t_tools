@@ -1428,3 +1428,19 @@ html.mob[data-hv="full"][data-mv="write"] #mobView{order:2;margin-top:12px}
 html[data-hv="full"] #sbSide .sdG{grid-template-columns:repeat(7,minmax(0,1fr))}
 html.mob[data-hv="full"][data-mv="write"] body.sbOn::after{order:9}
 @media (min-width:1280px){ .sbFull .mobF .lyChips{flex-wrap:wrap} }
+
+/* v2.137.0 한눈에형: 급한 카드 강조 · 우리 반 숫자 · 쌤비 한 줄 띠 */
+.mobF .fc.urg{border-color:var(--t-accent);box-shadow:0 0 0 1px var(--t-accent)}
+.mobF .fcn{display:flex;gap:8px}
+.mobF .fcn span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;background:var(--t-chip);font-size:12.5px;color:var(--t-sub)}
+.mobF .fcn b{font-size:20px;color:var(--t-ink);font-variant-numeric:tabular-nums}
+.mobF h4 .fcGo{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--t-sub);text-decoration:none}
+@media (min-width:1280px){
+  html[data-hv="full"] #sbHero .hrow{grid-template-columns:auto minmax(0,1fr);max-width:100%;gap:14px}
+  html[data-hv="full"] #sbHero .hrow .owl{width:64px;height:64px}
+  html[data-hv="full"] #sbHero .hrow .owl svg{width:64px;height:64px}
+  html[data-hv="full"] #sbHero .bub{padding:10px 14px}
+  html[data-hv="full"] #sbHero .bub .b0{font-size:15px}
+  html[data-hv="full"] #sbHero .bub .bfoot{display:none}
+  html[data-hv="full"] .sbFull .mobF .fcn b{font-size:18px}
+}

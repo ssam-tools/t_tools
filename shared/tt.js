@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.136.0";
+  var VERSION = "2.137.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1104,6 +1104,7 @@ var TT = (function(){
         + (!legacy() ? "" : "<h3>첫 화면 <small style=\"font-weight:400\">· 자료는 그대로, 화면 모양만 바뀝니다</small></h3><div class=\"g g2\" data-k=\"ui\">" + UIS.map(function(z){ return '<button type="button" class="o" data-v="' + z.id + '"><b>' + z.name + "</b><small>" + z.desc + "</small></button>"; }).join("") + "</div>")
         /* v2.53 쌤비 옷장은 설정 → 🎨 꾸미기 → 🦉 쌤비 한 곳에 (두 번 나오지 않게) */
         + "<h3>첫 화면 보기 <small style=\"font-weight:400\">· 같은 자료를 다른 모양으로 (홈 위쪽 스위치로도 바꿔요)</small></h3><div class=\"g g2\" data-hvg=\"1\"><button type=\"button\" class=\"o\" data-hv=\"brief\"><b>브리핑형</b><small>쌤비가 지금 필요한 것만 알려 줘요</small></button><button type=\"button\" class=\"o\" data-hv=\"full\"><b>한눈에형</b><small>시간표·달력·일정을 크게 모두 보여 줘요</small></button></div>"
+        + "<h3>한눈에형에 보일 카드 <small style=\"font-weight:400\">· 눌러서 켜고 끄기 (이 기기만)</small></h3><div class=\"g g4\" data-cardg=\"1\">" + [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]].map(function(c){ return '<button type="button" class="o" data-card="' + c[0] + '"><b>' + c[1] + "</b></button>"; }).join("") + "</div>"
         + "<h3>테마</h3><div class=\"g g5\" data-k=\"look\">" + THEMES.map(function(t){ return '<button type="button" class="o" data-v="' + t.id + '"><span class="sw" style="background:' + t.c[0] + '">' + t.c.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") + "</span><b>" + t.name + "</b><small>" + t.desc + "</small></button>"; }).join("") + "</div>"
         + "<h3>글꼴</h3><div class=\"g g4\" data-k=\"font\">" + FONTS.map(function(f){ return '<button type="button" class="o" data-v="' + f.id + '"><span class="fs" style="font-family:' + f.ff.replace(/"/g, "&quot;") + '">가나다 Aa 12</span><b>' + f.name + "</b><small>" + f.desc + "</small></button>"; }).join("") + "</div>"
         + "<h3>글자 크기</h3><div class=\"g g3\" data-k=\"size\">" + SIZES.map(function(z, i){ return '<button type="button" class="o" data-v="' + z.id + '"><b style="font-size:' + (14 + i * 3) + 'px">' + z.name + "</b></button>"; }).join("") + "</div>"
@@ -1111,14 +1112,17 @@ var TT = (function(){
         + '<div class="acts"><button type="button" class="btn" data-act="reset">↺ 처음대로</button><button type="button" class="btn p" data-act="close">닫기</button></div>';
       function mark(){ var c = get(); Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function(g){ Array.prototype.forEach.call(g.children, function(b){ b.classList.toggle("on", b.dataset.v === c[g.dataset.k]); }); }); }
       function markHv(){ var cur = "brief"; try{ cur = localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(x){} Array.prototype.forEach.call(d.querySelectorAll("[data-hvg] [data-hv]"), function(b){ b.classList.toggle("on", b.dataset.hv === cur); }); }
+      function hidCards(){ try{ var a = JSON.parse(localStorage.getItem("sb_full_hide") || "[]"); return Array.isArray(a) ? a : []; }catch(x){ return []; } }
+      function markCards(){ var hd = hidCards(); Array.prototype.forEach.call(d.querySelectorAll("[data-cardg] [data-card]"), function(b){ b.classList.toggle("on", hd.indexOf(b.dataset.card) < 0); }); }
       d.addEventListener("click", function(e){
         var b = e.target.closest("button"); if(!b) return;
+        if(b.dataset.card && b.closest("[data-cardg]")){ var hd = hidCards(), i = hd.indexOf(b.dataset.card); if(i >= 0) hd.splice(i, 1); else hd.push(b.dataset.card); try{ localStorage.setItem("sb_full_hide", JSON.stringify(hd)); }catch(x){} window.dispatchEvent(new CustomEvent("tt-hv")); if(window.TT_SBHOME) TT_SBHOME.render(); markCards(); return; }
         if(b.dataset.hv && b.closest("[data-hvg]")){ try{ localStorage.setItem("sb_home_view", b.dataset.hv); }catch(x){} document.documentElement.setAttribute("data-hv", b.dataset.hv); window.dispatchEvent(new CustomEvent("tt-hv")); if(window.TT_SBHOME) TT_SBHOME.render(); markHv(); return; }
         if(b.dataset.act === "close"){ d.close(); return; } if(b.dataset.act === "reset"){ reset(); mark(); return; }
         var g = b.closest("[data-k]"); if(g){ set(g.dataset.k, b.dataset.v); mark(); window.dispatchEvent(new Event("resize")); }
       });
       d.addEventListener("close", function(){ d.remove(); });
-      document.body.appendChild(d); mark(); markHv(); d.showModal();
+      document.body.appendChild(d); mark(); markHv(); markCards(); d.showModal();
     }
     return {themes: THEMES, fonts: FONTS, sizes: SIZES, mobs: MOBS, uis: UIS, legacy: legacy, get: get, set: set, reset: reset, open: open};
   })();
