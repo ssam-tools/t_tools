@@ -101,13 +101,35 @@
     var bd = sheet("🏫 학사일정", body(false));
     bd.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-past]"); if(b) bd.innerHTML = body(b.getAttribute("data-past") === "1"); });
   }
+  function openClsTT(c){                                              // v2.135 반별 시간표 (PC 칸과 같은 자료: TT_SBSIDE.clsData)
+    var D = window.TT_SBSIDE && TT_SBSIDE.clsData ? TT_SBSIDE.clsData(c) : {none: "no-tt"}, td = ymd(new Date());
+    function top(on){ return '<div class="chips ttmode" role="group" aria-label="보기"><button type="button" data-ttm="t" aria-pressed="' + (on === "t") + '">선생님별</button><button type="button" data-ttm="c" aria-pressed="' + (on === "c") + '">반별</button></div>'; }
+    var h = top("c");
+    if(D.none) h += none(D.none === "no-tt" ? "전체 선생님 시간표가 아직 없어요." : "시간표에 반 번호가 없어요.", D.none === "no-tt" ? "학기초 세팅에서 컴시간 엑셀을 넣으면 보여요." : "");
+    else{
+      var mine = (D.hr && D.L.indexOf(D.hr) >= 0 ? [D.hr] : []).concat(D.my.filter(function(x){ return x !== D.hr; })).slice(0, 8);
+      h += '<label class="pickR"><span>반</span><select data-ttc aria-label="반 고르기">' + D.L.map(function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + D.label(x) + "</option>"; }).join("") + "</select></label>";
+      if(mine.length) h += '<div class="chips" role="group" aria-label="내 반">' + mine.map(function(x){ return '<button type="button" data-ttc="' + x + '" aria-pressed="' + (x === D.c) + '">' + D.label(x) + (x === D.hr ? " 담임" : "") + "</button>"; }).join("") + "</div>";
+      h += '<table class="cwk"><thead><tr><th></th>';
+      for(var i = 0; i < 5; i++){ var di = new Date(D.monD.getFullYear(), D.monD.getMonth(), D.monD.getDate() + i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+      h += "</tr></thead><tbody>" + D.periods.map(function(p){
+        var r = "<tr><th>" + p.n + "</th>";
+        for(var j = 1; j <= 5; j++){ var x = D.out[j + "-" + p.n], di2 = new Date(D.monD.getFullYear(), D.monD.getMonth(), D.monD.getDate() + j - 1);
+          r += "<td" + (ymd(di2) === td || (x && x.me) ? ' class="' + (ymd(di2) === td ? "td " : "") + (x && x.me ? "me" : "") + '"' : "") + ">" + (x ? esc(x.s) + "<small>" + esc(x.t) + "</small>" : "") + "</td>"; }
+        return r + "</tr>"; }).join("") + "</tbody></table>";
+    }
+    var bd = sheet("🕘 반별 시간표", h);
+    bd.onclick = function(e){ var m = e.target.closest && e.target.closest("[data-ttm]"); if(m && m.getAttribute("data-ttm") === "t"){ openTT(""); return; }
+      var c2 = e.target.closest && e.target.closest("button[data-ttc]"); if(c2) openClsTT(+c2.getAttribute("data-ttc")); };
+    bd.onchange = function(e){ if(e.target.matches && e.target.matches("select[data-ttc]")) openClsTT(+e.target.value); };
+  }
   function openTT(name){
     var A = allTT();
     if(!A){ sheet("🕘 선생님 시간표", none("전체 선생님 시간표가 아직 없어요.", "학기초 세팅에서 컴시간 엑셀을 넣으면 보여요.")); return; }
     var L = A.teachers.map(function(t){ return t.name; }).filter(Boolean).sort();
     function draw(n){
       var t = A.teachers.filter(function(x){ return x.name === n; })[0], d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
-      var h = '<input class="pick" type="search" placeholder="선생님 이름 (적으면 바로 좁혀져요)" value="' + esc(n || "") + '" aria-label="선생님 이름">';
+      var h = '<div class="chips ttmode" role="group" aria-label="보기"><button type="button" data-ttm="t" aria-pressed="true">선생님별</button><button type="button" data-ttm="c" aria-pressed="false">반별</button></div><input class="pick" type="search" placeholder="선생님 이름 (적으면 바로 좁혀져요)" value="' + esc(n || "") + '" aria-label="선생님 이름">';
       if(!t){ var F = L.filter(function(x){ return !n || x.indexOf(n) >= 0; });
         return h + (F.length ? '<div class="chips">' + F.map(function(x){ return '<button type="button" data-tn="' + esc(x) + '">' + esc(x) + "</button>"; }).join("") + "</div>" : none("그 이름의 선생님이 시간표에 없어요.")); }
       h = h.replace('class="pick"', 'class="pick" data-on="1"') + '<button type="button" class="other" data-tn="">← 다른 선생님</button>';
@@ -122,7 +144,7 @@
     function redraw(n, keep){ bd.innerHTML = draw(n); var p = bd.querySelector(".pick"); if(keep && p){ p.focus(); try{ p.setSelectionRange(p.value.length, p.value.length); }catch(x){} } }
     bd.addEventListener("input", function(e){ if(e.target.classList.contains("pick") && !e.isComposing) redraw(e.target.value.trim(), true); });
     bd.addEventListener("compositionend", function(e){ if(e.target.classList.contains("pick")) redraw(e.target.value.trim(), true); });
-    bd.addEventListener("click", function(e){ var b = e.target.closest("[data-tn]"); if(b) redraw(b.getAttribute("data-tn"), false); });
+    bd.addEventListener("click", function(e){ var m = e.target.closest("[data-ttm]"); if(m){ if(m.getAttribute("data-ttm") === "c") openClsTT(0); return; } var b = e.target.closest("[data-tn]"); if(b) redraw(b.getAttribute("data-tn"), false); });
   }
 
   /* ── 탭 3칸 ── */
