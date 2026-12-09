@@ -253,7 +253,8 @@
     });
   }
   var wk = [];
-  function findHTML(){
+  function findHTML(o){
+    o = o || {};
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
     /* ① 오늘 내 수업 */
     var T = []; try{ T = TT.timetable.day(); }catch(e){}
@@ -286,7 +287,7 @@
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
     if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
     h += "</section>";
-    h += monthHTML(td);
+    if(!o.pc) h += monthHTML(td);
     /* v2.80 ④ 📝 내 메모 — 📌 고정 먼저 + 최근, 최대 3줄 · 없으면 칸을 숨김 (적는 곳은 홈 '말로 기록' · 검색창 '- 생각') */
     if(!room()){
       var MO = (TT.store.get("tt_memo_v1", null) || {}).items || [];
@@ -295,6 +296,7 @@
         + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
+    if(o.pc || o.full) return h + "</div>";
     /* ④ 바로가기 */
     var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
              ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
@@ -302,10 +304,11 @@
       return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";
     return h + "</div>";
   }
-  function fillMeal(){
-    if(!box || !window.TTMeal || !TTMeal.day) return;
+  function fillMeal(root){
+    root = root || box;
+    if(!root || !window.TTMeal || !TTMeal.day) return;
     TTMeal.day(new Date(), function(v){
-      var el = box.querySelector(".mobF .ml"); if(!el) return;
+      var el = root.querySelector(".mobF .ml"); if(!el) return;
       el.innerHTML = v && v.raw ? esc(TTMeal.dishes(v.raw, false).join(" · ")) + (v.cal ? " <small>" + esc(v.cal) + "</small>" : "") : "오늘은 급식이 없어요.";
     });
   }
@@ -335,9 +338,10 @@
     nav.style.setProperty("--mi", TABS.map(function(t){ return t[0]; }).indexOf(v) + (pl && v === "all" ? 1 : 0));   // ＋ 칸이 찾기 다음에 끼므로 전체는 한 칸 더   // v2.106 탭 표시가 미끄러져 따라감
     hintLater();
     if(!box){ box = document.createElement("div"); box.id = "mobView"; var hero = document.getElementById("sbHero"); (hero && hero.parentNode ? hero.parentNode : document.body).insertBefore(box, hero ? hero.nextSibling : null); }
-    box.hidden = v === "write";
-    box.innerHTML = v === "find" ? findHTML() : v === "all" ? allHTML() : "";
-    if(v === "find") fillMeal();
+    var fullW = v === "write" && R.getAttribute("data-hv") === "full";                  // v2.136 한눈에형: 홈 탭에도 찾기 탭의 카드를 이어 붙임
+    box.hidden = v === "write" && !fullW;
+    box.innerHTML = v === "find" ? findHTML() : fullW ? findHTML({pc: 0, full: 1}) : v === "all" ? allHTML() : "";
+    if(v === "find" || fullW) fillMeal();
     var q = document.getElementById("sbQ2");
     if(q){ q.placeholder = v === "find" ? "선생님 · 내선 · 일정 · 학생 · 문서 찾기" : "적기 · 찾기 — 예: 3번 지각, + 내일 회의"; }
   }
@@ -476,7 +480,7 @@
 
   /* ── 누르기 ── */
   document.addEventListener("click", function(e){
-    if(!ph()) return;
+    if(!ph() && !(e.target.closest && e.target.closest("#sbHome .mobF"))) return;   // v2.136 PC 한눈에형 카드도 같은 판을 엶
     if(e.target.closest && e.target.closest("[data-mplus]")){ e.preventDefault(); quickAdd(view() === "find" && mo.open ? mo.pick : ""); return; }
     var a = e.target.closest("[data-mf],[data-mh],[data-mt],[data-mmo],#mobView a[href],#mobHead .bk");
     if(!a) return;
@@ -511,6 +515,7 @@
     var g = wk[+b.getAttribute("data-fmk")]; if(g) TT_FOCUS.hide(TT_FOCUS.evKey(g.d, g.t), {d: g.d});
   });
   window.addEventListener("tt-focus-change", function(){ if(HOME) drawHome(); });
+  window.addEventListener("tt-hv", function(){ if(R.getAttribute("data-hv") === "full") mo.open = true; if(HOME) drawHome(); });   // v2.136 한눈에형이면 달력을 펼쳐 둠
   window.addEventListener("tt-short-change", function(){ if(HOME) drawHome(); });
   /* 찾기 탭: 적는 대로 바로 찾기 (Enter 없이) */
   var qT = 0;
@@ -528,5 +533,5 @@
   try{ window.matchMedia("(max-width:760px)").addEventListener("change", draw); }catch(e){}
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
   window.addEventListener("load", draw);
-  window.TT_MOB = {open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
+  window.TT_MOB = {cards: function(o){ return findHTML(o || {pc: 1}); }, fillMeal: fillMeal, redraw: function(){ drawHome(); }, open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
 })();

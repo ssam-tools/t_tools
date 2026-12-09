@@ -21,6 +21,10 @@
   function hm(min){ return Math.floor(min / 60) + ":" + pad(min % 60); }
   function clockTxt(d){ var H = d.getHours(); return (H < 12 ? "오전 " : "오후 ") + ((H % 12) || 12) + ":" + pad(d.getMinutes()); }
   function josa(w, a, b){ var c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }   // 받침 있으면 a
+  /* v2.136 첫 화면 보기 방식: 브리핑형(brief, 기본) · 한눈에형(full) — 이 기기에만 기억(백업·동기화 안 함) */
+  function hv(){ try{ return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
+  function setHv(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); window.dispatchEvent(new CustomEvent("tt-hv")); render(); }
+  function hvSw(){ var v = hv(); return '<div class="hvSw" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" aria-pressed="' + (v === "brief") + '">브리핑</button><button type="button" data-hv="full" aria-pressed="' + (v === "full") + '">한눈에</button></div>'; }
   function menuOk(id){ return typeof ttMenuShown !== "function" || ttMenuShown(id); }
 
   /* ── 아이콘 (선 아이콘 한 종류: 굵기 1.8 · 둥근 끝) ── */
@@ -429,18 +433,23 @@
     if(window.TT_SBAR && TT_SBAR.seatBox) TT_SBAR.seatBox();
     if(Q.q){ host.innerHTML = '<div class="sbWrap">' + resHTML() + "</div>"; var on1 = host.querySelector(".rr.on"); if(on1 && on1.scrollIntoView) on1.scrollIntoView({block: "nearest"}); return; }
     if(document.body.classList.contains("inmenu")){ host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return; }
+    var FV = !TT.classroom && hv() === "full"; R.setAttribute("data-hv", TT.classroom ? "brief" : hv());
+    var wide = window.innerWidth >= 1280, cards = FV && wide && window.TT_MOB && TT_MOB.cards ? '<section class="sbFull mobF-wrap" aria-label="한눈에 보기">' + TT_MOB.cards({pc: 1}) + "</section>" : "";
     host.innerHTML = '<div class="sbWrap">'
+      + (TT.classroom ? "" : hvSw())
       + (TT.classroom ? '<div class="sbNowWrap">' + nowCard(H.now) + "</div>" : "")      // v2.44: 지금 수업·놓친 기록은 쌤비 브리핑(말풍선)이 맡음
       + (TT.classroom ? "" : quickRow())
-      + (TT.classroom ? "" : '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; }), H.gone) + "</section>") + "</div>";
+      + (TT.classroom ? "" : '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; }), H.gone) + "</section>") + cards + "</div>";
+    if(cards && TT_MOB.fillMeal) TT_MOB.fillMeal(host);
     if(window.TT_SBSIDE) TT_SBSIDE.render();
     var shown = Math.min(MAX, cur.length);
-    if(!st.more && window.innerWidth > 760 && shown > (host.querySelector(".shRow") ? 1 : 2) && document.documentElement.scrollHeight > window.innerHeight + 2){ MAX = shown - 1; render(); }   // 넘치면 한 줄씩 줄여 스크롤 없이
+    if(!st.more && !FV && window.innerWidth > 760 && shown > (host.querySelector(".shRow") ? 1 : 2) && document.documentElement.scrollHeight > window.innerHeight + 2){ MAX = shown - 1; render(); }   // 넘치면 한 줄씩 줄여 스크롤 없이
   }
 
   /* ── 누르기 ── */
   host.addEventListener("click", function(e){
     var t = e.target.closest("button,a"); if(!t) return;
+    if(t.hasAttribute("data-hv")){ setHv(t.getAttribute("data-hv")); return; }
     if(t.hasAttribute("data-qclose")){ doneSearch(); return; }
     if(t.hasAttribute("data-kd")){ var kk = t.dataset.kd, ix = picks().findIndex(function(r){ return (r.kd || (r.memo ? "memo" : "")) === kk; }); if(ix >= 0){ Q.sel = ix; render(); } return; }
     if(t.hasAttribute("data-r")){ runRow(+t.dataset.r, t.hasAttribute("data-b") ? +t.dataset.b : null); return; }
