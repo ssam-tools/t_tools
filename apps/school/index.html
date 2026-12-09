@@ -79,6 +79,19 @@
   @media (max-width:760px){.cth{gap:4px}.cth button{font-size:12.5px;padding:6px 6px}.cth .lk2{font-size:12px}}
   .exl a{color:inherit;text-decoration:none}
   .exl a b{text-decoration:underline;text-underline-offset:3px}
+  /* v2.134 교직원도 한 줄 목록 + 전화·문자 (PLAN_연락처정리 2단계) */
+  .sfl.ppl{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 12px}
+  .sfl.ppl .sfc{border:0;border-radius:0;border-top:1px dashed var(--line);background:transparent;box-shadow:none;padding:8px 0;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px}
+  .sfl.ppl .sfc:first-child{border-top:0}
+  .sfl.ppl .sfc.hit{background:var(--accent-soft,rgba(0,0,0,.06))}
+  .sfl.ppl .sfc .t{flex:1 1 150px;min-width:0}
+  .sfl.ppl .sfc .t span{font-size:15px}
+  .sfl.ppl .sfc .r{flex:0 1 auto}
+  .sfl.ppl .sfc .r > i{display:none}
+  .sfl.ppl .sfc .m{flex:1 1 100%}
+  .sfc .dl{display:none;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:0 12px;min-height:44px}
+  .sfc .dl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  @media (max-width:760px){.sfl.ppl .sfc .dl{display:inline-flex}.sfl.ppl .sfc .r button{min-height:36px}}
   @media print{.sf .sfl,.sf code,.ctx .exl{visibility:hidden!important}}
 </style>
 </head>
@@ -116,7 +129,7 @@
   var U0 = new URLSearchParams(location.search), Q0 = U0.get("q") || "";
   var cur = /^(board|ext|safe)$/.test(U0.get("tab") || "") ? U0.get("tab") : sessionStorage.getItem(TK) || "board";
   /* 📇 연락처 안의 칸 */
-  var XK = "sbContactSub", XS = /^(class|head|staff|ext)$/.test(U0.get("sub") || "") ? U0.get("sub") : Q0 ? "ext" : sessionStorage.getItem(XK) || "ext";
+  var XK = "sbContactSub", XS = /^(class|head|staff|ext)$/.test(U0.get("sub") || "") ? U0.get("sub") : Q0 ? "ext" : sessionStorage.getItem(XK) || localStorage.getItem(XK) || (window.TT_CLS && TT_CLS.exists() ? "class" : "ext");   // v2.134 마지막에 본 칸(없으면 우리 반이 있으면 우리 반)
   if(U0.get("tab") || Q0) try{ history.replaceState(null, "", location.pathname); }catch(e){}
 
   /* ── v2.7 왼쪽 쌤비 아래 검색창(shared/sbbar.js)과 연결: 보고 있는 칸에 따라 찾는 곳이 바뀜 ──
@@ -223,9 +236,10 @@
     if($("sfw")) $("sfw").onclick = function(){ $("sfe").textContent = "기기 확인 중…"; TT_CLS.waSafe().then(function(){ drawSafe(P); if(sq()) PS.find(sq()); }, function(x){ if($("sfe")) $("sfe").textContent = TT_CLS.errText(x) === "저장하지 못했어요. 이 기기의 저장 공간을 확인해 주세요." ? SF.errText(x) : TT_CLS.errText(x); }); };
     $("sfk").onsubmit = function(e){
       e.preventDefault(); $("sfe").textContent = "여는 중…";
-      (i ? SF.open(i.value, $("sfr").checked) : SF.open()).then(function(){ drawSafe(P); if(sq()) PS.find(sq()); else if(Q0 && inSafe() && SB()) TT_SBAR.focusSearch(Q0); }, function(x){ $("sfe").textContent = SF.errText(x); if(!i && !SF.status().remembered) drawSafe(P); });
+      (i ? SF.open(i.value, $("sfr").checked) : SF.open()).then(function(){ if(i) crossOpen(i.value, "staff"); drawSafe(P); if(sq()) PS.find(sq()); else if(Q0 && inSafe() && SB()) TT_SBAR.focusSearch(Q0); }, function(x){ $("sfe").textContent = SF.errText(x); if(!i && !SF.status().remembered) drawSafe(P); });
     };
   }
+  function dlIc(n){ return window.TT_SBART && TT_SBART.icon ? TT_SBART.icon(n, 16) : ""; }
   function mask(v){ return v ? "●●●●●●●●" : "—"; }
   function paintSafe(){
     var SF = window.TT_SAFE, d = SF.data(); if(!d || !$("sfl")) return;
@@ -238,12 +252,14 @@
       + '<button type="button" data-sfa="set" title="이 기기 설정">⚙</button><button type="button" data-sfa="lock">🔒 잠그기</button>';
     var L = d[sub].slice().sort(function(a, b){ return (hit(b, KEYS[sub]) ? 1 : 0) - (hit(a, KEYS[sub]) ? 1 : 0); });
     var row = function(lbl, v, k, secret){ return '<div class="r"><i>' + lbl + "</i><code" + (secret ? ' data-sec="' + k + '"' : "") + ">" + esc(secret ? mask(v) : v || "—") + "</code>" + (v && secret ? '<button type="button" data-hold="' + k + '" title="누르고 있는 동안 보기">👁</button>' : "") + (v ? '<button type="button" data-cp="' + k + '">복사</button>' : "") + "</div>"; };
+    $("sfl").className = "sfl" + (sub === "ppl" ? " ppl" : "");
     $("sfl").innerHTML = L.map(function(x){
       var id = esc(x.id), cls = "sfc" + (hit(x, KEYS[sub]) ? " hit" : "");
       if(sub === "acc") return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.site || "이름 없음") + "</span>" + (/^https?:\/\//.test(x.url || "") ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">열기 ↗</a>' : "") + "</div>"
         + row("아이디", x.user, "user") + row("비밀번호", x.pw, "pw", true) + (x.memo || x.owner ? '<div class="m">' + esc([x.memo, x.owner ? "담당 " + x.owner : ""].filter(Boolean).join(" · ")) + "</div>" : "") + "</div>";
-      if(sub === "ppl") return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.name || "") + '</span><a style="color:var(--sub)">' + esc(x.dept || "") + "</a></div>"
-        + (x.ok && x.phone ? row("휴대폰", x.phone, "phone", true) : '<div class="m">📨 쿨메신저로 연락해 주세요</div>') + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>";
+      if(sub === "ppl"){ var can = x.ok && x.phone;
+        return '<div class="' + cls + ' sfp" data-id="' + id + '"><div class="t"><span>' + esc(x.name || "") + '</span><a style="color:var(--sub)">' + esc(x.dept || "") + "</a></div>"
+          + (can ? '<button type="button" class="dl" data-dial="tel" aria-label="' + esc(x.name) + ' 전화">' + dlIc("phone") + '전화</button><button type="button" class="dl" data-dial="sms" aria-label="' + esc(x.name) + ' 문자">' + dlIc("chat") + "문자</button>" + row("휴대폰", x.phone, "phone", true) : '<div class="m">📨 쿨메신저로 연락해 주세요</div>') + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>"; }
       return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.t || "") + "</span></div>" + row("값", x.v, "v", true) + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>";
     }).join("") || '<div class="msg">아직 없어요. 관리자가 🛡️ 관리 → ' + (sm ? "👥 교직원의 휴대폰 칸" : "🔐 금고") + "에서 넣어요.</div>";
     $("sfn").textContent = "🔒 누르고 있는 동안만 보여요 · 복사한 값은 30초 뒤 클립보드에서 지워져요 · 10분 쓰지 않으면 잠겨요 · 화면을 찍거나 다른 사람에게 보여 주지 마세요";
@@ -259,6 +275,7 @@
   $("pane").addEventListener("click", function(e){
     var SF = window.TT_SAFE; if(!inSafe() || !SF) return;
     var s = e.target.closest("[data-sfs]"); if(s){ SFsub = s.dataset.sfs; SF.touch(); paintSafe(); return; }
+    var dl = e.target.closest("[data-dial]"); if(dl){ var px = sfItem(dl), nn = px && px.ok ? String(px.phone || "").replace(/\D/g, "") : ""; if(nn.length < 8) return; SF.touch(); var an = document.createElement("a"); an.href = (dl.dataset.dial === "sms" ? "sms:" : "tel:") + nn; document.body.appendChild(an); an.click(); an.remove(); return; }   // 번호 링크는 누른 순간에만 만들고 바로 지움
     var cp = e.target.closest("[data-cp]"); if(cp){ var x = sfItem(cp); if(x) SF.copy(x[cp.dataset.cp]).then(function(){ TT.ui.toast("📋 복사했어요 · 30초 뒤 지워져요"); }, function(){ TT.ui.toast("복사하지 못했어요"); }); return; }
     var a = e.target.closest("[data-sfa]"); if(!a) return;
     if(a.dataset.sfa === "lock"){ SF.close(); return; }
@@ -287,6 +304,14 @@
 
   /* ── v2.92 📇 연락처 (PLAN_연락처 1단계) — 내선번호 칸을 넓힘. 교실 기기에서는 내선·대표만 ── */
   function room(){ return !!(window.TT_SAFE && TT_SAFE.room()); }
+  /* v2.134 한 번에 열기: 한 칸을 연 문구를 이 기기 안에서만 다른 잠금에도 맞춰 봄. 맞는 칸만 열리고 틀리면 아무 일 없음(서버로 보내지 않음) */
+  function crossOpen(v, from){
+    if(!v || room()) return;
+    if(from !== "class" && window.TT_CLS) TT_CLS.tryOpen(v);
+    if(from !== "staff" && window.TT_SAFE && !TT_SAFE.data() && !TT_SAFE.status().remembered) TT_SAFE.open(v, false).then(function(){}, function(){});
+    if(from !== "ext"){ var c = extPw(); if(c.pw && v === c.pw && !extOpen()){ sessionStorage.setItem(OK, String(Date.now())); } }
+  }
+  if(window.TT_CLS) TT_CLS.onPass = function(v, f){ crossOpen(v, f); };
   function drawContacts(P){
     var K = room() ? [["ext", "☎ 내선·대표"]] : [["class", "🧑‍🎓 우리 반"], ["head", "🤝 학년"], ["staff", "👥 교직원"], ["ext", "☎ 내선·대표"]];
     if(!K.some(function(k){ return k[0] === XS; })){ XS = "ext"; setProv(); }
@@ -300,7 +325,7 @@
   }
   $("pane").addEventListener("click", function(e){
     if(cur !== "ext") return;
-    var t = e.target.closest("[data-xs]"); if(t){ if(t.dataset.xs === XS) return; XS = t.dataset.xs; SFq = ""; sessionStorage.setItem(XK, XS); setProv(); drawContacts($("pane")); return; }
+    var t = e.target.closest("[data-xs]"); if(t){ if(t.dataset.xs === XS) return; XS = t.dataset.xs; SFq = ""; sessionStorage.setItem(XK, XS); try{ localStorage.setItem(XK, XS); }catch(e2){} setProv(); drawContacts($("pane")); return; }
     if(e.target.closest("[data-xlock]")){ extLock(); }
   });
   /* 내선·대표: 업무판 공용 비밀번호를 넣어야 보임 · 30분 뒤 다시 잠김.
@@ -329,7 +354,7 @@
       $("lkp").focus();
       $("lk").onsubmit = function(e){
         e.preventDefault(); var v = $("lkp").value; if(!v) return; $("lke").textContent = "확인 중…";
-        extCheck(v, c).then(function(){ sessionStorage.setItem(OK, String(Date.now())); drawContacts($("pane")); if(sq()) PE.find(sq()); },
+        extCheck(v, c).then(function(){ sessionStorage.setItem(OK, String(Date.now())); crossOpen(v, "ext"); drawContacts($("pane")); if(sq()) PE.find(sq()); },
           function(x){ if($("lke")) $("lke").textContent = /AUTH|비밀번호/.test(String(x && x.message)) ? "비밀번호가 맞지 않아요." : "업무판에 확인하지 못했어요. 인터넷 연결을 확인해 주세요."; });
       };
       return;

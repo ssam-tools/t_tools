@@ -424,7 +424,7 @@
     if(w) w.onclick = function(){ var E = document.getElementById("cle"); E.textContent = "기기 확인 중…"; sel = ""; editing = false; waOpen().then(opened, function(x){ if(!alive()) return; draw(); var E2 = document.getElementById("cle"); if(E2) E2.textContent = errText(x); }); };
     document.getElementById("clk").onsubmit = function(e){
       e.preventDefault(); var E = document.getElementById("cle"); if(!i.value) return; E.textContent = "여는 중…"; sel = ""; editing = false;
-      open(i.value).then(opened, function(x){ E.textContent = errText(x); });
+      var pv = i.value; open(pv).then(function(){ if(typeof TT_CLS.onPass === "function") try{ TT_CLS.onPass(pv, "class"); }catch(e2){} opened(); }, function(x){ E.textContent = errText(x); });
     };
     document.getElementById("clf").onclick = function(){ if(confirm("비밀번호는 되살릴 수 없어요.\n이 기기의 우리 반 연락처를 지우고 새로 만들까요?" + (raw() && raw().sh ? "\n(학년부장과 나눈 것은 정한 기간까지 남아요. 학년부장께 [받기 그만]을 부탁해 주세요.)" : ""))){ wipeHere(); draw(); } };
   }
@@ -776,6 +776,9 @@
   document.addEventListener("keydown", function(){ touch(); }, true);
 
   window.TT_CLS = {_: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
+    /* v2.134 한 번에 열기: 다른 칸에서 넣은 문구를 이 기기 안에서만 맞춰 봄(서버로 보내지 않음). 맞으면 true */
+    tryOpen: function(pw){ if(mem || room() || !raw() || !pw) return Promise.resolve(false); return open(pw).then(function(){ changed(); return true; }, function(){ return false; }); },
+    onPass: null,
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};
