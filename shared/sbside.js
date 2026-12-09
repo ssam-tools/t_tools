@@ -15,7 +15,7 @@
   function add(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
   function toMin(t){ var a = String(t).split(":"); return (+a[0]) * 60 + (+a[1]); }
   function clsTxt(s){ var c = +s.cls; return c > 100 ? Math.floor(c / 100) + "-" + (c % 100) : String(s.code || ""); }
-  function view(){ if(st.view) return st.view; try{ return localStorage.getItem("sb_side_view") || "day"; }catch(e){ return "day"; } }
+  function view(){ var v = st.view; if(!v){ try{ v = localStorage.getItem("sb_side_view") || ""; }catch(e){} } return v === "cls" ? "cls" : "week"; }   // v2.135 [이번 주 | 반별] ('오늘' 탭은 이번 주 안의 오늘 열로 합침)
   function isSet(){ return document.body.classList.contains("inmenu") && /^#settings$/.test(location.hash || ""); }   // v2.47 설정 화면: 내 쌤 노트 상태
   function on(){
     return R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && (!document.body.classList.contains("inmenu") || isSet())
@@ -104,6 +104,49 @@
         var k = i + "-" + p.n, s = S[k], chg = !TT.timetable.same(s, B[k]);
         h += "<td" + (ymd(add(monD, i - 1)) === td ? ' class="td' + (chg ? " chg" : "") + '"' : chg ? ' class="chg"' : "") + (chg ? ' title="이번 주만 바뀐 칸"' : "") + ">" + (s ? esc(clsTxt(s)) : "") + "</td>";
       }
+      h += "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+
+  /* v2.135 반별 시간표: 전체 선생님 시간표(tt_alltt_v1)를 반 기준으로 뒤집어 보여 줌 (이 기기 안에서만 계산 · 새 입력 없음) */
+  function allTT(){ var A = TT.store.get("tt_alltt_v1", null); return A && Array.isArray(A.teachers) && Array.isArray(A.periods) && A.teachers.length ? A : null; }
+  function clsLabel(c){ return Math.floor(c / 100) + "-" + (c % 100); }
+  function clsList(A){ var m = {}; A.teachers.forEach(function(t){ Object.keys(t.slots || {}).forEach(function(k){ var x = t.slots[k]; if(x && +x.cls > 100) m[+x.cls] = 1; }); }); return Object.keys(m).map(Number).sort(function(a, b){ return a - b; }); }
+  function myClasses(){ var T = TT.timetable.load(), m = {}; if(T) Object.keys(T.slots || {}).forEach(function(k){ var x = T.slots[k]; if(x && +x.cls > 100) m[+x.cls] = 1; }); return Object.keys(m).map(Number).sort(function(a, b){ return a - b; }); }
+  function homeCls(){ try{ var h = TT.roster.home(); return h && +h.grade > 0 && +h.cls > 0 ? +h.grade * 100 + +h.cls : 0; }catch(e){ return 0; } }
+  function pickCls(L){
+    var c = st.cls || 0; if(!c){ try{ c = +localStorage.getItem("sb_side_cls") || 0; }catch(e){} }
+    if(L.indexOf(c) < 0){ var my = myClasses().filter(function(x){ return L.indexOf(x) >= 0; }); c = (homeCls() && L.indexOf(homeCls()) >= 0 ? homeCls() : my[0]) || L[0] || 0; }
+    return c;
+  }
+  function clsData(want){                                                // PC 칸·휴대폰 판이 같이 씀
+    var A = allTT(); if(!A) return {none: "no-tt"};
+    var L = clsList(A); if(!L.length) return {none: "no-cls"};
+    if(want) st.cls = +want;
+    var c = pickCls(L), my = myClasses().filter(function(x){ return L.indexOf(x) >= 0; }), hr = homeCls();
+    var d = new Date(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD);
+    var me = (TT.school.load() || {}).teacher || "", out = {};
+    A.teachers.forEach(function(t){ Object.keys(t.slots || {}).forEach(function(k){ var x = t.slots[k]; if(x && +x.cls === c) out[k] = {s: String(x.subj || t.subj || "").slice(0, 8), t: String(t.name || ""), me: !!me && t.name === me}; }); });
+    var W = TT.timetable.has() ? TT.timetable.week(mon) : null;                       // 내 수업은 이번 주 교체를 반영
+    if(W){ Object.keys(out).forEach(function(k){ if(out[k].me) delete out[k]; }); Object.keys(W).forEach(function(k){ var x = W[k]; if(x && +x.cls === c) out[k] = {s: String(x.subj || "").slice(0, 8), t: me, me: true}; }); }
+    return {L: L, c: c, my: my, hr: hr, out: out, periods: A.periods, monD: monD, label: clsLabel};
+  }
+  function clsWeekHTML(){
+    var D = clsData();
+    if(D.none === "no-tt") return '<p class="sdE">전체 선생님 시간표를 넣으면 반별로 볼 수 있어요.<br><a href="apps/setup/">학기초 세팅에서 컴시간 엑셀 넣기</a></p>';
+    if(D.none) return '<p class="sdE">시간표에 반 번호(예: 304)가 들어 있어야 해요.</p>';
+    var L = D.L, c = D.c, my = D.my, hr = D.hr, out = D.out, monD = D.monD, td = ymd(new Date()), A = {periods: D.periods};
+    var chips = (hr && L.indexOf(hr) >= 0 ? [hr] : []).concat(my.filter(function(x){ return x !== hr; })).slice(0, 8);
+    var h = '<div class="clsBar"><label class="clsPick"><span>반</span><select data-cls aria-label="반 고르기">' + L.map(function(x){ return '<option value="' + x + '"' + (x === c ? " selected" : "") + ">" + clsLabel(x) + "</option>"; }).join("") + "</select></label>"
+      + (chips.length ? '<span class="clsChips" role="group" aria-label="내 반">' + chips.map(function(x){ return '<button type="button" data-clsv="' + x + '" aria-pressed="' + (x === c) + '">' + clsLabel(x) + (x === hr ? " 담임" : "") + "</button>"; }).join("") + "</span>" : "") + "</div>";
+    h += '<table class="sdW cls"><thead><tr><th></th>';
+    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+    h += "</tr></thead><tbody>";
+    A.periods.forEach(function(p){
+      h += "<tr><th>" + p.n + "</th>";
+      for(var j = 1; j <= 5; j++){ var x = out[j + "-" + p.n], tdc = ymd(add(monD, j - 1)) === td;
+        h += "<td" + (tdc || (x && x.me) ? ' class="' + (tdc ? "td " : "") + (x && x.me ? "me" : "") + '"' : "") + ">" + (x ? esc(x.s) + "<small>" + esc(x.t) + "</small>" : "") + "</td>"; }
       h += "</tr>";
     });
     return h + "</tbody></table>";
@@ -231,7 +274,15 @@
   function qaOn(){ return window.TTQEvent && !TT.classroom && !(window.TTLayers && TTLayers.room()); }
   function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, rp: qa.rp, date: st.pick || ymd(new Date())}) : ""; }
   function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm, rep: qa.rp}) : ""; }
+  function fullOn(){ return R.getAttribute("data-hv") === "full"; }
+  /* v2.136 한눈에형 달력: 날짜 밑에 내 일정 제목 (최대 3개 + N개 더) — 학교·휴일·구글은 점으로만 */
+  function dtl(X){
+    var me = X.filter(function(x){ return x.k === "me"; }), rest = X.length - Math.min(me.length, 3);
+    if(!me.length) return "";
+    return '<span class="dtl">' + me.slice(0, 3).map(function(x){ return "<i>" + esc(String(x.t || "").replace(/^\d{1,2}:\d{2}\s*/, "")) + "</i>"; }).join("") + (rest > 0 ? "<em>+" + rest + "</em>" : "") + "</span>";
+  }
   function calHTML(){
+    var full = fullOn();
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
     L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
     shown = [];
@@ -245,8 +296,8 @@
       X = X.filter(function(x){ return !isGone(x); });
       var kinds = {}; X.forEach(function(x){ kinds[x.k] = 1; });
       var tip = X.length ? (D.getMonth() + 1) + "/" + dd + " (" + DOW[wd] + ")\n" + X.slice(0, 6).map(function(x){ return "· " + x.t; }).join("\n") + (X.length > 6 ? "\n… " + (X.length - 6) + "개 더" : "") : "";
-      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + dd
-        + '<span class="dots">' + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
+      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + '<span class="dn">' + dd + "</span>"
+        + (full ? dtl(X) : "") + '<span class="dots">' + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
     }
     h += "</div>";
     /* 아래: 고른 날 → 그날 목록, 아니면 다가오는 일 (내 일·학사 먼저, 업무판은 그다음) */
@@ -299,6 +350,7 @@
       side = document.createElement("aside"); side.id = "sbSide"; side.setAttribute("aria-label", "오늘 한눈에");
       document.body.appendChild(side);
       side.addEventListener("input", function(e){ if(e.target.classList.contains("qaI")){ qa.v = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaT")){ qa.tm = e.target.value; qaPrev(); } else if(e.target.classList.contains("qaS") || e.target.classList.contains("qaN")){ qa.rp = TTQEvent.repCode(side, e.target.classList.contains("qaS") ? "f" : ""); qaPrev(); } });
+      side.addEventListener("change", function(e){ if(e.target.hasAttribute && e.target.hasAttribute("data-cls")){ st.cls = +e.target.value; try{ localStorage.setItem("sb_side_cls", st.cls); }catch(x){} paint(); } });
       side.addEventListener("focusin", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) qa.f = true; });
       side.addEventListener("focusout", function(e){ if(e.target.classList && e.target.classList.contains("qaI")) setTimeout(function(){ if(!side.contains(document.activeElement) || !document.activeElement.classList.contains("qaI")) qa.f = false; }, 0); });
       side.addEventListener("submit", function(e){
@@ -315,7 +367,7 @@
         var ql = e.target.closest("[data-qly]"); if(ql){ if(window.TTQEvent && !ql.disabled){ TTQEvent.setLayer(ql.getAttribute("data-qly")); qa.f = true; paint(); } else TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; }
         if(window.TTLayers && TTLayers.onClick(e.target)){ st.pick = ""; paint(); return; }                    // v2.116 층 칩
         var ga = e.target.closest("[data-gadd]"); if(ga){ var gx = shown[+ga.getAttribute("data-gadd")]; if(gx && window.TTLayers) TTLayers.addToGoogle({d: gx.rg ? gx.rg.d : gx.d, to: gx.rg ? gx.rg.to : gx.d, t: gx.t}); return; }   // v2.116 구글 캘린더에 추가
-        var b = e.target.closest("[data-abk],[data-nundo],[data-v],[data-cm],[data-day],[data-neis],[data-napply],[data-nclose],[data-nkey],[data-nsch],[data-act],[data-hist],[data-fdone],[data-fback],[data-fstar],[data-fall],[data-fgone]"); if(!b) return;
+        var b = e.target.closest("[data-abk],[data-nundo],[data-clsv],[data-v],[data-cm],[data-day],[data-neis],[data-napply],[data-nclose],[data-nkey],[data-nsch],[data-act],[data-hist],[data-fdone],[data-fback],[data-fstar],[data-fall],[data-fgone]"); if(!b) return;
         if(b.hasAttribute("data-fdone")){ var fx = shown[+b.getAttribute("data-fdone")]; if(fx) finish(fx); paint(); return; }
         if(b.hasAttribute("data-fback")){ var bx = shown[+b.getAttribute("data-fback")]; if(bx) TT_FOCUS.show(keyOf(bx)); paint(); return; }
         if(b.hasAttribute("data-fstar")){ var sx = shown[+b.getAttribute("data-fstar")]; if(sx) TT_FOCUS.star(keyOf(sx)); paint(); return; }
@@ -327,6 +379,7 @@
         if(b.hasAttribute("data-hist")){ var cr = document.getElementById("sbCredit"); if(cr) cr.click(); return; }
         if(b.hasAttribute("data-nsch")){ st.neis = null; paint(); if(window.TTMeal) TTMeal.open(); return; }
         if(b.hasAttribute("data-nkey")){ saveKey(); return; }
+        if(b.hasAttribute("data-clsv")){ st.cls = +b.getAttribute("data-clsv"); try{ localStorage.setItem("sb_side_cls", st.cls); }catch(x){} paint(); return; }
         if(b.hasAttribute("data-v")){ st.view = b.getAttribute("data-v"); try{ localStorage.setItem("sb_side_view", st.view); }catch(x){} }
         else if(b.hasAttribute("data-cm")){ var v = +b.getAttribute("data-cm"); st.mon = v ? st.mon + v : 0; st.pick = ""; }
         else if(b.hasAttribute("data-day")){ var k = b.getAttribute("data-day"); st.pick = st.pick === k ? "" : k; }
@@ -341,9 +394,9 @@
     side.classList.remove("set");
     var v = view(), N = st.neis, ki = side.querySelector("#sdKey"), kv = ki ? ki.value : "", kf = ki && document.activeElement === ki;   // 적던 인증키는 다시 그려도 그대로
     var sl = side.querySelector(".sdL"), sy = sl ? sl.scrollTop : 0;
-    side.innerHTML = '<section class="sdC sdT" aria-label="내 시간표"><div class="sdH"><b>내 시간표</b><span class="seg" role="group" aria-label="보기">'
-      + '<button type="button" data-v="day" aria-pressed="' + (v === "day") + '">오늘</button><button type="button" data-v="week" aria-pressed="' + (v === "week") + '">이번 주</button></span></div>'
-      + '<div class="sdB">' + (v === "week" ? weekHTML() : dayHTML()) + "</div>"
+    side.innerHTML = '<section class="sdC sdT" aria-label="시간표"><div class="sdH"><b>'+(v === "cls" ? "반별 시간표" : "내 시간표")+'</b><span class="seg" role="group" aria-label="보기">'
+      + '<button type="button" data-v="week" aria-pressed="' + (v === "week") + '">이번 주</button><button type="button" data-v="cls" aria-pressed="' + (v === "cls") + '">반별</button></span></div>'
+      + '<div class="sdB">' + (v === "cls" ? clsWeekHTML() : weekHTML()) + "</div>"
       + autoLine()
       + '<div class="sdF"><button type="button" data-neis title="나이스가 저절로 확인해요 · 지금 바로 다시 확인"' + (st.busy ? " disabled" : "") + ">↻ " + (window.TTNeis && TTNeis.ready() ? "지금 확인" : "교체 확인") + "</button><a href=\"apps/timetable/\">고치기</a></div>"
       + (N ? '<div class="sdN' + (N.ok ? " ok" : "") + '"><p>' + esc(N.msg) + "</p>" + (N.list ? "<ul>" + N.list.slice(0, 8).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + (N.list.length > 8 ? "<li>… " + (N.list.length - 8) + "개 더</li>" : "") + "</ul>" : "")
@@ -360,7 +413,7 @@
   document.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target && e.target.id === "sdKey" && !e.isComposing){ e.preventDefault(); saveKey(); } });
   var rT = 0; function soon(){ clearTimeout(rT); rT = setTimeout(paint, 80); }
   document.addEventListener("close", function(){ if(isSet()) soon(); }, true);   // 설정 창을 닫으면 점검 다시
-  ["resize", "tt-home-change", "tt-timetable-auto", "tt-mytodo-change", "tt-layer-change", "hashchange", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
+  ["resize", "tt-hv", "tt-home-change", "tt-timetable-auto", "tt-mytodo-change", "tt-layer-change", "hashchange", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
   window.addEventListener("storage", function(e){ if(!e.key || /^tt_/.test(e.key)) soon(); });
   new MutationObserver(soon).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   (function tick(){ setTimeout(function(){ if(document.visibilityState === "visible") paint(); tick(); }, 60500 - Date.now() % 60000); })();
@@ -371,6 +424,6 @@
       if(String(x.rg ? x.rg.d : x.d).slice(0, 7) !== mk && String(x.d).slice(0, 7) !== mk) return false;
       if(isGone(x)) return false; var q = (x.rg ? x.rg.d + "~" : x.d) + x.t; if(seen[q]) return false; seen[q] = 1; return true; });
   }
-  window.TT_SBSIDE = {render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
+  window.TT_SBSIDE = {clsData: clsData, render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
   if(location.hash) soon(); else paint();   // v2.58.1 첫 화면은 바로 그림(80ms 늦게 그려 가운데가 옮겨 가던 문제)
 })();
