@@ -384,6 +384,13 @@
       + ".cld .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}.cld .acts .sp{flex:1}"
       + "#cln label.note{display:flex;flex-direction:row;gap:8px;align-items:flex-start;text-align:left}#cln input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:1px 0 0;padding:0}"
       + "@media (max-width:760px){.cld .acts .er:not(:empty){flex-basis:100%;order:-1}.clh .ft{display:none}.clh:has(.clsy) .pl{display:none}.clq{order:9;width:100%}.clc .r{flex-wrap:nowrap}.clc .r i{min-width:44px}.clc .r b{font-size:17px}.clh .btn{padding:0 9px;font-size:13px}.clb{grid-template-columns:minmax(0,1fr)}.clg{grid-template-columns:repeat(3,minmax(0,1fr))}.clc{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:18px 18px 0 0;max-height:78dvh;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))}.clc.empty{display:none}.clc .x{display:inline-block}.cld .tb table{font-size:11.5px}}"
+      + "/* v2.140 우리 반 격자 → 한 줄 목록(교직원·내선과 같은 모양) */"
+      + ".clg,.clg{grid-template-columns:minmax(0,1fr)}.clg{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 12px;align-self:start}"
+      + ".clg button{border:0;border-top:1px dashed var(--line);border-radius:0;background:transparent;min-height:44px;padding:0;gap:10px}.clg button:first-child{border-top:0}"
+      + ".clg button i{font-size:var(--stu-no-row,12.5px);min-width:22px;text-align:left}.clg button span{font-size:var(--stu-name-row,15px);font-weight:600}"
+      + ".clg button.none{border-style:none;border-top:1px dashed var(--line);color:var(--sub)}.clg button.none:first-child{border-top:0}.clg button.none span{font-weight:400}"
+      + ".clg button.on{background:var(--accent-soft,#e6f0fa);margin:0 -12px;padding:0 12px;width:calc(100% + 24px)}.clg button.out{background:#fff6da}"
+      + "@media (max-width:760px){.clg{grid-template-columns:minmax(0,1fr)}}"
       + "@media print{.cl,.cld{display:none!important}}";
     document.head.appendChild(s);
   }

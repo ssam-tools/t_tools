@@ -111,6 +111,8 @@
   .ua .un small{font-size:12.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ua .ux{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
   .ua .ub{display:flex;gap:6px}
+  .ua .ug{display:block;width:100%;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--sub);background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 6px;min-height:44px;cursor:pointer}
+  .ua .ug:first-child{border-top:0}
   .ua .st{font:inherit;font-size:18px;line-height:1;border:0;background:transparent;color:var(--accent);cursor:pointer;min-width:32px;min-height:38px;padding:0}
   .ua .ub button{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:999px;padding:0 12px;min-height:38px;cursor:pointer}
   .ua .ub svg{width:16px;height:16px}
@@ -182,7 +184,7 @@
       var i = $("exq"); if(!i){ show({n: null, rows: [], note: "업무판 비밀번호를 넣으면 찾을 수 있어요"}); return; }
       i.value = q; i.oninput();
       var H = extHits(q);
-      show({n: H.length, rows: H.slice(0, 8).map(function(x){ return {ic: "📞", tx: "<b>" + esc(x.t) + "</b> " + esc(x.n), sub: esc([x.d, x.m].filter(Boolean).join(" · ")) + " · 누르면 번호 복사", go: function(){ try{ navigator.clipboard.writeText(x.t); }catch(e){} TT.ui.toast("📞 " + x.n + " " + x.t + " — 번호를 복사했어요"); }}; }), note: H.length ? "Enter = 첫 번호 복사" : ""});
+      show({n: H.length, rows: H.slice(0, 8).map(function(x){ return {ic: "📞", tx: "<b>" + esc(x.t) + "</b> " + esc(x.n), sub: esc([x.d, x.m].filter(Boolean).join(" · ")) + (mobile() && String(x.t).replace(/\D/g, "").length >= 8 ? " · 누르면 전화" : " · 누르면 번호 복사"), go: function(){ var nd = String(x.t).replace(/\D/g, ""); if(mobile() && nd.length >= 8){ var a = document.createElement("a"); a.href = "tel:" + nd; document.body.appendChild(a); a.click(); a.remove(); return; } try{ navigator.clipboard.writeText(x.t); }catch(e){} TT.ui.toast("📞 " + x.n + " " + x.t + " — 번호를 복사했어요"); }}; }), note: H.length ? (mobile() ? "Enter = 첫 번호로 전화" : "Enter = 첫 번호 복사") : ""});
     },
     clear: function(){ var i = $("exq"); if(i){ i.value = ""; i.oninput(); } }};
   function DW(){ var f = document.querySelector("#pane iframe.frame"); try{ return f && f.contentWindow && f.contentWindow.TT_DOCFIND || null; }catch(e){ return null; } }
@@ -350,22 +352,22 @@
     drawExt(X);
   }
   /* v2.138 📇 전체 — 열린 목록(우리 반·교직원·내선)을 한 줄 모양으로 한 화면에. 번호는 화면에 쓰지 않고 [전화][문자]/[복사]만 */
-  var AQ = "", AF = "", PK = "ttct_pin_v1";
+  var AQ = "", AF = "", PK = "ttct_pin_v1", AG = localStorage.getItem("ttct_grp") === "1", AC = {};
   function pins(){ try{ var o = JSON.parse(localStorage.getItem(PK) || "{}"); return {star: o.star || [], rec: o.rec || []}; }catch(e){ return {star: [], rec: []}; } }
   function pinSave(o){ try{ localStorage.setItem(PK, JSON.stringify(o)); }catch(e){} }   // 이름만 저장(번호 없음), 우리 반 학생은 저장하지 않음
   function mobile(){ return window.matchMedia("(max-width:760px), (pointer:coarse)").matches; }
   function allRows(){
     var R = [], q = (AQ || "").trim(), dq = q.replace(/\D/g, ""), num = /^[\d\s\-]+$/.test(q) && dq.length >= 4, lk = [];
     var cr = window.TT_CLS && !room() ? TT_CLS.rows(q) : null;
-    if(cr) cr.forEach(function(x){ R.push({src: "class", id: x.id, sn: "우리 반", name: (x.no ? x.no + " " : "") + x.name, sub: x.role, call: true}); });
+    if(cr) cr.forEach(function(x){ R.push({src: "class", id: x.id, sn: "우리 반", grp: "우리 반", name: (x.no ? x.no + " " : "") + x.name, sub: x.role, call: true}); });
     else if(window.TT_CLS && !room()) lk.push(["class", "🔒 우리 반", TT_CLS.exists() ? "" : "아직 없어요"]);
     var sd = window.TT_SAFE && !room() ? TT_SAFE.data() : null;
     if(sd) sd.ppl.forEach(function(x){ var can = x.ok && x.phone, h = [x.name, x.dept].join(" ").toLowerCase();
       if(q && !(num ? can && String(x.phone).replace(/\D/g, "").slice(-dq.length) === dq : h.indexOf(q.toLowerCase()) >= 0)) return;
-      R.push({src: "staff", id: String(x.id), sn: "교직원", name: x.name || "", sub: can ? x.dept || "" : [x.dept, "쿨메신저로 연락"].filter(Boolean).join(" · "), call: !!can}); });
+      R.push({src: "staff", id: String(x.id), sn: "교직원", grp: x.dept || "기타", name: x.name || "", sub: can ? x.dept || "" : [x.dept, "쿨메신저로 연락"].filter(Boolean).join(" · "), call: !!can}); });
     else if(!room()) lk.push(["staff", "🔒 교직원", ""]);
     if(extOpen()){ (window.TT_LIBD ? TT_LIBD.extCached() : []).forEach(function(x, i){ if(q && [x.t, x.n, x.d, x.m].join(" ").toLowerCase().indexOf(q.toLowerCase()) < 0) return;
-      R.push({src: "ext", id: String(i), sn: "내선", name: x.n || "", sub: [x.d, x.m].filter(Boolean).join(" · "), ext: x.t, call: String(x.t || "").replace(/\D/g, "").length >= 8}); }); }
+      R.push({src: "ext", id: String(i), sn: "내선", grp: x.d || "기타", name: x.n || "", sub: [x.d, x.m].filter(Boolean).join(" · "), ext: x.t, call: String(x.t || "").replace(/\D/g, "").length >= 8}); }); }
     else lk.push(["ext", "🔒 내선·대표", ""]);
     var PN2 = pins();
     R.forEach(function(x){ x.key = x.src === "class" ? "" : x.src + "|" + x.name; x.star = !!x.key && PN2.star.indexOf(x.key) >= 0; x.rec = x.key ? PN2.rec.indexOf(x.key) : -1; });
@@ -375,7 +377,7 @@
   function drawAll(P){
     var FT = [["", "전체"], ["star", "★ 자주"], ["rec", "최근"], ["class", "우리 반"], ["staff", "교직원"], ["ext", "내선"]];
     P.innerHTML = '<div class="ua"><div class="uh"><input type="search" id="uaq" placeholder="이름·부서·뒷번호 4자리 찾기" aria-label="연락처 찾기" autocomplete="off" value="' + esc(AQ) + '"></div>'
-      + '<div class="uf" role="tablist">' + FT.map(function(f){ return '<button type="button" data-uf="' + f[0] + '"' + (f[0] === AF ? ' class="on"' : "") + ">" + f[1] + "</button>"; }).join("") + '</div><div class="uk" id="uk"></div><div class="ul" id="ul"></div></div>';
+      + '<div class="uf" role="tablist">' + FT.map(function(f){ return '<button type="button" data-uf="' + f[0] + '"' + (f[0] === AF ? ' class="on"' : "") + ">" + f[1] + "</button>"; }).join("") + '<button type="button" data-ug' + (AG ? ' class="on"' : "") + ' aria-pressed="' + AG + '">부서별</button></div><div class="uk" id="uk"></div><div class="ul" id="ul"></div></div>';
     var qi = $("uaq"); qi.oninput = function(){ AQ = qi.value; paintAll(); };
     paintAll();
   }
@@ -389,14 +391,22 @@
     if($("uko")) $("uko").onsubmit = function(e){ e.preventDefault(); var v = $("ukp").value; if(!v) return; $("uke").textContent = "여는 중…";
       Promise.all([window.TT_CLS ? TT_CLS.tryOpen(v) : 0, window.TT_SAFE && !TT_SAFE.data() ? TT_SAFE.open(v, false).then(function(){ return true; }, function(){ return false; }) : 0]).then(function(r){ if(!r[0] && !r[1]){ if($("uke")) $("uke").textContent = "맞는 칸이 없어요."; return; } drawAll($("ctx")); }); };
     var ic = function(n){ return window.TT_SBART && TT_SBART.icon ? TT_SBART.icon(n, 16) : ""; };
+    var cur_g = null, hid = false;
+    var gcnt = {}; R.forEach(function(x){ gcnt[x.grp] = (gcnt[x.grp] || 0) + 1; });
+    if(AG && AF !== "rec" && AF !== "star") R.sort(function(a, b){ return a.grp === b.grp ? 0 : a.grp === "우리 반" ? -1 : b.grp === "우리 반" ? 1 : a.grp.localeCompare(b.grp, "ko"); });
     $("ul").innerHTML = R.map(function(x){
+      var gh = "";
+      if(AG && AF !== "rec" && AF !== "star" && x.grp !== cur_g){ cur_g = x.grp; hid = !AQ && !!AC[cur_g]; gh = '<button type="button" class="ug" data-ugp="' + esc(cur_g) + '" aria-expanded="' + !hid + '">' + (hid ? "▸" : "▾") + " " + esc(cur_g) + " · " + gcnt[cur_g] + "</button>"; }
+      if(AG && hid && AF !== "rec" && AF !== "star") return gh;
       var b = !x.call ? "" : mob ? '<button type="button" data-ua="tel" aria-label="' + esc(x.name) + ' 전화">' + ic("phone") + '전화</button><button type="button" data-ua="sms" aria-label="' + esc(x.name) + ' 문자">' + ic("chat") + "문자</button>" : '<button type="button" class="cp" data-ua="copy" aria-label="' + esc(x.name) + ' 번호 복사">복사</button>';
-      return '<div class="ur" data-src="' + x.src + '" data-uid="' + esc(x.id) + '"' + (x.key ? ' data-key="' + esc(x.key) + '"' : "") + '>' + (x.key ? '<button type="button" class="st" data-star aria-label="' + esc(x.name) + (x.star ? ' 자주 거는 분에서 빼기' : ' 자주 거는 분에 넣기') + '">' + (x.star ? "★" : "☆") + "</button>" : "") + '<i class="us">' + x.sn + '</i><span class="un"><b>' + esc(x.name) + "</b>" + (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + "</span>" + (x.ext ? '<span class="ux">' + esc(x.ext) + "</span>" : "") + '<span class="ub">' + b + "</span></div>";
+      return gh + '<div class="ur" data-src="' + x.src + '" data-uid="' + esc(x.id) + '"' + (x.key ? ' data-key="' + esc(x.key) + '"' : "") + '>' + (x.key ? '<button type="button" class="st" data-star aria-label="' + esc(x.name) + (x.star ? ' 자주 거는 분에서 빼기' : ' 자주 거는 분에 넣기') + '">' + (x.star ? "★" : "☆") + "</button>" : "") + '<i class="us">' + x.sn + '</i><span class="un"><b>' + esc(x.name) + "</b>" + (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + "</span>" + (x.ext ? '<span class="ux">' + esc(x.ext) + "</span>" : "") + '<span class="ub">' + b + "</span></div>";
     }).join("") || '<div class="msg">' + (AQ ? "'" + esc(AQ) + "'이(가) 없어요." : "열린 목록이 아직 없어요. 위에서 열어 주세요.") + "</div>";
     if(AQ && SB()){ var n = R.length; show({n: n, rows: [], note: n ? "" : "열린 연락처에 '" + esc(AQ) + "'이(가) 없어요"}); }
   }
   $("pane").addEventListener("click", function(e){
     if(cur !== "ext" || XS !== "all") return;
+    var gb = e.target.closest("[data-ugp]"); if(gb){ AC[gb.dataset.ugp] = !AC[gb.dataset.ugp]; paintAll(); return; }
+    if(e.target.closest("[data-ug]")){ AG = !AG; try{ localStorage.setItem("ttct_grp", AG ? "1" : "0"); }catch(e2){} drawAll($("ctx")); return; }
     var f = e.target.closest("[data-uf]"); if(f){ AF = f.dataset.uf; drawAll($("ctx")); return; }
     var sb = e.target.closest("[data-star]"); if(sb){ var k = sb.closest("[data-key]").dataset.key, o = pins(), i = o.star.indexOf(k); if(i >= 0) o.star.splice(i, 1); else o.star.push(k); pinSave(o); paintAll(); return; }
     var b = e.target.closest("[data-ua]"); if(!b) return;
