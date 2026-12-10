@@ -25,10 +25,24 @@
   /* 이 화면을 쓰는 때: 쌤비 홈 · PC 넓은 화면 · 교실 기기 아님 · 예전 한눈에형을 고르지 않음 */
   function wanted(){
     return R.getAttribute("data-ui") === "ssambi" && !TT.classroom && window.innerWidth >= 1280
-      && !(typeof ttIsPhone === "function" && ttIsPhone()) && localStorage.getItem("sb_home_view") !== "full";
+      && !(typeof ttIsPhone === "function" && ttIsPhone());
+  }
+  function board(){ return wanted() && localStorage.getItem("sb_home_view") === "full"; }   // v2.150 '한 해' 보드(연·월·주·일) — 같은 PC 틀에서 가운데만 다름
+  /* v2.150 맨 위 줄: 검색창은 그대로 두고 그 왼쪽에 [오늘 | 한 해] 버튼 — 두 보기에서 윗줄이 같게 */
+  function setView(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); sync(); window.dispatchEvent(new CustomEvent("tt-hv")); if(window.TT_SBHOME) TT_SBHOME.render(); hvTop(); }
+  function hvTop(){
+    var sr = document.querySelector("#sbHero .srow"), el = document.getElementById("hvSwTop"); if(!sr) return;
+    if(!(wanted() && !document.body.classList.contains("inmenu"))){ if(el) el.remove(); return; }
+    if(!el){ el = document.createElement("div"); el.id = "hvSwTop"; el.className = "hvSw"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "첫 화면 보기");
+      el.innerHTML = '<button type="button" data-hvt="brief" title="지금 할 일 중심 — 오늘 하루 흐름">오늘</button><button type="button" data-hvt="full" title="연·월·주·일 한 화면">한 해</button>';
+      el.addEventListener("click", function(e){ var b = e.target.closest("[data-hvt]"); if(b) setView(b.getAttribute("data-hvt")); }); }
+    if(el.parentNode !== sr || sr.firstChild !== el) sr.insertBefore(el, sr.firstChild);
+    var b = board(); Array.prototype.forEach.call(el.querySelectorAll("[data-hvt]"), function(x){ x.setAttribute("aria-pressed", String((x.getAttribute("data-hvt") === "full") === b)); });
   }
   function on(){ return wanted() && !document.body.classList.contains("inmenu"); }
-  function sync(){ var w = wanted(); if(!w){ var fb = document.getElementById("stgFollowBtn"); if(fb) fb.remove(); } if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); } }
+  function sync(){ var w = wanted(); if(!w){ var fb = document.getElementById("stgFollowBtn"); if(fb) fb.remove(); } if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); }
+    var b = board(); if(b !== R.hasAttribute("data-yb")){ if(b) R.setAttribute("data-yb", "1"); else R.removeAttribute("data-yb"); }
+    hvTop(); }
 
   /* ── 오늘 시간 흐름 만들기 ── */
   function closeFor(d){
@@ -549,5 +563,5 @@
   });
   window.addEventListener("resize", function(){ sync(); });
   sync();
-  window.TT_STAGE = {on: on, wanted: wanted, render: render, sync: sync, build: build};
+  window.TT_STAGE = {on: on, wanted: wanted, board: board, hvTop: hvTop, render: render, sync: sync, build: build};
 })();

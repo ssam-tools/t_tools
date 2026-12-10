@@ -24,7 +24,7 @@
   /* v2.136 첫 화면 보기 방식: 브리핑형(brief, 기본) · 한눈에형(full) — 이 기기에만 기억(백업·동기화 안 함) */
   function hv(){ try{ return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
   function setHv(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); window.dispatchEvent(new CustomEvent("tt-hv")); render(); }
-  function hvSw(){ var v = hv(); return '<div class="hvSw" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" aria-pressed="' + (v === "brief") + '">브리핑</button><button type="button" data-hv="full" aria-pressed="' + (v === "full") + '">한눈에</button></div>'; }
+  function hvSw(){ var v = hv(); return '<div class="hvSw" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" aria-pressed="' + (v === "brief") + '">오늘</button><button type="button" data-hv="full" aria-pressed="' + (v === "full") + '">한 해</button></div>'; }
   function menuOk(id){ return typeof ttMenuShown !== "function" || ttMenuShown(id); }
 
   /* ── 아이콘 (선 아이콘 한 종류: 굵기 1.8 · 둥근 끝) ── */
@@ -431,9 +431,21 @@
     if(window.TT_SBAR) TT_SBAR.setOwl({item: P.item, open: P.open, sleep: P.sleep, listen: P.listen, line: P.line, sub: P.sub, ev: H.events.join(" · "), tag: P.tag || "", acts: P.acts || null, talk: P.talk || 0, brief: B});
     host.hidden = false;
     if(window.TT_SBAR && TT_SBAR.seatBox) TT_SBAR.seatBox();
+    var YBK = !!(window.TT_STAGE && TT_STAGE.board && TT_STAGE.board()) && !Q.q && !document.body.classList.contains("inmenu");
+    if(!YBK){ var sd0 = document.getElementById("sbSide"); if(sd0 && host.contains(sd0)) document.body.appendChild(sd0); }   // v2.150 한 해 보드 밖으로 나가기 전에 오른쪽 칸을 되돌려 놓음
     if(Q.q){ host.innerHTML = '<div class="sbWrap">' + resHTML() + "</div>"; var on1 = host.querySelector(".rr.on"); if(on1 && on1.scrollIntoView) on1.scrollIntoView({block: "nearest"}); return; }
     if(document.body.classList.contains("inmenu")){ host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return; }
     if(window.TT_STAGE && TT_STAGE.wanted()){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
+      if(YBK && window.TT_YB){                                        // v2.150 '한 해' 보드: 위 연 · 아래 월·주·일 (shared/yearboard.js)
+        R.setAttribute("data-hv", "full"); TT_STAGE.sync();
+        var yr = host.querySelector(".ybRoot"); if(!yr){ host.innerHTML = '<div class="sbWrap ybWrap"><div class="ybRoot"></div></div>'; yr = host.querySelector(".ybRoot"); }
+        var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h}); } : function(){ return ""; };
+        TT_YB.render(yr, {week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>",
+          tasks: '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; }), H.gone) + "</section>", quick: quickRow()});
+        if(window.TT_MOB && TT_MOB.fillMeal) TT_MOB.fillMeal(host);
+        if(window.TT_SBSIDE) TT_SBSIDE.render();
+        return;
+      }
       R.setAttribute("data-hv", "brief"); TT_STAGE.sync();
       var sr = host.querySelector(".sbStgRoot"); if(!sr){ host.innerHTML = '<div class="sbWrap stgWrap"><div class="sbStgRoot"></div></div>'; sr = host.querySelector(".sbStgRoot"); }
       TT_STAGE.render(sr, {H: H, B: B, P: P});
@@ -458,6 +470,7 @@
   host.addEventListener("click", function(e){
     var t = e.target.closest("button,a"); if(!t) return;
     if(t.hasAttribute("data-hv")){ setHv(t.getAttribute("data-hv")); return; }
+    if(t.hasAttribute("data-ymon")){ if(window.TT_SBSIDE && TT_SBSIDE.mon) TT_SBSIDE.mon(t.getAttribute("data-ymon")); return; }   // v2.150 연 칸의 달 → 월 칸 달력이 그 달로
     if(t.hasAttribute("data-qclose")){ doneSearch(); return; }
     if(t.hasAttribute("data-kd")){ var kk = t.dataset.kd, ix = picks().findIndex(function(r){ return (r.kd || (r.memo ? "memo" : "")) === kk; }); if(ix >= 0){ Q.sel = ix; render(); } return; }
     if(t.hasAttribute("data-r")){ runRow(+t.dataset.r, t.hasAttribute("data-b") ? +t.dataset.b : null); return; }

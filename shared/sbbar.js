@@ -160,6 +160,7 @@
       if(!tp || !sr || !sp) return;
       if(stg && sr.parentNode !== tp) tp.insertBefore(sr, sp.nextSibling);
       else if(!stg && sr.parentNode === tp) hero.appendChild(sr);
+      if(window.TT_STAGE && TT_STAGE.hvTop) TT_STAGE.hvTop();
     })();
     hero.querySelector(".circ").innerHTML = circHTML();
     homeRail();
@@ -457,7 +458,7 @@
   function alignAll(){ alignTop(hero && hero.querySelector(".top")); alignTop(topEl); }
   var alT = 0; function alignSoon(){ cancelAnimationFrame(alT); alT = requestAnimationFrame(alignAll); }
   window.addEventListener("resize", alignSoon);
-  new MutationObserver(alignSoon).observe(R, {attributes: true, attributeFilter: ["class"]});
+  new MutationObserver(alignSoon).observe(R, {attributes: true, attributeFilter: ["class", "data-yb", "data-stage"]});
   new MutationObserver(alignSoon).observe(document.body || R, {attributes: true, attributeFilter: ["class"]});
   window.addEventListener("resize", function(){ clearTimeout(fitRail.t); fitRail.t = setTimeout(fitRail, 150); });
   function barTabs(){

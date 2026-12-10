@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.149.0";
+  var VERSION = "2.150.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1103,7 +1103,7 @@ var TT = (function(){
       d.innerHTML = "<style>" + css + "</style><h2>🎨 화면 꾸미기</h2><p>고르면 바로 바뀝니다 · 모든 화면에 함께 · 이 기기에만 저장</p>"
         + (!legacy() ? "" : "<h3>첫 화면 <small style=\"font-weight:400\">· 자료는 그대로, 화면 모양만 바뀝니다</small></h3><div class=\"g g2\" data-k=\"ui\">" + UIS.map(function(z){ return '<button type="button" class="o" data-v="' + z.id + '"><b>' + z.name + "</b><small>" + z.desc + "</small></button>"; }).join("") + "</div>")
         /* v2.53 쌤비 옷장은 설정 → 🎨 꾸미기 → 🦉 쌤비 한 곳에 (두 번 나오지 않게) */
-        + "<h3>첫 화면 보기 <small style=\"font-weight:400\">· 같은 자료를 다른 모양으로 (홈 위쪽 스위치로도 바꿔요)</small></h3><div class=\"g g2\" data-hvg=\"1\"><button type=\"button\" class=\"o\" data-hv=\"brief\"><b>시간표 무대</b><small>PC 넓은 화면: 시간 흐름 따라 쌤비 브리핑과 업무를 보여 줘요 (좁은 화면은 브리핑형)</small></button><button type=\"button\" class=\"o\" data-hv=\"full\"><b>한눈에형</b><small>시간표·달력·일정을 크게 모두 보여 줘요</small></button></div>"
+        + "<h3>첫 화면 보기 <small style=\"font-weight:400\">· 같은 자료를 다른 모양으로 (홈 위쪽 스위치로도 바꿔요)</small></h3><div class=\"g g2\" data-hvg=\"1\"><button type=\"button\" class=\"o\" data-hv=\"brief\"><b>오늘</b><small>지금 할 일 중심 · PC 넓은 화면은 시간 흐름 따라 쌤비 브리핑과 업무를 보여 줘요 (좁은 화면은 브리핑형)</small></button><button type=\"button\" class=\"o\" data-hv=\"full\"><b>한 해</b><small>연·월·주·일을 한 화면에 — 연간 일정, 달력, 주간 시간표·일정, 오늘 할 일·급식·날씨</small></button></div>"
         + "<h3>한눈에형에 보일 카드 <small style=\"font-weight:400\">· 눌러서 켜고 끄기 (이 기기만)</small></h3><div class=\"g g4\" data-cardg=\"1\">" + [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]].map(function(c){ return '<button type="button" class="o" data-card="' + c[0] + '"><b>' + c[1] + "</b></button>"; }).join("") + "</div>"
         + "<h3>테마</h3><div class=\"g g5\" data-k=\"look\">" + THEMES.map(function(t){ return '<button type="button" class="o" data-v="' + t.id + '"><span class="sw" style="background:' + t.c[0] + '">' + t.c.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") + "</span><b>" + t.name + "</b><small>" + t.desc + "</small></button>"; }).join("") + "</div>"
         + "<h3>글꼴</h3><div class=\"g g4\" data-k=\"font\">" + FONTS.map(function(f){ return '<button type="button" class="o" data-v="' + f.id + '"><span class="fs" style="font-family:' + f.ff.replace(/"/g, "&quot;") + '">가나다 Aa 12</span><b>' + f.name + "</b><small>" + f.desc + "</small></button>"; }).join("") + "</div>"

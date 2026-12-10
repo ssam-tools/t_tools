@@ -265,7 +265,7 @@
         var T = (G.att || {})[td] || {}, ab = 0, lt = 0, ea = 0, any = Object.keys(T).length;
         (home.students || []).forEach(function(st){ var r = T[String(st.no)]; if(!r) return; if(r.t === "A") ab++; else if(r.t === "L") lt++; else ea++; });
         var body = !wkDay ? "오늘은 수업이 없는 날이에요." : any ? '<div class="fcn"><span><b>' + ab + "</b>결석</span><span><b>" + lt + "</b>지각</span><span><b>" + ea + "</b>그 밖</span></div>" : "오늘 출결을 아직 입력하지 않았어요.";
-        h += '<section class="fc' + (wkDay && !any ? " urg" : "") + '"><h4>' + icon("roster", 16) + " 우리 반 " + esc(home.name || "") + '<a class="fcGo" href="' + BASE + 'apps/tardy/">출결 ›</a></h4>' + (wkDay && !any ? '<p class="no">' + body + "</p>" : body.charAt(0) === "<" ? body : '<p class="no">' + body + "</p>") + "</section>";
+        h += '<section data-fc="my" class="fc' + (wkDay && !any ? " urg" : "") + '"><h4>' + icon("roster", 16) + " 우리 반 " + esc(home.name || "") + '<a class="fcGo" href="' + BASE + 'apps/tardy/">출결 ›</a></h4>' + (wkDay && !any ? '<p class="no">' + body + "</p>" : body.charAt(0) === "<" ? body : '<p class="no">' + body + "</p>") + "</section>";
       }
     }catch(e){}
     /* 챙길 것: 다가오는 D-day · 시험 · 부탁함 */
@@ -275,14 +275,14 @@
         var dd = J && J.dday ? J.dday() : null; if(dd) L.push('<div class="r"><small>D-' + dd.n + "</small><span>" + esc(dd.t) + "</span></div>");
         var ex = J && J.examSoon ? J.examSoon() : null; if(ex){ L.push('<div class="r"><small>D-' + ex.n + "</small><span>" + esc(ex.t) + "</span></div>"); if(ex.n <= 1) urg = true; }
         var aq = window.TT_POCKET && TT_POCKET.ask ? TT_POCKET.ask() : null; if(aq && aq.desk && aq.desk.n) L.push('<div class="r"><small>부탁함</small><span>나에게 온 부탁 ' + aq.desk.n + "건</span></div>");
-        if(L.length) h += '<section class="fc' + (urg ? " urg" : "") + '"><h4>' + icon("alarm", 16) + " 챙길 것</h4><div class=\"fev\">" + L.join("") + "</div></section>";
+        if(L.length) h += '<section data-fc="care" class="fc' + (urg ? " urg" : "") + '"><h4>' + icon("alarm", 16) + " 챙길 것</h4><div class=\"fev\">" + L.join("") + "</div></section>";
       }
     }catch(e){}
     /* 날씨 (이미 받아 둔 것만 · 없으면 칸을 숨김) */
     try{
       if(HID.indexOf("wx") < 0 && window.TT_WX && TT_WX.data){
         var D = TT_WX.data();
-        if(D && isFinite(D.temp)) h += '<section class="fc"><h4>' + icon("sun", 16) + " 오늘 날씨<small>" + D.temp + "°</small></h4><div class=\"ml\">" + esc(D.now.tx) + " · 최저 " + D.min + "° / 최고 " + D.max + "°"
+        if(D && isFinite(D.temp)) h += '<section data-fc="wx" class="fc"><h4>' + icon("sun", 16) + " 오늘 날씨<small>" + D.temp + "°</small></h4><div class=\"ml\">" + esc(D.now.tx) + " · 최저 " + D.min + "° / 최고 " + D.max + "°"
           + (D.raining ? " · 지금 비" : D.rain != null ? " · 비 소식" : "") + (D.dust ? " · 미세먼지 " + esc(D.dust[0]) : "") + "</div></section>";
       }
     }catch(e){}
@@ -290,22 +290,22 @@
   }
   function findHTML(o){
     o = o || {};
-    var FH = o.pc || o.full, HID = FH ? hiddenCards() : [];
+    var FH = o.pc || o.full, HID = FH ? hiddenCards() : []; if(o.hide) HID = HID.concat(o.hide);   // v2.150 보드: 칸마다 필요한 카드만
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
     /* ① 오늘 내 수업 */
     var s0 = h.length;
     var T = []; try{ T = TT.timetable.day(); }catch(e){}
     var cur = T.filter(function(s){ return m >= s.start && m < s.end; })[0], nx = T.filter(function(s){ return s.start > m; })[0];
     var tag = cur ? "지금 " + cur.n + "교시" : nx ? "다음 " + nx.n + "교시 · " + (nx.start - m >= 60 ? Math.floor((nx.start - m) / 60) + "시간 " : "") + ((nx.start - m) % 60) + "분 뒤" : T.length ? "오늘 수업 끝 👏" : "";
-    h += '<section class="fc"><h4>' + icon("clock", 16) + " 오늘 내 수업" + (tag ? "<small>" + tag + "</small>" : "") + "</h4>";
+    h += '<section data-fc="cls" class="fc"><h4>' + icon("clock", 16) + " 오늘 내 수업" + (tag ? "<small>" + tag + "</small>" : "") + "</h4>";
     h += T.length ? '<div class="ftt">' + T.map(function(s){ var on = s === cur, past = m >= s.end;
         return '<div class="p' + (on ? " on" : "") + (past ? " past" : "") + '"><i>' + s.n + "</i><b>" + esc(cls(s)) + "</b>" + (s.chg ? "<em>교체</em>" : "") + "</div>"; }).join("") + "</div>"
       : none(TT.timetable.has() ? "오늘은 수업이 없어요." : "내 시간표가 아직 없어요.");
     h += "</section>";
     if(HID.indexOf("cls") >= 0) h = h.slice(0, s0);
-    else if(cur || (nx && nx.start - m <= 10)) h = h.slice(0, s0) + h.slice(s0).replace('<section class="fc">', '<section class="fc urg">');   // 지금 수업 중이거나 10분 안에 시작이면 강조
+    else if(cur || (nx && nx.start - m <= 10)) h = h.slice(0, s0) + h.slice(s0).replace('<section data-fc="cls" class="fc">', '<section data-fc="cls" class="fc urg">');   // 지금 수업 중이거나 10분 안에 시작이면 강조
     /* ② 오늘 급식 */
-    if(HID.indexOf("meal") < 0) h += '<section class="fc"><h4>' + icon("meal", 16) + ' 오늘 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div></section>";
+    if(HID.indexOf("meal") < 0) h += '<section data-fc="meal" class="fc"><h4>' + icon("meal", 16) + ' 오늘 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div></section>";
     /* ③ 이번 주 일정 (학사일정 + 학교 업무판, 오늘부터 7일) */
     var e7 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 6), end = ymd(e7), G7 = myGrades();
     /* v2.60 학사일정 + 업무판을 한 번에 정리 (같은 날 같은 내용 한 줄 · 이어지는 날은 기간) */
@@ -322,7 +322,7 @@
     }
     s0 = h.length;
     var weekUrg = E.some(function(g){ return g.d <= td && g.to >= td && /마감|제출|시험|고사|평가/.test(g.t); });
-    h += '<section class="fc' + (weekUrg ? " urg" : "") + '"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="week">더 보기 ›</button>' : "") + "</h4>";
+    h += '<section data-fc="week" class="fc' + (weekUrg ? " urg" : "") + '"><h4>' + icon("calendar", 16) + " 이번 주 일정" + (E.length > 4 ? '<button type="button" data-mf="week">더 보기 ›</button>' : "") + "</h4>";
     if(window.TTLayers && !room()) h += TTLayers.chipsHTML();
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
@@ -334,7 +334,7 @@
     if(!room()){
       var MO = (TT.store.get("tt_memo_v1", null) || {}).items || [];
       MO = MO.filter(function(x){ return x && !x.del; }).sort(function(a, b){ return (!!b.pin - !!a.pin) || (b.at - a.at); });
-      if(MO.length && HID.indexOf("memo") < 0) h += '<section class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
+      if(MO.length && HID.indexOf("memo") < 0) h += '<section data-fc="memo" class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
         + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
             return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }

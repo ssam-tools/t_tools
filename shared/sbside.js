@@ -346,6 +346,7 @@
   /* ── v2.138 시간표 무대: 오른쪽 칸 330px = [시간표 카드] + [달력 카드] 따로 · 스크롤 없음 (PLAN_시간표무대 4판) ──
      시간표: 탭 없이 알약 하나로 내 수업/반 고르기 · 크기 고정 · 지금 칸은 강조색 · 반 시간표에는 선생님 이름
      달력: 날짜+점 · 날짜를 누르면 팝업(그날 일정·이번 주 보기) · 아래 '오늘' 줄 · 맨 아래 일정 입력줄 */
+  function ybOn(){ return R.hasAttribute("data-yb"); }   // v2.150 '한 해' 보드: 달력 칸에 일정 제목 · 월·주 칸을 보드 안에 놓음
   function stageOn(){ return R.hasAttribute("data-stage") && !document.body.classList.contains("inmenu") && !isSet(); }
   function nowCellOf(periods){ var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), hit = null, nx = null; if(w < 1 || w > 5) return null;   // 지금 수업이면 cur, 쉬는 시간·공강 사이면 다음 교시를 nx로
     (periods || []).forEach(function(p){ var a = toMin(p.t); if(m >= a && m < a + 45) hit = {w: w, n: p.n, cur: true}; else if(!nx && a > m) nx = {w: w, n: p.n, cur: false}; }); return hit || nx; }
@@ -429,7 +430,7 @@
   function stgCal(){
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
     L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
-    var h = '<div class="sdH"><span class="hi">' + ico("calendar") + "</span><b>달력</b>" + (window.TTLayers ? TTLayers.chipsHTML() : "") + "</div>"
+    var h = '<div class="sdH"><span class="hi' + (ybOn() ? " ybLv" : "") + '">' + (ybOn() ? "월" : ico("calendar")) + "</span><b>달력</b>" + (window.TTLayers ? TTLayers.chipsHTML() : "") + "</div>"
       + '<div class="sdCh"><button type="button" data-cm="-1" aria-label="이전 달">‹</button><b>' + (D.getFullYear() !== t.getFullYear() ? D.getFullYear() + "년 " : "") + (D.getMonth() + 1) + '월</b><button type="button" data-cm="1" aria-label="다음 달">›</button>' + (st.mon ? '<button type="button" class="tdb" data-cm="0">오늘</button>' : "") + "</div>";
     h += '<div class="sdG">' + "일월화수목금토".split("").map(function(x, i){ return '<span class="hd' + (i === 0 ? " su" : i === 6 ? " sa" : "") + '">' + x + "</span>"; }).join("");
     for(var i = 0; i < D.getDay(); i++) h += "<span></span>";
@@ -437,7 +438,7 @@
     for(var dd = 1; dd <= last; dd++){
       var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = (by[k] || []).filter(function(x){ return !isGone(x); }), wd = new Date(D.getFullYear(), D.getMonth(), dd).getDay(), kinds = {};
       X.forEach(function(x){ kinds[x.k] = 1; });
-      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '" aria-label="' + (D.getMonth() + 1) + "월 " + dd + '일"><span class="dn">' + dd + '</span><span class="dots">'
+      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '" aria-label="' + (D.getMonth() + 1) + "월 " + dd + '일"' + (ybOn() && X.length ? ' title="' + esc(X.slice(0, 6).map(function(x){ return x.t; }).join("\n")) + '"' : "") + '><span class="dn">' + dd + '</span>' + (ybOn() ? dtl(X) : "") + '<span class="dots">'
         + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
     }
     return h + "</div>" + stgToday();
@@ -445,7 +446,7 @@
   function ico(n){ return window.TT_SBART ? TT_SBART.icon(n, 17) : ""; }
   function stageHTML(){
     var v = view(), D = v === "cls" ? clsData() : null, label = v === "cls" && D && D.c ? clsLabel(D.c) : "내 수업", N = st.neis;
-    var T = '<section class="sdC sdT stgT" aria-label="시간표"><div class="sdH"><span class="hi">' + ico("clock") + "</span><b>시간표</b>"
+    var T = '<section class="sdC sdT stgT" aria-label="시간표"><div class="sdH"><span class="hi' + (ybOn() ? " ybLv" : "") + '">' + (ybOn() ? "주" : ico("clock")) + "</span><b>시간표</b>"
       + '<span class="stgTabs" role="tablist" aria-label="시간표 보기"><button type="button" role="tab" data-v="week" aria-selected="' + (v !== "cls") + '">내 수업</button><button type="button" role="tab" data-v="cls" aria-selected="' + (v === "cls") + '">반별</button></span></div>'
       + stgSelRow(v, D)
       + '<div class="sdB">' + (v === "cls" ? stgClsTable() : stgMyTable()) + "</div>"
@@ -524,6 +525,9 @@
       });
     }
     side.hidden = false; if(!document.body.classList.contains("sbSideOn")) document.body.classList.add("sbSideOn");
+    var ybSlot = ybOn() && !isSet() ? document.querySelector(".ybRow") : null;           // v2.150 한 해 보드: 오른쪽 칸을 보드 안(월·주 자리)으로 옮김
+    if(ybSlot){ if(side.parentNode !== ybSlot) ybSlot.insertBefore(side, ybSlot.firstChild); side.classList.add("ybS"); }
+    else{ if(side.parentNode !== document.body) document.body.appendChild(side); side.classList.remove("ybS"); }
     if(isSet()){ side.classList.add("set"); side.innerHTML = setHTML(); return; }
     side.classList.remove("set");
     if(stageOn()){                                                      // v2.138 시간표 무대
@@ -579,6 +583,6 @@
       if(String(x.rg ? x.rg.d : x.d).slice(0, 7) !== mk && String(x.d).slice(0, 7) !== mk) return false;
       if(isGone(x)) return false; var q = (x.rg ? x.rg.d + "~" : x.d) + x.t; if(seen[q]) return false; seen[q] = 1; return true; });
   }
-  window.TT_SBSIDE = {clsData: clsData, render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
+  window.TT_SBSIDE = {mon: function(n){ st.mon = +n || 0; st.pick = ""; paint(); }, clsData: clsData, render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
   if(location.hash) soon(); else paint();   // v2.58.1 첫 화면은 바로 그림(80ms 늦게 그려 가운데가 옮겨 가던 문제)
 })();

@@ -31,6 +31,7 @@
   };
   Object.defineProperty(fake, "length", {get: function(){ return list().length; }});
   try{ Object.defineProperty(window, "localStorage", {configurable: true, get: function(){ return fake; }}); }catch(e){}
+  try{ var hvq = /[?&]hv=(full|brief)/.exec(location.search); if(hvq) fake.setItem("sb_home_view", hvq[1]); }catch(e){}   // v2.150 주소로 첫 화면 보기 고르기 (?demo=1&hv=full, 제작 히스토리 그림용 · 견본 모드 안에서만)
   /* 다른 창(같은 탭 안 iframe)에서 바꾼 것을 알리는 storage 이벤트도 원래 이름으로 */
   window.addEventListener("storage", function(e){
     if(e.storageArea !== ss || !e.key || e.key.indexOf(P) !== 0) return;
