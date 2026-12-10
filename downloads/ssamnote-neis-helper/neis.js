@@ -128,9 +128,10 @@
     if (!it) {   // 목록이 밀리지 않으면 키보드(↑↓ + Enter)로 고름
       const ORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
       const i0 = ORDER.indexOf(txt(b.el)), j0 = ORDER.indexOf(name);
-      if (i0 >= 0 && j0 >= 0 && i0 !== j0) {
+      for (let rt = 0; rt < 2 && i0 >= 0 && j0 >= 0 && i0 !== j0; rt++) {
+        if (rt) { await closeOverlay(); press(btn); await sleep(400); }
         const key = j0 < i0 ? 'ArrowUp' : 'ArrowDown', code = key === 'ArrowUp' ? 38 : 40;
-        const tg = () => [b.el.querySelector('input'), document.activeElement, b.el].filter((e, k, a) => e && a.indexOf(e) === k);
+        const tg = () => [b.el.querySelector('input'), b.el].filter((e, k, a) => e && a.indexOf(e) === k);
         const fire = (k, c) => tg().forEach(e => ['keydown', 'keyup'].forEach(t => e.dispatchEvent(new KeyboardEvent(t, { key: k, code: k, keyCode: c, which: c, bubbles: true, cancelable: true }))));
         for (let n = 0; n < Math.abs(j0 - i0); n++) { fire(key, code); await sleep(120); }
         fire('Enter', 13); await sleep(350);
