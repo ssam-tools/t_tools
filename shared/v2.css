@@ -1932,11 +1932,12 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
   /* 일 칸: 오늘 할 일도 다른 카드와 같은 테두리·글자 크기 */
   .ybTasks .sbTasks{background:var(--t-card);border:1px solid var(--t-line);border-radius:16px;padding:10px 12px 12px;font-family:var(--t-font)}
   .ybTasks .sbTh{display:flex;align-items:center;gap:6px;padding:0;margin:0 0 8px}
-  .ybTasks .sbTh{flex-wrap:nowrap;gap:5px}
+  .ybTasks .sbTh{flex-wrap:nowrap;gap:4px}
   .ybTasks .sbTh h2{font-size:14px;font-weight:700;margin:0;color:var(--t-ink);display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
   .ybTasks .sbTh h2 .ti{display:inline-flex;color:var(--t-accent)}
   .ybTasks .sbTh h2 .c{font-size:12.5px;font-weight:600;color:var(--t-accent);background:var(--t-accent-soft);border-radius:999px;padding:1px 9px}
-  .ybTasks .sbTh .sbStampS,.ybTasks .sbTh .fcMore,.ybTasks .sbTh .sbAdd{display:inline-flex;align-items:center;gap:3px;height:24px;margin:0;padding:0 8px;flex:none;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);font:inherit;font-size:12px;font-weight:600;color:var(--t-sub);cursor:pointer;white-space:nowrap}
+  .ybTasks .sbTh .sbStampS,.ybTasks .sbTh .fcMore,.ybTasks .sbTh .sbAdd{display:inline-flex;align-items:center;gap:3px;height:22px;margin:0;padding:0 7px;flex:none;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);font:inherit;font-size:11.5px;font-weight:600;color:var(--t-sub);cursor:pointer;white-space:nowrap}
+  .ybTasks .sbTh .sbAdd svg,.ybTasks .sbTh .sbStampS svg{width:13px;height:13px}
   .ybTasks .sbTh .sbAdd{margin-left:auto;color:var(--t-accent);border-color:var(--t-accent)}
   .ybTasks .sbTh .sbStampS{color:var(--t-ink)}
   .ybTasks .sbTh .sbNone{font-size:13px;color:var(--t-sub)}
@@ -2133,7 +2134,7 @@ body.stpOn .sbWrap.mid{padding-top:0}
 
 /* '한 해' 보드: 오늘 할 일 제목 앞 아이콘(다른 화면에선 숨김) · 좁으면 '치운 것' 글자 생략 */
 .sbTh h2 .ti{display:none}
-@media (min-width:1280px) and (max-width:1500px){ .ybTasks .sbTh .fcMore .lb{display:none} }
+@media (min-width:1280px) and (max-width:1640px){ .ybTasks .sbTh .fcMore .lb{display:none} }
 /* '한 해' 보드: 연 띠 '+N개 더' 눌렀을 때 그 달 일정 전체 */
 .ym .mo{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .ybPop{border:1px solid var(--t-line);border-radius:16px;padding:0;width:min(420px,92vw);max-height:80vh;background:var(--t-card);color:var(--t-ink);font-family:var(--t-font);box-shadow:0 12px 40px rgba(20,40,70,.25);overflow:hidden}

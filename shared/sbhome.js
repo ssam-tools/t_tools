@@ -237,7 +237,7 @@
     T = cur = group(T);
     var gb = gone ? '<button type="button" class="fcMore" data-gone title="치운 것 보기·되살리기">🧹 <span class="lb">치운 것 </span>' + gone + "</button>" : "";
     var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, d = new Date(), wk = d.getDay() >= 1 && d.getDay() <= 5;
-    var hd = '<div class="sbTh"><h2><span class="ti" aria-hidden="true">' + ic("check", 16) + '</span>오늘 할 일 <span class="c">' + T.length + '</span></h2>' + gb
+    var hd = '<div class="sbTh"><h2><span class="ti" aria-hidden="true">' + ic(I.check, 16) + '</span>오늘 할 일 <span class="c">' + T.length + '</span></h2>' + gb
       + '<button type="button" class="sbAdd" data-add title="할 일이나 종례 때 전할 말 적기">' + ic(I.plus, 16) + "적기</button></div>";
     if(!T.length){
       var stamped = J && J.stamped(), can = J && wk && d.getHours() >= 12;
