@@ -395,7 +395,15 @@
       h += '<div class="stgGrpL"><span>' + g + "학년</span><div>" + G.map(function(x){ return '<button type="button" class="stgCh' + (x === cur ? " on" : "") + '" data-clsv="' + x + '">' + clsLabel(x) + "</button>"; }).join("") + "</div></div>"; });
     return h + '<label class="stgIn"><span>반 번호 쓰기</span><input type="text" inputmode="numeric" maxlength="5" placeholder="예 2-4" data-clsq aria-label="반 번호 (예 2-4)"></label></div>';
   }
-  function stgSelRow(v, D){                                              // 반별 탭: 드롭다운으로 반 고르기 (내 수업 탭에서도 같은 높이를 비워 크기가 안 변하게)
+  function stgSelHead(v, D){                                            // v2.150 한 해 보드: 반 고르기 드롭다운을 [내 수업|반별] 왼쪽 머리줄에
+    if(v !== "cls" || !D || !D.L) return "";
+    var o = function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + clsLabel(x) + "</option>"; };
+    var h = '<label class="ybSel"><select data-clsel aria-label="반 고르기">', hr1 = D.hr && D.L.indexOf(D.hr) >= 0 ? D.hr : 0; if(hr1) h += '<optgroup label="담임 반">' + o(hr1) + "</optgroup>";
+    [1, 2, 3].forEach(function(g){ var G = D.L.filter(function(x){ return Math.floor(x / 100) === g && x !== hr1; }); if(G.length) h += '<optgroup label="' + g + '학년">' + G.map(o).join("") + "</optgroup>"; });
+    return h + "</select></label>";
+  }
+  function stgSelRow(v, D){ if(ybOn()) return "";
+                                             // 반별 탭: 드롭다운으로 반 고르기 (내 수업 탭에서도 같은 높이를 비워 크기가 안 변하게)
     if(v !== "cls") return '<div class="stgSel off"><span>내가 들어가는 수업 · 이번 주</span></div>';
     if(!D || !D.L) return '<div class="stgSel off"><span>전체 선생님 시간표를 넣으면 반을 고를 수 있어요 · <a href="apps/setup/">넣으러 가기</a></span></div>';
     var o = function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + clsLabel(x) + "" + "</option>"; };
@@ -447,7 +455,7 @@
   function stageHTML(){
     var v = view(), D = v === "cls" ? clsData() : null, label = v === "cls" && D && D.c ? clsLabel(D.c) : "내 수업", N = st.neis;
     var T = '<section class="sdC sdT stgT" aria-label="시간표"><div class="sdH"><span class="hi' + (ybOn() ? " ybLv" : "") + '">' + (ybOn() ? "주" : ico("clock")) + "</span><b>시간표</b>"
-      + '<span class="stgTabs" role="tablist" aria-label="시간표 보기"><button type="button" role="tab" data-v="week" aria-selected="' + (v !== "cls") + '">내 수업</button><button type="button" role="tab" data-v="cls" aria-selected="' + (v === "cls") + '">반별</button></span></div>'
+      + (ybOn() ? stgSelHead(v, D) : "") + '<span class="stgTabs" role="tablist" aria-label="시간표 보기"><button type="button" role="tab" data-v="week" aria-selected="' + (v !== "cls") + '">내 수업</button><button type="button" role="tab" data-v="cls" aria-selected="' + (v === "cls") + '">반별</button></span></div>'
       + stgSelRow(v, D)
       + '<div class="sdB">' + (v === "cls" ? stgClsTable() : stgMyTable()) + "</div>"
       + '<div class="sdF"><button type="button" data-neis title="나이스가 저절로 확인해요 · 지금 바로 다시 확인"' + (st.busy ? " disabled" : "") + ">↻ " + (window.TTNeis && TTNeis.ready() ? "지금 확인" : "교체 확인") + "</button>" + stgAuto() + '<a href="apps/timetable/">고치기</a></div>'

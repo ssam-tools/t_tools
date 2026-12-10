@@ -441,7 +441,7 @@
         var yr = host.querySelector(".ybRoot"); if(!yr){ host.innerHTML = '<div class="sbWrap ybWrap"><div class="ybRoot"></div></div>'; yr = host.querySelector(".ybRoot"); }
         var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h}); } : function(){ return ""; };
         TT_YB.render(yr, {week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>",
-          tasks: '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)]; }), H.gone) + "</section>", quick: quickRow()});
+          tasks: '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)] && x.kind !== "auto"; }), H.gone) + "</section>", quick: quickRow()});   // 쌤 노트가 챙긴 일은 한 해 보드에서 뺌
         if(window.TT_MOB && TT_MOB.fillMeal) TT_MOB.fillMeal(host);
         if(window.TT_SBSIDE) TT_SBSIDE.render();
         return;
