@@ -2025,19 +2025,15 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
 
 /* ===== v2.152 설정 한 화면 (shared/setpage.js) — PC·태블릿: 설정을 칸 안에서 바로 바꿈. 맨 위 줄 검색창은 설정에서 뺌 ===== */
 body.stpOn .sbWrap.mid{max-width:none}
-body.stpOn #sbHero .top .srow{display:none!important}
 body.stpOn #sbHero .hrow,body.stpOn #sbHero .circ,body.stpOn #sbHero .bub{display:none!important}
-body.stpOn #sbHero .top .sp{flex:1 1 auto!important}
-html[data-stage] body.sbOn.inmenu.stpOn #sbHero{gap:0!important;margin-bottom:0!important;padding-bottom:0!important}
-html[data-stage] body.sbOn.inmenu.stpOn #sbHero .top{padding-top:8px;min-height:38px}
-body.stpOn .sbhome{margin-top:-24px}
-.stp{width:100%;max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;font-family:var(--t-font);color:var(--t-ink);word-break:keep-all;overflow-wrap:break-word;padding:0 4px 4px;box-sizing:border-box}
+.stp{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;gap:10px;font-family:var(--t-font);color:var(--t-ink);word-break:keep-all;overflow-wrap:break-word;padding:0 0 4px;box-sizing:border-box}
 .stp *{box-sizing:border-box}
 .stp button,.stp input,.stp select{font:inherit;color:inherit}
 .stp button{cursor:pointer}
 .stp a{color:inherit;text-decoration:none}
 .stpTop{display:flex;align-items:center;gap:12px;min-height:36px}
-.stpTop h2{margin:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}.stpTop h2 svg{color:var(--t-accent)}
+.stpTop h2{margin:0;font-size:clamp(18px,2.8vh,23px);font-weight:700;display:flex;align-items:center}
+.stpHi{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--t-accent-soft);color:var(--t-accent);margin-right:10px}.stpHi svg{width:22px;height:22px}
 .stpF{margin-left:12px;width:330px;max-width:40vw;height:34px;border:1px solid var(--t-line);border-radius:999px;background:var(--t-card);display:flex;align-items:center;gap:8px;padding:0 14px}
 .stpF svg{color:var(--t-sub);flex:none}
 .stpF input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:13px;height:100%}

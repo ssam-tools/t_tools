@@ -115,7 +115,6 @@
     h += cell("suitcase", "앱 설치·자동 열기", "바탕화면 아이콘 · 자동 열기", '<button type="button" class="sm" data-go="mInstall">설치하기</button>', false);
     if(window.TTMyAI) h += cell("robot", "내 AI 연결", ai ? "저장됨 · 이 기기에만" : "내 AI 키 · 이 기기에만", '<button type="button" class="sm" data-do="ai">' + (ai ? "관리" : "키 넣기") + "</button>", false);
     h += cell("megaphone", "쌤비 이야기", "학교 소식 보내기 · 들을 이야기", '<button type="button" class="sm" data-go="mTalk">열기</button>', false);
-    h += cell("settings", "이 기기 저장", '<span id="stpSpace">재는 중…</span>', "", false);
     return h + "</div></section>";
   }
 
@@ -131,8 +130,7 @@
   }
 
   function html(){
-    document.body.classList.add("stpOn");
-    return '<div class="stp"><div class="stpTop"><h2>' + ic("settings", 22) + '설정</h2><label class="stpF">' + ic("search", 16) + '<input type="search" id="stpQ" value="' + esc(lastQ) + '" placeholder="설정 찾기 — 예: 글꼴, 백업, 나이스" autocomplete="off" aria-label="설정 찾기"></label><span class="note">바꾸면 바로 적용돼요 · 되돌리기 4초</span></div>'
+    return '<div class="stp"><div class="stpTop"><h2><span class="stpHi">' + ic("settings", 22) + '</span>설정</h2><label class="stpF">' + ic("search", 16) + '<input type="search" id="stpQ" value="' + esc(lastQ) + '" placeholder="설정 찾기 — 예: 글꼴, 백업, 나이스" autocomplete="off" aria-label="설정 찾기"></label><span class="note">바꾸면 바로 적용돼요 · 되돌리기 4초</span></div>'
       + strip() + '<div class="stpR1">' + screenCard() + meCard() + autoCard() + '</div><div class="stpR2">' + safeCard() + helpCard() + "</div></div>";
   }
 
@@ -209,7 +207,7 @@
     var t = e.target, f = t.getAttribute && t.getAttribute("data-f");
     if(f === "name" || f === "teacher" || f === "neisKey"){
       var o = {}; o[f] = f === "neisKey" ? t.value.replace(/\s+/g, "") : t.value; saveSchool(o, {name: "학교 이름", teacher: "선생님 이름", neisKey: "나이스 인증키"}[f]);
-      if(!document.activeElement || document.activeElement === t) { /* 쓰던 칸이 그대로면 띠만 새로 */ keep(host); }
+      var ae = document.activeElement; if(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) keep(host); else repaint();   // 다른 칸으로 옮겼으면 띠만, 아니면 새로 그림
       return;
     }
     if(f === "pack"){ saveSchool({pack: t.value}, "교과 칸"); repaint(); return; }
@@ -227,7 +225,7 @@
   }
   function bind(h){
     host = h; if(!h.__stp){ h.__stp = 1; h.addEventListener("click", onClick); h.addEventListener("change", onChange); h.addEventListener("input", onInput); h.addEventListener("keydown", onKey); }
-    space(); if(lastQ) search(lastQ);
+ if(lastQ) search(lastQ);
   }
   /* 다른 곳(창)에서 값이 바뀌면 다시 그림 */
   ["tt-auto-change", "tt-hv"].forEach(function(n){ window.addEventListener(n, function(){ if(host && host.querySelector(".stp") && window.TT_SBHOME) TT_SBHOME.render(); }); });

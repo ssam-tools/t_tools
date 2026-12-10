@@ -431,15 +431,18 @@
     if(window.TT_SBAR) TT_SBAR.setOwl({item: P.item, open: P.open, sleep: P.sleep, listen: P.listen, line: P.line, sub: P.sub, ev: H.events.join(" · "), tag: P.tag || "", acts: P.acts || null, talk: P.talk || 0, brief: B});
     host.hidden = false;
     if(window.TT_SBAR && TT_SBAR.seatBox) TT_SBAR.seatBox();
+    document.body.classList.toggle("stpOn", !!(document.body.classList.contains("inmenu") && window.TT_SETPAGE && TT_SETPAGE.on() && window.TT_SBAR && TT_SBAR.cur() === "settings"));   // v2.152.1 (add/remove 는 같은 값이어도 class 변화로 읽혀 다시 그리기가 끝없이 이어졌음)
     var YBK = !!(window.TT_STAGE && TT_STAGE.board && TT_STAGE.board()) && !Q.q && !document.body.classList.contains("inmenu");
     if(!YBK){ var sd0 = document.getElementById("sbSide"); if(sd0 && host.contains(sd0)) document.body.appendChild(sd0); }   // v2.150 한 해 보드 밖으로 나가기 전에 오른쪽 칸을 되돌려 놓음
     if(Q.q){ host.innerHTML = '<div class="sbWrap">' + resHTML() + "</div>"; var on1 = host.querySelector(".rr.on"); if(on1 && on1.scrollIntoView) on1.scrollIntoView({block: "nearest"}); return; }
     if(document.body.classList.contains("inmenu")){
-      document.body.classList.remove("stpOn");
-      if(window.TT_SETPAGE && TT_SETPAGE.on() && TT_SBAR && TT_SBAR.cur() === "settings"){                       // v2.152 설정 한 화면 (shared/setpage.js)
+      if(document.body.classList.contains("stpOn")){                                                            // v2.152 설정 한 화면 (shared/setpage.js)
         if(TT_SETPAGE.keep(host)) return;
-        host.innerHTML = '<div class="sbWrap mid">' + TT_SETPAGE.html() + "</div>"; TT_SETPAGE.bind(host); return;
+        var sh = '<div class="sbWrap mid">' + TT_SETPAGE.html() + "</div>";
+        if(host.__stpH !== sh || !host.querySelector(".stp")){ host.innerHTML = sh; host.__stpH = sh; }
+        TT_SETPAGE.bind(host); return;
       }
+      host.__stpH = "";
       host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return;
     }
     if(window.TT_STAGE && TT_STAGE.wanted()){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
