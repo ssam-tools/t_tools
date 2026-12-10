@@ -84,8 +84,9 @@
   }
   /* 열려 있는 목록이 남기는 덮개(cl-overlay)를 닫음 — 덮개가 있으면 표 칸이 눌리지 않음 */
   async function closeOverlay() {
+    const popOv = () => all('[class*="cl-overlay"]').filter(e => vis(e) && !e.closest('[role=grid],[class*="cl-grid"]'));
     for (let i = 0; i < 4; i++) {
-      const popOv = () => all('[class*="cl-overlay"]').filter(e => vis(e) && !e.closest('[role=grid],[class*="cl-grid"]')); const ov = popOv(); if (!ov.length) return true;
+      const ov = popOv(); if (!ov.length) return true;
       ['keydown', 'keyup'].forEach(t => [document.activeElement, document].forEach(tg => tg && tg.dispatchEvent(new KeyboardEvent(t, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }))));
       await sleep(250); if (!popOv().length) return true;
       press(ov[ov.length - 1]); await sleep(250);
@@ -171,6 +172,8 @@
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
+        if (all('[class*="cl-dialog"]').some(vis)) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
+        if (slots.includes('day')) throw new Error('하루(결석) 칸 누르는 방법을 확인하는 중이라 건너뜀');
         let how = '';
         for (const s of slots) {
           const el = FIND.cellAt(H[s].x, y), gc = el && (el.closest('[role=gridcell]') || el); const td = gc;
