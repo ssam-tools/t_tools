@@ -1975,3 +1975,50 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
   .ybQuick .sh{height:32px;padding:0 10px;font-size:12.5px}
   .ybQuick .shRow{gap:5px}
 }
+
+/* ===== v2.151 모든 메뉴 화면의 공통 틀을 홈과 같게 (PC 넓은 화면) — 맨 위 줄 오른쪽 검색창(알약·마이크·☆·⋯) · 왼쪽 주머니는 파일 던지기+메모 ===== */
+#sbRail .tmic{display:none}
+@media (min-width:1280px){
+  html[data-stage] body.sbTopOn > #sbTop{height:42px;padding-top:8px!important;box-sizing:border-box}
+  html[data-stage] body.sbTopOn{padding-top:0!important}
+  html[data-stage] #sbTop .rs{position:relative;display:flex;flex-direction:row;align-items:center;gap:6px;flex:0 0 auto;margin-right:4px}
+  html[data-stage] #sbTop .q{display:flex;align-items:center;gap:8px;flex:none;width:min(340px,24vw);height:32px;box-sizing:border-box;border:1px solid #DAD6CD;border-radius:999px;background:var(--t-card);padding:0 6px 0 12px;color:var(--t-faint);font:inherit;font-size:13.5px;cursor:text}
+  html[data-stage] #sbTop .q:hover{border-color:var(--t-accent)}
+  html[data-stage] #sbTop .q:focus-within{border-color:var(--t-accent);box-shadow:0 0 0 3px var(--t-accent-soft)}
+  html[data-stage] #sbTop .q input{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:13.5px;color:var(--t-ink);height:100%;padding:0}
+  html[data-stage] #sbTop .q input::placeholder{color:var(--t-faint)}
+  html[data-stage] #sbTop .q svg{flex:none;width:17px;height:17px}
+  html[data-stage] #sbTop .q kbd{font:inherit;font-size:11.5px;color:var(--t-faint);border:1px solid var(--t-line);border-radius:6px;padding:0 6px}
+  html[data-stage] #sbTop .q:focus-within kbd,html[data-stage] #sbTop .q .fx:not([hidden]) ~ kbd{display:none}
+  html[data-stage] #sbTop .fx{flex:none;border:0;background:var(--t-chip);color:var(--t-sub);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px;padding:0}
+  html[data-stage] #sbTop .tmic{display:flex;flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--t-accent-soft);color:var(--t-accent);align-items:center;justify-content:center;cursor:pointer;padding:0}
+  html[data-stage] #sbTop .tmic:hover{background:var(--t-accent);color:#fff}
+  html[data-stage] #sbTop .rs .fr{position:absolute;top:calc(100% + 6px);right:0;width:min(440px,42vw);z-index:45;box-shadow:var(--sb-pop,0 12px 32px rgba(20,40,70,.18))}
+}
+@media (min-width:1280px){
+  html[data-stage] #sbRail:not(.hm) .rb{flex:none;margin-top:auto}   /* 주머니(파일 던지기·메모)는 잘리지 않고 늘 아래에 — 모자라면 도구 목록이 줄어듦 */
+}
+/* 설정 화면(홈 틀을 쓰는 화면): 맨 위 줄을 홈과 똑같이 — 날짜·날씨 왼쪽 / 검색창(알약·마이크) · ☆ · ⋯ 오른쪽 ([오늘|한 해] 버튼은 홈에만) */
+@media (min-width:1280px){
+  html[data-stage] body.sbOn.inmenu #sbHero{margin-bottom:16px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top{padding-top:12px;min-height:44px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .sp{flex:0 1 auto}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .srow{flex:0 0 auto;width:auto;max-width:none;gap:6px;margin-left:auto;margin-right:4px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .srow .q{width:min(340px,24vw);flex:none;height:32px;padding:0 6px 0 12px;gap:8px;font-size:13.5px;box-shadow:none}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .q svg{width:17px;height:17px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .q kbd{font-size:11.5px;padding:0 6px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .ib{width:32px;height:32px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .ib svg{width:17px;height:17px}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .ib.plus{display:none}
+  html[data-stage] body.sbOn.inmenu #sbHero .top .fav{margin-left:0}
+  html[data-stage] body.sbSideOn.inmenu #sbSide{top:56px}
+}
+@media (min-width:1280px){
+  html[data-stage] body.inmenu #sbRail.hm .rb{flex:none;margin-top:auto}
+  html[data-stage] body.inmenu #sbRail.hm .rn{flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+}
+@media (min-width:1280px) and (max-height:820px){   /* 키 작은 화면: 메뉴 아래가 모자라니 주머니를 조금 낮게 (잘리지 않게) */
+  html[data-stage] #sbRail:not(.hm) .stgPk .pkd,html[data-stage] body.inmenu #sbRail.hm .stgPk .pkd{padding:9px 10px 8px;gap:2px}
+  html[data-stage] #sbRail:not(.hm) .stgPk .pkd small,html[data-stage] body.inmenu #sbRail.hm .stgPk .pkd small{display:none}
+  html[data-stage] #sbRail:not(.hm) .stgPk .pkm,html[data-stage] body.inmenu #sbRail.hm .stgPk .pkm{height:36px}
+}

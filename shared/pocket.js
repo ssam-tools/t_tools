@@ -138,7 +138,7 @@
     if(CRM) return "";
     if(dragOn) return '<div class="sbNote sbPk drop" data-pkdrop aria-label="쌤비 주머니 — 파일 놓는 곳"><b>📥 여기 놓으세요</b><small>쌤비가 알아보고 맞는 도구에 넣어요</small></div>';
     if(pend) return pendHTML();
-    if(window.TT_STAGE && TT_STAGE.wanted && TT_STAGE.wanted() && /^#?$/.test(location.hash || "")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음)
+    if(document.documentElement.hasAttribute("data-stage")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음) · v2.151 PC 넓은 화면은 홈·수업·우리 반·학생·학교·자료실·설정 모두 같게
       last = []; var A = window.TT_SBART, nm0 = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0;
       return '<div class="sbNote sbPk stgPk" data-pkdrop aria-label="쌤비 주머니">'
         + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 26) : "") + '</span><b>파일 던지기</b><small>끌어다 놓거나 눌러 고르세요<br>쌤비가 알맞은 도구에 넣어요</small></button>'

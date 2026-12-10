@@ -156,7 +156,7 @@
     mls.innerHTML = window.TT_ME ? TT_ME.mobLineHTML() : "";
     docTitle();
     (function(){                                                        // v2.138 시간표 무대: 입력·검색 알약을 맨 위 줄 날씨 옆에 (그 밖에는 원래 자리)
-      var stg = !!(window.TT_STAGE && TT_STAGE.wanted()) && !document.body.classList.contains("inmenu"), tp = hero.querySelector(".top"), sr = hero.querySelector(".srow"), sp = tp && tp.querySelector(".sp");
+      var stg = !!(window.TT_STAGE && TT_STAGE.wanted()), tp = hero.querySelector(".top"), sr = hero.querySelector(".srow"), sp = tp && tp.querySelector(".sp");
       if(!tp || !sr || !sp) return;
       if(stg && sr.parentNode !== tp) tp.insertBefore(sr, sp.nextSibling);
       else if(!stg && sr.parentNode === tp) hero.appendChild(sr);
@@ -508,11 +508,24 @@
     }
     topEl.querySelector(".sp").innerHTML = dateHTML();
   }
+  /* v2.151 PC 넓은 화면: 도구 화면도 홈처럼 검색창을 맨 위 줄 오른쪽(☆ 왼쪽)에 — 왼쪽 메뉴에서는 뺌. 좁아지면 원래 자리(왼쪽 메뉴)로 */
+  function seatFind(){
+    var rs = document.getElementById("sbRs"); if(HOME || CRM || !rs || !topEl || !rail) return;
+    var wide = R.hasAttribute("data-stage") && R.getAttribute("data-ui") === "ssambi";
+    if(wide && rs.parentNode !== topEl){ topEl.insertBefore(rs, topEl.querySelector(".fav")); }
+    else if(!wide && rs.parentNode === topEl){ rail.insertBefore(rs, rail.querySelector(".rn")); }
+    R.toggleAttribute("data-topfind", wide); alignSoon();
+  }
+  if(!HOME){ var wT = 0; window.addEventListener("resize", function(){ clearTimeout(wT); wT = setTimeout(function(){
+    var w = window.innerWidth >= 1280 && R.getAttribute("data-ui") === "ssambi" && !R.hasAttribute("data-room") && !PH(), has = R.hasAttribute("data-stage");
+    if(w === has) return; if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage");
+    seatFind(); noteRedraw();
+  }, 120); }); }
   function drawApp(){
     drawTop();
     if(!rail){
       rail = document.createElement("aside"); rail.id = "sbRail"; rail.setAttribute("aria-label", "쌤비와 메뉴");
-      rail.innerHTML = '<div class="rt"></div><div class="rs">' + fboxHTML("R") + '<div class="fr" id="sbRr" hidden></div></div><div class="rn"></div><div class="rb"></div>';
+      rail.innerHTML = '<div class="rt"></div><div class="rs" id="sbRs">' + fboxHTML("R") + '<button type="button" class="ib tmic" data-mic title="말로 기록" aria-label="말로 기록">' + icon("mic", 17) + '</button><div class="fr" id="sbRr" hidden></div></div><div class="rn"></div><div class="rb"></div>';
       document.body.appendChild(rail); document.body.classList.add("sbRailOn");
     }
     if(!bar){
@@ -521,6 +534,7 @@
       document.body.insertBefore(bar, topEl && topEl.parentNode === document.body ? topEl.nextSibling : document.body.firstChild); document.body.classList.add("sbBarOn");
       F.wire("R"); F.wire("B");
     }
+    seatFind();
     rail.querySelector(".rt").innerHTML = railTop(); rail.querySelector(".rn").innerHTML = railHTML(); rail.querySelector(".rb").innerHTML = rbHTML();
     bar.querySelector(".bo").innerHTML = '<button type="button" class="owl" id="sbBarOwl2" title="쌤비 (Alt+B)" aria-label="쌤비 열기">' + owlSvg(46) + "</button>";
     bar.querySelector(".sbTabs").innerHTML = barTabs();
