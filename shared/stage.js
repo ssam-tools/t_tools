@@ -7,7 +7,7 @@
   "use strict";
   if(!window.TT || window.TT_STAGE) return;
   var R = document.documentElement, ART = window.TT_SBART, DOW = "일월화수목금토";
-  var S = {sel: "", lock: 0, pick: {}, sc: 0, kw: [], cls: 0, fns: [], rows: [], last: "", am: "L", lk: "ls", ek: "es", rk: "ok", gk: ""};
+  var S = {sel: "", lock: 0, pick: {}, sc: 0, kw: [], cls: 0, fns: [], rows: [], last: "", am: "U", lk: "ls", ek: "es", rk: "ok", gk: ""};
   var SK = "tt_stage_v1";
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -249,7 +249,7 @@
     var sts = h.students.slice().sort(function(a, b){ return a.no - b.no; });
     var tiles = sts.map(function(s){ var r = T[String(s.no)], k = kindOf(r); if(k) c[k]++;
       return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + attLabel(r) : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + esc(k === "U" ? "무단" : attLabel(r)) + "</u>" : "") + "</button>"; }).join("");
-    var am = S.am || "L", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["L", "U", "E", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
+    var am = S.am || "U", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["U", "L", "E", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
     var tot = c.U + c.L + c.E + c.A + c.R;
     return head("homeroom", "우리 반 출결", h.name + " · " + n + "명", '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
       + modes
@@ -302,7 +302,7 @@
     var day = gdToday(), by = {}; day.forEach(function(g){ (by[g.sid] = by[g.sid] || []).push(g.kind.replace("👍", "")); });
     var sts = hc.students.slice().sort(function(a, b){ return a.no - b.no; });
     var tiles = sts.map(function(s){ var L = by[String(s.no)] || [];
-      return '<button type="button" class="stgSt' + (L.length ? " g1" : "") + '" data-stg="gd" data-no="' + s.no + '" title="' + esc(L.length ? "오늘 지도: " + L.join(", ") : "누르면 " + S.gk + " 지도 기록") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (L.length ? "<u>⚡" + (L.length > 1 ? L.length : "") + "</u>" : "") + "</button>"; }).join("");
+      return '<button type="button" class="stgSt' + (L.length ? " g1" : "") + '" data-stg="gd" data-no="' + s.no + '" title="' + esc(L.length ? "오늘 지도: " + L.join(", ") : "누르면 " + S.gk + " 지도 기록") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (L.length ? "<u>⚡" + (L.length > 1 ? L.length : "") + '</u><span class="gm" role="button" tabindex="0" data-stg="gdm" data-no="' + s.no + '" title="마지막 지도 기록 하나 지우기" aria-label="' + s.no + '번 마지막 지도 기록 지우기">−</span>' : "") + "</button>"; }).join("");
     return '<div class="stgGrp"><h4>오늘 지도 <small>' + day.length + '</small> <span class="stgGdH">누르면 바로 기록 · 길게 누르면 메모 · <a href="apps/tardy/?tab=guide">기록 보기</a></span></h4><div class="stgMode sm" role="group" aria-label="지도 종류">' + K.map(function(k){ return '<button type="button" class="m-g" data-stg="gk" data-k="' + esc(k) + '" aria-pressed="' + (S.gk === k) + '">' + esc(k) + "</button>"; }).join("") + "</div>"
       + '<div class="stgGrid gd d2">' + tiles + "</div></div>";
   }
@@ -417,13 +417,14 @@
   function prevDay(td){ var d = new Date(td.replace(/-/g, "/")); do{ d.setDate(d.getDate() - 1); }while(d.getDay() === 0 || d.getDay() === 6); return ymd(d); }
   function attTap(no){
     if(!window.TT_ATT) return;
-    var A = TT_ATT, td = ymd(new Date()), cur = attToday()[no], g = kindOf(cur), m = S.am || "L";
+    var A = TT_ATT, td = ymd(new Date()), cur = attToday()[no], g = kindOf(cur), m = S.am || "U";
     if(g === m){ var keep = JSON.parse(JSON.stringify(cur)); setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; });
       TT.ui.toast(no + "번 " + KN[m] + " 기록을 지웠어요", function(){ setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = keep; }); refresh(); }); refresh(); return; }
     var kk = m === "A" ? "sick" : m === "U" ? "Lu" : m === "L" ? S.lk : m === "E" ? S.ek : S.rk, G0 = guide(), pv = G0 && G0.att && G0.att[prevDay(td)] && G0.att[prevDay(td)][no];
     var nr = A.make(kk, pv && A.kind(pv) === kk ? pv : null);         // 어제도 같은 구분이면 사유·증빙을 이어 씀
     if(m === "L" || m === "E" || kk === "early" || kk === "late") nr.p = A.guessP(kk === "early" ? "E" : kk === "late" ? "L" : m, td);   // 지금 시각으로 교시
     setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = nr; });
+    if(m === "U"){ var st0 = stuOf(no); TT.ui.toast((st0 ? nm(st0.name) : no + "번") + " 무단지각 기록 (누르면 되돌려요)", function(){ setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; }); refresh(); }); refresh(); return; }   // 무단지각은 다른 클릭 없이 바로 기록
     attPop(no);
   }
   function popClose(){ var b = document.querySelector(".stgPopBg"); if(b) b.remove(); document.removeEventListener("keydown", popKey); refresh(); }
@@ -512,6 +513,9 @@
     if(k === "am"){ S.am = el.getAttribute("data-m"); refresh(); return; }
     if(k === "att"){ attTap(el.getAttribute("data-no")); return; }
     if(k === "gk"){ S.gk = el.getAttribute("data-k"); refresh(); return; }
+    if(k === "gdm"){ var gno = el.getAttribute("data-no"), gl = gdToday().filter(function(g){ return String(g.sid) === String(gno); }), gl0 = gl[gl.length - 1]; S.gLong = false; if(!gl0) return;
+      setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return g.id !== gl0.id; }); });
+      TT.ui.toast(gno + "번 " + String(gl0.kind).replace("👍", "") + " 지도 기록 하나를 지웠어요", function(){ setGuide(function(G){ G.gd = Array.isArray(G.gd) ? G.gd : []; G.gd.push(gl0); }); refresh(); }); refresh(); return; }
     if(k === "gd"){ if(S.gLong){ S.gLong = false; return; } gdAdd(el.getAttribute("data-no"), ""); return; }
     if(k === "clean"){ var hc = homeCls(), no0 = +el.getAttribute("data-no"); if(hc && window.TT_CLEAN){ var pp = TT_CLEAN.pending(hc.id).filter(function(q){ return q.no === no0; })[0]; if(pp){ TT_CLEAN.markDone(hc.id, pp.items.map(function(x){ return x.key; })); TT.ui.toast(no0 + "번 청소 완료", function(){ var c0 = TT_CLEAN.cfg(hc.id); pp.items.forEach(function(x){ delete c0.done[x.key]; }); TT_CLEAN.setCfg(hc.id, {done: c0.done}); refresh(); }); } } refresh(); return; }
     if(k === "attdone"){ setGuide(function(G){ var m = G.meta[td] || {}; G.meta[td] = {d: !m.d}; }); refresh(); return; }

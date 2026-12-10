@@ -1849,3 +1849,5 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
 .stgBk.k-lunch .s{color:var(--t-faint)}
 .stgBk.k-lunch.st-cur{flex-grow:1.6}
 .stgMode .m-U{--mc:#C26A12}
+.stgSt .gm{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--t-accent);color:var(--t-accent);background:var(--t-card);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+.stgSt .gm:hover{background:var(--t-accent);color:#fff}
