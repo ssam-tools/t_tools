@@ -82,7 +82,18 @@
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
     inp.focus(); set.call(inp, v); ['input', 'change', 'keyup', 'blur'].forEach(t => inp.dispatchEvent(new Event(t, { bubbles: true })));
   }
+  /* 열려 있는 목록이 남기는 덮개(cl-overlay)를 닫음 — 덮개가 있으면 표 칸이 눌리지 않음 */
+  async function closeOverlay() {
+    for (let i = 0; i < 4; i++) {
+      const ov = all('[class*="cl-overlay"]').filter(vis); if (!ov.length) return true;
+      ['keydown', 'keyup'].forEach(t => [document.activeElement, document].forEach(tg => tg && tg.dispatchEvent(new KeyboardEvent(t, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }))));
+      await sleep(250); if (!all('[class*="cl-overlay"]').filter(vis).length) return true;
+      press(ov[ov.length - 1]); await sleep(250);
+    }
+    return !all('[class*="cl-overlay"]').filter(vis).length;
+  }
   async function chooseKind(name) {
+    await closeOverlay();
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
@@ -97,7 +108,7 @@
       if (!sc) break; const before = sc.scrollTop; sc.scrollTop += Math.max(40, sc.clientHeight - 20); sc.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(200); it = find(); if (sc.scrollTop === before) break;
     }
     if (!it) { const seen = items().map(e => txt(e)).filter((v, i, a) => a.indexOf(v) === i).join('/'); throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요 (보이는 목록: ' + (seen || '없음') + ')'); }
-    press(it); await sleep(250);
+    press(it); await sleep(250); await closeOverlay();
     if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');
   }
 
@@ -158,6 +169,7 @@
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀');
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
+        await closeOverlay();
         let how = '';
         for (const s of slots) {
           const el = FIND.cellAt(H[s].x, y), gc = el && (el.closest('[role=gridcell]') || el); const td = gc;
