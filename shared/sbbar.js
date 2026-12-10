@@ -686,7 +686,7 @@
   function draw(){ if(HOME) drawHero(); else drawApp(); }
 
   /* ── 누르기 ── */
-  function owlEl(){ if(HOME && hero && document.body.classList.contains("sbOn")) return hero.querySelector(".srow [data-mic]") || document.getElementById("sbBarOwl"); var a = document.getElementById("sbBarOwl"), b = document.getElementById("sbBarOwl2"); return a && a.offsetParent !== null ? a : b && b.offsetParent !== null ? b : a; }
+  function owlEl(){ if(HOME && hero && document.body.classList.contains("sbOn")){ var so = window.TT_STAGE && TT_STAGE.wanted() && !document.body.classList.contains("inmenu") ? document.querySelector(".stgBh .owl") : null; if(so) return so; } if(HOME && hero && document.body.classList.contains("sbOn")) return hero.querySelector(".srow [data-mic]") || document.getElementById("sbBarOwl"); var a = document.getElementById("sbBarOwl"), b = document.getElementById("sbBarOwl2"); return a && a.offsetParent !== null ? a : b && b.offsetParent !== null ? b : a; }
   function openSsambi(listen){
     if(CRM || !window.TT_SSAMBI) return;
     var box = document.getElementById("sbBox");

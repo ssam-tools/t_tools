@@ -125,7 +125,21 @@
   var from = null;                                                      // 마지막으로 누른 단추(창을 그 옆에)
   function isSide(){ return hb && hb.offsetParent !== null; }            // 지금 메뉴 막대의 부엉이가 보이는가(넓은 화면)
   function seen(el){ return !!el && (el.offsetParent !== null || (el.offsetWidth > 0 && getComputedStyle(el).position === "fixed")); }   // 고정(fixed) 단추는 offsetParent가 없음
-  function place(){                                                     // 창·말풍선 자리: 누른 단추 옆 / 휴대폰은 오른쪽 아래
+  function place(){ placeBase(); applyPos(); }
+  var POSK = "sb_pop_pos_v1";                                            // v2.144 창을 끌어 옮긴 자리(이 기기에만)
+  function getPos(){ try{ var o = JSON.parse(localStorage.getItem(POSK) || "null"); return o && isFinite(o.l) && isFinite(o.t) ? o : null; }catch(e){ return null; } }
+  function applyPos(){ var o = getPos(); if(!o || box.hidden && false) return; if(window.innerWidth < 700) return; var w = window.innerWidth, h = window.innerHeight, bw = box.offsetWidth || 360;
+    var l = Math.max(8, Math.min(w - Math.min(bw, w - 16) - 8, o.l)), t = Math.max(8, Math.min(h - 120, o.t));
+    box.style.left = l + "px"; box.style.top = t + "px"; box.style.right = "auto"; box.style.bottom = "auto"; box.style.maxHeight = (h - t - 12) + "px"; }
+  (function(){ var d = null;
+    box.addEventListener("pointerdown", function(e){ var hd0 = e.target.closest && e.target.closest(".hd"); if(!hd0 || e.target.closest("button,a,input") || e.button || window.innerWidth < 700) return;
+      var r = box.getBoundingClientRect(); d = {x: e.clientX, y: e.clientY, l: r.left, t: r.top, id: e.pointerId}; try{ hd0.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
+    box.addEventListener("pointermove", function(e){ if(!d) return; var l = d.l + e.clientX - d.x, t = d.t + e.clientY - d.y; d.nl = l; d.nt = t; try{ localStorage.setItem(POSK, JSON.stringify({l: l, t: t})); }catch(x){} applyPos(); });
+    var end = function(){ d = null; };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    box.addEventListener("dblclick", function(e){ if(e.target.closest && e.target.closest(".hd") && !e.target.closest("button")){ try{ localStorage.removeItem(POSK); }catch(x){} place(); } });
+  })();
+  function placeBase(){                                                 // 창·말풍선 자리: 누른 단추 옆 / 휴대폰은 오른쪽 아래
     [box, tip].forEach(function(el){ el.style.top = el.style.bottom = el.style.left = el.style.right = el.style.borderRadius = el.style.maxHeight = ""; });
     var h = window.innerHeight, w = window.innerWidth;
     if(from && from.nodeType === 1 && from !== hd && from !== hb && from !== btn && seen(from)){   // v2.0: 쌤비 홈의 큰 쌤비 → 바로 아래 가운데

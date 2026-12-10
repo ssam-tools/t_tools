@@ -28,7 +28,7 @@
       && !(typeof ttIsPhone === "function" && ttIsPhone()) && localStorage.getItem("sb_home_view") !== "full";
   }
   function on(){ return wanted() && !document.body.classList.contains("inmenu"); }
-  function sync(){ var w = wanted(); if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); } }
+  function sync(){ var w = wanted(); if(!w){ var fb = document.getElementById("stgFollowBtn"); if(fb) fb.remove(); } if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); } }
 
   /* ── 오늘 시간 흐름 만들기 ── */
   function closeFor(d){
@@ -355,7 +355,7 @@
     else work = paneOff(M, H);
     var tl = M ? timelineHTML(M, selId) : '<div class="stgNoTl"><span>시간표를 넣으면 오늘 하루 흐름이 여기에 나와요</span>' + act("시간표 넣기", {href: "apps/timetable/", p: 1}) + "</div>";
     var tlNote = M && offDay ? '<div class="stgOff"><b>' + (M.date.getMonth() + 1) + "/" + M.date.getDate() + "(" + DOW[M.date.getDay()] + ") 미리보기</b><span>다음 수업일이에요</span></div>" : "";
-    var lockBar = S.lock && b && !offDay ? '<button type="button" class="stgFollow" data-stg="follow">● 지금 시간으로</button>' : "";
+    var lockBar = ""; S.follow = !!(S.lock && b && !offDay);
     html = '<div class="stg" data-mode="' + mode + '">' + '<div class="stgTlW">' + tl + tlNote + lockBar + "</div>"
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
     if(S.last === html && host.firstChild){ syncTop(host); return; }
@@ -363,7 +363,15 @@
     host.innerHTML = html; var w2 = host.querySelector(".stgW"); if(w2 && sy) w2.scrollTop = sy;
     syncTop(host);
   }
-  function syncTop(host){                                                // 오른쪽 칸(시간표·달력) 윗선을 시간 흐름 윗선에 맞춤
+  function followBtn(){                                                  // '지금 시간으로' = 맨 위 줄 찾기 창 왼쪽의 단추
+    var top = document.querySelector("#sbHero .top"), srow = top && top.querySelector(".srow"), f = document.getElementById("stgFollowBtn");
+    if(!S.follow || !srow){ if(f) f.remove(); return; }
+    if(!f){ f = document.createElement("button"); f.type = "button"; f.id = "stgFollowBtn"; f.className = "stgFollow"; f.textContent = "지금 시간으로"; f.setAttribute("title", "지금 시간 화면으로 돌아가요");
+      f.addEventListener("click", function(){ S.lock = 0; S.sel = ""; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); }); }
+    if(f.nextSibling !== srow) top.insertBefore(f, srow);
+  }
+  function syncTop(host){
+    followBtn();                                                // 오른쪽 칸(시간표·달력) 윗선을 시간 흐름 윗선에 맞춤
     var t = host && host.querySelector(".stgTlW"); if(!t) return;
     var y = Math.round(t.getBoundingClientRect().top); if(y > 0 && y < 300) document.documentElement.style.setProperty("--stg-top", y + "px");
   }

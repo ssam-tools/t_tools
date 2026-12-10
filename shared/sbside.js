@@ -83,7 +83,7 @@
       if(prevEnd && st0 - prevEnd >= 30) h += '<div class="sdGap"><span>점심</span>' + (!weekend && m >= prevEnd && m < st0 ? '<b>지금</b>' : "") + "</div>";
       prevEnd = st0 + 45;
       var now = !weekend && m >= st0 && m < st0 + 45, past = !weekend && m >= st0 + 45, done = s && tg[td + "|" + p.n];
-      var cls = "sdP" + (now ? " now" : "") + (past ? " past" : "") + (s ? "" : " free") + (s && s.chg ? " chg" : "");
+      var cls = "sdP" + (now ? (nc.cur ? " now" : " nx") : "") + (past ? " past" : "") + (s ? "" : " free") + (s && s.chg ? " chg" : "");
       var miss = s && past && !done, tail = !s ? "" : now ? "<em>지금</em>" : done ? '<em class="ok">✓</em>' : miss ? '<span class="miss">기록</span>' : "<em>" + p.t + "</em>";
       var main = s ? "<b>" + esc(clsTxt(s)) + "</b><small>" + esc(s.subj || "") + (s.chg ? " · 교체" : "") + "</small>" : '<small>공강</small>';
       var href = miss ? "apps/journal/" : s && +s.cls > 100 ? "apps/book/?c=" + (+s.cls) : "";
@@ -347,8 +347,8 @@
      시간표: 탭 없이 알약 하나로 내 수업/반 고르기 · 크기 고정 · 지금 칸은 강조색 · 반 시간표에는 선생님 이름
      달력: 날짜+점 · 날짜를 누르면 팝업(그날 일정·이번 주 보기) · 아래 '오늘' 줄 · 맨 아래 일정 입력줄 */
   function stageOn(){ return R.hasAttribute("data-stage") && !document.body.classList.contains("inmenu") && !isSet(); }
-  function nowCellOf(periods){ var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), hit = null; if(w < 1 || w > 5) return null;
-    (periods || []).forEach(function(p){ var a = toMin(p.t); if(m >= a && m < a + 45) hit = {w: w, n: p.n}; }); return hit; }
+  function nowCellOf(periods){ var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), hit = null, nx = null; if(w < 1 || w > 5) return null;   // 지금 수업이면 cur, 쉬는 시간·공강 사이면 다음 교시를 nx로
+    (periods || []).forEach(function(p){ var a = toMin(p.t); if(m >= a && m < a + 45) hit = {w: w, n: p.n, cur: true}; else if(!nx && a > m) nx = {w: w, n: p.n, cur: false}; }); return hit || nx; }
   function stgMyTable(){
     var t = TT.timetable.load();
     if(!t) return '<p class="sdE">내 시간표를 넣으면 여기에 나와요.<br><a href="apps/timetable/">시간표 넣기</a></p>';
@@ -357,10 +357,10 @@
     for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     t.periods.forEach(function(p){
-      h += "<tr><th>" + p.n + "</th>";
+      h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
       for(var i = 1; i <= 5; i++){
         var k = i + "-" + p.n, s = S2[k], chg = !TT.timetable.same(s, B[k]), tdc = ymd(add(monD, i - 1)) === td, now = nc && nc.w === i && nc.n === p.n;
-        var c = (tdc ? "td" : "") + (now ? " now" : "") + (chg ? " chg" : "") + (s ? "" : " e");
+        var c = (tdc ? "td" : "") + (now ? (nc.cur ? " now" : " nx") : "") + (chg ? " chg" : "") + (s ? "" : " e");
         h += '<td class="' + c + '"' + (chg ? ' title="이번 주만 바뀐 칸"' : s ? ' title="' + esc(clsTxt(s) + " " + (s.subj || "")) + '"' : "") + ">" + (s ? esc(clsTxt(s)) : "") + "</td>";
       }
       h += "</tr>";
@@ -376,9 +376,9 @@
     for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     D.periods.forEach(function(p){
-      h += "<tr><th>" + p.n + "</th>";
+      h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
       for(var j = 1; j <= 5; j++){ var x = out[j + "-" + p.n], tdc = ymd(add(monD, j - 1)) === td, now = nc && nc.w === j && nc.n === p.n;
-        h += '<td class="' + (tdc ? "td" : "") + (now ? " now" : "") + (x && x.me ? " me" : "") + (x ? "" : " e") + '"' + (x ? ' title="' + esc(x.s + " · " + x.t + (x.me ? " (내 수업)" : "")) + '"' : "") + ">" + (x ? "<b>" + esc(x.s) + "</b><small>" + esc(x.t) + "</small>" : "") + "</td>"; }
+        h += '<td class="' + (tdc ? "td" : "") + (now ? (nc.cur ? " now" : " nx") : "") + (x && x.me ? " me" : "") + (x ? "" : " e") + '"' + (x ? ' title="' + esc(x.s + " · " + x.t + (x.me ? " (내 수업)" : "")) + '"' : "") + ">" + (x ? "<b>" + esc(x.s) + "</b><small>" + esc(x.t) + "</small>" : "") + "</td>"; }
       h += "</tr>";
     });
     return h + "</tbody></table>";
