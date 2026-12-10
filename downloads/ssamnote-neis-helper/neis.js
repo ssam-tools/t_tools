@@ -105,7 +105,8 @@
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
     const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/;
-    const items = () => all('*').filter(e => vis(e) && !b.el.contains(e) && e.children.length <= 1 && NAMES.test(txt(e)));
+    const items = () => { const c = b.el.getBoundingClientRect();   // 출결구분 칸 바로 아래·옆에 펼쳐진 목록만 (다른 곳의 같은 글자는 무시)
+      return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && r.top >= c.bottom - 6 && r.top < c.bottom + 500; }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
     press(btn); await sleep(350); it = find();
