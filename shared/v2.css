@@ -1596,9 +1596,9 @@ a.stgStep:hover .tx b,button.stgStep:hover .tx b{color:var(--t-accent)}
 .stgFoot{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:10px;border-top:1px dashed var(--t-line);flex:none}
 .stgCnt{font-size:14px;color:var(--t-sub)}.stgCnt b{color:var(--t-ink);font-weight:800}
 .stgFoot .r{margin-left:auto;display:flex;gap:8px}
-.stgRec{margin-top:10px;font-size:13px;color:var(--t-sub);line-height:1.5;max-height:64px;overflow:hidden}
+.stgRec{margin-top:10px;font-size:13px;color:var(--t-sub);line-height:1.5;max-height:112px;overflow-y:auto;scrollbar-width:thin}
 .stgRec .k{font-weight:800;color:var(--t-accent);font-size:12px;display:block}
-.stgRec p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stgRec b{color:var(--t-ink)}
+.stgRec p{margin:0;overflow-wrap:anywhere}.stgRec b{color:var(--t-ink)}
 .stgEmpty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--t-sub);font-size:15px;text-align:center}
 .stgGrp{margin-top:12px}
 .stgGrp.dim{opacity:.55}
