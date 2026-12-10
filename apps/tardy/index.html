@@ -142,6 +142,8 @@ main{flex:1;min-height:0;overflow:hidden}
 .nm button{font-size:var(--stu-name-row)}
 .dc{width:100%;height:100%;min-height:13px;max-height:34px;line-height:1;border:1px solid var(--line);background:transparent;border-radius:6px;font-size:12px;font-weight:800;color:var(--muted);padding:0;cursor:pointer}
 .dc{position:relative}.dc .gk,.dc .gp,.cc .gk{position:absolute;right:2px;top:0;font-style:normal;font-size:11px;line-height:1}.dc .gp{left:2px;right:auto}.cc{position:relative}
+.chip2 .gminus{position:absolute;top:2px;right:3px;width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1;opacity:.85;background:transparent}
+.chip2 .gminus:hover{opacity:1;background:rgba(255,255,255,.25)}
 .chip2.sall .cst{color:var(--muted);font-weight:600}
 .dc.has{background:var(--c);border-color:var(--c);color:var(--on)}
 .dc.has.appr{background:transparent;color:var(--c);border-width:2px}
@@ -610,7 +612,7 @@ function renderGuide() {
     const gs = gOf(st.id, d), sel = view.gmulti && view.gsel.indexOf(st.id) >= 0, mo = gMonth(st.id), warn = rp.some(r => r.sid === st.id);
     const kc = {}; gs.forEach(g => { const k = g.kind.replace('👍', ''); kc[k] = (kc[k] || 0) + 1; });
     const lab = gs.length ? Object.keys(kc).map(k => k + (kc[k] > 1 ? '×' + kc[k] : '')).join('·') + (gs.some(g => g.memo) ? ' ✎' : '') : (mo ? '이번 달 ' + mo : '');
-    return `<button class="chip2 gchip${gs.length ? ' has' : ''}${sel ? ' gsel' : ''}${warn ? ' f-caution' : ''}" data-act="gmark" data-sid="${st.id}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab)}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span></button>`;
+    return `<button class="chip2 gchip${gs.length ? ' has' : ''}${sel ? ' gsel' : ''}${warn ? ' f-caution' : ''}" data-act="gmark" data-sid="${st.id}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab)}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span>${gs.length && !view.gmulti ? `<span class="gminus" role="button" tabindex="0" data-act="gminus" data-sid="${st.id}" title="마지막 지도 기록 하나 지우기" aria-label="${esc(nm(st))} 마지막 지도 기록 하나 지우기">−</span>` : ''}</button>`;
   }).join('')}</div>`;
   return `<div class="view gview">
     <div class="daybar"><button class="btn" data-act="gstep" data-s="-1" aria-label="전날">◀</button>
@@ -620,7 +622,7 @@ function renderGuide() {
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
     ${body}
-    <div class="foot2"><div class="counts">${isLU ? `<span>이날 무단지각 <b>${nLU}</b></span><span class="small">누르면 무단지각(나이스: 미인정지각) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 길게 누르면 한 줄 메모'}</span>`}</div>
+    <div class="foot2"><div class="counts">${isLU ? `<span>이날 무단지각 <b>${nLU}</b></span><span class="small">누르면 무단지각(나이스: 미인정지각) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 칸의 − 로 하나 지움 · 길게 누르면 한 줄 메모'}</span>`}</div>
       <span class="row"><button class="btn" data-act="glist">기록 보기</button><button class="btn" data-act="gcsv">표(CSV)</button></span></div>
   </div>`;
 }
@@ -1331,6 +1333,11 @@ const A = {
     if (view.gmulti) { const i = view.gsel.indexOf(sid); if (i >= 0) view.gsel.splice(i, 1); else view.gsel.push(sid); render(); return; }
     gAdd([sid], view.gh);
   },
+  gminus: t => {   /* 칸 안 − : 그 날 그 학생의 마지막 지도 기록 하나 지움 */
+    gLong = false; const sid = t.dataset.sid, gs = gOf(sid, view.gdate), g = gs[gs.length - 1]; if (!g) return;
+    S.gd = S.gd.filter(x => x.id !== g.id); persist(); render(); const ub = $('#gundo'); if (ub) ub.hidden = true;
+    toast(nm(stu(sid)) + ' ' + g.kind.replace('👍', '') + ' 지도 기록 하나를 지웠습니다');
+  },
   gsave: () => { if (!view.gsel.length) return; const s2 = view.gsel.slice(); view.gsel = []; gAdd(s2, view.gh); },
   glist: () => gListModal(),
   'g-del': t => { S.gd = S.gd.filter(g => g.id !== t.dataset.id); persist(); render(); gListModal(); },
@@ -1431,7 +1438,7 @@ const C = {
 };
 /* 빠른 지도: 길게 누르면 한 줄 메모 */
 let gLong = false, gPress = null;
-document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act="gmark"]'); if (!b || view.gmulti) return; gLong = false; clearTimeout(gPress); gPress = setTimeout(() => { gLong = true; gHold(b.dataset.sid); }, 550); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act="gmark"]'); if (!b || view.gmulti || e.target.closest('.gminus')) return; gLong = false; clearTimeout(gPress); gPress = setTimeout(() => { gLong = true; gHold(b.dataset.sid); }, 550); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(gPress)));
 document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-act="gmark"]'); if (b) { e.preventDefault(); if (!gLong) { gLong = true; gHold(b.dataset.sid); } } });
 function gHold(sid) { if (view.gk !== GLU) { gMemoModal(sid); return; } const d = view.gdate; if (!rec(sid, d)) { setRec(sid, d, { t: 'L', p: 0 }); render(); } recModal(sid, d, false); }
