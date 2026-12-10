@@ -1818,3 +1818,7 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
 #sbSide.stgS .sdW.stgTb thead th.td{color:#fff}
 #sbSide.stgS .sdW.stgTb thead th.td{background:var(--t-accent);border-radius:8px}
 #sbSide.stgS .sdW.stgTb thead th.td small{color:#fff;opacity:.85}
+/* v2.145.0 점심 칸: 공강처럼, 조금 좁게 */
+.stgBk.k-lunch,.stgBk.k-lunch.k-free{flex-grow:.72}
+.stgBk.k-lunch .s{color:var(--t-faint)}
+.stgBk.k-lunch.st-cur{flex-grow:1.4}

@@ -45,7 +45,9 @@
     var L = P.filter(function(p){ return toMin(p.t) < cl; }); if(!L.length) L = P;
     B.push({id: "pre", k: "pre", label: "준비", sub: "일과 전", start: 0, end: first - 20});
     B.push({id: "hr", k: "hr", label: "조회", sub: hm(first - 20), start: first - 20, end: first});
-    L.forEach(function(p){
+    var lg = -1, lgn = 0; L.forEach(function(p, i){ if(i){ var g = toMin(p.t) - (toMin(L[i - 1].t) + 45); if(L[i - 1].n === 4 && g >= 15){ lg = i; lgn = 99; } else if(lgn < 99 && g >= 25 && g > lgn){ lg = i; lgn = g; } } });   // 점심시간: 4·5교시 사이(없으면 가장 긴 쉬는 틈)
+    L.forEach(function(p, i){
+      if(i === lg){ var le = toMin(L[i - 1].t) + 45; B.push({id: "lunch", k: "free", lunch: true, label: "점심", sub: hm(le), start: le, end: toMin(p.t)}); }
       var s = by[p.n], st = toMin(p.t);
       B.push({id: "p" + p.n, k: s ? "les" : "free", n: p.n, label: p.n + "교시", sub: s ? lbl(s.cls, s.code) : "공강", start: st, end: st + 45, c: s && +s.cls > 100 ? +s.cls : 0, cls: s ? lbl(s.cls, s.code) : "", subj: s ? s.subj || "" : "", chg: !!(s && s.chg), taught: !!tg[td + "|" + p.n]});
     });
@@ -66,6 +68,7 @@
   /* 쌤비 소품 (새로 만들지 않고 있는 것에서) */
   var ITEM = {pre: "coffee", hr: "paper", les: "book", free: "coffee", end: "alarm", post: "stamp", off: "night"};
 
+  var GAP = "틈새 할 일";                                                // 공강·점심 때 오른쪽 화면 이름
   /* ── 자료 읽기 도우미 ── */
   var sceneLoad = 0;
   function scenes(){                                                    // 장면·한 일 낱말은 shared/notes.js 가 가짐 — 처음 한 번 받아 옴
@@ -165,13 +168,14 @@
     }else if(mode === "free"){
       var nx = M.B.filter(function(x){ return x.k === "les" && x.start > b.start; })[0], dl = H.tasks.length, mc = (H.now && H.now.miss) ? H.now.miss.count : 0, ml = "";
       try{ ml = window.TTMeal ? TTMeal.todayText() : ""; }catch(e){}
-      var lf = b.st === "cur" ? b.left : 45;
-      o.lab = b.label + " · 공강 · " + timeTxt; o.head = lf + "분 쉬는 틈이에요";
-      o.sub = "짧은 일부터 하나씩 끝내 봐요. 고르는 건 오른쪽 회수실에서.";
+      var lf = b.st === "cur" ? b.left : b.end - b.start;
+      o.lab = b.lunch ? "점심시간 · " + timeTxt : b.label + " · 공강 · " + timeTxt; o.head = b.lunch ? "점심시간이에요. " + lf + "분 남았어요" : lf + "분 쉬는 틈이에요";
+      o.sub = b.lunch ? "먼저 식사하고, 남는 틈에 짧은 일 하나만 해도 좋아요. 고르는 건 오른쪽 " + GAP + "에서." : "짧은 일부터 하나씩 끝내 봐요. 고르는 건 오른쪽 " + GAP + "에서.";
       o.steps = [dl ? {h: "밀린 일 " + dl + "개", s: urg.length ? "급한 일 " + urg.length + "개" : "급한 건 없어요", hot: urg.length > 0} : {h: "밀린 일이 없어요", s: ""},
         mc ? {h: "기록 안 한 수업 " + mc + "개", s: "", href: "apps/journal/", hot: true} : null,
         nx ? {h: "다음 수업 " + nx.label + " " + nx.cls + (nx.subj ? " " + nx.subj : ""), s: hm(nx.start) + " 시작"} : null,
         ml ? {h: "오늘 급식", s: ml.replace(/^[^:]*:\s*/, "").slice(0, 60)} : null];
+      if(b.lunch){ var mi = o.steps.filter(function(x){ return x && x.h === "오늘 급식"; }); if(mi.length) o.steps = mi.concat(o.steps.filter(function(x){ return !(x && x.h === "오늘 급식"); })); }
       o.tip = pickTip(["tip", "info"]);
     }else if(mode === "end"){
       var tf = tmrFirst(), bg = H.tasks.filter(function(x){ return x.kind === "bag"; });
@@ -264,10 +268,10 @@
       + (rec.length ? '<div class="stgRec"><span class="k">오늘 이 반 기록</span>' + rec.map(function(r){ return "<p><b>" + esc(nm(r.n) || r.k.split("-")[2] + "번") + "</b> " + esc(String(r.text).slice(0, 38)) + "</p>"; }).join("") + "</div>" : "");
   }
   function pane30(M, b, H){                                             // 공강 회수실
-    var left = b.st === "cur" ? b.left : 45, L = H.tasks.filter(function(x){ return x.kind !== "bag" || true; });
+    var left = b.st === "cur" ? b.left : b.end - b.start, L = H.tasks.filter(function(x){ return x.kind !== "bag" || true; });
     var big = /생기부|성적|공문|보고|계획|문서|입력|출제/;
     var A = L.filter(function(x){ return x.kind !== "auto" && !big.test(x.t); }), B2 = L.filter(function(x){ return !(x.kind !== "auto" && !big.test(x.t)); });
-    var h = head("clock", "공강 회수실", left + "분 남음") + '<p class="stgHint">남은 시간에 맞는 일부터 골라 끝내요. 동그라미를 누르면 사라져요.</p>';
+    var h = head("clock", GAP, left + "분 남음") + '<p class="stgHint">남은 시간에 맞는 일부터 골라 끝내요. 동그라미를 누르면 사라져요.</p>';
     h += '<div class="stgGrp"><h4>10분 안에 <small>' + A.length + "</small></h4>" + (A.length ? rowsHTML(A.slice(0, 5)) : '<p class="stgNone">짧게 끝낼 일이 없어요. 쉬어도 돼요.</p>') + "</div>";
     h += '<div class="stgGrp' + (left < 30 ? " dim" : "") + '"><h4>30분 안에 <small>' + B2.length + "</small></h4>" + (B2.length ? rowsHTML(B2.slice(0, 4)) : '<p class="stgNone">30분짜리 일은 없어요.</p>') + "</div>";
     return h + '<div class="stgFoot"><span class="stgCnt">' + (H.gone ? "치운 것 " + H.gone + "개" : "") + '</span><span class="r"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></span></div>';
@@ -319,7 +323,7 @@
   function timelineHTML(M, selId){
     return '<nav class="stgTl" aria-label="오늘 시간 흐름">' + M.B.map(function(b){
       var cur = b.st === "cur", miss = b.k === "les" && b.st === "past" && !b.taught;
-      var c = "stgBk k-" + b.k + " st-" + b.st + (b.id === selId ? " sel" : "") + (b.chg ? " chg" : "");
+      var c = "stgBk k-" + b.k + (b.lunch ? " k-lunch" : "") + " st-" + b.st + (b.id === selId ? " sel" : "") + (b.chg ? " chg" : "");
       var pct = cur && b.k !== "pre" && b.k !== "post" ? Math.max(0, Math.min(100, Math.round((1 - b.left / (b.end - b.start)) * 100))) : 0;
       var small = cur ? (b.k === "pre" || b.k === "post" ? "" : b.left + "분 남음") : b.soon != null && b.st === "soon" ? b.soon + "분 뒤" : "";
       return '<button type="button" class="' + c + '" data-stg="blk" data-id="' + b.id + '"' + (M.live ? "" : " disabled") + ' aria-pressed="' + (b.id === selId) + '"' + (cur ? ' aria-current="time"' : "") + ">"
