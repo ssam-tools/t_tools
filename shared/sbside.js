@@ -343,6 +343,119 @@
       + W.map(function(w){ return ' <button type="button" data-nundo="' + esc(w.mon) + '">' + esc(w.mon.slice(5).replace(/^0/, "").replace("-", "/")) + " 주 " + w.list.length + "곳 되돌리기</button>"; }).join("") + "</div>";
   }
 
+  /* ── v2.138 시간표 무대: 오른쪽 칸 330px = [시간표 카드] + [달력 카드] 따로 · 스크롤 없음 (PLAN_시간표무대 4판) ──
+     시간표: 탭 없이 알약 하나로 내 수업/반 고르기 · 크기 고정 · 지금 칸은 강조색 · 반 시간표에는 선생님 이름
+     달력: 날짜+점 · 날짜를 누르면 팝업(그날 일정·이번 주 보기) · 아래 '오늘' 줄 · 맨 아래 일정 입력줄 */
+  function stageOn(){ return R.hasAttribute("data-stage") && !document.body.classList.contains("inmenu") && !isSet(); }
+  function nowCellOf(periods){ var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), hit = null; if(w < 1 || w > 5) return null;
+    (periods || []).forEach(function(p){ var a = toMin(p.t); if(m >= a && m < a + 45) hit = {w: w, n: p.n}; }); return hit; }
+  function stgMyTable(){
+    var t = TT.timetable.load();
+    if(!t) return '<p class="sdE">내 시간표를 넣으면 여기에 나와요.<br><a href="apps/timetable/">시간표 넣기</a></p>';
+    var d = new Date(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD), S2 = TT.timetable.week(mon), B = t.slots, td = ymd(d), nc = nowCellOf(t.periods);
+    var h = '<table class="sdW stgTb"><thead><tr><th></th>';
+    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+    h += "</tr></thead><tbody>";
+    t.periods.forEach(function(p){
+      h += "<tr><th>" + p.n + "</th>";
+      for(var i = 1; i <= 5; i++){
+        var k = i + "-" + p.n, s = S2[k], chg = !TT.timetable.same(s, B[k]), tdc = ymd(add(monD, i - 1)) === td, now = nc && nc.w === i && nc.n === p.n;
+        var c = (tdc ? "td" : "") + (now ? " now" : "") + (chg ? " chg" : "") + (s ? "" : " e");
+        h += '<td class="' + c + '"' + (chg ? ' title="이번 주만 바뀐 칸"' : s ? ' title="' + esc(clsTxt(s) + " " + (s.subj || "")) + '"' : "") + ">" + (s ? esc(clsTxt(s)) : "") + "</td>";
+      }
+      h += "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+  function stgClsTable(){
+    var D = clsData();
+    if(D.none === "no-tt") return '<p class="sdE">전체 선생님 시간표를 넣으면 반별로 볼 수 있어요.<br><a href="apps/setup/">학기초 세팅에서 컴시간 엑셀 넣기</a></p>';
+    if(D.none) return '<p class="sdE">시간표에 반 번호(예: 304)가 들어 있어야 해요.</p>';
+    var out = D.out, monD = D.monD, td = ymd(new Date()), nc = nowCellOf(D.periods);
+    var h = '<table class="sdW stgTb cls"><thead><tr><th></th>';
+    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+    h += "</tr></thead><tbody>";
+    D.periods.forEach(function(p){
+      h += "<tr><th>" + p.n + "</th>";
+      for(var j = 1; j <= 5; j++){ var x = out[j + "-" + p.n], tdc = ymd(add(monD, j - 1)) === td, now = nc && nc.w === j && nc.n === p.n;
+        h += '<td class="' + (tdc ? "td" : "") + (now ? " now" : "") + (x && x.me ? " me" : "") + (x ? "" : " e") + '"' + (x ? ' title="' + esc(x.s + " · " + x.t + (x.me ? " (내 수업)" : "")) + '"' : "") + ">" + (x ? "<b>" + esc(x.s) + "</b><small>" + esc(x.t) + "</small>" : "") + "</td>"; }
+      h += "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+  function stgPillPop(){
+    var A = allTT(), v = view(), mine0 = myClasses();
+    var h = '<div class="stgPop" role="listbox" aria-label="시간표 고르기"><button type="button" class="stgOpt' + (v === "week" ? " on" : "") + '" data-v="week" role="option" aria-selected="' + (v === "week") + '">내 수업 <small>내가 들어가는 수업 전체</small></button>';
+    if(!A) return h + '<p class="sdE">전체 선생님 시간표를 넣으면 모든 반을 볼 수 있어요.<br><a href="apps/setup/">학기초 세팅에서 컴시간 엑셀 넣기</a></p></div>';
+    var L = clsList(A), D = clsData(), cur = v === "cls" ? D.c : 0, hr = homeCls();
+    var chips = (hr && L.indexOf(hr) >= 0 ? [hr] : []).concat(mine0.filter(function(x){ return x !== hr && L.indexOf(x) >= 0; }));
+    if(chips.length) h += '<div class="stgGrpL"><span>내가 들어가는 반</span><div>' + chips.map(function(x){ return '<button type="button" class="stgCh me' + (x === cur ? " on" : "") + '" data-clsv="' + x + '">' + clsLabel(x) + (x === hr ? " 담임" : "") + "</button>"; }).join("") + "</div></div>";
+    [1, 2, 3].forEach(function(g){ var G = L.filter(function(x){ return Math.floor(x / 100) === g; }); if(!G.length) return;
+      h += '<div class="stgGrpL"><span>' + g + "학년</span><div>" + G.map(function(x){ return '<button type="button" class="stgCh' + (x === cur ? " on" : "") + '" data-clsv="' + x + '">' + clsLabel(x) + "</button>"; }).join("") + "</div></div>"; });
+    return h + '<label class="stgIn"><span>반 번호 쓰기</span><input type="text" inputmode="numeric" maxlength="5" placeholder="예 2-4" data-clsq aria-label="반 번호 (예 2-4)"></label></div>';
+  }
+  function stgDayList(){                                                // 팝업: 고른 날 일정 · 이번 주
+    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), L = mine().concat(boardItems(D)).filter(lyShow), pd = new Date(+st.pick.slice(0, 4), +st.pick.slice(5, 7) - 1, +st.pick.slice(8, 10)), td = ymd(t);
+    shown = [];
+    var h = '<div class="stgDay" role="dialog" aria-label="날짜 일정"><div class="pH"><b>' + (pd.getMonth() + 1) + "/" + pd.getDate() + " (" + DOW[pd.getDay()] + ")</b>"
+      + '<span class="seg" role="group"><button type="button" data-pv="day" aria-pressed="' + (!st.pw) + '">이 날</button><button type="button" data-pv="week" aria-pressed="' + (!!st.pw) + '">이번 주</button></span><button type="button" class="px" data-pclose aria-label="닫기">✕</button></div><div class="pL sdL">';
+    var items;
+    if(!st.pw) items = L.filter(function(x){ return x.d === st.pick && !isGone(x); });
+    else{ var m0 = add(pd, pd.getDay() === 0 ? -6 : 1 - pd.getDay()), a = ymd(m0), b = ymd(add(m0, 6));
+      var W = L.concat(pd.getMonth() !== add(m0, 6).getMonth() ? boardItems(add(m0, 6)) : []).filter(lyShow);
+      var seen = {}; items = W.filter(function(x){ var q = x.d + "|" + x.t; if(seen[q]) return false; seen[q] = 1; return x.d >= a && x.d <= b && !isGone(x); }).sort(function(p, q){ return p.d < q.d ? -1 : p.d > q.d ? 1 : 0; }); }
+    var cap = st.pall ? 99 : 5, tot = items.length;
+    h += items.length ? items.slice(0, cap).map(function(x){ return liHTML(x, !st.pw); }).join("") : '<div class="li none">일정이 없어요</div>';
+    if(tot > 5) h += '<button type="button" class="fcMore" data-pall>' + (st.pall ? "접기" : "+ " + (tot - 5) + "개 더 보기") + "</button>";
+    return h + "</div></div>";
+  }
+  function stgToday(){
+    var td = ymd(new Date()), d = new Date(), sch = TT.cal.days(td, td).map(function(e){ return {t: e.t + (e.from !== e.to ? " (~" + e.to.slice(5).replace(/^0/, "").replace("-", "/") + ")" : ""), k: "sch"}; });
+    var my = mine().filter(function(x){ return x.d === td && x.k === "me" && !isGone(x); }).map(function(x){ return {t: String(x.t || ""), k: "me"}; });
+    var G = (window.TTLayers && TTLayers.hasGoogle()) ? TTLayers.googleItems().filter(function(x){ return x.d === td; }).map(function(x){ return {t: x.t, k: "gg"}; }) : [];
+    var L = lyAll(sch, "sch").concat(lyAll(my, "me"), lyAll(G, "gg"));
+    return '<div class="stgTd"><b>오늘 ' + (d.getMonth() + 1) + "/" + d.getDate() + "</b>" + (L.length ? '<span class="tl">' + L.slice(0, 4).map(function(x){ return '<span class="k-' + x.k + '"><i></i>' + esc(x.t) + "</span>"; }).join("") + (L.length > 4 ? "<em>+" + (L.length - 4) + "</em>" : "") + "</span>" : '<span class="tl none">오늘 일정은 없어요</span>') + "</div>";
+  }
+  function lyAll(L, k){ return !window.TTLayers || TTLayers.show(k) ? L : []; }
+  function stgCal(){
+    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
+    L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
+    var h = '<div class="sdH"><span class="hi">' + ico("calendar") + "</span><b>달력</b>" + (window.TTLayers ? TTLayers.chipsHTML() : "") + "</div>"
+      + '<div class="sdCh"><button type="button" data-cm="-1" aria-label="이전 달">‹</button><b>' + (D.getFullYear() !== t.getFullYear() ? D.getFullYear() + "년 " : "") + (D.getMonth() + 1) + '월</b><button type="button" data-cm="1" aria-label="다음 달">›</button>' + (st.mon ? '<button type="button" class="tdb" data-cm="0">오늘</button>' : "") + "</div>";
+    h += '<div class="sdG">' + "일월화수목금토".split("").map(function(x, i){ return '<span class="hd' + (i === 0 ? " su" : i === 6 ? " sa" : "") + '">' + x + "</span>"; }).join("");
+    for(var i = 0; i < D.getDay(); i++) h += "<span></span>";
+    var last = new Date(D.getFullYear(), D.getMonth() + 1, 0).getDate();
+    for(var dd = 1; dd <= last; dd++){
+      var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = (by[k] || []).filter(function(x){ return !isGone(x); }), wd = new Date(D.getFullYear(), D.getMonth(), dd).getDay(), kinds = {};
+      X.forEach(function(x){ kinds[x.k] = 1; });
+      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '" aria-label="' + (D.getMonth() + 1) + "월 " + dd + '일"><span class="dn">' + dd + '</span><span class="dots">'
+        + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
+    }
+    return h + "</div>" + stgToday();
+  }
+  function ico(n){ return window.TT_SBART ? TT_SBART.icon(n, 17) : ""; }
+  function stageHTML(){
+    var v = view(), D = v === "cls" ? clsData() : null, label = v === "cls" && D && D.c ? clsLabel(D.c) : "내 수업", N = st.neis;
+    var T = '<section class="sdC sdT stgT" aria-label="시간표"><div class="sdH"><span class="hi">' + ico("clock") + "</span><b>시간표</b>"
+      + '<button type="button" class="stgPill" data-pill aria-haspopup="listbox" aria-expanded="' + (!!st.pill) + '">' + esc(label) + ' <i aria-hidden="true">▾</i></button></div>'
+      + '<div class="sdB">' + (v === "cls" ? stgClsTable() : stgMyTable()) + "</div>"
+      + '<div class="sdF"><button type="button" data-neis title="나이스가 저절로 확인해요 · 지금 바로 다시 확인"' + (st.busy ? " disabled" : "") + ">↻ " + (window.TTNeis && TTNeis.ready() ? "지금 확인" : "교체 확인") + "</button>" + stgAuto() + '<a href="apps/timetable/">고치기</a></div>'
+      + (st.pill ? stgPillPop() : "")
+      + (N ? '<div class="sdN stgN' + (N.ok ? " ok" : "") + '"><p>' + esc(N.msg) + "</p>" + (N.list ? "<ul>" + N.list.slice(0, 6).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + (N.list.length > 6 ? "<li>… " + (N.list.length - 6) + "개 더</li>" : "") + "</ul>" : "")
+        + (N.key ? '<div class="nk"><input id="sdKey" type="text" inputmode="latin" autocomplete="off" spellcheck="false" maxlength="40" placeholder="인증키 붙여넣기" aria-label="나이스 인증키"><button type="button" class="p" data-nkey>저장</button></div><small class="nh">open.neis.go.kr → 마이페이지 → 인증키 (무료)</small>' : "")
+        + (N.school ? '<div class="nk"><button type="button" class="p" data-nsch>우리 학교 찾기</button></div>' : "")
+        + '<div class="na">' + (N.apply ? '<button type="button" class="p" data-napply>이번 주에 반영</button>' : "") + (st.busy ? "" : '<button type="button" data-nclose>닫기</button>') + "</div></div>" : "") + "</section>";
+    var K = '<section class="sdC sdK stgK" aria-label="달력">' + stgCal() + (st.pick ? stgDayList() : "") + '<div class="stgQa">' + qaForm() + "</div></section>";
+    return T + K;
+  }
+  function stgAuto(){                                                   // 나이스 자동 반영: 한 줄 요약(자세한 것은 마우스를 올리면)
+    if(!window.TTNeis || !TTNeis.ready()) return '<span class="stgAu"></span>';
+    var M = TTNeis.last() || {}, W = (M.weeks || []).filter(function(w){ return w.list && w.list.length; });
+    if(!M.at) return '<span class="stgAu" title="나이스 시간표 자동 반영 켜짐">자동 반영 켜짐</span>';
+    return '<span class="stgAu' + (M.ok === false ? " warn" : "") + '" title="' + esc(W.map(function(w){ return w.mon.slice(5).replace("-", "/") + " 주: " + w.list.join(", "); }).join("\n")) + '">' + esc(M.ok === false ? M.msg : "자동 반영 · " + ago(M.at)) + "</span>"
+      + W.slice(0, 1).map(function(w){ return '<button type="button" class="stgUn" data-nundo="' + esc(w.mon) + '">' + w.list.length + "곳 되돌리기</button>"; }).join("");
+  }
+
   /* ── 그리기 ── */
   function paint(){
     if(!on()){ if(side){ side.hidden = true; } if(document.body.classList.contains("sbSideOn")) document.body.classList.remove("sbSideOn"); return; }
@@ -367,6 +480,16 @@
         var ql = e.target.closest("[data-qly]"); if(ql){ if(window.TTQEvent && !ql.disabled){ TTQEvent.setLayer(ql.getAttribute("data-qly")); qa.f = true; paint(); } else TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; }
         if(window.TTLayers && TTLayers.onClick(e.target)){ st.pick = ""; paint(); return; }                    // v2.116 층 칩
         var ga = e.target.closest("[data-gadd]"); if(ga){ var gx = shown[+ga.getAttribute("data-gadd")]; if(gx && window.TTLayers) TTLayers.addToGoogle({d: gx.rg ? gx.rg.d : gx.d, to: gx.rg ? gx.rg.to : gx.d, t: gx.t}); return; }   // v2.116 구글 캘린더에 추가
+        if(stageOn()){
+          if(e.target.closest("[data-pill]")){ st.pill = !st.pill; paint(); return; }
+          if(e.target.closest("[data-pclose]")){ st.pick = ""; st.pw = 0; st.pall = 0; paint(); return; }
+          var pvb = e.target.closest("[data-pv]"); if(pvb){ st.pw = pvb.getAttribute("data-pv") === "week" ? 1 : 0; st.pall = 0; paint(); return; }
+          if(e.target.closest("[data-pall]")){ st.pall = !st.pall; paint(); return; }
+          var vb = e.target.closest("[data-v]"); if(vb){ st.view = vb.getAttribute("data-v"); st.pill = 0; try{ localStorage.setItem("sb_side_view", st.view); }catch(x){} paint(); return; }
+          var cvb = e.target.closest("[data-clsv]"); if(cvb){ st.cls = +cvb.getAttribute("data-clsv"); st.view = "cls"; st.pill = 0; try{ localStorage.setItem("sb_side_cls", st.cls); localStorage.setItem("sb_side_view", "cls"); }catch(x){} paint(); return; }
+          var dyb = e.target.closest("[data-day]"); if(dyb){ var kd = dyb.getAttribute("data-day"); st.pick = st.pick === kd ? "" : kd; st.pw = 0; st.pall = 0; paint(); return; }
+          var cmb = e.target.closest("[data-cm]"); if(cmb){ var cv = +cmb.getAttribute("data-cm"); st.mon = cv ? st.mon + cv : 0; st.pick = ""; paint(); return; }
+        }
         var b = e.target.closest("[data-abk],[data-nundo],[data-clsv],[data-v],[data-cm],[data-day],[data-neis],[data-napply],[data-nclose],[data-nkey],[data-nsch],[data-act],[data-hist],[data-fdone],[data-fback],[data-fstar],[data-fall],[data-fgone]"); if(!b) return;
         if(b.hasAttribute("data-fdone")){ var fx = shown[+b.getAttribute("data-fdone")]; if(fx) finish(fx); paint(); return; }
         if(b.hasAttribute("data-fback")){ var bx = shown[+b.getAttribute("data-fback")]; if(bx) TT_FOCUS.show(keyOf(bx)); paint(); return; }
@@ -392,6 +515,15 @@
     side.hidden = false; if(!document.body.classList.contains("sbSideOn")) document.body.classList.add("sbSideOn");
     if(isSet()){ side.classList.add("set"); side.innerHTML = setHTML(); return; }
     side.classList.remove("set");
+    if(stageOn()){                                                      // v2.138 시간표 무대
+      side.classList.add("stgS"); var ki0 = side.querySelector("#sdKey"), kv0 = ki0 ? ki0.value : "", kf0 = ki0 && document.activeElement === ki0, cq = side.querySelector("[data-clsq]"), cqv = cq ? cq.value : "", cqf = cq && document.activeElement === cq;
+      side.innerHTML = stageHTML();
+      var k3 = side.querySelector("#sdKey"); if(k3){ k3.value = kv0; if(kf0 || (st.neis && !st.neis.f)){ k3.focus(); st.neis.f = 1; } }
+      var c3 = side.querySelector("[data-clsq]"); if(c3){ c3.value = cqv; if(cqf) c3.focus(); else if(st.pill) c3.focus(); }
+      var qi3 = side.querySelector(".qaI"); if(qi3 && qa.f && document.activeElement !== qi3){ qi3.focus(); try{ qi3.setSelectionRange(qi3.value.length, qi3.value.length); }catch(x){} }
+      return;
+    }
+    side.classList.remove("stgS");
     var v = view(), N = st.neis, ki = side.querySelector("#sdKey"), kv = ki ? ki.value : "", kf = ki && document.activeElement === ki;   // 적던 인증키는 다시 그려도 그대로
     var sl = side.querySelector(".sdL"), sy = sl ? sl.scrollTop : 0;
     side.innerHTML = '<section class="sdC sdT" aria-label="시간표"><div class="sdH"><b>'+(v === "cls" ? "반별 시간표" : "내 시간표")+'</b><span class="seg" role="group" aria-label="보기">'
@@ -410,7 +542,19 @@
     var l2 = side.querySelector(".sdL"); if(l2 && sy) l2.scrollTop = sy;
     var qi = side.querySelector(".qaI"); if(qi && qa.f && document.activeElement !== qi){ qi.focus(); try{ qi.setSelectionRange(qi.value.length, qi.value.length); }catch(x){} }
   }
-  document.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target && e.target.id === "sdKey" && !e.isComposing){ e.preventDefault(); saveKey(); } });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Enter" && e.target && e.target.hasAttribute && e.target.hasAttribute("data-clsq") && !e.isComposing){            // v2.138 반 번호 쓰기 (2-4 · 204)
+      e.preventDefault(); var q = String(e.target.value).replace(/\s/g, ""), m = q.match(/^(\d)[-.]?(\d{1,2})$/) || q.match(/^(\d)(\d{2})$/), A0 = allTT(), L0 = A0 ? clsList(A0) : [], code = m ? +m[1] * 100 + +m[2] : 0;
+      if(code && L0.indexOf(code) >= 0){ st.cls = code; st.view = "cls"; st.pill = 0; try{ localStorage.setItem("sb_side_cls", code); localStorage.setItem("sb_side_view", "cls"); }catch(x){} paint(); }
+      else TT.ui.toast("그런 반이 시간표에 없어요 (예: 2-4)"); return; }
+    if(e.key === "Escape" && stageOn() && side && (st.pill || st.pick)){ st.pill = 0; st.pick = ""; paint(); return; }
+    if(e.key === "Enter" && e.target && e.target.id === "sdKey" && !e.isComposing){ e.preventDefault(); saveKey(); } });
+  document.addEventListener("mousedown", function(e){                    // v2.138 알약 판·날짜 팝업은 바깥을 누르면 닫힘
+    if(!side || !stageOn()) return; var ch = false;
+    if(st.pill && !e.target.closest(".stgPop,[data-pill]")){ st.pill = 0; ch = true; }
+    if(st.pick && !e.target.closest(".stgDay,.sdG .d,.stgQa,.fcMore")){ st.pick = ""; st.pw = 0; st.pall = 0; ch = true; }
+    if(ch) soon();
+  });
   var rT = 0; function soon(){ clearTimeout(rT); rT = setTimeout(paint, 80); }
   document.addEventListener("close", function(){ if(isSet()) soon(); }, true);   // 설정 창을 닫으면 점검 다시
   ["resize", "tt-hv", "tt-home-change", "tt-timetable-auto", "tt-mytodo-change", "tt-layer-change", "hashchange", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });

@@ -155,6 +155,12 @@
     var mls = hero.querySelector(".meMobSlot"); if(!mls){ mls = document.createElement("div"); mls.className = "meMobSlot"; hero.insertBefore(mls, hero.querySelector(".hrow")); }
     mls.innerHTML = window.TT_ME ? TT_ME.mobLineHTML() : "";
     docTitle();
+    (function(){                                                        // v2.138 시간표 무대: 입력·검색 알약을 맨 위 줄 날씨 옆에 (그 밖에는 원래 자리)
+      var stg = !!(window.TT_STAGE && TT_STAGE.wanted()) && !document.body.classList.contains("inmenu"), tp = hero.querySelector(".top"), sr = hero.querySelector(".srow"), sp = tp && tp.querySelector(".sp");
+      if(!tp || !sr || !sp) return;
+      if(stg && sr.parentNode !== tp) tp.insertBefore(sr, sp.nextSibling);
+      else if(!stg && sr.parentNode === tp) hero.appendChild(sr);
+    })();
     hero.querySelector(".circ").innerHTML = circHTML();
     homeRail();
     seatMore(); seatBox(); if(foc) try{ foc.focus({preventScroll: true}); }catch(e){} alignSoon();
@@ -216,7 +222,7 @@
   }
   function seatBox(){                                                   // 쌤비 창(#sbBox): 홈에서는 팝업이 아니라 고정 말풍선 자리 그대로 (v2.89)
     var box = document.getElementById("sbBox"); if(!box) return;
-    var on = R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && hero;
+    var on = R.getAttribute("data-ui") === "ssambi" && document.body.classList.contains("sbOn") && hero && !(window.TT_STAGE && TT_STAGE.wanted() && !document.body.classList.contains("inmenu"));   // v2.138 시간표 무대에서는 말풍선 자리가 없어 팝업으로
     var row = on && hero.querySelector(".hrow"), bub = row && row.querySelector(".bub");
     if(bub){                                                            // 말풍선과 같은 칸에 겹쳐 놓음 → 크기·자리가 그대로 (v2.css)
       if(box.parentNode !== row) row.appendChild(box);
@@ -752,7 +758,7 @@
   window.TT_SBAR = {
     prop: function(it){ if(tempItem === (it || null)) return; tempItem = it || null; draw(); },
     setOwl: function(p){ var k = JSON.stringify(p || null); if(k === JSON.stringify(owlState)) return; owlState = p || null; draw(); },
-    redrawNote: function(){ noteRedraw(); if(!HOME) fitRail(); }, draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
+    notes: nItems, redrawNote: function(){ noteRedraw(); if(!HOME) fitRail(); }, draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
     focusSearch: function(v){ return HOME ? focusSearch(v) : F.focus(v); }, clearSearch: function(){ if(HOME) clearSearch(); else F.clear(); },
     show: function(r){ if(!HOME) F.show(r); }, refresh: function(){ if(!HOME) F.refresh(); }, query: function(){ return HOME ? "" : F.q(); }   // v2.7: 도구 화면 검색창 (화면이 정한 찾기 window.TT_SBFIND_P)
   };

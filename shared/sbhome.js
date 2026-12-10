@@ -433,6 +433,14 @@
     if(window.TT_SBAR && TT_SBAR.seatBox) TT_SBAR.seatBox();
     if(Q.q){ host.innerHTML = '<div class="sbWrap">' + resHTML() + "</div>"; var on1 = host.querySelector(".rr.on"); if(on1 && on1.scrollIntoView) on1.scrollIntoView({block: "nearest"}); return; }
     if(document.body.classList.contains("inmenu")){ host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return; }
+    if(window.TT_STAGE && TT_STAGE.wanted()){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
+      R.setAttribute("data-hv", "brief"); TT_STAGE.sync();
+      var sr = host.querySelector(".sbStgRoot"); if(!sr){ host.innerHTML = '<div class="sbWrap stgWrap"><div class="sbStgRoot"></div></div>'; sr = host.querySelector(".sbStgRoot"); }
+      TT_STAGE.render(sr, {H: H, B: B, P: P});
+      if(window.TT_SBSIDE) TT_SBSIDE.render();
+      return;
+    }
+    if(window.TT_STAGE) TT_STAGE.sync();
     var FV = !TT.classroom && hv() === "full"; R.setAttribute("data-hv", TT.classroom ? "brief" : hv());
     var wide = window.innerWidth >= 1280, cards = FV && wide && window.TT_MOB && TT_MOB.cards ? '<section class="sbFull mobF-wrap" aria-label="한눈에 보기">' + TT_MOB.cards({pc: 1}) + "</section>" : "";
     host.innerHTML = '<div class="sbWrap">'
