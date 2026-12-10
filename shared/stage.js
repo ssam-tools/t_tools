@@ -202,11 +202,11 @@
     return o;
   }
   function briefHTML(o, mode, B){
-    var it = o.item || ITEM[mode] || "", owl = ART ? ART.svg({item: it, deco: "", size: 64, open: mode === "les", acc: TT.joy && TT.joy.acc ? TT.joy.acc() : ""}) : "";
+    var it = o.item || ITEM[mode] || "", owl = ART ? ART.svg({item: it, deco: "", size: 72, open: mode === "les", acc: TT.joy && TT.joy.acc ? TT.joy.acc() : ""}) : "";
     var tip = o.tip ? '<div class="stgTip"><span class="k">' + esc(o.tip.tag || "쌤비 한 줄") + "</span><p>" + esc((o.tip.ev ? o.tip.ev + " · " : "") + o.tip.t) + "</p>"
       + (o.tip.acts && o.tip.acts.length ? '<div class="stgAct">' + o.tip.acts.map(function(a){ return '<button type="button" class="stgBtn" data-stg="tact" data-id="' + esc(a[0]) + '">' + esc(a[1]) + "</button>"; }).join("") + "</div>" : "") + "</div>" : "";
     var sh = ""; try{ sh = window.TT_SHORT && !TT.classroom ? TT_SHORT.html() : ""; }catch(e){}
-    return '<section class="stgB" aria-label="쌤비 브리핑"><header class="stgBh"><button type="button" class="owl" data-stg="owl" title="쌤비 — 말로 기록 (Alt+B)" aria-label="쌤비 열기">' + owl + "</button>"
+    return '<section class="stgB m-' + mode + '" aria-label="쌤비 브리핑"><header class="stgBh"><button type="button" class="owl" data-stg="owl" title="쌤비 — 말로 기록 (Alt+B)" aria-label="쌤비 열기">' + owl + "</button>"
       + '<div><span class="stgLab">' + esc(o.lab) + '</span><h2>' + esc(o.head) + "</h2></div></header>"
       + (o.sub ? '<p class="stgSub">' + esc(o.sub) + "</p>" : "") + (o.acts.length ? '<div class="stgAct">' + o.acts.join("") + "</div>" : "")
       + stepsHTML(o.steps) + tip + (sh ? '<div class="stgShort">' + sh + "</div>" : "") + (o.miss ? missHTML(B) : "") + "</section>";

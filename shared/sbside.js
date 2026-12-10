@@ -394,6 +394,15 @@
       h += '<div class="stgGrpL"><span>' + g + "학년</span><div>" + G.map(function(x){ return '<button type="button" class="stgCh' + (x === cur ? " on" : "") + '" data-clsv="' + x + '">' + clsLabel(x) + "</button>"; }).join("") + "</div></div>"; });
     return h + '<label class="stgIn"><span>반 번호 쓰기</span><input type="text" inputmode="numeric" maxlength="5" placeholder="예 2-4" data-clsq aria-label="반 번호 (예 2-4)"></label></div>';
   }
+  function stgSelRow(v, D){                                              // 반별 탭: 드롭다운으로 반 고르기 (내 수업 탭에서도 같은 높이를 비워 크기가 안 변하게)
+    if(v !== "cls") return '<div class="stgSel off"><span>내가 들어가는 수업 · 이번 주</span></div>';
+    if(!D || !D.L) return '<div class="stgSel off"><span>전체 선생님 시간표를 넣으면 반을 고를 수 있어요 · <a href="apps/setup/">넣으러 가기</a></span></div>';
+    var o = function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + clsLabel(x) + (x === D.hr ? " (담임)" : "") + "</option>"; };
+    var h = '<div class="stgSel"><label><span>반</span><select data-clsel aria-label="반 고르기">';
+    var mine1 = D.my || []; if(mine1.length) h += '<optgroup label="내가 들어가는 반">' + mine1.map(o).join("") + "</optgroup>";
+    [1, 2, 3].forEach(function(g){ var G = D.L.filter(function(x){ return Math.floor(x / 100) === g; }); if(G.length) h += '<optgroup label="' + g + '학년">' + G.map(o).join("") + "</optgroup>"; });
+    return h + "</select></label></div>";
+  }
   function stgDayList(){                                                // 팝업: 고른 날 일정 · 이번 주
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), L = mine().concat(boardItems(D)).filter(lyShow), pd = new Date(+st.pick.slice(0, 4), +st.pick.slice(5, 7) - 1, +st.pick.slice(8, 10)), td = ymd(t);
     shown = [];
@@ -437,7 +446,8 @@
   function stageHTML(){
     var v = view(), D = v === "cls" ? clsData() : null, label = v === "cls" && D && D.c ? clsLabel(D.c) : "내 수업", N = st.neis;
     var T = '<section class="sdC sdT stgT" aria-label="시간표"><div class="sdH"><span class="hi">' + ico("clock") + "</span><b>시간표</b>"
-      + '<button type="button" class="stgPill" data-pill aria-haspopup="listbox" aria-expanded="' + (!!st.pill) + '">' + esc(label) + ' <i aria-hidden="true">▾</i></button></div>'
+      + '<span class="stgTabs" role="tablist" aria-label="시간표 보기"><button type="button" role="tab" data-v="week" aria-selected="' + (v !== "cls") + '">내 수업</button><button type="button" role="tab" data-v="cls" aria-selected="' + (v === "cls") + '">반별</button></span></div>'
+      + stgSelRow(v, D)
       + '<div class="sdB">' + (v === "cls" ? stgClsTable() : stgMyTable()) + "</div>"
       + '<div class="sdF"><button type="button" data-neis title="나이스가 저절로 확인해요 · 지금 바로 다시 확인"' + (st.busy ? " disabled" : "") + ">↻ " + (window.TTNeis && TTNeis.ready() ? "지금 확인" : "교체 확인") + "</button>" + stgAuto() + '<a href="apps/timetable/">고치기</a></div>'
       + (st.pill ? stgPillPop() : "")
@@ -475,6 +485,7 @@
         var dm = new Date(); if(r.parsed){ var py = +r.parsed.date.slice(0, 4), pm = +r.parsed.date.slice(5, 7); st.mon = (py - dm.getFullYear()) * 12 + (pm - 1 - dm.getMonth()); }
         paint();
       });
+      side.addEventListener("change", function(e){ var cs = e.target.closest && e.target.closest("[data-clsel]"); if(!cs) return; st.cls = +cs.value; st.view = "cls"; try{ localStorage.setItem("sb_side_cls", st.cls); localStorage.setItem("sb_side_view", "cls"); }catch(x){} paint(); });
       side.addEventListener("click", function(e){
         var qc = e.target.closest("[data-qcp]"); if(qc){ if(window.TTQEvent) TTQEvent.copyDialog(qc.getAttribute("data-qcp")); return; }
         var ql = e.target.closest("[data-qly]"); if(ql){ if(window.TTQEvent && !ql.disabled){ TTQEvent.setLayer(ql.getAttribute("data-qly")); qa.f = true; paint(); } else TT.ui.toast("학교 일정은 학교 업무판에서 넣어 주세요"); return; }
