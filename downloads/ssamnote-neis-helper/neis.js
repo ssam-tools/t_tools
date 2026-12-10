@@ -109,8 +109,11 @@
       return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && r.top >= c.bottom - 6 && r.top < c.bottom + 500; }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
-    press(btn); await sleep(350); it = find();
-    if (!it) { press(btn); await sleep(350); it = find(); }
+    const scroller = () => { let sc = items()[0]; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; return sc; };
+    press(btn); await sleep(350);
+    if (!items().length) { press(btn); await sleep(350); }
+    const top0 = scroller(); if (top0) { top0.scrollTop = 0; top0.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(250); }   // 목록은 지금 고른 항목 쪽에서 열리므로 맨 위로 먼저
+    it = find();
     for (let k = 0; k < 8 && !it; k++) {   // 목록이 길면 아래로 밀어 가며 찾음
       const any = items()[0]; let sc = any; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
       if (!sc) break; const before = sc.scrollTop; sc.scrollTop += Math.max(40, sc.clientHeight - 20); sc.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(200); it = find(); if (sc.scrollTop === before) break;
