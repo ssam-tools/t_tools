@@ -125,6 +125,18 @@
     }
     it = find();
     for (let k = 0; k < 14 && !it; k++) { if (!(await nudge(100))) break; it = find(); }   // ② 아래로 내리며 찾기
+    if (!it) {   // 목록이 밀리지 않으면 키보드(↑↓ + Enter)로 고름
+      const ORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
+      const i0 = ORDER.indexOf(txt(b.el)), j0 = ORDER.indexOf(name);
+      if (i0 >= 0 && j0 >= 0 && i0 !== j0) {
+        const key = j0 < i0 ? 'ArrowUp' : 'ArrowDown', code = key === 'ArrowUp' ? 38 : 40;
+        const tg = () => [b.el.querySelector('input'), document.activeElement, b.el].filter((e, k, a) => e && a.indexOf(e) === k);
+        const fire = (k, c) => tg().forEach(e => ['keydown', 'keyup'].forEach(t => e.dispatchEvent(new KeyboardEvent(t, { key: k, code: k, keyCode: c, which: c, bubbles: true, cancelable: true }))));
+        for (let n = 0; n < Math.abs(j0 - i0); n++) { fire(key, code); await sleep(120); }
+        fire('Enter', 13); await sleep(350);
+        if (txt(b.el) === name) { await closeOverlay(); return; }
+      }
+    }
     if (!it) { const seen = items().map(e => txt(e)).filter((v, i, a) => a.indexOf(v) === i).join('/'); throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요 (보이는 목록: ' + (seen || '없음') + ')'); }
     press(it); await sleep(250); await closeOverlay();
     if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');

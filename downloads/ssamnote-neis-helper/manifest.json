@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "쌤 노트 나이스 도우미",
   "short_name": "쌤노트 나이스",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "쌤 노트에서 입력한 우리 반 출결을 나이스 출결 입력 화면에 넣어 줍니다. 저장·마감은 선생님이 직접 누릅니다. (jidangmath가 Claude와 함께 제작)",
   "icons": {
     "16": "icons/icon16.png",
