@@ -154,12 +154,39 @@
     box.insertAdjacentHTML('beforeend', `<p class="${fail.length ? 'w' : 'ok'}">${ok.length}건 넣었어요${fail.length ? ` · ${fail.length}건은 직접 확인해 주세요` : ''}. 노란 칸을 확인하고 나이스 [저장]을 눌러 주세요.</p>`);
   }
   function paint(log) { log.forEach(([no, m]) => { const tr = box && box.querySelector(`tr[data-no="${no}"]`); if (tr && !tr.querySelector('.st')) tr.insertAdjacentHTML('beforeend', `<td class="st ${/넣음/.test(m) ? 'ok' : 'w'}">${esc(m)}</td>`); }); }
+  /* 자세한 점검 (0.1.1): 이름표 글자 옆 칸의 모양, 번호 칸·교시 칸의 모양. 학생 이름·번호·사유 글자는 넣지 않음 */
+  function deep(H) {
+    const sh = el => el ? [el.tagName.toLowerCase(), String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className || '').slice(0, 70), el.getAttribute('role') || '', el.getAttribute('type') || '', el.readOnly ? 'ro' : ''].filter((x, i) => i < 2 || x).join('|') : null;
+    const labels = {};
+    ['학년도', '학년', '반', '일자', '사유', '출결구분', '출결 구분'].forEach(lab => {
+      const L = all('*').filter(e => vis(e) && e.children.length <= 1 && txt(e).replace(/^\*/, '') === lab).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+      if (!L) { labels[lab] = null; return; }
+      const r = L.getBoundingClientRect(), chain = []; let n = L;
+      for (let i = 0; i < 4 && n && n.parentElement; i++, n = n.parentElement) chain.push(sh(n));
+      const near = all('input,select,textarea,[role=combobox],[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-inputbox"],[class*="cl-output"]').filter(e => vis(e) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - (r.top + r.height / 2)) < 20 && e.getBoundingClientRect().left >= r.left - 4)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).slice(0, 3)
+        .map(e => ({ s: sh(e), dx: Math.round(e.getBoundingClientRect().left - r.right), val: lab === '사유' ? (e.value ? 'has' : '') : String(e.value || txt(e)).slice(0, 12) }));
+      labels[lab] = { self: sh(L), up: chain, near };
+    });
+    const row = {};
+    if (H.no) {
+      const c = all('*').filter(e => vis(e) && e.children.length <= 1 && /^\d{1,2}$/.test(txt(e)) && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w && e.getBoundingClientRect().top > H.no.y + 8)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      if (c) { const ch = []; let n = c; for (let i = 0; i < 4 && n; i++, n = n.parentElement) ch.push(sh(n)); row.numCell = ch; row.numLen = txt(c).length; row.headNo = shape2(H, 'no');
+        const y = c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2;
+        ['hr', 1, 'end', 'day'].forEach(k => { if (!H[k]) return; const e = document.elementFromPoint(H[k].x, y), cl = []; let m = e; for (let i = 0; i < 4 && m; i++, m = m.parentElement) cl.push(sh(m)); row['cell_' + k] = cl; });
+      } else row.numCell = 'none';
+    }
+    function shape2(HH, k) { return HH[k] ? { w: Math.round(HH[k].w) } : null; }
+    return { labels, row, doc: location.href.replace(/[?#].*/, '').replace(/^https?:\/\//, '').slice(0, 80) };
+  }
   /* ── 화면 구조 점검: 1단계용 (학생 이름·번호 같은 내용은 빼고 모양만) ── */
   function scan() {
     const H = FIND.columns(), K = FIND.kindBox(), R = FIND.reasonBox(), C = FIND.context();
     const shape = el => el ? { tag: el.tagName, cls: String(el.className || '').slice(0, 80), id: el.id || '', role: el.getAttribute('role') || '' } : null;
     const rep = { v: chrome.runtime.getManifest().version, url: location.host + location.pathname, cols: Object.keys(H), kind: K && { type: K.type, el: shape(K.el) }, reason: shape(R),
       ctx: { year: !!C.year, grade: !!C.grade, cls: !!C.cls, date: C.ymd ? 'ok' : '' }, selects: all('select').length, grids: all('table').length, frames: window !== window.top };
+    rep.deep = deep(H);
     const t = JSON.stringify(rep, null, 1);
     navigator.clipboard.writeText(t).then(() => alertBox('화면 구조를 복사했어요. Claude에게 붙여 넣어 주세요 (학생 정보는 들어 있지 않아요).'), () => alertBox(t));
   }
