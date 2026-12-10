@@ -265,7 +265,7 @@
         var T = (G.att || {})[td] || {}, ab = 0, lt = 0, ea = 0, any = Object.keys(T).length;
         (home.students || []).forEach(function(st){ var r = T[String(st.no)]; if(!r) return; if(r.t === "A") ab++; else if(r.t === "L") lt++; else ea++; });
         var body = !wkDay ? "오늘은 수업이 없는 날이에요." : any ? '<div class="fcn"><span><b>' + ab + "</b>결석</span><span><b>" + lt + "</b>지각</span><span><b>" + ea + "</b>그 밖</span></div>" : "오늘 출결을 아직 입력하지 않았어요.";
-        h += '<section data-fc="my" class="fc' + (wkDay && !any ? " urg" : "") + '"><h4>' + icon("roster", 16) + " 우리 반 " + esc(home.name || "") + '<a class="fcGo" href="' + BASE + 'apps/tardy/">출결 ›</a></h4>' + (wkDay && !any ? '<p class="no">' + body + "</p>" : body.charAt(0) === "<" ? body : '<p class="no">' + body + "</p>") + "</section>";
+        h += '<section data-fc="my" class="fc' + (wkDay && !any ? " urg" : "") + '"><h4>' + icon("homeroom", 16) + " 우리 반 " + esc(home.name || "") + '<a class="fcGo" href="' + BASE + 'apps/tardy/">출결 ›</a></h4>' + (wkDay && !any ? '<p class="no">' + body + "</p>" : body.charAt(0) === "<" ? body : '<p class="no">' + body + "</p>") + "</section>";
       }
     }catch(e){}
     /* 챙길 것: 다가오는 D-day · 시험 · 부탁함 */
