@@ -353,7 +353,9 @@ var TTAuto = (function(){
   }
 
   return {
-    rules: RULES, ready: ready, open: open, list: list, settings: settings, mark: mark,
+    rules: RULES, get: function(id){ var r = RULES.filter(function(x){ return x.id === id; })[0]; return r ? conf(r) : {on: true, days: null}; },
+    put: function(id, patch){ var S = st(), s = S.set[id] || {}; if(patch.on != null) s.on = !!patch.on; if(patch.days != null) s.days = patch.days; S.set[id] = s; save(S); changed(); },
+    ready: ready, open: open, list: list, settings: settings, mark: mark,
     add: function(r){ if(r && r.id && !RULES.some(function(x){ return x.id === r.id; })) RULES.push(r); }
   };
 })();

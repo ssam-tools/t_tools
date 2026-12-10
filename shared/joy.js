@@ -367,7 +367,7 @@
     badges();
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
-  TT.joy = {saved: saved, count: count, open: openAs, stamp: stamp, on: on, weekSaved: weekSaved, dday: dday, examNear: examNear, examSoon: examSoon, season: season,
+  TT.joy = {setOff: function(b){ J = load(); J.off = !!b; save(J); refresh(); }, saved: saved, count: count, open: openAs, stamp: stamp, on: on, weekSaved: weekSaved, dday: dday, examNear: examNear, examSoon: examSoon, season: season,
             stamped: function(){ return !!load().stamps[ymd()]; }, stampable: stampable, monthStamps: monthStamps,
             found: found, streak: streak, acc: acc, setAcc: setAcc, yearCard: yearCard, treeNow: function(){ var n = growth(); var t = tree(n); t.n = n; return t; }, bubble: bubble, allSaved: allSaved};   // v2.8   // v2.0 쌤비 홈도 함께 씀
 })();

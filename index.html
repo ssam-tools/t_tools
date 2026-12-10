@@ -750,6 +750,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 <script src="shared/layers.js"></script>
 <script src="shared/qevent.js"></script>
 <script src="shared/sbside.js"></script>
+<script src="shared/setpage.js"></script>
 <script src="shared/brief.js"></script>
 <script src="shared/talk.js?v=2.13.0"></script>
 <script>
@@ -1213,6 +1214,18 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     if(typeof TT_PACKS !== "undefined" && TT_PACKS.some(function(p){ return !TT_PACK_DATA[p.id]; }) && !ttPackOnly()){ location.reload(); return; }
     if(pk1 !== pk0 && pk1 !== "none" && typeof TT_PACK_DATA !== "undefined" && !TT_PACK_DATA[pk1]){ location.reload(); return; }   // 새 교과 팩은 다시 열며 불러옴
     showTitle(); showHome(); drawTools(); TT.ui.toast("학교·선생님 설정을 저장했습니다."); };
+
+  /* v2.152 설정 한 화면(shared/setpage.js)이 쓰는 저장 — 창의 [저장]과 같은 뒷일(제목·홈·도구 다시 그리기, 교과 팩 바뀌면 다시 열기). 이름만 고칠 때는 다시 열지 않음 */
+  window.TT_SCHOOLSAVE = function(o){
+    var pk0 = typeof ttPackId === "function" ? ttPackId() : "", packTouched = o.pack != null || o.packOnly != null;
+    TT.school.save(o); if(window.TT_SBSIDE) TT_SBSIDE.render();
+    if(packTouched){
+      var pk1 = o.pack != null ? o.pack : pk0;
+      if(typeof TT_PACKS !== "undefined" && TT_PACKS.some(function(p){ return !TT_PACK_DATA[p.id]; }) && !ttPackOnly()){ location.reload(); return; }
+      if(pk1 !== pk0 && pk1 !== "none" && typeof TT_PACK_DATA !== "undefined" && !TT_PACK_DATA[pk1]){ location.reload(); return; }
+    }
+    showTitle(); showHome(); drawTools();
+  };
 
   /* 교과 자료 연결: 교과 팩의 공개 링크 + 내 링크("tt_subject_links_v1", 이 기기에만) */
   var LKK = "tt_subject_links_v1";
