@@ -159,6 +159,7 @@ main{flex:1;min-height:0;overflow:hidden}
 .split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .split>.main{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 .side{display:none}
+/* v2.156 */.egside{display:none}.eg,.egm{display:contents}
 @media (min-width:900px){
   .split.two{flex-direction:row;gap:14px}
   .split.two>.main{flex:1.7;min-width:0}
@@ -166,7 +167,18 @@ main{flex:1;min-height:0;overflow:hidden}
   .wkrow{grid-template-columns:minmax(120px,1.6fr) repeat(5,minmax(0,1fr)) 34px 84px}
   .chips2{grid-auto-rows:minmax(54px,1fr)}
   .mo{display:none!important}
+  /* v2.156 입력·지도: 학생 칸은 높이 상한(넓은 화면에서 화면 높이만큼 늘어나지 않게) + 오른쪽 '도움' 칸(규정·양식) */
+  .eg{flex:1;min-height:0;display:flex;gap:14px}
+  .eg>.egm{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;min-height:0}
+  .eg .chips2{grid-auto-rows:minmax(54px,var(--cellh,76px));align-content:start}
+  .egside{display:flex;flex:0 0 clamp(250px,24vw,330px);flex-direction:column;gap:10px;min-height:0;overflow:auto}
 }
+.egc{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.egc h4{margin:0;font-size:14px}.egc p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.egc .row{gap:6px;flex-wrap:wrap}.egc textarea{min-height:66px;font-size:13px}
+.egc .cellsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.egc .cellsz button{border:0;background:none;padding:3px 10px;font-size:12.5px;min-height:26px;cursor:pointer}
+.egc .cellsz button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:800}
 .todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .todo li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
 .todo li:first-child{border-top:0;padding-top:0}
@@ -391,6 +403,34 @@ function dayInfo(d) {
   return { ok: true };
 }
 
+/* ── v2.156 출결·지도 오른쪽 '도움' 칸: 학교 규정 메모 · 양식 바로가기 · 칸 크기 ──
+   규정 원문은 학교마다 달라 쌤 노트가 대신 적지 않고, 선생님이 적은 메모와 자료실 문서 연결만 둡니다. */
+const CELLH = { s: 64, m: 76, l: 96 };
+function rules() { const st = S.settings; st.rules = st.rules && typeof st.rules === 'object' ? st.rules : {}; st.rules.gd = st.rules.gd && typeof st.rules.gd === 'object' ? st.rules.gd : {}; return st.rules; }
+function cellH() { return CELLH[S.settings.cell] || CELLH.m; }
+function cellSw() { const c = CELLH[S.settings.cell] ? S.settings.cell : 'm'; return `<span class="cellsz" role="group" aria-label="학생 칸 크기">${[['s', '작게'], ['m', '보통'], ['l', '크게']].map(([k, n]) => `<button type="button" data-act="cellsz" data-z="${k}" aria-pressed="${c === k}">${n}</button>`).join('')}</span>`; }
+function ruleBox(key, ph) { const v = key === 'att' ? (rules().att || '') : (rules().gd[key] || ''); return `<textarea data-chg="rule" data-rk="${esc(key)}" maxlength="600" placeholder="${esc(ph)}" aria-label="학교 규정 메모">${esc(v)}</textarea>`; }
+function libLink() { return `<a class="btn btn-sm" href="../lib/" target="_blank" rel="noopener">자료실 열기</a>`; }
+function entrySide() {
+  const nRep = episodes().filter(e => !S.reports[e.key]).length, m = view.mode;
+  const how = { L: '질병지각·기타지각으로 남아요. 무단은 ⚡ 지도 탭의 무단지각(나이스: 미인정지각).', E: '질병조퇴·기타조퇴·미인정조퇴 중에서 골라요. 몇 교시부터인지도 함께 남아요.', A: '질병결석으로 남고, 이어진 결석은 결석신고서 한 건으로 묶여요.', R: '인정결·인정조퇴·인정지각 중에서 골라요(나이스: 출석인정).' }[m] || '';
+  return `<aside class="egside" aria-label="출결 도움">
+    <div class="egc"><h4>${esc(TYPES[m] || '')} 입력 도움</h4><p>${esc(how)}</p><p class="small">증빙 서류의 종류·기한은 <b>우리 학교 규정이 우선</b>이에요.</p></div>
+    <div class="egc"><h4>결석신고서·양식</h4><p>${nRep ? `아직 만들지 않은 결석 <b>${nRep}건</b>이 있어요.` : '만들 결석신고서가 없어요.'}</p>
+      <div class="row"><button class="btn btn-sm${nRep ? ' btn-primary' : ''}" data-act="tab" data-tab="report">결석신고서 열기</button><a class="btn btn-sm" href="absence-form.hwpx" download>빈 양식(한글)</a></div></div>
+    <div class="egc"><h4>우리 학교 출결 규정</h4>${ruleBox('att', '예) 질병결석 증빙·제출 기한, 체험학습 신청 시기 등 — 내 메모')}<div class="row">${libLink()}<span class="small muted">규정 문서는 자료실에서</span></div></div>
+    <div class="egc"><h4>보기</h4><div class="row"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
+  </aside>`;
+}
+function guideSide() {
+  const k = view.gk, isLU = k === GLU;
+  return `<aside class="egside" aria-label="지도 도움">
+    <div class="egc"><h4>${esc(isLU ? '무단지각' : k)} 지도 도움</h4><p>${isLU ? '누르면 무단지각(나이스: 미인정지각)으로 남고, 한 번 더 누르면 지워요. 길게 누르면 사유·늦은 교시를 넣어요.' : '이름을 누르면 지도 기록이 남고, 위쪽 방법(구두·학부모 연락 등)이 함께 기록돼요. 길게 누르면 한 줄 메모.'}</p></div>
+    <div class="egc"><h4>우리 학교 생활규정 · ${esc(isLU ? '무단지각' : k)}</h4>${ruleBox(isLU ? GLU : k, '예) 이 지도에 해당하는 규정 조항·지도 순서·벌점 기준 — 내 메모')}<div class="row">${libLink()}<span class="small muted">생활규정 문서는 자료실에서</span></div></div>
+    <div class="egc"><h4>보기</h4><div class="row"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
+  </aside>`;
+}
+
 function renderEntry() {
   const d = view.date, info = dayInfo(d), mon = L.weekStart(d), list = students();
   const day = S.att[d] || {}, done = !!(S.meta[d] && S.meta[d].d);
@@ -412,7 +452,7 @@ function renderEntry() {
       <input type="date" id="dpick" data-chg="dpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="dstep" data-s="1" aria-label="다음 수업일">▶</button><button class="btn" data-act="dtoday">오늘</button></div>
     <div class="modebar">${TKEYS.map(k => `<button class="seg t-${k}" data-act="mode" data-m="${k}" aria-pressed="${view.mode === k}">${TYPES[k]}</button>`).join('')}</div>
-    ${body}
+    <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${entrySide()}</div>
     <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span><span>결석 <b>${cnt.A}</b></span><span>인정 <b>${cnt.R}</b></span>${cnt.U ? `<span>무단지각 <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 무단지각은 ⚡ 지도에서</span></div>
       ${info.ok ? `<button class="donebtn" data-act="done" aria-pressed="${done}">${done ? '입력 완료 ✓' : '입력 끝'}</button>` : ''}</div>
   </div>`;
@@ -621,7 +661,7 @@ function renderGuide() {
     <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}">⏰ ${GLU}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
-    ${body}
+    <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${guideSide()}</div>
     <div class="foot2"><div class="counts">${isLU ? `<span>이날 무단지각 <b>${nLU}</b></span><span class="small">누르면 무단지각(나이스: 미인정지각) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 칸의 − 로 하나 지움 · 길게 누르면 한 줄 메모'}</span>`}</div>
       <span class="row"><button class="btn" data-act="glist">기록 보기</button><button class="btn" data-act="gcsv">표(CSV)</button></span></div>
   </div>`;
@@ -1273,6 +1313,7 @@ function afterDelta(no, d, before) { const w = wkStat(no, L.weekStart(d)); if (w
 const A = {
   tab: t => { view.tab = t.dataset.tab; if (view.tab === 'student') view.sel = null; closeModal(); render(); },
   mask: () => { S.settings.mask = !S.settings.mask; persist(); render(); },
+  cellsz: t => { S.settings.cell = t.dataset.z; persist(); render(); },
   mode: t => { view.mode = t.dataset.m; view.ok = false; render(); },
   dstep: t => {
     if (+t.dataset.s < 0) view.date = L.prevSchoolDay(view.date, S.holidays);
@@ -1417,6 +1458,7 @@ const A = {
 };
 const C = {
   gkinds: t => { const k = t.value.split(/[,，]/).map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 10); S.settings.gkinds = k.length ? k : GKINDS.slice(); persist(); render(); toast('지도 종류를 바꿨습니다'); },
+  rule: t => { const k = t.dataset.rk, v = t.value.trim().slice(0, 600), r = rules(); if (k === 'att') r.att = v; else r.gd[k] = v; persist(); toast('규정 메모를 저장했어요'); },
   gpick: t => { if (t.value && t.value <= today()) { view.gdate = t.value; view.gsel = []; render(); } },
   dpick: t => { if (t.value && t.value <= today()) { view.date = t.value; view.monday = L.weekStart(t.value); render(); } },
   stuSel: t => { view.sel = t.value; render(); },
