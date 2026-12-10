@@ -114,7 +114,7 @@
       box.innerHTML = `<h3>🦉 ${P.grade}학년 ${P.cls}반 ${esc(P.date)} 출결 ${P.list.length}건</h3><div class="s">이름은 나이스 화면의 이름이에요. 넣은 칸은 노랗게 표시돼요. [저장]은 선생님이 눌러 주세요.</div>
         ${warn.map(w => `<p class="w">⚠ ${esc(w)}</p>`).join('')}
         <table><tr><th>번호</th><th>구분</th><th>칸</th><th>사유</th></tr>${P.list.map(x => `<tr data-no="${x.no}"><td>${x.no}</td><td>${esc(x.kind)}</td><td>${esc(cellName(x.cells))}</td><td>${esc(x.reason || '')}</td></tr>`).join('')}</table>
-        <div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="x">닫기</button><button class="p" data-a="go" ${warn.length && C.ymd && C.ymd !== P.date ? 'disabled' : ''}>넣기</button></div>`;
+        <div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="scan5">5초 뒤 점검</button><button data-a="x">닫기</button><button class="p" data-a="go" ${warn.length && C.ymd && C.ymd !== P.date ? 'disabled' : ''}>넣기</button></div>`;
       wire(P);
     });
   }
@@ -123,6 +123,7 @@
       const a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === 'x') close();
       if (a === 'scan') scan();
+      if (a === 'scan5') { alertBox('5초 뒤에 점검해요. 그 사이 나이스 출결구분 목록을 펼쳐 두세요.'); setTimeout(scan, 5000); }
       if (a === 'go') { e.target.disabled = true; await fill(P); }
     });
   }
@@ -178,7 +179,19 @@
       } else row.numCell = 'none';
     }
     function shape2(HH, k) { return HH[k] ? { w: Math.round(HH[k].w) } : null; }
-    return { labels, row, doc: location.href.replace(/[?#].*/, '').replace(/^https?:\/\//, '').slice(0, 80) };
+    return { labels, row, more: deep2(H), doc: location.href.replace(/[?#].*/, '').replace(/^https?:\/\//, '').slice(0, 80) };
+  }
+  /* 자세한 점검 2 (0.1.2): 맨 위 조건 칸·출결구분 펼침 목록·표 스크롤. 학생 이름·사유 글자는 넣지 않음 */
+  function deep2(H) {
+    const sh = el => el ? String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className || '').replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 60) : '';
+    const R = e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; };
+    const top = all('[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-numbereditor"],[class*="cl-inputbox"],[class*="cl-output"]').filter(e => vis(e) && e.getBoundingClientRect().top < 280 && e.children.length <= 3)
+      .slice(0, 40).map(e => ({ c: sh(e), t: txt(e).slice(0, 10), r: R(e) }));
+    const pop = all('[class*="cl-popup"] *,[class*="cl-combobox-item"],[class*="cl-listitem"],[role=option],[role=listbox] *').filter(e => vis(e) && e.children.length === 0 && txt(e) && txt(e).length < 14)
+      .slice(0, 40).map(e => ({ c: sh(e), t: txt(e), r: R(e) }));
+    const nums = all('[role=gridcell]').filter(e => vis(e) && H.no && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 && /^\d{1,2}$/.test(txt(e))).map(e => +txt(e));
+    let sc = null; const c0 = all('[role=row]').filter(vis)[0]; let n = c0; while (n && n !== document.body) { if (n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY)) { sc = n; break; } n = n.parentElement; }
+    return { top, pop, rows: all('[role=row]').filter(vis).length, nums: nums.join(','), vh: innerHeight, scroll: sc ? { cls: sh(sc), st: Math.round(sc.scrollTop), sh: sc.scrollHeight, ch: sc.clientHeight } : null };
   }
   /* ── 화면 구조 점검: 1단계용 (학생 이름·번호 같은 내용은 빼고 모양만) ── */
   function scan() {
