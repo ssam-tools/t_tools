@@ -2185,6 +2185,7 @@ body.stpOn .stpScr{flex:1 1 auto;height:0;min-height:min(46vh,420px);max-height:
 
 /* v2.161.1 설정: 맨 아래 제작자 줄 위·아래 여유를 줄여 위 카드들이 그만큼 더 길어짐 */
 body.stpOn .stpRoot{padding-bottom:0}
-body.stpOn #sbCredit{margin-top:0;padding:6px 10px 0;font-size:12px}
+body.stpOn .sbWrap.mid{padding-bottom:0}
+html body.sbOn.stpOn #sbCredit{margin-top:0;padding:6px 10px 0;font-size:12px;line-height:14px}   /* 카드↔제작자 줄 12+6=18px = 제작자 줄↔화면 아래(body 18px) */
 /* v2.161.1 시간표: 오늘 칸 머리(진한 파랑 바탕)에서 '보는 날' 표시 색이 요일 글자를 파랑으로 덮어 안 보이던 것 */
 #sbSide.stgS .sdW.stgTb thead th.td.vw{color:#fff}
