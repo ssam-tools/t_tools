@@ -2119,3 +2119,10 @@ body.stpOn #sbHero .hrow,body.stpOn #sbHero .circ,body.stpOn #sbHero .bub{displa
 .stpClose label{display:flex;flex-direction:column;gap:2px;align-items:stretch;font-size:11.5px;color:var(--t-sub);text-align:center}
 .stpClose .inp{flex:none;width:100%;text-align:center;padding:0 2px;height:28px;font-size:12.5px}
 .stpScr{max-height:min(46vh,420px)}
+
+/* v2.154.1 설정 제목 위치: 쌤비 칸(숨긴 말풍선)이 남기던 빈 줄 없애 자료실 등 다른 메뉴 제목과 같은 높이로 · 카드 사이 간격 12px */
+html[data-ui="ssambi"] body.sbOn.stpOn #sbHero{gap:0;margin-bottom:6px}
+html[data-ui="ssambi"] body.stpOn #sbHero .top{margin-bottom:0!important}
+body.stpOn #sbHero .meMobSlot{display:none}
+body.stpOn .sbWrap.mid{padding-top:0}
+.stp{gap:12px}
