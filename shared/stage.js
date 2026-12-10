@@ -311,16 +311,16 @@
     var big = /생기부|성적|공문|보고|계획|문서|입력|출제/;
     var A = L.filter(function(x){ return x.kind !== "auto" && !big.test(x.t); }), B2 = L.filter(function(x){ return !(x.kind !== "auto" && !big.test(x.t)); });
     var h = head("clock", GAP, left + (b.st === "cur" ? "분 남음" : "분")) + '<p class="stgHint">남은 시간에 맞는 일부터 골라 끝내요. 동그라미를 누르면 사라져요.</p>';
-    h += '<div class="stgGrp"><h4>10분 안에 <small>' + A.length + "</small></h4>" + (A.length ? rowsHTML(A.slice(0, 5)) : '<p class="stgNone">짧게 끝낼 일이 없어요. 쉬어도 돼요.</p>') + "</div>";
-    h += '<div class="stgGrp' + (left < 30 ? " dim" : "") + '"><h4>30분 안에 <small>' + B2.length + "</small></h4>" + (B2.length ? rowsHTML(B2.slice(0, 4)) : '<p class="stgNone">30분짜리 일은 없어요.</p>') + "</div>";
+    h += '<div class="stgGrp"><h4>10분 안에 <small>' + A.length + "</small></h4>" + (A.length ? rowsHTML(A) : '<p class="stgNone">짧게 끝낼 일이 없어요. 쉬어도 돼요.</p>') + "</div>";
+    h += '<div class="stgGrp' + (left < 30 ? " dim" : "") + '"><h4>30분 안에 <small>' + B2.length + "</small></h4>" + (B2.length ? rowsHTML(B2) : '<p class="stgNone">30분짜리 일은 없어요.</p>') + "</div>";
     return h + '<div class="stgFoot"><span class="stgCnt">' + (H.gone ? "치운 것 " + H.gone + "개" : "") + '</span><span class="r"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></span></div>';
   }
   function paneEnd(M, H){
     var td = M.td, urg = H.tasks.filter(function(x){ return x.kind !== "bag"; }), bag = H.tasks.filter(function(x){ return x.kind === "bag"; });
     var V1 = view(), h = head("alarm", wdl(V1) + " 마감", V1.rel === "today" ? "종례 전" : "");
     if(V1.rel === "today") h += cleanHTML();
-    h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg.slice(0, 2)) : '<p class="stgNone">할 일을 모두 끝냈어요 ✓</p>') + "</div>";
-    h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag.slice(0, 2)) : "") + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
+    h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg) : '<p class="stgNone">할 일을 모두 끝냈어요 ✓</p>') + "</div>";
+    h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag) : "") + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
     h += gdHTML();
     return h;
   }
@@ -356,7 +356,7 @@
       return '<li class="' + (d ? "done" : "") + '"><button type="button" class="ck' + (d ? " on" : "") + '" data-stg="prep" data-key="' + key + '" aria-pressed="' + d + '" aria-label="준비했어요"></button><span class="tx"><b>' + b.label + " " + esc(b.cls) + "</b> " + esc(b.subj) + '</span><em>' + (b.c ? '<a href="apps/book/?c=' + b.c + '">자료</a>' : "") + "</em></li>"; }).join("") + "</ul>" : '<p class="stgNone">오늘은 내 수업이 없어요.</p>') + "</div>";
     var PLs = []; les.forEach(function(b){ plOf(td + "|" + b.n).forEach(function(x, i){ PLs.push({t: b.label + " · " + x.t, d: x.d, key: td + "|" + b.n, i: i}); }); });
     if(PLs.length) h += '<div class="stgGrp"><h4>수업별 챙길 것 <small>' + PLs.filter(function(x){ return !x.d; }).length + "/" + PLs.length + '</small></h4><ul class="stgNei">' + PLs.map(function(x){ return '<li class="' + (x.d ? "done" : "") + '"><button type="button" class="ck' + (x.d ? " on" : "") + '" data-stg="plck" data-key="' + x.key + '" data-i="' + x.i + '" aria-pressed="' + !!x.d + '" aria-label="챙겼어요"></button><span class="tx"><b>' + esc(x.t) + "</b></span></li>"; }).join("") + "</ul></div>";
-    var L = H.tasks.slice(0, 5);
+    var L = H.tasks;
     h += '<div class="stgGrp"><h4>' + wdl(view()) + ' 할 일 <small>' + H.tasks.length + "</small></h4>" + (L.length ? rowsHTML(L) : '<p class="stgNone">아직 없어요.</p>') + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></div></div>';
     return h;
   }
@@ -365,7 +365,7 @@
     var my = myData(), td = M.td, J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, tf = tmrFirst();
     var V2 = view(), h = head("check", V2.rel === "today" ? "퇴근 정리" : mdw(td) + " 돌아보기", V2.rel === "today" ? "내일을 위한 마무리" : "");
     h += '<div class="stgGrp"><h4>' + (ymd(tf.d) === ymd(addDays(dateOf(td), 1)) ? "내일" : "다음 수업일") + ' 1교시</h4><p class="stgBig">' + (tf.first ? DOW[tf.d.getDay()] + "요일 " + esc(lbl(tf.first.cls, tf.first.code)) + (tf.first.subj ? " " + esc(tf.first.subj) : "") + " · " + esc(tf.first.t) : "내일은 수업이 없어요") + "</p></div>";
-    var L = H.tasks.slice(0, 3);
+    var L = H.tasks;
     h += '<div class="stgGrp"><h4>못 끝낸 일 <small>' + H.tasks.length + "</small></h4>" + (L.length ? rowsHTML(L) : '<p class="stgNone">모두 끝냈어요 ✓</p>')
       + (V2.rel === "today" && L.some(function(x){ return x.kind === "todo"; }) ? '<div class="stgInl"><button type="button" class="stgBtn" data-stg="tomorrow">내일로 넘기기</button></div>' : "") + "</div>";
     h += '<div class="stgGrp"><h4>마무리 체크</h4><ul class="stgNei">' + WRAP.map(function(w, i){ var key = td + "|" + i, d = !!((my.wrap || {})[key]);
@@ -374,7 +374,7 @@
     return h;
   }
   function paneOff(M, H){
-    var L = H.tasks.slice(0, 6);
+    var L = H.tasks;
     var V3 = view();
     return head("list", wdl(V3) + " 할 일", H.tasks.length + "개") + (V3.why && V3.rel !== "today" && H.events.length ? '<p class="stgHint">' + esc(mdw(V3.vd) + " · " + V3.why + " · " + H.events.slice(0, 2).join(" · ")) + "</p>" : "") + (L.length ? rowsHTML(L) : '<p class="stgNone">챙길 일이 없어요. 푹 쉬세요.</p>') + '<div class="stgFoot"><span class="stgCnt"></span><span class="r"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></span></div>';
   }
@@ -504,7 +504,7 @@
       + (rec.length ? '<div class="stgRec"><span class="k">이 반 최근 기록</span>' + rec.map(function(r){ return "<p><b>" + esc(nm(r.n) || r.k.split("-")[2] + "번") + "</b> " + esc(String(r.text).slice(0, 38)) + "</p>"; }).join("") + "</div>" : "");
   }
   function paneFutureDay(M, b, H, V, kind){                              // 앞으로의 날 조회·종례: 입력 대신 그날 일정·할 일 미리 보기
-    var title = kind === "hr" ? "조회 미리보기" : "종례 미리보기", add = kind === "hr" ? "add" : "bagadd", T = H.tasks.slice(0, 5);
+    var title = kind === "hr" ? "조회 미리보기" : "종례 미리보기", add = kind === "hr" ? "add" : "bagadd", T = H.tasks;
     return head(kind === "hr" ? "homeroom" : "alarm", title, mdw(V.vd))
       + '<p class="stgHint">' + (kind === "hr" ? "출결은 그날 아침 조회에 눌러요." : "종례 때 전할 말을 미리 적어 둘 수 있어요.") + "</p>"
       + '<div class="stgGrp"><h4>학사일정 <small>' + H.events.length + "</small></h4>" + (H.events.length ? '<ul class="stgNei">' + H.events.slice(0, 4).map(function(e){ return '<li><span class="tx"><b>' + esc(e) + "</b></span></li>"; }).join("") + "</ul>" : '<p class="stgNone">일정이 없어요.</p>') + "</div>"

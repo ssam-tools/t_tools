@@ -1544,7 +1544,7 @@ a.stgStep:hover .tx b,button.stgStep:hover .tx b{color:var(--t-accent)}
 .stg .chip:hover{border-color:var(--t-accent);color:var(--t-accent)}
 .stgB.ask{border-color:var(--t-accent);background:var(--t-accent-soft)}
 /* 오른쪽 업무 화면 */
-.stgW{min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--t-card);border:1px solid var(--t-line);border-top:4px solid var(--t-accent);border-radius:16px;padding:16px 20px 14px}
+.stgW{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column;background:var(--t-card);border:1px solid var(--t-line);border-top:4px solid var(--t-accent);border-radius:16px;padding:16px 20px 14px}
 .stgWh{display:flex;align-items:center;gap:9px;margin-bottom:4px}
 .stgWh .ic{color:var(--t-accent);display:inline-flex}
 .stgWh h3{margin:0;font-size:17px;font-weight:800;color:var(--t-ink)}
