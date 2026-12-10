@@ -41,16 +41,16 @@
     var L = TT.look, cur = L.get(), hv = ls("sb_home_view", "brief") === "full" ? "full" : "brief", hd = hidCards();
     var joyOn = !!(TT.joy && TT.joy.on()), hidOn = !((TT.store.get("tt_ui_v1", {}) || {}).hidOff);
     var h = '<section class="stpC"><div class="stpH">' + ic("palette", 17) + "<h3>화면과 쌤비</h3><small>누르면 바로 바뀌어요</small></div>";
-    h += '<div class="stpL" data-sk="hv"><span class="l">첫 화면 보기</span><span class="seg" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" class="' + (hv === "brief" ? "on" : "") + '">오늘</button><button type="button" data-hv="full" class="' + (hv === "full" ? "on" : "") + '">한 해</button></span></div>';
-    h += '<div class="stpSec" data-sk="theme">테마 색</div><div class="stpSw" data-k="look">' + L.themes.map(function(t){
+    h += '<div class="stpL" data-stk="hv"><span class="l">첫 화면 보기</span><span class="seg" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" class="' + (hv === "brief" ? "on" : "") + '">오늘</button><button type="button" data-hv="full" class="' + (hv === "full" ? "on" : "") + '">한 해</button></span></div>';
+    h += '<div class="stpSec" data-stk="theme">테마 색</div><div class="stpSw" data-k="look">' + L.themes.map(function(t){
       return '<button type="button" data-v="' + t.id + '" class="' + (cur.look === t.id ? "on" : "") + '" aria-label="테마 ' + esc(t.name) + '"><i>' + t.c.slice(1, 4).map(function(c){ return '<b style="background:' + c + '"></b>'; }).join("") + "</i>" + esc(t.name) + "</button>"; }).join("") + "</div>";
-    h += '<div class="stpSec" data-sk="font">글꼴</div><div class="stpFn" data-k="font">' + L.fonts.map(function(f){
+    h += '<div class="stpSec" data-stk="font">글꼴</div><div class="stpFn" data-k="font">' + L.fonts.map(function(f){
       return '<button type="button" data-v="' + f.id + '" class="' + (cur.font === f.id ? "on" : "") + '" aria-label="글꼴 ' + esc(f.name) + '"><span style="font-family:' + esc(f.ff) + '">가나다 Aa</span>' + esc(f.name.replace("IBM 플렉스 산스", "플렉스")) + "</button>"; }).join("") + "</div>";
-    h += '<div class="stpL" data-sk="size" style="margin-top:6px"><span class="l">글자 크기</span><span class="seg" data-k="size" role="group" aria-label="글자 크기">' + L.sizes.map(function(z){ return '<button type="button" data-v="' + z.id + '" class="' + (cur.size === z.id ? "on" : "") + '">' + esc(z.name) + "</button>"; }).join("") + '</span><span class="sp"></span><button type="button" class="lk" data-reset>처음대로</button></div>';
-    h += '<div class="stpSec" data-sk="cards">홈에 보일 카드</div><div class="stpTg">' + CARDS.map(function(c){ var o = hd.indexOf(c[0]) < 0; return '<button type="button" class="pill' + (o ? " on" : "") + '" data-card="' + c[0] + '" aria-pressed="' + o + '">' + c[1] + "</button>"; }).join("") + "</div>";
-    h += '<div class="stpL sw" data-sk="joy"><span class="n">쌤비 재미 요소 <small>소품 · 도장 · 한마디</small></span><button type="button" class="sw1' + (joyOn ? " on" : "") + '" data-joy role="switch" aria-checked="' + joyOn + '" aria-label="쌤비 재미 요소">' + T(joyOn) + "</button></div>";
-    h += '<div class="stpL sw" data-sk="hid"><span class="n">숨은 정보 말풍선 <small>올려 보면 나와요</small></span><button type="button" class="sw1' + (hidOn ? " on" : "") + '" data-stphid role="switch" aria-checked="' + hidOn + '" aria-label="숨은 정보 말풍선">' + T(hidOn) + "</button></div>";
-    h += '<div class="stpLk"><button type="button" class="lk" data-do="joyS">쌤비 옷장 ›</button><button type="button" class="lk" data-do="short">바로가기 고치기 ›</button><button type="button" class="lk" data-do="me">내 쌤 노트 ›</button><button type="button" class="lk" data-do="joyB">도장판·배지 ›</button><button type="button" class="lk" data-sk="hiddenx" data-do="hidden">치운 것 다시 보이기 ›</button></div></section>';
+    h += '<div class="stpL" data-stk="size" style="margin-top:6px"><span class="l">글자 크기</span><span class="seg" data-k="size" role="group" aria-label="글자 크기">' + L.sizes.map(function(z){ return '<button type="button" data-v="' + z.id + '" class="' + (cur.size === z.id ? "on" : "") + '">' + esc(z.name) + "</button>"; }).join("") + '</span><span class="sp"></span><button type="button" class="lk" data-reset>처음대로</button></div>';
+    h += '<div class="stpSec" data-stk="cards">홈에 보일 카드</div><div class="stpTg">' + CARDS.map(function(c){ var o = hd.indexOf(c[0]) < 0; return '<button type="button" class="pill' + (o ? " on" : "") + '" data-card="' + c[0] + '" aria-pressed="' + o + '">' + c[1] + "</button>"; }).join("") + "</div>";
+    h += '<div class="stpL sw" data-stk="joy"><span class="n">쌤비 재미 요소 <small>소품 · 도장 · 한마디</small></span><button type="button" class="sw1' + (joyOn ? " on" : "") + '" data-joy role="switch" aria-checked="' + joyOn + '" aria-label="쌤비 재미 요소">' + T(joyOn) + "</button></div>";
+    h += '<div class="stpL sw" data-stk="hid"><span class="n">숨은 정보 말풍선 <small>올려 보면 나와요</small></span><button type="button" class="sw1' + (hidOn ? " on" : "") + '" data-stphid role="switch" aria-checked="' + hidOn + '" aria-label="숨은 정보 말풍선">' + T(hidOn) + "</button></div>";
+    h += '<div class="stpLk"><button type="button" class="lk" data-do="joyS">쌤비 옷장 ›</button><button type="button" class="lk" data-do="short">바로가기 고치기 ›</button><button type="button" class="lk" data-do="me">내 쌤 노트 ›</button><button type="button" class="lk" data-do="joyB">도장판·배지 ›</button><button type="button" class="lk" data-stk="hiddenx" data-do="hidden">치운 것 다시 보이기 ›</button></div></section>';
     return h;
   }
 
@@ -62,18 +62,18 @@
     var nameN = ""; try{ nameN = (JSON.parse(ls("snmeal_v1", "{}")) || {}).sname || ""; }catch(e){}
     var neisSc = sc.neisA && sc.neisS;
     var h = '<section class="stpC"><div class="stpH">' + ic("school", 17) + "<h3>나와 우리 학교</h3><small>적으면 저절로 저장돼요</small></div>";
-    h += '<label class="stpL" data-sk="name"><span class="l">학교 이름</span><input class="inp" type="text" data-f="name" maxlength="20" value="' + esc(sc.name) + '" placeholder="예: 쌤비중학교" autocomplete="off" aria-label="학교 이름"></label>';
-    h += '<label class="stpL" data-sk="teacher"><span class="l">선생님 이름</span><input class="inp" type="text" data-f="teacher" maxlength="10" value="' + esc(sc.teacher) + '" autocomplete="off" aria-label="선생님 이름"></label>';
-    h += '<div class="stpL" data-sk="role"><span class="l">맡은 일</span><span class="seg" data-f="role" role="group" aria-label="맡은 일"><button type="button" data-v="homeroom" class="' + (role === "homeroom" ? "on" : "") + '">담임</button><button type="button" data-v="subject" class="' + (role === "subject" ? "on" : "") + '">교과만</button></span></div>';
-    h += '<div class="stpL" data-sk="pack"><span class="l">교과 칸</span><select class="inp" data-f="pack" aria-label="교과 칸">' + P.map(function(x){ return '<option value="' + esc(x.id) + '"' + (pk === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + '<option value="none"' + (pk === "none" ? " selected" : "") + ">없음 · 교과 자료 연결만</option></select>"
+    h += '<label class="stpL" data-stk="name"><span class="l">학교 이름</span><input class="inp" type="text" data-f="name" maxlength="20" value="' + esc(sc.name) + '" placeholder="예: 쌤비중학교" autocomplete="off" aria-label="학교 이름"></label>';
+    h += '<label class="stpL" data-stk="teacher"><span class="l">선생님 이름</span><input class="inp" type="text" data-f="teacher" maxlength="10" value="' + esc(sc.teacher) + '" autocomplete="off" aria-label="선생님 이름"></label>';
+    h += '<div class="stpL" data-stk="role"><span class="l">맡은 일</span><span class="seg" data-f="role" role="group" aria-label="맡은 일"><button type="button" data-v="homeroom" class="' + (role === "homeroom" ? "on" : "") + '">담임</button><button type="button" data-v="subject" class="' + (role === "subject" ? "on" : "") + '">교과만</button></span></div>';
+    h += '<div class="stpL" data-stk="pack"><span class="l">교과 칸</span><select class="inp" data-f="pack" aria-label="교과 칸">' + P.map(function(x){ return '<option value="' + esc(x.id) + '"' + (pk === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + '<option value="none"' + (pk === "none" ? " selected" : "") + ">없음 · 교과 자료 연결만</option></select>"
       + '<span class="sp"></span><span class="s2">내 교과만 보기</span><button type="button" class="sw1' + (po ? " on" : "") + '" data-packonly role="switch" aria-checked="' + po + '" aria-label="교과 칸에 내 교과만 보기">' + T(po) + "</button></div>";
-    h += '<div class="stpSec" data-sk="neis">나이스 <small>· 급식 · 시간표 교체 확인</small></div>';
+    h += '<div class="stpSec" data-stk="neis">나이스 <small>· 급식 · 시간표 교체 확인</small></div>';
     h += '<div class="stpL">' + (sc.neisKey ? "" : '<span class="dot" title="아직 안 넣었어요"></span>') + '<input class="inp' + (sc.neisKey ? "" : " need") + '" type="text" data-f="neisKey" maxlength="40" value="' + esc(sc.neisKey) + '" placeholder="인증키 붙여넣기 (open.neis.go.kr 무료)" autocomplete="off" spellcheck="false" aria-label="나이스 인증키"><button type="button" class="sm" data-do="neis">학교 찾기</button></div>';
     h += '<div class="stpL"><span class="l">나이스 학교</span>' + (neisSc ? '<span class="ok">' + ic("check", 14) + esc(nameN || "연결됨") + "</span>" : '<span class="no">아직 연결 안 됨</span>') + "</div>";
-    h += '<div class="stpSec" data-sk="board">학교 업무판</div><div class="stpL">' + (bOk ? '<span class="ok">' + ic("check", 14) + " 연결됨</span>" : '<span class="no">아직 연결 안 됨</span>') + '<span class="sp"></span><button type="button" class="sm' + (bOk ? "" : " p") + '" data-do="board">' + (bOk ? "주소·비밀번호 · 초대 링크" : "연결하기") + "</button></div>";
-    h += '<div class="stpSec" data-sk="setup">학교 세팅 · 로고</div><div class="stpL">' + (svOk ? '<span class="ok">' + ic("check", 14) + " 학교 세팅 받음</span>" : '<span class="no">아직 안 받았어요</span>') + '<span class="sp"></span><button type="button" class="sm' + (svOk ? "" : " p") + '" data-do="setup">' + (svOk ? "다시 받기" : "받으러 가기") + '</button><button type="button" class="sm" data-do="logo">로고</button></div>';
+    h += '<div class="stpSec" data-stk="board">학교 업무판</div><div class="stpL">' + (bOk ? '<span class="ok">' + ic("check", 14) + " 연결됨</span>" : '<span class="no">아직 연결 안 됨</span>') + '<span class="sp"></span><button type="button" class="sm' + (bOk ? "" : " p") + '" data-do="board">' + (bOk ? "주소·비밀번호 · 초대 링크" : "연결하기") + "</button></div>";
+    h += '<div class="stpSec" data-stk="setup">학교 세팅 · 로고</div><div class="stpL">' + (svOk ? '<span class="ok">' + ic("check", 14) + " 학교 세팅 받음</span>" : '<span class="no">아직 안 받았어요</span>') + '<span class="sp"></span><button type="button" class="sm' + (svOk ? "" : " p") + '" data-do="setup">' + (svOk ? "다시 받기" : "받으러 가기") + '</button><button type="button" class="sm" data-do="logo">로고</button></div>';
     var cl = ((TT.store.get("tt_ui_v1", {}) || {}).home || {}).close || {}, DF = {1: "15:10", 2: "16:05", 3: "15:10", 4: "16:05", 5: "15:10"};
-    h += '<div class="stpSec" data-sk="close">종례 시각 <small>· 종례 안내문·종례 바구니가 이 시각을 봐요</small></div><div class="stpClose">' + [1, 2, 3, 4, 5].map(function(w){ return '<label><span>' + "월화수목금".charAt(w - 1) + '</span><input class="inp" type="text" inputmode="numeric" maxlength="5" data-close="' + w + '" value="' + esc(cl[w] || DF[w]) + '" aria-label="' + "월화수목금".charAt(w - 1) + '요일 종례 시각 (예: 15:10)"></label>'; }).join("") + "</div>";
+    h += '<div class="stpSec" data-stk="close">종례 시각 <small>· 종례 안내문·종례 바구니가 이 시각을 봐요</small></div><div class="stpClose">' + [1, 2, 3, 4, 5].map(function(w){ return '<label><span>' + "월화수목금".charAt(w - 1) + '</span><input class="inp" type="text" inputmode="numeric" maxlength="5" data-close="' + w + '" value="' + esc(cl[w] || DF[w]) + '" aria-label="' + "월화수목금".charAt(w - 1) + '요일 종례 시각 (예: 15:10)"></label>'; }).join("") + "</div>";
     h += '<p class="stpFt">' + ic("shield", 14) + "<span>이름·인증키·비밀번호는 이 기기 안에만 저장돼요</span></p></section>";
     return h;
   }
@@ -88,11 +88,11 @@
     }
     var h = '<section class="stpC"><div class="stpH">' + ic("sparkle", 17) + "<h3>쌤비가 미리 챙겨요</h3><small>켜 둔 일은 때가 되면 '오늘 챙길 것'에 떠요</small></div><div class=\"stpScr\">";
     if(!A){ return h + '<p class="stpFt">자동 준비를 불러오는 중이에요.</p></div></section>'; }
-    h += '<div class="stpSec" data-sk="auto">때가 되면 준비해 줘요</div>' + rules.filter(function(r){ return !AFTER[r.id]; }).map(row).join("");
+    h += '<div class="stpSec" data-stk="auto">때가 되면 준비해 줘요</div>' + rules.filter(function(r){ return !AFTER[r.id]; }).map(row).join("");
     h += '<div class="stpSec">일을 마치면 이어 줘요</div>' + rules.filter(function(r){ return AFTER[r.id]; }).map(row).join("");
     if(window.TT_TALK && TT_TALK.cats){
       var C = TT_TALK.cats();
-      h += '<div class="stpSec" data-sk="talk">쌤비 이야기 <small>· 말풍선에 나올 종류</small></div><div class="stpTg">' + Object.keys(C).map(function(k){ var o = TT_TALK.isOn(k); return '<button type="button" class="pill' + (o ? " on" : "") + '" data-cat="' + esc(k) + '" aria-pressed="' + o + '">' + esc(C[k]) + "</button>"; }).join("") + "</div>";
+      h += '<div class="stpSec" data-stk="talk">쌤비 이야기 <small>· 말풍선에 나올 종류</small></div><div class="stpTg">' + Object.keys(C).map(function(k){ var o = TT_TALK.isOn(k); return '<button type="button" class="pill' + (o ? " on" : "") + '" data-cat="' + esc(k) + '" aria-pressed="' + o + '">' + esc(C[k]) + "</button>"; }).join("") + "</div>";
     }
     return h + "</div></section>";
   }
@@ -104,7 +104,7 @@
     var V = window.TT_VSTATUS || (window.Vault && Vault.status ? Vault.status() : null), vm = V ? V.mode : "";
     var br = !!(window.TT_BRIEF && TT_BRIEF.on()), ai = !!(window.TTMyAI && TTMyAI.has());
     var SK = {"백업": "backup", "자동 백업": "abk", "기기 연결": "vault", "브리핑 알림": "brief", "앱 설치·자동 열기": "install", "내 AI 연결": "ai", "학교 소식 보내기": "news"};
-    var cell = function(i, t, s, b, w, tog){ return '<div class="stpCe" data-sk="' + (SK[t] || "") + '"><span class="a">' + ic(i, 16) + esc(t) + (tog || "") + "</span><small" + (w ? ' class="w"' : "") + ">" + s + '</small><span class="b">' + b + "</span></div>"; };
+    var cell = function(i, t, s, b, w, tog){ return '<div class="stpCe" data-stk="' + (SK[t] || "") + '"><span class="a">' + ic(i, 16) + esc(t) + (tog || "") + "</span><small" + (w ? ' class="w"' : "") + ">" + s + '</small><span class="b">' + b + "</span></div>"; };
     var h = '<section class="stpC"><div class="stpH">' + ic("safe", 17) + "<h3>안전·기기</h3><small>내 자료를 지키고 기기끼리 맞춰요</small></div><div class=\"stpG\">";
     h += cell("save", "백업", bd == null ? (has ? "아직 한 번도 안 했어요" : "아직 백업할 자료가 없어요") : bd === 0 ? "오늘 했어요 ✓" : bd + "일 전", '<button type="button" class="sm' + (warn ? " p" : "") + '" data-go="mBackup">지금 백업</button><button type="button" class="sm" data-go="mRestore">불러오기</button>', warn);
     if(Ab) h += cell("inbox", "자동 백업", Ab.on ? "매일 · " + esc(Ab.name || "") : "꺼짐 · 폴더만 고르면 매일", '<button type="button" class="sm" data-do="abk">' + (Ab.on ? "폴더 바꾸기" : "폴더 고르기") + "</button>" + (Ab.on ? '<button type="button" class="sm" data-do="abkOff">끄기</button>' : ""), false);
@@ -121,21 +121,21 @@
     var fb = window.TT_FBM && TT_FBM.unseen ? TT_FBM.unseen() : 0, adm = window.TT_ADMIN && TT_ADMIN.state && TT_ADMIN.state();
     var h = '<section class="stpC"><div class="stpH">' + ic("help", 17) + "<h3>도움·관리</h3></div><div class=\"stpHl\">";
     h += '<a class="bt" href="apps/guide/">' + ic("doc", 15) + "쌤 노트 안내서</a><button type=\"button\" class=\"bt\" data-go=\"mHelp\">" + ic("sprout", 15) + "처음 사용 안내</button>";
-    h += '<button type="button" class="bt" data-sk="keys" data-do="keys">' + ic("keyboard", 15) + "단축키 안내</button><button type=\"button\" class=\"bt\" data-go=\"mFeedback\">" + ic("chat", 15) + "의견 보내기" + (fb ? '<i class="bd">' + fb + "</i>" : "") + "</button>";
-    h += '<a class="bt ad" href="apps/admin/">' + ic("shield", 15) + "관리 (담당자)" + (adm ? '<i class="bd">관리자 모드</i>' : "") + '</a><button type="button" class="bt dn" data-sk="newyear" data-go="mNewYear">' + ic("sprout", 15) + "새 학년 시작</button>";
+    h += '<button type="button" class="bt" data-stk="keys" data-do="keys">' + ic("keyboard", 15) + "단축키 안내</button><button type=\"button\" class=\"bt\" data-go=\"mFeedback\">" + ic("chat", 15) + "의견 보내기" + (fb ? '<i class="bd">' + fb + "</i>" : "") + "</button>";
+    h += '<a class="bt ad" href="apps/admin/">' + ic("shield", 15) + "관리 (담당자)" + (adm ? '<i class="bd">관리자 모드</i>' : "") + '</a><button type="button" class="bt dn" data-stk="newyear" data-go="mNewYear">' + ic("sprout", 15) + "새 학년 시작</button>";
     h += '<button type="button" class="ver" data-do="hist">쌤 노트 v' + esc(TT.VERSION) + " · 무엇이 바뀌었나 ›</button></div></section>";
     return h;
   }
 
   function html(){
-    return '<div class="stp"><div class="stpTop"><h2><span class="stpHi">' + ic("settings", 22) + '</span>설정</h2><span class="note">바꾸면 바로 적용돼요 · 되돌리기 4초</span></div>'
+    return '<div class="stpRoot"><div class="stpTop"><h2><span class="stpHi">' + ic("settings", 22) + '</span>설정</h2><span class="note">바꾸면 바로 적용돼요 · 되돌리기 4초</span></div>'
       + strip() + '<div class="stpR1">' + screenCard() + meCard() + autoCard() + '</div><div class="stpR2">' + safeCard() + helpCard() + "</div></div>";
   }
 
   /* 글자를 쓰는 중이면 다시 그리지 않음(커서 안 놓치게) — 위 띠와 저장 공간만 새로 */
   function keep(h){
     var ae = document.activeElement;
-    if(h.querySelector(".stp") && ae && h.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){ var s = h.querySelector(".stpS"); if(s){ var t = document.createElement("div"); t.innerHTML = strip(); s.replaceWith(t.firstChild); } return true; }
+    if(h.querySelector(".stpRoot") && ae && h.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){ var s = h.querySelector(".stpS"); if(s){ var t = document.createElement("div"); t.innerHTML = strip(); s.replaceWith(t.firstChild); } return true; }
     return false;
   }
 
@@ -215,7 +215,7 @@
 
   /* 맨 위 검색창에서 '설정' 결과를 누르면: 그 칸으로 스크롤하고 잠깐 강조 */
   function goto(key){
-    var el = host && host.querySelector('[data-sk="' + key + '"]'); if(!el) return;
+    var el = host && host.querySelector('[data-stk="' + key + '"]'); if(!el) return;
     el.scrollIntoView({block: "center", behavior: "smooth"});
     var c = el.closest(".stpC"); [el, c].forEach(function(x){ if(x) x.classList.add("stpFlash"); }); setTimeout(function(){ [el, c].forEach(function(x){ if(x) x.classList.remove("stpFlash"); }); }, 2200);
   }
@@ -224,7 +224,7 @@
     var pg = ""; try{ pg = sessionStorage.getItem("stp_go") || ""; sessionStorage.removeItem("stp_go"); }catch(e){} if(pg) setTimeout(function(){ goto(pg); }, 60);
   }
   /* 다른 곳(창)에서 값이 바뀌면 다시 그림 */
-  ["tt-auto-change", "tt-hv"].forEach(function(n){ window.addEventListener(n, function(){ if(host && host.querySelector(".stp") && window.TT_SBHOME) TT_SBHOME.render(); }); });
+  ["tt-auto-change", "tt-hv"].forEach(function(n){ window.addEventListener(n, function(){ if(host && host.querySelector(".stpRoot") && window.TT_SBHOME) TT_SBHOME.render(); }); });
 
   setTimeout(function(){ if(on() && window.TT_SBHOME && TT_SBHOME.render) TT_SBHOME.render(); }, 0);
   window.TT_SETPAGE = {on: on, html: html, bind: bind, keep: keep, goto: goto};

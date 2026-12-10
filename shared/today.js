@@ -673,7 +673,7 @@
     return SETK.filter(function(x){ var hay = (x[1] + " " + x[3]).toLowerCase(); return words.every(function(w){ return hay.indexOf(w) >= 0 || (SY[w] && hay.indexOf(SY[w]) >= 0); }); }).slice(0, 4).map(function(x){
       return {ic: "⚙️", tx: esc(x[1]), sub: "설정 · " + x[2], go: function(){
         closeFind(); try{ sessionStorage.setItem("stp_go", x[0]); }catch(e){}
-        if(window.TT_SETPAGE && TT_SETPAGE.on()){ if(document.querySelector(".stp")){ TT_SETPAGE.goto(x[0]); try{ sessionStorage.removeItem("stp_go"); }catch(e){} } }
+        if(window.TT_SETPAGE && TT_SETPAGE.on()){ if(document.querySelector(".stpRoot")){ TT_SETPAGE.goto(x[0]); try{ sessionStorage.removeItem("stp_go"); }catch(e){} } }
         else if(/\/apps\//.test(location.pathname)) location.href = (TT.BASE || "./") + "index.html#settings"; else location.hash = "#settings"; }};
     });
   }

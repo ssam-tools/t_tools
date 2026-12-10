@@ -439,7 +439,7 @@
       if(document.body.classList.contains("stpOn")){                                                            // v2.152 설정 한 화면 (shared/setpage.js)
         if(TT_SETPAGE.keep(host)) return;
         var sh = '<div class="sbWrap mid">' + TT_SETPAGE.html() + "</div>";
-        if(host.__stpH !== sh || !host.querySelector(".stp")){ host.innerHTML = sh; host.__stpH = sh; }
+        if(host.__stpH !== sh || !host.querySelector(".stpRoot")){ host.innerHTML = sh; host.__stpH = sh; }
         TT_SETPAGE.bind(host); return;
       }
       host.__stpH = "";
