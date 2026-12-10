@@ -157,7 +157,7 @@
   function dateHTML(){                                                  // 학교 · 날짜 · 시간은 맨 위 ⋯ 줄 왼쪽에 (휴대폰은 짧게)
     var d = new Date(), s = (TT.school && TT.school.load ? TT.school.load() : {}) || {}, t = (d.getHours() < 12 ? "오전 " : "오후 ") + ((d.getHours() % 12) || 12) + ":" + pad(d.getMinutes());
     var NV = window.TT_STAGE && TT_STAGE.navHTML ? TT_STAGE.navHTML() : "";                                       // v2.160 시간표 무대: 날짜 자리에서 ‹ › 로 날을 옮김
-    if(NV) return '<span class="lg">' + (s.name && /r-today/.test(NV) ? '<span data-hid="school">' + esc(s.name) + "</span> · " : "") + NV + '</span>';
+    if(NV) return '<span class="lg">' + NV + '</span>';
     return '<span class="lg">' + (s.name ? '<span data-hid="school">' + esc(s.name) + "</span> · " : "") + '<span data-hid="meal">' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일</span> · <span data-hid="time">' + t + '</span>' + wxTag(" · ") + '</span><span class="st"><span data-hid="meal">' + (d.getMonth() + 1) + "/" + d.getDate() + "(" + DOW[d.getDay()] + ')</span> <span data-hid="time">' + t + "</span>" + wxTag(" ") + "</span>";   // v2.9 숨은 정보: 날짜 → 급식, 시각 → 교시
   }
   function srowHTML(){

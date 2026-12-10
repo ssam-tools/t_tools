@@ -347,6 +347,8 @@ body.sbOn #sbCredit:hover,body.sbOn #sbCredit:focus-visible{color:var(--t-accent
 #sbHist iframe{display:block;width:100%;height:100%;border:0}
 @media (max-width:760px){#sbHist{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
 body.sbOn > .sbhome{flex:1 0 auto}
+/* v2.161 홈에서는 제작자 줄을 없애고 내용을 맨 아래까지 (눌러 여는 히스토리는 설정·왼쪽 메뉴 안내에서) */
+body.sbOn:not(.inmenu) #sbCredit{display:none!important}
 @media print{#sbCredit{display:none!important}}
 .sbMid .dim{opacity:.5}
 .sbEmpty{text-align:center;color:var(--t-sub);padding:30px 0}
@@ -1450,7 +1452,7 @@ html.mob[data-hv="full"][data-mv="write"] body.sbOn::after{order:9}
 /* v2.138.0 시간표 무대 — 첫 화면(PC) = 맨 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 · 오른쪽 칸 330px(시간표·달력 카드) · 스크롤 없음
    범위: html[data-stage] (PC 넓은 화면·교실 기기 아님·'예전 한눈에형' 아님) 의 홈에서만. 색은 --t-* 변수, 아이콘은 TT_SBART 선 아이콘. */
 @media (min-width:1280px){
-  html[data-stage] body.sbOn:not(.inmenu){height:100vh;height:100dvh;overflow:hidden!important;display:flex;flex-direction:column;padding-bottom:6px!important}
+  html[data-stage] body.sbOn:not(.inmenu){height:100vh;height:100dvh;overflow:hidden!important;display:flex;flex-direction:column;padding-bottom:clamp(10px,2vh,20px)!important}
   html[data-stage] body.sbOn:not(.inmenu) #sbHero{margin-bottom:6px;gap:0}
   html[data-stage] body.sbOn:not(.inmenu) #sbHero .top{margin-bottom:0!important}
   html[data-stage] body.sbOn:not(.inmenu) #sbHero .hrow,html[data-stage] body.sbOn:not(.inmenu) #sbHero .meMobSlot{display:none!important}
@@ -2151,14 +2153,16 @@ body.stpOn .sbWrap.mid{padding-top:0}
 .ybPop .ypFt button{border:1px solid var(--t-accent);border-radius:999px;background:var(--t-card);color:var(--t-accent);font:inherit;font-size:13px;font-weight:600;padding:4px 12px;cursor:pointer}
 
 /* v2.160.0 시간표 무대 날짜별 보기 — 맨 위 줄 날짜 ‹ › · 지난 날(주황)·앞으로의 날(파랑) 표시 · 챙길 것 입력 */
-#sbHero .stgDn{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
-#sbHero .stgDn .dnAr{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);font:inherit;font-size:16px;line-height:1;padding:0;cursor:pointer;display:inline-grid;place-items:center}
+#sbHero .stgDn{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;font-size:14px;line-height:26px}
+#sbHero .stgDn .dnAr{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#sbHero .stgDn .dnAr svg{display:block;width:16px;height:16px}
 #sbHero .stgDn .dnAr:hover{border-color:var(--t-accent);color:var(--t-accent)}
-#sbHero .stgDn .dnDt{color:var(--t-ink);font-weight:700}
+#sbHero .stgDn .dnDt{color:var(--t-ink);font-weight:700;font-size:14px;line-height:26px}
 #sbHero .stgDn.r-past .dnDt{color:#B45309}#sbHero .stgDn.r-future .dnDt{color:var(--t-accent)}
-#sbHero .stgDn .dnTg{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--t-chip);color:var(--t-sub)}
+#sbHero .stgDn .dnTg,#sbHero .stgDn .dnGo{flex:none;display:inline-flex;align-items:center;height:26px;box-sizing:border-box;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;padding:0 12px}
+#sbHero .stgDn .dnTg{background:var(--t-chip);color:var(--t-sub)}
 #sbHero .stgDn.r-past .dnTg{background:#FDF1E4;color:#B45309}#sbHero .stgDn.r-future .dnTg{background:var(--t-accent-soft);color:var(--t-accent)}
-#sbHero .stgDn .dnGo{flex:none;height:26px;border-radius:999px;border:1px solid var(--t-accent);background:var(--t-card);color:var(--t-accent);font:inherit;font-size:12.5px;font-weight:800;padding:0 12px;cursor:pointer}
+#sbHero .stgDn .dnGo{border:1px solid var(--t-accent);background:var(--t-card);color:var(--t-accent);cursor:pointer}
 #sbHero .stgDn .dnGo:hover{background:var(--t-accent-soft)}
 .stg[data-rel="past"] .stgW{border-top-color:#C26A12}
 .stg[data-rel="past"] .stgBk.st-past,.stg[data-st="past"] .stgBk.st-past{opacity:.85}
@@ -2170,3 +2174,11 @@ body.stpOn .sbWrap.mid{padding-top:0}
 #sbSide.stgS .sdW.stgTb thead th[data-stgday]{cursor:pointer}
 #sbSide.stgS .sdW.stgTb thead th.vw{box-shadow:inset 0 -2px 0 var(--t-accent);color:var(--t-accent)}
 #sbSide .stgDay .stgGo{flex:none;border:1px solid var(--t-accent);background:var(--t-card);color:var(--t-accent);border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:2px 10px;cursor:pointer}
+
+/* v2.161 설정: 화면이 넉넉하면 위 세 카드(화면과 쌤비·나와 우리 학교·쌤비가 미리 챙겨요)가 남는 높이만큼 커지고, '미리 챙겨요' 안 스크롤이 줄어듦 */
+body.stpOn .sbWrap.mid{flex:1 1 auto}
+body.stpOn .stpRoot{flex:1 1 auto}
+body.stpOn .stpR1{flex:1 1 auto}
+body.stpOn .stpScr{flex:1 1 auto;height:0;min-height:min(46vh,420px);max-height:none;overflow-y:auto}
+/* v2.161 홈 오른쪽 칸 아래 여백도 다른 메뉴 화면(맨 아래 18px 안팎)과 같게 */
+@media (min-width:1280px){ html[data-stage] body.sbSideOn:not(.inmenu) #sbSide{padding-bottom:clamp(10px,2vh,20px)} }

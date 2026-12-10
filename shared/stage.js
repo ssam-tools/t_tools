@@ -419,16 +419,16 @@
   function navHTML(){
     if(!wanted() || document.body.classList.contains("inmenu")) return "";
     var V = view(), d = V.date, now = new Date(), tag = relTag(V), lab = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일";
-    var t = (now.getHours() < 12 ? "오전 " : "오후 ") + ((now.getHours() % 12) || 12) + ":" + pad(now.getMinutes());
-    return '<span class="stgDn r-' + V.rel + '" role="group" aria-label="보는 날짜"><button type="button" class="dnAr" data-stgd="-1" aria-label="이전 수업일" title="이전 수업일 (←)">‹</button>'
+    var AR = function(dir){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir < 0 ? "M14.5 6l-6 6 6 6" : "M9.5 6l6 6-6 6") + '"/></svg>'; };   // v2.161 글자 ‹ › 는 원 가운데에서 어긋나 SVG 로
+    return '<span class="stgDn r-' + V.rel + '" role="group" aria-label="보는 날짜"><button type="button" class="dnAr" data-stgd="-1" aria-label="이전 수업일" title="이전 수업일 (←)">' + AR(-1) + "</button>"
       + '<span class="dnDt" data-hid="meal">' + lab + "</span>" + (tag ? '<span class="dnTg">' + tag + "</span>" : "")
-      + '<button type="button" class="dnAr" data-stgd="1" aria-label="다음 수업일" title="다음 수업일 (→)">›</button>'
-      + (V.rel === "today" ? ' · <span data-hid="time">' + t + "</span>" + (window.TT_WX && TT_WX.chip() ? ' · <span data-hid="wx" class="wx">' + esc(TT_WX.chip()) + "</span>" : "") : '<button type="button" class="dnGo" data-stgd="0">오늘로</button>') + "</span>";
+      + '<button type="button" class="dnAr" data-stgd="1" aria-label="다음 수업일" title="다음 수업일 (→)">' + AR(1) + "</button>"
+      + (V.rel === "today" ? "" : '<button type="button" class="dnGo" data-stgd="0">오늘로</button>') + "</span>";   // v2.161 학교·시각·날씨는 홈 맨 위 줄에서 뺌 (다른 메뉴에 이미 있음)
   }
   function navTop(){
     var lg = document.querySelector("#sbHero .top .sp .lg"); if(!lg) return;
-    var nv = navHTML(), sn = ((TT.school && TT.school.load ? TT.school.load() : {}) || {}).name || "";
-    if(nv) lg.innerHTML = (sn && /r-today/.test(nv) ? '<span data-hid="school">' + esc(sn) + "</span> · " : "") + nv;
+    var nv = navHTML();
+    if(nv) lg.innerHTML = nv;
   }
   function dayEvents(vd){ try{ return TT.cal.days(vd, vd).map(function(e){ return e.t + (e.from !== e.to ? " (" + TT.cal.when({d: e.from, to: e.to}, {dow: false}) + ")" : ""); }); }catch(e){ return []; } }
   function dayH(V){                                                     // 오늘이 아닌 날의 할 일·일정 (내 할 일에서 그 날짜인 것)
