@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.154.2";
+  var VERSION = "2.155.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1048,7 +1048,9 @@ var TT = (function(){
       {id: "spring", name: "봄", desc: "새싹 연두 · 벚꽃 분홍 · 라일락 · 개나리", c: ["#f5f9ef", "#3d7a2c", "#3d7a2c", "#c0396a", "#7a50b5", "#866100"]},
       {id: "summer", name: "여름", desc: "바다 청록 · 산호 · 하늘 · 햇살", c: ["#eef7f9", "#0b6f80", "#0b6f80", "#c0412b", "#1f68b3", "#8a5f00"]},
       {id: "autumn", name: "가을", desc: "단풍 주황 · 밤색 · 포도주 · 올리브", c: ["#fbf5ec", "#b04a10", "#b04a10", "#7a4a2a", "#8e2f47", "#5c6117"]},
-      {id: "winter", name: "겨울", desc: "얼음 파랑 · 회청 · 남색 · 잿빛", c: ["#f0f3f7", "#2b659e", "#2b659e", "#466678", "#3d4a8f", "#57616b"]}
+      {id: "winter", name: "겨울", desc: "얼음 파랑 · 회청 · 남색 · 잿빛", c: ["#f0f3f7", "#2b659e", "#2b659e", "#466678", "#3d4a8f", "#57616b"]},
+      {id: "clear", name: "또렷", desc: "흰 바탕 · 짙은 글자 · 색 구분이 확실 (읽기 편한 고대비)", c: ["#fbfcfe", "#1b4f9c", "#1b4f9c", "#6a2f8f", "#0f6b4a", "#8a4a00"]},
+      {id: "forest", name: "숲", desc: "채도 낮은 세이지 그린 · 눈이 편안한 차분한 색", c: ["#f2f6f1", "#3a7563", "#3a7563", "#8a5a44", "#5b6b99", "#7a6a2f"]}
     ];
     var FONTS = [
       {id: "basic", name: "본고딕", desc: "기본 · 또렷함", ff: '"Noto Sans KR","Malgun Gothic",sans-serif'},
@@ -1056,7 +1058,7 @@ var TT = (function(){
       {id: "dodum", name: "고운돋움", desc: "부드러움", ff: '"Gowun Dodum","SN Gowun Dodum",sans-serif'},
       {id: "batang", name: "고운바탕", desc: "차분함 · 책", ff: '"Gowun Batang","SN Gowun Batang",serif'}
     ];
-    var SIZES = [{id: "m", name: "보통"}, {id: "l", name: "크게"}, {id: "xl", name: "아주 크게"}];
+    var SIZES = [{id: "s", name: "작게"}, {id: "m", name: "보통"}, {id: "l", name: "크게"}, {id: "xl", name: "아주 크게"}];
     var MOBS = [{id: "new", name: "새 화면", desc: "＋ 빠른 입력 · 오늘 업무 바로 보기 · 큰 글씨"}, {id: "old", name: "예전 화면", desc: "v1.33 까지의 휴대폰 화면"}];   // 화면 개편 3·4단계 (휴대폰에서만 달라짐)
     var UIS = [{id: "board", name: "업무판", desc: "v1 · 오늘 칸 · 이번 주 업무 · 도구 카드를 한 화면에"}, {id: "ssambi", name: "쌤비 홈", desc: "v2 · 심플 · 지금 할 일만 드러나게"}];   // v2.0 첫 화면 고르기 (자료는 같음)
     function has(L, id){ return L.some(function(x){ return x.id === id; }); }
@@ -1107,7 +1109,7 @@ var TT = (function(){
         + "<h3>한눈에형에 보일 카드 <small style=\"font-weight:400\">· 눌러서 켜고 끄기 (이 기기만)</small></h3><div class=\"g g4\" data-cardg=\"1\">" + [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]].map(function(c){ return '<button type="button" class="o" data-card="' + c[0] + '"><b>' + c[1] + "</b></button>"; }).join("") + "</div>"
         + "<h3>테마</h3><div class=\"g g5\" data-k=\"look\">" + THEMES.map(function(t){ return '<button type="button" class="o" data-v="' + t.id + '"><span class="sw" style="background:' + t.c[0] + '">' + t.c.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") + "</span><b>" + t.name + "</b><small>" + t.desc + "</small></button>"; }).join("") + "</div>"
         + "<h3>글꼴</h3><div class=\"g g4\" data-k=\"font\">" + FONTS.map(function(f){ return '<button type="button" class="o" data-v="' + f.id + '"><span class="fs" style="font-family:' + f.ff.replace(/"/g, "&quot;") + '">가나다 Aa 12</span><b>' + f.name + "</b><small>" + f.desc + "</small></button>"; }).join("") + "</div>"
-        + "<h3>글자 크기</h3><div class=\"g g3\" data-k=\"size\">" + SIZES.map(function(z, i){ return '<button type="button" class="o" data-v="' + z.id + '"><b style="font-size:' + (14 + i * 3) + 'px">' + z.name + "</b></button>"; }).join("") + "</div>"
+        + "<h3>글자 크기</h3><div class=\"g g4\" data-k=\"size\">" + SIZES.map(function(z, i){ return '<button type="button" class="o" data-v="' + z.id + '"><b style="font-size:' + (14 + i * 3) + 'px">' + z.name + "</b></button>"; }).join("") + "</div>"
         + (!legacy() ? "" : "<h3>휴대폰 화면 <small style=\"font-weight:400\">· 마음에 들지 않으면 예전 화면으로 (자료는 그대로)</small></h3><div class=\"g g2\" data-k=\"mob\">" + MOBS.map(function(z){ return '<button type="button" class="o" data-v="' + z.id + '"><b>' + z.name + "</b><small>" + z.desc + "</small></button>"; }).join("") + "</div>")
         + '<div class="acts"><button type="button" class="btn" data-act="reset">↺ 처음대로</button><button type="button" class="btn p" data-act="close">닫기</button></div>';
       function mark(){ var c = get(); Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function(g){ Array.prototype.forEach.call(g.children, function(b){ b.classList.toggle("on", b.dataset.v === c[g.dataset.k]); }); }); }
