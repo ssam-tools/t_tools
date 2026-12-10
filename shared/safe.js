@@ -3,12 +3,12 @@
      학교 업무판(board/Admin.gs)에는 잠긴 글자만 있습니다. 금고 문구는 기기 밖으로 나가지 않습니다.
    - 내 기기(교무실 PC·휴대폰): 문구를 처음 한 번 넣으면 기억(ttsafe_k). 교실 기기: 금고를 받지도 보여 주지도 않음.
    - 저장 이름은 모두 ttsafe_… (tt_ 밖) → 전체 백업 파일·보관함 동기화에 들어가지 않습니다.
-   - 연 금고는 메모리에만 두고, 10분 동안 쓰지 않으면 다시 잠급니다. 복사한 비밀번호는 30초 뒤 클립보드에서 지웁니다.
+   - 연 금고는 메모리에만 두고, 5분 동안 쓰지 않으면 다시 잠급니다. 복사한 비밀번호는 30초 뒤 클립보드에서 지웁니다.
    - 선택: 지문·Windows Hello(기기 잠금)로 열 때마다 확인 — 기억해 둔 문구를 남이 쓰지 못하게. */
 (function(){
   "use strict";
   if(window.TT_SAFE) return;
-  var APP = "ssamnote-safe", ITER = 310000, IDLE = 10 * 60000;
+  var APP = "ssamnote-safe", ITER = 310000, IDLE = 5 * 60000;
   var KP = "ttsafe_k", KC = "ttsafe_c", KW = "ttsafe_wa";
   var enc = new TextEncoder(), dec = new TextDecoder();
   var mem = null, timer = 0, subs = [];

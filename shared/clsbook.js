@@ -384,6 +384,13 @@
       + ".cld .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;align-items:center}.cld .acts .sp{flex:1}"
       + "#cln label.note{display:flex;flex-direction:row;gap:8px;align-items:flex-start;text-align:left}#cln input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:1px 0 0;padding:0}"
       + "@media (max-width:760px){.cld .acts .er:not(:empty){flex-basis:100%;order:-1}.clh .ft{display:none}.clh:has(.clsy) .pl{display:none}.clq{order:9;width:100%}.clc .r{flex-wrap:nowrap}.clc .r i{min-width:44px}.clc .r b{font-size:17px}.clh .btn{padding:0 9px;font-size:13px}.clb{grid-template-columns:minmax(0,1fr)}.clg{grid-template-columns:repeat(3,minmax(0,1fr))}.clc{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:18px 18px 0 0;max-height:78dvh;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))}.clc.empty{display:none}.clc .x{display:inline-block}.cld .tb table{font-size:11.5px}}"
+      + "/* v2.140 우리 반 격자 → 한 줄 목록(교직원·내선과 같은 모양) */"
+      + ".clg,.clg{grid-template-columns:minmax(0,1fr)}.clg{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 12px;align-self:start}"
+      + ".clg button{border:0;border-top:1px dashed var(--line);border-radius:0;background:transparent;min-height:44px;padding:0;gap:10px}.clg button:first-child{border-top:0}"
+      + ".clg button i{font-size:var(--stu-no-row,12.5px);min-width:22px;text-align:left}.clg button span{font-size:var(--stu-name-row,15px);font-weight:600}"
+      + ".clg button.none{border-style:none;border-top:1px dashed var(--line);color:var(--sub)}.clg button.none:first-child{border-top:0}.clg button.none span{font-weight:400}"
+      + ".clg button.on{background:var(--accent-soft,#e6f0fa);margin:0 -12px;padding:0 12px;width:calc(100% + 24px)}.clg button.out{background:#fff6da}"
+      + "@media (max-width:760px){.clg{grid-template-columns:minmax(0,1fr)}}"
       + "@media print{.cl,.cld{display:none!important}}";
     document.head.appendChild(s);
   }
@@ -424,7 +431,7 @@
     if(w) w.onclick = function(){ var E = document.getElementById("cle"); E.textContent = "기기 확인 중…"; sel = ""; editing = false; waOpen().then(opened, function(x){ if(!alive()) return; draw(); var E2 = document.getElementById("cle"); if(E2) E2.textContent = errText(x); }); };
     document.getElementById("clk").onsubmit = function(e){
       e.preventDefault(); var E = document.getElementById("cle"); if(!i.value) return; E.textContent = "여는 중…"; sel = ""; editing = false;
-      open(i.value).then(opened, function(x){ E.textContent = errText(x); });
+      var pv = i.value; open(pv).then(function(){ if(typeof TT_CLS.onPass === "function") try{ TT_CLS.onPass(pv, "class"); }catch(e2){} opened(); }, function(x){ E.textContent = errText(x); });
     };
     document.getElementById("clf").onclick = function(){ if(confirm("비밀번호는 되살릴 수 없어요.\n이 기기의 우리 반 연락처를 지우고 새로 만들까요?" + (raw() && raw().sh ? "\n(학년부장과 나눈 것은 정한 기간까지 남아요. 학년부장께 [받기 그만]을 부탁해 주세요.)" : ""))){ wipeHere(); draw(); } };
   }
@@ -776,6 +783,28 @@
   document.addEventListener("keydown", function(){ touch(); }, true);
 
   window.TT_CLS = {_: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
+    /* v2.134 한 번에 열기: 다른 칸에서 넣은 문구를 이 기기 안에서만 맞춰 봄(서버로 보내지 않음). 맞으면 true */
+    tryOpen: function(pw){ if(mem || room() || !raw() || !pw) return Promise.resolve(false); return open(pw).then(function(){ changed(); return true; }, function(){ return false; }); },
+    onPass: null,
+    /* v2.138 '전체' 한 목록: 번호는 내보내지 않고 이름·역할만. 걸기·문자·복사는 번호 키로 이 안에서 처리 */
+    on: function(f){ subs.push(f); },
+    rows: function(t){
+      if(!mem) return null; var d = digits(t), isNum = /^[\d\s\-]+$/.test(t || "") && d.length >= 4, qq = nk(t || ""), out = [];
+      people().forEach(function(p){
+        if(!has(p.e)) return;
+        keysOf(p.e).forEach(function(k){
+          var n = numOf(p.e, k); if(qq && !(isNum ? digits(n).slice(-d.length) === d : p.name.indexOf(qq) >= 0)) return;
+          out.push({id: p.key + "\u0001" + k, no: p.no, name: p.name, role: roleName(p.e, k)});
+        });
+      });
+      return out;
+    },
+    act: function(id, kind){
+      if(!mem) return; var i = String(id).split("\u0001"), x = people().filter(function(y){ return y.key === i[0]; })[0]; if(!x || !x.e) return;
+      var v = numOf(x.e, i[1]), n = digits(v); if(!n) return; touch();
+      if(kind === "copy"){ copy(v, "번호를 복사했어요 · 30초 뒤 비워요"); return; }
+      var a = document.createElement("a"); a.href = (kind === "sms" ? "sms:" : "tel:") + n; document.body.appendChild(a); a.click(); a.remove();
+    },
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};
