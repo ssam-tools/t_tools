@@ -1,5 +1,14 @@
 [
 {
+"v": "2.159.2",
+"date": "2026-12-10T14:02",
+"end": "2026-12-10T14:02",
+"msgs": [
+"한 해 보드: 오늘 할 일 제목 아이콘 표시 · 제목 줄 단추 더 작게 (v2.159.2)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-78ngdg"
+]
+},
+{
 "v": "2.159.1",
 "date": "2026-12-10T13:57",
 "end": "2026-12-10T13:57",
