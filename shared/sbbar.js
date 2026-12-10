@@ -62,7 +62,31 @@
     if(m < 300) return {item: "night", sleep: true, line: "늦은 시간이에요", sub: "푹 쉬세요"};
     if(m < 540) return {item: "coffee", line: "좋은 아침이에요", sub: nx ? "첫 수업 " + nx.n + "교시 " + cls(nx) : ""};
     if(m >= 720 && m < 780) return {item: "spoon", line: "점심시간이에요", sub: "맛있게 드세요"};
-    return {item: "", line: nx ? "다음 " + nx.n + "교시 " + cls(nx) : "무엇을 도와드릴까요?", sub: nx ? nx.t + " 시작" : ""};
+    var rl = restLine(m, wk);                                                   // v2.153 할 말이 없을 때: 쌤 노트가 아는 내 하루·쌓인 것·이 화면 요령 (같은 말이 계속 나오지 않게 돌려 가며)
+    if(rl && !(nx && nx.start - m <= 40 && rl.n % 2)) return {item: "", line: rl.line, sub: rl.sub};
+    return {item: "", line: nx ? "다음 " + nx.n + "교시 " + cls(nx) : "오늘도 같이 해요", sub: nx ? nx.t + " 시작" : ""};
+  }
+  /* 도구 화면 쌤비 한마디 후보 — 모두 이 기기 자료만 · 학생 이름은 넣지 않음 · 쌤비 재미 요소를 끄면 사실 위주만 */
+  var TIPS = {tardy: ["'3번 지각'이라고 적으면", "검색창에 쓰면 바로 저장돼요"], roster: ["이름 몇 글자만 쳐도 찾아요", "검색창 · 번호도 돼요"], journal: ["수업 직후 한 줄이 재료예요", "생기부 쓸 때 큰 힘이 돼요"],
+    timetable: ["나이스와 비교해 드려요", "교체는 ↻ 교체 확인에서"], record: ["본 장면 한 줄이 재료예요", "학기말에 모아서 보여요"], parent: ["문자 서명에 이름이 들어가요", "학교·선생님 설정에서 바꿔요"],
+    submit: ["미제출은 종례 바구니로", "이어서 보낼 수 있어요"], year: ["연간 업무가 다가오면", "쌤비가 먼저 알려요"], ai: ["학생 이름은 가려서 보내요", "이름 가리기를 확인하세요"], schoolhub: ["업무판은 읽기만 해요", "입력은 업무판에서"]};
+  function restLine(m, wk){
+    var L = [], J = TT.joy, fun = !!(J && J.on && J.on()), hr = hereTool(), d = new Date(), td = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    try{ if(hr && TIPS[hr.id]) L.push({line: TIPS[hr.id][0], sub: TIPS[hr.id][1]}); }catch(e){}
+    try{ var dd = J && J.dday && J.dday(); if(dd && dd.n >= 0 && dd.n <= 60){ var nm = dd.t.length > 12 ? dd.t.slice(0, 12) + "…" : dd.t; L.push({line: dd.n === 0 ? "오늘은 " + nm + "이에요" : nm + "까지 " + dd.n + "일", sub: dd.n === 0 ? "수고 많으세요" : "차근차근 가요"}); } }catch(e){}
+    try{ if(J && J.examNear && J.examNear()) L.push({line: "시험 기간이에요", sub: "감독·채점 수고 많으세요"}); }catch(e){}
+    try{
+      var T = TT.timetable, tg = (TT.store.get("tt_journal_v1", null) || {}).taught || {};
+      if(wk && T && T.has()){ var miss = 0; T.day(d).forEach(function(x){ var pr = (T.load().periods || []).filter(function(q){ return q.n === x.n; })[0]; if(!pr) return; var a = String(pr.t).split(":"), st = (+a[0]) * 60 + (+a[1]); if(m >= st + 45 && !tg[td + "|" + x.n]) miss++; });
+        if(miss) L.push({line: "수업 기록 " + miss + "칸이 비었어요", sub: "한 줄이면 돼요"}); }
+    }catch(e){}
+    if(fun){
+      try{ var sk = J.streak && J.streak(); if(sk >= 2) L.push({line: "퇴근 도장 " + sk + "일째예요", sub: "꾸준함이 쌓여요"}); }catch(e){}
+      try{ var ws = J.weekSaved && J.weekSaved(); if(ws >= 10) L.push({line: "이번 주 " + (ws >= 60 ? Math.floor(ws / 60) + "시간 " : "") + (ws % 60 ? ws % 60 + "분 " : "") + "아꼈어요", sub: "쌤 노트가 대신 했어요"}); }catch(e){}
+      try{ var h0 = TT.roster.home(), tr = h0 && J.treeNow && J.treeNow(); if(tr && tr.nm) L.push({line: "우리 반 나무: " + tr.nm, sub: tr.next > 0 ? "칭찬 " + tr.next + "번 더 하면 자라요" : "잘 자라고 있어요"}); }catch(e){}
+    }
+    if(!L.length) return null;
+    var k = Math.floor(Date.now() / (15 * 60000)) + (hr ? hr.id.length : 0) + d.getDate(), r = L[k % L.length]; return {line: r.line, sub: r.sub, n: k};
   }
   var owlState = null;
   function P(){ return owlState || basicPick(); }

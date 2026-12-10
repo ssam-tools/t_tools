@@ -388,5 +388,6 @@
   }
 
   css();
-  window.TT_TALK = {bubble: bubble, next: next, act: act, open: open, refresh: refresh, slot: slot};
+  window.TT_TALK = {bubble: bubble, next: next, act: act, open: open, refresh: refresh, slot: slot, cats: function(){ return CATS; }, isOn: isOn,
+    setCat: function(c, on){ var o = cfg(); o.off = o.off || {}; if(on) delete o.off[c]; else o.off[c] = 1; ls("sn_talk_cfg", o); try{ sessionStorage.removeItem("sn_talk_cur"); }catch(x){} }};
 })();
