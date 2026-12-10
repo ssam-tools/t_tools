@@ -85,13 +85,14 @@
   /* 열려 있는 목록이 남기는 덮개(cl-overlay)를 닫음 — 덮개가 있으면 표 칸이 눌리지 않음 */
   async function closeOverlay() {
     for (let i = 0; i < 4; i++) {
-      const ov = all('[class*="cl-overlay"]').filter(vis); if (!ov.length) return true;
+      const popOv = () => all('[class*="cl-overlay"]').filter(e => vis(e) && !e.closest('[role=grid],[class*="cl-grid"]')); const ov = popOv(); if (!ov.length) return true;
       ['keydown', 'keyup'].forEach(t => [document.activeElement, document].forEach(tg => tg && tg.dispatchEvent(new KeyboardEvent(t, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }))));
-      await sleep(250); if (!all('[class*="cl-overlay"]').filter(vis).length) return true;
+      await sleep(250); if (!popOv().length) return true;
       press(ov[ov.length - 1]); await sleep(250);
     }
-    return !all('[class*="cl-overlay"]').filter(vis).length;
+    return !popOv().length;
   }
+  const stack0 = (H, slots, y) => document.elementsFromPoint(H[slots[0]].x, y).slice(0, 5).map(e => String(e.className || e.tagName).split(' ')[0].slice(0, 18)).join('>');
   async function chooseKind(name) {
     await closeOverlay();
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
@@ -173,14 +174,15 @@
         let how = '';
         for (const s of slots) {
           const el = FIND.cellAt(H[s].x, y), gc = el && (el.closest('[role=gridcell]') || el); const td = gc;
-          const tries = [() => press(el, H[s].x, y), () => { press(gc, H[s].x, y); }, () => { const i = gc && gc.querySelector('input'); if (i) { press(i); } }, () => { press(el, H[s].x, y); press(el, H[s].x, y); }];
+          const stack = document.elementsFromPoint(H[s].x, y).filter(e => !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+          const tries = [() => press(el, H[s].x, y), () => { stack.forEach(e => press(e, H[s].x, y)); }, () => { const e0 = stack[0]; if (e0) { press(e0, H[s].x, y); e0.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window })); } }, () => { press(gc, H[s].x, y); }, () => { const i = gc && gc.querySelector('input'); if (i) { press(i); } }, () => { press(el, H[s].x, y); press(el, H[s].x, y); }];
           for (let t = 0; t < tries.length; t++) { tries[t](); await sleep(200); if (FIND.cellText(H[s].x, y)) { how = how || (t + 1) + '번째 방법'; break; } }
           if (td) td.classList.add('ssnHit');
         }
         await sleep(150);
         const got = slots.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
         const c0 = FIND.cellAt(H[slots[0]].x, y);
-        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (칸 반응 없음: ' + String(c0 && c0.className).slice(0, 40) + ')']);
+        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (맨 위: ' + String(c0 && c0.className).slice(0, 30) + ' / 아래: ' + stack0(H, slots, y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log);
     }
@@ -228,7 +230,8 @@
       .slice(0, 40).map(e => { const up = []; let n = e; for (let i = 0; i < 3 && n; i++, n = n.parentElement) up.push(sh(n)); return { c: up, t: txt(e), r: R(e) }; });
     const nums = all('[role=gridcell]').filter(e => vis(e) && H.no && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 && /^\d{1,2}$/.test(txt(e))).map(e => +txt(e));
     let sc = null; const c0 = all('[role=row]').filter(vis)[0]; let n = c0; while (n && n !== document.body) { if (n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY)) { sc = n; break; } n = n.parentElement; }
-    return { top, pop, rows: all('[role=row]').filter(vis).length, nums: nums.join(','), vh: innerHeight, scroll: sc ? { cls: sh(sc), st: Math.round(sc.scrollTop), sh: sc.scrollHeight, ch: sc.clientHeight } : null };
+    const ovs = all('[class*="cl-overlay"]').filter(vis).slice(0, 6).map(e => ({ c: sh(e), r: R(e), h: Math.round(e.getBoundingClientRect().height), in: sh(e.parentElement), grid: !!e.closest('[role=grid],[class*="cl-grid"]') }));
+    return { ovs, top, pop, rows: all('[role=row]').filter(vis).length, nums: nums.join(','), vh: innerHeight, scroll: sc ? { cls: sh(sc), st: Math.round(sc.scrollTop), sh: sc.scrollHeight, ch: sc.clientHeight } : null };
   }
   /* ── 화면 구조 점검: 1단계용 (학생 이름·번호 같은 내용은 빼고 모양만) ── */
   function scan() {
