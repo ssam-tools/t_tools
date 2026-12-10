@@ -155,7 +155,8 @@
     else if(b.dataset.rm != null){ FILES.splice(+b.dataset.rm, 1); }
     draw();
   });
-  $("opt").addEventListener("change", function(){
+  $("opt").addEventListener("change", function(e){
+    if(e.target && e.target.id === "psz"){ opt.pz = +e.target.value || 0; TT.store.set(OPTK, opt); return; }   // PDF 용량 고르기
     var r = document.querySelector('input[name=md]:checked'); if(r) opt.mode = r.value;
     if($("oh")) opt.head = $("oh").checked; if($("on")) opt.name = $("on").checked;
     TT.store.set(OPTK, opt); preview();
@@ -301,8 +302,10 @@
     var ns = PAGES.filter(function(p){ return p.sel; }).length;
     $("opt").innerHTML = FILES.length ? '<div class="msg">쪽을 눌러 고르고(여러 개), ⟳ 돌리기 · ✕ 빼기 · ◀▶ 또는 끌어서 순서 바꾸기. 아래 단추는 <b>고른 쪽</b>(없으면 전체)에 적용돼요.</div>'
       + '<div class="go"><button type="button" class="btn primary" data-pa="merge">📎 PDF 하나로' + (FILES.length > 1 ? " 합치기" : " 저장") + '</button><button type="button" class="btn" data-pa="pick">✂️ 고른 쪽만 새 PDF</button></div>'
+      + '<div class="msg">용량 <select id="psz" aria-label="PDF 용량"><option value="0">그대로</option><option value="2">줄이기 · 보통 (스캔·사진 쪽만)</option><option value="3">줄이기 · 작게 (스캔·사진 쪽만)</option></select><br><small>글자가 있는 쪽은 그대로 두어 검색·복사가 유지돼요. 합친 뒤 크기를 알려 드려요.</small></div>'
       + '<div class="go"><button type="button" class="btn" data-pa="split">🔪 나누기</button><button type="button" class="btn" data-pa="text">🔤 글자</button><button type="button" class="btn" data-pa="png">🖼️ 그림</button></div>'
       + '<div class="msg" id="pst">' + (PAGES.length ? "전체 " + PAGES.length + "쪽" + (ns ? " · 고른 쪽 " + ns : "") : "") + "</div>" : "";
+    if($("psz")) $("psz").value = String(opt.pz || 0);
     if(key !== PKEY){ PKEY = key; buildPages(); } else pdfGrid();
   }
   function buildPages(){
@@ -356,13 +359,42 @@
   }
   document.addEventListener("click", onPdfClick);
   function base1(){ return FILES.length === 1 ? base(FILES[0].file.name) : "합친PDF"; }
-  function makePdf(list){
+  /* v2.158 용량 줄이기: 글자가 없는 쪽(스캔·사진)만 그림으로 다시 압축하고, 글자가 있는 쪽은 그대로 둬서 검색·복사가 유지돼요.
+     lvl 0 = 그대로 · 2 = 보통(화질 70%) · 3 = 작게(화질 50%, 더 작은 크기). 줄인 결과가 더 크면 그대로 쓴 파일을 내려줘요. */
+  var PZ = {2: {sc: 1.5, q: 0.7}, 3: {sc: 1.1, q: 0.5}};
+  function hasText(p){ return jsDoc(p.f).then(function(d){ return d.getPage(p.i + 1); }).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ return tc.items.some(function(t){ return String(t.str || "").trim(); }); }); }
+  function addRaster(out, p, z){
+    return jsDoc(p.f).then(function(d){ return d.getPage(p.i + 1); }).then(function(pg){
+      var rot = (pg.rotate + p.rot) % 360, v1 = pg.getViewport({scale: 1, rotation: rot}), v = pg.getViewport({scale: z.sc, rotation: rot});
+      var c = document.createElement("canvas"); c.width = Math.ceil(v.width); c.height = Math.ceil(v.height);
+      var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      return pg.render({canvasContext: x, viewport: v}).promise.then(function(){ return new Promise(function(ok){ c.toBlob(ok, "image/jpeg", z.q); }); })
+        .then(function(b){ return b.arrayBuffer(); }).then(function(a){ return out.embedJpg(new Uint8Array(a)); })
+        .then(function(img){ var np = out.addPage([v1.width, v1.height]); np.drawImage(img, {x: 0, y: 0, width: v1.width, height: v1.height}); c.width = c.height = 1; });
+    });
+  }
+  function makePdf(list, lvl){
     return pdflib().then(function(L){
       return L.PDFDocument.create().then(function(out){
         var chain = Promise.resolve();
-        list.forEach(function(p){ chain = chain.then(function(){ return libDoc(p.f); }).then(function(src){ return out.copyPages(src, [p.i]); }).then(function(cp){ var pg = cp[0]; if(p.rot) pg.setRotation(L.degrees(((pg.getRotation().angle || 0) + p.rot) % 360)); out.addPage(pg); }); });
+        list.forEach(function(p){
+          chain = chain.then(function(){ return lvl ? hasText(p) : true; }).then(function(txt){
+            if(!txt) return addRaster(out, p, PZ[lvl]);
+            return libDoc(p.f).then(function(src){ return out.copyPages(src, [p.i]); }).then(function(cp){ var pg = cp[0]; if(p.rot) pg.setRotation(L.degrees(((pg.getRotation().angle || 0) + p.rot) % 360)); out.addPage(pg); });
+          });
+        });
         return chain.then(function(){ return out.save(); });
       });
+    });
+  }
+  function kb(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
+  function makeOut(list){
+    var lvl = +(opt.pz || 0);
+    if(!lvl) return makePdf(list, 0).then(function(b){ return {b: b, note: ""}; });
+    return Promise.all([makePdf(list, 0), makePdf(list, lvl)]).then(function(r){
+      var base0 = r[0].length, small = r[1].length;
+      if(small >= base0) return {b: r[0], note: " · 줄일 그림 쪽이 없어서 그대로 (" + kb(base0) + ")"};
+      return {b: r[1], note: " · " + kb(base0) + " → " + kb(small) + " (" + Math.round((1 - small / base0) * 100) + "% 줄임)"};
     });
   }
   function pngOf(p){
@@ -378,7 +410,7 @@
     var L = a === "merge" ? PAGES : selPages(), lbl = btn.textContent; btn.disabled = true; btn.textContent = "만드는 중…";
     var done = function(){ btn.disabled = false; btn.textContent = lbl; };
     var job;
-    if(a === "merge" || a === "pick") job = makePdf(L).then(function(b){ TT.util.download(base1() + (a === "pick" ? "_고른쪽" : "") + "_" + stamp() + ".pdf", new Blob([b], {type: "application/pdf"})); TT.ui.toast("PDF를 만들었어요 — " + L.length + "쪽"); });
+    if(a === "merge" || a === "pick") job = makeOut(L).then(function(r){ TT.util.download(base1() + (a === "pick" ? "_고른쪽" : "") + "_" + stamp() + ".pdf", new Blob([r.b], {type: "application/pdf"})); TT.ui.toast("PDF를 만들었어요 — " + L.length + "쪽" + r.note); });
     else if(a === "split"){
       var out = [], ch = Promise.resolve();
       L.forEach(function(p, k){ ch = ch.then(function(){ return makePdf([p]); }).then(function(b){ out.push({name: "page_" + n3(k + 1) + ".pdf", data: new Uint8Array(b)}); }); });
