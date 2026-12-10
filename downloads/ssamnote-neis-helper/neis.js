@@ -109,15 +109,22 @@
       return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && r.top >= c.bottom - 6 && r.top < c.bottom + 500; }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
-    const scroller = () => { let sc = items()[0]; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; return sc; };
-    press(btn); await sleep(350);
-    if (!items().length) { press(btn); await sleep(350); }
-    const top0 = scroller(); if (top0) { top0.scrollTop = 0; top0.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(250); }   // 목록은 지금 고른 항목 쪽에서 열리므로 맨 위로 먼저
-    it = find();
-    for (let k = 0; k < 8 && !it; k++) {   // 목록이 길면 아래로 밀어 가며 찾음
-      const any = items()[0]; let sc = any; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
-      if (!sc) break; const before = sc.scrollTop; sc.scrollTop += Math.max(40, sc.clientHeight - 20); sc.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(200); it = find(); if (sc.scrollTop === before) break;
+    /* 목록 밀기: 스크롤 가능한 위쪽 칸의 scrollTop을 바꾸고, 마우스 휠 신호도 함께 보냄 (나이스 목록이 어느 쪽이든 따라오게) */
+    const sig = () => items().map(e => txt(e) + Math.round(e.getBoundingClientRect().top)).join('|');
+    const nudge = async dy => {
+      const e0 = items()[0]; if (!e0) return false; const before = sig(); let n = e0;
+      while (n && n !== document.body) { if (n.scrollHeight > n.clientHeight + 4) { n.scrollTop = Math.max(0, n.scrollTop + dy); n.dispatchEvent(new Event('scroll', { bubbles: true })); } n = n.parentElement; }
+      e0.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true, view: window })); await sleep(220);
+      return sig() !== before;
+    };
+    press(btn); await sleep(400);
+    if (!items().length) { press(btn); await sleep(400); }
+    for (let k = 0; k < 14; k++) {   // ① 맨 위(출석)가 보일 때까지 위로
+      const first = items().sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
+      if (first && txt(first) === '출석') break; if (!(await nudge(-120))) break;
     }
+    it = find();
+    for (let k = 0; k < 14 && !it; k++) { if (!(await nudge(100))) break; it = find(); }   // ② 아래로 내리며 찾기
     if (!it) { const seen = items().map(e => txt(e)).filter((v, i, a) => a.indexOf(v) === i).join('/'); throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요 (보이는 목록: ' + (seen || '없음') + ')'); }
     press(it); await sleep(250); await closeOverlay();
     if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');
