@@ -397,10 +397,10 @@
   function stgSelRow(v, D){                                              // 반별 탭: 드롭다운으로 반 고르기 (내 수업 탭에서도 같은 높이를 비워 크기가 안 변하게)
     if(v !== "cls") return '<div class="stgSel off"><span>내가 들어가는 수업 · 이번 주</span></div>';
     if(!D || !D.L) return '<div class="stgSel off"><span>전체 선생님 시간표를 넣으면 반을 고를 수 있어요 · <a href="apps/setup/">넣으러 가기</a></span></div>';
-    var o = function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + clsLabel(x) + (x === D.hr ? " (담임)" : "") + "</option>"; };
+    var o = function(x){ return '<option value="' + x + '"' + (x === D.c ? " selected" : "") + ">" + clsLabel(x) + "" + "</option>"; };
     var h = '<div class="stgSel"><label><span>반</span><select data-clsel aria-label="반 고르기">';
-    var mine1 = D.my || []; if(mine1.length) h += '<optgroup label="내가 들어가는 반">' + mine1.map(o).join("") + "</optgroup>";
-    [1, 2, 3].forEach(function(g){ var G = D.L.filter(function(x){ return Math.floor(x / 100) === g; }); if(G.length) h += '<optgroup label="' + g + '학년">' + G.map(o).join("") + "</optgroup>"; });
+    var hr1 = D.hr && D.L.indexOf(D.hr) >= 0 ? D.hr : 0; if(hr1) h += '<optgroup label="담임 반">' + o(hr1) + "</optgroup>";
+    [1, 2, 3].forEach(function(g){ var G = D.L.filter(function(x){ return Math.floor(x / 100) === g && x !== hr1; }); if(G.length) h += '<optgroup label="' + g + '학년">' + G.map(o).join("") + "</optgroup>"; });
     return h + "</select></label></div>";
   }
   function stgDayList(){                                                // 팝업: 고른 날 일정 · 이번 주

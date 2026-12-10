@@ -227,7 +227,7 @@
   function rowsHTML(L){ L.forEach(function(x){ if(S.rows.indexOf(x) < 0) S.rows.push(x); }); return '<ul class="stgList">' + L.map(function(x){ return row(x, S.rows.indexOf(x)); }).join("") + "</ul>"; }
   function head(icn, t, sub, right){ return '<div class="stgWh"><span class="ic">' + ic(icn, 20) + "</span><h3>" + esc(t) + (sub ? " <small>" + esc(sub) + "</small>" : "") + "</h3>" + (right || "") + "</div>"; }
 
-  function dens(n){ var sh = window.innerHeight < 820; return n > 34 || (sh && n > 20) ? " d2" : n > 20 || (sh && n > 12) ? " d1" : ""; }       // 학생이 많으면 칸을 줄여 한 화면에 (스크롤 없이)
+  function dens(n){ var sh = window.innerHeight < 820; return n > 36 || (sh && n > 28) ? " d2" : n > 24 || (sh && n > 16) ? " d1" : ""; }       // 학생이 많으면 칸을 줄여 한 화면에 (스크롤 없이)
   function paneAttend(M){
     var h = homeCls();
     if(!h) return head("homeroom", "우리 반 출결") + '<div class="stgEmpty"><p>학급 명렬표를 넣으면 여기서 바로 출결을 눌러요.</p>' + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
@@ -358,10 +358,16 @@
     var lockBar = S.lock && b && !offDay ? '<button type="button" class="stgFollow" data-stg="follow">● 지금 시간으로</button>' : "";
     html = '<div class="stg" data-mode="' + mode + '">' + '<div class="stgTlW">' + tl + tlNote + lockBar + "</div>"
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
-    if(S.last === html && host.firstChild) return;
+    if(S.last === html && host.firstChild){ syncTop(host); return; }
     S.last = html; var keep = host.querySelector(".stgW"), sy = keep ? keep.scrollTop : 0;
     host.innerHTML = html; var w2 = host.querySelector(".stgW"); if(w2 && sy) w2.scrollTop = sy;
+    syncTop(host);
   }
+  function syncTop(host){                                                // 오른쪽 칸(시간표·달력) 윗선을 시간 흐름 윗선에 맞춤
+    var t = host && host.querySelector(".stgTlW"); if(!t) return;
+    var y = Math.round(t.getBoundingClientRect().top); if(y > 0 && y < 300) document.documentElement.style.setProperty("--stg-top", y + "px");
+  }
+  window.addEventListener("resize", function(){ var h = document.querySelector(".sbStgRoot"); if(h) syncTop(h); });
 
   /* ── 누르기 ── */
   function setGuide(fn){ var G = TT.store.get("tt_guide_v1", null); if(!G || typeof G !== "object") G = {v: 1, att: {}, meta: {}, settings: {}}; G.att = G.att || {}; G.meta = G.meta || {}; G.settings = G.settings || {}; fn(G); return TT.store.set("tt_guide_v1", G); }
