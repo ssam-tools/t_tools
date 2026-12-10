@@ -7,7 +7,7 @@
   "use strict";
   if(!window.TT || window.TT_STAGE) return;
   var R = document.documentElement, ART = window.TT_SBART, DOW = "일월화수목금토";
-  var S = {sel: "", lock: 0, pick: {}, sc: 0, kw: [], cls: 0, fns: [], rows: [], last: ""};
+  var S = {sel: "", lock: 0, pick: {}, sc: 0, kw: [], cls: 0, fns: [], rows: [], last: "", am: "L", lk: "ls", ek: "es", rk: "ok", gk: ""};
   var SK = "tt_stage_v1";
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -81,8 +81,16 @@
   function clsRoster(cc){ try{ return TT.roster.classes().filter(function(x){ return +x.grade * 100 + +x.cls === +cc && x.students.length; })[0] || null; }catch(e){ return null; } }
   function maskOn(){ var G = guide(); return !!(G && G.settings && G.settings.mask); }
   function nm(n){ n = String(n || ""); return maskOn() && n ? n[0] + "○".repeat(Math.max(1, n.length - 1)) : n; }
-  function kindOf(r){ return !r ? "" : r.t === "L" ? (r.o ? "R" : "L") : (r.k === "ok" || r.k === "early") ? "R" : "A"; }
-  var KN = {L: "지각", A: "결석", R: "인정"};
+  /* v2.146 출결 묶음 (shared/attkind.js): U 무단지각 · L 지각 · E 조퇴 · A 결석 · R 인정 */
+  function kindOf(r){ return window.TT_ATT ? TT_ATT.group(r) : (!r ? "" : r.t === "L" ? (r.o ? "R" : r.k ? "L" : "U") : r.t === "E" ? "E" : (r.k === "ok" || r.k === "early") ? "R" : "A"); }
+  var KN = {U: "무단지각", L: "지각", E: "조퇴", A: "결석", R: "인정"};
+  function attLabel(r){ return window.TT_ATT ? TT_ATT.SHORT[TT_ATT.kind(r)] : KN[kindOf(r)]; }
+  function neisOk(td){ var G = guide(), o = G && G.neis && G.neis[td]; return o && o.ok ? o.ok.map(String) : []; }
+  function neisLeft(){ var T = attToday(), ok = neisOk(ymd(new Date())), h = homeCls(), by = {}; if(h) h.students.forEach(function(s){ by[String(s.no)] = 1; });
+    return Object.keys(T).filter(function(no){ return by[no] && kindOf(T[no]) && ok.indexOf(no) < 0; }).length; }
+  var GK0 = ["생활", "학습", "복장", "휴대폰", "교우관계", "진로", "칭찬👍", "기타"];
+  function gkinds(){ var G = guide(), k = G && G.settings && G.settings.gkinds; return Array.isArray(k) && k.length ? k : GK0; }
+  function gdToday(){ var G = guide(), td = ymd(new Date()); return ((G && G.gd) || []).filter(function(g){ return g.date === td; }); }
   function attToday(){ var G = guide(), td = ymd(new Date()); return (G && G.att && G.att[td]) || {}; }
   function inboxDue(){
     var o = TT.store.get("tt_inbox_v1", null), L = o && o.cache && Array.isArray(o.cache.items) ? o.cache.items.filter(function(x){ return !x.done; }) : [], td = ymd(new Date());
@@ -96,7 +104,7 @@
     var h = homeCls(), T = attToday(), my = myData(), td = ymd(new Date()), by = {}, out = [];
     if(h) h.students.forEach(function(s){ by[String(s.no)] = s; });
     Object.keys(T).forEach(function(no){ var k = kindOf(T[no]); if(!k) return; var s = by[no];
-      out.push({no: +no, name: s ? s.name : "", k: k, key: td + "|" + no, done: !!((my.nei || {})[td + "|" + no])}); });
+      out.push({no: +no, name: s ? s.name : "", k: k, key: td + "|" + no, done: !!((my.nei || {})[td + "|" + no]) || neisOk(td).indexOf(no) >= 0}); });
     return out.sort(function(a, b){ return a.no - b.no; });
   }
   function neiText(L){ var h = homeCls(), td = new Date(); return (h ? h.name + " " : "") + (td.getMonth() + 1) + "/" + td.getDate() + " 출결\n" + L.map(function(x){ return x.no + "번 " + x.name + " " + KN[x.k]; }).join("\n"); }
@@ -120,9 +128,10 @@
       return '<li><div class="' + c + '">' + inner + "</div></li>";
     }).join("") + "</ol>";
   }
-  function missHTML(B){
+  function missHTML(B, mode){
     if(!B) return "";
-    var ch = (B.miss || []).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; });
+    var nl = mode && /^(les|free|end|post)$/.test(mode) ? neisLeft() : 0;
+    var ch = (nl ? ['<a class="chip" href="apps/tardy/?tab=neis" title="나이스 출결 미리보기·넣기">나이스 출결 ' + nl + "</a>"] : []).concat((B.miss || []).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; }));
     [B.room, B.due].forEach(function(x){ if(x) ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     (B.ask || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     return '<div class="stgMiss"><span class="k">놓친 것</span><span class="v">' + (ch.length ? ch.join("") : '<span class="ok">없어요 ✓</span>') + "</span></div>";
@@ -180,11 +189,11 @@
     }else if(mode === "end"){
       var tf = tmrFirst(), bg = H.tasks.filter(function(x){ return x.kind === "bag"; });
       o.lab = "종례 · " + timeTxt; o.head = "종례 때 전할 말을 마지막으로 확인해요";
-      o.sub = "오늘 일을 마무리하고, 나이스에 넣을 것을 챙겨요.";
+      o.sub = "오늘을 돌아보며, 지도할 일은 오른쪽에서 바로 남겨요.";
       o.steps = [bg.length ? {h: "전달사항 " + bg.length + "개", s: bg.slice(0, 2).map(function(x){ return x.t; }).join(" · ")} : {h: "전달사항이 없어요", s: ""},
         tf.first ? {h: "내일(" + DOW[tf.d.getDay()] + ") 1교시 " + lbl(tf.first.cls, tf.first.code) + (tf.first.subj ? " " + tf.first.subj : ""), s: tf.first.t + " 시작"} : null,
         {h: H.tasks.length ? "남은 일 " + H.tasks.length + "개" : "남은 일이 없어요", s: urg.length ? "오늘 꼭: " + urg[0].t : "", hot: urg.length > 0},
-        neiLines().filter(function(x){ return !x.done; }).length ? {h: "나이스 입력 기다리는 것 " + neiLines().filter(function(x){ return !x.done; }).length + "건", s: "오른쪽에서 복사해요"} : null];
+        (function(){ var n = gdToday().length; return {h: n ? "오늘 지도 " + n + "건" : "오늘 지도한 일 남기기", s: n ? "더 있으면 오른쪽에서 이름을 눌러요" : "오른쪽에서 이름을 누르면 바로 기록돼요"}; })()];
     }else if(mode === "post"){
       var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, tc = jTaughtCount(td), nc = noteCount(td), G = guide(), done = !!(G && G.meta && G.meta[td] && G.meta[td].d);
       o.lab = "일과 후"; o.head = "오늘도 수고하셨어요";
@@ -213,7 +222,7 @@
     return '<section class="stgB m-' + mode + '" aria-label="쌤비 브리핑"><header class="stgBh"><button type="button" class="owl" data-stg="owl" title="쌤비 — 말로 기록 (Alt+B)" aria-label="쌤비 열기">' + owl + "</button>"
       + '<div><span class="stgLab">' + esc(o.lab) + '</span><h2>' + esc(o.head) + "</h2></div></header>"
       + (o.sub ? '<p class="stgSub">' + esc(o.sub) + "</p>" : "") + (o.acts.length ? '<div class="stgAct">' + o.acts.join("") + "</div>" : "")
-      + stepsHTML(o.steps) + tip + (sh ? '<div class="stgShort">' + sh + "</div>" : "") + (o.miss ? missHTML(B) : "") + "</section>";
+      + stepsHTML(o.steps) + tip + (sh ? '<div class="stgShort">' + sh + "</div>" : "") + (o.miss ? missHTML(B, mode) : "") + "</section>";
   }
   function askHTML(B, P){                                               // 한 줄 입력 확인("3번 지각") · 듣는 중 — 쌤비가 그대로 말함
     var acts = (B.acts || []).map(function(a){ return '<button type="button" class="stgBtn' + (a[1] ? " p" : "") + '" data-stg="bact" data-i="' + a[3] + '">' + esc(a[0]) + "</button>"; }).join("");
@@ -232,19 +241,20 @@
   function head(icn, t, sub, right){ return '<div class="stgWh"><span class="ic">' + ic(icn, 20) + "</span><h3>" + esc(t) + (sub ? " <small>" + esc(sub) + "</small>" : "") + "</h3>" + (right || "") + "</div>"; }
 
   function dens(n){ var sh = window.innerHeight < 820; return n > 36 || (sh && n > 28) ? " d2" : n > 24 || (sh && n > 16) ? " d1" : ""; }       // 학생이 많으면 칸을 줄여 한 화면에 (스크롤 없이)
-  function paneAttend(M){
+  function paneAttend(M){                                               // v2.146 조회: 출결 탭과 같은 4버튼(지각·조퇴·결석·인정) → 이름 누르면 같은 창
     var h = homeCls();
     if(!h) return head("homeroom", "우리 반 출결") + '<div class="stgEmpty"><p>학급 명렬표를 넣으면 여기서 바로 출결을 눌러요.</p>' + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
-    var T = attToday(), G = guide(), td = M.td, done = !!(G && G.meta && G.meta[td] && G.meta[td].d), n = h.students.length, c = {L: 0, A: 0, R: 0};
+    var T = attToday(), G = guide(), td = M.td, done = !!(G && G.meta && G.meta[td] && G.meta[td].d), n = h.students.length, c = {U: 0, L: 0, E: 0, A: 0, R: 0};
     var sts = h.students.slice().sort(function(a, b){ return a.no - b.no; });
-    var tiles = sts.map(function(s){ var k = kindOf(T[String(s.no)]); if(k) c[k]++;
-      return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + KN[k] : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + KN[k] + "</u>" : "") + "</button>"; }).join("");
-    var nei = neiLines().filter(function(x){ return !x.done; });
+    var tiles = sts.map(function(s){ var r = T[String(s.no)], k = kindOf(r); if(k) c[k]++;
+      return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + attLabel(r) : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + esc(k === "U" ? "무단" : attLabel(r)) + "</u>" : "") + "</button>"; }).join("");
+    var am = S.am || "L", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["L", "E", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
+    var tot = c.U + c.L + c.E + c.A + c.R;
     return head("homeroom", "우리 반 출결", h.name + " · " + n + "명", '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
-      + '<p class="stgHint">이름을 누르면 지각 → 결석 → 출석 순으로 바뀌어요.</p>'
+      + modes
       + '<div class="stgGrid' + dens(n) + '">' + tiles + "</div>"
-      + '<div class="stgFoot"><span class="stgCnt">출석 <b>' + (n - c.L - c.A - c.R) + "</b> · 지각 <b>" + c.L + "</b> · 결석 <b>" + c.A + "</b>" + (c.R ? " · 인정 <b>" + c.R + "</b>" : "") + "</span>"
-      + '<span class="r">' + (nei.length ? '<button type="button" class="stgBtn" data-stg="neicopy">나이스 입력 ' + nei.length + "건 복사</button>" : "")
+      + '<div class="stgFoot"><span class="stgCnt">출석 <b>' + (n - tot) + "</b>" + ["L", "E", "A", "R", "U"].map(function(x){ return c[x] ? " · " + KN[x] + " <b>" + c[x] + "</b>" : ""; }).join("") + "</span>"
+      + '<span class="r"><a class="stgBtn" href="apps/tardy/?tab=neis">나이스 미리보기</a>'
       + '<button type="button" class="stgBtn' + (done ? "" : " p") + '" data-stg="attdone">' + (done ? "✔ 출결 마침 (누르면 취소)" : "출결 끝났어요") + "</button></span></div>";
   }
   function paneLesson(M, b){
@@ -277,12 +287,22 @@
     return h + '<div class="stgFoot"><span class="stgCnt">' + (H.gone ? "치운 것 " + H.gone + "개" : "") + '</span><span class="r"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></span></div>';
   }
   function paneEnd(M, H){
-    var td = M.td, urg = H.tasks.filter(function(x){ return x.kind !== "bag"; }), bag = H.tasks.filter(function(x){ return x.kind === "bag"; }), nei = neiLines();
+    var td = M.td, urg = H.tasks.filter(function(x){ return x.kind !== "bag"; }), bag = H.tasks.filter(function(x){ return x.kind === "bag"; });
     var h = head("alarm", "오늘 마감", "종례 전");
-    h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg.slice(0, 4)) : '<p class="stgNone">오늘 할 일을 모두 끝냈어요 ✓</p>') + "</div>";
-    h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag.slice(0, 3)) : '<p class="stgNone">전할 말이 없어요.</p>') + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
-    h += neiHTML(nei);
+    h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg.slice(0, 2)) : '<p class="stgNone">오늘 할 일을 모두 끝냈어요 ✓</p>') + "</div>";
+    h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag.slice(0, 2)) : "") + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
+    h += gdHTML();
     return h;
+  }
+  function gdHTML(){                                                    // v2.146 종례: 오늘 지도 — 하루를 돌아보며 이름을 누르면 바로 기록 (출결·결석계 ⚡ 지도와 같은 자료)
+    var hc = homeCls(); if(!hc) return "";
+    var K = gkinds(); if(K.indexOf(S.gk) < 0) S.gk = K[0];
+    var day = gdToday(), by = {}; day.forEach(function(g){ (by[g.sid] = by[g.sid] || []).push(g.kind.replace("👍", "")); });
+    var sts = hc.students.slice().sort(function(a, b){ return a.no - b.no; });
+    var tiles = sts.map(function(s){ var L = by[String(s.no)] || [];
+      return '<button type="button" class="stgSt' + (L.length ? " g1" : "") + '" data-stg="gd" data-no="' + s.no + '" title="' + esc(L.length ? "오늘 지도: " + L.join(", ") : "누르면 " + S.gk + " 지도 기록") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (L.length ? "<u>⚡" + (L.length > 1 ? L.length : "") + "</u>" : "") + "</button>"; }).join("");
+    return '<div class="stgGrp"><h4>오늘 지도 <small>' + day.length + '</small> <span class="stgGdH">누르면 바로 기록 · 길게 누르면 메모 · <a href="apps/tardy/?tab=guide">기록 보기</a></span></h4><div class="stgMode sm" role="group" aria-label="지도 종류">' + K.map(function(k){ return '<button type="button" class="m-g" data-stg="gk" data-k="' + esc(k) + '" aria-pressed="' + (S.gk === k) + '">' + esc(k) + "</button>"; }).join("") + "</div>"
+      + '<div class="stgGrid gd d2">' + tiles + "</div></div>";
   }
   function neiHTML(nei){
     var left = nei.filter(function(x){ return !x.done; });
@@ -302,13 +322,12 @@
   }
   var WRAP = ["책상·칠판 정리", "창문·전등 확인", "내일 준비물 챙기기"];
   function panePost(M, H){
-    var my = myData(), td = M.td, J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, tf = tmrFirst(), nei = neiLines();
+    var my = myData(), td = M.td, J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, tf = tmrFirst();
     var h = head("check", "퇴근 정리", "내일을 위한 마무리");
     h += '<div class="stgGrp"><h4>내일 1교시</h4><p class="stgBig">' + (tf.first ? DOW[tf.d.getDay()] + "요일 " + esc(lbl(tf.first.cls, tf.first.code)) + (tf.first.subj ? " " + esc(tf.first.subj) : "") + " · " + esc(tf.first.t) : "내일은 수업이 없어요") + "</p></div>";
     var L = H.tasks.slice(0, 3);
     h += '<div class="stgGrp"><h4>못 끝낸 일 <small>' + H.tasks.length + "</small></h4>" + (L.length ? rowsHTML(L) : '<p class="stgNone">모두 끝냈어요 ✓</p>')
       + (L.some(function(x){ return x.kind === "todo"; }) ? '<div class="stgInl"><button type="button" class="stgBtn" data-stg="tomorrow">내일로 넘기기</button></div>' : "") + "</div>";
-    if(nei.length) h += neiHTML(nei);
     h += '<div class="stgGrp"><h4>마무리 체크</h4><ul class="stgNei">' + WRAP.map(function(w, i){ var key = td + "|" + i, d = !!((my.wrap || {})[key]);
       return '<li class="' + (d ? "done" : "") + '"><button type="button" class="ck' + (d ? " on" : "") + '" data-stg="wrap" data-key="' + key + '" aria-pressed="' + d + '" aria-label="' + w + '"></button><span class="tx"><b>' + w + "</b></span></li>"; }).join("") + "</ul></div>";
     if(J) h += '<div class="stgFoot"><span class="stgCnt">이번 달 도장 <b>' + J.monthStamps() + '</b>개</span><span class="r"><button type="button" class="stgBtn p" data-stg="stamp">' + (J.stamped() ? "오늘 도장 보기" : "도장 찍고 퇴근!") + "</button></span></div>";
@@ -381,6 +400,85 @@
   }
   window.addEventListener("resize", function(){ var h = document.querySelector(".sbStgRoot"); if(h) syncTop(h); });
 
+  /* ── v2.146 출결 창 (조회) · 지도 (종례) ── */
+  var SUBK = {L: [["ls", "질병지각"], ["le", "기타지각"]], E: [["es", "질병조퇴"], ["ee", "기타조퇴"], ["eu", "미인정조퇴"]], R: [["ok", "인정결"], ["early", "인정조퇴"], ["late", "인정지각"]]};
+  var MC = {U: "#C26A12", L: "#2A3A52", E: "#2F6F9E", A: "#B3261E", R: "#5E3B87"};
+  function stuOf(no){ var h = homeCls(); return h ? h.students.filter(function(s){ return String(s.no) === String(no); })[0] : null; }
+  function prevDay(td){ var d = new Date(td.replace(/-/g, "/")); do{ d.setDate(d.getDate() - 1); }while(d.getDay() === 0 || d.getDay() === 6); return ymd(d); }
+  function attTap(no){
+    if(!window.TT_ATT) return;
+    var A = TT_ATT, td = ymd(new Date()), cur = attToday()[no], g = kindOf(cur), m = S.am || "L";
+    if(g === m){ var keep = JSON.parse(JSON.stringify(cur)); setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; });
+      TT.ui.toast(no + "번 " + KN[m] + " 기록을 지웠어요", function(){ setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = keep; }); refresh(); }); refresh(); return; }
+    var kk = m === "A" ? "sick" : m === "L" ? S.lk : m === "E" ? S.ek : S.rk, G0 = guide(), pv = G0 && G0.att && G0.att[prevDay(td)] && G0.att[prevDay(td)][no];
+    var nr = A.make(kk, pv && A.kind(pv) === kk ? pv : null);         // 어제도 같은 구분이면 사유·증빙을 이어 씀
+    if(m === "L" || m === "E" || kk === "early" || kk === "late") nr.p = A.guessP(kk === "early" ? "E" : kk === "late" ? "L" : m, td);   // 지금 시각으로 교시
+    setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = nr; });
+    attPop(no);
+  }
+  function popClose(){ var b = document.querySelector(".stgPopBg"); if(b) b.remove(); document.removeEventListener("keydown", popKey); refresh(); }
+  function popKey(e){ if(e.key === "Escape") popClose(); }
+  function attPop(no){
+    var A = TT_ATT, td = ymd(new Date()), st = stuOf(no), bg = document.querySelector(".stgPopBg");
+    if(bg) bg.remove(); bg = document.createElement("div"); bg.className = "stgPopBg"; document.body.appendChild(bg);
+    document.addEventListener("keydown", popKey);
+    function cur(){ return attToday()[no]; }
+    function put(fn){ setGuide(function(G){ var T = G.att[td] = G.att[td] || {}; if(T[no]) T[no] = fn(T[no]) || T[no]; }); }
+    function draw(){
+      var r = cur(); if(!r){ popClose(); return; }
+      var k = A.kind(r), g = A.group(r), d0 = new Date(), mc = MC[g], h = "";
+      h += '<div class="hd"><div><h3>' + esc(nm(st ? st.name : "")) + "<small>" + no + '번</small></h3><div class="sub">' + (d0.getMonth() + 1) + "/" + d0.getDate() + "(" + DOW[d0.getDay()] + ") · " + KN[g] + ' · 나이스: ' + esc(A.NEIS[k]) + '</div></div><button type="button" class="stgBtn" data-pp="close">닫기</button></div>';
+      if(SUBK[g]) h += "<label>" + KN[g] + ' 구분</label><div class="sg" style="--mc:' + mc + '">' + SUBK[g].map(function(x){ return '<button type="button" data-pp="sub" data-k="' + x[0] + '" aria-pressed="' + (k === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+      var isL = g === "L" || g === "U" || k === "late", isE = g === "E" || k === "early";
+      if(isL || isE){
+        var ps = isE ? [1, 2, 3, 4, 5, 6, 7, 8] : k === "late" ? [1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
+        h += "<label>" + (isE ? "몇 교시부터 조퇴했나요?" : g === "U" ? "늦은 교시" : "몇 교시까지 지각했나요?") + " <small>" + (r.p != null ? "→ 나이스: " + esc(A.cellText(r, td)) : "") + '</small></label><div class="sg" style="--mc:' + mc + '">'
+          + ps.map(function(n){ return '<button type="button" data-pp="p" data-p="' + n + '" aria-pressed="' + (r.p != null && +r.p === n) + '">' + (n === 0 ? "조회" : n === 8 ? "종례" : n) + "</button>"; }).join("") + "</div>";
+      }
+      var RS = g === "U" ? ["늦잠", "교통·이동", "가정 사정", "기타"] : A.REASON[g] || [];
+      h += "<label>" + (g === "R" ? "인정" : KN[g]) + ' 사유 <small>(나이스 사유 칸 · 결석신고서에 그대로)</small></label><input type="text" data-pp="r" maxlength="40" value="' + esc(r.r || "") + '" placeholder="골라도 되고 적어도 돼요">'
+        + '<div class="ch">' + RS.map(function(x){ return '<button type="button" data-pp="rc" data-v="' + esc(x) + '" aria-pressed="' + (r.r === x) + '">' + esc(x) + "</button>"; }).join("") + "</div>";
+      if(g !== "U") h += '<label>증빙 서류</label><div class="ch">' + A.EVID.map(function(x){ return '<button type="button" data-pp="ev" data-v="' + esc(x) + '" aria-pressed="' + (r.ev === x) + '">' + esc(x) + "</button>"; }).join("") + "</div>";
+      h += '<div class="ft"><button type="button" class="stgBtn" data-pp="del">지우기</button><button type="button" class="stgBtn p" data-pp="close">확인</button></div>';
+      var focus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-pp") === "r";
+      bg.innerHTML = '<div class="stgPop" role="dialog" aria-modal="true" aria-label="출결 입력">' + h + "</div>";
+      var inp = bg.querySelector('[data-pp="r"]'); if(inp && (focus || !r.r)) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }
+    bg.addEventListener("click", function(e){
+      if(e.target === bg){ popClose(); return; }
+      var b = e.target.closest("[data-pp]"); if(!b) return; var a = b.getAttribute("data-pp");
+      if(a === "close"){ popClose(); return; }
+      if(a === "del"){ setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; }); popClose(); return; }
+      if(a === "sub"){ var nk = b.getAttribute("data-k"), g2 = A.group(A.make(nk)); if(g2 === "L") S.lk = nk; else if(g2 === "E") S.ek = nk; else S.rk = nk;
+        put(function(r){ var n = A.make(nk, r); if(n.p == null && (g2 === "L" || g2 === "E" || nk === "early" || nk === "late")) n.p = A.guessP(nk === "early" ? "E" : nk === "late" ? "L" : g2, td); if(nk === "late" && !n.p) n.p = 1; return n; }); draw(); return; }
+      if(a === "p"){ put(function(r){ r.p = +b.getAttribute("data-p"); }); draw(); return; }
+      if(a === "rc"){ var v = b.getAttribute("data-v"); put(function(r){ if(r.r === v) delete r.r; else r.r = v; }); draw(); return; }
+      if(a === "ev"){ var v2 = b.getAttribute("data-v"); put(function(r){ r.ev = r.ev === v2 ? "" : v2; }); draw(); return; }
+    });
+    bg.addEventListener("input", function(e){ if(e.target.getAttribute("data-pp") === "r"){ var v = e.target.value.trim().slice(0, 40); put(function(r){ if(v) r.r = v; else delete r.r; }); } });
+    bg.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target.getAttribute("data-pp") === "r") popClose(); });
+    draw();
+  }
+  function gdAdd(no, memo){                                              // 출결·결석계 ⚡ 지도와 같은 자료 (tt_guide_v1.gd)
+    var st = stuOf(no), td = ymd(new Date()), d = new Date(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind = S.gk || gkinds()[0];
+    setGuide(function(G){ G.gd = Array.isArray(G.gd) ? G.gd : []; G.gd.push({id: id, sid: String(no), date: td, time: pad(d.getHours()) + ":" + pad(d.getMinutes()), kind: kind, how: "개별", memo: memo || "", grp: "", created: Date.now()}); });
+    TT.ui.toast((st ? nm(st.name) : no + "번") + " · " + kind + " 지도" + (memo ? " (메모)" : "") + " 기록", function(){ setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return g.id !== id; }); }); refresh(); });
+    refresh();
+  }
+  function gdMemo(no){                                                  // 길게 누르기: 한 줄 메모와 함께 기록
+    var st = stuOf(no), bg = document.createElement("div"), kind = S.gk || gkinds()[0]; bg.className = "stgPopBg"; document.body.appendChild(bg);
+    bg.innerHTML = '<div class="stgPop" role="dialog" aria-modal="true" aria-label="지도 메모"><div class="hd"><div><h3>⚡ ' + esc(nm(st ? st.name : "")) + "<small>" + no + '번</small></h3><div class="sub">' + esc(kind) + ' 지도 · 한 줄 메모</div></div></div>'
+      + '<input type="text" data-pp="m" maxlength="120" placeholder="예: 수업 중 휴대폰 사용, 보관함에 맡김"><div class="ft"><button type="button" class="stgBtn" data-pp="x">취소</button><button type="button" class="stgBtn p" data-pp="ok">저장</button></div></div>';
+    var inp = bg.querySelector("input"); inp.focus();
+    function done(save){ var v = inp.value.trim(); bg.remove(); if(save) gdAdd(no, v); }
+    bg.addEventListener("click", function(e){ if(e.target === bg) done(false); var b = e.target.closest("[data-pp]"); if(!b) return; done(b.getAttribute("data-pp") === "ok"); });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") done(true); if(e.key === "Escape") done(false); });
+  }
+  var gPress = null;
+  document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' [data-stg="gd"]'); if(!b) return; S.gLong = false; clearTimeout(gPress); gPress = setTimeout(function(){ S.gLong = true; gdMemo(b.getAttribute("data-no")); }, 550); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(gPress); }, true); });
+  var HOSTSEL0 = "#sbHome";
+
   /* ── 누르기 ── */
   function setGuide(fn){ var G = TT.store.get("tt_guide_v1", null); if(!G || typeof G !== "object") G = {v: 1, att: {}, meta: {}, settings: {}}; G.att = G.att || {}; G.meta = G.meta || {}; G.settings = G.settings || {}; fn(G); return TT.store.set("tt_guide_v1", G); }
   function refresh(){ S.last = ""; window.dispatchEvent(new Event("tt-home-change")); }
@@ -401,13 +499,10 @@
     if(k === "add"){ if(window.TT_FIND) TT_FIND.open("할 일: "); return; }
     if(k === "bagadd"){ if(window.TT_FIND) TT_FIND.open("종례: "); return; }
     if(k === "mask"){ var on0 = !maskOn(); setGuide(function(G){ G.settings.mask = on0; }); refresh(); return; }
-    if(k === "att"){
-      var no = el.getAttribute("data-no"), cur = (attToday() || {})[no], kk = kindOf(cur);
-      if(kk === "R"){ TT.ui.toast("인정 기록은 출결 화면에서 바꿔요."); return; }
-      var before = cur ? JSON.parse(JSON.stringify(cur)) : null;
-      setGuide(function(G){ var T = G.att[td] = G.att[td] || {}; if(!cur) T[no] = {t: "L"}; else if(kk === "L") T[no] = {t: "A", k: "sick"}; else delete T[no]; });
-      refresh(); return;
-    }
+    if(k === "am"){ S.am = el.getAttribute("data-m"); refresh(); return; }
+    if(k === "att"){ attTap(el.getAttribute("data-no")); return; }
+    if(k === "gk"){ S.gk = el.getAttribute("data-k"); refresh(); return; }
+    if(k === "gd"){ if(S.gLong){ S.gLong = false; return; } gdAdd(el.getAttribute("data-no"), ""); return; }
     if(k === "attdone"){ setGuide(function(G){ var m = G.meta[td] || {}; G.meta[td] = {d: !m.d}; }); refresh(); return; }
     if(k === "neicopy"){ var L = neiLines().filter(function(x){ return !x.done; }); if(!L.length) return; var tx = neiText(L);
       try{ navigator.clipboard.writeText(tx).then(function(){ TT.ui.toast("나이스에 넣을 " + L.length + "건을 복사했어요"); }, function(){ TT.ui.toast("복사하지 못했어요"); }); }catch(x2){ TT.ui.toast("복사하지 못했어요"); } return; }

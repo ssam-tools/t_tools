@@ -10,8 +10,10 @@
   if(!window.TT || TT.classroom) return;
   var nav = document.getElementById("mnav"); if(!nav) return;
   var KEYG = "tt_guide_v1", KEYQ = "tt_quick_v1";
-  var KINDS = [{k: "L", name: "지각", ic: "🕘"}, {k: "A", name: "결석", ic: "🤒"}, {k: "R", name: "인정결", ic: "📄"}];
-  var WHY = {L: ["늦잠", "교통·이동", "건강 문제", "가정 사정", "기타"], A: ["감기·몸살", "복통·장염", "두통", "병원 진료", "가정 사정", "연락 없음"], R: ["교외체험학습", "경조사", "법정 감염병", "학교 대표 활동", "기타 인정 사유"]};
+  /* v2.146 출결 구분 (shared/attkind.js): 무단지각(⚡지도) · 지각(질병) · 조퇴(질병) · 결석 · 인정결 — 교시는 지금 시각으로 */
+  var KINDS = [{k: "U", name: "무단", ic: "⏰"}, {k: "L", name: "지각", ic: "🕘"}, {k: "E", name: "조퇴", ic: "🚪"}, {k: "A", name: "결석", ic: "🤒"}, {k: "R", name: "인정결", ic: "📄"}];
+  var KN = {U: "무단지각", L: "질병지각", E: "질병조퇴", A: "결석", R: "인정결"}, KS = {U: "무", L: "지", E: "조", A: "결", R: "인"};
+  var WHY = {U: ["늦잠", "교통·이동", "가정 사정", "기타"], L: ["병원 진료", "두통·복통", "감기", "생리통", "가정 사정", "기타"], E: ["병원 진료", "두통·복통", "보건실 확인", "생리통", "가정 사정", "기타"], A: ["감기·몸살", "복통·장염", "두통", "병원 진료", "가정 사정", "연락 없음"], R: ["교외체험학습", "경조사", "법정 감염병", "학교 대표 활동", "기타 인정 사유"]};
   function isNew(){ return !document.documentElement.hasAttribute("data-mob"); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -48,7 +50,7 @@
     + ".qsh .nos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}"
     + ".qsh .nos button{font:inherit;min-height:52px;border:1px solid var(--line,#dde3ea);border-radius:12px;background:var(--t-field,#fbfcfd);color:var(--ink,#1d2733);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;min-width:0}"
     + ".qsh .nos button i{font-style:normal;font-size:17px;font-weight:800;line-height:1.1}.qsh .nos button small{font-size:11px;color:var(--sub,#667085);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}"
-    + ".qsh .nos button.L{background:#fff4e0;border-color:#e08a1e}.qsh .nos button.A{background:#fdeaea;border-color:#c0392b}.qsh .nos button.R{background:#e6f4ec;border-color:#1d7a4f}"
+    + ".qsh .nos button.U{background:#fff4e0;border-color:#e08a1e}.qsh .nos button.L{background:#e9edf3;border-color:#2a3a52}.qsh .nos button.E{background:#e6f0f7;border-color:#2f6f9e}.qsh .nos button.A{background:#fdeaea;border-color:#c0392b}.qsh .nos button.R{background:#e6f4ec;border-color:#1d7a4f}"
     + ".qsh .nos button sup{font-size:10px;font-weight:800}"
     + ".qsh .why{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px;border-radius:12px;background:var(--accent-soft,#e6f0fa)}"
     + ".qsh .why b{width:100%;font-size:14px}.qsh .why button{font:inherit;font-size:14px;font-weight:700;min-height:40px;border:1px solid var(--line,#dde3ea);border-radius:999px;background:var(--card,#fff);color:var(--ink,#1d2733);padding:0 13px;cursor:pointer}"
@@ -109,8 +111,9 @@
   /* ── 지각·결석: 구분 고르기(처음은 지각) → 번호 누르면 바로 저장 → 사유는 골라도 되고 안 골라도 됨 ── */
   var att = {kind: "L", last: null};
   function guide(){ var G = TT.store.get(KEYG, null); return G && typeof G === "object" ? G : null; }
-  function grp(r){ return !r ? "" : r.t === "L" ? (r.o ? "R" : "L") : (r.k === "ok" || r.k === "early") ? "R" : "A"; }
-  function mk(k, why){ var x = k === "L" ? {t: "L"} : k === "A" ? {t: "A", k: "sick"} : {t: "A", k: "ok"}; if(why) x.r = why; return x; }
+  function grp(r){ if(window.TT_ATT) return TT_ATT.group(r); return !r ? "" : r.t === "L" ? (r.o ? "R" : r.k ? "L" : "U") : r.t === "E" ? "E" : (r.k === "ok" || r.k === "early") ? "R" : "A"; }
+  function mk(k, why){ var x = k === "U" ? {t: "L", p: 0} : k === "L" ? {t: "L", k: "sick"} : k === "E" ? {t: "E", k: "sick"} : k === "A" ? {t: "A", k: "sick"} : {t: "A", k: "ok"};
+    if((k === "L" || k === "E") && window.TT_ATT) x.p = TT_ATT.guessP(k, ymd(new Date())); if(why) x.r = why; return x; }
   function recent(){ var q = TT.store.get(KEYQ, null); return q && Array.isArray(q.recent) ? q.recent : []; }
   function pushRecent(no){ var r = recent().filter(function(x){ return x !== no; }); r.unshift(no); TT.store.set(KEYQ, {recent: r.slice(0, 5)}); }
   function drawAtt(){
@@ -123,13 +126,13 @@
     var T = (G.att || {})[td] || {}, mask = !!(G.settings && G.settings.mask);
     function nm(s){ var n = String(s.name || ""); return mask && n ? n[0] + "○".repeat(Math.max(1, n.length - 1)) : n; }
     var S = home.students.slice().sort(function(a, b){ return a.no - b.no; }), R = recent().filter(function(no){ return S.some(function(s){ return String(s.no) === no; }); });
-    function btn(s){ var no = String(s.no), g = grp(T[no]); return '<button type="button" data-no="' + no + '"' + (g ? ' class="' + g + '"' : "") + ' title="' + esc(no + "번 " + nm(s)) + '"><i>' + no + (g ? "<sup>" + {L: "지", A: "결", R: "인"}[g] + "</sup>" : "") + "</i><small>" + esc(nm(s)) + "</small></button>"; }
+    function btn(s){ var no = String(s.no), g = grp(T[no]); return '<button type="button" data-no="' + no + '"' + (g ? ' class="' + g + '"' : "") + ' title="' + esc(no + "번 " + nm(s)) + '"><i>' + no + (g ? "<sup>" + (KS[g] || "") + "</sup>" : "") + "</i><small>" + esc(nm(s)) + "</small></button>"; }
     h += '<div class="seg" role="group" aria-label="구분">' + KINDS.map(function(k){ return '<button type="button" data-k="' + k.k + '" aria-pressed="' + (att.kind === k.k) + '">' + k.ic + " " + k.name + "</button>"; }).join("") + "</div>";
     if(R.length) h += '<div class="lab">최근 고른 학생</div><div class="nos">' + R.map(function(no){ return btn(S.filter(function(s){ return String(s.no) === no; })[0]); }).join("") + "</div>";
     h += '<div class="lab">번호를 누르면 바로 저장 · 한 번 더 누르면 지움</div><div class="nos">' + S.map(btn).join("") + "</div>";
     if(att.last && T[att.last]){
       var r = T[att.last], g = grp(r), s0 = S.filter(function(s){ return String(s.no) === att.last; })[0];
-      h += '<div class="why"><b>' + esc(att.last + "번 " + (s0 ? nm(s0) : "")) + " · " + {L: "지각", A: "결석", R: "인정결"}[g] + ' 사유 (골라도 되고 안 골라도 돼요)</b>' + (WHY[g] || []).map(function(w){ return '<button type="button" data-why="' + esc(w) + '" aria-pressed="' + (r.r === w) + '">' + esc(w) + "</button>"; }).join("") + "</div>";
+      h += '<div class="why"><b>' + esc(att.last + "번 " + (s0 ? nm(s0) : "")) + " · " + (KN[g] || "") + (r.p != null && window.TT_ATT && (g === "L" || g === "E") ? "(" + TT_ATT.cellText(r, ymd(new Date())) + ")" : "") + ' 사유 (골라도 되고 안 골라도 돼요)</b>' + (WHY[g] || []).map(function(w){ return '<button type="button" data-why="' + esc(w) + '" aria-pressed="' + (r.r === w) + '">' + esc(w) + "</button>"; }).join("") + "</div>";
     }
     inn.innerHTML = h;
   }
@@ -145,7 +148,7 @@
       if(!saveG(G)){ TT.ui.toast("저장하지 못했어요."); return; }
       pushRecent(no); att.last = same ? null : no; drawAtt();
       var lab = n.getAttribute("title") || no + "번";
-      TT.ui.toast(same ? lab + " 기록을 지웠어요." : lab + " " + {L: "지각", A: "결석", R: "인정결"}[att.kind] + " 저장", function(){
+      TT.ui.toast(same ? lab + " 기록을 지웠어요." : lab + " " + KN[att.kind] + " 저장", function(){
         var G2 = guide(); if(!G2) return; var T2 = (G2.att = G2.att || {})[td] = G2.att[td] || {};
         if(before) T2[no] = before; else delete T2[no];
         saveG(G2); if(!sh.hidden && inn.querySelector(".nos")){ att.last = null; drawAtt(); }

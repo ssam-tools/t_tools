@@ -1,0 +1,169 @@
+/* 쌤 노트 나이스 도우미 — 나이스 쪽 (시험판 0.1)
+   나이스 '출결 입력' 화면(학급담임 일일 출결)에서만 🦉 단추가 나타납니다.
+   선생님이 손으로 하던 순서 그대로 한 학생씩: ① 출결구분 고르기 → ② 사유 적기 → ③ 그 학생의 교시 칸 누르기.
+   [저장]·[출결마감]은 누르지 않습니다. 나이스 화면 구조를 찾는 규칙은 아래 FIND 한 곳에 모았습니다
+   (나이스 화면이 바뀌면 여기만 고치면 됨 — PLAN_나이스출결 1단계에서 실제 화면으로 맞춤). */
+(function () {
+  'use strict';
+  if (window.__ssamNeis) return; window.__ssamNeis = 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const txt = el => (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim();
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const SLOT_HEAD = { hr: /^조회$/, end: /^종례$/, day: /^마감$/ };
+
+  /* ── 화면 찾기 규칙 ── */
+  const FIND = {
+    /* 출결 입력 화면인지: [출결마감] 단추와 '깨끗이' 표가 함께 있음 */
+    isAttendScreen() { const t = document.body ? txt(document.body) : ''; return /출결마감/.test(t) && /깨끗이/.test(t) && /조회/.test(t) && /종례/.test(t); },
+    /* 조회 조건: 학년도·학년·반·일자 */
+    context() {
+      const out = {};
+      const near = lab => { const L = all('label,span,th,td,div').filter(e => e.children.length <= 1 && new RegExp('^\\*?' + lab + '$').test(txt(e)) && vis(e))[0]; if (!L) return null;
+        let n = L; for (let i = 0; i < 4 && n; i++) { n = n.nextElementSibling || (n.parentElement && n.parentElement.nextElementSibling); const f = n && (n.matches('input,select') ? n : n.querySelector('input,select,[role=combobox]')); if (f) return f; } return null; };
+      const val = f => !f ? '' : f.tagName === 'SELECT' ? (f.options[f.selectedIndex] || {}).text || f.value : (f.value || txt(f));
+      out.year = val(near('학년도')); out.grade = val(near('학년')); out.cls = val(near('반')); out.date = val(near('일자'));
+      const m = String(out.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); out.ymd = m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : '';
+      return out;
+    },
+    /* 출결구분 고르기 (기본 '출석' 칸) — 보통 select, 아니면 펼침 목록 */
+    kindBox() {
+      const sel = all('select').filter(s => vis(s) && Array.from(s.options).some(o => /질병결석|미인정지각/.test(o.text)))[0];
+      if (sel) return { type: 'select', el: sel };
+      const cb = all('[role=combobox],input[readonly],div,span').filter(e => vis(e) && e.children.length <= 2 && /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/.test(txt(e) || e.value || ''))
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      return cb ? { type: 'list', el: cb } : null;
+    },
+    /* 위쪽 '사유' 입력 칸 (표 안 사유 칸이 아님) */
+    reasonBox() {
+      const L = all('label,span,th,div').filter(e => e.children.length === 0 && txt(e) === '사유' && vis(e)).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      if (!L) return null; const y = L.getBoundingClientRect().top;
+      return all('input[type=text],input:not([type])').filter(i => vis(i) && Math.abs(i.getBoundingClientRect().top - y) < 24 && i.getBoundingClientRect().left > L.getBoundingClientRect().left)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+    },
+    /* 표 머리: 칸 이름 → 가로 위치 */
+    columns() {
+      const H = {}; all('th,td,div,span').filter(e => vis(e) && e.children.length <= 2).forEach(e => {
+        const t = txt(e).replace(/\s/g, ''); let k = null, m;
+        if (SLOT_HEAD.hr.test(t)) k = 'hr'; else if (SLOT_HEAD.end.test(t)) k = 'end'; else if (SLOT_HEAD.day.test(t)) k = 'day'; else if ((m = t.match(/^([1-7])교시/))) k = +m[1]; else if (t === '번호') k = 'no';
+        if (k == null || H[k]) return; const r = e.getBoundingClientRect(); if (r.width > 260) return; H[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+      });
+      return H;
+    },
+    /* 학생 줄: 번호 칸 → 그 줄의 세로 위치 */
+    rowY(no, H) {
+      if (!H.no) return null;
+      const c = all('td,div,span,a').filter(e => vis(e) && e.children.length <= 1 && txt(e) === String(no) && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w && e.getBoundingClientRect().top > H.no.y + 8)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
+      if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return r.top + r.height / 2;
+    },
+    cellAt(x, y) { let el = document.elementFromPoint(x, y); return el; },
+    cellText(x, y) { const el = document.elementFromPoint(x, y); const td = el && (el.closest('td') || el); return txt(td).replace(/미마감/g, '').trim(); }
+  };
+
+  /* ── 사람처럼 누르고 고르기 (나이스가 '입력됐다'고 알도록 이벤트를 모두 보냄) ── */
+  function press(el, x, y) {
+    if (!el) return false; const r = el.getBoundingClientRect(); x = x == null ? r.left + r.width / 2 : x; y = y == null ? r.top + r.height / 2 : y;
+    const o = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
+    ['pointerover', 'pointerenter', 'mouseover', 'pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click'].forEach(t => {
+      if (t === 'focus') { try { el.focus && el.focus(); } catch (e) {} return; }
+      el.dispatchEvent(/^pointer/.test(t) && window.PointerEvent ? new PointerEvent(t, Object.assign({ pointerId: 1, isPrimary: true }, o)) : new MouseEvent(t, o));
+    });
+    return true;
+  }
+  function typeInto(inp, v) {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    inp.focus(); set.call(inp, v); ['input', 'change', 'keyup', 'blur'].forEach(t => inp.dispatchEvent(new Event(t, { bubbles: true })));
+  }
+  async function chooseKind(name) {
+    const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
+    if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
+    press(b.el); await sleep(250);
+    const it = all('li,div,span,a,td').filter(e => vis(e) && e.children.length <= 1 && txt(e) === name && e !== b.el)[0];
+    if (!it) throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요'); press(it); await sleep(150);
+  }
+
+  /* ── 🦉 단추와 확인 창 ── */
+  let box = null, btn = null;
+  const css = `#ssnBtn{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+#ssnBtn img{width:34px;height:34px;border-radius:50%;background:#ffd84d}
+#ssnBox{position:fixed;right:22px;bottom:82px;z-index:2147483000;width:420px;max-height:70vh;overflow:auto;background:#fff;color:#18202b;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px}
+#ssnBox h3{margin:0 0 4px;font-size:16px}#ssnBox .s{color:#5a6676;font-size:12.5px}#ssnBox table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+#ssnBox td,#ssnBox th{border-bottom:1px solid #e3e8ee;padding:4px;text-align:left}#ssnBox .w{color:#b3261e;font-weight:700}#ssnBox .ok{color:#1d6b45;font-weight:700}
+#ssnBox .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#ssnBox button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd7e1;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+#ssnBox button.p{background:#2a3a52;border-color:#2a3a52;color:#fff}.ssnHit{outline:3px solid #f0a93b!important;background:#fff6d6!important}`;
+  const icon = chrome.runtime.getURL('icons/icon48.png');
+  function mount() {
+    if (btn || !FIND.isAttendScreen()) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    btn = document.createElement('button'); btn.id = 'ssnBtn'; btn.type = 'button'; btn.innerHTML = `<img src="${icon}" alt="">쌤 노트 출결 넣기`;
+    btn.onclick = () => (box ? close() : open()); document.body.appendChild(btn);
+  }
+  function close() { if (box) box.remove(); box = null; }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cellName = c => c === 'day' ? '하루' : (c[0] === 'hr' ? '조회' : c[0] + '교시') + (c.length > 1 ? '~' + (c[c.length - 1] === 'end' ? '종례' : c[c.length - 1] + '교시') : '');
+  function open() {
+    chrome.storage.local.get('put', o => {
+      const P = o.put; box = document.createElement('div'); box.id = 'ssnBox'; document.body.appendChild(box);
+      if (!P || !P.list || !P.list.length) { box.innerHTML = '<h3>🦉 넣을 출결이 없어요</h3><p class="s">쌤 노트 → 출결·결석계 → 나이스 탭에서 [나이스로 보내기]를 먼저 눌러 주세요.</p><div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="x">닫기</button></div>'; wire(P); return; }
+      const C = FIND.context(), warn = [];
+      if (C.ymd && C.ymd !== P.date) warn.push(`나이스 일자(${C.ymd})와 보낸 날짜(${P.date})가 달라요`);
+      if (C.grade && +C.grade !== +P.grade) warn.push(`학년이 달라요 (나이스 ${C.grade} / 쌤 노트 ${P.grade})`);
+      if (C.cls && +C.cls !== +P.cls) warn.push(`반이 달라요 (나이스 ${C.cls} / 쌤 노트 ${P.cls})`);
+      if (!C.ymd) warn.push('나이스 화면의 일자를 읽지 못했어요 — 날짜를 꼭 눈으로 확인해 주세요');
+      box.innerHTML = `<h3>🦉 ${P.grade}학년 ${P.cls}반 ${esc(P.date)} 출결 ${P.list.length}건</h3><div class="s">이름은 나이스 화면의 이름이에요. 넣은 칸은 노랗게 표시돼요. [저장]은 선생님이 눌러 주세요.</div>
+        ${warn.map(w => `<p class="w">⚠ ${esc(w)}</p>`).join('')}
+        <table><tr><th>번호</th><th>구분</th><th>칸</th><th>사유</th></tr>${P.list.map(x => `<tr data-no="${x.no}"><td>${x.no}</td><td>${esc(x.kind)}</td><td>${esc(cellName(x.cells))}</td><td>${esc(x.reason || '')}</td></tr>`).join('')}</table>
+        <div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="x">닫기</button><button class="p" data-a="go" ${warn.length && C.ymd && C.ymd !== P.date ? 'disabled' : ''}>넣기</button></div>`;
+      wire(P);
+    });
+  }
+  function wire(P) {
+    box.addEventListener('click', async e => {
+      const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'x') close();
+      if (a === 'scan') scan();
+      if (a === 'go') { e.target.disabled = true; await fill(P); }
+    });
+  }
+  /* ── 넣기 ── */
+  async function fill(P) {
+    const ok = [], fail = [], log = [];
+    const rsn = FIND.reasonBox();
+    for (const x of P.list) {
+      try {
+        const H = FIND.columns(); const y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
+        const slots = x.cells === 'day' ? ['day'] : x.cells;
+        for (const s of slots) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s === 'day' ? '마감' : s + '교시') + ' 칸을 찾지 못했어요');
+        const busy = slots.filter(s => FIND.cellText(H[s].x, y));
+        if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀');
+        await chooseKind(x.kind);
+        if (rsn) typeInto(rsn, x.reason || '');
+        for (const s of slots) { const el = FIND.cellAt(H[s].x, y); press(el, H[s].x, y); await sleep(120); const td = el && (el.closest('td') || el); if (td) td.classList.add('ssnHit'); }
+        await sleep(150);
+        const got = slots.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
+        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요']);
+      } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
+      paint(log);
+    }
+    if (rsn) typeInto(rsn, '');
+    try { await chooseKind('출석'); } catch (e) {}
+    const res = { date: P.date, ok, fail, at: Date.now() };
+    chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
+    if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
+    box.insertAdjacentHTML('beforeend', `<p class="${fail.length ? 'w' : 'ok'}">${ok.length}건 넣었어요${fail.length ? ` · ${fail.length}건은 직접 확인해 주세요` : ''}. 노란 칸을 확인하고 나이스 [저장]을 눌러 주세요.</p>`);
+  }
+  function paint(log) { log.forEach(([no, m]) => { const tr = box && box.querySelector(`tr[data-no="${no}"]`); if (tr && !tr.querySelector('.st')) tr.insertAdjacentHTML('beforeend', `<td class="st ${/넣음/.test(m) ? 'ok' : 'w'}">${esc(m)}</td>`); }); }
+  /* ── 화면 구조 점검: 1단계용 (학생 이름·번호 같은 내용은 빼고 모양만) ── */
+  function scan() {
+    const H = FIND.columns(), K = FIND.kindBox(), R = FIND.reasonBox(), C = FIND.context();
+    const shape = el => el ? { tag: el.tagName, cls: String(el.className || '').slice(0, 80), id: el.id || '', role: el.getAttribute('role') || '' } : null;
+    const rep = { v: chrome.runtime.getManifest().version, url: location.host + location.pathname, cols: Object.keys(H), kind: K && { type: K.type, el: shape(K.el) }, reason: shape(R),
+      ctx: { year: !!C.year, grade: !!C.grade, cls: !!C.cls, date: C.ymd ? 'ok' : '' }, selects: all('select').length, grids: all('table').length, frames: window !== window.top };
+    const t = JSON.stringify(rep, null, 1);
+    navigator.clipboard.writeText(t).then(() => alertBox('화면 구조를 복사했어요. Claude에게 붙여 넣어 주세요 (학생 정보는 들어 있지 않아요).'), () => alertBox(t));
+  }
+  function alertBox(m) { if (box) box.insertAdjacentHTML('beforeend', `<p class="s">${esc(m)}</p>`); }
+
+  let mt = null; mount(); new MutationObserver(() => { if (btn) return; clearTimeout(mt); mt = setTimeout(mount, 800); }).observe(document.documentElement, { childList: true, subtree: true });
+})();

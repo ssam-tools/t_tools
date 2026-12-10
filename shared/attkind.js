@@ -1,0 +1,86 @@
+/* 쌤 노트 — 출결 구분 한 곳 (v2.146)
+   출결 탭·홈 조회·나이스 미리보기·나이스 도우미가 같은 규칙을 씁니다.
+   자료 모양 (tt_guide_v1.att[날짜][번호]):
+     무단지각 {t:'L'}                 · 지각 {t:'L', k:'sick'|'etc', p}   (p = 마지막 교시, 0 = 조회만)
+     인정지각 {t:'L', o:true, p}      · 조퇴 {t:'E', k:'sick'|'etc'|'no', p} (p = 첫 교시, 8 = 종례만)
+     병결 {t:'A', k:'sick'}           · 인정결 {t:'A', k:'ok'} · 인정조퇴 {t:'A', k:'early', p}
+   공통: r(사유) ev(증빙) m(늦은 분) */
+(function(){
+  "use strict";
+  function kind(r){
+    if(!r) return "";
+    if(r.t === "L") return r.o ? "late" : r.k === "sick" ? "ls" : r.k === "etc" ? "le" : "Lu";
+    if(r.t === "E") return r.k === "etc" ? "ee" : r.k === "no" ? "eu" : "es";
+    return r.k === "ok" || r.k === "early" ? r.k : "sick";
+  }
+  /* 입력 묶음: U 무단지각(지도) · L 지각 · E 조퇴 · A 결석 · R 인정 */
+  var GRP = {Lu: "U", ls: "L", le: "L", es: "E", ee: "E", eu: "E", sick: "A", ok: "R", early: "R", late: "R"};
+  function group(r){ return GRP[kind(r)] || ""; }
+  var LABEL = {Lu: "무단지각", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "결석", ok: "인정결", early: "인정조퇴", late: "인정지각"};
+  var SHORT = {Lu: "무단", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "결석", ok: "인정결", early: "인정조퇴", late: "인정지각"};
+  /* 나이스 출결 구분 (출결 입력 화면 '출결구분' 목록 이름) */
+  var NEIS = {Lu: "미인정지각", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "질병결석", ok: "출석인정결석", early: "출석인정조퇴", late: "출석인정지각"};
+  var GNAME = {U: "무단지각", L: "지각", E: "조퇴", A: "결석", R: "인정"};
+  /* 묶음 안에서 고르는 구분 */
+  var SUB = {L: [["sick", "질병지각"], ["etc", "기타지각"]], E: [["sick", "질병조퇴"], ["etc", "기타조퇴"], ["no", "미인정조퇴"]], R: [["ok", "인정결"], ["early", "인정조퇴"], ["late", "인정지각"]]};
+  var REASON = {
+    L: ["병원 진료", "두통·복통", "감기", "생리통", "가정 사정", "기타"],
+    E: ["병원 진료", "두통·복통", "보건실 확인", "생리통", "가정 사정", "기타"],
+    A: ["감기·몸살", "복통·장염", "두통", "병원 진료", "가족 경조사", "체험학습", "가정 사정", "연락 없음"],
+    R: ["교외체험학습", "경조사", "법정 감염병", "학교 대표 활동", "천재지변", "기타 인정 사유"]
+  };
+  var EVID = ["진단서", "진료확인서", "처방전", "학부모 확인서", "체험학습 보고서", "기타 증빙", "증빙 없음"];
+
+  /* 구분 → 기록 (사유·증빙·교시는 이어 받음) */
+  function make(k, base){
+    var b = base || {}, x;
+    if(k === "Lu") x = {t: "L"};
+    else if(k === "ls" || k === "le") x = {t: "L", k: k === "ls" ? "sick" : "etc"};
+    else if(k === "late") x = {t: "L", o: true};
+    else if(k === "es" || k === "ee" || k === "eu") x = {t: "E", k: k === "es" ? "sick" : k === "ee" ? "etc" : "no"};
+    else x = {t: "A", k: k};
+    if(b.r) x.r = b.r; if(b.ev) x.ev = b.ev; if(b.m && x.t === "L") x.m = b.m;
+    if(b.p != null && (x.t === "L" || x.t === "E" || k === "early")) x.p = b.p;
+    return x;
+  }
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function parse(d){ var a = String(d).split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  /* 마지막 교시: 월·수·금 6교시, 화·목 7교시 (출결·결석계와 같음) */
+  function lastP(d){ var w = parse(d).getDay(); return w === 2 || w === 4 ? 7 : 6; }
+  function starts(){
+    var def = ["08:50", "09:45", "10:40", "11:35", "13:30", "14:25", "15:20"];
+    try{ var t = TT.timetable.load(); if(t && t.periods && t.periods.length) return t.periods.map(function(p){ return p.t; }); }catch(e){}
+    return def;
+  }
+  function toMin(t){ var a = String(t).split(":"); return (+a[0]) * 60 + (+a[1]); }
+  /* 지금 시각으로 교시 미리 고르기 — 지각: 지금 진행 중인 교시(조회 시간이면 0) · 조퇴: 지금 교시(쉬는 시간이면 다음 교시) */
+  function guessP(g, d, now){
+    now = now || new Date();
+    var td = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()), L = starts().map(toMin), m = now.getHours() * 60 + now.getMinutes(), lp = lastP(d);
+    if(d !== td) return g === "E" ? lp : 0;
+    if(g === "L" || g === "U"){ if(m < L[0]) return 0; var p = 0; L.forEach(function(s, i){ if(m >= s) p = i + 1; }); return Math.min(p, lp); }
+    for(var i = 0; i < L.length; i++){ if(m < L[i] + 45) return Math.min(i + 1, lp); }
+    return 8;
+  }
+  /* 나이스에 들어갈 칸: "day"(하루 전체) 또는 ["hr"(조회), 1…7, "end"(종례)] */
+  function cells(r, d){
+    var k = kind(r), lp = lastP(d), out = [], i;
+    if(!k) return [];
+    if(k === "sick" || k === "ok") return "day";
+    if(k === "Lu" || k === "ls" || k === "le" || k === "late"){ var p = r.p == null ? (k === "late" ? 1 : 0) : +r.p; out.push("hr"); for(i = 1; i <= Math.min(p, lp); i++) out.push(i); return out; }
+    var f = r.p == null ? lp : +r.p; for(i = f; i <= lp; i++) out.push(i); out.push("end"); return out;
+  }
+  function cellText(r, d){
+    var c = cells(r, d); if(c === "day") return "하루"; if(!c.length) return "";
+    var n = c.filter(function(x){ return typeof x === "number"; });
+    var g = group(r);
+    if(g === "E" || kind(r) === "early") return n.length ? n[0] + "교시~종례" : "종례";
+    return n.length ? "조회~" + n[n.length - 1] + "교시" : "조회";
+  }
+  /* 무단지각만 (지도·연속·주간 표시 기준) */
+  function isUnexcused(r){ return !!r && r.t === "L" && !r.o && !r.k; }
+
+  window.TT_ATT = {kind: kind, group: group, LABEL: LABEL, SHORT: SHORT, NEIS: NEIS, GNAME: GNAME, SUB: SUB, REASON: REASON, EVID: EVID,
+    make: make, lastP: lastP, guessP: guessP, cells: cells, cellText: cellText, isUnexcused: isUnexcused, starts: starts};
+})();

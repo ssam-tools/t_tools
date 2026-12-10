@@ -157,10 +157,10 @@
   function lateNos(cls, rule){
     if(rule === "off" || +cls !== myCls()) return [];
     var G = TT.store.get("tt_guide_v1", null), A = G && G.att || {}, t = today(), T = A[t] || {}, out = [];
-    Object.keys(T).forEach(function(no){ if(T[no] && T[no].t === "L") out.push(+no); });
+    Object.keys(T).forEach(function(no){ if(T[no] && T[no].t === "L" && !T[no].k) out.push(+no); });   // 질병·기타 지각은 빼고
     if(rule === "week2"){
       var mon = TT.timetable.monday(new Date());
-      out = out.filter(function(no){ var n = 0; Object.keys(A).forEach(function(d){ if(d >= mon && d <= t && A[d] && A[d][no] && A[d][no].t === "L") n++; }); return n >= 2; });
+      out = out.filter(function(no){ var n = 0; Object.keys(A).forEach(function(d){ if(d >= mon && d <= t && A[d] && A[d][no] && A[d][no].t === "L" && !A[d][no].k) n++; }); return n >= 2; });
     }
     return out;
   }

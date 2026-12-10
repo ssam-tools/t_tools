@@ -29,7 +29,7 @@
     var H = home(); if(!H || (cid && H.id !== cid)) return [];
     var c = cfg(H.id), from = since(H.id), td = today(), by = {}, G = TT.store.get("tt_guide_v1", null) || {}, SB = TT.store.get("tt_submit_v1", null) || {};
     function add(no, key, why, d){ if(c.done[key]) return; (by[no] = by[no] || []).push({key: key, why: why, d: d}); }
-    if(c.on.L) Object.keys(G.att || {}).forEach(function(d){ if(d < from || d > td) return; var day = G.att[d] || {}; Object.keys(day).forEach(function(no){ var r = day[no]; if(r && r.t === "L" && !r.o) add(+no, "L|" + d + "|" + no, "지각", d); }); });
+    if(c.on.L) Object.keys(G.att || {}).forEach(function(d){ if(d < from || d > td) return; var day = G.att[d] || {}; Object.keys(day).forEach(function(no){ var r = day[no]; if(r && r.t === "L" && !r.o && !r.k) add(+no, "L|" + d + "|" + no, "지각", d); }); });
     if(c.on.G) (G.gd || []).forEach(function(g){ if(g.date < from || g.date > td) return; if(c.kinds.indexOf(String(g.kind).replace("👍", "")) < 0 && c.kinds.indexOf(g.kind) < 0) return; add(+g.sid, "G|" + g.id, g.kind, g.date); });
     if(c.on.S) (SB.items || []).forEach(function(it){ if(it.cls !== H.id || !it.due || it.due >= td || it.due < from) return; var m = (SB.m || {})[it.id] || {}; (H.students || []).forEach(function(s){ if(!m[s.no]) add(+s.no, "S|" + it.id + "|" + s.no, it.title + " 미제출", it.due); }); });
     return Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).map(function(no){

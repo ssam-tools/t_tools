@@ -17,7 +17,7 @@ var Logic = (() => {
   const weekStart = s => { const w = dow(s); return addDays(s, w === 0 ? -6 : 1 - w); };
   const weekDates = mon => [0, 1, 2, 3, 4].map(i => addDays(mon, i));
   /* 무단 지각만 기준에 넣음 (설정에서 인정 지각 포함 가능) */
-  const isTardy = (T, hol, key, d) => { const r = T[d] && T[d][key]; return !!r && r.t === 'L' && (cfg.countApproved || !r.o) && isSchoolDay(d, hol); };
+  const isTardy = (T, hol, key, d) => { const r = T[d] && T[d][key]; return !!r && r.t === 'L' && !r.k && (cfg.countApproved || !r.o) && isSchoolDay(d, hol); };
   function runAround(T, hol, key, d) {
     let start = d, end = d, len = 1, g = 0;
     while (g++ < 400) { const p = prevSchoolDay(start, hol); if (isTardy(T, hol, key, p)) { start = p; len++; } else break; }

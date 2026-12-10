@@ -28,7 +28,7 @@
 <style>
 :root{
   --bg:#f3f5f8; --surface:#fff; --ink:#18202b; --muted:#5a6676; --line:#d9e0e8;
-  --accent:#1f5fbf; --accent-soft:#e4edfb; --cL:#2a3a52; --cA:#6a3d8f; --cR:#1f7a68; --on:#fff;
+  --accent:#1f5fbf; --accent-soft:#e4edfb; --cL:#2a3a52; --cE:#2f6f9e; --cU:#c26a12; --cA:#6a3d8f; --cR:#1f7a68; --on:#fff;
   --caution:#9a5200; --caution-bg:#fff3de; --caution-fill:#f0a93b; --caution-on:#2b1a00;
   --alert:#b3261e; --alert-bg:#fdeae8; --alert-fill:#c4372e; --alert-on:#fff; --good:#1d6b45;
 }
@@ -77,7 +77,15 @@ main{flex:1;min-height:0;overflow:hidden}
 .pill-caution{background:var(--caution-fill);border-color:var(--caution-fill);color:var(--caution-on)}
 .pill-good{color:var(--good);border-color:var(--good)}
 .pill-A{color:var(--cA);border-color:var(--cA)}
-.t-L{--c:var(--cL)} .t-A{--c:var(--cA)} .t-R{--c:var(--cR)}
+.nz{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.nz th,.nz td{border:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nz th{background:#eef2f7;font-weight:700;color:var(--muted)} .nz td.l{text-align:left} .nz td.why{text-align:left;white-space:normal}
+.nz .mk{display:inline-block;min-width:26px;padding:1px 3px;border-radius:6px;background:var(--c);color:var(--on);font-size:11.5px;font-weight:700}
+.nz tr.ok td{background:#f1f8f4} .nz tr.fail td{background:#fdf1ef}
+.nzbar{flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nzst{font-size:13px;color:var(--muted)} .nzst b{color:var(--ink)}
+.nzhow{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+.t-L{--c:var(--cL)} .t-E{--c:var(--cE)} .t-U{--c:var(--cU)} .t-A{--c:var(--cA)} .t-R{--c:var(--cR)}
 .pill-R{color:var(--cR);border-color:var(--cR)}
 /* 입력 */
 .daybar,.modebar{flex:none;display:flex;gap:6px;align-items:center}
@@ -220,7 +228,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .radios{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
 .radios label{display:flex;gap:4px;align-items:center;cursor:pointer}
   /* v2.55 휴대폰: 입력·확인만 한 줄로 — 결석신고서(한글 출력)·설정은 PC에서, 학부모 문자는 위 도구 줄에 */
-  @media (max-width:760px){ .tabs [data-tab="report"],.tabs [data-tab="settings"],.tabs a[href="../parent/"]{display:none!important} }
+  @media (max-width:760px){ .tabs [data-tab="report"],.tabs [data-tab="neis"],.tabs [data-tab="settings"],.tabs a[href="../parent/"]{display:none!important} }
 </style>
 <script src="../../shared/early.js"></script>
 </head>
@@ -239,6 +247,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
     <button class="tab" role="tab" data-act="tab" data-tab="stats">통계</button>
     <button class="tab" role="tab" data-act="tab" data-tab="counsel">상담</button>
     <button class="tab" role="tab" data-act="tab" data-tab="report" id="tabReport">결석신고서</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="neis" id="tabNeis">나이스</button>
     <button class="tab" role="tab" data-act="tab" data-tab="settings">설정</button>
     <a class="tab" href="../parent/" style="text-decoration:none;margin-left:auto">✉️ 학부모 문자</a>
   </nav>
@@ -248,14 +257,17 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/guidelogic.js"></script>
+<script src="../../shared/attkind.js"></script>
 <script src="../../shared/clsbook.js"></script>
 <script>
 (function () {
 'use strict';
 const L = Logic;
 const KEY = 'tt_guide_v1';
-const TYPES = { L: '지각', A: '결석', R: '인정' };
-const TKEYS = ['L', 'A', 'R'];
+const AT = TT_ATT;
+const TYPES = { U: '무단지각', L: '지각', E: '조퇴', A: '결석', R: '인정' };
+const TKEYS = ['L', 'E', 'A', 'R'];            // 입력 탭 버튼 (무단지각은 ⚡ 지도 탭에서)
+const FKEYS = ['U', 'L', 'E', 'A', 'R'];       // 칸을 눌러 고치는 창
 const AK = { sick: '병결', ok: '인정결', early: '인정조퇴', late: '인정지각' };   // 결석신고서 구분
 const RKEYS = ['ok', 'early', 'late'];                                              // 인정 구분
 const R_REASONS = ['교외체험학습', '경조사', '법정 감염병', '학교 대표 활동', '천재지변', '기타 인정 사유'];
@@ -268,6 +280,7 @@ const CONFIRM = ['가정방문', '학부모와의 통화', '기타 증빙서류'
 /* 보완 2단계 (v1.5.0): 빠른 지도 — 지도 종류를 고르고 학생을 누르면 바로 기록 (S.gd) */
 const GKINDS = ['생활', '학습', '복장', '휴대폰', '교우관계', '진로', '칭찬👍', '기타'];
 const GHOW = ['개별', '집단', '전화', '학부모'];
+const GLU = '무단지각';   // ⚡ 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스: 미인정지각)
 const gkinds = () => (Array.isArray(S.settings.gkinds) && S.settings.gkinds.length ? S.settings.gkinds : GKINDS);
 const DEFAULT_HOL = {
   '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
@@ -295,12 +308,12 @@ const students = () => HOME ? HOME.students.map(s => ({ id: String(s.no), no: +s
 
 /* ---------- 자료 ---------- */
 function blank() {
-  return { v: 1, att: {}, meta: {}, holidays: Object.assign({}, DEFAULT_HOL), counsel: [], reports: {}, guardians: {},
+  return { v: 1, att: {}, meta: {}, holidays: Object.assign({}, DEFAULT_HOL), counsel: [], reports: {}, guardians: {}, neis: {},
     gd: [], settings: { weekN: 3, runN: 2, mask: false, countApproved: false, school: '', teacher: '', confirm: '학부모와의 통화' } };
 }
 function normalize(o) {
   const b = blank(); if (!o || typeof o !== 'object') return b;
-  ['att', 'meta', 'holidays', 'reports', 'guardians'].forEach(k => { if (o[k] && typeof o[k] === 'object') b[k] = o[k]; });
+  ['att', 'meta', 'holidays', 'reports', 'guardians', 'neis'].forEach(k => { if (o[k] && typeof o[k] === 'object') b[k] = o[k]; });
   b.counsel = Array.isArray(o.counsel) ? o.counsel : [];
   b.gd = Array.isArray(o.gd) ? o.gd : [];
   b.settings = Object.assign(b.settings, o.settings || {});
@@ -334,18 +347,19 @@ if (!lsGet(KEY)) persist();
 { const sc = TT.school.load(); if (sc.name) S.settings.school = sc.name; if (sc.teacher) S.settings.teacher = sc.teacher; }   // 학교 이름·담임 이름은 공통 설정(첫 화면 설정 → 시작 세팅 → 내 정보)과 같은 값
 
 const startDate = () => { const t = today(); return L.isSchoolDay(t, S.holidays) ? t : L.prevSchoolDay(t, S.holidays); };
-let view = { tab: (['entry','week','student','stats','guide','counsel','report','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', rk: 'ok', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
+let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
 const opt = () => ({ weekN: +S.settings.weekN || 3, runN: +S.settings.runN || 2 });
 const stu = id => students().find(x => x.id === String(id));
 function nm(st) { if (!st) return '(명단에 없는 학생)'; const n = st.name; return S.settings.mask && n ? n[0] + '○'.repeat(Math.max(1, n.length - 1)) : n; }
 const wkStat = (no, mon) => L.weekStatus(S.att, S.holidays, String(no), mon, opt());
 const rec = (no, d) => (S.att[d] || {})[no];
-/* 기록 → 구분: Lu(무단지각) sick(병결) ok(인정결) early(인정조퇴) late(인정지각) */
-const kindOf = r => !r ? '' : r.t === 'L' ? (r.o ? 'late' : 'Lu') : (r.k === 'ok' || r.k === 'early') ? r.k : 'sick';
-/* 기록 → 입력 버튼: L(지각) A(결석) R(인정) */
-const grpOf = r => { const k = kindOf(r); return !k ? '' : k === 'Lu' ? 'L' : k === 'sick' ? 'A' : 'R'; };
-/* 구분 → 기록 (사유·증빙은 그대로 이어 받음) */
-const mkRec = (k, base) => { const b = base || {}, x = k === 'late' ? { t: 'L', o: true } : k === 'Lu' ? { t: 'L' } : { t: 'A', k }; if (b.r) x.r = b.r; if (b.ev) x.ev = b.ev; if (b.m && x.t === 'L') x.m = b.m; if (b.p && (k === 'early' || k === 'late')) x.p = b.p; return x; };
+/* 기록 → 구분 (shared/attkind.js): Lu 무단지각 · ls/le 질병·기타지각 · es/ee/eu 질병·기타·미인정조퇴 · sick 병결 · ok 인정결 · early 인정조퇴 · late 인정지각 */
+const kindOf = r => AT.kind(r);
+/* 기록 → 묶음: U(무단지각) L(지각) E(조퇴) A(결석) R(인정) */
+const grpOf = r => AT.group(r);
+/* 구분 → 기록 (사유·증빙·교시는 이어 받음) */
+const mkRec = (k, base) => AT.make(k, base);
+const REPK = ['sick', 'ok', 'early', 'late'];   // 결석신고서로 묶는 구분 (지금 그대로)
 /* 마지막 교시: 월·수·금 6교시, 화·목 7교시 */
 const lastP = d => { const w = L.dow(d); return w === 2 || w === 4 ? 7 : 6; };
 /* 인정조퇴: 고른 교시 ~ 마지막 교시, 인정지각: 1교시 ~ 고른 교시 */
@@ -353,8 +367,9 @@ const lastP = d => { const w = L.dow(d); return w === 2 || w === 4 ? 7 : 6; };
 const WHAT = k => AK[k] || '병결';
 const UNIT = k => k === 'early' || k === 'late' ? '교시' : '일';
 const pRange = (k, p, d) => k === 'early' ? [p, lastP(d)] : [1, p];
-const recLabel = r => { const k = kindOf(r); return !k ? '' : k === 'Lu' ? '지각' : k === 'sick' ? '결석' : AK[k]; };
-const cellCh = r => ({ L: '지', A: '결', R: '인' })[grpOf(r)] || '';
+const recLabel = r => { const k = kindOf(r); return k ? AT.LABEL[k] : ''; };
+const cellCh = r => ({ U: '무', L: '지', E: '조', A: '결', R: '인' })[grpOf(r)] || '';
+const pText = (r, d) => { const g = grpOf(r); return (g === 'L' || g === 'E' || kindOf(r) === 'early' || kindOf(r) === 'late') && r.p != null ? AT.cellText(r, d || view.date) : ''; };
 
 /* ---------- 화면 ---------- */
 function render() {
@@ -365,7 +380,7 @@ function render() {
   $('#classname').textContent = HOME ? (HOME.name || '') + ' · ' + students().length + '명' : '';
   const mb = $('#maskBtn'); mb.setAttribute('aria-pressed', String(!!S.settings.mask)); mb.textContent = S.settings.mask ? '이름 보이기' : '이름 가리기';
   if (!HOME && view.tab !== 'settings') { $('#main').innerHTML = '<div class="view"><div class="empty" id="needR"></div></div>'; TT.ui.needRoster($('#needR')); return; }
-  const f = { entry: renderEntry, week: renderWeek, student: renderStudent, stats: renderStats, guide: renderGuide, counsel: renderCounsel, report: renderReports, settings: renderSettings }[view.tab];
+  const f = { entry: renderEntry, week: renderWeek, student: renderStudent, stats: renderStats, guide: renderGuide, counsel: renderCounsel, report: renderReports, neis: renderNeis, settings: renderSettings }[view.tab];
   $('#main').innerHTML = f();
 }
 function dayInfo(d) {
@@ -378,14 +393,15 @@ function renderEntry() {
   const d = view.date, info = dayInfo(d), mon = L.weekStart(d), list = students();
   const day = S.att[d] || {}, done = !!(S.meta[d] && S.meta[d].d);
   const n = list.length, cols = n <= 16 ? 4 : n <= 40 ? 5 : 6;
-  const cnt = { L: 0, A: 0, R: 0 };
+  const cnt = { U: 0, L: 0, E: 0, A: 0, R: 0 };
   list.forEach(s => { const g = grpOf(day[s.no]); if (g) cnt[g]++; });
   let body;
   if (!info.ok) body = `<div class="empty">${esc(info.msg)}<br>위 화살표로 수업일을 넘겨 보세요.</div>`;
   else body = `<div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
     const r = day[st.no], w = wkStat(st.no, mon), t = grpOf(r);
     const flag = w.alert ? `주${w.count}회` : w.caution ? `연속${Math.max.apply(null, w.runs.map(x => x.len))}일` : '';
-    const lab = r ? recLabel(r) + (r.p && t === 'R' ? '(' + r.p + '교시)' : '') + (t !== 'L' && r.r ? '·' + r.r : '') : flag;
+    const pt = r ? pText(r, d) : '';
+    const lab = r ? recLabel(r) + (pt ? '(' + pt + ')' : '') + (t !== 'U' && r.r ? '·' + r.r : '') : flag;
     const cls = 'chip2' + (r ? ` has t-${t}` : '') + (w.alert ? ' f-alert' : w.caution ? ' f-caution' : '');
     return `<button class="${cls}" data-act="mark" data-no="${st.no}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab || '정상')}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span></button>`;
   }).join('')}</div>`;
@@ -395,7 +411,7 @@ function renderEntry() {
       <button class="btn" data-act="dstep" data-s="1" aria-label="다음 수업일">▶</button><button class="btn" data-act="dtoday">오늘</button></div>
     <div class="modebar">${TKEYS.map(k => `<button class="seg t-${k}" data-act="mode" data-m="${k}" aria-pressed="${view.mode === k}">${TYPES[k]}</button>`).join('')}</div>
     ${body}
-    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>결석 <b>${cnt.A}</b></span><span>인정 <b>${cnt.R}</b></span><span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다.</span></div>
+    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span><span>결석 <b>${cnt.A}</b></span><span>인정 <b>${cnt.R}</b></span>${cnt.U ? `<span>무단지각 <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 무단지각은 ⚡ 지도에서</span></div>
       ${info.ok ? `<button class="donebtn" data-act="done" aria-pressed="${done}">${done ? '입력 완료 ✓' : '입력 끝'}</button>` : ''}</div>
   </div>`;
 }
@@ -412,7 +428,7 @@ function renderWeek() {
     const cells = days.map(d => {
       if (!L.isSchoolDay(d, S.holidays)) return `<div><button class="dc" disabled title="${esc(S.holidays[d] || '휴일')}">휴</button></div>`;
       const r = rec(st.no, d), t = grpOf(r);
-      const tardy = t === 'L' && L.isTardy(S.att, S.holidays, String(st.no), d);
+      const tardy = t === 'U' && L.isTardy(S.att, S.holidays, String(st.no), d);
       const cls = r ? `dc has t-${t}` + (tardy ? (w.alert ? ' c-alert' : w.runDates.has(d) ? ' c-caution' : '') + (w.runDates.has(d) ? ' run' : '') : '') : 'dc';
       const gs = gOf(st.id, d), gp = gs.filter(g => g.kind.indexOf('칭찬') >= 0).length, gn = gs.length - gp;   /* 지도 연계: ⚡ 지도 · 👍 칭찬 */
       return `<div><button class="${cls}${gs.length ? ' gdot' : ''}" data-act="cell" data-no="${st.no}" data-date="${d}" title="${esc(recLabel(r) + (r && r.r ? ' · ' + r.r : '') + (gs.length ? ' · 지도: ' + gs.map(g => g.kind).join(', ') : ''))}">${cellCh(r)}${gn ? '<i class="gk">⚡' + (gn > 1 ? gn : '') + '</i>' : ''}${gp ? '<i class="gp">👍</i>' : ''}</button></div>`;
@@ -431,7 +447,7 @@ function renderWeek() {
         <button class="tile t-caution" data-act="filter" data-f="caution" aria-pressed="${view.filter === 'caution'}"><b>${nCaution}</b><span>연속 ${o.runN}일 이상</span></button>
         <button class="tile" data-act="filter" data-f="all" aria-pressed="${view.filter === 'all'}"><b>${total}</b><span>무단지각 (전체 ${students().length}명)</span></button></div>
       <div class="wkgrid">${head}${body || '<div class="empty" style="margin:8px">조건에 맞는 학생이 없습니다.</div>'}</div>
-      <div class="legend"><span><i class="sw" style="background:var(--cL)"></i>지각</span><span><i class="sw" style="background:var(--cA)"></i>결석</span><span><i class="sw" style="background:var(--cR)"></i>인정</span>
+      <div class="legend"><span><i class="sw" style="background:var(--cU)"></i>무단지각</span><span><i class="sw" style="background:var(--cL)"></i>지각</span><span><i class="sw" style="background:var(--cE)"></i>조퇴</span><span><i class="sw" style="background:var(--cA)"></i>결석</span><span><i class="sw" style="background:var(--cR)"></i>인정</span>
         <span><i class="sw" style="background:var(--caution-fill)"></i>연속 무단지각</span><span><i class="sw" style="background:var(--alert-fill)"></i>주간 기준 이상</span></div></div>
     <div class="side"><section class="card"><h2>확인할 학생</h2>${todos.length ? `<ul class="todo">${todos.join('')}</ul>` : '<p class="muted small" style="margin:0">지금 확인할 학생이 없습니다.</p>'}</section>
       <section class="card small muted">칸을 누르면 그 날 출결을 고칠 수 있습니다. 표시 기준은 <b>무단 지각</b>만 셉니다.</section></div></div></div>`;
@@ -452,11 +468,12 @@ function todoList(rows, mon) {
 }
 
 function typeCounts(no, inR) {
-  const c = { Lu: 0, sick: 0, ok: 0, early: 0, late: 0 };
+  const c = { Lu: 0, ls: 0, le: 0, es: 0, ee: 0, eu: 0, sick: 0, ok: 0, early: 0, late: 0 };
   Object.keys(S.att).forEach(d => {
     const r = (S.att[d] || {})[no]; if (!r || !L.isSchoolDay(d, S.holidays) || !inR(d)) return;
     c[kindOf(r)]++;
   });
+  c.lt = c.ls + c.le; c.ea = c.es + c.ee + c.eu;   // 지각(질병·기타) · 조퇴
   return c;
 }
 function logAfter(c) {
@@ -468,10 +485,10 @@ function logAfter(c) {
 
 function renderStudentAll() {   /* 학생 탭 첫 화면: 반 전체 (번호·이름 + 지각·결석·인정·지도·상담 수) — 누르면 그 학생 */
   const list = students(), n = list.length, cols = n <= 16 ? 4 : n <= 36 ? 6 : 7;
-  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">지 무단지각 · 결 결석 · 인 인정 · ⚡ 지도 · 🗣 상담</span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">무 무단지각 · 지 지각 · 조 조퇴 · 결 결석 · 인 인정 · ⚡ 지도 · 🗣 상담</span></div>
     <div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
       const c = typeCounts(String(st.no), () => true), A = c.sick, Rr = c.ok + c.early + c.late, G = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') < 0).length, P = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') >= 0).length, C = S.counsel.filter(x => x.sid === st.id).length;
-      const b = [c.Lu ? '지' + c.Lu : '', A ? '결' + A : '', Rr ? '인' + Rr : '', G ? '⚡' + G : '', P ? '👍' + P : '', C ? '🗣' + C : ''].filter(Boolean).join(' ');
+      const b = [c.Lu ? '무' + c.Lu : '', c.lt ? '지' + c.lt : '', c.ea ? '조' + c.ea : '', A ? '결' + A : '', Rr ? '인' + Rr : '', G ? '⚡' + G : '', P ? '👍' + P : '', C ? '🗣' + C : ''].filter(Boolean).join(' ');
       return `<button class="chip2 sall${c.Lu >= 3 ? ' f-caution' : ''}" data-act="student" data-sid="${st.id}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(b)}</span></button>`;
     }).join('')}</div></div>`;
 }
@@ -504,7 +521,7 @@ function renderStudent() {
     <div class="row" style="flex:none;flex-wrap:nowrap"><button class="btn" data-act="sall" title="반 전체 보기">▦ 전체</button><button class="btn" data-act="sstep" data-s="-1" ${idx <= 0 ? 'disabled' : ''} aria-label="이전 학생">◀</button>
       <select id="stuSel" data-chg="stuSel" aria-label="학생 선택" style="font-weight:700">${list.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${s.no}번 ${esc(nm(s))}</option>`).join('')}</select>
       <button class="btn" data-act="sstep" data-s="1" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="다음 학생">▶</button>${callBtn(st.no, ' ')}</div>
-    <div class="kv"><div><b>${c.Lu}</b><span>무단지각</span></div><div><b>${c.sick}</b><span>병결</span></div>
+    <div class="kv"><div><b>${c.Lu}</b><span>무단지각</span></div><div><b>${c.lt}</b><span>지각</span></div><div><b>${c.ea}</b><span>조퇴</span></div><div><b>${c.sick}</b><span>병결</span></div>
       <div><b>${c.ok}</b><span>인정결</span></div><div><b>${c.early}</b><span>인정조퇴</span></div><div><b>${c.late}</b><span>인정지각</span></div></div>
     <div class="split two"><div class="main"><h3 style="margin:0;flex:none">최근 8주 출결 <span class="muted small" style="font-weight:400">칸을 누르면 수정 · 파란 점은 상담한 날</span></h3>
       <div class="cal scroll" style="flex:1;grid-auto-rows:minmax(30px,1fr)">${cal}</div></div>
@@ -533,15 +550,15 @@ function renderStats() {
     let top = 1; for (let i = 2; i <= 5; i++) if (byDow[i] > byDow[top]) top = i;
     const gA = S.gd.filter(g => g.sid === s.id && inRange(g.date)), gp = gA.filter(g => g.kind.indexOf('칭찬') >= 0).length;
     return { s, c, aw, runs, top: dates.length ? `${L.KD[top]}(${byDow[top]})` : '-', byDow, logs: S.counsel.filter(x => x.sid === s.id).length, gd: gA.length - gp, gp };
-  }).sort((a, b) => b.c.Lu - a.c.Lu || (b.c.sick + b.c.ok + b.c.early + b.c.late) - (a.c.sick + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
+  }).sort((a, b) => b.c.Lu - a.c.Lu || (b.c.lt + b.c.ea + b.c.sick + b.c.ok + b.c.early + b.c.late) - (a.c.lt + a.c.ea + a.c.sick + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
   const dow = [0, 0, 0, 0, 0]; rows.forEach(r => { for (let i = 1; i <= 5; i++) dow[i - 1] += r.byDow[i]; });
   const mx = Math.max(1, ...dow), sum = dow.reduce((a, b) => a + b, 0);
-  const T = rows.reduce((a, r) => { Object.keys(a).forEach(k => { a[k] += r.c[k]; }); return a; }, { Lu: 0, sick: 0, ok: 0, early: 0, late: 0 });
+  const T = rows.reduce((a, r) => { Object.keys(a).forEach(k => { a[k] += r.c[k]; }); return a; }, { Lu: 0, lt: 0, ea: 0, sick: 0, ok: 0, early: 0, late: 0 });
   const sel = `<select id="rangeSel" data-chg="range" style="width:auto" aria-label="기간">${[['all', '전체 기간'], ['month', '이번 달'], ['last', '지난 달'], ['4w', '최근 4주']].map(([v, t]) => `<option value="${v}" ${view.range === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${sel}<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-chg="sAll" ${view.sAll ? 'checked' : ''}> 모두 보기</label><span class="small muted">기록 있는 학생 ${rows.filter(r => r.c.Lu + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).length}명 · 무단지각 <b>${T.Lu}</b> · 병결 <b>${T.sick}</b> · 인정결 <b>${T.ok}</b> · 인정조퇴 <b>${T.early}</b> · 인정지각 <b>${T.late}</b></span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${sel}<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-chg="sAll" ${view.sAll ? 'checked' : ''}> 모두 보기</label><span class="small muted">기록 있는 학생 ${rows.filter(r => r.c.Lu + r.c.lt + r.c.ea + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).length}명 · 무단지각 <b>${T.Lu}</b> · 지각 <b>${T.lt}</b> · 조퇴 <b>${T.ea}</b> · 병결 <b>${T.sick}</b> · 인정결 <b>${T.ok}</b> · 인정조퇴 <b>${T.early}</b> · 인정지각 <b>${T.late}</b></span></div>
     <span class="row"><button class="btn btn-sm" data-act="att-csv">출결 표(CSV) 저장</button></span></div>
-    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th><th>무단지각</th><th>병결</th><th>인정결</th><th>인정조퇴</th><th>인정지각</th><th>주${o.weekN}회+</th><th>연속</th><th>많은 요일</th><th>⚡지도</th><th>👍칭찬</th><th>상담</th></tr></thead>
-      <tbody>${rows.filter(r => view.sAll || r.c.Lu + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).map(r => `<tr><td><button class="btn btn-sm" style="border:0;background:none;padding:0;font-weight:700" data-act="student" data-sid="${r.s.id}">${r.s.no} ${esc(nm(r.s))}</button></td><td>${r.c.Lu}</td><td>${r.c.sick}</td><td>${r.c.ok}</td><td>${r.c.early}</td><td>${r.c.late}</td><td>${r.aw}주</td><td>${r.runs}회</td><td>${esc(r.top)}</td><td>${r.gd}</td><td>${r.gp}</td><td>${r.logs}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th><th>무단지각</th><th>지각</th><th>조퇴</th><th>병결</th><th>인정결</th><th>인정조퇴</th><th>인정지각</th><th>주${o.weekN}회+</th><th>연속</th><th>많은 요일</th><th>⚡지도</th><th>👍칭찬</th><th>상담</th></tr></thead>
+      <tbody>${rows.filter(r => view.sAll || r.c.Lu + r.c.lt + r.c.ea + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).map(r => `<tr><td><button class="btn btn-sm" style="border:0;background:none;padding:0;font-weight:700" data-act="student" data-sid="${r.s.id}">${r.s.no} ${esc(nm(r.s))}</button></td><td>${r.c.Lu}</td><td>${r.c.lt}</td><td>${r.c.ea}</td><td>${r.c.sick}</td><td>${r.c.ok}</td><td>${r.c.early}</td><td>${r.c.late}</td><td>${r.aw}주</td><td>${r.runs}회</td><td>${esc(r.top)}</td><td>${r.gd}</td><td>${r.gp}</td><td>${r.logs}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="side"><section class="card"><h3>요일별 무단지각 (${sum}회)</h3><div class="bars">${dow.map((n, i) => `<div class="b"><span>${n}</span><i style="height:${Math.round(n / mx * 62)}px"></i><span>${L.KD[i + 1]}</span></div>`).join('')}</div></section>
       <section class="card small muted">주${o.weekN}회+·연속·많은 요일은 <b>무단 지각</b>만 셉니다. 실제 처리는 학교 규정과 나이스를 따르세요.</section></div></div></div>`;
 }
@@ -580,9 +597,16 @@ function gRepeat() {
 }
 function renderGuide() {
   const d = view.gdate, list = students(), K = gkinds(), n = list.length, cols = n <= 16 ? 4 : n <= 40 ? 5 : 6;
-  if (!view.gk || K.indexOf(view.gk) < 0) view.gk = K[0];
-  const dayG = S.gd.filter(g => g.date === d), rp = gRepeat();
+  if (!view.gk || (K.indexOf(view.gk) < 0 && view.gk !== GLU)) view.gk = GLU;
+  const dayG = S.gd.filter(g => g.date === d), rp = gRepeat(), isLU = view.gk === GLU, dayA = S.att[d] || {}, mon = L.weekStart(d);
+  const nLU = list.filter(st => grpOf(dayA[st.no]) === 'U').length;
   const body = `<div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
+    if (isLU) {   /* 무단지각: 출결 기록을 바로 보여 줌 — 연속·주간 표시 그대로 */
+      const r = dayA[st.no], g = grpOf(r), w = wkStat(st.no, mon), sel = view.gmulti && view.gsel.indexOf(st.id) >= 0;
+      const flag = w.alert ? `주${w.count}회` : w.caution ? `연속${Math.max.apply(null, w.runs.map(x => x.len))}일` : '';
+      const lab = g === 'U' ? '무단지각' + (r.p ? '(' + AT.cellText(r, d) + ')' : '') : g ? recLabel(r) : flag;
+      return `<button class="chip2${g === 'U' ? ' has t-U' : g ? ' has appr t-' + g : ''}${sel ? ' gsel' : ''}${w.alert ? ' f-alert' : w.caution ? ' f-caution' : ''}" data-act="gmark" data-sid="${st.id}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab || '정상')}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span></button>`;
+    }
     const gs = gOf(st.id, d), sel = view.gmulti && view.gsel.indexOf(st.id) >= 0, mo = gMonth(st.id), warn = rp.some(r => r.sid === st.id);
     const kc = {}; gs.forEach(g => { const k = g.kind.replace('👍', ''); kc[k] = (kc[k] || 0) + 1; });
     const lab = gs.length ? Object.keys(kc).map(k => k + (kc[k] > 1 ? '×' + kc[k] : '')).join('·') + (gs.some(g => g.memo) ? ' ✎' : '') : (mo ? '이번 달 ' + mo : '');
@@ -592,15 +616,25 @@ function renderGuide() {
     <div class="daybar"><button class="btn" data-act="gstep" data-s="-1" aria-label="전날">◀</button>
       <input type="date" data-chg="gpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="gstep" data-s="1" aria-label="다음날">▶</button><button class="btn" data-act="gtoday">오늘</button></div>
-    <div class="modebar gkinds">${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
+    <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}">⏰ ${GLU}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
     ${body}
-    <div class="foot2"><div class="counts"><span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 길게 누르면 한 줄 메모'}</span></div>
+    <div class="foot2"><div class="counts">${isLU ? `<span>이날 무단지각 <b>${nLU}</b></span><span class="small">누르면 무단지각(나이스: 미인정지각) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 길게 누르면 한 줄 메모'}</span>`}</div>
       <span class="row"><button class="btn" data-act="glist">기록 보기</button><button class="btn" data-act="gcsv">표(CSV)</button></span></div>
   </div>`;
 }
+function gLate(sids) {   /* ⚡ 지도 · 무단지각: 출결 기록만 만들고 지움 (지도 기록과 겹치지 않게) */
+  const d = view.gdate; if (!L.isSchoolDay(d, S.holidays)) { toast('수업일이 아닙니다'); return; }
+  const one = sids.length === 1, cur = one ? rec(sids[0], d) : null;
+  if (one && cur && grpOf(cur) === 'U') { setRec(sids[0], d, null); render(); toast(nm(stu(sids[0])) + ' 무단지각을 지웠습니다'); return; }
+  if (one && cur) { toast(nm(stu(sids[0])) + '은(는) 이미 ' + recLabel(cur) + '(으)로 입력돼 있어요 · 바꾸려면 길게 누르세요'); return; }
+  let n = 0;
+  sids.forEach(sid => { if (rec(sid, d)) return; const before = wkStat(sid, L.weekStart(d)).level; setRec(sid, d, { t: 'L', p: 0 }); n++; if (one) afterDelta(sid, d, before); });
+  render(); if (!one) toast(n + '명 무단지각을 기록했습니다');
+}
 function gAdd(sids, how) {
+  if (view.gk === GLU) { gLate(sids); return; }
   const now = new Date(), tm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), grp = sids.length > 1 ? uid() : '';
   const made = sids.map(sid => ({ id: uid(), sid: String(sid), date: view.gdate, time: view.gdate === today() ? tm : '', kind: view.gk, how: how, memo: '', grp: grp, created: Date.now() }));
   S.gd.push.apply(S.gd, made); persist(); render();
@@ -642,7 +676,7 @@ function episodes() {
   const out = [];
   students().forEach(st => {
     const no = String(st.no);
-    const ds = Object.keys(S.att).filter(d => { const k = kindOf(S.att[d][no]); return k && k !== 'Lu'; }).sort();
+    const ds = Object.keys(S.att).filter(d => { const k = kindOf(S.att[d][no]); return REPK.indexOf(k) >= 0; }).sort();
     let cur = null;
     ds.forEach(d => {
       const r = S.att[d][no], k = kindOf(r);
@@ -676,6 +710,67 @@ function renderReports() {
     <div class="small muted" style="flex:none">🔒 결석신고서에는 학생 이름이 들어갑니다. 저장한 파일은 학교 업무용 PC에서만 다뤄 주세요.</div></div>`;
 }
 
+/* ---------- 나이스: 나이스 출결 입력 화면과 같은 모양으로 미리 보고, 확장 프로그램으로 넣기 (PLAN_나이스출결) ---------- */
+let EXT = null;   // 쌤 노트 나이스 도우미 (확장 프로그램) — 있으면 {v}
+function neisRows(d) {
+  const day = S.att[d] || {};
+  return students().filter(st => day[st.no]).map(st => {
+    const r = day[st.no], k = kindOf(r);
+    return { no: st.no, st, r, k, g: grpOf(r), neis: AT.NEIS[k], cells: AT.cells(r, d), why: r.r || '' };
+  });
+}
+function neisPayload(d) {
+  const g = HOME && HOME.grade != null ? +HOME.grade : 0, c = HOME && HOME.cls != null ? +HOME.cls : 0;
+  return { v: 1, app: 'ssamnote', date: d, year: +d.slice(0, 4) - (+d.slice(5, 7) <= 2 ? 1 : 0), grade: g, cls: c, total: students().length,
+    list: neisRows(d).map(x => ({ no: x.no, kind: x.neis, cells: x.cells, reason: x.why })), at: Date.now() };   // 이름은 보내지 않음 — 나이스 화면의 이름으로 확인
+}
+function renderNeis() {
+  const d = view.date, info = dayInfo(d), rows = neisRows(d), lp = AT.lastP(d), st0 = S.neis[d] || {}, okSet = new Set((st0.ok || []).map(String)), failSet = new Set((st0.fail || []).map(String));
+  const slots = ['hr', 1, 2, 3, 4, 5, 6, 7, 'end'], sh = x => x === 'hr' ? '조회' : x === 'end' ? '종례' : x;
+  const ab = n => n.replace('출석인정', '인').replace('미인정', '미').replace('질병', '질').replace('기타', '기').replace('결석', '결').replace('지각', '지').replace('조퇴', '조');   // 칸 안 줄임말: 질지·인결·미지…
+  const nOk = rows.filter(x => okSet.has(String(x.no))).length;
+  const table = !info.ok ? `<div class="empty">${esc(info.msg)}</div>` : rows.length ? `<table class="nz"><colgroup><col style="width:36px"><col style="width:64px"><col style="width:84px"><col style="width:36px">${slots.map(() => '<col style="width:33px">').join('')}<col><col style="width:58px"></colgroup>
+    <thead><tr><th>번호</th><th>성명</th><th>출결구분</th><th>마감</th>${slots.map(x => `<th title="${typeof x === 'number' && x > lp ? '이날은 없는 교시' : ''}"${typeof x === 'number' && x > lp ? ' style="opacity:.45"' : ''}>${sh(x)}</th>`).join('')}<th>사유</th><th>상태</th></tr></thead>
+    <tbody>${rows.map(x => { const day = x.cells === 'day', tc = `t-${x.g}`;
+      return `<tr class="${okSet.has(String(x.no)) ? 'ok' : failSet.has(String(x.no)) ? 'fail' : ''}"><td>${x.no}</td><td class="l"><b>${esc(nm(x.st))}</b></td><td><span class="mk ${tc}">${esc(x.neis)}</span></td>
+        <td>${day ? `<span class="mk ${tc}">하루</span>` : ''}</td>${slots.map(sl => `<td>${!day && x.cells.indexOf(sl) >= 0 ? `<span class="mk ${tc}" title="${esc(x.neis)}">${esc(ab(x.neis))}</span>` : ''}</td>`).join('')}
+        <td class="why">${esc(x.why || '—')}</td><td>${okSet.has(String(x.no)) ? '✓ 들어감' : failSet.has(String(x.no)) ? '⚠ 확인' : ''}</td></tr>`; }).join('')}</tbody></table>
+    <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석)</p>` : `<div class="empty">이날은 출결 기록이 없어요 (모두 출석).</div>`;
+  const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>
+      <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>오른쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
+    : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 이 PC에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
+      <ol class="nzhow"><li><a href="../../downloads/ssamnote-neis-helper.zip" download>도우미 내려받기</a> → 압축 풀기</li><li>크롬 주소창 <b>chrome://extensions</b> (엣지는 edge://extensions) → 개발자 모드 켜기</li><li>[압축해제된 확장 프로그램을 로드합니다] → 푼 폴더 고르기 → 이 화면 새로 고침</li></ol>
+      <p class="small muted" style="margin:4px 0 0">학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.</p>`;
+  return `<div class="view">
+    <div class="daybar"><button class="btn" data-act="dstep" data-s="-1" aria-label="이전 수업일">◀</button>
+      <input type="date" id="dpick" data-chg="dpick" value="${d}" max="${today()}" aria-label="날짜 선택">
+      <button class="btn" data-act="dstep" data-s="1" aria-label="다음 수업일">▶</button><button class="btn" data-act="dtoday">오늘</button></div>
+    <div class="split two"><div class="main"><div class="nzbar"><b>${esc(HOME ? HOME.name || '' : '')} ${esc(mdk(d))} 나이스 출결</b>
+        <span class="nzst">${rows.length ? `넣을 것 <b>${rows.length}</b>명${st0.sent ? ` · 보냄 ${new Date(st0.sent).toTimeString().slice(0, 5)}` : ''}${nOk ? ` · 들어감 <b>${nOk}/${rows.length}</b>` : ''}` : ''}</span></div>
+      <div class="card scroll" style="flex:1;padding:8px">${table}</div></div>
+    <div class="side"><section class="card stack" style="gap:8px"><h2 style="margin:0">나이스에 넣기</h2>
+        <button class="btn btn-primary" data-act="neis-send" ${rows.length && info.ok ? '' : 'disabled'}>나이스로 보내기 (${rows.length}명)</button>
+        <button class="btn" data-act="neis-copy" ${rows.length ? '' : 'disabled'}>글로 복사 (직접 넣을 때)</button>
+        ${how}</section>
+      <section class="card small muted">저장·출결마감은 선생님이 나이스에서 직접 누릅니다. 보낸 자료(번호·구분·교시·사유)는 이 PC 안에만 있고, 넣은 뒤 지워집니다.</section></div></div></div>`;
+}
+function neisText(d) {
+  return `${HOME ? HOME.name + ' ' : ''}${mdk(d)} 나이스 출결\n` + neisRows(d).map(x => `${x.no}번 ${x.st.name} ${x.neis} ${x.cells === 'day' ? '하루' : AT.cellText(x.r, d)}${x.why ? ' · ' + x.why : ''}`).join('\n');
+}
+/* 확장 프로그램과 주고받기 (같은 창 postMessage — 자료는 이 PC 밖으로 나가지 않음) */
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.src !== 'ssamnote-ext') return;
+  const m = e.data;
+  if (m.type === 'pong') { const was = !!EXT; EXT = { v: m.v || '?' }; if (!was && view.tab === 'neis') render(); }
+  if (m.type === 'put-ok') { toast('나이스로 보냈어요 · 나이스 출결 화면에서 🦉 [쌤 노트 출결 넣기]를 눌러 주세요'); }
+  if (m.type === 'result' && m.res && m.res.date) {   // 나이스에 넣은 결과 (도우미가 나이스 화면을 다시 읽어 확인)
+    const r = m.res, o = S.neis[r.date] = S.neis[r.date] || {};
+    o.ok = (r.ok || []).map(Number); o.fail = (r.fail || []).map(Number); o.done = r.at || Date.now(); persist();
+    window.postMessage({ src: 'ssamnote', type: 'result-ack', date: r.date }, location.origin);
+    if (view.tab === 'neis' || view.tab === 'entry') render();
+  }
+});
+function extPing() { try { window.postMessage({ src: 'ssamnote', type: 'ping' }, location.origin); } catch (e) {} }
 function renderSettings() {
   const hols = Object.keys(S.holidays).filter(d => L.dow(d) !== 0 && L.dow(d) !== 6).sort().filter(d => d >= L.addDays(today(), -120));
   return `<div class="view"><div class="stack scroll" style="flex:1">
@@ -752,8 +847,21 @@ function recModal(no, d, quick) {
   recCtx = { no, d, quick };
   const st = stu(no), r = rec(no, d) || null, t = grpOf(r), k = kindOf(r);
   let h = `<div class="head"><div><h2 style="margin:0">${esc(nm(st))} <span class="muted small">${st ? st.no + '번' : ''}</span></h2><div class="sub">${mdk(d)}${quick ? ' · ' + TYPES[t] : ''}</div></div><button class="btn btn-sm" data-act="close">닫기</button></div>
-    ${quick ? '' : `<label class="f">출결</label><div class="row" style="flex-wrap:nowrap"><button class="seg" data-act="rec-type" data-t="" aria-pressed="${!r}">정상</button>${TKEYS.map(k => `<button class="seg t-${k}" data-act="rec-type" data-t="${k}" aria-pressed="${t === k}">${TYPES[k]}</button>`).join('')}</div>`}`;
-  if (t === 'L') h += `<label class="f">지각 사유</label><div class="chips">${REASONS.map(x => `<button type="button" class="chip" data-act="rec-reason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
+    ${quick ? '' : `<label class="f">출결</label><div class="row" style="flex-wrap:nowrap"><button class="seg" data-act="rec-type" data-t="" aria-pressed="${!r}">정상</button>${FKEYS.map(k => `<button class="seg t-${k}" data-act="rec-type" data-t="${k}" aria-pressed="${t === k}">${TYPES[k]}</button>`).join('')}</div>`}`;
+  if (t === 'L' || t === 'E') {   /* 지각: 조회 ~ 몇 교시까지 · 조퇴: 몇 교시부터 ~ 종례 */
+    const isL = t === 'L', ps = isL ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7, 8], pl = n => n === 0 ? '조회' : n === 8 ? '종례' : n;
+    h += `<label class="f">${isL ? '지각' : '조퇴'} 구분</label><div class="row" style="flex-wrap:nowrap">${AT.SUB[t].map(x => { const key = isL ? (x[0] === 'sick' ? 'ls' : 'le') : (x[0] === 'sick' ? 'es' : x[0] === 'etc' ? 'ee' : 'eu'); return `<button class="seg t-${t}" data-act="rec-sub" data-k="${key}" aria-pressed="${k === key}">${x[1]}</button>`; }).join('')}</div>
+    <label class="f">${isL ? '몇 교시까지 지각했나요?' : '몇 교시부터 조퇴했나요?'} <span class="muted small">${r.p != null ? '→ 나이스: ' + esc(AT.cellText(r, d)) : '(지금 시각으로 미리 골라 둡니다)'}</span></label>
+    <div class="row" style="flex-wrap:nowrap">${ps.map(n => `<button class="seg t-${t}" data-act="rec-p" data-p="${n}" aria-pressed="${r.p != null && +r.p === n}">${pl(n)}</button>`).join('')}</div>
+    <label class="f" for="rec-r">${isL ? '지각' : '조퇴'} 사유 <span class="muted small">(나이스 사유 칸에 그대로 들어갑니다)</span></label>
+    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="${isL ? '예: 병원 진료 후 등교' : '예: 복통으로 보건실 확인 후 조퇴'}">
+    <div class="chips" style="margin-top:6px">${AT.REASON[t].map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
+    <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+  }
+  if (t === 'U') h += `<label class="f">무단지각 사유 <span class="muted small">(⚡ 지도에서 누른 기록 · 나이스: 미인정지각)</span></label><div class="chips">${REASONS.map(x => `<button type="button" class="chip" data-act="rec-reason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
+    <label class="f">늦은 교시 <span class="muted small">→ 나이스: ${esc(AT.cellText(r, d) || '조회')}</span></label>
+    <div class="row" style="flex-wrap:nowrap">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<button class="seg t-U" data-act="rec-p" data-p="${n}" aria-pressed="${(+r.p || 0) === n}">${n ? n : '조회'}</button>`).join('')}</div>
     <label class="f" for="rec-min">늦은 시간(분, 선택)</label><input type="number" id="rec-min" min="0" max="240" value="${r.m || ''}" data-chg="rec-min" style="max-width:140px">`;
   if (t === 'A') h += `<label class="f" for="rec-r">결석 사유 <span class="muted small">(결석신고서에 그대로 들어갑니다)</span></label>
     <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="예: 감기 몸살로 병원 진료">
@@ -768,9 +876,9 @@ function recModal(no, d, quick) {
     <div class="chips" style="margin-top:6px">${R_REASONS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-primary" data-act="close">확인</button></div>`;
-  if (t === 'L') h += `<div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('late', no, d, r.m ? r.m + '분 늦음' : '', '지각 안내 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+  if (t === 'U') h += `<div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('late', no, d, r.m ? r.m + '분 늦음' : '', '지각 안내 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   openModal(h);
-  if ((t === 'A' || t === 'R') && !r.r) setTimeout(() => { const i = $('#rec-r'); if (i) i.focus(); }, 30);
+  if ((t === 'A' || t === 'R' || t === 'L' || t === 'E') && !r.r) setTimeout(() => { const i = $('#rec-r'); if (i) i.focus(); }, 30);
 }
 
 function counselModal(sid, id) {
@@ -1173,18 +1281,12 @@ const A = {
   mark: t => {
     const no = t.dataset.no, d = view.date, cur = rec(no, d), m = view.mode;
     const before = wkStat(no, L.weekStart(d)).level;
-    if (m === 'L') {
-      let nr;
-      if (grpOf(cur) === 'L') nr = null;
-      else nr = { t: 'L' };
-      setRec(no, d, nr); render(); if (nr) afterDelta(no, d, before);
-    } else {
-      if (grpOf(cur) === m) { setRec(no, d, null); render(); return; }
-      const k = m === 'A' ? 'sick' : (view.rk || 'ok'), prev = rec(no, L.prevSchoolDay(d, S.holidays));
-      const nr = mkRec(k, prev && kindOf(prev) === k ? prev : null);   // 어제도 같은 구분이면 사유·증빙을 이어 씀
-      setRec(no, d, nr); render(); if (k === 'late') afterDelta(no, d, before);
-      recModal(no, d, true);
-    }
+    if (grpOf(cur) === m) { setRec(no, d, null); render(); return; }
+    const k = m === 'A' ? 'sick' : m === 'L' ? (view.lk || 'ls') : m === 'E' ? (view.ek || 'es') : (view.rk || 'ok'), prev = rec(no, L.prevSchoolDay(d, S.holidays));
+    const nr = mkRec(k, prev && kindOf(prev) === k ? prev : null);   // 어제도 같은 구분이면 사유·증빙을 이어 씀
+    if (m === 'L' || m === 'E' || k === 'early' || k === 'late') nr.p = AT.guessP(k === 'early' ? 'E' : k === 'late' ? 'L' : m, d);   // 지금 시각으로 교시 미리 고름
+    setRec(no, d, nr); render(); if (grpOf(cur) === 'U') afterDelta(no, d, before);
+    recModal(no, d, true);
   },
   cell: t => { const d = t.dataset.date; if (d > today()) return; recModal(t.dataset.no, d, false); },
   done: () => { const d = view.date, m = S.meta[d] || {}; S.meta[d] = { d: !m.d }; persist(); render(); if (S.meta[d].d) toast('오늘 입력을 마쳤습니다'); },
@@ -1199,15 +1301,25 @@ const A = {
   'rec-type': t => {
     const { no, d } = recCtx, ty = t.dataset.t, cur = rec(no, d);
     if (!ty) setRec(no, d, null);
-    else if (grpOf(cur) !== ty) setRec(no, d, mkRec(ty === 'A' ? 'sick' : ty === 'R' ? (view.rk || 'ok') : 'Lu', cur));
+    else if (grpOf(cur) !== ty) { const nk = { U: 'Lu', L: view.lk || 'ls', E: view.ek || 'es', A: 'sick', R: view.rk || 'ok' }[ty], n = mkRec(nk, cur); if ((ty === 'L' || ty === 'E') && n.p == null) n.p = AT.guessP(ty, d); setRec(no, d, n); }
     render(); recModal(no, d);
   },
   'rec-reason': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); if (n.r === t.dataset.r) delete n.r; else n.r = t.dataset.r; setRec(no, d, n); recModal(no, d); },
   'rec-p': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); n.p = +t.dataset.p; setRec(no, d, n); render(); recModal(no, d); },
+  'rec-sub': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const k = t.dataset.k, g = grpOf(mkRec(k)); if (g === 'L') view.lk = k; else if (g === 'E') view.ek = k; setRec(no, d, mkRec(k, cur)); render(); recModal(no, d); },
   'rec-rkind': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; view.rk = t.dataset.k; setRec(no, d, mkRec(t.dataset.k, cur)); render(); recModal(no, d); },
   'rec-areason': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; setRec(no, d, Object.assign({}, cur, { r: t.dataset.r })); render(); recModal(no, d); },
   'rec-ev': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); n.ev = n.ev === t.dataset.r ? '' : t.dataset.r; setRec(no, d, n); recModal(no, d); },
   'todo-open': () => todoModal(),
+  'neis-send': () => {
+    const d = view.date, P = neisPayload(d);
+    if (!P.list.length) return;
+    if (!P.grade || !P.cls) { toast('명렬표의 우리 반 학년·반을 확인해 주세요'); return; }
+    if (!EXT) { toast('먼저 오른쪽 안내대로 나이스 도우미를 설치해 주세요'); extPing(); return; }
+    window.postMessage({ src: 'ssamnote', type: 'put', data: P }, location.origin);
+    const o = S.neis[d] = S.neis[d] || {}; o.sent = Date.now(); o.n = P.list.length; persist(); render();
+  },
+  'neis-copy': () => copyText(neisText(view.date)),
   gstep: t => { const nd = L.addDays(view.gdate, +t.dataset.s); if (nd <= today()) { view.gdate = nd; view.gsel = []; render(); } },
   gtoday: () => { view.gdate = today(); view.gsel = []; render(); },
   gkind: t => { view.gk = t.dataset.k; render(); },
@@ -1319,9 +1431,10 @@ const C = {
 };
 /* 빠른 지도: 길게 누르면 한 줄 메모 */
 let gLong = false, gPress = null;
-document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act="gmark"]'); if (!b || view.gmulti) return; gLong = false; clearTimeout(gPress); gPress = setTimeout(() => { gLong = true; gMemoModal(b.dataset.sid); }, 550); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act="gmark"]'); if (!b || view.gmulti) return; gLong = false; clearTimeout(gPress); gPress = setTimeout(() => { gLong = true; gHold(b.dataset.sid); }, 550); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => clearTimeout(gPress)));
-document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-act="gmark"]'); if (b) { e.preventDefault(); if (!gLong) { gLong = true; gMemoModal(b.dataset.sid); } } });
+document.addEventListener('contextmenu', e => { const b = e.target.closest('[data-act="gmark"]'); if (b) { e.preventDefault(); if (!gLong) { gLong = true; gHold(b.dataset.sid); } } });
+function gHold(sid) { if (view.gk !== GLU) { gMemoModal(sid); return; } const d = view.gdate; if (!rec(sid, d)) { setRec(sid, d, { t: 'L', p: 0 }); render(); } recModal(sid, d, false); }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (t && A[t.dataset.act]) { e.preventDefault(); A[t.dataset.act](t); return; }
@@ -1344,6 +1457,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('storage', e => { if (e.key === 'tt_roster_v1') { loadHome(); render(); } });
 render();
+extPing(); setTimeout(extPing, 600);   // 나이스 도우미가 깔려 있는지
 /* 보완 13단계: 다른 도구에서 상담일지 바로 쓰기 (?tab=counsel&new=번호&trig=계기) */
 try { const q = new URLSearchParams(location.search), op = q.get('open'); if (op && episodes().some(e => e.key === op)) { view.tab = 'report'; setTimeout(() => reportModal(op), 60); history.replaceState(null, '', location.pathname + '?tab=report'); } } catch (e) {}   // v2.70 '준비됨' 카드에서 바로 그 학생 결석신고서
 try { const q = new URLSearchParams(location.search), nw = q.get('new'); if (nw && stu(nw)) { counselModal(nw); const tr = $('#c-trigger'); if (tr && q.get('trig')) tr.value = q.get('trig').slice(0, 120); history.replaceState(null, '', location.pathname + '?tab=' + view.tab); } } catch (e) {}
