@@ -65,7 +65,12 @@
       if (!row) return null; row.scrollIntoView({ block: 'center' }); const r = row.getBoundingClientRect(); return r.top + r.height / 2;
     },
     cellAt(x, y) { let el = document.elementFromPoint(x, y); return el; },
-    cellText(x, y) { const el = document.elementFromPoint(x, y); const td = el && (el.closest('td') || el); return txt(td).replace(/미마감/g, '').trim(); }
+    cellText(x, y) {   // 그 자리의 입력 칸(cl-inputbox)이 비어 있는 안내 글자(placeholder)가 아닌 값을 가졌는지
+      const box = document.elementsFromPoint(x, y).map(e => e.closest && e.closest('[class*="cl-inputbox"]')).filter(Boolean)[0];
+      if (!box) return '';
+      const t = Array.from(box.querySelectorAll('[class*="cl-text"]')).filter(e => !/placeholder/.test(String(e.className))).map(e => txt(e)).join(' ').replace(/미마감/g, '').trim();
+      const i = box.querySelector('input'); return t || (i && i.value ? i.value.trim() : '');
+    }
   };
 
   /* ── 사람처럼 누르고 고르기 (나이스가 '입력됐다'고 알도록 이벤트를 모두 보냄) ── */
@@ -170,7 +175,7 @@
         const target = x.cells === 'day' ? 'end' : (range[0] === 'hr' ? range[range.length - 1] : range[0]);
         for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
         const busy = range.filter(s => FIND.cellText(H[s].x, y));
-        if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀');
+        if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
