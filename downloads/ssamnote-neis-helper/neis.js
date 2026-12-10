@@ -86,13 +86,18 @@
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
+    const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/;
+    const items = () => all('*').filter(e => vis(e) && !b.el.contains(e) && e.children.length <= 1 && NAMES.test(txt(e)));
+    const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
-    for (let k = 0; k < 2 && !it; k++) {
-      press(btn); await sleep(300);
-      it = all('[class*="cl-combobox-item"],[class*="cl-listitem"],[role=option],li,div,span,a').filter(e => vis(e) && !b.el.contains(e) && e.children.length <= 1 && txt(e) === name)
-        .sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
+    press(btn); await sleep(350); it = find();
+    if (!it) { press(btn); await sleep(350); it = find(); }
+    for (let k = 0; k < 8 && !it; k++) {   // 목록이 길면 아래로 밀어 가며 찾음
+      const any = items()[0]; let sc = any; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      if (!sc) break; const before = sc.scrollTop; sc.scrollTop += Math.max(40, sc.clientHeight - 20); sc.dispatchEvent(new Event('scroll', { bubbles: true })); await sleep(200); it = find(); if (sc.scrollTop === before) break;
     }
-    if (!it) throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요'); press(it); await sleep(250);
+    if (!it) { const seen = items().map(e => txt(e)).filter((v, i, a) => a.indexOf(v) === i).join('/'); throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요 (보이는 목록: ' + (seen || '없음') + ')'); }
+    press(it); await sleep(250);
     if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');
   }
 
@@ -153,10 +158,17 @@
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀');
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
-        for (const s of slots) { const el = FIND.cellAt(H[s].x, y); press(el, H[s].x, y); await sleep(120); const td = el && (el.closest('td') || el); if (td) td.classList.add('ssnHit'); }
+        let how = '';
+        for (const s of slots) {
+          const el = FIND.cellAt(H[s].x, y), gc = el && (el.closest('[role=gridcell]') || el); const td = gc;
+          const tries = [() => press(el, H[s].x, y), () => { press(gc, H[s].x, y); }, () => { const i = gc && gc.querySelector('input'); if (i) { press(i); } }, () => { press(el, H[s].x, y); press(el, H[s].x, y); }];
+          for (let t = 0; t < tries.length; t++) { tries[t](); await sleep(200); if (FIND.cellText(H[s].x, y)) { how = how || (t + 1) + '번째 방법'; break; } }
+          if (td) td.classList.add('ssnHit');
+        }
         await sleep(150);
         const got = slots.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
-        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요']);
+        const c0 = FIND.cellAt(H[slots[0]].x, y);
+        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (칸 반응 없음: ' + String(c0 && c0.className).slice(0, 40) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log);
     }
