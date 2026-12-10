@@ -1848,3 +1848,4 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
 .stgBk.k-lunch,.stgBk.k-lunch.k-free{flex-grow:1}
 .stgBk.k-lunch .s{color:var(--t-faint)}
 .stgBk.k-lunch.st-cur{flex-grow:1.6}
+.stgMode .m-U{--mc:#C26A12}
