@@ -16,23 +16,31 @@
   const FIND = {
     /* 출결 입력 화면인지: [출결마감] 단추와 '깨끗이' 표가 함께 있음 */
     isAttendScreen() { const t = document.body ? txt(document.body) : ''; return /출결마감/.test(t) && /깨끗이/.test(t) && /조회/.test(t) && /종례/.test(t); },
-    /* 조회 조건: 학년도·학년·반·일자 */
+    /* 조회 조건: 학년도·학년·반·일자 — 나이스는 '필수입력 학년도' 같은 이름표 오른쪽 칸(콤보박스·날짜 칸)에 값이 있음 */
     context() {
       const out = {};
-      const near = lab => { const L = all('label,span,th,td,div').filter(e => e.children.length <= 1 && new RegExp('^\\*?' + lab + '$').test(txt(e)) && vis(e))[0]; if (!L) return null;
-        let n = L; for (let i = 0; i < 4 && n; i++) { n = n.nextElementSibling || (n.parentElement && n.parentElement.nextElementSibling); const f = n && (n.matches('input,select') ? n : n.querySelector('input,select,[role=combobox]')); if (f) return f; } return null; };
-      const val = f => !f ? '' : f.tagName === 'SELECT' ? (f.options[f.selectedIndex] || {}).text || f.value : (f.value || txt(f));
-      out.year = val(near('학년도')); out.grade = val(near('학년')); out.cls = val(near('반')); out.date = val(near('일자'));
-      const m = String(out.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); out.ymd = m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : '';
+      const val = lab => { const f = FIND.fieldBy(lab); if (!f) return ''; const i = f.querySelector('input'); return (i && i.value) || txt(f); };
+      out.year = val('학년도'); out.grade = val('학년'); out.cls = val('반'); out.date = val('일자');
+      const m = String(out.date).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/) || String(out.date).match(/^(\d{4})(\d{2})(\d{2})$/); out.ymd = m ? m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0') : '';
       return out;
+    },
+    /* 이름표 글자(앞의 '필수입력' 빼고) → 같은 줄 오른쪽에서 가장 가까운 입력 칸 */
+    fieldBy(lab) {
+      const L = all('[class*="cl-output"],label,span,div').filter(e => vis(e) && e.children.length <= 1 && txt(e).replace(/^필수입력\s*/, '').replace(/^\*/, '') === lab)
+        .sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+      if (!L) return null; const r = L.getBoundingClientRect(), cy = r.top + r.height / 2;
+      return all('[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-inputbox"],[class*="cl-textinput"],input').filter(e => vis(e) && !/button|spin|increase|decrease|item|popup/.test(String(e.className)) && e.getBoundingClientRect().left >= r.right - 4 && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 20)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
     },
     /* 출결구분 고르기 (기본 '출석' 칸) — 보통 select, 아니면 펼침 목록 */
     kindBox() {
+      const f = FIND.fieldBy('출결구분') || FIND.fieldBy('출결 구분');
+      if (f && /combobox/.test(String(f.className))) return { type: 'cl', el: f };
       const sel = all('select').filter(s => vis(s) && Array.from(s.options).some(o => /질병결석|미인정지각/.test(o.text)))[0];
       if (sel) return { type: 'select', el: sel };
-      const cb = all('[role=combobox],input[readonly],div,span').filter(e => vis(e) && e.children.length <= 2 && /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/.test(txt(e) || e.value || ''))
-        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-      return cb ? { type: 'list', el: cb } : null;
+      if (f) return { type: 'cl', el: f };
+      const cb = all('[class*="cl-combobox"]').filter(e => vis(e) && /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/.test(txt(e) || ''))[0];
+      return cb ? { type: 'cl', el: cb } : null;
     },
     /* 위쪽 '사유' 입력 칸 (표 안 사유 칸이 아님) */
     reasonBox() {
@@ -53,9 +61,8 @@
     /* 학생 줄: 번호 칸 → 그 줄의 세로 위치 */
     rowY(no, H) {
       if (!H.no) return null;
-      const c = all('td,div,span,a').filter(e => vis(e) && e.children.length <= 1 && txt(e) === String(no) && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w && e.getBoundingClientRect().top > H.no.y + 8)
-        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-      if (!c) return null; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return r.top + r.height / 2;
+      const row = all('[role=row]').filter(vis).find(r => { const c = Array.from(r.querySelectorAll('[role=gridcell]')).filter(vis).find(g => Math.abs(g.getBoundingClientRect().left + g.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 + 6); return c && (txt(c).match(/^\d+/) || [])[0] === String(no); });
+      if (!row) return null; row.scrollIntoView({ block: 'center' }); const r = row.getBoundingClientRect(); return r.top + r.height / 2;
     },
     cellAt(x, y) { let el = document.elementFromPoint(x, y); return el; },
     cellText(x, y) { const el = document.elementFromPoint(x, y); const td = el && (el.closest('td') || el); return txt(td).replace(/미마감/g, '').trim(); }
@@ -78,9 +85,15 @@
   async function chooseKind(name) {
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
-    press(b.el); await sleep(250);
-    const it = all('li,div,span,a,td').filter(e => vis(e) && e.children.length <= 1 && txt(e) === name && e !== b.el)[0];
-    if (!it) throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요'); press(it); await sleep(150);
+    const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
+    let it = null;
+    for (let k = 0; k < 2 && !it; k++) {
+      press(btn); await sleep(300);
+      it = all('[class*="cl-combobox-item"],[class*="cl-listitem"],[role=option],li,div,span,a').filter(e => vis(e) && !b.el.contains(e) && e.children.length <= 1 && txt(e) === name)
+        .sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
+    }
+    if (!it) throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요'); press(it); await sleep(250);
+    if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');
   }
 
   /* ── 🦉 단추와 확인 창 ── */
@@ -185,10 +198,10 @@
   function deep2(H) {
     const sh = el => el ? String(el.className && el.className.baseVal != null ? el.className.baseVal : el.className || '').replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 60) : '';
     const R = e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; };
-    const top = all('[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-numbereditor"],[class*="cl-inputbox"],[class*="cl-output"]').filter(e => vis(e) && e.getBoundingClientRect().top < 280 && e.children.length <= 3)
-      .slice(0, 40).map(e => ({ c: sh(e), t: txt(e).slice(0, 10), r: R(e) }));
-    const pop = all('[class*="cl-popup"] *,[class*="cl-combobox-item"],[class*="cl-listitem"],[role=option],[role=listbox] *').filter(e => vis(e) && e.children.length === 0 && txt(e) && txt(e).length < 14)
-      .slice(0, 40).map(e => ({ c: sh(e), t: txt(e), r: R(e) }));
+    const top = all('[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-numbereditor"],[class*="cl-inputbox"],[class*="cl-output"]').filter(e => vis(e) && e.getBoundingClientRect().top > 150 && e.getBoundingClientRect().top < 700 && e.children.length <= 3 && !/selectable|mainLogo|app-tit|breadcrumb/.test(String(e.className)))
+      .slice(0, 60).map(e => ({ c: sh(e), t: txt(e).slice(0, 10), r: R(e) }));
+    const pop = all('*').filter(e => vis(e) && e.children.length === 0 && /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/.test(txt(e)))
+      .slice(0, 40).map(e => { const up = []; let n = e; for (let i = 0; i < 3 && n; i++, n = n.parentElement) up.push(sh(n)); return { c: up, t: txt(e), r: R(e) }; });
     const nums = all('[role=gridcell]').filter(e => vis(e) && H.no && Math.abs(e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 && /^\d{1,2}$/.test(txt(e))).map(e => +txt(e));
     let sc = null; const c0 = all('[role=row]').filter(vis)[0]; let n = c0; while (n && n !== document.body) { if (n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY)) { sc = n; break; } n = n.parentElement; }
     return { top, pop, rows: all('[role=row]').filter(vis).length, nums: nums.join(','), vh: innerHeight, scroll: sc ? { cls: sh(sc), st: Math.round(sc.scrollTop), sh: sc.scrollHeight, ch: sc.clientHeight } : null };
