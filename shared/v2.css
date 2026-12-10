@@ -20,6 +20,8 @@ html[data-ui="ssambi"][data-look="spring"]{--t-accent:#B83A5A;--t-accent-soft:#F
 html[data-ui="ssambi"][data-look="summer"]{--t-accent:#1769AA;--t-accent-soft:#E8F2FA;--t-bg:#FBFAF7}   /* 여름: 바다 */
 html[data-ui="ssambi"][data-look="autumn"]{--t-accent:#A8521F;--t-accent-soft:#FAEEE4;--t-bg:#FBFAF7}   /* 가을: 단풍 */
 html[data-ui="ssambi"][data-look="winter"]{--t-accent:#34557A;--t-accent-soft:#EAEFF5;--t-bg:#FBFAF7}   /* 겨울: 겨울 하늘 */
+html[data-ui="ssambi"][data-look="clear"]{--t-accent:#1B4F9C;--t-accent-soft:#E3ECF8;--t-bg:#FBFCFE;--t-ink:#101820;--t-sub:#3F4A57;--t-faint:#6B7684;--t-line:#C9D1DB;--t-chip:#E8EDF3;--t-chip-ink:#2B3642;--t-focus:#5B8BD0}   /* 또렷: 고대비(강조/바탕 7.9:1 · 글자/바탕 17.9:1) */
+html[data-ui="ssambi"][data-look="forest"]{--t-accent:#3A7563;--t-accent-soft:#E0ECE6;--t-bg:#F2F6F1;--t-field:#FAFCF9;--t-ink:#26332E;--t-sub:#4F5D56;--t-faint:#7D8B84;--t-line:#D9E2DA;--t-chip:#E6EDE6;--t-chip-ink:#3F4D46;--t-focus:#8FB8A6}   /* 숲: 편안한 세이지 그린(강조/바탕 4.9:1 · 글자/바탕 12.1:1) */
 html[data-ui="ssambi"] [data-menu]{--m:var(--t-accent);--m-soft:var(--t-accent-soft)}
 
 /* ---------- 2. 공통 모양 (모든 화면) ---------- */
@@ -2065,10 +2067,10 @@ body.stpOn #sbHero .hrow,body.stpOn #sbHero .circ,body.stpOn #sbHero .bub{displa
 .stpRoot .seg{display:flex;background:var(--t-chip);border-radius:999px;padding:2px}
 .stpRoot .seg button{border:0;background:none;border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--t-sub);min-height:26px}
 .stpRoot .seg button.on{background:var(--t-card);color:var(--t-accent);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.stpSw{display:flex;gap:7px;flex-wrap:wrap}
+.stpSw{display:flex;gap:4px;flex-wrap:wrap}
 .stpSw button{border:2px solid transparent;border-radius:12px;background:none;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:var(--t-sub)}
 .stpSw button.on{border-color:var(--t-accent);color:var(--t-accent);font-weight:700}
-.stpSw i{display:flex;width:40px;height:22px;border-radius:8px;overflow:hidden}.stpSw i b{flex:1}
+.stpSw i{display:flex;width:36px;height:22px;border-radius:8px;overflow:hidden}.stpSw i b{flex:1}
 .stpFn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .stpFn button{border:1px solid var(--t-line);background:var(--t-card);border-radius:10px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--t-sub);line-height:1.25;padding:0 2px}
 .stpFn button span{font-size:14px;color:var(--t-ink);white-space:nowrap}
