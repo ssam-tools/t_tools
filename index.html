@@ -543,7 +543,10 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   }
 
   /* v2.53 설정 허브 (시작 세팅 · 꾸미기 · 백업·새 학년 · 도움말) */
-  html.ttHub #more .menu > :not([data-hubm]){display:none!important}
+  html.ttHub #more .menu > :not([data-hubm]):not([data-hubx]){display:none!important}
+  #more .menu > [data-hubx]{display:none}
+  html.ttSet #more .menu > [data-hubx]{display:block}
+  html.ttSet #more .menu > [data-hubm]:not([data-hubm=admin]){display:none!important}
   .hubDlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);box-shadow:0 18px 48px rgba(20,40,70,.22);font-family:var(--t-font,inherit);color:var(--t-ink,#1d2733);background:var(--t-card,#fff)}
   .hubDlg::backdrop{background:rgba(20,30,45,.28)}
   .hubDlg .hh{display:flex;align-items:baseline;gap:10px;padding:16px 18px 8px;flex-wrap:wrap}
@@ -583,6 +586,10 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
+        <button type="button" data-hubx="set" data-e="⚙️">설정 열기</button>
+        <button type="button" data-hubx="mBackup" data-e="💾">지금 백업</button>
+        <button type="button" data-hubx="mKeys" data-e="⌨️">단축키 안내</button>
+        <button type="button" data-hubx="mFeedback" data-e="💬">의견 보내기</button>
         <button type="button" data-hubm="start" data-e="🧳">시작 세팅</button>
         <button type="button" data-hubm="look" data-e="🎨">꾸미기</button>
         <button type="button" data-hubm="data" data-e="💾">백업·새 학년</button>
@@ -976,6 +983,9 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   window.TT_HUB = HUB;
   if(!TT.classroom) document.documentElement.classList.add("ttHub");          // ⋯ 메뉴도 같은 5칸만
   if(TT.classroom){ var mo = $("more"); if(mo) mo.hidden = true; }            // v2.81 교실 기기: 도구 화면처럼 ⋯(설정·백업·새 학년) 없음 — 공용 칠판에서 백업 저장·불러오기·새 학년이 열리던 문제
+  /* v2.154 PC ⋯ 메뉴: 설정 화면과 겹치는 칸(시작 세팅·꾸미기·백업·도움말)은 빼고 [설정 열기·지금 백업·단축키·의견 보내기·관리]만 — 휴대폰·교실·예전 화면은 그대로 */
+  if(!TT.classroom && !(typeof ttIsPhone === "function" && ttIsPhone()) && document.documentElement.getAttribute("data-ui") === "ssambi") document.documentElement.classList.add("ttSet");
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-hubx]"), function(b){ b.onclick = function(){ var d = $("more"); if(d) d.open = false; var k = b.dataset.hubx; if(k === "set"){ location.hash = "#settings"; return; } var t = $(k); if(t) t.click(); }; });
   Array.prototype.forEach.call(document.querySelectorAll("button[data-hubm]"), function(b){ b.onclick = function(){ var d = $("more"); if(d) d.open = false; HUB.open(b.dataset.hubm); }; });
   function menuGroups(m){
     if(m.id === "settings" && !TT.classroom) return [{g: {id: "set", name: "설정"}, items: HUB.items()}];   // v2.53 설정 5칸

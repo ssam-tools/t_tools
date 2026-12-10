@@ -70,6 +70,7 @@
   var TIPS = {tardy: ["'3번 지각'이라고 적으면", "검색창에 쓰면 바로 저장돼요"], roster: ["이름 몇 글자만 쳐도 찾아요", "검색창 · 번호도 돼요"], journal: ["수업 직후 한 줄이 재료예요", "생기부 쓸 때 큰 힘이 돼요"],
     timetable: ["나이스와 비교해 드려요", "교체는 ↻ 교체 확인에서"], record: ["본 장면 한 줄이 재료예요", "학기말에 모아서 보여요"], parent: ["문자 서명에 이름이 들어가요", "학교·선생님 설정에서 바꿔요"],
     submit: ["미제출은 종례 바구니로", "이어서 보낼 수 있어요"], year: ["연간 업무가 다가오면", "쌤비가 먼저 알려요"], ai: ["학생 이름은 가려서 보내요", "이름 가리기를 확인하세요"], schoolhub: ["업무판은 읽기만 해요", "입력은 업무판에서"]};
+  window.TT_DAYS = window.TT_DAYS || {"01-01": "새해 첫날이에요. 올해도 잘 부탁드려요!", "03-01": "오늘은 삼일절이에요.", "03-14": "오늘은 파이(π)데이! 3.14159…", "03-22": "오늘은 세계 물의 날이에요.", "04-05": "오늘은 식목일이에요.", "04-20": "오늘은 장애인의 날이에요.", "04-21": "오늘은 과학의 날이에요.", "04-22": "오늘은 지구의 날이에요.", "04-23": "오늘은 세계 책의 날이에요.", "05-05": "오늘은 어린이날이에요.", "05-08": "오늘은 어버이날이에요.", "05-15": "오늘은 스승의 날이에요. 선생님, 늘 고맙습니다!", "05-31": "오늘은 바다의 날이에요.", "06-05": "오늘은 환경의 날이에요.", "06-06": "오늘은 현충일이에요.", "06-25": "오늘은 6·25 전쟁이 일어난 날이에요.", "07-17": "오늘은 제헌절이에요.", "08-15": "오늘은 광복절이에요.", "10-01": "오늘은 국군의 날이에요.", "10-03": "오늘은 개천절이에요.", "10-09": "오늘은 한글날이에요. 고운 우리말 한마디!", "10-25": "오늘은 독도의 날이에요.", "11-09": "오늘은 소방의 날이에요. 불조심!", "11-11": "오늘은 농업인의 날이에요. 가래떡 한 조각 어떠세요?", "11-17": "오늘은 순국선열의 날이에요.", "12-10": "오늘은 세계 인권의 날이에요.", "12-25": "메리 크리스마스!"};                       // v2.154 오늘은 무슨 날 (talk.js 와 같은 표)
   function restLine(m, wk){
     var L = [], J = TT.joy, fun = !!(J && J.on && J.on()), hr = hereTool(), d = new Date(), td = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
     try{ if(hr && TIPS[hr.id]) L.push({line: TIPS[hr.id][0], sub: TIPS[hr.id][1]}); }catch(e){}
@@ -80,11 +81,22 @@
       if(wk && T && T.has()){ var miss = 0; T.day(d).forEach(function(x){ var pr = (T.load().periods || []).filter(function(q){ return q.n === x.n; })[0]; if(!pr) return; var a = String(pr.t).split(":"), st = (+a[0]) * 60 + (+a[1]); if(m >= st + 45 && !tg[td + "|" + x.n]) miss++; });
         if(miss) L.push({line: "수업 기록 " + miss + "칸이 비었어요", sub: "한 줄이면 돼요"}); }
     }catch(e){}
+    var P1 = [];                                                                // v2.154 앞자리: 오늘은 무슨 날 · 학사 시기 (있는 날만)
+    try{ var dk = ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2), dt = (function(){ try{ var o = JSON.parse(localStorage.getItem("sn_talk_cfg") || "{}"); return !(o.off && o.off.day); }catch(e){ return true; } })() ? window.TT_DAYS[dk] : ""; if(dt){ var ps = dt.split(/(?<=[.!])\s+/); P1.push({line: ps[0].replace(/[.]$/, ""), sub: ps[1] || "쌤비가 챙겨 드려요"}); } }catch(e){}
+    try{
+      var ev = ((TT.store.get("tt_calendar_v1", null) || {}).events || []).filter(function(e){ return e && e.d && e.t; }), tm = new Date(d.getTime() + 864e5), tms = tm.getFullYear() + "-" + ("0" + (tm.getMonth() + 1)).slice(-2) + "-" + ("0" + tm.getDate()).slice(-2);
+      var on = function(a, re){ return a.filter(function(e){ return e.d <= td && (e.to || e.d) >= td && re.test(e.t); })[0]; };
+      if(on(ev, /방학식|종업식|졸업식/)) P1.push({line: "한 학기 수고하셨어요", sub: "백업 한 번 해 둘까요?"});
+      else if(on(ev, /개학식|입학식|시업식/)) P1.push({line: "새 학기 첫날이에요", sub: "명렬표부터 확인해요"});
+      var nt = ev.filter(function(e){ return e.d === tms && !/방학|휴업|공휴|대체/.test(e.t); })[0];
+      if(nt){ var tn = nt.t.length > 12 ? nt.t.slice(0, 12) + "…" : nt.t; P1.push({line: "내일은 " + tn, sub: "준비물을 챙겨 둘까요?"}); }
+    }catch(e){}
     if(fun){
       try{ var sk = J.streak && J.streak(); if(sk >= 2) L.push({line: "퇴근 도장 " + sk + "일째예요", sub: "꾸준함이 쌓여요"}); }catch(e){}
       try{ var ws = J.weekSaved && J.weekSaved(); if(ws >= 10) L.push({line: "이번 주 " + (ws >= 60 ? Math.floor(ws / 60) + "시간 " : "") + (ws % 60 ? ws % 60 + "분 " : "") + "아꼈어요", sub: "쌤 노트가 대신 했어요"}); }catch(e){}
       try{ var h0 = TT.roster.home(), tr = h0 && J.treeNow && J.treeNow(); if(tr && tr.nm) L.push({line: "우리 반 나무: " + tr.nm, sub: tr.next > 0 ? "칭찬 " + tr.next + "번 더 하면 자라요" : "잘 자라고 있어요"}); }catch(e){}
     }
+    if(P1.length){ L = P1.concat(P1, L); }                                      // 앞자리 후보는 두 번 넣어 더 자주
     if(!L.length) return null;
     var k = Math.floor(Date.now() / (15 * 60000)) + (hr ? hr.id.length : 0) + d.getDate(), r = L[k % L.length]; return {line: r.line, sub: r.sub, n: k};
   }
@@ -504,6 +516,14 @@
   /* v2.55 도구 화면 ⋯ 도 홈 ⋯ 와 같은 설정 칸으로 (누르면 홈에서 그 창) — 휴대폰은 시작 세팅·꾸미기·도움말만 */
   var HUBM = [["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["data", "💾", "백업·새 학년", 1], ["help", "❓", "도움말"], ["admin", "🛡️", "관리", 1]];
   function topMenuHTML(){
+    if(!PH() && R.getAttribute("data-ui") === "ssambi"){                 // v2.154 PC: 설정 화면과 겹치는 칸은 빼고 다섯 줄만
+      var ic2 = function(n){ return '<span class="mi">' + (ART && ART.toolIcon ? ART.toolIcon(null, n, 16) : esc(n)) + "</span>"; };
+      return '<a href="' + esc(BASE + "index.html#settings") + '" data-e="⚙️">' + ic2("⚙️") + "설정 열기</a>"
+        + '<button type="button" data-top="mBackup" data-e="💾">' + ic2("💾") + "지금 백업</button>"
+        + '<button type="button" data-top="mKeys" data-e="⌨️">' + ic2("⌨️") + "단축키 안내</button>"
+        + '<button type="button" data-top="mFeedback" data-e="💬">' + ic2("💬") + "의견 보내기</button>"
+        + '<a href="' + esc(BASE + "apps/admin/") + '" data-e="🛡️">' + ic2("🛡️") + "관리</a>";
+    }
     return HUBM.filter(function(x){ return !(x[3] && PH()); }).map(function(x){
       var ic = '<span class="mi">' + (ART && ART.toolIcon ? ART.toolIcon(null, x[1], 16) : esc(x[1])) + "</span>";
       return x[0] === "admin" ? '<a href="' + esc(BASE + "apps/admin/") + '" data-e="' + x[1] + '">' + ic + x[2] + "</a>"
@@ -797,7 +817,7 @@
   window.TT_SBAR = {
     prop: function(it){ if(tempItem === (it || null)) return; tempItem = it || null; draw(); },
     setOwl: function(p){ var k = JSON.stringify(p || null); if(k === JSON.stringify(owlState)) return; owlState = p || null; draw(); },
-    notes: nItems, redrawNote: function(){ noteRedraw(); if(!HOME) fitRail(); }, draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
+    pick: function(){ return basicPick(); }, notes: nItems, redrawNote: function(){ noteRedraw(); if(!HOME) fitRail(); }, draw: draw, cur: curMenu, sub: sub, docTitle: docTitle, seatBox: function(){ if(HOME && hero) seatBox(); },
     focusSearch: function(v){ return HOME ? focusSearch(v) : F.focus(v); }, clearSearch: function(){ if(HOME) clearSearch(); else F.clear(); },
     show: function(r){ if(!HOME) F.show(r); }, refresh: function(){ if(!HOME) F.refresh(); }, query: function(){ return HOME ? "" : F.q(); }   // v2.7: 도구 화면 검색창 (화면이 정한 찾기 window.TT_SBFIND_P)
   };
