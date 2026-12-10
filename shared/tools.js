@@ -118,7 +118,7 @@ var TT_TOOLS = [
   {id:"inbox",           icon:"📥", cat:"work", menu:"school", group:"work",  short:"제출함", name:"제출함", old:"의무연수", desc:"이수증·인수인계서·완료 확인을 한 곳에서 — 파일은 끌어다 놓거나 사진으로, 담당은 현황·미제출 문구·PDF 하나로 합치기.", href:"apps/inbox/", ready:true},
   {id:"ask",             icon:"🛠️", cat:"work", menu:"school", group:"work",  short:"부탁함", name:"부탁함", desc:"고쳐 주세요·부탁해요·협조 구해요 — 위치·내용·사진만 적으면 주무관·행정실·정보부 담당에게. 처리 상태를 바로 봅니다.", href:"apps/ask/", ready:true},
   {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
-  {id:"short", icon:"📲", cat:"work", menu:"school", group:"lib",  short:"QR·설문", name:"QR·설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 만들고 결과를 바로 보기 · 학생·선생님 조사.", href:"apps/short/", ready:true},
+  {id:"short", icon:"📲", cat:"work", menu:"school", group:"lib",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 만들고 결과를 바로 보기 · 학생·선생님 조사.", href:"apps/short/", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"lib",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
   /* ── 설정 ── */
