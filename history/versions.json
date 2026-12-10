@@ -2,10 +2,11 @@
 {
 "v": "2.158.0",
 "date": "2026-12-10T10:07",
-"end": "2026-12-10T10:07",
+"end": "2026-12-10T10:08",
 "msgs": [
 "파일 합치기 PDF 용량 줄이기 (v2.158.0)",
-"Merge remote-tracking branch 'origin/main' into claude/project-thread-mpvr8n"
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-mpvr8n",
+"CLAUDE.md에 이름 겹침 점검 약속 추가"
 ]
 },
 {
