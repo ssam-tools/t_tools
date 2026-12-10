@@ -164,14 +164,18 @@
     }
     return out;
   }
+  function cleanNos(cls){                                                // v2.148 청소 당번(무단지각·지도·마감 지난 미제출) — 번호만
+    if(+cls !== myCls() || !window.TT_CLEAN) return [];
+    try{ return TT_CLEAN.pending().map(function(p){ return +p.no; }); }catch(e){ return []; }
+  }
   function stayList(cls){
     var s = stayOf(cls), rule = ruleOf(cls), set = {};
     if(rule === "off") return [];
-    lateNos(cls, rule).concat(s.add || []).forEach(function(n){ n = +n; if(n > 0 && n < 100) set[n] = 1; });
+    lateNos(cls, rule).concat(cleanNos(cls), s.add || []).forEach(function(n){ n = +n; if(n > 0 && n < 100) set[n] = 1; });
     (s.skip || []).forEach(function(n){ delete set[+n]; });
     return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
   }
-  function stayParts(cls){ var s = stayOf(cls), rule = ruleOf(cls); return {rule: rule, late: lateNos(cls, rule), add: s.add || [], skip: s.skip || [], list: stayList(cls)}; }
+  function stayParts(cls){ var s = stayOf(cls), rule = ruleOf(cls); return {rule: rule, late: lateNos(cls, rule), clean: cleanNos(cls), add: s.add || [], skip: s.skip || [], list: stayList(cls)}; }
   function setStay(ch, cls){
     cls = cls || myCls(); var o = load(), s = stayOf(cls); s = {d: today(), add: (s.add || []).slice(), skip: (s.skip || []).slice()};
     (ch.add || []).forEach(function(n){ n = +n; if(!(n > 0 && n < 100)) return; s.skip = s.skip.filter(function(x){ return x !== n; }); if(s.add.indexOf(n) < 0 && stayList(cls).indexOf(n) < 0) s.add.push(n); });

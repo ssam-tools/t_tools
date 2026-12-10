@@ -188,9 +188,10 @@
       o.tip = pickTip(["tip", "info"]);
     }else if(mode === "end"){
       var tf = tmrFirst(), bg = H.tasks.filter(function(x){ return x.kind === "bag"; });
-      o.lab = "종례 · " + timeTxt; o.head = "종례 때 전할 말을 마지막으로 확인해요";
+      o.lab = "종례 · " + timeTxt; o.head = "종례 때 전할 말을 확인해요";
       o.sub = "오늘을 돌아보며, 지도할 일은 오른쪽에서 바로 남겨요.";
-      o.steps = [bg.length ? {h: "전달사항 " + bg.length + "개", s: bg.slice(0, 2).map(function(x){ return x.t; }).join(" · ")} : {h: "전달사항이 없어요", s: ""},
+      var cq = cleanQ();
+      o.steps = [cq.length ? {h: "청소 당번 " + cq.length + "명", s: cq.slice(0, 4).map(function(q){ return q.no + "번 " + nm(q.name); }).join(" · "), hot: true} : null, bg.length ? {h: "전달사항 " + bg.length + "개", s: bg.slice(0, 2).map(function(x){ return x.t; }).join(" · ")} : {h: "전달사항이 없어요", s: ""},
         tf.first ? {h: "내일(" + DOW[tf.d.getDay()] + ") 1교시 " + lbl(tf.first.cls, tf.first.code) + (tf.first.subj ? " " + tf.first.subj : ""), s: tf.first.t + " 시작"} : null,
         {h: H.tasks.length ? "남은 일 " + H.tasks.length + "개" : "남은 일이 없어요", s: urg.length ? "오늘 꼭: " + urg[0].t : "", hot: urg.length > 0},
         (function(){ var n = gdToday().length; return {h: n ? "오늘 지도 " + n + "건" : "오늘 지도한 일 남기기", s: n ? "더 있으면 오른쪽에서 이름을 눌러요" : "오른쪽에서 이름을 누르면 바로 기록돼요"}; })()];
@@ -289,6 +290,7 @@
   function paneEnd(M, H){
     var td = M.td, urg = H.tasks.filter(function(x){ return x.kind !== "bag"; }), bag = H.tasks.filter(function(x){ return x.kind === "bag"; });
     var h = head("alarm", "오늘 마감", "종례 전");
+    h += cleanHTML();
     h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg.slice(0, 2)) : '<p class="stgNone">오늘 할 일을 모두 끝냈어요 ✓</p>') + "</div>";
     h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag.slice(0, 2)) : "") + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
     h += gdHTML();
@@ -303,6 +305,14 @@
       return '<button type="button" class="stgSt' + (L.length ? " g1" : "") + '" data-stg="gd" data-no="' + s.no + '" title="' + esc(L.length ? "오늘 지도: " + L.join(", ") : "누르면 " + S.gk + " 지도 기록") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (L.length ? "<u>⚡" + (L.length > 1 ? L.length : "") + "</u>" : "") + "</button>"; }).join("");
     return '<div class="stgGrp"><h4>오늘 지도 <small>' + day.length + '</small> <span class="stgGdH">누르면 바로 기록 · 길게 누르면 메모 · <a href="apps/tardy/?tab=guide">기록 보기</a></span></h4><div class="stgMode sm" role="group" aria-label="지도 종류">' + K.map(function(k){ return '<button type="button" class="m-g" data-stg="gk" data-k="' + esc(k) + '" aria-pressed="' + (S.gk === k) + '">' + esc(k) + "</button>"; }).join("") + "</div>"
       + '<div class="stgGrid gd d2">' + tiles + "</div></div>";
+  }
+  function cleanQ(){ try{ var h = homeCls(); return window.TT_CLEAN && h ? TT_CLEAN.pending(h.id) : []; }catch(e){ return []; } }
+  function cleanHTML(){                                                  // v2.148 종례: 청소 당번 — 무단지각·지도·미제출(마감 지남). 칠판에는 번호만 가요
+    var P = cleanQ(), h = homeCls(); if(!h || !window.TT_CLEAN) return "";
+    return '<div class="stgGrp stgClean"><h4>청소 당번 <small>' + P.length + '</small></h4>' + (P.length ? '<ul class="stgNei">' + P.map(function(p){
+      var why = []; p.items.forEach(function(x){ var w = String(x.why || "").replace(/\s*미제출$/, "") === String(x.why || "") ? x.why : "미제출"; if(why.indexOf(w) < 0) why.push(w === "지각" ? "무단지각" : w); });
+      return '<li><button type="button" class="ck" data-stg="clean" data-no="' + p.no + '" aria-pressed="false" aria-label="청소 완료"></button><span class="tx"><b>' + p.no + "번 " + esc(nm(p.name)) + "</b> " + esc(why.join(" · ")) + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + "</span><em>완료</em></li>"; }).join("") + "</ul>"
+      + '<div class="stgInl"><small class="stgNote">종례 때 교실 화면에는 번호만 보여요 · 동그라미를 누르면 청소 완료</small></div>' : '<p class="stgNone">남을 학생이 없어요. 무단지각·지도·마감 지난 미제출이 생기면 여기에 나와요.</p>') + "</div>";
   }
   function neiHTML(nei){
     var left = nei.filter(function(x){ return !x.done; });
@@ -503,6 +513,7 @@
     if(k === "att"){ attTap(el.getAttribute("data-no")); return; }
     if(k === "gk"){ S.gk = el.getAttribute("data-k"); refresh(); return; }
     if(k === "gd"){ if(S.gLong){ S.gLong = false; return; } gdAdd(el.getAttribute("data-no"), ""); return; }
+    if(k === "clean"){ var hc = homeCls(), no0 = +el.getAttribute("data-no"); if(hc && window.TT_CLEAN){ var pp = TT_CLEAN.pending(hc.id).filter(function(q){ return q.no === no0; })[0]; if(pp){ TT_CLEAN.markDone(hc.id, pp.items.map(function(x){ return x.key; })); TT.ui.toast(no0 + "번 청소 완료", function(){ var c0 = TT_CLEAN.cfg(hc.id); pp.items.forEach(function(x){ delete c0.done[x.key]; }); TT_CLEAN.setCfg(hc.id, {done: c0.done}); refresh(); }); } } refresh(); return; }
     if(k === "attdone"){ setGuide(function(G){ var m = G.meta[td] || {}; G.meta[td] = {d: !m.d}; }); refresh(); return; }
     if(k === "neicopy"){ var L = neiLines().filter(function(x){ return !x.done; }); if(!L.length) return; var tx = neiText(L);
       try{ navigator.clipboard.writeText(tx).then(function(){ TT.ui.toast("나이스에 넣을 " + L.length + "건을 복사했어요"); }, function(){ TT.ui.toast("복사하지 못했어요"); }); }catch(x2){ TT.ui.toast("복사하지 못했어요"); } return; }
