@@ -11,7 +11,7 @@
    · 교실 기기(classroom): 전자칠판 등 공용. 수업에 필요한 자료(CLASS_KEYS)만 받고, 열쇠는 창을 닫으면 사라지는 곳(sessionStorage)에만 둠.
      잠그면 받은 자료를 이 기기에서 모두 지움.
 
-   [합치는 규칙] 자료 이름(tt_…)마다 더 나중에 고친 쪽이 이깁니다. */
+   [합치는 규칙] 자료 이름(tt_…)마다 더 나중에 고친 쪽이 이깁니다. 처음 연결할 때만 고른 쪽(기본: 보관함)이 이깁니다. 져서 바뀐 값은 이 기기 복구함에 30일. */
 (function () {
   'use strict';
   var DEV = 'ttv_device', CFG = 'ttv_vault', SES = 'ttv_session', META = 'ttv_meta', SRV = 'ttv_server';
@@ -29,7 +29,8 @@
   function hex(u8) { return Array.prototype.map.call(u8, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
   /* ---------- 상태 ---------- */
-  var st = { busy: false, last: 0, error: '', pulled: 0 };
+  var st = { busy: false, last: 0, error: '', pulled: 0, held: [] };
+  var firstPrefer = '', allowOnce = {};   // v2.162 처음 연결할 때 어느 쪽을 쓸지('server'|'local'|'newer') · 사용자가 올리기를 허락한 칸
   function mode() { return LS.get(DEV) === 'classroom' ? 'classroom' : (J(LS.get(CFG)) ? 'personal' : ''); }
   function active() {
     if (mode() === 'classroom') { var s = J(SS.get(SES)); return s && s.k ? s : null; }
@@ -51,7 +52,7 @@
     var msg = Object.assign({ tt: 'vault', type: type, status: status() }, extra || {});
     try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, location.origin); } catch (e) {}
   }
-  function status() { var c = active(); return { mode: mode(), id: c ? c.id : '', busy: st.busy, last: st.last, error: st.error }; }
+  function status() { var c = active(); return { mode: mode(), id: c ? c.id : '', busy: st.busy, last: st.last, error: st.error, held: st.held || [] }; }
 
   /* ---------- 암호 ---------- */
   async function derive(pass, saltB64) {
@@ -150,10 +151,14 @@
       if (it.ver <= (m.ver || 0)) continue;
       var obj = J(await unseal(c, it.key, it.data)); if (!obj) continue;
       var local = LS.get(it.key), lh = local == null ? '' : await sha(local);
-      if (lh !== m.h && m.d && m.d > it.ver) { meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue; }   // 이 기기에서 더 나중에 고침 → 올림
-      if (obj.v == null && local != null) await trash(it.key, local);   // v2.80.2 지우기 전 값은 이 기기 휴지통에
+      var keepMine = lh !== m.h && m.d && m.d > it.ver;   // 이 기기에서 더 나중에 고침 → 올림
+      if (firstPrefer === 'server') keepMine = false;       // v2.162 처음 연결: 기본은 보관함 자료로 맞춤(이 기기 자료는 복구함에 30일)
+      else if (firstPrefer === 'local' && local != null) keepMine = true;
+      if (keepMine) { meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue; }
+      var nh = obj.v == null ? '' : await sha(obj.v);
+      if (mode() === 'personal' && local != null && lh !== nh && (obj.v == null || lh !== m.h)) await trash(it.key, local);   // v2.162 덮어쓰기·지움 전 값은 이 기기 복구함에(내 기기만 — 공용 기기에는 남기지 않음)
       if (obj.v == null) LS.del(it.key); else LS.set(it.key, obj.v);
-      meta.keys[it.key] = { ver: it.ver, h: obj.v == null ? '' : await sha(obj.v) };
+      meta.keys[it.key] = { ver: it.ver, h: nh, n: obj.v == null ? 0 : obj.v.length };
       if (lh !== meta.keys[it.key].h) changed.push(it.key);
     }
     saveMeta(meta);
@@ -161,23 +166,28 @@
   }
   async function push() {
     var c = active(); if (!c) return;
-    var meta = getMeta(), items = [], size = 0;
+    var meta = getMeta(), items = [], size = 0, held = [];
     var keys = Array.from(new Set(localKeys().concat(Object.keys(meta.keys)))).filter(allowed);
     for (var k of keys) {
       var v = LS.get(k), h = v == null ? '' : await sha(v), m = meta.keys[k] || { ver: 0, h: '' };
-      if (h === m.h) { if (m.d) { delete m.d; meta.keys[k] = m; } continue; }
+      if (h === m.h) { if (m.d) { delete m.d; meta.keys[k] = m; } if (m.n == null && v != null && m.ver) { m.n = v.length; meta.keys[k] = m; } continue; }
       if (v == null && !m.ver) continue;
       if (v == null && mode() === 'classroom') continue;   // v2.80.2 교실 기기는 선생님 자료를 지우지 않음 (다른 탭이 이 기기 자료를 비웠을 때 '지움'이 올라가 내 기기 자료까지 사라지던 문제)
+      if (mode() === 'personal' && m.ver && !allowOnce[k]) {   // v2.162 빈 자료 보호: 크게 줄었거나 통째로 지워진 칸은 올리기 전에 확인
+        var was = m.n || 0, now = v == null ? 0 : v.length;
+        if ((v == null && was >= 300) || (v != null && was >= 1500 && now < was * 0.2)) { held.push({ key: k, was: was, now: now }); continue; }
+      }
       var ver = Math.max(Date.now(), (m.ver || 0) + 1), data = await seal(c, k, JSON.stringify({ v: v }));
-      items.push({ key: k, ver: ver, data: data, h: h }); size += data.length;
+      items.push({ key: k, ver: ver, data: data, h: h, n: v == null ? 0 : v.length }); size += data.length;
       if (size > 3000000 || items.length >= 30) break;
     }
+    st.held = held;
     if (!items.length) { saveMeta(meta); return 0; }
     var j = await call('vpush', { id: c.id, auth: c.auth, items: items.map(function (x) { return { key: x.key, ver: x.ver, data: x.data }; }) });
     var rejected = 0;
     items.forEach(function (x) {
       var r = j.results && j.results[x.key];
-      if (r && r.ok) meta.keys[x.key] = { ver: x.ver, h: x.h }; else rejected++;
+      if (r && r.ok) meta.keys[x.key] = { ver: x.ver, h: x.h, n: x.n }; else rejected++;
     });
     saveMeta(meta);
     return rejected;
@@ -300,13 +310,21 @@
   var Vault = {
     status: status,
     trashList: trashList, trashRestore: trashRestore,
-    /* 내 기기 연결. 처음이면 o.create=true 로 다시 부름. 이미 있는 보관함이면 보관함 내용이 우선(이 기기에만 있던 자료는 올림) */
+    /* v2.162 올리기를 보류한 칸(크게 줄었거나 지워짐): 그래도 올리기 / 보관함 값으로 되돌리기 */
+    releaseHeld: async function (keys) { (keys || []).forEach(function (k) { allowOnce[k] = true; }); await sync(); allowOnce = {}; return status(); },
+    revertHeld: async function (keys) {
+      var meta = getMeta();
+      for (var k of keys || []) { if (!allowed(k)) continue; var v = LS.get(k); if (v != null && mode() === 'personal') await trash(k, v); LS.del(k); delete meta.keys[k]; }
+      saveMeta(meta); await sync(); return status();
+    },
+    /* 내 기기 연결. 처음이면 o.create=true 로 다시 부름. 이미 있는 보관함이면 o.prefer: 'server'(기본, 보관함 자료 우선·이 기기에서 달랐던 자료는 복구함 30일) · 'local'(이 기기 자료로 덮기) · 'newer'(칸마다 나중에 고친 쪽). 이 기기에만 있던 칸은 올림 */
     connectPersonal: async function (o) {
       try {
         var r = await login(o, 'personal'); if (r.needCreate) return r;
         LS.set(DEV, 'personal'); LS.set(CFG, JSON.stringify({ id: r.id, salt: r.salt, k: r.k, auth: r.auth }));
         LS.del(META); keyCache = {};
-        await sync();
+        firstPrefer = ['server', 'local', 'newer'].indexOf(o.prefer) >= 0 ? o.prefer : 'server';
+        await sync(); firstPrefer = '';
         if (st.error) return { error: st.error };
         startLoop();
         return { ok: true, created: r.created };

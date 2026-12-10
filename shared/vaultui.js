@@ -88,7 +88,7 @@
   window.TT_VAULT = vault;   // PLAN_수업: 다른 화면(교과서 · 수업 리모컨)이 보관함 기능을 부를 때 (Promise → Vault)
   window.addEventListener("message", function(e){
     if(e.origin !== location.origin || !e.data || e.data.tt !== "vault") return;
-    lastStatus = e.data.status; window.TT_VSTATUS = lastStatus; paintChip();   // v2.70 백업 경고(TT.backup.daysSince)가 함께 봄
+    lastStatus = e.data.status; window.TT_VSTATUS = lastStatus; paintChip(); checkHeld();   // v2.70 백업 경고(TT.backup.daysSince)가 함께 봄
     if(e.data.type === "changed") onChanged(e.data.keys || []);
   });
   ["pointerdown", "keydown"].forEach(function(ev){ document.addEventListener(ev, function(){ touched = true; }, true); });
@@ -165,11 +165,12 @@
         + '<div><label class="f">숫자 6자리</label><input type="password" class="ttv-pinin" name="pin" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'
         + '<div><label class="f">한 번 더</label><input type="password" class="ttv-pinin" name="pin2" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>'
         + '<button class="ttv-btn p" data-a="pinset">정하기</button></div></div>'
+        + '<div class="ttv-pin"><h3>🗑️ 복구함 <small style="font-weight:400">(동기화로 바뀌기 전 자료 · 이 기기에 30일)</small></h3><div class="trl" style="font-size:13px;color:var(--t-sub,#5b6773)">불러오는 중…</div></div>'
         + '<p>다른 기기 연결: 그 기기에서 <b>설정 → 시작 세팅 → 내 기기 연결</b>를 열고 같은 ID와 비밀 문구를 넣으세요. 전자칠판은 “여러 선생님이 쓰는 기기”로 정하세요.</p>'
         + '<div class="ttv-err"></div><div class="acts"><button class="ttv-btn d" data-a="off">이 기기 연결 끊기</button><div class="r"><button class="ttv-btn" data-a="close">닫기</button><button class="ttv-btn p" data-a="now">지금 동기화</button></div></div>'
         + '<p style="margin-top:14px;font-size:12px">보관함을 아예 없애려면 <a href="#" data-a="wipe" style="color:var(--t-danger,#b3261e)">보관함 지우기</a> (학교 업무판에 있는 내 자료와 ID가 지워지고, 이 기기의 자료는 남아요)</p>');
       q("[data-a=close]").onclick = function(){ dlg.close(); };
-      pinBox();
+      pinBox(); trashBox();
       q("[data-a=now]").onclick = function(){ var b = this; b.disabled = true; b.textContent = "맞추는 중…";
         vault().then(function(V){ return V.syncNow(); }).then(function(r){ b.disabled = false; b.textContent = "지금 동기화"; q(".ttv-last").textContent = r.last ? new Date(r.last).toLocaleString("ko-KR") : "—"; q(".ttv-err").textContent = r.error || ""; }); };
       q("[data-a=off]").onclick = function(){ if(!confirm2(this, "정말 끊을까요?")) return; vault().then(function(V){ V.disconnect(); location.reload(); }); };
@@ -187,6 +188,11 @@
       + '<div class="room" hidden><label class="f">이 기기 이름 <small>(휴대폰 허락 창에 보여요)</small></label><input type="text" name="room" maxlength="20" placeholder="예: 3-2 교실 전자칠판"></div>'
       + '<div class="two mine"><div><label class="f">비밀 문구 <small>(8자 이상)</small></label><input type="password" name="pass" placeholder="나만 아는 문장" autocomplete="new-password"></div>'
       + '<div><label class="f pass2" hidden>비밀 문구 한 번 더</label><input type="password" name="pass2" hidden autocomplete="new-password"></div></div>'
+      + (localData() ? '<div class="ttv-box mine"><b>이 기기에 이미 자료가 ' + localData() + '가지 있어요.</b> 보관함에 같은 자료가 있으면 어느 쪽을 쓸까요?'
+        + '<label style="display:block;margin-top:5px"><input type="radio" name="prefer" value="server" checked> <b>보관함 자료로 맞추기</b> (권장) — 이 기기에서 달랐던 자료는 <b>복구함</b>에 30일 보관</label>'
+        + '<label style="display:block"><input type="radio" name="prefer" value="local"> 이 기기 자료로 덮기 — 보관함과 다른 기기 자료가 이 기기 것으로 바뀌어요</label>'
+        + '<label style="display:block"><input type="radio" name="prefer" value="newer"> 자료마다 나중에 고친 쪽 따르기</label>'
+        + '<small style="color:var(--t-sub,#5b6773)">연결하기 전에 이 기기 자료를 백업 파일로 한 번 저장해 드려요.</small></div>' : "")
       + '<p class="hint">⚠ 비밀 문구를 잊으면 보관함을 아무도 열 수 없어요(되찾기 불가). 이 기기 자료는 남으니 전체 백업도 함께 해 두세요.</p>'
       + '<div class="ttv-err"></div><div class="acts"><span></span><div class="r"><button class="ttv-btn" data-a="close">취소</button><button class="ttv-btn p" data-a="go">연결</button></div></div>');
     function kind(){ return q("input[name=kind]:checked").value; }
@@ -211,6 +217,9 @@
         vault().then(function(V){ var r = V.setClassroom(o); if(r.error){ err.textContent = r.error; return; } try{ localStorage.setItem("ttv_room", room); localStorage.setItem("ttv_kind", "shared"); }catch(e){} location.href = BASE + "?crm=1"; });   // v2.82 바로 교실 화면 설정 마법사로
         return;
       }
+      var pf = q("[name=prefer]:checked"); o.prefer = pf ? pf.value : "server";
+      if(pf && !creating && pf.value === "local" && !confirm2(b, "보관함 자료가 바뀌어요. 다시 누르면 연결")) return;
+      if(mine && !creating && !dlg.dataset.bk){ dlg.dataset.bk = "1"; try{ TT.backup.save(); }catch(e){} }   // v2.162 연결 전 이 기기 자료를 파일로 한 번 저장
       if(creating){ if(q("[name=pass2]").value !== o.pass){ err.textContent = "비밀 문구가 서로 달라요."; return; } o.create = true; }
       b.disabled = true; b.textContent = creating ? "만드는 중…" : "확인 중…";
       vault().then(function(V){ return V.connectPersonal(o); }).then(function(r){
@@ -225,6 +234,32 @@
       });
     };
     setTimeout(function(){ (!p.url ? q("[name=url]") : !p.pw ? q("[name=pw]") : kind() === "classroom" ? q("[name=room]") : q("[name=id]")).focus(); }, 30);
+  }
+  /* v2.162 복구함: 동기화로 덮이거나 지워진 자료를 되살림 / 올리기를 보류한 자료 확인 */
+  var KN = {tt_roster_v1: "명렬표", tt_timetable_v1: "시간표", tt_journal_v1: "학급 일지", tt_group_v1: "모둠", tt_group_v2: "모둠", tt_school_v1: "학교·선생님 설정", tt_class_v1: "학급 설정", tt_duty_v1: "당번", tt_calendar_v1: "달력", tt_book_v1: "교과서 진도", tt_bookink_v1: "교과서 판서", tt_me_v1: "내 쌤 노트(애칭)"};
+  function kname(k){ return KN[k] || ("자료 " + String(k).replace(/^tt_/, "")); }
+  function trashBox(){
+    var box = q(".trl"); if(!box) return;
+    vault().then(function(V){ return V.trashList(); }).then(function(L){
+      if(!L.length){ box.textContent = "복구할 자료가 없어요. 동기화로 바뀌거나 지워진 자료가 생기면 여기에 나와요."; return; }
+      box.innerHTML = L.slice(0, 12).map(function(x, i){ return '<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><span style="flex:1">' + esc(kname(x.key)) + ' · ' + new Date(x.at).toLocaleString("ko-KR") + ' · ' + Math.max(1, Math.round(x.size / 1024)) + 'KB</span><button class="ttv-btn" data-i="' + i + '">되살리기</button></div>'; }).join("");
+      box.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ var x = L[+b.dataset.i]; if(!confirm2(b, "지금 자료가 이것으로 바뀌어요. 한 번 더")) return;
+        vault().then(function(V){ return V.trashRestore(x.key, x.at); }).then(function(r){ if(r && r.error){ q(".ttv-err").textContent = r.error; return; } dlg.close(); note("되살렸어요."); setTimeout(function(){ location.reload(); }, 900); }); }; });
+    });
+  }
+  var heldSig = "";
+  function checkHeld(){
+    var h = lastStatus && lastStatus.held; if(!h || !h.length || !personal){ heldSig = ""; return; }
+    var sig = h.map(function(x){ return x.key; }).join(","); if(sig === heldSig) return; heldSig = sig;
+    note("⚠ " + h.map(function(x){ return kname(x.key); }).join("·") + " 자료가 크게 줄었거나 지워졌어요. 올리기를 잠시 멈췄어요.", "확인", function(){
+      dialog('<h2>⚠ 올리기를 멈춘 자료</h2><p>이 기기에서 아래 자료가 갑자기 크게 줄었거나 지워졌어요. 그대로 올리면 <b>보관함과 다른 기기의 자료도 같이 줄어들어요.</b></p><ul>'
+        + h.map(function(x){ return '<li><b>' + esc(kname(x.key)) + '</b> — ' + (x.now ? Math.round(x.was / 1024 * 10) / 10 + 'KB → ' + Math.round(x.now / 1024 * 10) / 10 + 'KB' : '지워짐 (이전 ' + Math.round(x.was / 1024 * 10) / 10 + 'KB)') + '</li>'; }).join("") + '</ul>'
+        + '<div class="ttv-err"></div><div class="acts"><button class="ttv-btn" data-a="later">나중에</button><div class="r"><button class="ttv-btn d" data-a="up">의도한 거예요, 올리기</button><button class="ttv-btn p" data-a="back">보관함 자료로 되돌리기</button></div></div>');
+      var ks = h.map(function(x){ return x.key; });
+      q("[data-a=later]").onclick = function(){ dlg.close(); };
+      q("[data-a=up]").onclick = function(){ vault().then(function(V){ return V.releaseHeld(ks); }).then(function(){ dlg.close(); note("올렸어요."); }); };
+      q("[data-a=back]").onclick = function(){ vault().then(function(V){ return V.revertHeld(ks); }).then(function(){ dlg.close(); note("보관함 자료로 되돌렸어요. 줄었던 자료는 복구함에 있어요."); setTimeout(function(){ location.reload(); }, 1200); }); };
+    });
   }
   function confirm2(el, text){ if(el.dataset.sure) return true; el.dataset.sure = "1"; el.dataset.old = el.textContent; el.textContent = text; setTimeout(function(){ el.textContent = el.dataset.old; delete el.dataset.sure; }, 4000); return false; }
 
