@@ -1,5 +1,14 @@
 [
 {
+"v": "2.157.0",
+"date": "2026-12-10T10:06",
+"end": "2026-12-10T10:06",
+"msgs": [
+"짧은 주소 QR 바로 띄우기와 PNG 저장·복사 (v2.157.0)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-mpvr8n"
+]
+},
+{
 "v": "2.156.0",
 "date": "2026-12-10T10:05",
 "end": "2026-12-10T10:05",
