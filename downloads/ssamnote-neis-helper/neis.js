@@ -165,27 +165,24 @@
     for (const x of P.list) {
       try {
         const H = FIND.columns(); const y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
-        const slots = x.cells === 'day' ? ['day'] : x.cells;
-        for (const s of slots) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s === 'day' ? '마감' : s + '교시') + ' 칸을 찾지 못했어요');
-        const busy = slots.filter(s => FIND.cellText(H[s].x, y));
+        /* 나이스는 끝 칸 하나만 누르면 나머지가 저절로 채워짐: 결석=종례 · 지각=마지막 교시(조회만이면 조회) · 조퇴=첫 교시(종례만이면 종례) */
+        const range = x.cells === 'day' ? ['hr'].concat([1, 2, 3, 4, 5, 6, 7].filter(n => H[n]), ['end']) : x.cells;
+        const target = x.cells === 'day' ? 'end' : (range[0] === 'hr' ? range[range.length - 1] : range[0]);
+        for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
+        const busy = range.filter(s => FIND.cellText(H[s].x, y));
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀');
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
         if (all('[class*="cl-dialog"]').some(vis)) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
-        if (slots.includes('day')) throw new Error('하루(결석) 칸 누르는 방법을 확인하는 중이라 건너뜀');
-        let how = '';
-        for (const s of slots) {
-          const el = FIND.cellAt(H[s].x, y), gc = el && (el.closest('[role=gridcell]') || el); const td = gc;
-          const stack = document.elementsFromPoint(H[s].x, y).filter(e => !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
-          const tries = [() => press(el, H[s].x, y), () => { stack.forEach(e => press(e, H[s].x, y)); }, () => { const e0 = stack[0]; if (e0) { press(e0, H[s].x, y); e0.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window })); } }, () => { press(gc, H[s].x, y); }, () => { const i = gc && gc.querySelector('input'); if (i) { press(i); } }, () => { press(el, H[s].x, y); press(el, H[s].x, y); }];
-          for (let t = 0; t < tries.length; t++) { tries[t](); await sleep(200); if (FIND.cellText(H[s].x, y)) { how = how || (t + 1) + '번째 방법'; break; } }
-          if (td) td.classList.add('ssnHit');
-        }
+        const X = H[target].x, el = FIND.cellAt(X, y), gc = el && (el.closest('[role=gridcell]') || el);
+        const stack = document.elementsFromPoint(X, y).filter(e => !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+        const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
+        for (let t = 0; t < tries.length; t++) { tries[t](); await sleep(450); if (FIND.cellText(X, y)) break; }
+        if (gc) gc.classList.add('ssnHit');
         await sleep(150);
-        const got = slots.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
-        const c0 = FIND.cellAt(H[slots[0]].x, y);
-        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (맨 위: ' + String(c0 && c0.className).slice(0, 30) + ' / 아래: ' + stack0(H, slots, y) + ')']);
+        const got = FIND.cellText(X, y) && range.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
+        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log);
     }
