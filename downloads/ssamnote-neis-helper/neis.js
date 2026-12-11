@@ -50,14 +50,14 @@
         .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
     },
     /* 표 머리: 칸 이름 → 가로 위치 */
-    columns() {
-      const H = {}; all('th,td,div,span').filter(e => vis(e) && e.children.length <= 2).forEach(e => {
+    columns() {   // 표 머리 칸만 (맨 위 [조회] 단추 같은 같은 글자는 빼려고 '1교시' 머리와 같은 높이인 것만 씀)
+      const C = {}; all('th,td,div,span').filter(e => vis(e) && e.children.length <= 2).forEach(e => {
         const t = txt(e).replace(/\s/g, ''); let k = null, m;
-        if (SLOT_HEAD.hr.test(t)) k = 'hr'; else if (SLOT_HEAD.end.test(t)) k = 'end'; else if (SLOT_HEAD.day.test(t)) k = 'day'; else if ((m = t.match(/^([1-7])교시/))) k = +m[1]; else if (t === '번호') k = 'no';
-        if (k == null || H[k]) return; const r = e.getBoundingClientRect(); if (r.width > 260) return; H[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+        if (SLOT_HEAD.hr.test(t)) k = 'hr'; else if (SLOT_HEAD.end.test(t)) k = 'end'; else if (SLOT_HEAD.day.test(t)) k = 'day'; else if ((m = t.match(/^([1-7])교시/))) k = +m[1]; else if (t === '번호') k = 'no'; else if (t === '사유') k = 'rsn';
+        if (k == null) return; const r = e.getBoundingClientRect(); if (r.width > 260) return; (C[k] = C[k] || []).push({ x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width });
       });
-      if (H.hr) { const R = all('th,td,div,span').filter(e => vis(e) && e.children.length <= 2 && txt(e).replace(/\s/g, '') === '사유' && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - H.hr.y) < 30)[0];
-        if (R) { const r = R.getBoundingClientRect(); H.rsn = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; } }
+      const H = {}; const base = (C[1] || [])[0]; if (!base) return H; H[1] = base;
+      Object.keys(C).forEach(k => { const c = C[k].filter(o => Math.abs(o.y - base.y) < 40).sort((p, q) => Math.abs(p.y - base.y) - Math.abs(q.y - base.y))[0]; if (c) H[k] = c; });
       return H;
     },
     /* 줄 안에서 그 칸(가로 위치)의 값 — 화면 높이 대신 줄 자체로 읽음 */
