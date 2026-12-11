@@ -181,11 +181,9 @@
         (function(){ var D = TT.joy && TT.joy.on && TT.joy.on() && TT.joy.dday ? TT.joy.dday() : null; return D ? {h: D.t + " D-" + D.n, s: ""} : null; })()];
       o.tip = pickTip(["quote"]);
     }else if(mode === "hr"){
-      var bag = H.tasks.filter(function(x){ return x.kind === "bag"; }), due = inboxDue(), ya = yAbsent();
-      o.lab = "조회 · " + timeTxt; o.head = "아침 조례 시간이에요"; o.sub = "전달할 말과 걷을 것을 확인하고, 오른쪽에서 출결을 눌러요.";
-      o.steps = [bag.length ? {h: "전달사항 " + bag.length + "개", s: bag.slice(0, 2).map(function(x){ return x.t; }).join(" · "), hot: false} : {h: "오늘 따로 전할 말은 없어요", s: "종례 바구니에 넣어 둔 말이 없어요"},
-        due.length ? {h: "오늘까지 낼 제출물 " + due.length + "건", s: due.slice(0, 2).map(function(x){ return x.title; }).join(" · "), href: "apps/inbox/", hot: true} : {h: "걷을 제출물은 없어요", s: ""},
-        ya ? {h: "어제 결석 " + ya + "명", s: "결석계를 받았는지 확인해요 (이름은 출결에서)", href: "apps/tardy/"} : {h: "어제 결석한 학생은 없어요", s: ""}];
+      var ya = yAbsent();
+      o.lab = "조회 · " + timeTxt; o.head = "아침 조례 시간이에요"; o.sub = "오른쪽에서 전달사항과 걷을 것을 보고, 출결을 눌러요.";
+      o.steps = [ya ? {h: "어제 결석 " + ya + "명", s: "결석계를 받았는지 확인해요 (이름은 출결에서)", href: "apps/tardy/"} : {h: "어제 결석한 학생은 없어요", s: ""}];
       o.acts = [act("출결 화면 열기", {href: "apps/tardy/"})];
     }else if(mode === "les"){
       var cur = N.n === b.n ? N : null, left = b.st === "cur" ? b.left : b.st === "soon" ? b.soon : 0;
@@ -219,10 +217,10 @@
       o.lab = "종례 · " + timeTxt; o.head = "종례 때 전할 말을 확인해요";
       o.sub = "오늘을 돌아보며, 지도할 일은 오른쪽에서 바로 남겨요.";
       var cq = cleanQ();
-      o.steps = [cq.length ? {h: "청소 당번 " + cq.length + "명", s: cq.slice(0, 4).map(function(q){ return q.no + "번 " + nm(q.name); }).join(" · "), hot: true} : null, bg.length ? {h: "전달사항 " + bg.length + "개", s: bg.slice(0, 2).map(function(x){ return x.t; }).join(" · ")} : {h: "전달사항이 없어요", s: ""},
-        tf.first ? {h: "내일(" + DOW[tf.d.getDay()] + ") 1교시 " + lbl(tf.first.cls, tf.first.code) + (tf.first.subj ? " " + tf.first.subj : ""), s: tf.first.t + " 시작"} : null,
-        {h: H.tasks.length ? "남은 일 " + H.tasks.length + "개" : "남은 일이 없어요", s: urg.length ? "오늘 꼭: " + urg[0].t : "", hot: urg.length > 0},
-        (function(){ var n = gdToday().length; return {h: n ? "오늘 지도 " + n + "건" : "오늘 지도한 일 남기기", s: n ? "더 있으면 오른쪽에서 이름을 눌러요" : "오른쪽에서 이름을 누르면 바로 기록돼요"}; })()];
+      o.steps = [bg.length ? {h: "전달사항 " + bg.length + "개", s: bg.slice(0, 2).map(function(x){ return x.t; }).join(" · ")} : {h: "전달사항이 없어요", s: ""},
+        cq.length ? {h: "청소 당번 " + cq.length + "명", s: cq.slice(0, 4).map(function(q){ return q.no + "번 " + nm(q.name); }).join(" · "), hot: true} : null,
+        (function(){ var n = gdToday().length; return {h: n ? "오늘 지도 " + n + "건" : "오늘 지도한 일 남기기", s: n ? "더 있으면 오른쪽에서 이름을 눌러요" : "오른쪽에서 이름을 누르면 바로 기록돼요"}; })(),
+        tf.first ? {h: "내일(" + DOW[tf.d.getDay()] + ") 1교시 " + lbl(tf.first.cls, tf.first.code) + (tf.first.subj ? " " + tf.first.subj : ""), s: tf.first.t + " 시작"} : null];
     }else if(mode === "post"){
       var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, tc = jTaughtCount(td), nc = noteCount(td), G = guide(), done = !!(G && G.meta && G.meta[td] && G.meta[td].d);
       o.lab = "일과 후"; o.head = "오늘도 수고하셨어요";
@@ -270,7 +268,7 @@
   function head(icn, t, sub, right){ return '<div class="stgWh"><span class="ic">' + ic(icn, 20) + "</span><h3>" + esc(t) + (sub ? " <small>" + esc(sub) + "</small>" : "") + "</h3>" + (right || "") + "</div>"; }
 
   function dens(n){ var sh = window.innerHeight < 820; return n > 36 || (sh && n > 28) ? " d2" : n > 24 || (sh && n > 16) ? " d1" : ""; }       // 학생이 많으면 칸을 줄여 한 화면에 (스크롤 없이)
-  function paneAttend(M){                                               // v2.146 조회: 출결 탭과 같은 4버튼(지각·조퇴·결석·인정) → 이름 누르면 같은 창
+  function paneAttend(M, H){                                               // v2.146 조회: 출결 탭과 같은 4버튼(지각·조퇴·결석·인정) → 이름 누르면 같은 창
     var h = homeCls();
     if(!h) return head("homeroom", "우리 반 출결") + '<div class="stgEmpty"><p>학급 명렬표를 넣으면 여기서 바로 출결을 눌러요.</p>' + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
     var T = attToday(), G = guide(), td = M.td, done = !!(G && G.meta && G.meta[td] && G.meta[td].d), n = h.students.length, c = {U: 0, L: 0, E: 0, A: 0, R: 0};
@@ -279,9 +277,9 @@
       return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + attLabel(r) : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + esc(k === "U" ? "무단" : attLabel(r)) + "</u>" : "") + "</button>"; }).join("");
     var am = S.am || "U", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["U", "L", "E", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
     var tot = c.U + c.L + c.E + c.A + c.R;
-    return head("homeroom", "우리 반 출결", h.name + " · " + n + "명" + (view().rel === "today" ? "" : " · " + mdw(td) + " 기록"), '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
+    return (H && view().rel === "today" ? hrTopHTML(H) : "") + head("homeroom", "우리 반 출결", h.name + " · " + n + "명" + (view().rel === "today" ? "" : " · " + mdw(td) + " 기록"), '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
       + modes
-      + '<div class="stgGrid' + dens(n) + '">' + tiles + "</div>"
+      + '<div class="stgGrid' + (H && view().rel === "today" && n > 16 && window.innerHeight < 820 ? " d2" : dens(n)) + '">' + tiles + "</div>"
       + '<div class="stgFoot"><span class="stgCnt">출석 <b>' + (n - tot) + "</b>" + ["L", "E", "A", "R", "U"].map(function(x){ return c[x] ? " · " + KN[x] + " <b>" + c[x] + "</b>" : ""; }).join("") + "</span>"
       + '<span class="r"><a class="stgBtn" href="apps/tardy/?tab=neis">나이스 미리보기</a>'
       + '<button type="button" class="stgBtn' + (done ? "" : " p") + '" data-stg="attdone">' + (done ? "✔ 출결 마침 (누르면 취소)" : "출결 끝났어요") + "</button></span></div>";
@@ -315,13 +313,18 @@
     h += '<div class="stgGrp' + (left < 30 ? " dim" : "") + '"><h4>30분 안에 <small>' + B2.length + "</small></h4>" + (B2.length ? rowsHTML(B2) : '<p class="stgNone">30분짜리 일은 없어요.</p>') + "</div>";
     return h + '<div class="stgFoot"><span class="stgCnt">' + (H.gone ? "치운 것 " + H.gone + "개" : "") + '</span><span class="r"><button type="button" class="stgBtn" data-stg="add">＋ 할 일 적기</button></span></div>';
   }
-  function paneEnd(M, H){
-    var td = M.td, urg = H.tasks.filter(function(x){ return x.kind !== "bag"; }), bag = H.tasks.filter(function(x){ return x.kind === "bag"; });
-    var V1 = view(), h = head("alarm", wdl(V1) + " 마감", V1.rel === "today" ? "종례 전" : "");
-    if(V1.rel === "today") h += cleanHTML();
-    h += '<div class="stgGrp"><h4>남은 일 <small>' + urg.length + "</small></h4>" + (urg.length ? rowsHTML(urg) : '<p class="stgNone">할 일을 모두 끝냈어요 ✓</p>') + "</div>";
+  function paneEnd(M, H){                                               // v2.167 종례: 전달사항 → 청소 당번 → 오늘 지도 (남은 일은 정리 칸에)
+    var bag = H.tasks.filter(function(x){ return x.kind === "bag"; });
+    var V1 = view(), h = head("alarm", wdl(V1) + " 종례", V1.rel === "today" ? "학생에게 전할 것" : "");
     h += '<div class="stgGrp"><h4>종례 전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag) : "") + '<div class="stgInl"><button type="button" class="stgBtn" data-stg="bagadd">＋ 전달사항 적기</button><a class="stgBtn" href="apps/room/">교실 화면 열기</a></div></div>';
+    if(V1.rel === "today") h += cleanHTML();
     h += gdHTML();
+    return h;
+  }
+  function hrTopHTML(H){                                                 // v2.167 조회: 출결 위에 전달사항·걷을 제출물 (작게 · 없으면 한 줄)
+    var bag = H.tasks.filter(function(x){ return x.kind === "bag"; }), due = inboxDue(), h = "";
+    h += '<div class="stgGrp stgHrTop' + (bag.length ? "" : " one") + '"><h4>전달사항 <small>' + bag.length + "</small></h4>" + (bag.length ? rowsHTML(bag.slice(0, 3)) + (bag.length > 3 ? '<p class="stgMore">외 ' + (bag.length - 3) + "개</p>" : "") : '<p class="stgNone">오늘 따로 전할 말은 없어요</p>') + "</div>";
+    h += '<div class="stgGrp stgHrTop' + (due.length ? "" : " one") + '"><h4>걷을 제출물 <small>' + due.length + "</small></h4>" + (due.length ? '<ul class="stgList">' + due.slice(0, 3).map(function(x){ return '<li class="stgRow hot"><a class="tx" href="apps/inbox/"><b>' + esc(x.title) + "</b></a></li>"; }).join("") + "</ul>" + (due.length > 3 ? '<p class="stgMore">외 ' + (due.length - 3) + "개</p>" : "") : '<p class="stgNone">걷을 제출물은 없어요</p>') + "</div>";
     return h;
   }
   function gdHTML(){                                                    // v2.146 종례: 오늘 지도 — 하루를 돌아보며 이름을 누르면 바로 기록 (출결·결석계 ⚡ 지도와 같은 자료)
@@ -523,7 +526,7 @@
     var ask = B && B.kind === "ask" && V.st === "live" && /이렇게|말로/.test(B.lab || "") || (P && P.listen);
     var left = ask && B ? askHTML(B, P) : V.rel === "today" ? briefHTML(brief(M, b, H, B, P), mode, B) : briefHTML(briefDay(V, M, b, H), mode, null);
     var work = "";
-    if(mode === "hr") work = fut ? paneFutureDay(M, b, H, V, "hr") : paneAttend(M);
+    if(mode === "hr") work = fut ? paneFutureDay(M, b, H, V, "hr") : paneAttend(M, H);
     else if(mode === "les") work = fut ? paneLessonFuture(M, b) : paneLesson(M, b);
     else if(mode === "free") work = pane30(M, b, H);
     else if(mode === "end") work = fut ? paneFutureDay(M, b, H, V, "end") : paneEnd(M, H);
