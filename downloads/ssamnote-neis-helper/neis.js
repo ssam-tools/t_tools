@@ -146,9 +146,9 @@
 
   /* ── 🦉 단추와 확인 창 ── */
   let box = null, btn = null;
-  const css = `#ssnBtn{position:fixed;right:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+  const css = `#ssnBtn{position:fixed;left:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 #ssnBtn img{width:34px;height:34px;border-radius:50%;background:#ffd84d}
-#ssnBox{position:fixed;right:22px;bottom:82px;z-index:2147483000;width:420px;max-height:70vh;overflow:auto;background:#fff;color:#18202b;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px}
+#ssnBox{position:fixed;left:22px;bottom:82px;z-index:2147483000;width:420px;max-height:70vh;overflow:auto;background:#fff;color:#18202b;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px}
 #ssnBox h3{margin:0 0 4px;font-size:16px}#ssnBox .s{color:#5a6676;font-size:12.5px}#ssnBox table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
 #ssnBox td,#ssnBox th{border-bottom:1px solid #e3e8ee;padding:4px;text-align:left}#ssnBox .w{color:#b3261e;font-weight:700}#ssnBox .ok{color:#1d6b45;font-weight:700}
 #ssnBox .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#ssnBox button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd7e1;background:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -202,7 +202,8 @@
   async function fill(P) {
     const ok = [], fail = [], log = [];
     const rsn = FIND.reasonBox();
-    [box, btn].forEach(e => { if (e) { e.style.pointerEvents = 'none'; e.style.opacity = '.55'; } });   // 🦉 창이 나이스 칸을 가리지 않게 (오른쪽 종례 칸)
+    [box, btn].forEach(e => { if (e) e.style.display = 'none'; });   // 넣는 동안 🦉 창은 숨기고 맨 위 가운데 작은 띠로만 진행 표시
+    const bar = document.createElement('div'); bar.id = 'ssnBar'; bar.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483000;background:#2a3a52;color:#fff;font:700 13px/1 "Malgun Gothic",sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none'; bar.textContent = '🦉 쌤 노트 출결 넣는 중…'; document.body.appendChild(bar);   // 🦉 창이 나이스 칸을 가리지 않게 (오른쪽 종례 칸)
     try {
     for (const x of P.list) {
       try {
@@ -240,9 +241,9 @@
         const got = FIND.cellText(X, y) && range.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
         (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
-      paint(log);
+      paint(log); bar.textContent = '🦉 쌤 노트 출결 넣는 중… ' + log.length + '/' + P.list.length;
     }
-    } finally { [box, btn].forEach(e => { if (e) { e.style.pointerEvents = ''; e.style.opacity = ''; } }); }
+    } finally { bar.remove(); [box, btn].forEach(e => { if (e) e.style.display = ''; }); }
     if (rsn) typeInto(rsn, '');
     const res = { date: P.date, ok, fail, at: Date.now() };
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
