@@ -244,6 +244,18 @@
   .fnlBox{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}.fnlBox .fnlTbl{margin:0}
   .fnlOk{color:var(--ok,#1d6b45);font-weight:700}.fnlNo{color:var(--danger);font-weight:700}.fnlSk{color:var(--muted,#5a6676)}
   .fnlHp{width:100%;min-width:140px;height:30px;padding:2px 8px;font-size:13px}.fnlTbl td small{display:block}
+  /* 마감 화면 · 나이스 진행 (nxd 접두) */
+  .nxdBox{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;flex:none;background:#fff}
+  .nxdRow{display:grid;grid-template-columns:86px minmax(80px,1fr) auto auto;gap:8px;align-items:center;padding:3px 2px;font-size:13px}
+  .nxdRow.cur{background:var(--soft,#f3f6fb);border-radius:8px}.nxdRow.off{opacity:.5}
+  .nxdName{border:0;background:none;font:inherit;font-weight:700;text-align:left;cursor:pointer;padding:2px 4px;color:var(--ink)}
+  .nxdBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.nxdBar i{display:block;height:100%;background:var(--ok,#1d6b45)}
+  .nxdTx{font-size:12px;color:var(--sub);white-space:nowrap}.nxdTx b{color:var(--ink)}.nxdChip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-left:4px}
+  .nxdChip.ok{background:#e1f3e8;color:#1d6b45}.nxdChip.sent{background:#e3edf8;color:#245a99}.nxdChip.diff{background:#fff0d6;color:#9a5b00}
+  .nxdRow .btn{padding:4px 10px;font-size:12.5px}
+  .dgrid .nxdm{font-style:normal;font-weight:700;font-size:10.5px;margin-left:3px}.dgrid .nxdm.ok{color:#1d6b45}.dgrid .nxdm.diff{color:#b66a00}.dgrid .nxdm.sent{color:#245a99}
+  .nxdW h3{margin:12px 0 4px;font-size:14px}.nxdW .nxdSum{font-size:13.5px;margin:2px 0}.nxdW .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.nxdW .ex .btn{padding:3px 9px;font-size:12px}
+  .nxdW .how{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.nxdW .how .btn{padding:10px 12px;text-align:left;line-height:1.4;height:auto}.nxdW .how small{display:block;font-weight:400;color:var(--sub)}.nxdW .how .primary small{color:#dbe8f7}
   .fnlOpt{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
 </style>
 <link rel="stylesheet" href="../../shared/stu.css">
@@ -266,9 +278,6 @@
         <button type="button" id="mTree">🌳 학급 기록 나무</button>
         <button type="button" id="mDue">📅 마감 현황·마감일</button>
         <button type="button" id="mWrite">✏️ 쓰기 화면</button>
-        <button type="button" id="mFillNeis">📤 나이스 업로드 파일 채우기</button>
-        <button type="button" id="mPstNeis">📋 나이스에 한 명씩 붙여넣기</button>
-        <button type="button" id="mNeis">🔍 나이스 기재 점검</button>
         <button type="button" id="mCheck">🧾 기록 마감 점검표 (인쇄)</button>
         <button type="button" id="mCsv">이 반 초안 표로 내려받기(CSV)</button>
         <button type="button" id="mSet">글자 수·점검 낱말 설정</button>
@@ -306,9 +315,10 @@
   </section>
   <section class="col xcol" id="dueCol" aria-label="마감">
     <div class="duebar"><label for="dueD"><b>📅 마감일</b></label><input type="date" id="dueD"><span id="dueInfo" class="muted"></span><button type="button" class="btn" id="dueHere" hidden></button><button type="button" class="btn" id="dueDel" hidden>지우기</button></div>
+    <div class="nxdBox" id="nxd" aria-label="나이스 입력 진행"></div>
     <div class="tiles" id="tiles"></div>
     <div class="dgrid" id="dgrid"></div>
-    <div class="dueacts"><button type="button" class="btn" data-m="mNeis">🔍 나이스 기재 점검</button><button type="button" class="btn" data-m="mCheck">🧾 점검표 인쇄</button><button type="button" class="btn" data-m="mCsv">⬇ CSV</button><span class="muted">학생을 누르면 쓰기 화면으로</span></div>
+    <div class="dueacts"><button type="button" class="btn" data-x="check">🔍 나이스 파일로 확인</button><button type="button" class="btn" data-m="mCheck">🧾 점검표 인쇄</button><button type="button" class="btn" data-m="mCsv">⬇ CSV</button><span class="muted">학생을 누르면 쓰기 화면으로</span></div>
   </section>
 </main>
 <footer>
@@ -559,13 +569,78 @@
   $("crown").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); if(matchMedia("(max-width:900px)").matches){ setTab("write"); show("rec"); } };
   $("min1").onclick = function(){ if(cls) TT.notes.quick({cls: cls.id, min1: true}); };
   function korDay(s){ var a = s.split("-"); return (+a[1]) + "월 " + (+a[2]) + "일"; }
+  /* ---------- 나이스 입력 진행 (마감 화면) ----------
+     학생·영역마다 상태: 나이스 ✓(나이스에서 받은 글과 초안이 같음) · 넣음(파일/붙여넣기로 보냄, 아직 확인 전) · 다름 ⚠(보낸/확인한 뒤 글을 고침).
+     기록은 글 자체가 아니라 글의 지문(짧은 값)만 이 기기에 둡니다(tt_recneis_v1). */
+  var NXK = "tt_recneis_v1";
+  function nxSig(t){ t = String(t || "").replace(/\s+/g, ""); var h = 2166136261; for(var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + "." + t.length; }
+  function nxRec(){ var o = TT.store.get(NXK, null); return o && o.m && typeof o.m === "object" ? o.m : {}; }
+  function nxSave(m){ TT.store.set(NXK, {v: 1, m: m}); }
+  function nxState(k, a, rec, sent){
+    var t = (((D.drafts[k] || {})[a] || {}).t || "").replace(/\s+$/, ""); if(!t) return "";
+    var id = k + "|" + a, sg = nxSig(t), r = (rec || nxRec())[id];
+    if(r) return r.s === sg ? "ok" : "diff";
+    var sd = (sent || pstDone())[id]; if(sd) return sd.s && sd.s !== sg ? "diff" : "sent";
+    return "";
+  }
+  var NXM = {ok: ["나이스✓", "ok"], sent: ["넣음", "sent"], diff: ["다름⚠", "diff"]};
+  function nxdDraw(){
+    var el = $("nxd"); if(!el || !cls) return;
+    var rec = nxRec(), sent = pstDone(), n = stus().length;
+    el.innerHTML = AREAS.map(function(a){
+      var id = a[0], lim = D.limits[id] || 1500, c = 0, ok = 0, st = 0, df = 0;
+      if(id === "club") return '<div class="nxdRow off"><span class="nxdName">' + esc(a[1]) + '</span><span class="nxdTx" style="grid-column:2/5">나이스 양식 없음</span></div>';
+      stus().forEach(function(s){ var k = stuKey(s), e = SK.get(D, k, id); if(e.ok && e.t) c++; var z = nxState(k, id, rec, sent); if(z === "ok") ok++; else if(z === "sent") st++; else if(z === "diff") df++; });
+      var done = c > 0 && ok >= c;
+      return '<div class="nxdRow' + (id === area ? " cur" : "") + '"><button type="button" class="nxdName" data-a="' + id + '" title="이 영역 보기">' + esc(a[1]) + '</button>'
+        + '<span class="nxdBar" title="확정 ' + c + '/' + n + '"><i style="width:' + (n ? Math.round(c / n * 100) : 0) + '%"></i></span>'
+        + '<span class="nxdTx">확정 <b>' + c + "</b>/" + n + (ok ? '<span class="nxdChip ok">나이스✓ ' + ok + "</span>" : "") + (st ? '<span class="nxdChip sent">넣음 ' + st + "</span>" : "") + (df ? '<span class="nxdChip diff">다름⚠ ' + df + "</span>" : "") + "</span>"
+        + '<button type="button" class="btn' + (done ? "" : " primary") + '" data-w="' + id + '"' + (c ? "" : " disabled") + ">" + (done ? "✔ 끝 · 다시 확인" : "나이스에 넣기 ▶") + "</button></div>";
+    }).join("");
+  }
+  /* [나이스에 넣기 ▶] 안내창: ① 넣을 글 ② 넣는 방법 ③ 넣은 뒤 확인 */
+  function nxdWizard(a){
+    flush(); if(!cls) return;
+    var lim = D.limits[a] || 1500, ok = 0, no = [], rec = nxRec(), sent = pstDone(), z = {ok: 0, sent: 0, diff: 0};
+    stus().forEach(function(s, i){
+      var k = stuKey(s), e = SK.get(D, k, a), t = (e.t || "").replace(/\s+$/, ""), why = "";
+      if(!t) why = "글 없음"; else if(!(e.ok && e.t)) why = "확정 안 함"; else if(bytes(t) > lim) why = "글자 수 초과";
+      if(why) no.push({i: i, s: s, why: why}); else ok++;
+      var st = nxState(k, a, rec, sent); if(st && z[st] != null) z[st]++;
+    });
+    var d = document.createElement("dialog"); d.className = "pk nxdW"; document.body.appendChild(d);
+    d.addEventListener("close", function(){ d.remove(); drawDue(); });
+    var back = function(){ nxdWizard(a); };
+    d.innerHTML = '<form method="dialog"><h2>📤 나이스에 넣기 · ' + esc(N.area(a)) + ' <small class="muted">' + esc(cls.name) + "</small></h2>"
+      + '<h3>① 넣을 글</h3><p class="nxdSum">확정(✔)한 글 <b>' + ok + "명</b>을 넣을 수 있어요." + (no.length ? " 빠지는 학생 " + no.length + "명 (글 없음 " + no.filter(function(x){ return x.why === "글 없음"; }).length + "명 포함)" + (no.some(function(x){ return x.why !== "글 없음"; }) ? " — 눌러서 쓰러 가기:" : "") : "") + "</p>"
+      + (no.length ? '<div class="ex">' + no.filter(function(x){ return x.why !== "글 없음"; }).map(function(x){ return '<button type="button" class="btn" data-go="' + x.i + '">' + x.s.no + "번 " + esc(x.s.name || "") + " · " + x.why + "</button>"; }).join("") + "</div>" : "")
+      + '<h3>② 넣는 방법</h3><div class="how"><button type="button" class="btn primary" data-h="file"' + (ok ? "" : " disabled") + '>📤 파일로 한 번에 <small>나이스 [양식 내려받기] 빈 엑셀을 올리면 채운 파일을 드려요 · 추천</small></button>'
+      + '<button type="button" class="btn" data-h="paste"' + (ok ? "" : " disabled") + '>📋 한 명씩 붙여넣기 <small>설치·파일 없이, 이름을 보고 Ctrl+V</small></button></div>'
+      + '<h3>③ 넣은 뒤 확인</h3><p class="nxdSum">나이스에서 올리고 <b>저장</b>한 다음, 같은 메뉴의 엑셀을 내려받아 올리면 쌤 노트 글과 비교해 <b>나이스✓</b>를 켜요.'
+      + ((z.ok || z.sent || z.diff) ? "<br>지금: " + (z.ok ? "나이스✓ " + z.ok + "명 " : "") + (z.sent ? "· 넣음(확인 전) " + z.sent + "명 " : "") + (z.diff ? "· 다름⚠ " + z.diff + "명" : "") : "") + "</p>"
+      + '<div class="acts"><button type="button" class="btn" data-h="check">🔍 나이스 파일로 확인</button><span class="r"><button type="submit" class="btn">닫기</button></span></div></form>';
+    d.addEventListener("click", function(e){
+      var g = e.target.closest("[data-go]"), h = e.target.closest("[data-h]");
+      if(g){ d.close(); if(area !== a){ area = a; drawAreas(); } setTab("write"); go(+g.dataset.go); show("draft"); return; }
+      if(!h) return; var m = h.dataset.h; d.close();
+      if(m === "file") fnlOpen(a, back); else if(m === "paste") pstOpen(a, back);
+      else{ NZ.area = a; if(NZ.rows && NZ.rows.area && NZ.rows.area !== a){ NZ.rows = null; NZ.res = null; } nzOpen(back); }
+    });
+    d.showModal();
+  }
+  $("nxd").addEventListener("click", function(e){
+    var w = e.target.closest("[data-w]"), n = e.target.closest("[data-a]");
+    if(w) nxdWizard(w.dataset.w); else if(n) setArea(n.dataset.a);
+  });
   function drawDue(){
-    var by = byKey(), due = D.due || {}, t = {few: 0, "확정": 0, "작성 중": 0, "점검 필요": 0, "없음": 0, "비워 둠": 0};
+    var by = byKey(), NXR = nxRec(), NXS = pstDone(), due = D.due || {}, t = {few: 0, "확정": 0, "작성 중": 0, "점검 필요": 0, "없음": 0, "비워 둠": 0};
     $("dgrid").innerHTML = stus().map(function(s, i){
       var c = ready(by[stuKey(s)] || [])[area], v = verdict(s, area); t[v.st]++; if(c < D.few) t.few++;
       var cl = v.st === "확정" ? "ok" : v.st === "작성 중" ? "mid" : v.st === "점검 필요" ? "bad" : v.st === "비워 둠" ? "skip" : "";
-      return '<button type="button" class="' + cl + '" data-i="' + i + '" title="' + esc(s.no + "번 " + (s.name || "") + " · 근거 " + c + "건 · " + v.st) + '"><i>' + s.no + "</i><b>" + esc(s.name || "") + "</b><small>" + (v.st === "없음" ? "" : v.st + " · ") + "근거 " + c + "</small></button>";
+      var nz = NXM[nxState(stuKey(s), area, NXR, NXS)];
+      return '<button type="button" class="' + cl + '" data-i="' + i + '" title="' + esc(s.no + "번 " + (s.name || "") + " · 근거 " + c + "건 · " + v.st + (nz ? " · " + nz[0] : "")) + '"><i>' + s.no + "</i><b>" + esc(s.name || "") + "</b><small>" + (v.st === "없음" ? "" : v.st + " · ") + "근거 " + c + (nz ? '<em class="nxdm ' + nz[1] + '">' + nz[0] + "</em>" : "") + "</small></button>";
     }).join("");
+    nxdDraw();
     var left = stus().length - t["확정"] - t["비워 둠"];
     $("tiles").innerHTML = [[t.few, "기록 적은 학생", t.few ? "bad" : "ok"], [t["확정"], "확정", "ok"], [t["작성 중"], "작성 중", ""], [t["점검 필요"], "점검 필요", t["점검 필요"] ? "bad" : ""], [left, "확정까지 남음", left ? "" : "ok"]].map(function(x){ return '<div class="' + x[2] + '"><b>' + x[0] + "</b>" + x[1] + "</div>"; }).join("");
     $("dueD").value = due.d || ""; $("dueDel").hidden = !due.d;
@@ -578,7 +653,7 @@
   $("dueHere").onclick = function(){ setDue(D.due.d); };
   $("dueDel").onclick = function(){ setDue(""); };
   $("dgrid").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; sel = +b.dataset.i; picked = {}; setTab("write"); show("draft"); };
-  document.querySelector(".dueacts").addEventListener("click", function(e){ var b = e.target.closest("[data-m]"); if(b){ e.stopPropagation(); $(b.dataset.m).click(); } });
+  document.querySelector(".dueacts").addEventListener("click", function(e){ var x = e.target.closest("[data-x]"); if(x){ e.stopPropagation(); NZ.area = area; if(NZ.rows && NZ.rows.area && NZ.rows.area !== area){ NZ.rows = null; NZ.res = null; } nzOpen(); return; } var b = e.target.closest("[data-m]"); if(b){ e.stopPropagation(); $(b.dataset.m).click(); } });
   $("tabs").onclick = function(e){ var b = e.target.closest("button"); if(b) setTab(b.dataset.t); };
   $("mTree").onclick = function(){ closeMenu(); setTab("gather"); };
   $("mDue").onclick = function(){ closeMenu(); setTab("due"); };
@@ -819,12 +894,21 @@
     });
     var extra = Object.keys(map).filter(function(k){ return !seen[k]; }).map(function(k){ return map[k]; });
     NZ.res = {rows: rows, cnt: cnt, n: stus().length, extra: extra, lim: lim};
+    /* 나이스 ✓: 나이스에서 받은 글이 쌤 노트 초안과 같을 때만 기록, 다르거나 비어 있으면 지움 */
+    var M = nxRec(), ch = false;
+    stus().forEach(function(s){
+      var x = map["n" + s.no] || map["m" + String(s.name || "").replace(/\s+/g, "")]; if(!x) return;
+      var k = stuKey(s), dr = ((D.drafts[k] || {})[A] || {}).t || "", id = k + "|" + A;
+      if(x.t && dr && nzSame(x.t, dr)){ if(!M[id] || M[id].s !== nxSig(dr)){ M[id] = {at: Date.now(), s: nxSig(dr)}; ch = true; } }
+      else if(M[id]){ delete M[id]; ch = true; }
+    });
+    if(ch) nxSave(M);
   }
-  function nzOpen(){
+  function nzOpen(back){
     closeMenu(); flush(); if(!cls) return;
     if(!NZ.area) NZ.area = area;
     var d = document.createElement("dialog"); d.className = "nz"; document.body.appendChild(d);
-    d.addEventListener("close", function(){ d.remove(); });
+    d.addEventListener("close", function(){ d.remove(); drawDue(); if(back) back(); });
     d.addEventListener("click", function(e){ if(e.target === d) d.close(); });
     function draw(){
       var R = NZ.res, P = NZ.rows;
@@ -872,33 +956,32 @@
     if(NZ.rows) nzRun();
     draw(); d.showModal();
   }
-  $("mNeis").onclick = nzOpen;
 
   /* ---------- 📋 나이스에 한 명씩 붙여넣기 ----------
      확정(✔)한 글만, 학생 한 명씩 큰 글자로 보여 주고 자동 복사합니다. 나이스 창에서 Ctrl+V → 이 창에서 [넣었어요 · 다음 ▶].
      확장 프로그램·파일 없이 쓰고, 사람이 이름을 눈으로 보고 넣으니 다른 학생 칸에 들어갈 걱정이 적습니다.
      '넣었어요' 표시는 이 기기에만 기억(tt_recpaste_v1). 글은 어디로도 보내지 않습니다. */
   var PSTK = "tt_recpaste_v1";
-  function pstDone(){ var o = TT.store.get(PSTK, null); return o && o.done && typeof o.done === "object" ? o.done : {}; }
-  function pstMark(id, on){ var d = pstDone(); if(on) d[id] = Date.now(); else delete d[id]; TT.store.set(PSTK, {v: 1, done: d}); }
+  function pstDone(){ var o = TT.store.get(PSTK, null), d = o && o.done && typeof o.done === "object" ? o.done : {}, r = {}; Object.keys(d).forEach(function(k){ r[k] = typeof d[k] === "object" ? d[k] : {at: d[k], s: ""}; }); return r; }
+  function pstMark(id, on, sg){ var d = pstDone(); if(on) d[id] = {at: Date.now(), s: sg || ""}; else delete d[id]; TT.store.set(PSTK, {v: 1, done: d}); }
   function pstCopy(t){
     return new Promise(function(res){
       function old(){ var ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); var ok = false; try{ ok = document.execCommand("copy"); }catch(e){} ta.remove(); res(ok); }
       if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(function(){ res(true); }, old); else old();
     });
   }
-  function pstOpen(){
-    flush();
-    var lim = D.limits[area] || 1500, all = stus(), L = [], skip = 0;
-    all.forEach(function(s){ var k = stuKey(s), t = draftOf(k).replace(/\s+$/, ""); if(okOf(k) && t) L.push({s: s, k: k, t: t, id: k + "|" + area}); else skip++; });
+  function pstOpen(a, back){
+    flush(); a = a || area;
+    var lim = D.limits[a] || 1500, all = stus(), L = [], skip = 0;
+    all.forEach(function(s){ var k = stuKey(s), t = (((D.drafts[k] || {})[a] || {}).t || "").replace(/\s+$/, ""); if(okOf(k, a) && t) L.push({s: s, k: k, t: t, id: k + "|" + a}); else skip++; });
     if(!L.length){ TT.ui.toast("확정(✔)한 글이 없어요. 쓰기 화면에서 [확인·확정]을 먼저 해 주세요."); return; }
     var i = 0, d = document.createElement("dialog"); d.className = "pk"; document.body.appendChild(d);
-    d.addEventListener("close", function(){ document.removeEventListener("keydown", key); d.remove(); });
+    d.addEventListener("close", function(){ document.removeEventListener("keydown", key); d.remove(); drawDue(); if(back) back(); });
     function key(e){ if(!d.open || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName)) return; if(e.key === "ArrowRight"){ e.preventDefault(); go(1, false); } else if(e.key === "ArrowLeft"){ e.preventDefault(); go(-1, false); } }
     document.addEventListener("keydown", key);
     function draw(msg){
       var x = L[i], dn = pstDone(), n = L.filter(function(y){ return dn[y.id]; }).length, b = bytes(x.t), over = b > lim;
-      d.innerHTML = '<form method="dialog"><h2>📋 나이스에 한 명씩 붙여넣기 · ' + esc(N.area(area)) + '</h2>'
+      d.innerHTML = '<form method="dialog"><h2>📋 나이스에 한 명씩 붙여넣기 · ' + esc(N.area(a)) + '</h2>'
         + '<p class="muted" style="margin:0">① 나이스에서 이 학생 칸을 누르고 <b>Ctrl+V</b> → ② 여기로 돌아와 <b>[넣었어요 · 다음]</b>. 글은 이미 복사돼 있어요. 나이스 [저장]은 선생님이 직접 눌러요.</p>'
         + '<div class="pstWho"><b>' + x.s.no + "번 " + esc(x.s.name || "") + '</b><span>' + (i + 1) + " / " + L.length + " · 넣음 " + n + (skip ? " · 확정 안 한 " + skip + "명은 빠짐" : "") + (dn[x.id] ? ' · <i style="color:var(--ok,#1d6b45);font-style:normal;font-weight:700">✓ 이 학생은 넣었어요</i>' : "") + "</span></div>"
         + '<div class="pstBar"><i style="width:' + Math.round(n / L.length * 100) + '%"></i></div>'
@@ -910,7 +993,7 @@
     }
     function copyCur(label){ pstCopy(L[i].t).then(function(ok){ var m = d.querySelector("#pstMsg"); if(m) m.textContent = ok ? (label || "복사했어요 — 나이스에서 Ctrl+V") : "복사하지 못했어요 — 글을 직접 골라 복사해 주세요"; }); }
     function go(step, mark){
-      if(mark) pstMark(L[i].id, true);
+      if(mark) pstMark(L[i].id, true, nxSig(L[i].t));
       var j = i + step;
       if(j >= L.length){ draw(); TT.ui.toast("마지막 학생까지 왔어요. 나이스에서 [저장]을 눌러 주세요."); d.close(); return; }
       i = Math.max(0, j); draw(); copyCur();
@@ -924,7 +1007,6 @@
     var dn0 = pstDone(), st = L.findIndex(function(y){ return !dn0[y.id]; }); i = st < 0 ? 0 : st;   // 아직 안 넣은 첫 학생부터
     draw(); d.showModal(); copyCur();
   }
-  $("mPstNeis").onclick = function(){ $("more").open = false; pstOpen(); };
 
   /* ---------- 📤 나이스 업로드 파일 채우기 ----------
      나이스 [양식 내려받기] 빈 엑셀(번호·학년·반만 들어 있음)을 올리면, 확정(✔)한 글을 번호에 맞춰 글 칸에 넣은 새 파일을 만들어 줍니다.
@@ -937,10 +1019,10 @@
     var k = stuKey(s); if(M[k] != null && M[k] !== "") return M[k]; if(M[k] === "") return "";
     try{ var AV = TT.store.get("tt_advisor_v1", null), as = AV && (AV.students || []).filter(function(x){ return +x.cls === +cls.cls && +x.no === +s.no; })[0]; return as && as.job ? String(as.job).trim() : ""; }catch(e){ return ""; }
   }
-  function fnlOpen(){
+  function fnlOpen(a0, back){
     flush();
     var F = {info: null, name: "", err: "", ow: false, nm: false}, d = document.createElement("dialog"); d.className = "pk"; document.body.appendChild(d);
-    d.addEventListener("close", function(){ d.remove(); });
+    d.addEventListener("close", function(){ d.remove(); drawDue(); if(back) back(); });
     function plan(){
       var info = F.info, a = info.area, lim = D.limits[a] || 1500, by = {}, out = {}, hp = {}, rows = [], c = {ok: 0, nd: 0, over: 0, has: 0, none: 0, hope: 0}, hasHope = info.cols.hope != null, HS = hasHope ? hopeMap() : {};
       stus().forEach(function(s){ by[s.no] = s; });
@@ -966,6 +1048,7 @@
       if(F.err) h += '<p class="err">' + esc(F.err) + "</p>";
       if(F.info){
         var info = F.info, P = plan(), warn = [], an = N.area(info.area || "subj");
+        if(a0 && info.area && info.area !== a0) warn.push("이 파일은 " + N.area(info.area) + " 양식이에요 (지금은 " + N.area(a0) + "을 넣는 중)");
         if(!info.area || info.area === "club") warn.push(info.area === "club" ? "동아리 양식은 아직 지원하지 않아요" : "양식 종류(세특·행특·자율·진로)를 알아보지 못했어요");
         if(cls && info.grade && +info.grade !== +cls.grade) warn.push("양식은 " + info.grade + "학년, 지금 고른 반은 " + cls.grade + "학년이에요");
         if(cls && info.cls && +info.cls !== +cls.cls) warn.push("양식은 " + info.cls + "반, 지금 고른 반은 " + cls.cls + "반이에요");
@@ -993,6 +1076,7 @@
       if(go) go.onclick = async function(){
         try{
           var blob = await TTNeisFill.fill(F.info, {texts: F.P.texts, hopes: F.P.hopes, overwrite: F.ow});
+          F.P.rows.forEach(function(r){ var tx = F.P.texts[r.no]; if(tx && r.key) pstMark(r.key + "|" + F.info.area, true, nxSig(tx)); });
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = F.name.replace(/\.xlsx$/i, "") + "_쌤노트채움.xlsx";
           document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
           TT.ui.toast("채운 파일을 내려받았어요. 나이스에서 [엑셀 올리기] → 저장 후 '나이스 기재 점검'으로 한 번 더 확인하세요.");
@@ -1001,7 +1085,6 @@
     }
     draw(); d.showModal();
   }
-  $("mFillNeis").onclick = function(){ $("more").open = false; fnlOpen(); };
 
   window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 읽어 다른 화면에서 넣은 초안을 덮지 않게
   window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); check(); });
