@@ -359,7 +359,7 @@
   function allRows(){
     var R = [], q = (AQ || "").trim(), dq = q.replace(/\D/g, ""), num = /^[\d\s\-]+$/.test(q) && dq.length >= 4, lk = [];
     var cr = window.TT_CLS && !room() ? TT_CLS.rows(q) : null;
-    if(cr) cr.forEach(function(x){ R.push({src: "class", id: x.id, sn: "우리 반", grp: "우리 반", name: (x.no ? x.no + " " : "") + x.name, sub: x.role, call: true}); });
+    if(cr) cr.forEach(function(x){ R.push({src: "class", id: x.id, no: parseInt(x.no, 10) || 0, sn: "우리 반", grp: "우리 반", name: (x.no ? x.no + " " : "") + x.name, sub: x.role, call: true}); });
     else if(window.TT_CLS && !room()) lk.push(["class", "🔒 우리 반", TT_CLS.exists() ? "" : "아직 없어요"]);
     var sd = window.TT_SAFE && !room() ? TT_SAFE.data() : null;
     if(sd) sd.ppl.forEach(function(x){ var can = x.ok && x.phone, h = [x.name, x.dept].join(" ").toLowerCase();
@@ -371,7 +371,7 @@
     else lk.push(["ext", "🔒 내선·대표", ""]);
     var PN2 = pins();
     R.forEach(function(x){ x.key = x.src === "class" ? "" : x.src + "|" + x.name; x.star = !!x.key && PN2.star.indexOf(x.key) >= 0; x.rec = x.key ? PN2.rec.indexOf(x.key) : -1; });
-    R.sort(function(a, b){ return (b.star ? 1 : 0) - (a.star ? 1 : 0) || a.name.localeCompare(b.name, "ko"); });
+    R.sort(function(a, b){ return (b.star ? 1 : 0) - (a.star ? 1 : 0) || (a.src === "class" && b.src === "class" ? (a.no || 1e9) - (b.no || 1e9) : 0) || a.name.localeCompare(b.name, "ko"); });
     return {R: R, lk: lk};
   }
   function drawAll(P){
