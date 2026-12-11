@@ -134,6 +134,12 @@
     /* 긴급 전달 */
     + ".crm-ug{position:fixed;inset:0;z-index:2300;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:4vh 4vw;border:1.6vh solid var(--t-accent,#2f6fb5);animation:crmBl 1.6s ease-in-out infinite;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}"
     + ".crm-ug>*{flex:none!important;overflow:visible}.crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
+    + ".crm-qd{position:fixed;inset:0;z-index:2200;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;text-align:center;padding:3vh 4vw;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif);visibility:visible!important}.crm-qd[hidden]{display:none}.crm-qd>*{flex:none!important}"
+    + ".crm-qd .qt{font-size:clamp(34px,7vh,110px);font-weight:900;line-height:1.15;letter-spacing:-1px;color:var(--t-ink,#1d2733);word-break:keep-all;max-width:90vw}"
+    + ".crm-qd .qq svg{display:block;width:min(58vh,48vw);height:min(58vh,48vw);background:#fff;border-radius:2vh;padding:1.6vh;box-shadow:0 1vh 4vh rgba(0,0,0,.14)}"
+    + ".crm-qd .qu{font-size:clamp(28px,6vh,96px);font-weight:900;color:var(--t-accent,#2f6fb5);word-break:break-all;max-width:92vw}.crm-qd .qs{font-size:clamp(16px,2.8vh,38px);font-weight:700;color:var(--t-sub,#5b6773)}"
+    + ".crm-qd .qb{width:min(60vw,900px);height:1vh;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden}.crm-qd .qb i{display:block;height:100%;background:var(--t-accent,#2f6fb5);transition:width 1s linear}"
+    + ".crm-qd .qx{position:fixed;right:1.4vw;top:1.4vh;font:inherit;font-size:13px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:.35em 1em;cursor:pointer;opacity:.6}"
     + ".crm-ug .ow{width:clamp(110px,20vh,240px)}.crm-ug .ow svg{width:100%;height:auto}"
     + ".crm-ug .t{font-size:clamp(48px,11.5vh,170px);font-weight:900;line-height:1.15;letter-spacing:-2px;color:var(--t-ink,#1d2733);word-break:keep-all}"
     + ".crm-ug .by{font-size:clamp(16px,3vh,40px);font-weight:700;color:var(--t-sub,#5b6773)}"
@@ -206,13 +212,14 @@
 
   /* ---------- 교실 화면 ---------- */
   var bView = "a4", bIdx = 0, bPick = null, bPh = "", PV = null;   // PV: 선생님 기기 미리 보기(학교 공통 목록·쪽 그림 받는 길)
-  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null;
+  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx";
   function show(o){
     opt = o || {}; css();
     if(!cred()) return false;
     if(root){ root.hidden = false; render(); return true; }
     root = document.createElement("div"); root.className = "crm"; root.setAttribute("role", "main"); root.setAttribute("aria-label", "우리 반 화면");
     host().appendChild(root);
+    qEl = document.createElement("div"); qEl.className = "crm-qd"; qEl.hidden = true; host().appendChild(qEl);
     ug = document.createElement("div"); ug.className = "crm-ug"; ug.hidden = true; ug.setAttribute("role", "alertdialog"); host().appendChild(ug);
     root.addEventListener("click", function(e){
       var b = e.target.closest("button");
@@ -536,7 +543,29 @@
       + '<div class="k-xb"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="k-xs">조용히 · 끝까지 집중해요</div></div>' + inB;
     var st = mdEl.querySelector(".k-ex2"); if(st) st.style.setProperty("--k-sc", String(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) || 1));
   }
-  function gotMode(md){ LSset(DK, md && md.k ? JSON.stringify(md) : null); mdPaint(); }
+  function gotMode(md){ LSset(DK, md && md.k ? JSON.stringify(md) : null); mdPaint(); qPaint(); }
+
+  /* ---------- v2.159 📱 QR 안내 (담임이 띄움 · 확인 단추 없음 · 끝나는 시각이 되면 저절로 내려감) ----------
+     긴급 전달(전체 화면)보다 아래, 시험 모드·화면 끄기 중에는 가려 두었다가 끝나면 남은 시간만큼 보임. 닫으면 이 기기에서만 내림(다른 QR은 새 id라 다시 뜸). */
+  function qGot(q){ curQ = q && q.id && q.url && q.until > Date.now() ? q : null; qPaint(); }
+  function qPaint(){
+    if(!qEl || !root) return;
+    var q = curQ, hide = !q || q.until <= Date.now() || LS(QX) === q.id || root.hidden || mdNow();
+    if(hide){ if(!qEl.hidden){ qEl.hidden = true; qEl.dataset.id = ""; qEl.innerHTML = ""; } if(q && q.until <= Date.now()) curQ = null; return; }
+    if(qEl.dataset.id !== q.id){
+      qEl.dataset.id = q.id;
+      qEl.innerHTML = '<button type="button" class="qx" title="이 칠판에서만 닫아요">닫기 ✕</button>' + (q.t ? '<div class="qt">' + esc(q.t) + "</div>" : "") + '<div class="qq" data-qr="' + esc(q.url) + '"></div>'
+        + '<div class="qu">' + esc(q.url.replace(/^https:\/\//, "").replace(/^ssam-tools\.github\.io\/t_tools\//, "…/")) + '</div><div class="qs">휴대폰 카메라로 QR을 찍거나, 위 주소를 직접 입력해요 · <span class="qm"></span></div><div class="qb"><i></i></div>';
+      qEl.querySelector(".qx").onclick = function(){ LSset(QX, q.id); qEl.hidden = true; };
+      var el = qEl.querySelector("[data-qr]");
+      var fill = function(){ if(window.TTQR && el) el.innerHTML = TTQR.svg(q.url, {size: 600}); };
+      if(window.TTQR) fill(); else needJs("shared/qr.js", function(){ return !!window.TTQR; }, fill);
+    }
+    var left = Math.max(0, q.until - Date.now()), all = Math.max(1, q.until - q.at), m = qEl.querySelector(".qm"), b = qEl.querySelector(".qb i");
+    if(m) m.textContent = "남은 시간 " + (left > 60000 ? Math.ceil(left / 60000) + "분" : Math.ceil(left / 1000) + "초");
+    if(b) b.style.width = Math.max(0, Math.min(100, left / all * 100)) + "%";
+    qEl.hidden = false;
+  }
 
   /* ---------- 긴급 전달 ---------- */
   /* 큰 화면 하나에 차례로: 담임 긴급 전달 → 관리자 전체 알림(긴급 | 공지 QR) */
@@ -610,6 +639,7 @@
       remVer = x.ver;
       gotMode(x.obj.md || null);                                        // 🌙 화면 끄기 · ⏱️ 시험 모드
       if(x.obj.rv && rvDay !== x.obj.rv){ rvDay = x.obj.rv; render(); }   // 💡 정답 공개
+      qGot(x.obj.q || null);
       if(x.obj.u) urgShow(x.obj.u);
       else if(curUrg){ curUrg = null; bigNext(); render(); }           // 담임이 긴급 전달을 내림
       if(x.obj.n && x.obj.n !== lastN){ var first = !lastN; lastN = x.obj.n; if(!first) pullSnap(); }
@@ -618,6 +648,7 @@
   function start(){
     dqCodeMake(); bigNext(); mdPaint();
     pullSnap().then(pullFast); report();
+    loops.push(setInterval(qPaint, 1000));                       // QR 안내: 남은 시간·저절로 내림
     loops.push(setInterval(pullFast, 15000));                    // 긴급 전달·새로 받기 신호: 15초
     loops.push(setInterval(pullSnap, 5 * 60000));                // 묶음: 5분 (신호가 오면 바로)
     loops.push(setInterval(function(){ report(); }, 10 * 60000)); // 마지막 접속
@@ -626,7 +657,7 @@
     loops.forEach(clearInterval); loops = []; clearInterval(tick);
     [CK, SK, AK, MK, HK, RK, DK, "ttcb_state"].forEach(function(k){ LSset(k, null); });
     IMGEL = {}; try{ if(window.caches) caches.delete(CACHE); }catch(e){}
-    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); root = ug = mdEl = null; dqCode = "";
+    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); root = ug = mdEl = qEl = null; curQ = null; LSset(QX, null); dqCode = "";
     wizard({gone: true, admin: why === "admin", done: opt.onDone});
   }
   function keepAwake(){

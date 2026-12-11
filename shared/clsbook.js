@@ -728,6 +728,7 @@
         d.innerHTML = head("📞") + (K.length ? K.map(function(k){ var l = roleName(e, k); return '<div class="cr"><i>' + (e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(numOf(e, k)) + "</b>"
               + (ph ? '<button type="button" data-x="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화">📞</button><button type="button" data-x="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자">💬</button>'
                     : '<button type="button" data-x="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사">📋</button>') + "</div>"; }).join("")
+            + (o.text ? '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5;background:#f3f5f9;border-radius:8px;padding:8px 10px;margin:6px 0;max-height:120px;overflow:auto" aria-label="보낼 문자 미리보기">' + esc(o.text) + "</div>" : "")
             + (ph ? "<p>" + (o.text ? "💬를 누르면 만든 문자가 담긴 채 문자 앱이 열려요. " : "") + "통화·문자 내역은 이 휴대폰에 남아요.</p>" : "")
             : '<p>아직 번호가 없어요. <a href="' + link() + '">연락처에서 넣기</a></p>')
           + logsHtml() + foot((o.text && !ph ? '<button type="button" class="btn" data-x="msg">📋 문자 내용 복사</button>' : "") + '<button type="button" class="btn primary" data-x="rec">📝 연락 기록</button>');

@@ -651,6 +651,32 @@
     return out;
   }
   /* 입력에 맞는 줄 만들기: [{h:머리글} | {ic, tx, sub, go:fn, btns:[[이름, fn]]}] */
+  /* v2.153 설정 항목 찾기 — '글꼴'·'백업'·'나이스'처럼 적으면 결과 맨 위에 '설정'으로 나와 누르면 설정 화면의 그 칸으로 (shared/setpage.js goto) */
+  var SETK = [
+    ["hv", "첫 화면 보기", "화면과 쌤비", "오늘 한 해 홈 보기 방식 브리핑"], ["theme", "테마 색", "화면과 쌤비", "색 색깔 봄 여름 가을 겨울 계절 꾸미기"],
+    ["font", "글꼴", "화면과 쌤비", "글씨 폰트 서체 글자 모양 꾸미기"], ["size", "글자 크기", "화면과 쌤비", "글씨 크기 크게 작게 확대"],
+    ["cards", "홈에 보일 카드", "화면과 쌤비", "홈 카드 급식 날씨 메모 우리 반"], ["joy", "쌤비 재미 요소", "화면과 쌤비", "도장 소품 한마디 재미 끄기"],
+    ["hid", "숨은 정보 말풍선", "화면과 쌤비", "말풍선 숨은 정보 끄기"], ["hiddenx", "치운 것 다시 보이기", "화면과 쌤비", "치운 덜어내기 숨긴 복원"],
+    ["name", "학교 이름", "나와 우리 학교", "학교 이름 제목"], ["teacher", "선생님 이름", "나와 우리 학교", "내 이름 담임 이름 서명"],
+    ["role", "맡은 일 (담임·교과만)", "나와 우리 학교", "담임 교과 교과만 우리 반 숨김"], ["pack", "교과 칸", "나와 우리 학교", "교과 팩 과목 수학 국어 내 교과"],
+    ["neis", "나이스 인증키", "나와 우리 학교", "나이스 급식 인증 키 교체 시간표 학교 찾기"], ["board", "학교 업무판 연결", "나와 우리 학교", "업무판 주소 비밀번호 비번 초대 링크"],
+    ["setup", "학교 세팅 받기·로고", "나와 우리 학교", "학기초 세팅 로고 명렬 학사일정"], ["close", "종례 시각", "나와 우리 학교", "종례 시간 종례 안내문 하교"],
+    ["auto", "자동 준비", "쌤비가 미리 챙겨요", "자동 준비 미리 종례 안내문 미제출 공문 결석신고서 지각 상담 시험 켜기 끄기"], ["talk", "쌤비 이야기 종류", "쌤비가 미리 챙겨요", "쌤비 이야기 말풍선 응원 꿀팁 교육 소식 기념일"],
+    ["backup", "백업 · 불러오기", "안전·기기", "백업 저장 불러오기 복원 파일 새 기기"], ["abk", "자동 백업", "안전·기기", "자동 백업 폴더 매일"],
+    ["vault", "기기 연결", "안전·기기", "기기 연결 동기화 보관함 교무실 휴대폰 전자칠판"], ["install", "앱 설치·자동 열기", "안전·기기", "앱 설치 바탕화면 아이콘 자동 열기 시작프로그램"],
+    ["ai", "내 AI 연결", "안전·기기", "내 AI 키 제미나이 gemini 문서 도우미"], ["news", "학교 소식 보내기", "안전·기기", "학교 소식 쌤비 말풍선 모든 선생님"],
+    ["keys", "단축키 안내", "도움·관리", "단축키 키보드 알트"], ["newyear", "새 학년 시작", "도움·관리", "새 학년 학년말 정리 초기화"]
+  ];
+  function setRows(qq){
+    var words = qq.toLowerCase().split(/\s+/).filter(Boolean); if(!words.length || qq.length < 2) return [];
+    var SY = {"글씨": "글꼴", "비번": "비밀번호", "암호": "비밀번호", "저장": "백업"}; words = words.map(function(w){ return SY[w] || w; });
+    return SETK.filter(function(x){ var hay = (x[1] + " " + x[3]).toLowerCase(); return words.every(function(w){ return hay.indexOf(w) >= 0 || (SY[w] && hay.indexOf(SY[w]) >= 0); }); }).slice(0, 4).map(function(x){
+      return {ic: "⚙️", tx: esc(x[1]), sub: "설정 · " + x[2], go: function(){
+        closeFind(); try{ sessionStorage.setItem("stp_go", x[0]); }catch(e){}
+        if(window.TT_SETPAGE && TT_SETPAGE.on()){ if(document.querySelector(".stpRoot")){ TT_SETPAGE.goto(x[0]); try{ sessionStorage.removeItem("stp_go"); }catch(e){} } }
+        else if(/\/apps\//.test(location.pathname)) location.href = (TT.BASE || "./") + "index.html#settings"; else location.hash = "#settings"; }};
+    });
+  }
   function build(q){
     if(pasted) return pasteRows();
     var R = [], qq = q.trim(), low = qq.toLowerCase(); if(!qq) return bagRows();
@@ -727,7 +753,7 @@
     }
     function grp(h, L){ if(L.length){ R.push({h: h}); R = R.concat(L); } }
     if(actFirst) grp("입력", act);
-    grp("🔔 알림", BR); grp("📞 내선번호", E); grp("🕘 선생님", TW); grp("📅 학사일정", CE); grp("🔐 금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("📘 설명서", G); grp("🗂️ 학교 자료실", D);
+    grp("⚙️ 설정", (!m0 && !TT.classroom) ? setRows(qq) : []); grp("🔔 알림", BR); grp("📞 내선번호", E); grp("🕘 선생님", TW); grp("📅 학사일정", CE); grp("🔐 금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("📘 설명서", G); grp("🗂️ 학교 자료실", D);
     if(!actFirst) grp("입력", act);
     return R;
   }

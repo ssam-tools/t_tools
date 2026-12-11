@@ -59,7 +59,9 @@ html[data-look="spring"]{--t-accent:#3d7a2c;--t-accent-soft:#e4f0dd;--t-bg:#f5f9
 html[data-look="summer"]{--t-accent:#0b6f80;--t-accent-soft:#d9eef1;--t-bg:#eef7f9;--t-now:#0b6f80;--t-now-soft:#d9eef1;--t-class:#0b6f80;--t-homeroom:#c0412b;--t-student:#1f68b3;--t-school:#8a5f00}   /* 여름: 바다 청록 · 산호 · 하늘 · 햇살 */
 html[data-look="autumn"]{--t-accent:#b04a10;--t-accent-soft:#f6e4d8;--t-bg:#fbf5ec;--t-now:#b04a10;--t-now-soft:#f6e4d8;--t-class:#b04a10;--t-homeroom:#7a4a2a;--t-student:#8e2f47;--t-school:#5c6117}   /* 가을: 단풍 주황 · 밤색 · 포도주 · 올리브 */
 html[data-look="winter"]{--t-accent:#2b659e;--t-accent-soft:#dfe8f2;--t-bg:#f0f3f7;--t-now:#2b659e;--t-now-soft:#dfe8f2;--t-class:#2b659e;--t-homeroom:#466678;--t-student:#3d4a8f;--t-school:#57616b}   /* 겨울: 얼음 파랑 · 회청 · 남색 · 잿빛 */
+html[data-look="clear"]{--t-accent:#1b4f9c;--t-accent-soft:#e3ecf8;--t-bg:#fbfcfe;--t-ink:#101820;--t-sub:#3f4a57;--t-faint:#6b7684;--t-line:#c9d1db;--t-chip:#e8edf3;--t-chip-ink:#2b3642;--t-now:#1b4f9c;--t-now-soft:#e3ecf8;--t-class:#1b4f9c;--t-homeroom:#6a2f8f;--t-student:#0f6b4a;--t-school:#8a4a00}   /* 또렷: 읽기 편한 고대비 (강조/바탕 7.9:1 · 글자/바탕 17.9:1) */
+html[data-look="forest"]{--t-accent:#3a7563;--t-accent-soft:#e0ece6;--t-bg:#f2f6f1;--t-ink:#26332e;--t-sub:#55635d;--t-line:#d9e2da;--t-now:#3a7563;--t-now-soft:#e0ece6;--t-class:#3a7563;--t-homeroom:#8a5a44;--t-student:#5b6b99;--t-school:#7a6a2f}   /* 숲: 마음이 편안한 세이지 그린 (강조/바탕 4.9:1 · 글자/바탕 12.1:1) */
 
-/* ---------- 글자 크기 3단계 (보통 · 크게 · 아주 크게) — 화면 전체를 같은 비율로 키웁니다 ---------- */
-html[data-size="l"]{--t-fz:1.12}html[data-size="xl"]{--t-fz:1.25}
-html[data-size="l"] body,html[data-size="xl"] body{zoom:var(--t-fz)}
+/* ---------- 글자 크기 4단계 (작게 · 보통 · 크게 · 아주 크게) (보통 · 크게 · 아주 크게) — 화면 전체를 같은 비율로 키웁니다 ---------- */
+html[data-size="s"]{--t-fz:.92}html[data-size="l"]{--t-fz:1.12}html[data-size="xl"]{--t-fz:1.25}
+html[data-size="s"] body,html[data-size="l"] body,html[data-size="xl"] body{zoom:var(--t-fz)}

@@ -29,7 +29,7 @@
   function personal(){ try{ return !!J(localStorage.getItem("ttv_vault")) && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
 
   /* ── 저장 ── */
-  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
+  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
   function save(o){ o.at = Date.now(); TT.store.set(KEY, o); try{ window.dispatchEvent(new Event("tt-cboard")); }catch(e){} }
 
   /* ── 우리 반 ── */
@@ -231,7 +231,7 @@
 
   /* ── 보내기 ── */
   var busy = {};
-  function remoteObj(cls, n){ var o = load(), u = o.urg[cls], d = o.dq[cls]; return {u: u && Date.now() - u.at < 30 * 60000 ? {id: u.id, t: u.t, at: u.at, by: u.by || ""} : null, md: modeOf(cls), rv: d && d.rv === today() ? today() : "", n: n || Date.now()}; }
+  function remoteObj(cls, n){ var o = load(), u = o.urg[cls], d = o.dq[cls]; var q = o.q[cls]; return {u: u && Date.now() - u.at < 30 * 60000 ? {id: u.id, t: u.t, at: u.at, by: u.by || ""} : null, q: q && q.until > Date.now() ? {id: q.id, t: q.t, url: q.url, at: q.at, until: q.until} : null, md: modeOf(cls), rv: d && d.rv === today() ? today() : "", n: n || Date.now()}; }
   function publish(cls, force){
     cls = cls || myCls(); var r = room(cls); if(!r || !personal()) return Promise.resolve({skip: true});
     if(busy[cls]) return busy[cls];
@@ -305,6 +305,22 @@
   }
   function urgClose(cls){ cls = cls || myCls(); var o = load(); delete o.urg[cls]; save(o); var r = room(cls); if(r) V().then(function(Vt){ Vt.cbPush(r, "tt_remote_v1", remoteObj(cls)); publish(cls, true); }); }
 
+  /* ── 📱 QR 띄우기 (v2.159) — 설문·제출 주소를 칠판 전체 화면에 QR로. 확인 단추 없이 시간이 지나면 저절로 내려감 ──
+     칠판으로 가는 것: 제목·주소·끝나는 시각뿐 (tt_remote_v1 의 q). 학생 이름·점수는 없음. */
+  function qUrlOk(u){ return /^https:\/\/[^\s]{4,300}$/i.test(String(u || "")); }
+  function qShow(url, title, min, cls){
+    cls = cls || myCls(); url = String(url || "").trim(); title = String(title || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    var r = room(cls); if(!r) return Promise.resolve({error: "nodev"}); if(!qUrlOk(url)) return Promise.resolve({error: "https:// 로 시작하는 주소만 띄울 수 있어요."});
+    min = Math.max(1, Math.min(180, +min || 10));
+    var o = load(); o.q[cls] = {id: uid(), t: title, url: url, at: Date.now(), until: Date.now() + min * 60000}; save(o);
+    return V().then(function(Vt){ return Vt.cbPush(r, "tt_remote_v1", remoteObj(cls)); }).then(function(x){ if(x.error){ if(x.gone) gone(cls); return x; } return {ok: true}; }).catch(function(e){ return {error: e.message}; });
+  }
+  function qOf(cls){ var q = load().q[cls || myCls()]; return q && q.until > Date.now() ? q : null; }
+  function qClose(cls){
+    cls = cls || myCls(); var o = load(); delete o.q[cls]; save(o); var r = room(cls);
+    return r ? V().then(function(Vt){ return Vt.cbPush(r, "tt_remote_v1", remoteObj(cls)); }).catch(function(){}) : Promise.resolve();
+  }
+
   /* ── 칠판 상태(확인함·마지막 접속) ── */
   function state(cls){
     cls = cls || myCls(); var r = room(cls); if(!r) return Promise.resolve({none: true});
@@ -375,7 +391,7 @@
   function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
 
   window.TT_CBOARD = {load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
-    addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, state: state, watch: watch,
+    addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
     stay: stayParts, setStay: setStay, addStay: addStay, move: moveOf, setMove: setMove, setBell: setBell, classWeek: classWeek,

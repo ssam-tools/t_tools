@@ -125,7 +125,7 @@
     var L = clsList(A); if(!L.length) return {none: "no-cls"};
     if(want) st.cls = +want;
     var c = pickCls(L), my = myClasses().filter(function(x){ return L.indexOf(x) >= 0; }), hr = homeCls();
-    var d = new Date(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD);
+    var d = vwDate(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD);
     var me = (TT.school.load() || {}).teacher || "", out = {};
     A.teachers.forEach(function(t){ Object.keys(t.slots || {}).forEach(function(k){ var x = t.slots[k]; if(x && +x.cls === c) out[k] = {s: String(x.subj || t.subj || "").slice(0, 8), t: String(t.name || ""), me: !!me && t.name === me}; }); });
     var W = TT.timetable.has() ? TT.timetable.week(mon) : null;                       // 내 수업은 이번 주 교체를 반영
@@ -347,15 +347,18 @@
      시간표: 탭 없이 알약 하나로 내 수업/반 고르기 · 크기 고정 · 지금 칸은 강조색 · 반 시간표에는 선생님 이름
      달력: 날짜+점 · 날짜를 누르면 팝업(그날 일정·이번 주 보기) · 아래 '오늘' 줄 · 맨 아래 일정 입력줄 */
   function ybOn(){ return R.hasAttribute("data-yb"); }   // v2.150 '한 해' 보드: 달력 칸에 일정 제목 · 월·주 칸을 보드 안에 놓음
+  function vwDate(){ var v = window.TT_STAGE && TT_STAGE.viewDate && R.hasAttribute("data-stage") ? TT_STAGE.viewDate() : ""; return v ? new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10)) : new Date(); }   // v2.160 무대가 보는 날의 주를 보여 줌
+  function inWk(monD, td){ return ymd(monD) <= td && td <= ymd(add(monD, 4)); }
+  function thAttr(k, td){ var v = window.TT_STAGE && TT_STAGE.viewDate && R.hasAttribute("data-stage") ? TT_STAGE.viewDate() : ""; return (k === td ? " td" : "") + (v === k ? " vw" : ""); }
   function stageOn(){ return R.hasAttribute("data-stage") && !document.body.classList.contains("inmenu") && !isSet(); }
   function nowCellOf(periods){ var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), hit = null, nx = null; if(w < 1 || w > 5) return null;   // 지금 수업이면 cur, 쉬는 시간·공강 사이면 다음 교시를 nx로
     (periods || []).forEach(function(p){ var a = toMin(p.t); if(m >= a && m < a + 45) hit = {w: w, n: p.n, cur: true}; else if(!nx && a > m) nx = {w: w, n: p.n, cur: false}; }); return hit || nx; }
   function stgMyTable(){
     var t = TT.timetable.load();
     if(!t) return '<p class="sdE">내 시간표를 넣으면 여기에 나와요.<br><a href="apps/timetable/">시간표 넣기</a></p>';
-    var d = new Date(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD), S2 = TT.timetable.week(mon), B = t.slots, td = ymd(d), nc = nowCellOf(t.periods);
+    var d = vwDate(), w = d.getDay(), monD = add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w), mon = ymd(monD), S2 = TT.timetable.week(mon), B = t.slots, td = ymd(new Date()), nc = inWk(monD, td) ? nowCellOf(t.periods) : null;
     var h = '<table class="sdW stgTb"><thead><tr><th></th>';
-    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th class=\"" + thAttr(ymd(di), td).trim() + "\" data-stgday=\"" + ymd(di) + "\" title=\"이 날로 보기\" role=\"button\">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     t.periods.forEach(function(p){
       h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
@@ -372,9 +375,9 @@
     var D = clsData();
     if(D.none === "no-tt") return '<p class="sdE">전체 선생님 시간표를 넣으면 반별로 볼 수 있어요.<br><a href="apps/setup/">학기초 세팅에서 컴시간 엑셀 넣기</a></p>';
     if(D.none) return '<p class="sdE">시간표에 반 번호(예: 304)가 들어 있어야 해요.</p>';
-    var out = D.out, monD = D.monD, td = ymd(new Date()), nc = nowCellOf(D.periods);
+    var out = D.out, monD = D.monD, td = ymd(new Date()), nc = inWk(monD, td) ? nowCellOf(D.periods) : null;
     var h = '<table class="sdW stgTb cls"><thead><tr><th></th>';
-    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th" + (ymd(di) === td ? ' class="td"' : "") + ">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
+    for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th class=\"" + thAttr(ymd(di), td).trim() + "\" data-stgday=\"" + ymd(di) + "\" title=\"이 날로 보기\" role=\"button\">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     D.periods.forEach(function(p){
       h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
@@ -416,7 +419,7 @@
     var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), L = mine().concat(boardItems(D)).filter(lyShow), pd = new Date(+st.pick.slice(0, 4), +st.pick.slice(5, 7) - 1, +st.pick.slice(8, 10)), td = ymd(t);
     shown = [];
     var h = '<div class="stgDay" role="dialog" aria-label="날짜 일정"><div class="pH"><b>' + (pd.getMonth() + 1) + "/" + pd.getDate() + " (" + DOW[pd.getDay()] + ")</b>"
-      + '<span class="seg" role="group"><button type="button" data-pv="day" aria-pressed="' + (!st.pw) + '">이 날</button><button type="button" data-pv="week" aria-pressed="' + (!!st.pw) + '">이번 주</button></span><button type="button" class="px" data-pclose aria-label="닫기">✕</button></div><div class="pL sdL">';
+      + '<span class="seg" role="group"><button type="button" data-pv="day" aria-pressed="' + (!st.pw) + '">이 날</button><button type="button" data-pv="week" aria-pressed="' + (!!st.pw) + '">이번 주</button></span><button type="button" class="stgGo" data-stgday="' + st.pick + '" title="첫 화면 시간 흐름을 이 날로 옮겨요">이 날로</button><button type="button" class="px" data-pclose aria-label="닫기">✕</button></div><div class="pL sdL">';
     var items;
     if(!st.pw) items = L.filter(function(x){ return x.d === st.pick && !isGone(x); });
     else{ var m0 = add(pd, pd.getDay() === 0 ? -6 : 1 - pd.getDay()), a = ymd(m0), b = ymd(add(m0, 6));

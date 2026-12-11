@@ -14,7 +14,10 @@
   /* 학년도: 3월~다음 해 2월 (1·2월은 지난 3월에 시작한 학년도) */
   function yearOf(d){ return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1; }
   function md(s){ return (+s.slice(5, 7)) + "/" + (+s.slice(8, 10)); }
+  var YM = {};   // 달 → {L: 그 달 일정 전체, off: 달력 이동 값} — '+N개 더' 창에서 씀
+  function whenOf(g){ return g.to && g.to !== g.d ? md(g.d) + "~" + (g.to.slice(0, 7) === g.d.slice(0, 7) ? +g.to.slice(8, 10) : md(g.to)) : md(g.d); }
   function yearHTML(){
+    YM = {};
     var now = new Date(), Y = yearOf(now), cm = now.getMonth() + 1, groups = [];
     try{ groups = TT.cal.list(Y + "-03-01", (Y + 1) + "-02-29"); }catch(e){}
     var by = {};
@@ -25,10 +28,11 @@
       var cur = m === cm, K = cur ? (window.innerHeight < 820 ? 3 : 4) : 2, vac = L.some(function(g){ return /방학/.test(g.t) && g.to > g.d; });
       var past = (m >= 3 && m < cm) || (cm < 3 && m >= 3);
       var rows = L.slice(0, K).map(function(g){
-        var when = g.to && g.to !== g.d ? md(g.d) + "~" + (g.to.slice(0, 7) === g.d.slice(0, 7) ? +g.to.slice(8, 10) : md(g.to)) : md(g.d);
+        var when = whenOf(g);
         return '<div class="e' + (g.k === "off" ? " o" : "") + '"><em>' + esc(when) + "</em><span>" + esc(g.t) + "</span></div>"; }).join("");
-      var more = L.length > K ? '<div class="mo">+' + (L.length - K) + "개 더</div>" : "";
+      var more = L.length > K ? '<div class="mo" role="button" tabindex="0" data-ymore="' + m + '" title="' + m + '월 일정 전체 보기">+' + (L.length - K) + "개 더</div>" : "";
       var off = (m - new Date().getMonth() - 1) + ((m >= 3 ? Y : Y + 1) - now.getFullYear()) * 12;   // 지금 보는 달로부터 몇 달 뒤
+      YM[m] = {L: L, off: off};
       return '<button type="button" class="ym' + (cur ? " cur" : "") + (past ? " past" : "") + (vac ? " vac" : "") + '" data-ymon="' + off + '" title="' + m + '월 달력 보기"><span class="mh"><b>' + m + "월</b>" + (cur ? "<i>이번 달</i>" : vac ? "<i>방학</i>" : "") + "</span>" + (rows || '<span class="none">일정 없음</span>') + more + "</button>";
     }).join("");
     return '<div class="ybHd"><span class="ybLv">연</span><b>' + Y + '학년도</b><small>연간 일정 · 3월 → 2월</small><span class="rt"><span class="lg"><i class="k-off"></i>휴일</span><span class="lg"><i class="k-sch"></i>학사일정</span><a href="apps/year/">연간 업무 ›</a></span></div><div class="ybMon">' + cells + "</div>";
@@ -45,5 +49,30 @@
     root.querySelector(".ybWk").innerHTML = '<div class="ybHd"><span class="ybLv">주</span><b>주간 일정</b><small>부서 · 학사 · 내 일정</small></div><div class="ybWkL">' + (o.week || "") + "</div>";
     root.querySelector(".ybDay").innerHTML = '<div class="ybHd"><span class="ybLv">일</span><b>오늘</b><small>' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일</small></div><div class="ybDayB">' + (o.cards || "") + '<div class="ybTasks">' + (o.tasks || "") + "</div></div>" + (o.quick ? '<div class="ybQuick">' + o.quick + "</div>" : "");
   }
+  /* '+N개 더' → 그 달 일정 전체를 작은 창으로 (달력 이동은 창 안 단추) */
+  function openMore(m){
+    var Z = YM[m]; if(!Z) return;
+    var dg = document.getElementById("ybPop");
+    if(!dg){
+      dg = document.createElement("dialog"); dg.id = "ybPop"; dg.className = "ybPop"; dg.setAttribute("aria-label", "한 달 일정");
+      dg.addEventListener("click", function(e){
+        if(e.target === dg || e.target.closest("[data-ypx]")){ dg.close(); return; }
+        var go = e.target.closest("[data-ypgo]");
+        if(go){ dg.close(); if(window.TT_SBSIDE && TT_SBSIDE.mon) TT_SBSIDE.mon(go.getAttribute("data-ypgo")); }
+      });
+      document.body.appendChild(dg);
+    }
+    dg.innerHTML = '<div class="ypHd"><b>' + m + '월 일정 <small>' + Z.L.length + '개</small></b><button type="button" data-ypx aria-label="닫기">✕</button></div><ul class="ypL">'
+      + Z.L.map(function(g){ return '<li class="' + (g.k === "off" ? "o" : "") + '"><em>' + esc(whenOf(g)) + "</em><span>" + esc(g.t) + "</span></li>"; }).join("")
+      + '</ul><div class="ypFt"><button type="button" data-ypgo="' + Z.off + '">달력에서 보기 ›</button></div>';
+    if(!dg.open) dg.showModal();
+  }
+  function onMore(e){
+    var t = e.target.closest && e.target.closest("[data-ymore]"); if(!t) return;
+    if(e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); e.stopPropagation(); openMore(t.getAttribute("data-ymore"));
+  }
+  document.addEventListener("click", onMore, true);      // 달 칸 전체 클릭(달력 이동)보다 먼저
+  document.addEventListener("keydown", onMore, true);
   window.TT_YB = {render: render};
 })();
