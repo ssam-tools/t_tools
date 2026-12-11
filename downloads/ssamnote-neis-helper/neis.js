@@ -158,7 +158,12 @@
     if (btn || !FIND.isAttendScreen()) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     btn = document.createElement('button'); btn.id = 'ssnBtn'; btn.type = 'button'; btn.innerHTML = `<img src="${icon}" alt="">쌤 노트 출결 넣기`;
-    btn.onclick = () => (box ? close() : open()); document.body.appendChild(btn);
+    btn.onclick = () => {
+      if (box && !document.contains(box)) box = null;   // 나이스가 화면을 다시 그려 창이 사라진 경우 → 바로 다시 엶
+      if (box) return close();
+      try { if (!chrome.runtime || !chrome.runtime.id) throw 0; open(); }
+      catch (e) { alert('쌤 노트 나이스 도우미가 새로 설치·새로고침됐어요. 이 나이스 탭을 F5로 새로고침한 뒤 다시 눌러 주세요.'); }
+    }; document.body.appendChild(btn);
   }
   function close() { if (box) box.remove(); box = null; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
