@@ -104,7 +104,6 @@
       const ov = popOv(); if (!ov.length) return true;
       ['keydown', 'keyup'].forEach(t => [document.activeElement, document].forEach(tg => tg && tg.dispatchEvent(new KeyboardEvent(t, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }))));
       await sleep(250); if (!popOv().length) return true;
-      press(ov[ov.length - 1]); await sleep(250);
     }
     return !popOv().length;
   }
@@ -117,7 +116,7 @@
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
     const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/;
     const items = () => { const c = b.el.getBoundingClientRect();   // 출결구분 칸 바로 아래·옆에 펼쳐진 목록만 (다른 곳의 같은 글자는 무시)
-      return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && r.top >= c.bottom - 6 && r.top < c.bottom + 500; }); };
+      return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && ((r.top >= c.bottom - 6 && r.top < c.bottom + 500) || (r.bottom <= c.top + 6 && r.bottom > c.top - 500)); /* 화면 아래쪽이면 목록이 위로 열림 */ }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
     /* 목록 밀기: 스크롤 가능한 위쪽 칸의 scrollTop을 바꾸고, 마우스 휠 신호도 함께 보냄 (나이스 목록이 어느 쪽이든 따라오게) */
@@ -191,6 +190,16 @@
   }
   /* ── 넣기 ── */
   /* 나이스 [출결마감구분] 창 */
+  async function dlgClose() {   // [출결마감구분] 창을 [닫기]·×·Esc 순서로 닫음 (적용은 누르지 않음)
+    for (let k = 0; k < 3 && dlg(); k++) {
+      const D = dlg(), cl = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0];
+      if (k === 0 && cl) { press(cl); press(cl.parentElement); }
+      else if (k === 1) { const x = all('[class*="close"],[aria-label*="닫기"],[title*="닫기"]', D).filter(vis)[0] || all('*', D).filter(e => vis(e) && e.children.length === 0 && /^[×✕xX]$/.test(txt(e)))[0]; if (x) press(x); }
+      else ['keydown', 'keyup'].forEach(t => document.dispatchEvent(new KeyboardEvent(t, { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true })));
+      await sleep(400);
+    }
+    return !dlg();
+  }
   const dlg = () => all('[class*="cl-dialog"]').filter(e => vis(e) && /출결마감구분/.test(txt(e)))[0] || null;
   async function dlgPick(D, label) {   // 라디오 이름(질병·미인정·기타·출석인정 / 지각·조퇴·결석)을 눌러 고름
     const c = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === label);
@@ -223,13 +232,13 @@
         const R0 = FIND.rowEl(x.no, H); const busy = range.filter(s => FIND.rowVal(R0, H, s));
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.rowVal(R0, H, k).slice(0, 4)).join(', ') + ')');
         /* 출결구분을 고르고 끝 칸을 누름. 혹시 나이스가 [출결마감구분] 창을 열면 그 창에서 구분·종류·사유를 넣고 [적용] */
-        if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
+        await dlgClose();
         await takeAlert();
         await chooseKind(x.kind);
         { const am = await takeAlert(); if (am) { await chooseKind(x.kind); const am2 = await takeAlert(); if (am2) throw new Error('나이스 알림: ' + am2); } }
         { const rb = FIND.reasonBox(); if (rb) { typeInto(rb, x.reason || ''); await sleep(120); if (x.reason && rb.value !== x.reason) { rb.focus(); rb.select && rb.select(); typeInto(rb, x.reason); await sleep(120); } } }   // 학생마다 새로 찾음 (나이스가 칸을 다시 그리면 옛 칸은 안 먹음)
         await closeOverlay();
-        if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
+        await dlgClose();
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
         const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
         /* 구분을 고르는 사이 표가 움직일 수 있으니 누르기 직전에 줄 위치를 다시 잡고, 누를 칸이 그 번호 줄인지 꼭 확인 */
