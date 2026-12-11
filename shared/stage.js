@@ -624,7 +624,7 @@
     return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
   }
   function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
-  function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end" || (mode === "post" && TT.joy && TT.joy.on && TT.joy.on()))); }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김
+  function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end")) && mode !== "post"; }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김
   function phBar(M, b, mode, V){
     var td = V.rel === "today", G = guide(), done = !!(G && G.meta && G.meta[V.vd] && G.meta[V.vd].d), J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null;
     var h = '<div class="stgBar" role="toolbar" aria-label="지금 할 일 단추">' + phBb("pcon", "phone", "연락처");
@@ -633,7 +633,6 @@
         + '<button type="button" class="stgBb p" data-stg="save"' + (ok ? "" : " disabled") + ">" + ic("check", 20) + "<span>" + (ok ? np + "명 기록 저장" : "기록 저장") + "</span></button>"; }
     else if(td && mode === "hr") h += phBb("attdone", "check", done ? "출결 마침 ✓" : "출결 끝났어요", done ? "" : "p");
     else if(td && mode === "end") h += phBb("prem", "school", "교실 화면 리모컨", "p");
-    else if(td && mode === "post" && J) h += phBb("stamp", "stamp", J.stamped() ? "오늘 도장 보기" : "퇴근 도장 찍기", "p");
     else h += phBb("add", "plus", "할 일 적기", "p");
     return h + "</div>";
   }
