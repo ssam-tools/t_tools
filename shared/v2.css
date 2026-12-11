@@ -2266,6 +2266,8 @@ html[data-stagem] .sbStgRoot{display:block}
 .stgM .stgBk.st-cur .s{opacity:1}
 .stgM{margin-top:-14px}
 .stgBb.ic{flex:none;width:46px;padding:0}.stgBb[disabled]{opacity:.45;pointer-events:none}
+.stgBarAdd .stgW .stgBtn[data-stg="add"]{display:none}
+.stgBarAdd .stgW .stgInl{display:none}
 .stgM .stgFoot .stgBtn.p[data-stg="save"],.stgM .stgFoot .stgBtn[data-stg="attdone"]{display:none}
 /* 📞 연락처 · 🎛 리모컨 판 (shared/stagem.js) */
 .stmx .shBd{padding-bottom:calc(20px + env(safe-area-inset-bottom))}

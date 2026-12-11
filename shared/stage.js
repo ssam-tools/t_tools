@@ -609,7 +609,7 @@
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
     if(phoneWanted()){                                                  // v2.169 휴대폰: 시간 띠 + 쌤비 한 줄 + 그 시간 화면 하나 + 아래 단추 줄
       var po = V.rel === "today" ? brief(M, b, H, B, P) : briefDay(V, M, b, H);
-      html = '<div class="stg stgM" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgMd">' + dnHTML() + '</div><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
+      html = '<div class="stg stgM' + (barHasAdd(V, mode) ? " stgBarAdd" : "") + '" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgMd">' + dnHTML() + '</div><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
         + '<section class="stgW" aria-label="업무 화면">' + work + "</section>" + phBar(M, b, mode, V) + "</div>";
     }
     if(S.last === html && host.firstChild){ syncTop(host); return; }
@@ -624,6 +624,7 @@
     return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
   }
   function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
+  function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end" || (mode === "post" && TT.joy && TT.joy.on && TT.joy.on()))); }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김
   function phBar(M, b, mode, V){
     var td = V.rel === "today", G = guide(), done = !!(G && G.meta && G.meta[V.vd] && G.meta[V.vd].d), J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null;
     var h = '<div class="stgBar" role="toolbar" aria-label="지금 할 일 단추">' + phBb("pcon", "phone", "연락처");
