@@ -127,8 +127,9 @@
     for (let k = 0; k < 14 && !it; k++) { if (!(await nudge(100))) break; it = find(); }   // ② 아래로 내리며 찾기
     if (!it) {   // 목록이 밀리지 않으면 키보드(↑↓ + Enter)로 고름
       const ORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
-      const i0 = ORDER.indexOf(txt(b.el)), j0 = ORDER.indexOf(name);
-      for (let rt = 0; rt < 2 && i0 >= 0 && j0 >= 0 && i0 !== j0; rt++) {
+      const j0 = ORDER.indexOf(name);
+      for (let rt = 0; rt < 3; rt++) {   // 매번 지금 글자에서 다시 계산 (빗나가면 바로잡음)
+        const i0 = ORDER.indexOf(txt(b.el)); if (i0 < 0 || j0 < 0 || i0 === j0) break;
         if (rt) { await closeOverlay(); press(btn); await sleep(400); }
         const key = j0 < i0 ? 'ArrowUp' : 'ArrowDown', code = key === 'ArrowUp' ? 38 : 40;
         const tg = () => [b.el.querySelector('input'), b.el].filter((e, k, a) => e && a.indexOf(e) === k);
@@ -197,9 +198,12 @@
     const chk = n => { let m = n; for (let i = 0; i < 3 && m; i++, m = m.parentElement) if (/checked|selected/.test(String(m.className)) || (m.querySelector && (m.querySelector('input:checked') || m.querySelector('[class*="cl-checked"]')))) return true; return false; };
     if (!chk(e)) { press(e.parentElement); await sleep(150); }
   }
+  const mine = e => !!(e && e.closest && e.closest('#ssnBox,#ssnBtn'));
   async function fill(P) {
     const ok = [], fail = [], log = [];
     const rsn = FIND.reasonBox();
+    [box, btn].forEach(e => { if (e) { e.style.pointerEvents = 'none'; e.style.opacity = '.55'; } });   // 🦉 창이 나이스 칸을 가리지 않게 (오른쪽 종례 칸)
+    try {
     for (const x of P.list) {
       try {
         const H = FIND.columns(); const y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
@@ -209,14 +213,15 @@
         for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
         const busy = range.filter(s => FIND.cellText(H[s].x, y));
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
-        /* 출결구분은 '출석' 그대로 두고 끝 칸을 누르면 나이스가 [출결마감구분] 창을 엽니다 → 구분·종류 고르고 사유 적고 [적용] */
-        const kb = FIND.kindBox();
-        if (kb && kb.type === 'cl' && txt(kb.el) !== '출석') await chooseKind('출석');
+        /* 출결구분을 고르고 끝 칸을 누름. 혹시 나이스가 [출결마감구분] 창을 열면 그 창에서 구분·종류·사유를 넣고 [적용] */
+        await chooseKind(x.kind);
+        if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
         const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
-        const X = H[target].x, el = FIND.cellAt(X, y), gc = el && (el.closest('[role=gridcell]') || el);
-        const stack = document.elementsFromPoint(X, y).filter(e => !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+        const X = H[target].x, stack = document.elementsFromPoint(X, y).filter(e => !mine(e) && !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+        const el = stack.find(e => e.closest('[class*="cl-inputbox"]')) || stack[0], gc = el && (el.closest('[role=gridcell]') || el);
+        if (!gc || !gc.closest('[role=row]')) throw new Error((target === 'end' ? '종례' : target === 'hr' ? '조회' : target + '교시') + ' 칸이 가려져 있어요 (나이스 창을 넓혀 주세요)');
         let D = null;
         const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
         for (let t = 0; t < tries.length && !D; t++) { tries[t](); for (let w = 0; w < 8 && !D; w++) { await sleep(150); D = dlg(); if (!D && FIND.cellText(X, y)) break; } if (FIND.cellText(X, y)) break; }
@@ -237,6 +242,8 @@
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log);
     }
+    } finally { [box, btn].forEach(e => { if (e) { e.style.pointerEvents = ''; e.style.opacity = ''; } }); }
+    if (rsn) typeInto(rsn, '');
     const res = { date: P.date, ok, fail, at: Date.now() };
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
     if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
