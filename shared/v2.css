@@ -2307,3 +2307,6 @@ html.mob #mobView .mobPc em{display:block;font-style:normal;font-size:12px}
 .mobSh .qaK a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--t-line);border-radius:14px;padding:10px 12px;background:var(--t-card);color:var(--t-accent);text-decoration:none}
 .mobSh .qaK a b{color:var(--t-ink);font-size:14.5px;margin-top:4px}.mobSh .qaK a small{color:var(--t-sub);font-size:11.5px}
 .stgBb span,.stgBb{white-space:nowrap}
+
+/* v2.170 휴대폰: 오늘|한 해 스위치 없음 — 늘 '지금' */
+html.mob .hvSw,html.mob #hvSwTop,html.mob [data-hvg]{display:none!important}

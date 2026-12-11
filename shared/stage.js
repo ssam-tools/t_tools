@@ -43,7 +43,7 @@
   /* v2.169 휴대폰 '지금' 화면: 같은 시간 흐름·같은 자료를 한 줄 띠 + 한 화면으로 (홈 탭에서만) */
   function phoneBase(){
     return R.getAttribute("data-ui") === "ssambi" && !TT.classroom && !window.TT_STUDENT && typeof ttIsPhone === "function" && ttIsPhone()
-      && localStorage.getItem("sb_home_view") !== "full";
+      ;   // v2.170 휴대폰은 '한 해'가 없음 — 저장값이 full 이어도 늘 '지금'
   }
   function phoneWanted(){ return phoneBase() && !/^#.+/.test(location.hash || ""); }
   function board(){ return wanted() && localStorage.getItem("sb_home_view") === "full"; }   // v2.150 '한 해' 보드(연·월·주·일) — 같은 PC 틀에서 가운데만 다름
@@ -617,7 +617,7 @@
   /* ── v2.169 휴대폰 조각 ── */
   function phLine(o, mode, V){
     var it = o.item || ITEM[mode] || "", owl = ART ? ART.svg({item: it, deco: "", size: 34, open: mode === "les"}) : "", tg = relTag(V);
-    return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
+    return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
   }
   function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
   function phBar(M, b, mode, V){
@@ -729,6 +729,7 @@
   document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' .stgM [data-stg="att"]'); if(!b) return; S.aLong = false; clearTimeout(aPress); aPress = setTimeout(function(){ S.aLong = true; if(navigator.vibrate) try{ navigator.vibrate(20); }catch(x){} if(window.TT_STAGEM) TT_STAGEM.contacts({no: b.getAttribute("data-no")}); }, 600); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(aPress); }, true); });
   document.addEventListener("contextmenu", function(e){ if(e.target.closest && e.target.closest(HOSTSEL0 + " .stgM")) e.preventDefault(); });
+  window.addEventListener("popstate", function(){ sync(); S.last = ""; window.dispatchEvent(new Event("tt-home-change")); });
   window.addEventListener("hashchange", function(){ sync(); S.last = ""; window.dispatchEvent(new Event("tt-home-change")); });
 
   /* ── 누르기 ── */
