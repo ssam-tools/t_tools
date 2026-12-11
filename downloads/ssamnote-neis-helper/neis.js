@@ -56,8 +56,15 @@
         if (SLOT_HEAD.hr.test(t)) k = 'hr'; else if (SLOT_HEAD.end.test(t)) k = 'end'; else if (SLOT_HEAD.day.test(t)) k = 'day'; else if ((m = t.match(/^([1-7])교시/))) k = +m[1]; else if (t === '번호') k = 'no';
         if (k == null || H[k]) return; const r = e.getBoundingClientRect(); if (r.width > 260) return; H[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
       });
+      if (H.hr) { const R = all('th,td,div,span').filter(e => vis(e) && e.children.length <= 2 && txt(e).replace(/\s/g, '') === '사유' && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - H.hr.y) < 30)[0];
+        if (R) { const r = R.getBoundingClientRect(); H.rsn = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; } }
       return H;
     },
+    /* 줄 안에서 그 칸(가로 위치)의 값 — 화면 높이 대신 줄 자체로 읽음 */
+    rowCell(row, H, k) { if (!row || !H[k]) return null; return Array.from(row.querySelectorAll('[role=gridcell]')).filter(vis).find(g => { const r = g.getBoundingClientRect(); return H[k].x >= r.left && H[k].x <= r.right; }) || null; },
+    rowVal(row, H, k) { const g = FIND.rowCell(row, H, k); if (!g) return ''; const box = g.querySelector('[class*="cl-inputbox"]') || g;
+      const t = Array.from(box.querySelectorAll('[class*="cl-text"]')).filter(e => !/placeholder/.test(String(e.className))).map(e => txt(e)).join(' ').replace(/미마감/g, '').trim(); const i = box.querySelector('input'); return t || (i && i.value ? i.value.trim() : ''); },
+    rowEl(no, H) { return all('[role=row]').filter(vis).find(r => FIND.rowNo(r, H) === +no) || null; },
     /* 학생 줄: 번호 칸 → 그 줄의 세로 위치 */
     rowY(no, H) {
       if (!H.no) return null;
@@ -214,13 +221,13 @@
         const range = x.cells === 'day' ? ['hr'].concat([1, 2, 3, 4, 5, 6, 7].filter(n => H[n]), ['end']) : x.cells;
         const target = x.cells === 'day' ? 'end' : (range[0] === 'hr' ? range[range.length - 1] : range[0]);
         for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
-        const busy = range.filter(s => FIND.cellText(H[s].x, y));
-        if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
+        const R0 = FIND.rowEl(x.no, H); const busy = range.filter(s => FIND.rowVal(R0, H, s));
+        if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.rowVal(R0, H, k).slice(0, 4)).join(', ') + ')');
         /* 출결구분을 고르고 끝 칸을 누름. 혹시 나이스가 [출결마감구분] 창을 열면 그 창에서 구분·종류·사유를 넣고 [적용] */
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
         await takeAlert();
         await chooseKind(x.kind);
-        { const am = await takeAlert(); if (am) throw new Error('나이스 알림: ' + am); }
+        { const am = await takeAlert(); if (am) { await chooseKind(x.kind); const am2 = await takeAlert(); if (am2) throw new Error('나이스 알림: ' + am2); } }
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
@@ -248,8 +255,14 @@
           await sleep(300);
         }
         { const am = await takeAlert(); if (am) throw new Error('나이스 알림: ' + am); }
-        const got = FIND.cellText(X, y) && FIND.cellText(H[range[0]].x, y);   // 누른 칸과 시작 칸만 확인 (요일마다 6·7교시 수가 달라 빈 칸이 있을 수 있음)   // 다시 읽어 확인
-        (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
+        await sleep(200); const R1 = FIND.rowEl(x.no, H);
+        const got = !!(FIND.rowVal(R1, H, target) && FIND.rowVal(R1, H, range[0]));
+        if (got && x.reason && H.rsn) {   // 그 줄의 사유 칸에 직접 적기 (위쪽 사유 칸만으로는 안 들어가는 날이 있음)
+          const g = FIND.rowCell(R1, H, 'rsn');
+          if (g && !FIND.rowVal(R1, H, 'rsn')) { press(g); await sleep(250); const inp = g.querySelector('input') || (document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null);
+            if (inp) { typeInto(inp, x.reason); await sleep(200); } }
+        }   // 누른 칸과 시작 칸만 확인 (요일마다 6·7교시 수가 달라 빈 칸이 있을 수 있음)   // 다시 읽어 확인
+        (got ? ok : fail).push(x.no); log.push([x.no, got ? (x.reason && H.rsn && !FIND.rowVal(FIND.rowEl(x.no, H), H, 'rsn') ? '넣음 (사유는 직접 적어 주세요)' : '넣음') : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log); bar.textContent = '🦉 쌤 노트 출결 넣는 중… ' + log.length + '/' + P.list.length;
     }
