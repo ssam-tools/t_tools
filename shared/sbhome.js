@@ -170,7 +170,7 @@
       } }catch(e){}
     /* 📅 생기부 마감 한 줄: 기록 적은 학생 · 남은 날 → 누르면 생기부 도우미 [마감] */
     try{ var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;
-      if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")", BC.length - 1]; } }catch(e){}
+      if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : ""), BC.length - 1]; } }catch(e){}
     if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; }
     return b;
   }

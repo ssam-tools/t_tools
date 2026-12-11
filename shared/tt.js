@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.164.1";
+  var VERSION = "2.165.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -991,10 +991,11 @@ var TT = (function(){
         var days = Math.round((new Date(u.d + "T00:00:00") - new Date(ymd() + "T00:00:00")) / 864e5); if(days < -3) return null;
         var area = u.area || "beh", need = D.few || 2, n = {};
         load().recs.forEach(function(r){ if(r.area === area && r.src !== "지도·상담" && !r.plain) n[r.k] = (n[r.k] || 0) + 1; });
-        var few = 0, left = 0;
-        c.students.forEach(function(s){ var k = key(c, s), e = ((D.drafts || {})[k] || {})[area] || {}; if((n[k] || 0) < need) few++; if(!(e.ok && e.t) && !(D.skip || {})[k + "|" + area]) left++; });
+        var few = 0, left = 0, nx = 0, NR = (store.get("tt_recneis_v1", null) || {}).m || {};   // nx = 확정했지만 나이스에서 확인(✓)되지 않은 글
+        c.students.forEach(function(s){ var k = key(c, s), e = ((D.drafts || {})[k] || {})[area] || {}; if((n[k] || 0) < need) few++; if(!(e.ok && e.t) && !(D.skip || {})[k + "|" + area]) left++;
+          if(e.ok && e.t){ var g = String(e.t).replace(/\s+/g, ""), h = 2166136261; for(var q = 0; q < g.length; q++){ h ^= g.charCodeAt(q); h = Math.imul(h, 16777619) >>> 0; } var r = NR[k + "|" + area]; if(!(r && r.s === h.toString(36) + "." + g.length)) nx++; } });
         var p = u.d.split("-");
-        return {cls: c, area: area, days: days, few: few, left: left, total: c.students.length, date: (+p[1]) + "월 " + (+p[2]) + "일", dday: days > 0 ? "D-" + days : days ? "마감 지남" : "D-day"};
+        return {cls: c, area: area, days: days, few: few, left: left, nx: nx, total: c.students.length, date: (+p[1]) + "월 " + (+p[2]) + "일", dday: days > 0 ? "D-" + days : days ? "마감 지남" : "D-day"};
       },
       /* 화면(빠른 기록·학생 카드)은 shared/notes.js 가 채웁니다. */
       quick: function(o){ withUI(function(){ TT.notesUI.quick(o || {}); }); },

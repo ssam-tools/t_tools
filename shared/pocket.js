@@ -113,7 +113,7 @@
     if(aq && aq.desk) L.push({ic: "🧰", t: "나에게 온 부탁 " + aq.desk.n + "개", s: aq.desk.part + (aq.desk.urg ? " · 🔥 급함 " + aq.desk.urg : aq.desk.newN ? " · 새로 " + aq.desk.newN : ""), href: BASE + "apps/ask/desk.html", k: aq.desk.urg ? "late" : "todo"});
     if(aq && aq.done.length) L.push({ic: "✔", t: (aq.done[0].place ? aq.done[0].place + " " : "") + aq.done[0].text + " 끝났어요", s: "부탁함" + (aq.done.length > 1 ? " · 그 밖에 " + (aq.done.length - 1) + "개" : ""), href: BASE + tool("ask").href, k: "todo"});
     var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;   // 📅 생기부 마감: 일주일 안이면 앞쪽에
-    if(du){ var di = {ic: "📑", t: "기록 적은 학생 " + du.few + "명 · " + du.dday, s: "생기부 " + du.cls.name + " " + TT.notes.area(du.area) + " · 확정까지 " + du.left + "명 (마감일: " + du.date + ")", href: BASE + "apps/record/#tab=due", k: du.days <= 7 ? "late" : "todo"}; if(du.days <= 7) L.splice(s ? 1 : 0, 0, di); else L.push(di); }
+    if(du){ var di = {ic: "📑", t: "기록 적은 학생 " + du.few + "명 · " + du.dday, s: "생기부 " + du.cls.name + " " + TT.notes.area(du.area) + " · 확정까지 " + du.left + "명" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : "") + " (마감일: " + du.date + ")", href: BASE + "apps/record/#tab=due", k: du.days <= 7 ? "late" : "todo"}; if(du.days <= 7) L.splice(s ? 1 : 0, 0, di); else L.push(di); }
     var mo = memoItem(); if(mo) L.push(mo);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
     return L;
