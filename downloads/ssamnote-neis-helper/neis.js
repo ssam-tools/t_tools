@@ -133,20 +133,6 @@
       const mid = vis2.filter(n => n > ci && n < ti).sort((p, q) => q - p)[0];
       if (ci >= 0 && ti > ci && mid != null) { press(all('*').filter(e => vis(e) && !b.el.contains(e) && txt(e) === KORDER[mid] && items().includes(e))[0]); await sleep(300); await closeOverlay(); return chooseKind(name, (depth || 0) + 1); }
     }
-    if (!it) {   // 목록이 밀리지 않으면 키보드(↑↓ + Enter)로 고름
-      const ORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
-      const j0 = ORDER.indexOf(name);
-      for (let rt = 0; rt < 3; rt++) {   // 매번 지금 글자에서 다시 계산 (빗나가면 바로잡음)
-        const i0 = ORDER.indexOf(txt(b.el)); if (i0 < 0 || j0 < 0 || i0 === j0) break;
-        if (rt) { await closeOverlay(); press(btn); await sleep(400); }
-        const key = j0 < i0 ? 'ArrowUp' : 'ArrowDown', code = key === 'ArrowUp' ? 38 : 40;
-        const tg = () => [b.el.querySelector('input'), b.el].filter((e, k, a) => e && a.indexOf(e) === k);
-        const fire = (k, c) => tg().forEach(e => ['keydown', 'keyup'].forEach(t => e.dispatchEvent(new KeyboardEvent(t, { key: k, code: k, keyCode: c, which: c, bubbles: true, cancelable: true }))));
-        for (let n = 0; n < Math.abs(j0 - i0); n++) { fire(key, code); await sleep(120); }
-        fire('Enter', 13); await sleep(350);
-        if (txt(b.el) === name) { await closeOverlay(); return; }
-      }
-    }
     if (!it) { const seen = items().map(e => txt(e)).filter((v, i, a) => a.indexOf(v) === i).join('/'); throw new Error('출결구분 목록에서 "' + name + '"을(를) 찾지 못했어요 (보이는 목록: ' + (seen || '없음') + ')'); }
     press(it); await sleep(250); await closeOverlay();
     if (txt(b.el) !== name && !(b.el.querySelector('input') || {}).value) throw new Error('출결구분이 "' + name + '"(으)로 바뀌지 않았어요');
@@ -206,6 +192,13 @@
     const chk = n => { let m = n; for (let i = 0; i < 3 && m; i++, m = m.parentElement) if (/checked|selected/.test(String(m.className)) || (m.querySelector && (m.querySelector('input:checked') || m.querySelector('[class*="cl-checked"]')))) return true; return false; };
     if (!chk(e)) { press(e.parentElement); await sleep(150); }
   }
+  /* 나이스 [알림] 창(확인 단추 하나) — 글을 읽고 [확인]으로 닫음 */
+  async function takeAlert() {
+    const A = all('[class*="cl-dialog"]').filter(e => vis(e) && /알림/.test(txt(e)) && !/출결마감구분/.test(txt(e)))[0]; if (!A) return '';
+    const msg = txt(A).replace(/^알림\s*/, '').replace(/\s*확인$/, '').slice(0, 40);
+    const ok = all('*', A).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '확인')[0]; if (ok) { press(ok); await sleep(400); }
+    return msg;
+  }
   const mine = e => !!(e && e.closest && e.closest('#ssnBox,#ssnBtn'));
   async function fill(P) {
     const ok = [], fail = [], log = [];
@@ -225,7 +218,9 @@
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
         /* 출결구분을 고르고 끝 칸을 누름. 혹시 나이스가 [출결마감구분] 창을 열면 그 창에서 구분·종류·사유를 넣고 [적용] */
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
+        await takeAlert();
         await chooseKind(x.kind);
+        { const am = await takeAlert(); if (am) throw new Error('나이스 알림: ' + am); }
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
@@ -252,6 +247,7 @@
           if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw new Error('[적용] 뒤에도 창이 남아 있어요 — 구분·종류 선택이 안 된 듯해요'); }
           await sleep(300);
         }
+        { const am = await takeAlert(); if (am) throw new Error('나이스 알림: ' + am); }
         const got = FIND.cellText(X, y) && FIND.cellText(H[range[0]].x, y);   // 누른 칸과 시작 칸만 확인 (요일마다 6·7교시 수가 달라 빈 칸이 있을 수 있음)   // 다시 읽어 확인
         (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
