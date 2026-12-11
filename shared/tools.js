@@ -120,6 +120,7 @@ var TT_TOOLS = [
   {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
   {id:"short", icon:"📲", cat:"work", menu:"school", group:"lib",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 만들고 결과를 바로 보기 · 학생·선생님 조사.", href:"apps/short/", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"lib",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
+  {id:"pdf", icon:"📄", cat:"work", menu:"school", group:"lib",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
   /* ── 설정 ── */
   {id:"setup", pc:true,  icon:"🧳", cat:"work", menu:"settings", group:"set",  short:"학기초 세팅", name:"학기초 세팅", desc:"담당자가 학교 원본 파일(학생 명렬 엑셀 · 한글 교직원 명렬·내선번호·시간표·학사일정)을 한꺼번에 넣고 잠근 파일 하나로 → 선생님은 불러와 내 이름만 고르면 끝.", href:"apps/setup/", ready:true, months:[2,3], season:["start"]},

@@ -25,7 +25,7 @@
     ext:  {t: "연락처", art: "phone", emoji: "📇", g: "etc", href: "apps/school/?tab=ext"},
     help: {t: "도움·의견", art: "help", g: "etc", run: function(){ if(window.TT_HUB) TT_HUB.open("help"); else location.href = BASE + "?hub=help"; }}
   };
-  var ART = {journal: "notebook", remote: "phone", voice: "mic", stuprog: "qr"};   // v2.59 휴대폰 6칸에서 쓰던 그림 그대로
+  var ART = {journal: "notebook", remote: "remote", voice: "mic", stuprog: "qr"};   // v2.59 휴대폰 6칸에서 쓰던 그림 그대로
   var LABEL = {journal: "수업 기록", remote: "리모컨", voice: "말로 기록", stuprog: "학생 프로그램", ai: "문서 도우미", merge: "파일 합치기", parent: "학부모 문자"};
   var SKIP = {tardy: 1, setup: 1, admin: 1, train: 1, lessonkit: 1, sites: 1};   // tardy = 지각·결석 칸 · 설정류는 설정에서
   var GROUPS = [["class", "수업"], ["room", "우리 반"], ["stu", "학생"], ["etc", "학교·기타"], ["site", "내 사이트"]];

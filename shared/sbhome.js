@@ -445,7 +445,7 @@
       host.__stpH = "";
       host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return;
     }
-    if(window.TT_STAGE && TT_STAGE.wanted()){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
+    if(window.TT_STAGE && (TT_STAGE.wanted() || (TT_STAGE.phone && TT_STAGE.phone()))){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
       if(YBK && window.TT_YB){                                        // v2.150 '한 해' 보드: 위 연 · 아래 월·주·일 (shared/yearboard.js)
         R.setAttribute("data-hv", "full"); TT_STAGE.sync();
         var yr = host.querySelector(".ybRoot"); if(!yr){ host.innerHTML = '<div class="sbWrap ybWrap"><div class="ybRoot"></div></div>'; yr = host.querySelector(".ybRoot"); }
