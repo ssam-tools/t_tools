@@ -239,6 +239,11 @@
     header{padding-top:6px;padding-bottom:6px}header .back{display:none}header h1{font-size:16px}
     header .bar{flex-wrap:wrap;gap:6px}#clsSel{flex:1;min-width:0;width:0}header .bar .seg{order:5;width:100%}header .bar .seg button{flex:1}header .bar .btn{padding:5px 9px;font-size:13px}#areas button{padding:5px 7px;font-size:12.5px}
   }
+  /* 나이스 업로드 파일 채우기 (fnl 접두) */
+  .fnlTbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.fnlTbl th,.fnlTbl td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+  .fnlBox{max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}.fnlBox .fnlTbl{margin:0}
+  .fnlOk{color:var(--ok,#1d6b45);font-weight:700}.fnlNo{color:var(--danger);font-weight:700}.fnlSk{color:var(--muted,#5a6676)}
+  .fnlOpt{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
 </style>
 <link rel="stylesheet" href="../../shared/stu.css">
 </head>
@@ -260,6 +265,7 @@
         <button type="button" id="mTree">🌳 학급 기록 나무</button>
         <button type="button" id="mDue">📅 마감 현황·마감일</button>
         <button type="button" id="mWrite">✏️ 쓰기 화면</button>
+        <button type="button" id="mFillNeis">📤 나이스 업로드 파일 채우기</button>
         <button type="button" id="mPstNeis">📋 나이스에 한 명씩 붙여넣기</button>
         <button type="button" id="mNeis">🔍 나이스 기재 점검</button>
         <button type="button" id="mCheck">🧾 기록 마감 점검표 (인쇄)</button>
@@ -310,6 +316,7 @@
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/setuk.js"></script>
+<script src="../../shared/neisfill.js"></script>
 <script src="../../shared/phrases.js"></script>
 <script src="../../shared/myai.js"></script>
 <script src="../../shared/mask.js"></script>
@@ -917,6 +924,73 @@
     draw(); d.showModal(); copyCur();
   }
   $("mPstNeis").onclick = function(){ $("more").open = false; pstOpen(); };
+
+  /* ---------- 📤 나이스 업로드 파일 채우기 ----------
+     나이스 [양식 내려받기] 빈 엑셀(번호·학년·반만 들어 있음)을 올리면, 확정(✔)한 글을 번호에 맞춰 글 칸에 넣은 새 파일을 만들어 줍니다.
+     나이스에서 그 파일을 [엑셀 올리기] 하면 반 전체가 한 번에 들어가요. 파일·글은 이 기기 안에서만 다루고 저장하지 않습니다. */
+  function fnlOpen(){
+    flush();
+    var F = {info: null, name: "", err: "", ow: false, nm: false}, d = document.createElement("dialog"); d.className = "pk"; document.body.appendChild(d);
+    d.addEventListener("close", function(){ d.remove(); });
+    function plan(){
+      var info = F.info, a = info.area, lim = D.limits[a] || 1500, by = {}, out = {}, rows = [], c = {ok: 0, nd: 0, over: 0, has: 0, none: 0};
+      stus().forEach(function(s){ by[s.no] = s; });
+      info.rows.forEach(function(x){
+        var s = by[x.no], st = "", k, t, e;
+        if(!s){ st = ["fnlSk", "우리 반 명단에 없음"]; c.none++; }
+        else{ k = stuKey(s); e = SK.get(D, k, a); t = (e.t || "").replace(/\s+$/, "");
+          if(!t){ st = ["fnlSk", "글 없음"]; c.nd++; }
+          else if(!(e.ok && e.t)){ st = ["fnlSk", "초안만 있음 (확정 안 함)"]; c.nd++; }
+          else if(bytes(t) > lim){ st = ["fnlNo", "글자 수 초과 " + bytes(t).toLocaleString() + "/" + lim.toLocaleString()]; c.over++; }
+          else if(x.has && !F.ow){ st = ["fnlSk", "나이스 양식에 이미 글 있음 → 건너뜀"]; c.has++; }
+          else{ st = ["fnlOk", "채움 (" + bytes(t).toLocaleString() + "B)"]; out[x.no] = t; c.ok++; } }
+        rows.push({no: x.no, name: s ? s.name || "" : "", st: st});
+      });
+      return {rows: rows, texts: out, c: c, lim: lim};
+    }
+    function draw(){
+      var h = '<form method="dialog"><h2>📤 나이스 업로드 파일 채우기 <small class="muted">' + esc(cls ? cls.name : "") + "</small></h2>"
+        + '<p class="muted" style="margin:0">나이스에서 해당 메뉴의 <b>[양식 내려받기]</b> 엑셀(빈 양식)을 올리면, <b>확정(✔)한 글만</b> 번호에 맞춰 채워 새 파일로 드려요. 그 파일을 나이스 <b>[엑셀 올리기]</b>로 올리면 반 전체가 한 번에 들어가요.</p>'
+        + '<div class="top" style="margin-top:8px"><label class="btn primary">📂 나이스 양식 파일 고르기<input type="file" id="fnlF" accept=".xlsx" hidden></label></div>';
+      if(F.err) h += '<p class="err">' + esc(F.err) + "</p>";
+      if(F.info){
+        var info = F.info, P = plan(), warn = [], an = N.area(info.area || "subj");
+        if(!info.area || info.area === "club") warn.push(info.area === "club" ? "동아리 양식은 아직 지원하지 않아요" : "양식 종류(세특·행특·자율·진로)를 알아보지 못했어요");
+        if(cls && info.grade && +info.grade !== +cls.grade) warn.push("양식은 " + info.grade + "학년, 지금 고른 반은 " + cls.grade + "학년이에요");
+        if(cls && info.cls && +info.cls !== +cls.cls) warn.push("양식은 " + info.cls + "반, 지금 고른 반은 " + cls.cls + "반이에요");
+        h += '<p style="margin:8px 0 0"><b>' + esc(an) + "</b> · " + esc(info.year || "") + "학년도 " + esc(info.grade || "") + "학년 " + esc(info.cls || "") + "반 · 양식 " + info.rows.length + "명 · 글자 수 한도 " + P.lim.toLocaleString() + "바이트</p>"
+          + warn.map(function(w){ return '<p class="fnlNo" style="margin:4px 0 0">⚠ ' + esc(w) + "</p>"; }).join("")
+          + '<div class="fnlBox"><table class="fnlTbl"><tr><th>번호</th><th>이름</th><th>결과</th></tr>' + P.rows.map(function(r){ return "<tr><td>" + r.no + "</td><td>" + esc(r.name) + '</td><td class="' + r.st[0] + '">' + esc(r.st[1]) + "</td></tr>"; }).join("") + "</table></div>"
+          + '<div class="fnlOpt"><label><input type="checkbox" id="fnlOw"' + (F.ow ? " checked" : "") + '> 양식에 이미 글이 있는 칸도 덮어쓰기</label><label><input type="checkbox" id="fnlNm"' + (F.nm ? " checked" : "") + '> 성명 칸도 채우기 (나이스가 번호만 보면 필요 없어요)</label></div>'
+          + '<p class="muted" style="margin:6px 0 0">채움 ' + P.c.ok + "명 · 확정 안 함·글 없음 " + P.c.nd + "명 · 글자 수 초과 " + P.c.over + "명 · 이미 있음 " + P.c.has + "명" + (info.area === "career" ? " · 희망분야 칸은 비워 둬요" : "") + "</p>";
+        F.P = P; F.warn = warn;
+      }
+      h += '<div class="acts"><span class="muted">🔒 파일·글은 이 기기 안에서만 다루고 저장하지 않아요</span><span class="r"><button type="submit" class="btn">닫기</button>'
+        + '<button type="button" class="btn primary" id="fnlGo"' + (F.info && F.P.c.ok && !F.warn.length ? "" : " disabled") + ">채운 파일 내려받기" + (F.info ? " (" + F.P.c.ok + "명)" : "") + "</button></span></div></form>";
+      d.innerHTML = h; wire();
+    }
+    function wire(){
+      d.querySelector("#fnlF").onchange = async function(e){
+        var f = e.target.files[0]; if(!f) return; F.err = ""; F.info = null;
+        try{ F.name = f.name; F.info = await TTNeisFill.open(await f.arrayBuffer()); }catch(er){ F.err = er.userMsg || er.message || "양식을 읽지 못했습니다."; }
+        draw();
+      };
+      var ow = d.querySelector("#fnlOw"); if(ow) ow.onchange = function(){ F.ow = ow.checked; draw(); };
+      var nm = d.querySelector("#fnlNm"); if(nm) nm.onchange = function(){ F.nm = nm.checked; draw(); };
+      var go = d.querySelector("#fnlGo");
+      if(go) go.onclick = async function(){
+        var names = null; if(F.nm){ names = {}; stus().forEach(function(s){ names[s.no] = s.name || ""; }); }
+        try{
+          var blob = await TTNeisFill.fill(F.info, {texts: F.P.texts, names: names, overwrite: F.ow});
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = F.name.replace(/\.xlsx$/i, "") + "_쌤노트채움.xlsx";
+          document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          TT.ui.toast("채운 파일을 내려받았어요. 나이스에서 [엑셀 올리기] → 저장 후 '나이스 기재 점검'으로 한 번 더 확인하세요.");
+        }catch(er){ F.err = er.userMsg || er.message || "파일을 만들지 못했습니다."; draw(); }
+      };
+    }
+    draw(); d.showModal();
+  }
+  $("mFillNeis").onclick = function(){ $("more").open = false; fnlOpen(); };
 
   window.addEventListener("pageshow", function(e){ if(e.persisted) location.reload(); });   // 뒤로 가기로 돌아오면 새로 읽어 다른 화면에서 넣은 초안을 덮지 않게
   window.addEventListener("tt-notes-change", function(){ drawList(); drawRecs(); drawPick(); check(); });
