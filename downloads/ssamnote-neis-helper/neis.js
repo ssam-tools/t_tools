@@ -43,11 +43,12 @@
       return cb ? { type: 'cl', el: cb } : null;
     },
     /* 위쪽 '사유' 입력 칸 (표 안 사유 칸이 아님) */
-    reasonBox() {
-      const L = all('label,span,th,div').filter(e => e.children.length === 0 && txt(e) === '사유' && vis(e)).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-      if (!L) return null; const y = L.getBoundingClientRect().top;
-      return all('input[type=text],input:not([type])').filter(i => vis(i) && Math.abs(i.getBoundingClientRect().top - y) < 24 && i.getBoundingClientRect().left > L.getBoundingClientRect().left)
-        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+    reasonBox() {   // '사유' 이름표들 중 같은 줄 오른쪽에 글 칸이 있는 첫 것 (표 안 사유 칸은 제외)
+      const Ls = all('label,span,th,div').filter(e => e.children.length === 0 && txt(e) === '사유' && vis(e) && !e.closest('[role=row],[role=columnheader],[class*="cl-grid"]')).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      for (const L of Ls) { const r = L.getBoundingClientRect(), cy = r.top + r.height / 2;
+        const i = all('input[type=text],input:not([type])').filter(i => vis(i) && !i.closest('#ssnBox') && Math.abs(i.getBoundingClientRect().top + i.getBoundingClientRect().height / 2 - cy) < 20 && i.getBoundingClientRect().left > r.left)
+          .sort((p, q) => p.getBoundingClientRect().left - q.getBoundingClientRect().left)[0]; if (i) return i; }
+      return null;
     },
     /* 표 머리: 칸 이름 → 가로 위치 */
     columns() {   // 표 머리 칸만 (맨 위 [조회] 단추 같은 같은 글자는 빼려고 '1교시' 머리와 같은 높이인 것만 씀)
@@ -127,8 +128,7 @@
       e0.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true, view: window })); await sleep(220);
       return sig() !== before;
     };
-    press(btn); await sleep(400);
-    if (!items().length) { press(btn); await sleep(400); }
+    for (let k = 0; k < 3 && !items().length; k++) { press(btn); for (let w = 0; w < 8 && !items().length; w++) await sleep(150); }   // 목록이 늦게 열리는 때가 있어 기다렸다가, 안 열리면 다시 누름
     for (let k = 0; k < 14; k++) {   // ① 맨 위(출석)가 보일 때까지 위로
       const first = items().sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
       if (first && txt(first) === '출석') break; if (!(await nudge(-120))) break;
@@ -209,7 +209,6 @@
   const mine = e => !!(e && e.closest && e.closest('#ssnBox,#ssnBtn'));
   async function fill(P) {
     const ok = [], fail = [], log = [];
-    const rsn = FIND.reasonBox();
     [box, btn].forEach(e => { if (e) e.style.display = 'none'; });   // 넣는 동안 🦉 창은 숨기고 맨 위 가운데 작은 띠로만 진행 표시
     const bar = document.createElement('div'); bar.id = 'ssnBar'; bar.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483000;background:#2a3a52;color:#fff;font:700 13px/1 "Malgun Gothic",sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none'; bar.textContent = '🦉 쌤 노트 출결 넣는 중…'; document.body.appendChild(bar);   // 🦉 창이 나이스 칸을 가리지 않게 (오른쪽 종례 칸)
     try {
@@ -228,7 +227,7 @@
         await takeAlert();
         await chooseKind(x.kind);
         { const am = await takeAlert(); if (am) { await chooseKind(x.kind); const am2 = await takeAlert(); if (am2) throw new Error('나이스 알림: ' + am2); } }
-        if (rsn) typeInto(rsn, x.reason || '');
+        { const rb = FIND.reasonBox(); if (rb) { typeInto(rb, x.reason || ''); await sleep(120); if (x.reason && rb.value !== x.reason) { rb.focus(); rb.select && rb.select(); typeInto(rb, x.reason); await sleep(120); } } }   // 학생마다 새로 찾음 (나이스가 칸을 다시 그리면 옛 칸은 안 먹음)
         await closeOverlay();
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
@@ -267,7 +266,7 @@
       paint(log); bar.textContent = '🦉 쌤 노트 출결 넣는 중… ' + log.length + '/' + P.list.length;
     }
     } finally { bar.remove(); [box, btn].forEach(e => { if (e) e.style.display = ''; }); }
-    if (rsn) typeInto(rsn, '');
+    { const rb = FIND.reasonBox(); if (rb) typeInto(rb, ''); }
     const res = { date: P.date, ok, fail, at: Date.now() };
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
     if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
