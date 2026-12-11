@@ -64,6 +64,8 @@
       const row = all('[role=row]').filter(vis).find(r => { const c = Array.from(r.querySelectorAll('[role=gridcell]')).filter(vis).find(g => Math.abs(g.getBoundingClientRect().left + g.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 + 6); return c && (txt(c).match(/^\d+/) || [])[0] === String(no); });
       if (!row) return null; row.scrollIntoView({ block: 'center' }); const r = row.getBoundingClientRect(); return r.top + r.height / 2;
     },
+    /* 그 줄의 번호 (번호 칸 글자) */
+    rowNo(row, H) { if (!row || !H.no) return null; const c = Array.from(row.querySelectorAll('[role=gridcell]')).filter(vis).find(g => Math.abs(g.getBoundingClientRect().left + g.getBoundingClientRect().width / 2 - H.no.x) < H.no.w / 2 + 6); const m = c && txt(c).match(/^\d+/); return m ? +m[0] : null; },
     cellAt(x, y) { let el = document.elementFromPoint(x, y); return el; },
     cellText(x, y) {   // 그 자리의 입력 칸(cl-inputbox)이 비어 있는 안내 글자(placeholder)가 아닌 값을 가졌는지
       const box = document.elementsFromPoint(x, y).map(e => e.closest && e.closest('[class*="cl-inputbox"]')).filter(Boolean)[0];
@@ -214,7 +216,7 @@
     const list = P.list.slice().sort((p, q) => KORDER.indexOf(p.kind) - KORDER.indexOf(q.kind) || p.no - q.no);   // 출석 → 질병결석 → … 순서로 (목록이 위로 못 올라가서)
     for (const x of list) {
       try {
-        const H = FIND.columns(); const y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
+        const H = FIND.columns(); let y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
         /* 나이스는 끝 칸 하나만 누르면 나머지가 저절로 채워짐: 결석=종례 · 지각=마지막 교시(조회만이면 조회) · 조퇴=첫 교시(종례만이면 종례) */
         const range = x.cells === 'day' ? ['hr'].concat([1, 2, 3, 4, 5, 6, 7].filter(n => H[n]), ['end']) : x.cells;
         const target = x.cells === 'day' ? 'end' : (range[0] === 'hr' ? range[range.length - 1] : range[0]);
@@ -229,8 +231,11 @@
         if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
         const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
+        /* 구분을 고르는 사이 표가 움직일 수 있으니 누르기 직전에 줄 위치를 다시 잡고, 누를 칸이 그 번호 줄인지 꼭 확인 */
+        const y0 = y; y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 다시 찾지 못해 멈춤');
         const X = H[target].x, stack = document.elementsFromPoint(X, y).filter(e => !mine(e) && !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
         const el = stack.find(e => e.closest('[class*="cl-inputbox"]')) || stack[0], gc = el && (el.closest('[role=gridcell]') || el);
+        if (gc && gc.closest('[role=row]') && FIND.rowNo(gc.closest('[role=row]'), H) !== +x.no) throw new Error('누를 칸이 ' + x.no + '번 줄이 아니라서 멈춤 (다른 학생 보호)');
         if (!gc || !gc.closest('[role=row]')) throw new Error((target === 'end' ? '종례' : target === 'hr' ? '조회' : target + '교시') + ' 칸이 가려져 있어요 (나이스 창을 넓혀 주세요)');
         let D = null;
         const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
