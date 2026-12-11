@@ -514,6 +514,7 @@
     }
     if(S.sel && has(S.sel)) return S.sel;
     var L = M.B.filter(function(x){ return x.k === "les"; }), pick = V.rel === "today" ? "post" : V.rel === "past" ? ((L.filter(function(x){ return !x.taught; })[0] || L[0] || {}).id || "hr") : ((L[0] || {}).id || "hr");
+    if(V.rel === "future" && R.hasAttribute("data-stagem")){ var PB = M.B.filter(function(x){ return x.k === "pre"; })[0]; if(PB) pick = PB.id; }   // v2.171 휴대폰: 저녁·쉬는 날엔 다음 수업일의 '준비'부터 (첫 교시 말고)
     S.sel = pick; return pick;
   }
   function curState(){                                                  // 지금 보는 날·시간표·고른 칸 (그리기와 누르기가 같이 씀)
