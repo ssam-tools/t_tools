@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.163.5";
+  var VERSION = "2.164.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -169,6 +169,17 @@ var TT = (function(){
     var s = m[1].toUpperCase(), n = 0;
     for(var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
     return n - 1;
+  }
+  /* zip 안의 모든 파일을 [{name, data:Uint8Array}] 로 (폴더 줄은 뺌) — 엑셀 양식에 칸만 채워 다시 묶을 때 */
+  async function unzipAll(buf){
+    var files = zipIndex(buf), u8 = new Uint8Array(buf), out = [];
+    var names = Object.keys(files).sort(function(a, b){ return files[a].start - files[b].start; });
+    for(var i = 0; i < names.length; i++){
+      var n = names[i], f = files[n]; if(/\/$/.test(n)) continue;
+      var raw = u8.subarray(f.start, f.start + f.csize);
+      out.push({name: n, data: f.method === 0 ? raw.slice() : await inflateRaw(raw)});
+    }
+    return out;
   }
   async function readXlsx(buf, onlyFirst){
     var files = zipIndex(buf), u8 = new Uint8Array(buf);
@@ -1255,5 +1266,5 @@ var TT = (function(){
     name: function(i){ return (i + 1) + "모둠"; },
     color: function(i){ return ["#2f6fb5", "#c98108", "#c4553f", "#2e7d4f", "#7a4fb5", "#0f7f8c", "#a23b72", "#5a6b1f", "#8a5a2b", "#3b4652"][i % 10]; }
   };
-  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, groups: groups, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip}, util: util, ui: ui, backup: backup };
+  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, groups: groups, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip, unzip: unzipAll}, util: util, ui: ui, backup: backup };
 })();
