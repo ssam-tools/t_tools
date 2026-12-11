@@ -252,7 +252,7 @@
           if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw new Error('[적용] 뒤에도 창이 남아 있어요 — 구분·종류 선택이 안 된 듯해요'); }
           await sleep(300);
         }
-        const got = FIND.cellText(X, y) && range.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
+        const got = FIND.cellText(X, y) && FIND.cellText(H[range[0]].x, y);   // 누른 칸과 시작 칸만 확인 (요일마다 6·7교시 수가 달라 빈 칸이 있을 수 있음)   // 다시 읽어 확인
         (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log); bar.textContent = '🦉 쌤 노트 출결 넣는 중… ' + log.length + '/' + P.list.length;
