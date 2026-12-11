@@ -11,7 +11,10 @@
   var APP = "ssamnote-safe", ITER = 310000, IDLE = 5 * 60000;
   var KP = "ttsafe_k", KC = "ttsafe_c", KW = "ttsafe_wa";
   var enc = new TextEncoder(), dec = new TextDecoder();
-  var mem = null, timer = 0, subs = [];
+  var mem = null, timer = 0, subs = [], hidAt = 0;
+  /* v2.169 휴대폰 간편 열기 (clsbook.js 와 같은 설정 ttct_keep): 오늘 일과 동안 열어 두기 · 앱에 갔다 와도 10분 */
+  function keepCfg(){ var k = null; try{ k = JSON.parse(localStorage.getItem("ttct_keep") || "null"); }catch(e){} k = k || {}; var ph = false; try{ ph = window.matchMedia("(max-width:760px), (pointer:coarse)").matches; }catch(e){} return {c: ph && k.c !== 0, d: ph ? +k.d || 0 : 0}; }
+  function idleMs(){ var k = keepCfg(); return k.d > Date.now() ? Math.max(k.d - Date.now(), 1000) : IDLE; }
   function LS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function LSset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
   function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
@@ -44,7 +47,8 @@
   function phrase(){ return room() ? "" : (LS(KP) || ""); }
   function status(){ var c = cache(); return {room: room(), remembered: !!phrase(), cached: !!(c && c.data), ver: c ? c.ver : 0, open: !!mem, wa: waOn()}; }
   function fire(){ subs.forEach(function(f){ try{ f(status()); }catch(e){} }); }
-  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, IDLE); }
+  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, idleMs()); }
+  document.addEventListener("visibilitychange", function(){ var k = keepCfg(); if(!mem || !(k.c || k.d)) return; if(document.hidden) hidAt = Date.now(); else if(hidAt && Date.now() - hidAt > 10 * 60000 || (k.d && k.d < Date.now())) close(); else touch(); });
   function close(){ mem = null; clearTimeout(timer); fire(); }
   function forget(){ LSset(KP, null); LSset(KC, null); LSset(KW, null); close(); }
 

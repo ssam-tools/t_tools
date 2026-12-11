@@ -164,6 +164,9 @@
     if(!plusOn()) return;
     var bd = sheet("빠르게 추가", '<div class="qaM"></div><p class="qaH">일정은 “금요일 3시 교직원회의”처럼 쓰면 날짜·시간을 읽어요. 이 기기에만 저장돼요.</p>');
     TTQEvent.mount(bd.querySelector(".qaM"), {date: date || ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
+    /* v2.169 휴대폰이 편한 입력 빠른 길: 말로 · 지도 · 설문 · PDF (도구 목록에 있는 것만) */
+    var QK = [["voice", "mic", "말로 기록", "말하면 나눠 저장"], ["gquick", "bolt", "지도 기록", "번호 눌러 바로"], ["short", "link", "설문 만들기", "30초 · QR로 바로"], ["pdf", "clip", "PDF 만들기", "한글·엑셀 → PDF"]].filter(function(x){ var t = typeof ttTool === "function" ? ttTool(x[0]) : null; return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t)); });
+    if(QK.length) bd.insertAdjacentHTML("beforeend", '<div class="qaK" role="group" aria-label="빠른 길">' + QK.map(function(x){ var t = ttTool(x[0]); return '<a href="' + esc(BASE + t.href) + (x[0] === "short" ? "?new=poll" : "") + '"><span>' + icon(x[1], 24) + "</span><b>" + x[2] + "</b><small>" + x[3] + "</small></a>"; }).join("") + "</div>");
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */
   function boardWeek(td, end){
@@ -288,21 +291,29 @@
     }catch(e){}
     return h;
   }
+  function quickRowHTML(){
+    var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
+             ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
+    return '<div class="fchH">자주 찾는 곳</div><nav class="fch" aria-label="자주 찾는 곳">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
+      return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";
+  }
   function findHTML(o){
     o = o || {};
     var FH = o.pc || o.full, HID = FH ? hiddenCards() : []; if(o.hide) HID = HID.concat(o.hide);   // v2.150 보드: 칸마다 필요한 카드만
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
+    var NOWTAB = !o.pc && !o.full && !!(window.TT_STAGE && TT_STAGE.phoneBase && TT_STAGE.phoneBase());   // v2.169 '지금' 화면이 있으면 찾기에서 오늘 내 수업 카드는 뺌 · 자주 찾는 곳을 위로
     /* ① 오늘 내 수업 */
     var s0 = h.length;
     var T = []; try{ T = TT.timetable.day(); }catch(e){}
     var cur = T.filter(function(s){ return m >= s.start && m < s.end; })[0], nx = T.filter(function(s){ return s.start > m; })[0];
     var tag = cur ? "지금 " + cur.n + "교시" : nx ? "다음 " + nx.n + "교시 · " + (nx.start - m >= 60 ? Math.floor((nx.start - m) / 60) + "시간 " : "") + ((nx.start - m) % 60) + "분 뒤" : T.length ? "오늘 수업 끝 👏" : "";
+    if(NOWTAB) h += quickRowHTML();
     h += '<section data-fc="cls" class="fc"><h4>' + icon("clock", 16) + " 오늘 내 수업" + (tag ? "<small>" + tag + "</small>" : "") + "</h4>";
     h += T.length ? '<div class="ftt">' + T.map(function(s){ var on = s === cur, past = m >= s.end;
         return '<div class="p' + (on ? " on" : "") + (past ? " past" : "") + '"><i>' + s.n + "</i><b>" + esc(cls(s)) + "</b>" + (s.chg ? "<em>교체</em>" : "") + "</div>"; }).join("") + "</div>"
       : none(TT.timetable.has() ? "오늘은 수업이 없어요." : "내 시간표가 아직 없어요.");
     h += "</section>";
-    if(HID.indexOf("cls") >= 0) h = h.slice(0, s0);
+    if(HID.indexOf("cls") >= 0 || NOWTAB) h = h.slice(0, s0);
     else if(cur || (nx && nx.start - m <= 10)) h = h.slice(0, s0) + h.slice(s0).replace('<section data-fc="cls" class="fc">', '<section data-fc="cls" class="fc urg">');   // 지금 수업 중이거나 10분 안에 시작이면 강조
     /* ② 오늘 급식 */
     if(HID.indexOf("meal") < 0) h += '<section data-fc="meal" class="fc"><h4>' + icon("meal", 16) + ' 오늘 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div></section>";
@@ -340,10 +351,7 @@
     }
     if(FH) return h + extraCards(HID) + "</div>";
     /* ④ 바로가기 */
-    var C = [["ext", "phone", "연락처"], room() ? null : ["safe", "safe", "금고"], ["board", "list", "업무판"], room() ? null : ["ask", "wrench", "부탁함"], ["cal", "school", "학사일정"],
-             ["lib", "lib", "자료실"], ["card", "idcard", "학생 카드"], ["tt", "clock", "선생님 시간표"]].filter(Boolean);
-    h += '<div class="fchH">자주 찾는 곳</div><nav class="fch" aria-label="자주 찾는 곳">' + C.map(function(x){ var bd = ""; if(x[0] === "ask" && window.TT_POCKET && TT_POCKET.ask){ var aq = TT_POCKET.ask(); if(aq) bd = aq.desk ? aq.desk.n : aq.done.length ? "✔" : ""; }   // v2.88 나에게 온 부탁 수 · 끝난 부탁
-      return '<button type="button" data-mf="' + x[0] + '">' + icon(x[1], 16) + "<b>" + x[2] + "</b>" + (bd !== "" ? '<em class="bd">' + bd + "</em>" : "") + "</button>"; }).join("") + "</nav>";
+    if(!NOWTAB) h += quickRowHTML();
     return h + "</div>";
   }
   function fillMeal(root){
@@ -355,13 +363,29 @@
     });
   }
   /* 전체: 휴대폰에서 쓰는 도구 목록 + 설정 */
+  /* v2.169 전체 탭: ① 맨 위 '지금 많이 쓰는 도구' 4칸(시간 따라) ② 우리 반 → 수업 → 학생 → 학교 순서 ③ 맨 아래 'PC에서 쓰는 도구'는 이름만 */
+  var NOWSET = {pre: ["timetable", "schoolhub", "inbox", "ask"], hr: ["tardy", "parent", "submit", "roster"], les: ["journal", "remote", "stucard", "voice"], free: ["inbox", "ask", "schoolhub", "lib"], end: ["duty", "tardy", "room", "parent"], post: ["journal", "year", "short", "schoolhub"], off: ["timetable", "year", "schoolhub", "lib"]};
+  var NOWLAB = {pre: "일과 전", hr: "조회", les: "수업", free: "공강·점심", end: "종례", post: "퇴근 후", off: "쉬는 날"};
+  function nowToolsHTML(){
+    var md = window.TT_STAGE && TT_STAGE.mode ? TT_STAGE.mode() : "off", L = (NOWSET[md] || NOWSET.off).map(function(id){ return typeof ttTool === "function" ? ttTool(id) : null; })
+      .filter(function(t){ return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t)); });
+    if(!L.length) return "";
+    return '<section class="mobNow"><h3>지금 많이 쓰는 도구 <small>' + NOWLAB[md] + ' · 자동</small></h3><div class="g">' + L.map(function(t){ return '<a href="' + esc(BASE + t.href) + '"><span>' + tIcon(t.id, t.icon, 20) + "</span><b>" + esc(t.short || t.name) + "</b></a>"; }).join("") + "</div></section>";
+  }
+  function pcToolsHTML(){
+    var L = (typeof TT_TOOLS !== "undefined" ? TT_TOOLS : []).filter(function(t){ return t.pc && t.ready && t.href && !t.in && (typeof ttMenuShown !== "function" || ttMenuShown(t.menu)); });
+    if(!L.length) return "";
+    return '<details class="mobPc"><summary>' + icon("doc", 16) + " PC에서 쓰는 도구 " + L.length + '개 <small>이름만</small></summary><p>' + L.map(function(t){ return "<span>" + esc(t.short || t.name) + "</span>"; }).join("") + "</p><em>컴퓨터에서 열어 쓰는 도구예요. 휴대폰에서는 열지 않아요.</em></details>";
+  }
   function allHTML(){
-    var M = (typeof TT_MENUS !== "undefined" ? TT_MENUS : []).filter(function(m){ return m.id !== "home" && m.id !== "settings" && (typeof ttMenuShown !== "function" || ttMenuShown(m.id)); });
-    var h = M.map(function(m){
+    var PRI = {homeroom: 0, "class": 1, student: 2, school: 3};
+    var M = (typeof TT_MENUS !== "undefined" ? TT_MENUS : []).filter(function(m){ return m.id !== "home" && m.id !== "settings" && (typeof ttMenuShown !== "function" || ttMenuShown(m.id)); }).sort(function(a, b){ return (PRI[a.id] == null ? 9 : PRI[a.id]) - (PRI[b.id] == null ? 9 : PRI[b.id]); });
+    var h = nowToolsHTML() + M.map(function(m){
       var L = (typeof TT_TOOLS !== "undefined" ? TT_TOOLS : []).filter(function(t){ return t.menu === m.id && t.ready && t.href && !t.in && (typeof ttToolShown !== "function" || ttToolShown(t)); });
       if(!L.length) return "";
       return '<section><h3>' + esc(m.name) + '</h3><div class="g">' + L.map(function(t){ return '<a href="' + esc(BASE + t.href) + '"><span>' + tIcon(t.id, t.icon, 20) + "</span><b>" + esc(t.short || t.name) + "</b></a>"; }).join("") + "</div></section>";
     }).join("");
+    h += pcToolsHTML();
     h += '<section><h3>설정</h3><div class="g">'
       + [["short", "🧷", "바로가기"], ["start", "🧳", "시작 세팅"], ["look", "🎨", "꾸미기"], ["help", "❓", "도움·의견"]].map(function(x){ return '<button type="button" data-mh="' + x[0] + '"><span>' + tIcon(null, x[1], 20) + "</span><b>" + x[2] + "</b></button>"; }).join("") + "</div></section>";
     h += '<button type="button" class="mobCredit" data-mcredit title="제작 히스토리 보기">쌤 노트 v' + esc(TT.VERSION) + ' · 제작 jidangmath × Claude</button>';   // v2.127.2 버전·히스토리는 전체 맨 아래에만 (홈·찾기에서는 뺌)
@@ -541,6 +565,7 @@
     var f = a.dataset.mf; if(!f) return;
     if(f === "rec"){ e.preventDefault(); TT.notes.quick({src: "빠른 기록"}); return; }
     e.preventDefault();
+    if(f === "ext" && window.TT_STAGEM && ph()){ TT_STAGEM.contacts(); return; }   // v2.169 휴대폰: 연락처는 올라오는 판(지문 한 번)
     var go = {ext: "apps/school/?tab=ext", board: "apps/school/?tab=board", safe: "apps/school/?tab=safe", lib: "apps/lib/", card: "apps/stucard/", ask: "apps/ask/"}[f];
     if(go){ location.href = BASE + go; return; }
     if(f === "today") openToday(); else if(f === "cal") openCal(); else if(f === "week") openWeek(); else if(f === "tt") openTT("");

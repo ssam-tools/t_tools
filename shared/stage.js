@@ -40,6 +40,12 @@
     return R.getAttribute("data-ui") === "ssambi" && !TT.classroom && window.innerWidth >= 1280
       && !(typeof ttIsPhone === "function" && ttIsPhone());
   }
+  /* v2.169 휴대폰 '지금' 화면: 같은 시간 흐름·같은 자료를 한 줄 띠 + 한 화면으로 (홈 탭에서만) */
+  function phoneBase(){
+    return R.getAttribute("data-ui") === "ssambi" && !TT.classroom && !window.TT_STUDENT && typeof ttIsPhone === "function" && ttIsPhone()
+      && localStorage.getItem("sb_home_view") !== "full";
+  }
+  function phoneWanted(){ return phoneBase() && !/^#.+/.test(location.hash || ""); }
   function board(){ return wanted() && localStorage.getItem("sb_home_view") === "full"; }   // v2.150 '한 해' 보드(연·월·주·일) — 같은 PC 틀에서 가운데만 다름
   /* v2.150 맨 위 줄: 검색창은 그대로 두고 그 왼쪽에 [오늘 | 한 해] 버튼 — 두 보기에서 윗줄이 같게 */
   function setView(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); sync(); window.dispatchEvent(new CustomEvent("tt-hv")); if(window.TT_SBHOME) TT_SBHOME.render(); hvTop(); }
@@ -52,8 +58,9 @@
     if(el.parentNode !== sr || sr.firstChild !== el) sr.insertBefore(el, sr.firstChild);
     var b = board(); Array.prototype.forEach.call(el.querySelectorAll("[data-hvt]"), function(x){ x.setAttribute("aria-pressed", String((x.getAttribute("data-hvt") === "full") === b)); });
   }
-  function on(){ return wanted() && !document.body.classList.contains("inmenu"); }
-  function sync(){ var w = wanted(); if(!w){ var fb = document.getElementById("stgFollowBtn"); if(fb) fb.remove(); } if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); }
+  function on(){ return (wanted() || phoneWanted()) && !document.body.classList.contains("inmenu"); }
+  function sync(){ var pw = phoneWanted() && !document.body.classList.contains("inmenu"); if(pw !== R.hasAttribute("data-stagem")){ if(pw) R.setAttribute("data-stagem", "1"); else R.removeAttribute("data-stagem"); }
+    var w = wanted(); if(!w){ var fb = document.getElementById("stgFollowBtn"); if(fb) fb.remove(); } if(w !== R.hasAttribute("data-stage")){ if(w) R.setAttribute("data-stage", "1"); else R.removeAttribute("data-stage"); }
     var b = board(); if(b !== R.hasAttribute("data-yb")){ if(b) R.setAttribute("data-yb", "1"); else R.removeAttribute("data-yb"); }
     hvTop(); }
 
@@ -596,10 +603,34 @@
     S.follow = !!(S.lock && b && V.st === "live");
     var html = '<div class="stg" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '">' + '<div class="stgTlW">' + tl + "</div>"
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
+    if(phoneWanted()){                                                  // v2.169 휴대폰: 시간 띠 + 쌤비 한 줄 + 그 시간 화면 하나 + 아래 단추 줄
+      var po = V.rel === "today" ? brief(M, b, H, B, P) : briefDay(V, M, b, H);
+      html = '<div class="stg stgM" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
+        + '<section class="stgW" aria-label="업무 화면">' + work + "</section>" + phBar(M, b, mode, V) + "</div>";
+    }
     if(S.last === html && host.firstChild){ syncTop(host); return; }
     S.last = html; var keep = host.querySelector(".stgW"), sy = keep ? keep.scrollTop : 0;
     host.innerHTML = html; var w2 = host.querySelector(".stgW"); if(w2 && sy) w2.scrollTop = sy;
+    var tlE = host.querySelector(".stgM .stgTl"); if(tlE){ var cb = tlE.querySelector(".st-cur") || tlE.querySelector(".sel"); if(cb) tlE.scrollLeft = Math.max(0, cb.offsetLeft - (tlE.clientWidth - cb.offsetWidth) / 2); }
     syncTop(host);
+  }
+  /* ── v2.169 휴대폰 조각 ── */
+  function phLine(o, mode, V){
+    var it = o.item || ITEM[mode] || "", owl = ART ? ART.svg({item: it, deco: "", size: 34, open: mode === "les"}) : "", tg = relTag(V);
+    return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
+  }
+  function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
+  function phBar(M, b, mode, V){
+    var td = V.rel === "today", G = guide(), done = !!(G && G.meta && G.meta[V.vd] && G.meta[V.vd].d), J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null;
+    var h = '<div class="stgBar" role="toolbar" aria-label="지금 할 일 단추">' + phBb("pcon", "phone", "연락처");
+    if(td && mode === "les"){ var np = Object.keys(S.pick).length, ok = np && S.kw.length;
+      h += phBb("prem", "remote", "리모컨") + '<a class="stgBb ic" href="apps/journal/" aria-label="진도 기록" title="진도 기록">' + ic("notebook", 22) + "</a>"
+        + '<button type="button" class="stgBb p" data-stg="save"' + (ok ? "" : " disabled") + ">" + ic("check", 20) + "<span>" + (ok ? np + "명 기록 저장" : "기록 저장") + "</span></button>"; }
+    else if(td && mode === "hr") h += phBb("attdone", "check", done ? "출결 마침 ✓" : "출결 끝났어요", done ? "" : "p");
+    else if(td && mode === "end") h += phBb("prem", "school", "교실 화면 리모컨", "p");
+    else if(td && mode === "post" && J) h += phBb("stamp", "stamp", J.stamped() ? "오늘 도장 보기" : "퇴근 도장 찍기", "p");
+    else h += phBb("add", "plus", "할 일 적기", "p");
+    return h + "</div>";
   }
   function followBtn(){                                                  // '지금 시간으로' = 맨 위 줄 찾기 창 왼쪽의 단추
     var top = document.querySelector("#sbHero .top"), srow = top && top.querySelector(".srow"), f = document.getElementById("stgFollowBtn");
@@ -694,6 +725,11 @@
   document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' [data-stg="gd"]'); if(!b) return; S.gLong = false; clearTimeout(gPress); gPress = setTimeout(function(){ S.gLong = true; gdMemo(b.getAttribute("data-no")); }, 550); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(gPress); }, true); });
   var HOSTSEL0 = "#sbHome";
+  var aPress = null;                                                    // v2.169 휴대폰 출결 칸을 길게 누르면 그 학생 보호자 연락
+  document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' .stgM [data-stg="att"]'); if(!b) return; S.aLong = false; clearTimeout(aPress); aPress = setTimeout(function(){ S.aLong = true; if(navigator.vibrate) try{ navigator.vibrate(20); }catch(x){} if(window.TT_STAGEM) TT_STAGEM.contacts({no: b.getAttribute("data-no")}); }, 600); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(aPress); }, true); });
+  document.addEventListener("contextmenu", function(e){ if(e.target.closest && e.target.closest(HOSTSEL0 + " .stgM")) e.preventDefault(); });
+  window.addEventListener("hashchange", function(){ sync(); S.last = ""; window.dispatchEvent(new Event("tt-home-change")); });
 
   /* ── 누르기 ── */
   function setGuide(fn){ var G = TT.store.get("tt_guide_v1", null); if(!G || typeof G !== "object") G = {v: 1, att: {}, meta: {}, settings: {}}; G.att = G.att || {}; G.meta = G.meta || {}; G.settings = G.settings || {}; fn(G); return TT.store.set("tt_guide_v1", G); }
@@ -728,7 +764,9 @@
     if(k === "bagadd"){ if(window.TT_FIND) TT_FIND.open("종례: " + (V0.rel === "today" ? "" : md(td) + " ")); return; }
     if(k === "mask"){ var on0 = !maskOn(); setGuide(function(G){ G.settings.mask = on0; }); refresh(); return; }
     if(k === "am"){ S.am = el.getAttribute("data-m"); refresh(); return; }
-    if(k === "att"){ attTap(el.getAttribute("data-no")); return; }
+    if(k === "att"){ if(S.aLong){ S.aLong = false; return; } attTap(el.getAttribute("data-no")); return; }
+    if(k === "pcon"){ if(window.TT_STAGEM) TT_STAGEM.contacts(); return; }
+    if(k === "prem"){ if(window.TT_STAGEM) TT_STAGEM.remote(); return; }
     if(k === "gk"){ S.gk = el.getAttribute("data-k"); refresh(); return; }
     if(k === "gdm"){ var gno = el.getAttribute("data-no"), gl = gdToday().filter(function(g){ return String(g.sid) === String(gno); }), gl0 = gl[gl.length - 1]; S.gLong = false; if(!gl0) return;
       setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return g.id !== gl0.id; }); });
@@ -785,5 +823,5 @@
   });
   window.addEventListener("resize", function(){ sync(); });
   sync();
-  window.TT_STAGE = {on: on, wanted: wanted, board: board, hvTop: hvTop, render: render, sync: sync, build: build, navHTML: navHTML, setDate: setDate, viewDate: function(){ return view().vd; }};
+  window.TT_STAGE = {mode: function(){ try{ var C = curState(); return C && C.b ? C.b.k : "off"; }catch(e){ return "off"; } }, on: on, wanted: wanted, phone: phoneWanted, phoneBase: phoneBase, board: board, hvTop: hvTop, render: render, sync: sync, build: build, navHTML: navHTML, setDate: setDate, viewDate: function(){ return view().vd; }};
 })();

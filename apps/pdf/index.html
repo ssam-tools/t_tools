@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script>
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>한글·엑셀 PDF 만들기 · 쌤 노트</title>
+<!--
+  PDF 만들기 — 한글(.hwpx)·엑셀(.xlsx·.csv)을 이 기기 안에서 A4 쪽으로 보여 주고, 인쇄 창의 'PDF로 저장'으로 내보냅니다.
+  파일은 어디로도 보내지 않습니다. 글·표 위주(글꼴·테두리·그림은 단순화). 서식 그대로가 꼭 필요하면 PC 한글·엑셀에서 저장.
+-->
+<style>
+  .pdfMain{max-width:760px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+  .pdfBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .pdfDrop{border:2px dashed #b9c9dc;border-radius:14px;padding:22px 12px;text-align:center;color:var(--sub);font-size:14px;cursor:pointer;line-height:1.7}
+  .pdfDrop b{color:var(--ink);font-size:15px}
+  .pdfNote{font-size:13px;line-height:1.6;color:var(--sub)}
+  .pdfNote b{color:var(--ink)}
+  .pdfErr{color:var(--danger);font-weight:700;font-size:13.5px}
+  .pdfGo{display:flex;gap:8px;flex-wrap:wrap}
+  .pdfGo .btn{flex:1;min-width:0;white-space:nowrap}
+  .pdfPg{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:14px;font-size:13px;line-height:1.55;overflow:auto;max-height:60vh}
+  .pdfPg p{margin:0 0 .5em;white-space:pre-wrap}
+  .pdfPg table{border-collapse:collapse;margin:.4em 0 .8em;font-size:12px}
+  .pdfPg td{border:1px solid #444;padding:3px 6px;white-space:pre-wrap;vertical-align:top}
+  .pdfPg h3{font-size:14px;margin:.8em 0 .3em}
+  .pdfOut{display:none}
+  @media print{
+    body>*:not(.pdfOut){display:none!important}
+    .pdfOut{display:block!important;color:#000;background:#fff;font-size:11pt;line-height:1.5}
+    .pdfOut p{margin:0 0 .4em;white-space:pre-wrap}
+    .pdfOut table{border-collapse:collapse;margin:.3em 0 .6em;font-size:10pt;max-width:100%}
+    .pdfOut td{border:.5pt solid #000;padding:2pt 4pt;white-space:pre-wrap;vertical-align:top}
+    .pdfOut h3{font-size:12pt;margin:.6em 0 .3em;break-after:avoid}
+    .pdfOut tr{break-inside:avoid}
+    @page{size:A4;margin:14mm}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><a class="back" href="../../">← 쌤 노트</a><h1>한글·엑셀 PDF 만들기</h1></div>
+</header>
+<main class="pdfMain">
+  <section class="pdfBox">
+    <label class="pdfDrop" id="drop"><input type="file" id="f" accept=".hwpx,.xlsx,.csv" hidden>
+      <b>파일 고르기</b><br>한글(.hwpx) · 엑셀(.xlsx) · .csv<br>이 기기 안에서만 바꿔요. 파일은 어디로도 보내지 않아요.</label>
+    <div class="pdfErr" id="err"></div>
+    <div class="pdfNote">글·표 위주로 바꿔요. 글꼴·테두리 같은 서식이 조금 달라질 수 있어요. 서식 그대로가 꼭 필요하면 PC 한글·엑셀에서 저장해 주세요. 예전 형식(.hwp·.xls)은 .hwpx·.xlsx로 한 번 저장한 뒤 넣어 주세요.</div>
+  </section>
+  <section class="pdfBox" id="res" hidden>
+    <div class="pdfNote" id="info"></div>
+    <div class="pdfPg" id="pv"></div>
+    <div class="pdfGo"><button type="button" class="btn primary" id="go">PDF로 저장·공유</button></div>
+    <div class="pdfNote">누르면 인쇄 창이 열려요. 프린터를 <b>PDF로 저장</b>으로 고르면 파일이 만들어져요.</div>
+  </section>
+</main>
+<div class="pdfOut" id="out"></div>
+<script src="../../shared/tt.js"></script>
+<script src="../../shared/hwpx.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function tableHTML(t){
+    let h='<table>';
+    for(let r=0;r<t.rows;r++){
+      h+='<tr>';
+      for(let c=0;c<t.cols;c++){
+        const x=t.at(r,c); if(!x) { h+='<td></td>'; continue; }
+        if(x.r!==r||x.c!==c) continue;
+        h+='<td'+(x.rs>1?' rowspan="'+x.rs+'"':'')+(x.cs>1?' colspan="'+x.cs+'"':'')+'>'+esc(x.text)+'</td>';
+      }
+      h+='</tr>';
+    }
+    return h+'</table>';
+  }
+  function gridHTML(g){
+    const cols=Math.max(0,...g.map(r=>r?r.length:0));
+    let h='<table>';
+    for(const row of g){ if(!row) { h+='<tr><td colspan="'+cols+'">&nbsp;</td></tr>'; continue; }
+      h+='<tr>'; for(let c=0;c<cols;c++) h+='<td>'+esc(row[c]==null?'':row[c])+'</td>'; h+='</tr>'; }
+    return h+'</table>';
+  }
+  function render(bl){
+    return bl.map(b=>b.type==='p'?'<p>'+esc(b.text)+'</p>':b.type==='table'?tableHTML(b.t):'<h3>'+esc(b.name||'')+'</h3>'+gridHTML(b.grid||[])).join('');
+  }
+  async function pick(file){
+    $('err').textContent='';$('res').hidden=true;
+    try{
+      if(!window.TTSchoolFiles) throw new Error('이 기기에서는 파일을 읽을 수 없어요');
+      const bl=await TTSchoolFiles.blocks(file);
+      if(!bl.length) throw new Error('읽을 내용이 없어요');
+      const html=render(bl);
+      $('pv').innerHTML=html;$('out').innerHTML=html;
+      $('info').innerHTML='<b>'+esc(file.name)+'</b> · 미리 보기예요. 글·표만 담겨요.';
+      $('res').hidden=false;
+      document.title=file.name.replace(/\.[^.]+$/,'');
+    }catch(e){ $('err').textContent=(e&&e.message)||'파일을 읽지 못했어요'; }
+  }
+  $('f').addEventListener('change',e=>{ if(e.target.files[0]) pick(e.target.files[0]); });
+  $('go').addEventListener('click',()=>window.print());
+})();
+</script>
+</body>
+</html>

@@ -14,6 +14,11 @@
   var KEY = "ttcls_v1", KW = "ttcls_wa", KS = "ttcls_sync", BOX = "tt_clsbook_v1", APP = "ssamnote-class", ITER = 310000, IDLE = 3 * 60000, AWAY = 60000, MINPW = 10;
   var enc = new TextEncoder(), dec = new TextDecoder();
   var mem = null, timer = 0, hidAt = 0, subs = [], dlgs = [];
+  /* v2.169 휴대폰 간편 열기: ① 전화·문자 앱에 갔다 와도 10분 안이면 그대로(ttct_keep.c, 휴대폰만 기본 켬) ② 오늘 일과 동안 열어 두기(ttct_keep.d = 잠길 때각, 앱을 보고 있는 동안 안 잠김).
+     기기 밖으로 나가지 않는 설정이며(tt_ 밖) 백업에 들어가지 않습니다. */
+  function keepCfg(){ var k = null; try{ k = JSON.parse(localStorage.getItem("ttct_keep") || "null"); }catch(e){} k = k || {}; var ph = false; try{ ph = window.matchMedia("(max-width:760px), (pointer:coarse)").matches; }catch(e){} return {c: ph && k.c !== 0, d: ph ? +k.d || 0 : 0}; }
+  function idleMs(){ var k = keepCfg(); return k.d > Date.now() ? Math.max(k.d - Date.now(), 1000) : IDLE; }
+  function awayMs(){ var k = keepCfg(); return k.c || k.d > Date.now() ? 10 * 60000 : AWAY; }
 
   /* ── 저장소 ── */
   function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
@@ -213,13 +218,13 @@
   }
   function waSafe(){ return waSecret().then(function(x){ if(!x.s) throw new Error("WA"); return openSafeWith(x.s); }); }
   function data(){ return mem ? JSON.parse(JSON.stringify(mem.d)) : null; }
-  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, IDLE); }
+  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, idleMs()); }
   function close(){ var was = !!mem; mem = null; clearTimeout(timer); dlgs.splice(0).forEach(function(d){ d.innerHTML = ""; try{ d.close(); }catch(e){} d.remove(); }); if(was) fire(); }
   function wipeHere(){ try{ localStorage.removeItem(KEY); }catch(e){} waOff(); syncSet(false); close(); fire(); }
   function fire(){ subs.forEach(function(f){ try{ f(); }catch(e){} }); }
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden){ hidAt = Date.now(); if(mem){ clearTimeout(timer); timer = setTimeout(close, AWAY); } }
-    else if(mem){ if(hidAt && Date.now() - hidAt > AWAY) close(); else { touch(); changed(); } }
+    if(document.hidden){ hidAt = Date.now(); if(mem){ clearTimeout(timer); timer = setTimeout(close, awayMs()); } }
+    else if(mem){ if(hidAt && Date.now() - hidAt > awayMs()) close(); else { touch(); changed(); } }
   });
   window.addEventListener("pagehide", close);
   window.addEventListener("storage", function(e){ if(e.key === KEY || e.key === null) close(); });
@@ -783,7 +788,7 @@
   document.addEventListener("pointerdown", function(){ touch(); }, true);
   document.addEventListener("keydown", function(){ touch(); }, true);
 
-  window.TT_CLS = {_: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
+  window.TT_CLS = {lock: close, touch: touch, waInfo: waInfo, waOpen: waOpen, keepCfg: keepCfg, _: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
     /* v2.134 한 번에 열기: 다른 칸에서 넣은 문구를 이 기기 안에서만 맞춰 봄(서버로 보내지 않음). 맞으면 true */
     tryOpen: function(pw){ if(mem || room() || !raw() || !pw) return Promise.resolve(false); return open(pw).then(function(){ changed(); return true; }, function(){ return false; }); },
     onPass: null,
