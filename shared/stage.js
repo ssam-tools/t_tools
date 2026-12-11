@@ -487,6 +487,9 @@
   /* 맨 위 줄 날짜 자리: 오늘이면 지금 모양(‹ 날짜 › 시각 날씨), 다른 날이면 날짜 + 어제/내일 알약 + [오늘로] (시계·날씨 숨김) */
   function navHTML(){
     if(!wanted() || document.body.classList.contains("inmenu")) return "";
+    return dnHTML();
+  }
+  function dnHTML(){
     var V = view(), d = V.date, now = new Date(), tag = relTag(V), lab = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일";
     var AR = function(dir){ return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir < 0 ? "M14.5 6l-6 6 6 6" : "M9.5 6l6 6-6 6") + '"/></svg>'; };   // v2.161 글자 ‹ › 는 원 가운데에서 어긋나 SVG 로
     return '<span class="stgDn r-' + V.rel + '" role="group" aria-label="보는 날짜"><button type="button" class="dnAr" data-stgd="-1" aria-label="이전 수업일" title="이전 수업일 (←)">' + AR(-1) + "</button>"
@@ -606,7 +609,7 @@
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
     if(phoneWanted()){                                                  // v2.169 휴대폰: 시간 띠 + 쌤비 한 줄 + 그 시간 화면 하나 + 아래 단추 줄
       var po = V.rel === "today" ? brief(M, b, H, B, P) : briefDay(V, M, b, H);
-      html = '<div class="stg stgM" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
+      html = '<div class="stg stgM" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgMd">' + dnHTML() + '</div><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
         + '<section class="stgW" aria-label="업무 화면">' + work + "</section>" + phBar(M, b, mode, V) + "</div>";
     }
     if(S.last === html && host.firstChild){ syncTop(host); return; }
@@ -753,6 +756,7 @@
     if(k === "owl"){ var ob = document.getElementById("sbBarOwl"); if(ob) ob.click(); return; }
     if(k === "done"){ var x = S.rows[i]; if(x) TT_TODAY.done(x); return; }
     if(k === "go"){ var y = S.rows[i]; if(y) TT_TODAY.act(y, el); return; }
+    if(k === "add" && phoneWanted() && window.TT_MOB && TT_MOB.quickAdd){ TT_MOB.quickAdd(td, 1); return; }   // v2.172 휴대폰: 찾기 창이 없으니 ＋ 와 같은 입력 판을 그 날짜로
     if(k === "add"){ if(window.TT_FIND) TT_FIND.open("할 일: " + (V0.rel === "today" ? "" : md(td) + " ")); return; }
     if(k === "wdnext"){ S.wo++; refresh(); return; }
     if(k === "wdadd"){ TT.ui.prompt("내 책갈피 — 읽다가 좋았던 짧은 문장", "", "한두 줄만 직접 적어요 (책 이름은 다음 칸)", function(v){ v = String(v || "").trim().slice(0, 120); if(!v) return;
@@ -813,7 +817,7 @@
     }
   });
   document.addEventListener("click", function(e){                       // 날짜 이동: 맨 위 줄 ‹ › [오늘로] · 시간표 요일 머리 · 달력 [이 날로 보기]
-    var el = e.target.closest && e.target.closest("[data-stgd],[data-stgday]"); if(!el || !wanted()) return;
+    var el = e.target.closest && e.target.closest("[data-stgd],[data-stgday]"); if(!el || !(wanted() || phoneWanted())) return;
     if(el.hasAttribute("data-stgd")){ stepDate(+el.getAttribute("data-stgd")); return; }
     var ds = el.getAttribute("data-stgday"); if(ds){ if(offWhy(ds) && el.closest("#sbSide .stgTb")) TT.ui.toast(mdw(ds) + "은 " + offWhy(ds) + "이에요"); setDate(ds); }
   });
