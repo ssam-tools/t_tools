@@ -116,7 +116,7 @@
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
     const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/;
     const items = () => { const c = b.el.getBoundingClientRect();   // 출결구분 칸 바로 아래·옆에 펼쳐진 목록만 (다른 곳의 같은 글자는 무시)
-      return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e))) return false; const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && ((r.top >= c.bottom - 6 && r.top < c.bottom + 500) || (r.bottom <= c.top + 6 && r.bottom > c.top - 500)); /* 화면 아래쪽이면 목록이 위로 열림 */ }); };
+      return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e)) || e.closest('[role=row],[role=grid],[class*="cl-grid"],#ssnBox')) return false;   /* 표 안 마감 칸 글자(예: 질병결석)는 목록이 아님 */ const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && ((r.top >= c.bottom - 6 && r.top < c.bottom + 500) || (r.bottom <= c.top + 6 && r.bottom > c.top - 500)); /* 화면 아래쪽이면 목록이 위로 열림 */ }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
     let it = null;
     /* 목록 밀기: 스크롤 가능한 위쪽 칸의 scrollTop을 바꾸고, 마우스 휠 신호도 함께 보냄 (나이스 목록이 어느 쪽이든 따라오게) */
@@ -127,7 +127,8 @@
       e0.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true, view: window })); await sleep(220);
       return sig() !== before;
     };
-    for (let k = 0; k < 3 && !items().length; k++) { press(btn); for (let w = 0; w < 8 && !items().length; w++) await sleep(150); }   // 목록이 늦게 열리는 때가 있어 기다렸다가, 안 열리면 다시 누름
+    press(btn); for (let w = 0; w < 8 && !items().length; w++) await sleep(150);
+    for (let k = 0; k < 2 && !items().length; k++) { press(btn); for (let w = 0; w < 8 && !items().length; w++) await sleep(150); }   // 목록이 늦게 열리는 때가 있어 기다렸다가, 안 열리면 다시 누름
     for (let k = 0; k < 14; k++) {   // ① 맨 위(출석)가 보일 때까지 위로
       const first = items().sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
       if (first && txt(first) === '출석') break; if (!(await nudge(-120))) break;
