@@ -344,6 +344,8 @@
   }
   /* 개편 5단계: 오늘 챙길 것 = 챙길 일 + 종례 바구니 + 내 할 일 — 한 목록, 메뉴 색 꼬리표, 적는 칸 하나 */
   var MOF = {"⚡": "homeroom", "🗣️": "student", "🔁": "student", "📄": "homeroom", "📦": "homeroom", "👀": "homeroom", "🧭": "homeroom", "📝": "class", "⏳": "class", "✏️": "class", "🏖️": "school", "📆": "school", "📅": "school"};
+  /* v2.170 휴대폰 찾기: 우리 반 학생이면 [연락] 단추 — 연락처 판(지문)에서 그 번호 학생·보호자 */
+  function hrPhoneBtn(x){ try{ var h = TT.roster.home(); if(typeof ttIsPhone === "function" && ttIsPhone() && h && h.id === x.c.id && window.TT_STAGEM) return [["📞 연락", function(){ closeFind(); TT_STAGEM.contacts({no: x.s.no}); }]]; }catch(e){} return []; }
   var TAGN = {"class": "수업", homeroom: "우리 반", student: "학생", school: "학교", close: "종례", me: "할 일"};
   function tag(k){ var mn = k === "close" ? "homeroom" : k === "me" ? "" : k; return '<span class="tg' + (k === "me" ? " me" : "") + '"' + (mn ? ' data-menu="' + mn + '"' : "") + ">" + TAGN[k] + "</span>"; }
   function myTodos(){ var M = TT.store.get("tt_mytodo_v1", null); return M && Array.isArray(M.items) ? M.items.filter(function(x){ return !x.done; }) : []; }
@@ -709,7 +711,7 @@
       .map(function(t){ return {ic: t.ic || "📄", tx: esc(t.n) + " <small>자동 채움</small>", sub: "문서 틀", go: function(){ location.href = t.kind === "link" ? "apps/tardy/?tab=report" : "apps/ai/?f=" + encodeURIComponent(t.id); }}; }));
     var S = m0 ? [] : students().filter(function(x){ return x.s.name.indexOf(qq) >= 0 || (qq.length >= 3 && qq.indexOf(x.s.name + " ") === 0); }).slice(0, 6)
       .map(function(x){ return {ic: "🧑‍🎓", tx: "<b>" + esc(x.s.name) + "</b> <small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small>", go: function(){ closeFind(); openStudent(x.c, x.s); },
-        btns: [["📇 학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]]}; });
+        btns: [["📇 학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]].concat(hrPhoneBtn(x))}; });
     /* 개편 9단계: 내선번호(학교 업무판 '내선번호' 시트, 이 기기에 하루 기억) · 학교 자료실 파일(이름·본문, 업무판으로 찾기) */
     var LD = window.TT_LIBD, E = [], D = [];
     if(!m0 && LD){

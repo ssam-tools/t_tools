@@ -154,5 +154,32 @@
     sh.oninput = sh.onsubmit = sh.onchange = null;
   }
 
-  window.TT_STAGEM = {contacts: contacts, remote: remote, keepOn: keepOn};
+  /* ── QR 읽기 (이 기기 카메라 · 영상은 어디로도 보내지 않음, 브라우저가 QR을 지원할 때만) ── */
+  function qrOk(){ return !!(window.BarcodeDetector && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function qr(){
+    var stream = null, stop = false, got = false;
+    sheet(ic("camera", 18) + " QR 읽기", '<video class="stmxVid" playsinline muted></video><p class="stmxH" id="stmxQm">QR을 네모 안에 비춰 주세요. 영상은 이 기기 안에서만 써요.</p><div class="stmxQr" id="stmxQr"></div>', "stmxC");
+    function done(){ stop = true; if(stream) stream.getTracks().forEach(function(t){ t.stop(); }); }
+    var oc = sh.onclick; sh.onclick = function(e){ if(e.target === sh || (e.target.closest && e.target.closest("[data-mx]"))) { done(); sh.close(); } };
+    sh.addEventListener("close", done, {once: true});
+    var v = sh.querySelector("video"), m = sh.querySelector("#stmxQm"), out = sh.querySelector("#stmxQr");
+    navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}}).then(function(s){
+      if(stop){ s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      stream = s; v.srcObject = s; v.play();
+      var det = new BarcodeDetector({formats: ["qr_code"]});
+      (function loop(){ if(stop || got) return;
+        det.detect(v).then(function(r){
+          if(r && r.length && r[0].rawValue){ got = true; var t = String(r[0].rawValue), link = /^https?:\/\//i.test(t);
+            m.textContent = "읽었어요.";
+            out.innerHTML = '<p class="stmxQt">' + esc(t) + "</p>" + (link ? '<a class="btn primary" href="' + esc(t) + '" target="_blank" rel="noopener">링크 열기</a> ' : "") + '<button type="button" class="btn" data-qr="copy">복사</button> <button type="button" class="btn" data-qr="again">다시 읽기</button>';
+            out.onclick = function(ev){ var b = ev.target.closest("[data-qr]"); if(!b) return;
+              if(b.getAttribute("data-qr") === "copy"){ try{ navigator.clipboard.writeText(t); b.textContent = "복사했어요"; }catch(x){} }
+              else { got = false; out.innerHTML = ""; m.textContent = "QR을 네모 안에 비춰 주세요."; loop(); } };
+          } else setTimeout(loop, 250);
+        }, function(){ setTimeout(loop, 400); });
+      })();
+    }, function(){ m.textContent = "카메라를 쓸 수 없어요. 브라우저의 카메라 허용을 확인해 주세요."; });
+  }
+
+  window.TT_STAGEM = {contacts: contacts, remote: remote, keepOn: keepOn, qr: qr, qrOk: qrOk};
 })();

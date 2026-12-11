@@ -22,7 +22,7 @@
   function clockTxt(d){ var H = d.getHours(); return (H < 12 ? "오전 " : "오후 ") + ((H % 12) || 12) + ":" + pad(d.getMinutes()); }
   function josa(w, a, b){ var c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }   // 받침 있으면 a
   /* v2.136 첫 화면 보기 방식: 브리핑형(brief, 기본) · 한눈에형(full) — 이 기기에만 기억(백업·동기화 안 함) */
-  function hv(){ try{ return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
+  function hv(){ try{ if(typeof ttIsPhone === "function" && ttIsPhone()) return "brief"; return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
   function setHv(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); window.dispatchEvent(new CustomEvent("tt-hv")); render(); }
   function hvSw(){ var v = hv(); return '<div class="hvSw" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" aria-pressed="' + (v === "brief") + '">오늘</button><button type="button" data-hv="full" aria-pressed="' + (v === "full") + '">한 해</button></div>'; }
   function menuOk(id){ return typeof ttMenuShown !== "function" || ttMenuShown(id); }
