@@ -761,10 +761,12 @@ function neisRows(d) {
     return { no: st.no, st, r, k, g: grpOf(r), neis: AT.NEIS[k], cells: AT.cells(r, d), why: r.r || '' };
   });
 }
+/* 나이스에 사유도 넣을지 (이 기기에 기억, 기본 넣음) */
+function neisRsn() { try { return localStorage.getItem('tt_neis_rsn') !== '0'; } catch (e) { return true; } }
 function neisPayload(d) {
   const g = HOME && HOME.grade != null ? +HOME.grade : 0, c = HOME && HOME.cls != null ? +HOME.cls : 0;
   return { v: 1, app: 'ssamnote', date: d, year: +d.slice(0, 4) - (+d.slice(5, 7) <= 2 ? 1 : 0), grade: g, cls: c, total: students().length,
-    list: neisRows(d).map(x => ({ no: x.no, kind: x.neis, cells: x.cells, reason: x.why })), at: Date.now() };   // 이름은 보내지 않음 — 나이스 화면의 이름으로 확인
+    list: neisRows(d).map(x => ({ no: x.no, kind: x.neis, cells: x.cells, reason: neisRsn() ? x.why : '' })), at: Date.now() };   // 이름은 보내지 않음 — 나이스 화면의 이름으로 확인
 }
 function renderNeis() {
   const d = view.date, info = dayInfo(d), rows = neisRows(d), lp = AT.lastP(d), st0 = S.neis[d] || {}, okSet = new Set((st0.ok || []).map(String)), failSet = new Set((st0.fail || []).map(String));
@@ -779,7 +781,7 @@ function renderNeis() {
         <td class="why">${esc(x.why || '—')}</td><td>${okSet.has(String(x.no)) ? '✓ 들어감' : failSet.has(String(x.no)) ? '⚠ 확인' : ''}</td></tr>`; }).join('')}</tbody></table>
     <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석)</p>` : `<div class="empty">이날은 출결 기록이 없어요 (모두 출석).</div>`;
   const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>
-      <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>오른쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
+      <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>왼쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
     : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 이 PC에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
       <ol class="nzhow"><li><a href="../../downloads/ssamnote-neis-helper.zip" download>도우미 내려받기</a> → 압축 풀기</li><li>크롬 주소창 <b>chrome://extensions</b> (엣지는 edge://extensions) → 개발자 모드 켜기</li><li>[압축해제된 확장 프로그램을 로드합니다] → 푼 폴더 고르기 → 이 화면 새로 고침</li></ol>
       <p class="small muted" style="margin:4px 0 0">학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.</p>`;
@@ -792,6 +794,7 @@ function renderNeis() {
       <div class="card scroll" style="flex:1;padding:8px">${table}</div></div>
     <div class="side"><section class="card stack" style="gap:8px"><h2 style="margin:0">나이스에 넣기</h2>
         <button class="btn btn-primary" data-act="neis-send" ${rows.length && info.ok ? '' : 'disabled'}>나이스로 보내기 (${rows.length}명)</button>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-chg="neisRsn" ${neisRsn() ? 'checked' : ''}> 사유도 나이스에 넣기</label>
         <button class="btn" data-act="neis-copy" ${rows.length ? '' : 'disabled'}>글로 복사 (직접 넣을 때)</button>
         ${how}</section>
       <section class="card small muted">저장·출결마감은 선생님이 나이스에서 직접 누릅니다. 보낸 자료(번호·구분·교시·사유)는 이 PC 안에만 있고, 넣은 뒤 지워집니다.</section></div></div></div>`;
@@ -1471,6 +1474,7 @@ const C = {
   gkinds: t => { const k = t.value.split(/[,，]/).map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 10); S.settings.gkinds = k.length ? k : GKINDS.slice(); persist(); render(); toast('지도 종류를 바꿨습니다'); },
   rule: t => { const k = t.dataset.rk, v = t.value.trim().slice(0, 600), r = rules(); if (k === 'att') r.att = v; else r.gd[k] = v; persist(); toast('규정 메모를 저장했어요'); },
   gpick: t => { if (t.value && t.value <= today()) { view.gdate = t.value; view.gsel = []; render(); } },
+  neisRsn: t => { try { localStorage.setItem('tt_neis_rsn', t.checked ? '1' : '0'); } catch (e) {} toast(t.checked ? '사유도 함께 보내요' : '사유는 빼고 보내요 (나이스에서 직접 적기)'); },
   dpick: t => { if (t.value && t.value <= today()) { view.date = t.value; view.monday = L.weekStart(t.value); render(); } },
   stuSel: t => { view.sel = t.value; render(); },
   logStu: t => { view.logStudent = t.value; render(); },
