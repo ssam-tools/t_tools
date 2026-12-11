@@ -160,11 +160,11 @@
     }).join("");
   }
   /* v2.123 ＋ 버튼: 아래에서 올라오는 판에 문장 입력 + 시간 + 층 칩 (PC 달력 아래 입력줄과 같은 규칙, TTQEvent.mount) */
-  function quickAdd(date){
+  function quickAdd(date, todo){
     if(!plusOn()) return;
     var bd = sheet("빠르게 추가", '<div class="qaM"></div><p class="qaH">일정은 “금요일 3시 교직원회의”처럼 쓰면 날짜·시간을 읽어요. 이 기기에만 저장돼요.</p>');
-    var qm0 = null; try{ qm0 = localStorage.getItem("tt_qev_mode"); if(window.TT_STAGE && TT_STAGE.phoneBase && TT_STAGE.phoneBase() && TT_STAGE.mode && TT_STAGE.mode() === "les") localStorage.setItem("tt_qev_mode", "memo"); }catch(e){}   // v2.170 수업 중이면 ＋ 첫 칸이 메모
-    TTQEvent.mount(bd.querySelector(".qaM"), {date: date || ymd(new Date()), onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
+    var qm0 = null; try{ qm0 = localStorage.getItem("tt_qev_mode"); if(todo) localStorage.setItem("tt_qev_mode", "todo"); else if(window.TT_STAGE && TT_STAGE.phoneBase && TT_STAGE.phoneBase() && TT_STAGE.mode && TT_STAGE.mode() === "les") localStorage.setItem("tt_qev_mode", "memo"); }catch(e){}   // v2.170 수업 중이면 ＋ 첫 칸이 메모
+    TTQEvent.mount(bd.querySelector(".qaM"), {date: date || ymd(new Date()), todoDate: todo && date && date !== ymd(new Date()) ? date : "", onDone: function(){ if(sh && sh.open) sh.close(); if(ph()) drawHome(); }});
     try{ if(qm0 === null) localStorage.removeItem("tt_qev_mode"); else localStorage.setItem("tt_qev_mode", qm0); }catch(e){}
     /* v2.169 휴대폰이 편한 입력 빠른 길: 말로 · 지도 · 설문 · PDF (도구 목록에 있는 것만) */
     var QK = [["voice", "mic", "말로 기록", "말하면 나눠 저장"], ["gquick", "bolt", "지도 기록", "번호 눌러 바로"], ["short", "link", "설문 만들기", "30초 · QR로 바로"], ["pdf", "clip", "PDF 만들기", "한글·엑셀 → PDF"]].filter(function(x){ var t = typeof ttTool === "function" ? ttTool(x[0]) : null; return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t)); });
@@ -604,5 +604,5 @@
   try{ window.matchMedia("(max-width:760px)").addEventListener("change", draw); }catch(e){}
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", draw); else draw();
   window.addEventListener("load", draw);
-  window.TT_MOB = {CARDS: CARDS, cards: function(o){ return findHTML(o || {pc: 1}); }, fillMeal: fillMeal, redraw: function(){ drawHome(); }, open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
+  window.TT_MOB = {CARDS: CARDS, cards: function(o){ return findHTML(o || {pc: 1}); }, fillMeal: fillMeal, redraw: function(){ drawHome(); }, quickAdd: quickAdd, open: function(k, a){ if(k === "today") openToday(); else if(k === "cal") openCal(); else if(k === "tt") openTT(a || ""); }, draw: draw, on: ph};
 })();

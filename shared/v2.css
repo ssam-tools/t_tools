@@ -2156,16 +2156,28 @@ body.stpOn .sbWrap.mid{padding-top:0}
 
 /* v2.160.0 시간표 무대 날짜별 보기 — 맨 위 줄 날짜 ‹ › · 지난 날(주황)·앞으로의 날(파랑) 표시 · 챙길 것 입력 */
 #sbHero .stgDn{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;font-size:14px;line-height:26px}
+.stgMd .stgDn{display:inline-flex;align-items:center;gap:8px;vertical-align:middle;font-size:14px;line-height:26px}
 #sbHero .stgDn .dnAr{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.stgMd .stgDn .dnAr{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--t-line);background:var(--t-card);color:var(--t-ink);padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 #sbHero .stgDn .dnAr svg{display:block;width:16px;height:16px}
+.stgMd .stgDn .dnAr svg{display:block;width:16px;height:16px}
 #sbHero .stgDn .dnAr:hover{border-color:var(--t-accent);color:var(--t-accent)}
+.stgMd .stgDn .dnAr:hover{border-color:var(--t-accent);color:var(--t-accent)}
 #sbHero .stgDn .dnDt{color:var(--t-ink);font-weight:700;font-size:14px;line-height:26px}
+.stgMd .stgDn .dnDt{color:var(--t-ink);font-weight:700;font-size:14px;line-height:26px}
 #sbHero .stgDn.r-past .dnDt{color:#B45309}#sbHero .stgDn.r-future .dnDt{color:var(--t-accent)}
+.stgMd .stgDn.r-past .dnDt{color:#B45309}.stgMd .stgDn.r-future .dnDt{color:var(--t-accent)}
 #sbHero .stgDn .dnTg,#sbHero .stgDn .dnGo{flex:none;display:inline-flex;align-items:center;height:26px;box-sizing:border-box;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;padding:0 12px}
+.stgMd .stgDn .dnTg,.stgMd .stgDn .dnGo{flex:none;display:inline-flex;align-items:center;height:26px;box-sizing:border-box;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;padding:0 12px}
 #sbHero .stgDn .dnTg{background:var(--t-chip);color:var(--t-sub)}
+.stgMd .stgDn .dnTg{background:var(--t-chip);color:var(--t-sub)}
 #sbHero .stgDn.r-past .dnTg{background:#FDF1E4;color:#B45309}#sbHero .stgDn.r-future .dnTg{background:var(--t-accent-soft);color:var(--t-accent)}
+.stgMd .stgDn.r-past .dnTg{background:#FDF1E4;color:#B45309}.stgMd .stgDn.r-future .dnTg{background:var(--t-accent-soft);color:var(--t-accent)}
 #sbHero .stgDn .dnGo{border:1px solid var(--t-accent);background:var(--t-card);color:var(--t-accent);cursor:pointer}
+.stgMd .stgDn .dnGo{border:1px solid var(--t-accent);background:var(--t-card);color:var(--t-accent);cursor:pointer}
 #sbHero .stgDn .dnGo:hover{background:var(--t-accent-soft)}
+.stgMd .stgDn .dnGo:hover{background:var(--t-accent-soft)}
+.stgMd{display:flex;justify-content:center;padding:2px 0 0}.stgMd .stgDn{gap:10px}.stgMd .dnAr{width:36px!important;height:36px!important}.stgMd .dnDt,.stgMd .dnTg,.stgMd .dnGo{font-size:15px!important}.stgMd .dnTg,.stgMd .dnGo{height:30px!important}
 .stg[data-rel="past"] .stgW{border-top-color:#C26A12}
 .stg[data-rel="past"] .stgBk.st-past,.stg[data-st="past"] .stgBk.st-past{opacity:.85}
 .stg[data-rel="past"] .stgBk.sel,.stg[data-st="past"] .stgBk.sel{border-color:#C26A12;box-shadow:inset 0 0 0 1.5px #C26A12;background:#FDF1E4}
