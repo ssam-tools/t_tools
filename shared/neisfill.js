@@ -3,7 +3,7 @@
    확정한 글을 번호에 맞춰 글 칸에 넣고 새 파일로 돌려줍니다. 서식·다른 칸은 그대로 둡니다.
    파일과 글은 어디로도 보내지 않고 저장하지 않습니다.
      TTNeisFill.open(arrayBuffer)           → Promise<info>  {area, name, year, grade, cls, rows:[{r,no,has}], textCol, ...}
-     TTNeisFill.fill(info, {texts:{번호:글}, names:{번호:이름}|null, overwrite:bool}) → Promise<Blob>   (엑셀 파일)
+     TTNeisFill.fill(info, {texts:{번호:글}, hopes:{번호:희망분야}, names:{번호:이름}|null, overwrite:bool}) → Promise<Blob>   (엑셀 파일)
    area: subj(세부능력) beh(행동특성) auto(자율) club(동아리) career(진로) */
 var TTNeisFill = (function(){
   "use strict";
@@ -52,7 +52,7 @@ var TTNeisFill = (function(){
       if(!cls) cls = cols.cls != null ? (v[cols.cls] || "") : cols.cn != null ? (v[cols.cn] || "").split("/")[0] : "";
       if(!year && cols.year != null) year = v[cols.year] || "";
       if(!kindTxt && cols.kind != null) kindTxt = v[cols.kind] || "";
-      data.push({r: r, no: +no, has: !!clean(v[cols.text])});
+      data.push({r: r, no: +no, has: !!clean(v[cols.text]), hasHope: cols.hope != null && !!clean(v[cols.hope])});
     }
     var all = Object.keys(head).map(function(k){ return head[k]; }).join(" ") + " " + kindTxt;
     var area = /행동\s*특성|종합\s*의견/.test(all) ? "beh" : /자율/.test(all) ? "auto" : /동아리/.test(all) ? "club" : /진로|희망\s*분야/.test(all) ? "career" : /세부\s*능력|과목/.test(all) ? "subj" : "";
@@ -77,12 +77,13 @@ var TTNeisFill = (function(){
   function colName(n){ var s = ""; while(n > 0){ var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 
   async function fill(info, o){
-    o = o || {}; var texts = o.texts || {}, names = o.names || null, done = 0;
+    o = o || {}; var texts = o.texts || {}, names = o.names || null, hopes = o.hopes || {}, done = 0;
     var rowEls = {}; Array.prototype.forEach.call(info.doc.getElementsByTagName("row"), function(r){ rowEls[r.getAttribute("r")] = r; });
     info.rows.forEach(function(x){
+      var el = rowEls[String(x.r)]; if(!el) return;
+      var hp = hopes[x.no]; if(hp && info.cols.hope != null && (!x.hasHope || o.overwrite)) setCell(info.doc, el, x.r, info.cols.hope, hp);   // 진로 희망분야
       var t = texts[x.no]; if(t == null || t === "") return;
       if(x.has && !o.overwrite) return;
-      var el = rowEls[String(x.r)]; if(!el) return;
       setCell(info.doc, el, x.r, info.cols.text, t); done++;
       if(names && info.cols.name != null && names[x.no]) setCell(info.doc, el, x.r, info.cols.name, names[x.no]);
     });
