@@ -865,6 +865,16 @@ let recCtx = null;
 function callBtn(no, cls) {
   return HOME && window.TT_CLS && TT_CLS.canContact(HOME.id) ? `<button class="btn ${cls || 'btn-sm'}" data-act="contact" data-no="${no}" title="보호자에게 연락" aria-label="보호자에게 연락">📞<span class="${cls ? 'cbt' : ''}"> 보호자</span></button>` : '';
 }
+/* 조퇴 안내 문자: 조퇴증 문구를 이 기기 안에서 만들어, 우리 반 연락처 창(모·부·학생 고르기 → 문자 앱이 문구를 담아 열림)으로 넘깁니다. 번호·문구는 어디에도 보내지 않고 저장하지 않습니다. */
+function earlyText(st, d, r) {
+  const sc = TT.school.load(), p = r && r.p != null ? +r.p : null, when = p == null ? '' : p >= 8 ? ' 종례 시간에' : ` ${p}교시부터`;
+  const cls = [sc.name, HOME ? HOME.name : ''].filter(Boolean).join(' ');
+  return `[조퇴 안내] ${cls ? cls + ' ' : ''}${st.name} 학생이\n${mdk(d)}${when} 조퇴합니다.` + (r && r.r ? `\n사유: ${r.r}` : '') + `\n${[cls, sc.teacher ? '담임 ' + sc.teacher : '담임'].filter(Boolean).join(' ')} 드림`;
+}
+function earlyBtn(no, d, r) {
+  if (!HOME || !window.TT_CLS || !TT_CLS.canContact(HOME.id) || !stu(no)) return '';
+  return `<button class="btn btn-sm" data-act="early-sms" data-no="${no}" data-d="${esc(d)}" title="조퇴증 문구를 만들어 보호자·학생에게 문자" aria-label="조퇴 안내 문자 보내기">📨 조퇴 안내 문자</button>`;
+}
 function callLogs(st) {
   const L = HOME && window.TT_CLS ? TT_CLS.logs(HOME.id, st.no, st.name) : [];
   return L.length ? `<div class="log"><b class="small">📞 연락 ${L.length}건</b>${L.slice(0, 5).map(r => `<div class="small">${esc(TT_CLS.logLine(r))}</div>`).join('')}</div>` : '';
@@ -899,7 +909,7 @@ function recModal(no, d, quick) {
     <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="${isL ? '예: 병원 진료 후 등교' : '예: 복통으로 보건실 확인 후 조퇴'}">
     <div class="chips" style="margin-top:6px">${AT.REASON[t].map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${t === 'E' ? earlyBtn(no, d, r) : ''}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   }
   if (t === 'U') h += `<label class="f">무단지각 사유 <span class="muted small">(⚡ 지도에서 누른 기록 · 나이스: 미인정지각)</span></label><div class="chips">${REASONS.map(x => `<button type="button" class="chip" data-act="rec-reason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">늦은 교시 <span class="muted small">→ 나이스: ${esc(AT.cellText(r, d) || '조회')}</span></label>
@@ -1399,6 +1409,7 @@ const A = {
     const rows = S.gd.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).map(g => { const st = stu(g.sid) || {}; return [g.date, g.time || '', st.no, st.name, g.kind, g.how, g.memo || '']; });
     saveBlob('지도기록_' + today() + '.csv', csvBlob(['날짜', '시각', '번호', '이름', '지도 종류', '방법', '메모'], rows));
   },
+  'early-sms': t => { const st = stu(String(t.dataset.no)), d = t.dataset.d, r = rec(st && st.no, d); if (st && r) TT_CLS.contact({ no: st.no, name: st.name, text: earlyText(st, d, r) }); },
   'contact': t => { const st = stu(String(t.dataset.no)); if (st) TT_CLS.contact({ no: st.no, name: st.name }); },
   'counsel-new': t => counselModal(t.dataset.sid || ''),
   'counsel-edit': t => counselModal('', t.dataset.id),
