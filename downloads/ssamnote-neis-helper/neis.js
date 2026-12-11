@@ -99,7 +99,8 @@
     return !popOv().length;
   }
   const stack0 = (H, slots, y) => document.elementsFromPoint(H[slots[0]].x, y).slice(0, 5).map(e => String(e.className || e.tagName).split(' ')[0].slice(0, 18)).join('>');
-  async function chooseKind(name) {
+  const KORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
+  async function chooseKind(name, depth) {
     await closeOverlay();
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
@@ -125,6 +126,11 @@
     }
     it = find();
     for (let k = 0; k < 14 && !it; k++) { if (!(await nudge(100))) break; it = find(); }   // ② 아래로 내리며 찾기
+    if (!it && (depth || 0) < 3) {   // 나이스 목록은 '지금 고른 것'부터 아래로 보임 → 목표가 한참 아래면 중간 것을 먼저 골라 내려감
+      const ci = KORDER.indexOf(txt(b.el)), ti = KORDER.indexOf(name), vis2 = items().map(e => KORDER.indexOf(txt(e))).filter(n => n >= 0);
+      const mid = vis2.filter(n => n > ci && n < ti).sort((p, q) => q - p)[0];
+      if (ci >= 0 && ti > ci && mid != null) { press(all('*').filter(e => vis(e) && !b.el.contains(e) && txt(e) === KORDER[mid] && items().includes(e))[0]); await sleep(300); await closeOverlay(); return chooseKind(name, (depth || 0) + 1); }
+    }
     if (!it) {   // 목록이 밀리지 않으면 키보드(↑↓ + Enter)로 고름
       const ORDER = ['출석', '질병결석', '미인정결석', '기타결석', '출석인정결석', '질병지각', '미인정지각', '기타지각', '출석인정지각', '질병조퇴', '미인정조퇴', '기타조퇴', '출석인정조퇴', '질병결과', '미인정결과', '기타결과', '출석인정결과'];
       const j0 = ORDER.indexOf(name);
@@ -205,7 +211,8 @@
     [box, btn].forEach(e => { if (e) e.style.display = 'none'; });   // 넣는 동안 🦉 창은 숨기고 맨 위 가운데 작은 띠로만 진행 표시
     const bar = document.createElement('div'); bar.id = 'ssnBar'; bar.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483000;background:#2a3a52;color:#fff;font:700 13px/1 "Malgun Gothic",sans-serif;padding:8px 14px;border-radius:999px;pointer-events:none'; bar.textContent = '🦉 쌤 노트 출결 넣는 중…'; document.body.appendChild(bar);   // 🦉 창이 나이스 칸을 가리지 않게 (오른쪽 종례 칸)
     try {
-    for (const x of P.list) {
+    const list = P.list.slice().sort((p, q) => KORDER.indexOf(p.kind) - KORDER.indexOf(q.kind) || p.no - q.no);   // 출석 → 질병결석 → … 순서로 (목록이 위로 못 올라가서)
+    for (const x of list) {
       try {
         const H = FIND.columns(); const y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
         /* 나이스는 끝 칸 하나만 누르면 나머지가 저절로 채워짐: 결석=종례 · 지각=마지막 교시(조회만이면 조회) · 조퇴=첫 교시(종례만이면 종례) */
@@ -215,9 +222,11 @@
         const busy = range.filter(s => FIND.cellText(H[s].x, y));
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
         /* 출결구분을 고르고 끝 칸을 누름. 혹시 나이스가 [출결마감구분] 창을 열면 그 창에서 구분·종류·사유를 넣고 [적용] */
+        if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
         await chooseKind(x.kind);
         if (rsn) typeInto(rsn, x.reason || '');
         await closeOverlay();
+        if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) { press(cl); await sleep(400); } }
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
         const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
         const X = H[target].x, stack = document.elementsFromPoint(X, y).filter(e => !mine(e) && !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
