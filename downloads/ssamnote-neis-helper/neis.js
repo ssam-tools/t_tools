@@ -188,6 +188,15 @@
     });
   }
   /* ── 넣기 ── */
+  /* 나이스 [출결마감구분] 창 */
+  const dlg = () => all('[class*="cl-dialog"]').filter(e => vis(e) && /출결마감구분/.test(txt(e)))[0] || null;
+  async function dlgPick(D, label) {   // 라디오 이름(질병·미인정·기타·출석인정 / 지각·조퇴·결석)을 눌러 고름
+    const c = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === label);
+    if (!c.length) throw new Error('창에서 "' + label + '" 선택칸을 찾지 못했어요');
+    const e = c[0]; press(e); await sleep(150);
+    const chk = n => { let m = n; for (let i = 0; i < 3 && m; i++, m = m.parentElement) if (/checked|selected/.test(String(m.className)) || (m.querySelector && (m.querySelector('input:checked') || m.querySelector('[class*="cl-checked"]')))) return true; return false; };
+    if (!chk(e)) { press(e.parentElement); await sleep(150); }
+  }
   async function fill(P) {
     const ok = [], fail = [], log = [];
     const rsn = FIND.reasonBox();
@@ -200,23 +209,34 @@
         for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
         const busy = range.filter(s => FIND.cellText(H[s].x, y));
         if (busy.length) throw new Error('이미 값이 있는 칸이 있어 건너뜀 (' + busy.map(k => (k === 'hr' ? '조회' : k === 'end' ? '종례' : k + '교시') + ':' + FIND.cellText(H[k].x, y).slice(0, 4)).join(', ') + ')');
-        await chooseKind(x.kind);
-        if (rsn) typeInto(rsn, x.reason || '');
+        /* 출결구분은 '출석' 그대로 두고 끝 칸을 누르면 나이스가 [출결마감구분] 창을 엽니다 → 구분·종류 고르고 사유 적고 [적용] */
+        const kb = FIND.kindBox();
+        if (kb && kb.type === 'cl' && txt(kb.el) !== '출석') await chooseKind('출석');
         await closeOverlay();
-        if (all('[class*="cl-dialog"]').some(vis)) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
+        if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
+        const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
         const X = H[target].x, el = FIND.cellAt(X, y), gc = el && (el.closest('[role=gridcell]') || el);
         const stack = document.elementsFromPoint(X, y).filter(e => !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+        let D = null;
         const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
-        for (let t = 0; t < tries.length; t++) { tries[t](); await sleep(450); if (FIND.cellText(X, y)) break; }
+        for (let t = 0; t < tries.length && !D; t++) { tries[t](); for (let w = 0; w < 8 && !D; w++) { await sleep(150); D = dlg(); if (!D && FIND.cellText(X, y)) break; } if (FIND.cellText(X, y)) break; }
         if (gc) gc.classList.add('ssnHit');
-        await sleep(150);
+        if (D) {
+          try {
+            await dlgPick(D, mk[1]); await dlgPick(D, mk[2]);
+            const ri = Array.from(D.querySelectorAll('input')).filter(i => vis(i) && /text|^$/.test(i.type || ''))[0]; if (ri) typeInto(ri, x.reason || '');
+            await sleep(150);
+            const ap = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '적용')[0]; if (!ap) throw new Error('[적용] 단추를 찾지 못했어요');
+            press(ap); await sleep(500);
+          } catch (e2) { const cl = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw e2; }
+          if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw new Error('[적용] 뒤에도 창이 남아 있어요 — 구분·종류 선택이 안 된 듯해요'); }
+          await sleep(300);
+        }
         const got = FIND.cellText(X, y) && range.every(s => FIND.cellText(H[s].x, y));   // 다시 읽어 확인
         (got ? ok : fail).push(x.no); log.push([x.no, got ? '넣음' : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log);
     }
-    if (rsn) typeInto(rsn, '');
-    try { await chooseKind('출석'); } catch (e) {}
     const res = { date: P.date, ok, fail, at: Date.now() };
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
     if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
