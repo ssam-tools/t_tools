@@ -797,8 +797,10 @@ function renderNeis() {
     <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석)</p>` : `<div class="empty">이날은 출결 기록이 없어요 (모두 출석).</div>`;
   const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>
       <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>왼쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
-    : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 이 PC에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
-      <ol class="nzhow"><li><a href="../../downloads/ssamnote-neis-helper.zip" download>도우미 내려받기</a> → 압축 풀기</li><li>크롬 주소창 <b>chrome://extensions</b> (엣지는 edge://extensions) → 개발자 모드 켜기</li><li>[압축해제된 확장 프로그램을 로드합니다] → 푼 폴더 고르기 → 이 화면 새로 고침</li></ol>
+    : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 엣지에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
+      <p style="margin:6px 0"><a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/ldjmpkkciclbngnimejahggeohamilhi" target="_blank" rel="noopener">엣지에 설치하기 (무료)</a> <span class="small muted">설치한 뒤 이 화면을 새로 고침하세요</span></p>
+      <details class="small" style="margin:4px 0 0"><summary class="muted" style="cursor:pointer">크롬을 쓰시나요?</summary>
+      <ol class="nzhow"><li><a href="../../downloads/ssamnote-neis-helper.zip" download>도우미 내려받기</a> → 압축 풀기</li><li>주소창 <b>chrome://extensions</b> → 개발자 모드 켜기</li><li>[압축해제된 확장 프로그램을 로드합니다] → 푼 폴더 고르기 → 이 화면 새로 고침</li></ol></details>
       <p class="small muted" style="margin:4px 0 0">학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.</p>`;
   return `<div class="view">
     <div class="daybar"><button class="btn" data-act="dstep" data-s="-1" aria-label="이전 수업일">◀</button>
