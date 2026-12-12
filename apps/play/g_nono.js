@@ -245,6 +245,7 @@
     if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false, ["", o.credit ? CREDIT : ""]) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true, ["", o.credit ? CREDIT : ""]) : "")); }));
     var go = btn("🖨 만들어 인쇄", "primary", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); var oo = {}; for(k in o) oo[k] = o[k]; oo.seed = seedTxt ? Math.max(1, +seedTxt) : 0; go.disabled = true; build(oo, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
+    if(K.PRINT.write) foot.insertBefore(btn("✍️ 글씨 연습", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.write(); }), foot.firstChild.nextSibling);
     if(K.PRINT.event) foot.insertBefore(btn("📦 행사 꾸러미", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.event(); }), foot.firstChild.nextSibling);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }
