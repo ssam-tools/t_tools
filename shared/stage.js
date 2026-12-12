@@ -364,24 +364,75 @@
       + '<span class="r"><a class="stgBtn" href="apps/tardy/?tab=neis">나이스 미리보기</a>'
       + '<button type="button" class="stgBtn' + (done ? "" : " p") + '" data-stg="attdone">' + (done ? "✔ 출결 마침 (누르면 취소)" : "출결 끝났어요") + "</button></span></div>";
   }
+  /* v2.174 수업 중 지도: 우리 반 = 출결·결석계(tt_guide_v1.gd), 다른 반 = 학생 지도(tt_sguide_v1) — 학생 지도 화면과 같은 자리에 저장 */
+  var SG_KEY = "tt_sguide_v1", SG_KINDS = ["수업 태도", "과제", "준비물", "휴대폰", "생활", "교우관계", "칭찬👍", "기타"];
+  function gdHome(cx){ var h = homeCls(); return !!(h && cx && h.id === cx.id); }
+  function gdKindsFor(cx){ return gdHome(cx) ? gkinds() : SG_KINDS; }
+  function gdListFor(cx){ var td = vdS(), out = [];
+    if(gdHome(cx)){ gdToday().forEach(function(g){ out.push({id: g.id, no: String(g.sid), kind: g.kind}); }); return out; }
+    var s0 = TT.store.get(SG_KEY, null) || {}, c = (s0.c || {})[cx.id] || {};
+    (c.gd || []).forEach(function(g){ if(g.date === td) out.push({id: g.id, no: String(g.no), kind: g.kind}); });
+    return out;
+  }
+  function gdPutFor(cx, nos, kind, memo){
+    var td = vdS(), d = new Date(), tm = pad(d.getHours()) + ":" + pad(d.getMinutes()), ids = [], now = Date.now();
+    var gid = function(){ var id = now.toString(36) + Math.random().toString(36).slice(2, 6); ids.push(id); return id; };
+    if(gdHome(cx)) setGuide(function(G){ G.gd = Array.isArray(G.gd) ? G.gd : []; nos.forEach(function(no){ G.gd.push({id: gid(), sid: String(no), date: td, time: tm, kind: kind, how: "개별", memo: memo || "", grp: "", created: now}); }); });
+    else { var s0 = TT.store.get(SG_KEY, null) || {}; s0.v = 1; s0.c = s0.c || {}; var c = s0.c[cx.id] = s0.c[cx.id] || {gd: [], cs: []}; c.gd = Array.isArray(c.gd) ? c.gd : [];
+      nos.forEach(function(no){ c.gd.push({id: gid(), no: +no, date: td, time: tm, kind: kind, how: "개별", memo: memo || ""}); }); TT.store.set(SG_KEY, s0); }
+    return ids;
+  }
+  function gdDelFor(cx, ids){
+    if(gdHome(cx)){ setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return ids.indexOf(g.id) < 0; }); }); return; }
+    var s0 = TT.store.get(SG_KEY, null) || {}, c = (s0.c || {})[cx.id]; if(!c) return;
+    c.gd = (c.gd || []).filter(function(g){ return ids.indexOf(g.id) < 0; }); TT.store.set(SG_KEY, s0);
+  }
+  function lessonCc(M, b){ return b.c || +((S.pcls || {})[M.td + "|" + b.id] || 0); }          // 학급 번호 없는 수업(동아리·창체)은 보는 반을 골라 그 교시에 기억
+  function lessonCx(M, b){ var cc = lessonCc(M, b); return cc ? clsRoster(cc) : null; }
+  function autoSc(b, SC){                                                   // 시간표 과목명으로 장면 먼저 고르기 (눌러서 바꾸면 그 교시에 기억)
+    var s = String((b && b.subj) || ""), nm0 = /동아리|CA|클럽/i.test(s) ? "동아리" : /진로/.test(s) ? "진로 활동" : /자율|창체|창의적|학급회의|자치|행사/.test(s) ? "학교 행사" : /조회|종례|학급|담임/.test(s) ? "학급 생활" : "수업";
+    for(var i = 0; i < SC.length; i++) if(SC[i][0] === nm0) return i; return 0;
+  }
+  function lessonTool(cx, SC, sc, np, lt){                                   // v2.174 [📝 기록 | ⚡ 지도] — 학생을 한 번 고르면 둘 다 같은 화면에서
+    var lab = "", names = cx.students.filter(function(s){ return S.pick[s.no]; }).map(function(s){ return nm(s.name) || s.no + "번"; });
+    lab = names.length ? names.slice(0, 2).join(", ") + (names.length > 2 ? " 외 " + (names.length - 2) + "명" : "") : "";
+    var tabs = '<div class="stlTabs" role="tablist" aria-label="남길 것">'
+      + '<button type="button" role="tab" data-stg="lt" data-v="rec" aria-selected="' + (lt === "rec") + '">📝 기록</button>'
+      + '<button type="button" role="tab" data-stg="lt" data-v="gd" aria-selected="' + (lt === "gd") + '">⚡ 지도</button>'
+      + (np ? '<span class="stlWho">' + esc(lab) + ' <button type="button" class="stlClr" data-stg="pclear">비우기</button></span>' : '<span class="stlWho dim">학생을 눌러 주세요</span>') + "</div>";
+    var rec = '<div class="stlRec">' + '<div class="stgScn" role="group" aria-label="장면">' + SC.map(function(x, i){ return '<button type="button" class="stgChip' + (i === sc ? " on" : "") + '" data-stg="sc" data-i="' + i + '" aria-pressed="' + (i === sc) + '">' + esc(x[0]) + "</button>"; }).join("") + "</div>"
+      + kwRows(SC, sc)
+      + '<div class="stlFoot"><span class="stgCnt">' + (np ? "<b>" + np + "</b>명" : "") + (S.kw.length ? " · 한 일 " + S.kw.length + "개" : "") + '</span><span class="r">' + (SC[sc] && SC[sc][3] && SC[sc][3].length > 1 ? '<button type="button" class="stgChip' + (S.chg ? " on" : "") + '" data-stg="chg" aria-pressed="' + !!S.chg + '" title="전보다 나아진 모습일 때만 누르세요">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button> " : "") + '<button type="button" class="stgBtn p" data-stg="save"' + (np && S.kw.length ? "" : " disabled") + ">" + (view().rel === "today" ? "저장" : md(vdS()) + " 기록으로 저장") + "</button></span></div></div>";
+    var K = gdKindsFor(cx), cnt = gdListFor(cx).length;
+    var gd = '<div class="stlGd"><div class="stgScn" role="group" aria-label="지도 종류">' + K.map(function(k, i){ var lock = /교우/.test(k);
+        return '<button type="button" class="stgChip' + (lock ? " lock" : "") + '" data-stg="lgd" data-i="' + i + '">' + (lock ? "🔒 " : "") + esc(k) + "</button>"; }).join("") + "</div>"
+      + '<p class="stlNote">' + (np ? "누르면 선택한 학생에게 바로 저장 · 길게 누르면 한 줄 메모" : "먼저 학생을 눌러요 · 누르면 바로 저장돼요") + "</p>"
+      + '<div class="stlFoot"><span class="stgCnt">오늘 이 반 지도 <b>' + cnt + '</b>건' + (gdHome(cx) ? "" : " · 교과 반(학생 지도 화면에서 봐요)") + '</span><span class="r"><small class="stgNote">🔒 교우관계는 생기부로 올라가지 않아요</small></span></div></div>';
+    return '<div class="stlTool" data-lt="' + lt + '">' + tabs + rec + gd + "</div>";
+  }
   function paneLesson(M, b){
-    var cx = b.c ? clsRoster(b.c) : null, td = M.td;
+    var td = M.td, key = td + "|" + b.id, cc = lessonCc(M, b), cx = cc ? clsRoster(cc) : null;
     var title = b.label + " · " + (b.cls || "") + (b.subj ? " " + b.subj : "");
-    if(!b.c) return head("class", title) + '<div class="stgEmpty"><p>학급 번호가 없는 수업이라 학생 기록은 쓰지 않아요.</p></div>';
-    if(!cx) return head("class", title) + '<div class="stgEmpty"><p>' + esc(b.cls) + " 명단이 명렬표에 없어요.</p>" + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
-    var SC = scenes(), N = TT.notes, sc = Math.min(S.sc, SC.length - 1), cnt = N.count();
+    if(!cc){                                                              // 동아리·창체처럼 학급 번호가 없는 수업: 어느 반을 볼지 한 번 고름
+      var cl = []; try{ cl = TT.roster.classes().filter(function(x){ return x.students && x.students.length; }); }catch(e){}
+      if(!cl.length) return head("class", title) + '<div class="stgEmpty"><p>학급 명렬표를 넣으면 이 시간에 학생 기록·지도를 남길 수 있어요.</p>' + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
+      return head("class", title) + '<p class="stgHint">어느 반 학생을 볼까요? 한 번 고르면 이 시간 동안 기억해요.</p><div class="stgScn" role="group" aria-label="반 고르기">' + cl.map(function(x){ return '<button type="button" class="stgChip" data-stg="pcls" data-c="' + (+x.grade * 100 + +x.cls) + '">' + esc(x.grade + "-" + x.cls) + "</button>"; }).join("") + "</div>";
+    }
+    if(!cx) return head("class", title) + '<div class="stgEmpty"><p>' + esc(b.cls || lbl(cc)) + " 명단이 명렬표에 없어요.</p>" + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
+    var SC = scenes(), N = TT.notes;
+    if(SC.length && S.scKey !== key){ S.scKey = key; S.sc = autoSc(b, SC); S.kw = []; S.gr = 0; S.chg = 0; }
+    var sc = Math.min(S.sc, SC.length - 1), cnt = N.count();
     var sts = cx.students.slice().sort(function(a, b2){ return a.no - b2.no; });
-    var tiles = sts.map(function(s){ var k = N.key(cx, s), n = cnt[k] || 0, on = !!S.pick[s.no];
-      return '<button type="button" class="stgSt' + (on ? " on" : "") + '" data-stg="pick" data-no="' + s.no + '" aria-pressed="' + on + '" title="기록 ' + n + '건"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (n ? "<u>" + n + "</u>" : "") + "</button>"; }).join("");
-    var np = Object.keys(S.pick).length;
+    var gdN = {}; gdListFor(cx).forEach(function(g){ gdN[g.no] = (gdN[g.no] || 0) + 1; });
+    var tiles = sts.map(function(s){ var k = N.key(cx, s), n = cnt[k] || 0, on = !!S.pick[s.no], g = gdN[String(s.no)] || 0;
+      return '<button type="button" class="stgSt' + (on ? " on" : "") + '" data-stg="pick" data-no="' + s.no + '" aria-pressed="' + on + '" title="기록 ' + n + "건" + (g ? " · 지도 " + g + "건" : "") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (n ? "<u>" + n + "</u>" : "") + (g ? '<s class="stlGz">⚡</s>' : "") + "</button>"; }).join("");
+    var np = Object.keys(S.pick).length, lt = S.lt === "gd" ? "gd" : "rec";
     var rec = [];
     try{ rec = N.load().recs.filter(function(r){ return r.date === td && r.k.indexOf(cx.grade + "-" + cx.cls + "-") === 0; }).sort(function(a, b2){ return b2.at - a.at; }).slice(0, 3); }catch(e){}
     return head("class", title, cx.students.length + "명" + (view().rel === "today" ? "" : " · " + mdw(td) + " 기록"), '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
-      + '<p class="stgHint">' + (view().rel === "today" ? "눈에 띈 학생을 누르고, 장면과 한 일을 고르면 1분 안에 저장돼요." : mdw(td) + " 수업의 기록으로 저장돼요. 눈에 띈 학생을 누르고, 장면과 한 일을 골라요.") + '</p>'
-      + '<div class="stgGrid' + dens(sts.length) + '">' + tiles + "</div>"
-      + '<div class="stgScn" role="group" aria-label="장면">' + SC.map(function(x, i){ return '<button type="button" class="stgChip' + (i === sc ? " on" : "") + '" data-stg="sc" data-i="' + i + '" aria-pressed="' + (i === sc) + '">' + esc(x[0]) + "</button>"; }).join("") + "</div>"
-      + kwRows(SC, sc)
-      + '<div class="stgFoot"><span class="stgCnt">' + (np ? "<b>" + np + "</b>명 선택" : "학생을 골라 주세요") + (S.kw.length ? " · 한 일 " + S.kw.length + "개" : "") + '</span><span class="r">' + (SC[sc] && SC[sc][3] && SC[sc][3].length > 1 ? '<button type="button" class="stgChip' + (S.chg ? " on" : "") + '" data-stg="chg" aria-pressed="' + !!S.chg + '" title="전보다 나아진 모습일 때만 누르세요">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button> " : "") + '<button type="button" class="stgBtn p" data-stg="save"' + (np && S.kw.length ? "" : " disabled") + ">" + (view().rel === "today" ? "저장" : md(td) + " 기록으로 저장") + "</button></span></div>"
+      + '<p class="stgHint">' + (view().rel === "today" ? "눈에 띈 학생을 누르고, 📝 기록이나 ⚡ 지도를 남겨요." : mdw(td) + " 수업의 기록·지도로 저장돼요. 학생을 누르고 남겨요.") + '</p>'
+      + '<div class="stgGrid' + (phoneWanted() ? dens(sts.length) : sts.length > 18 ? " d2" : sts.length > 12 ? " d1" : "") + '">' + tiles + "</div>"   // PC: 아래 기록·지도 칸이 한 화면에 들어오게 칸을 조금 줄임
+      + lessonTool(cx, SC, sc, np, lt)
       + (rec.length ? '<div class="stgRec"><span class="k">' + (view().rel === "today" ? "오늘" : md(td)) + ' 이 반 기록</span>' + rec.map(function(r){ return "<p><b>" + esc(nm(r.n) || r.k.split("-")[2] + "번") + "</b> " + esc(String(r.text).slice(0, 38)) + "</p>"; }).join("") + "</div>" : "");
   }
   function pane30(M, b, H){                                             // 공강 회수실
@@ -623,7 +674,7 @@
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";
     if(phoneWanted()){                                                  // v2.169 휴대폰: 시간 띠 + 쌤비 한 줄 + 그 시간 화면 하나 + 아래 단추 줄
       var po = V.rel === "today" ? brief(M, b, H, B, P) : briefDay(V, M, b, H);
-      html = '<div class="stg stgM' + (barHasAdd(V, mode) ? " stgBarAdd" : "") + '" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgMd">' + dnHTML() + '</div><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
+      html = '<div class="stg stgM' + (barHasAdd(V, mode) ? " stgBarAdd" : "") + '"' + (mode === "les" && V.rel !== "future" && Object.keys(S.pick).length ? ' data-sheet="1"' : "") + ' data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '"><div class="stgMd">' + dnHTML() + '</div><div class="stgTlW">' + tl + "</div>" + phLine(po, mode, V)
         + '<section class="stgW" aria-label="업무 화면">' + work + "</section>" + phBar(M, b, mode, V) + "</div>";
     }
     if(S.last === html && host.firstChild){ syncTop(host); return; }
@@ -638,13 +689,14 @@
     return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
   }
   function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
-  function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end")) && mode !== "post"; }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김
+  function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end")) && !(V.rel === "past" && mode === "les") && mode !== "post"; }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김
   function phBar(M, b, mode, V){
     var td = V.rel === "today", G = guide(), done = !!(G && G.meta && G.meta[V.vd] && G.meta[V.vd].d), J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null;
+    if(mode === "les" && V.rel !== "future" && Object.keys(S.pick).length) return "";   // v2.174 학생을 고르면 아래 시트(기록·지도)가 이 줄을 대신해요
     var h = '<div class="stgBar" role="toolbar" aria-label="지금 할 일 단추">' + phBb("pcon", "phone", "연락처");
-    if(td && mode === "les"){ var np = Object.keys(S.pick).length, ok = np && S.kw.length;
-      h += phBb("prem", "remote", "리모컨") + '<a class="stgBb ic" href="apps/journal/" aria-label="진도 기록" title="진도 기록">' + ic("notebook", 22) + "</a>"
-        + '<button type="button" class="stgBb p" data-stg="save"' + (ok ? "" : " disabled") + ">" + ic("check", 20) + "<span>" + (ok ? np + "명 기록 저장" : "기록 저장") + "</span></button>"; }
+    if(mode === "les" && V.rel !== "future"){
+      h += (td ? phBb("prem", "remote", "리모컨") : "")
+        + '<a class="stgBb p" href="apps/journal/">' + ic("notebook", 20) + "<span>진도 기록</span></a>"; }
     else if(td && mode === "hr") h += phBb("attdone", "check", done ? "출결 마침 ✓" : "출결 끝났어요", done ? "" : "p");
     else if(td && mode === "end") h += phBb("prem", "school", "교실 화면 리모컨", "p");
     else h += phBb("add", "plus", "할 일 적기", "p");
@@ -739,6 +791,27 @@
     bg.addEventListener("click", function(e){ if(e.target === bg) done(false); var b = e.target.closest("[data-pp]"); if(!b) return; done(b.getAttribute("data-pp") === "ok"); });
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter") done(true); if(e.key === "Escape") done(false); });
   }
+  function lgdCtx(){ var C = curState(); if(!C.b || C.V.rel === "future") return null; var cx = lessonCx(C.M, C.b); return cx ? {cx: cx} : null; }
+  function lgdSave(i, memo){                                              // v2.174 수업 중 ⚡ 지도: 학생을 먼저 골라 두고 종류 칩 1탭 = 바로 저장 (고른 학생은 그대로 둬서 이어서 기록도 남겨요)
+    var X = lgdCtx(); if(!X) return; var cx = X.cx, kind = gdKindsFor(cx)[i]; if(!kind) return;
+    var picked = cx.students.filter(function(s){ return S.pick[s.no]; }); if(!picked.length){ TT.ui.toast("학생을 먼저 눌러 주세요"); return; }
+    var ids = gdPutFor(cx, picked.map(function(s){ return String(s.no); }), kind, memo);
+    var who = picked.length === 1 ? (nm(picked[0].name) || picked[0].no + "번") : picked.length + "명";
+    TT.ui.toast(who + " · " + kind.replace("👍", "") + " 지도" + (memo ? " (메모)" : "") + " 기록", function(){ gdDelFor(cx, ids); refresh(); });
+    refresh();
+  }
+  var lPress = null;
+  document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' [data-stg="lgd"]'); if(!b) return; S.lLong = false; clearTimeout(lPress); lPress = setTimeout(function(){ S.lLong = true; var i = +b.getAttribute("data-i"), X = lgdCtx(); if(!X || !Object.keys(S.pick).length) return; lgdMemo(gdKindsFor(X.cx)[i], function(v){ lgdSave(i, v); }); }, 550); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(lPress); }, true); });
+  function lgdMemo(kind, cb){
+    var bg = document.createElement("div"); bg.className = "stgPopBg"; document.body.appendChild(bg);
+    bg.innerHTML = '<div class="stgPop" role="dialog" aria-modal="true" aria-label="지도 메모"><div class="hd"><div><h3>⚡ ' + esc(kind.replace("👍", "")) + ' 지도</h3><div class="sub">한 줄 메모와 함께 기록</div></div></div>'
+      + '<input type="text" data-pp="m" maxlength="120" placeholder="예: 수업 중 휴대폰 사용, 보관함에 맡김"><div class="ft"><button type="button" class="stgBtn" data-pp="x">취소</button><button type="button" class="stgBtn p" data-pp="ok">저장</button></div></div>';
+    var inp = bg.querySelector("input"); inp.focus();
+    function done(save){ var v = inp.value.trim(); bg.remove(); if(save) cb(v); }
+    bg.addEventListener("click", function(e){ if(e.target === bg) done(false); var b = e.target.closest("[data-pp]"); if(!b) return; done(b.getAttribute("data-pp") === "ok"); });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") done(true); if(e.key === "Escape") done(false); });
+  }
   var gPress = null;
   document.addEventListener("pointerdown", function(e){ var b = e.target.closest && e.target.closest(HOSTSEL0 + ' [data-stg="gd"]'); if(!b) return; S.gLong = false; clearTimeout(gPress); gPress = setTimeout(function(){ S.gLong = true; gdMemo(b.getAttribute("data-no")); }, 550); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(){ clearTimeout(gPress); }, true); });
@@ -788,6 +861,10 @@
     if(k === "pcon"){ if(window.TT_STAGEM) TT_STAGEM.contacts(); return; }
     if(k === "prem"){ if(window.TT_STAGEM) TT_STAGEM.remote(); return; }
     if(k === "gk"){ S.gk = el.getAttribute("data-k"); refresh(); return; }
+    if(k === "lt"){ S.lt = el.getAttribute("data-v") === "gd" ? "gd" : "rec"; refresh(); return; }
+    if(k === "pclear"){ S.pick = {}; refresh(); return; }
+    if(k === "pcls"){ var C5 = curState(); if(C5.b){ S.pcls = S.pcls || {}; S.pcls[C5.M.td + "|" + C5.b.id] = +el.getAttribute("data-c"); S.pick = {}; S.kw = []; S.scKey = ""; } refresh(); return; }
+    if(k === "lgd"){ if(S.lLong){ S.lLong = false; return; } lgdSave(+el.getAttribute("data-i"), ""); return; }
     if(k === "gdm"){ var gno = el.getAttribute("data-no"), gl = gdToday().filter(function(g){ return String(g.sid) === String(gno); }), gl0 = gl[gl.length - 1]; S.gLong = false; if(!gl0) return;
       setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return g.id !== gl0.id; }); });
       TT.ui.toast(gno + "번 " + String(gl0.kind).replace("👍", "") + " 지도 기록 하나를 지웠어요", function(){ setGuide(function(G){ G.gd = Array.isArray(G.gd) ? G.gd : []; G.gd.push(gl0); }); refresh(); }); refresh(); return; }
@@ -823,10 +900,10 @@
     if(k === "sc"){ S.sc = i; S.kw = []; S.gr = 0; S.chg = 0; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
     if(k === "kw"){ var w = el.getAttribute("data-w"), q2 = S.kw.indexOf(w); if(q2 >= 0) S.kw.splice(q2, 1); else S.kw.push(w); S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
     if(k === "save"){
-      var C4 = curState(), bb = C4.b; if(!bb || !bb.c || C4.V.rel === "future") return;
-      var cx = clsRoster(bb.c), SC = scenes(), N = TT.notes; if(!cx || !SC[S.sc] || !S.kw.length) return;
+      var C4 = curState(), bb = C4.b; if(!bb || C4.V.rel === "future") return;
+      var cx = lessonCx(C4.M, bb), SC = scenes(), N = TT.notes; if(!cx) return; if(!cx || !SC[S.sc] || !S.kw.length) return;
       var picked = cx.students.filter(function(s){ return S.pick[s.no]; }); if(!picked.length) return;
-      var text = SC[S.sc][0] + ": " + S.kw.join(", "), les = SC[S.sc][1] === "subj" && N.lessonNow ? N.lessonNow(bb.c) : ""; if(les) text = "[" + les + "] " + text;
+      var text = SC[S.sc][0] + ": " + S.kw.join(", "), les = SC[S.sc][1] === "subj" && N.lessonNow ? N.lessonNow(lessonCc(C4.M, bb)) : ""; if(les) text = "[" + les + "] " + text;
       picked.forEach(function(s){ N.add({k: N.key(cx, s), n: s.name, date: td, area: SC[S.sc][1], src: "1분 기록", text: text, sc: SC[S.sc][0], kw: S.kw.slice(), chg: S.chg ? 1 : 0}); });
       TT.ui.toast(picked.length === 1 ? (nm(picked[0].name) || picked[0].no + "번") + " 기록을 저장했어요." : picked.length + "명에게 같은 기록을 저장했어요.");
       S.pick = {}; S.kw = []; S.chg = 0; S.last = ""; window.dispatchEvent(new CustomEvent("tt-notes-change")); window.dispatchEvent(new Event("tt-home-change")); return;
