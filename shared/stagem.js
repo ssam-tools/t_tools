@@ -50,7 +50,7 @@
   function rows(){
     var q = st.q.trim(), dq = digits(q), num = /^[\d\s\-]+$/.test(q) && dq.length >= 4, R = [], lk = [], ql = q.toLowerCase();
     var cr = window.TT_CLS ? TT_CLS.rows(st.no ? "" : q) : null;
-    if(cr){ cr.forEach(function(x){ if(st.no && String(x.no) !== String(st.no)) return; R.push({src: "class", id: x.id, no: parseInt(x.no, 10) || 0, grp: "우리 반", name: (x.no ? x.no + "번 " : "") + x.name, sub: x.role, call: true}); }); }
+    if(cr){ cr.forEach(function(x){ if(st.no && String(x.no) !== String(st.no)) return; R.push({src: "class", id: x.id, star: !!x.star, no: parseInt(x.no, 10) || 0, grp: "우리 반", name: (x.no ? x.no + "번 " : "") + x.name, sub: x.role, call: true}); }); }
     else lk.push("class");
     var sd = window.TT_SAFE ? TT_SAFE.data() : null;
     if(sd){ sd.ppl.forEach(function(x){ var can = x.ok && x.phone, h = [x.name, x.dept].join(" ").toLowerCase();
@@ -59,7 +59,7 @@
     else lk.push("staff");
     if(extOk() && window.TT_LIBD && TT_LIBD.extCached){ TT_LIBD.extCached().forEach(function(x, i){ if(st.no) return; if(q && [x.t, x.n, x.d, x.m].join(" ").toLowerCase().indexOf(ql) < 0) return;
       R.push({src: "ext", id: String(i), grp: "내선", name: x.n || "", sub: [x.d, x.m, x.t].filter(Boolean).join(" · "), call: digits(x.t).length >= 8}); }); }
-    var P = pins(); R.forEach(function(x){ x.key = x.src === "class" ? "" : x.src + "|" + x.name; x.star = !!x.key && P.star.indexOf(x.key) >= 0; x.rec = x.key ? P.rec.indexOf(x.key) : -1; });
+    var P = pins(); R.forEach(function(x){ x.key = x.src === "class" ? "" : x.src + "|" + x.name; x.star = x.src === "class" ? !!x.star : !!x.key && P.star.indexOf(x.key) >= 0; x.rec = x.key ? P.rec.indexOf(x.key) : -1; });
     R.sort(function(a, b){ return (b.star ? 1 : 0) - (a.star ? 1 : 0) || (a.src === "class" ? -1 : 0) - (b.src === "class" ? -1 : 0) || (a.src === "class" && b.src === "class" ? (a.no || 1e9) - (b.no || 1e9) : 0) || a.name.localeCompare(b.name, "ko"); });
     return {R: R, lk: lk};
   }
@@ -89,7 +89,7 @@
       if(st.f === "star") R.sort(function(a, b){ return 0; });
       h += '<div class="stmxL">' + (R.length ? R.map(function(x, i){
         return '<div class="stmxR" data-i="' + i + '" data-src="' + x.src + '" data-id="' + esc(x.id) + '"' + (x.key ? ' data-key="' + esc(x.key) + '"' : "") + ">"
-          + (x.key ? '<button type="button" class="stmxS' + (x.star ? " on" : "") + '" data-ca="star" aria-label="' + esc(x.name) + ' 자주 연락' + '" aria-pressed="' + x.star + '">' + ic("star", 16) + "</button>" : "")
+          + (x.key || x.src === "class" ? '<button type="button" class="stmxS' + (x.star ? " on" : "") + '" data-ca="star" aria-label="' + esc(x.name) + ' 자주 연락' + '" aria-pressed="' + x.star + '">' + ic("star", 16) + "</button>" : "")
           + '<span class="n"><b>' + esc(x.name) + "</b><small>" + esc(x.sub) + "</small></span>"
           + (x.call ? '<button type="button" class="a t" data-ca="tel" aria-label="' + esc(x.name) + ' 전화">' + ic("phone", 20) + '</button><button type="button" class="a" data-ca="sms" aria-label="' + esc(x.name) + ' 문자">' + ic("mail", 20) + "</button>" : "") + "</div>";
       }).join("") : '<p class="stmxN">' + (st.q || st.no ? "찾는 사람이 없어요." : "열린 목록이 아직 없어요.") + "</p>") + "</div>";
@@ -122,6 +122,7 @@
     if(a === "clrno"){ st.no = ""; drawContacts(); return; }
     var row = ca.closest(".stmxR"); if(!row) return;
     var src = row.getAttribute("data-src"), id = row.getAttribute("data-id"), key = row.getAttribute("data-key");
+    if(a === "star" && src === "class"){ if(window.TT_CLS) TT_CLS.starToggle(id); drawContacts(); return; }
     if(a === "star"){ var o = pins(), i = o.star.indexOf(key); if(i >= 0) o.star.splice(i, 1); else o.star.push(key); pinSave(o); drawContacts(); return; }
     if(a === "tel" || a === "sms"){
       if(key){ var o2 = pins(); o2.rec = [key].concat(o2.rec.filter(function(z){ return z !== key; })).slice(0, 8); pinSave(o2); }
