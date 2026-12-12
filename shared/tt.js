@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.172.3";
+  var VERSION = "2.173.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -942,13 +942,16 @@ var TT = (function(){
       J.records.forEach(function(r){
         var jid = "j" + r.cls + "-" + r.id + "-" + r.ts; live[jid] = 1;
         if(have[jid] || skip[jid]) return;
-        var tags = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) < 0; }), inn = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) >= 0; });
+        var CHGTAG = "🌱 전보다 나아짐", chg = (r.tags || []).indexOf(CHGTAG) >= 0;
+        var tags = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) < 0 && t !== CHGTAG; }), inn = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) >= 0; });
         var memo = inn.length ? "" : r.text || "";
         if(!tags.length && !memo) return;
         var g = Math.floor(r.cls / 100), c = r.cls % 100, cc = cl.filter(function(x){ return +x.grade === g && +x.cls === c; })[0];
         var st = cc ? cc.students.filter(function(x){ return +x.no === +r.no; })[0] : null;
         var text = (r.les ? "[" + r.les + "] " : "") + tags.join(", ") + (memo ? (tags.length ? " — " : "") + memo : "") + (r.star ? " ⭐" : "");
-        d.recs.push({id: uid(), jid: jid, k: g + "-" + c + "-" + r.no, n: st ? st.name : "", date: r.date, area: "subj", src: "수업 기록장", text: text.slice(0, 1000), at: r.ts || Date.now()});
+        var nr = {id: uid(), jid: jid, k: g + "-" + c + "-" + r.no, n: st ? st.name : "", date: r.date, area: "subj", src: "수업 기록장", text: text.slice(0, 1000), at: r.ts || Date.now()};
+        if(chg && !inn.length) nr.chg = 1;
+        d.recs.push(nr);
         changed = true;
       });
       var before = d.recs.length;
@@ -973,6 +976,7 @@ var TT = (function(){
         var d = load(), r = {id: uid(), k: o.k, n: o.n || "", date: o.date || ymd(), area: o.area || "etc", src: o.src || "", text: String(o.text || "").trim().slice(0, 1000), at: Date.now()};
         if(o.sc) r.sc = String(o.sc);
         if(o.kw && o.kw.length) r.kw = o.kw.slice(0, 12);
+        if(o.chg) r.chg = 1;   // 🌱 전보다 나아짐 표시
         if(o.recall) r.recall = 1;   // 🔎 관찰 떠올리기 (날짜 = 입력일)
         if(!r.k || !r.text) return null;
         d.recs.push(r); save(d); return r;
@@ -1004,7 +1008,9 @@ var TT = (function(){
   })();
   function withUI(fn){
     if(TT.notesUI) return fn();
-    var s = document.createElement("script"); s.src = BASE + "shared/notes.js"; s.onload = fn; document.head.appendChild(s);
+    var go = function(){ var s = document.createElement("script"); s.src = BASE + "shared/notes.js"; s.onload = fn; document.head.appendChild(s); };
+    if(window.TTKW) return go();
+    var k = document.createElement("script"); k.src = BASE + "shared/kwbank.js"; k.onload = go; k.onerror = go; document.head.appendChild(k);   // 낱말 목록 먼저
   }
 
   /* ---------- 학생 사진 (명렬표에서만 보임) ----------

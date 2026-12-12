@@ -270,6 +270,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 <div id="toast" role="status" hidden></div>
 
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/kwbank.js"></script><!-- 잘한 행동 낱말(생기부 후보) -->
 <script src="../../shared/guidelogic.js"></script>
 <script src="../../shared/attkind.js"></script>
 <script src="../../shared/clsbook.js"></script>
@@ -294,6 +295,11 @@ const CONFIRM = ['가정방문', '학부모와의 통화', '기타 증빙서류'
 /* 보완 2단계 (v1.5.0): 빠른 지도 — 지도 종류를 고르고 학생을 누르면 바로 기록 (S.gd) */
 const GKINDS = ['생활', '학습', '복장', '휴대폰', '교우관계', '진로', '칭찬👍', '기타'];
 const GHOW = ['개별', '집단', '전화', '학부모'];
+/* 🔒 지도(내부 기록, 생기부에 안 감) ↔ 🌟 잘한 행동(칭찬: 낱말을 골라 📌 눌러야 행동특성 근거로 올라감). 교우관계는 올릴 수 없음 */
+const isPraise = k => String(k || '').indexOf('칭찬') >= 0;
+const isPeer = k => String(k || '').indexOf('교우') >= 0;
+const GOODW = () => (window.TTKW && TTKW.GOOD) || ['맡은 일을 꾸준히 함', '약속을 지킴', '친구를 챙김', '먼저 나서서 도움', '주변을 정리함', '갈등을 중재함', '먼저 인사함', '의견을 제안함'];
+const AFTER = [['better', '달라짐'], ['same', '비슷'], ['more', '더 필요']];
 const GLU = '무단지각';   // ⚡ 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스: 미인정지각)
 const gkinds = () => (Array.isArray(S.settings.gkinds) && S.settings.gkinds.length ? S.settings.gkinds : GKINDS);
 const DEFAULT_HOL = {
@@ -659,6 +665,7 @@ function renderGuide() {
       <input type="date" data-chg="gpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="gstep" data-s="1" aria-label="다음날">▶</button><button class="btn" data-act="gtoday">오늘</button></div>
     <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}">⏰ ${GLU}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
+    <p class="small muted" style="margin:0;flex:none">🔒 지도 기록은 생기부에 가지 않아요 · 🌟 <b>칭찬</b>은 길게 눌러 낱말을 붙이고 [기록 보기]에서 📌 를 누르면 행동특성 근거가 돼요</p>
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
     <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${guideSide()}</div>
@@ -697,9 +704,17 @@ function gMemoModal(sid) {
     <p class="small muted">${g ? '이날 마지막 지도(' + esc(g.kind) + ')에 메모를 붙입니다.' : '지금 고른 [' + esc(view.gk) + '] 지도로 새로 기록하고 메모를 붙입니다.'}</p>
     <input type="hidden" id="g-sid" value="${esc(sid)}"><input type="hidden" id="g-id" value="${esc(g ? g.id : '')}">
     <input type="text" id="g-memo" maxlength="120" value="${esc(g ? g.memo : '')}" placeholder="예: 수업 중 휴대폰 사용, 보관함에 맡김">
+    ${isPraise(g ? g.kind : view.gk) ? `<p class="small muted" style="margin:10px 0 4px">🌟 잘한 행동 (본 것만 · 행동특성 근거로 올릴 때 쓰여요)</p><div class="chips" id="g-words">${GOODW().map(w => `<button type="button" class="chip" data-act="g-word" data-w="${esc(w)}" aria-pressed="${!!(g && (g.kw || []).indexOf(w) >= 0)}">${esc(w)}</button>`).join('')}</div>` : ''}
     <div class="row spread" style="margin-top:12px"><button class="btn" data-act="g-counsel" data-id="${esc(g ? g.id : '')}" ${g ? '' : 'disabled'}>상담일지로 자세히 쓰기</button>
       <span class="row"><button class="btn" data-act="close">취소</button><button class="btn btn-primary" data-act="g-memo-save">저장</button></span></div>`);
   setTimeout(() => { const i = $('#g-memo'); if (i) i.focus(); }, 30);
+}
+/* 지도 기록 한 줄의 생기부 연결 단추: 칭찬 → 📌 행특 근거로 / 그 밖 지도 → 이후 확인(달라짐이면 📌) / 교우관계는 내부 기록만 */
+function gTrack(g) {
+  if (isPeer(g.kind)) return '<span class="small muted" title="교우 관계는 생기부로 올리지 않습니다">🔒 내부</span>';
+  const pin = g.pin ? `<button class="btn btn-sm btn-primary" data-act="g-pin" data-id="${g.id}" title="누르면 행동특성 근거에서 뺍니다">📌 올림 ✓</button>` : `<button class="btn btn-sm" data-act="g-pin" data-id="${g.id}">📌 행특 근거로</button>`;
+  if (isPraise(g.kind)) return pin;
+  return `<span class="chips" title="지도 뒤 달라졌는지 한 번 눌러 남겨요">${AFTER.map(a => `<button class="chip" data-act="g-after" data-id="${g.id}" data-a="${a[0]}" aria-pressed="${g.after === a[0]}">${a[1]}</button>`).join('')}</span>` + (g.after === 'better' ? pin : '');
 }
 function gListModal() {
   const d = view.gdate, mon = today().slice(0, 7);
@@ -709,8 +724,8 @@ function gListModal() {
   openModal(`<div class="head"><h2 style="margin:0">⚡ 지도 기록 · ${esc(mdk(d))}</h2><button class="btn btn-sm" data-act="close">닫기</button></div>
     <p class="small muted">이번 달: ${Object.keys(cnt).map(k => esc(k) + ' ' + cnt[k]).join(' · ') || '없음'}</p>
     ${rp.length ? `<div class="card" style="border-color:var(--alert)"><b>⚠ 상담 권장</b> <span class="small">(30일 안 같은 지도 3번 이상)</span><br>${rp.map(r => `${esc(nm(stu(r.sid)))} · ${esc(r.kind)} ${r.n}번 <button class="btn btn-sm" data-act="counsel-new" data-sid="${esc(r.sid)}">상담일지</button>`).join('<br>')}</div>` : ''}
-    <div class="stack" style="gap:6px;max-height:50vh;overflow:auto">${rows.length ? rows.map(g => `<div class="row spread log" style="padding:6px 10px"><span><b>${esc(nm(stu(g.sid)))}</b> <span class="pill">${esc(g.kind)}</span> <span class="small muted">${esc(g.how)}${g.time ? ' · ' + g.time : ''}${g.grp ? ' · 묶음' : ''}</span>${g.memo ? '<br><span class="small">' + esc(g.memo) + '</span>' : ''}</span>
-      <span class="row"><button class="btn btn-sm" data-act="g-counsel" data-id="${g.id}">상담일지로</button><button class="btn btn-sm btn-danger" data-act="g-del" data-id="${g.id}">지우기</button></span></div>`).join('') : '<p class="muted">이날 지도 기록이 없습니다.</p>'}</div>`, true);
+    <div class="stack" style="gap:6px;max-height:50vh;overflow:auto">${rows.length ? rows.map(g => `<div class="row spread log" style="padding:6px 10px"><span><b>${esc(nm(stu(g.sid)))}</b> <span class="pill">${esc(g.kind)}</span> <span class="small muted">${esc(g.how)}${g.time ? ' · ' + g.time : ''}${g.grp ? ' · 묶음' : ''}</span>${(g.kw || []).length ? '<br><span class="small">🌟 ' + esc(g.kw.join(', ')) + '</span>' : ''}${g.memo ? '<br><span class="small">' + esc(g.memo) + '</span>' : ''}</span>
+      <span class="row">${gTrack(g)}<button class="btn btn-sm" data-act="g-counsel" data-id="${g.id}">상담일지로</button><button class="btn btn-sm btn-danger" data-act="g-del" data-id="${g.id}">지우기</button></span></div>`).join('') : '<p class="muted">이날 지도 기록이 없습니다.</p>'}</div>`, true);
 }
 
 /* ---------- 결석신고서: 이어진 결석을 한 건으로 묶기 ---------- */
@@ -1394,12 +1409,24 @@ const A = {
   },
   gsave: () => { if (!view.gsel.length) return; const s2 = view.gsel.slice(); view.gsel = []; gAdd(s2, view.gh); },
   glist: () => gListModal(),
-  'g-del': t => { S.gd = S.gd.filter(g => g.id !== t.dataset.id); persist(); render(); gListModal(); },
+  'g-word': t => { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); },
+  'g-after': t => { const g = S.gd.find(x => x.id === t.dataset.id); if (!g) return; g.after = g.after === t.dataset.a ? '' : t.dataset.a; persist(); gListModal(); },
+  'g-pin': t => {   /* 교사가 눌러야만 학생 기록(행동특성)으로 올라감. 한 번 더 누르면 뺌 */
+    const g = S.gd.find(x => x.id === t.dataset.id), st = g && stu(g.sid); if (!g || !st || !HOME || !TT.notes) return;
+    const N = TT.notes;
+    if (g.pin) { N.remove(g.pin); g.pin = ''; persist(); gListModal(); toast('행동특성 근거에서 뺐습니다'); return; }
+    const praise = isPraise(g.kind), kw = praise ? (g.kw || []).slice() : ['지도를 받은 뒤 행동을 고침'];
+    if (praise && !kw.length && !g.memo) { toast('먼저 길게 눌러 잘한 행동 낱말(또는 메모)을 붙여 주세요'); return; }
+    const text = '학급 생활: ' + (kw.length ? kw.join(', ') : '') + (praise && g.memo ? (kw.length ? ' — ' : '') + g.memo : '');   // 지도 종류·사유는 옮기지 않음
+    const r = N.add({ k: N.key(HOME, st), n: st.name, date: g.date, area: 'beh', src: '지도 기록(관찰)', text, sc: '학급 생활', kw, chg: praise ? 0 : 1 });
+    if (r) { g.pin = r.id; persist(); gListModal(); toast('행동특성 근거로 올렸어요 · 생기부 도우미에서 보여요'); }
+  },
+  'g-del': t => { const g0 = S.gd.find(g => g.id === t.dataset.id); if (g0 && g0.pin && TT.notes) TT.notes.remove(g0.pin); S.gd = S.gd.filter(g => g.id !== t.dataset.id); persist(); render(); gListModal(); },
   'g-memo-save': () => {
     const sid = $('#g-sid').value, id = $('#g-id').value, memo = $('#g-memo').value.trim().slice(0, 120);
     let g = id ? S.gd.find(x => x.id === id) : null;
     if (!g) { gAdd([sid], view.gh); g = S.gd[S.gd.length - 1]; }
-    g.memo = memo; persist(); closeModal(); render(); toast('메모를 붙였습니다');
+    g.memo = memo; if (document.getElementById('g-words')) g.kw = Array.from(document.querySelectorAll('#g-words .chip')).filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.w); persist(); closeModal(); render(); toast('메모를 붙였습니다');
   },
   'g-counsel': t => {
     const g = S.gd.find(x => x.id === t.dataset.id); if (!g) return;

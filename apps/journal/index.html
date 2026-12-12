@@ -299,6 +299,7 @@ html.lock .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
 <div id="sheet-root"></div>
 
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/kwbank.js"></script><!-- 관찰 낱말 한 곳 -->
 <script>
 (function(){
 'use strict';
@@ -313,7 +314,9 @@ const gradeOf=c=>Math.floor(c/100);
 const cs=c=>gradeOf(c)+'-'+(c%100);
 const cn=c=>gradeOf(c)+'학년 '+(c%100)+'반';
 const PERIODS=[{n:1,t:'08:50',e:'09:35'},{n:2,t:'09:45',e:'10:30'},{n:3,t:'10:40',e:'11:25'},{n:4,t:'11:35',e:'12:20'},{n:5,t:'13:30',e:'14:15'},{n:6,t:'14:25',e:'15:10'},{n:7,t:'15:20',e:'16:05'}];
-const TAGS=[
+const CHG=(window.TTKW&&TTKW.CHG)||'🌱 전보다 나아짐';
+/* 꼬리표: 관찰한 행동 낱말(shared/kwbank.js). 예전 평가어(적극 참여·성실함 등)는 목록에서 내렸고 옛 기록은 그대로 보입니다. */
+const TAGS=(window.TTKW&&TTKW.JOURNAL)||[
   {g:'참여·태도',tags:['적극 참여','성실함','집중','모둠 협력']},
   {g:'질문·탐구',tags:['질문함','심화 질문','다양한 풀이','오개념 수정']},
   {g:'발표·표현',tags:['발표함','칠판 풀이','친구 설명']},
@@ -577,8 +580,14 @@ function renderDock(){
   if(ui.swap)hint='자리 바꾸기 중에는 기록되지 않아요';
   else if(ui.tag)hint='<b>'+esc(ui.tag)+'</b> 선택됨 · 학생을 탭하면 바로 기록 <button class="lnk" data-act="tag" data-t="'+esc(ui.tag)+'">해제</button>';
   else hint='태그를 고른 뒤 학생을 탭하면 바로 기록 · 태그 없이 탭하면 메모 입력';
-  const chips=TAGS.map(g=>g.tags.map(t=>'<button class="chip '+(g.internal?'internal':'')+' '+(ui.tag===t?'on':'')+'" data-act="tag" data-t="'+esc(t)+'" aria-pressed="'+(ui.tag===t)+'">'+esc(t)+'</button>').join('')).join('<span class="sp"></span>');
-  $dock.innerHTML='<div class="wrap dock-in"><div class="dock-hint">'+hint+'</div><div class="dock-scroll" role="group" aria-label="빠른 기록 태그">'+chips+'</div></div>';
+  /* 묶음 탭 + 그 묶음 낱말 (맨 앞 '최근'은 묶음을 열지 않고 바로 누르게) */
+  const recent=[];S.records.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40).forEach(r=>r.tags.forEach(t=>{if(recent.length<5&&recent.indexOf(t)<0&&t!==CHG&&!isInternal(t)&&TAGS.some(g=>g.tags.indexOf(t)>=0))recent.push(t);}));
+  const DG=(recent.length?[{g:'최근',tags:recent}]:[]).concat(TAGS.filter(g=>!g.chg));
+  if(ui.dg==null||ui.dg>=DG.length)ui.dg=0;
+  const chipOf=(g,t)=>'<button class="chip '+(g.internal?'internal':'')+' '+(ui.tag===t?'on':'')+'" data-act="tag" data-t="'+esc(t)+'" aria-pressed="'+(ui.tag===t)+'">'+esc(t)+'</button>';
+  const gtabs=DG.map((g,i)=>'<button class="chip '+(i===ui.dg?'on':'')+'" data-act="dg" data-i="'+i+'" aria-pressed="'+(i===ui.dg)+'" style="font-weight:700">'+esc(g.g)+'</button>').join('');
+  const chips=DG[ui.dg].tags.map(t=>chipOf(DG[ui.dg],t)).join('');
+  $dock.innerHTML='<div class="wrap dock-in"><div class="dock-hint">'+hint+'</div><div class="dock-scroll" role="group" aria-label="묶음">'+gtabs+'</div><div class="dock-scroll" style="margin-top:6px" role="group" aria-label="빠른 기록 태그">'+chips+'</div></div>';
 }
 
 /* ---------- 화면: 학생별 ---------- */
@@ -588,7 +597,7 @@ function vStudents(){
   if(!ro.length)return h+emptyRoster(c);
   const st=statsFor(c);
   const total=S.records.filter(r=>r.cls===c).length,without=ro.filter(s=>st[s.no].n===0).length;
-  const used=[];TAGS.forEach(g=>g.tags.forEach(t=>{if(S.records.some(r=>r.cls===c&&r.tags.indexOf(t)>=0))used.push(t);}));
+  const used=[];S.records.forEach(r=>{if(r.cls===c)r.tags.forEach(t=>{if(used.indexOf(t)<0)used.push(t);});});
   if(ui.fTag&&used.indexOf(ui.fTag)<0)ui.fTag='';
   h+='<div class="tool"><p class="sum" style="margin:0">학생 '+ro.length+'명 · 기록 '+total+'건 · 기록 없는 학생 '+without+'명</p>'+(CRM?'':'<a class="btn sm primary" href="../record/#c='+c+'&area=subj">📑 생기부에서 모아 쓰기</a>')+'</div>';
   h+='<div class="seg" role="group" aria-label="정렬"><button class="'+(ui.sort==='no'?'on':'')+'" data-act="sort" data-s="no">번호순</button><button class="'+(ui.sort==='few'?'on':'')+'" data-act="sort" data-s="few">기록 적은 순</button></div>';
@@ -617,7 +626,7 @@ function recItem(r){
 }
 function sRec(){
   const s=ui.sheet,c=s.c,no=s.no,d=ui.draft;
-  let b=TAGS.map(g=>'<div class="tg"><h4>'+g.g+(g.internal?'<small>내부 참고 · 이 꼬리표를 달면 메모도 생기부로 안 넘어가요</small>':'')+'</h4><div class="chips-wrap">'+g.tags.map(t=>'<button class="chip '+(g.internal?'internal':'')+' '+(d.tags.indexOf(t)>=0?'on':'')+'" data-act="dTag" data-t="'+esc(t)+'" aria-pressed="'+(d.tags.indexOf(t)>=0)+'">'+esc(t)+'</button>').join('')+'</div></div>').join('');
+  let b=TAGS.map(g=>'<div class="tg"><h4>'+g.g+(g.internal?'<small>내부 참고 · 이 꼬리표를 달면 메모도 생기부로 안 넘어가요</small>':g.chg?'<small>전보다 나아진 모습일 때만 · 세특 초안에 \'이전보다 나아진 모습\'이 들어가요</small>':'')+'</h4><div class="chips-wrap">'+g.tags.map(t=>'<button class="chip '+(g.internal?'internal':'')+' '+(d.tags.indexOf(t)>=0?'on':'')+'" data-act="dTag" data-t="'+esc(t)+'" aria-pressed="'+(d.tags.indexOf(t)>=0)+'">'+esc(t)+'</button>').join('')+'</div></div>').join('');
   b+='<div class="field"><label for="memo">한 줄 메모</label><textarea id="memo" data-draft="text" rows="3" placeholder="예: 꼭짓점 좌표를 구하는 두 방법을 비교해 설명함">'+esc(d.text)+'</textarea></div>';
   b+='<button class="starbtn '+(d.star?'on':'')+'" data-act="dStar" aria-pressed="'+d.star+'"><span class="g">★</span>생활기록부 반영 후보로 표시</button>';
   b+='<div class="foot"><button class="btn" data-act="closeSheet">취소</button><button class="btn primary" data-act="saveRec">저장</button></div>';
@@ -804,6 +813,7 @@ function act(a,t){
     case 'saveCur':{const g=ui.sheet.g;S.cur[g]=(ui.draft.cur||'').trim();const N=lessons(g).length;CLS.forEach(c=>{if(gradeOf(c)===g&&S.prog[c].n>N)S.prog[c].n=N;});save();closeSheet();render();toast(g+'학년 차시 목록을 저장했어요');break;}
     case 'cls':ui.cls=+d.c;S.lastCls=ui.cls;save();ui.swapSel=null;ui.fTag='';render();break;
     case 'tag':ui.tag=(ui.tag===d.t)?null:d.t;render();break;
+    case 'dg':ui.dg=+d.i;render();break;
     case 'swapToggle':ui.swap=!ui.swap;ui.swapSel=null;render();break;
     case 'grec':{
       const c=ui.cls,G0=jGroups(c),g=G0&&G0.groups[+d.g];if(!g)break;

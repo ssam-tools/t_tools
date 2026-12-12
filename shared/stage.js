@@ -105,10 +105,24 @@
 
   var GAP = "틈새 할 일";                                                // 공강·점심 때 오른쪽 화면 이름
   /* ── 자료 읽기 도우미 ── */
+  /* 한 일 낱말: 묶음이 있으면 묶음 탭 + 그 묶음 낱말 + 🌱 변화 표시 (낱말 목록은 shared/kwbank.js) */
+  function kwChip(w){ var on = S.kw.indexOf(w) >= 0; return '<button type="button" class="stgChip' + (on ? " on" : "") + '" data-stg="kw" data-w="' + esc(w) + '" aria-pressed="' + on + '">' + esc(w) + "</button>"; }
+  function kwRows(SC, sc){
+    var x = SC[sc]; if(!x) return '<div class="stgScn kw" role="group" aria-label="한 일"></div>';
+    var G = x[3], gr = S.gr || 0, h = "";
+    if(G && G.length > 1){
+      if(gr >= G.length) gr = 0;
+      h += '<div class="stgScn" role="group" aria-label="묶음">' + G.map(function(g, i){ return '<button type="button" class="stgChip' + (i === gr ? " on" : "") + '" data-stg="gr" data-i="' + i + '" aria-pressed="' + (i === gr) + '">' + esc(g[0]) + "</button>"; }).join("") + "</div>";
+      h += '<div class="stgScn kw" role="group" aria-label="한 일">' + G[gr][1].map(kwChip).join("") + "</div>";
+    } else h += '<div class="stgScn kw" role="group" aria-label="한 일">' + x[2].map(kwChip).join("") + "</div>";
+    return h;
+  }
   var sceneLoad = 0;
   function scenes(){                                                    // 장면·한 일 낱말은 shared/notes.js 가 가짐 — 처음 한 번 받아 옴
     if(TT.notesUI && TT.notesUI.SCENES) return TT.notesUI.SCENES;
-    if(!sceneLoad){ sceneLoad = 1; var sc = document.createElement("script"); sc.src = (TT.BASE || "./") + "shared/notes.js"; sc.onload = function(){ S.last = ""; window.dispatchEvent(new Event("tt-home-change")); }; document.head.appendChild(sc); }
+    if(!sceneLoad){ sceneLoad = 1;
+      var loadN = function(){ var sc = document.createElement("script"); sc.src = (TT.BASE || "./") + "shared/notes.js"; sc.onload = function(){ S.last = ""; window.dispatchEvent(new Event("tt-home-change")); }; document.head.appendChild(sc); };
+      if(window.TTKW) loadN(); else { var kb = document.createElement("script"); kb.src = (TT.BASE || "./") + "shared/kwbank.js"; kb.onload = loadN; kb.onerror = loadN; document.head.appendChild(kb); } }   // 낱말 목록(kwbank) 먼저
     return [];
   }
   function guide(){ var G = TT.store.get("tt_guide_v1", null); return G && typeof G === "object" ? G : null; }
@@ -366,8 +380,8 @@
       + '<p class="stgHint">' + (view().rel === "today" ? "눈에 띈 학생을 누르고, 장면과 한 일을 고르면 1분 안에 저장돼요." : mdw(td) + " 수업의 기록으로 저장돼요. 눈에 띈 학생을 누르고, 장면과 한 일을 골라요.") + '</p>'
       + '<div class="stgGrid' + dens(sts.length) + '">' + tiles + "</div>"
       + '<div class="stgScn" role="group" aria-label="장면">' + SC.map(function(x, i){ return '<button type="button" class="stgChip' + (i === sc ? " on" : "") + '" data-stg="sc" data-i="' + i + '" aria-pressed="' + (i === sc) + '">' + esc(x[0]) + "</button>"; }).join("") + "</div>"
-      + '<div class="stgScn kw" role="group" aria-label="한 일">' + (SC[sc] ? SC[sc][2].map(function(w){ var on = S.kw.indexOf(w) >= 0; return '<button type="button" class="stgChip' + (on ? " on" : "") + '" data-stg="kw" data-w="' + esc(w) + '" aria-pressed="' + on + '">' + esc(w) + "</button>"; }).join("") : "") + "</div>"
-      + '<div class="stgFoot"><span class="stgCnt">' + (np ? "<b>" + np + "</b>명 선택" : "학생을 골라 주세요") + (S.kw.length ? " · 한 일 " + S.kw.length + "개" : "") + '</span><span class="r"><button type="button" class="stgBtn p" data-stg="save"' + (np && S.kw.length ? "" : " disabled") + ">" + (view().rel === "today" ? "저장" : md(td) + " 기록으로 저장") + "</button></span></div>"
+      + kwRows(SC, sc)
+      + '<div class="stgFoot"><span class="stgCnt">' + (np ? "<b>" + np + "</b>명 선택" : "학생을 골라 주세요") + (S.kw.length ? " · 한 일 " + S.kw.length + "개" : "") + '</span><span class="r">' + (SC[sc] && SC[sc][3] && SC[sc][3].length > 1 ? '<button type="button" class="stgChip' + (S.chg ? " on" : "") + '" data-stg="chg" aria-pressed="' + !!S.chg + '" title="전보다 나아진 모습일 때만 누르세요">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button> " : "") + '<button type="button" class="stgBtn p" data-stg="save"' + (np && S.kw.length ? "" : " disabled") + ">" + (view().rel === "today" ? "저장" : md(td) + " 기록으로 저장") + "</button></span></div>"
       + (rec.length ? '<div class="stgRec"><span class="k">' + (view().rel === "today" ? "오늘" : md(td)) + ' 이 반 기록</span>' + rec.map(function(r){ return "<p><b>" + esc(nm(r.n) || r.k.split("-")[2] + "번") + "</b> " + esc(String(r.text).slice(0, 38)) + "</p>"; }).join("") + "</div>" : "");
   }
   function pane30(M, b, H){                                             // 공강 회수실
@@ -804,16 +818,18 @@
       saveMy(my2); refresh(); return;
     }
     if(k === "pick"){ var pn = +el.getAttribute("data-no"); if(S.pick[pn]) delete S.pick[pn]; else S.pick[pn] = 1; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
-    if(k === "sc"){ S.sc = i; S.kw = []; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
+    if(k === "gr"){ S.gr = i; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
+    if(k === "chg"){ S.chg = S.chg ? 0 : 1; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
+    if(k === "sc"){ S.sc = i; S.kw = []; S.gr = 0; S.chg = 0; S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
     if(k === "kw"){ var w = el.getAttribute("data-w"), q2 = S.kw.indexOf(w); if(q2 >= 0) S.kw.splice(q2, 1); else S.kw.push(w); S.last = ""; window.dispatchEvent(new Event("tt-home-change")); return; }
     if(k === "save"){
       var C4 = curState(), bb = C4.b; if(!bb || !bb.c || C4.V.rel === "future") return;
       var cx = clsRoster(bb.c), SC = scenes(), N = TT.notes; if(!cx || !SC[S.sc] || !S.kw.length) return;
       var picked = cx.students.filter(function(s){ return S.pick[s.no]; }); if(!picked.length) return;
       var text = SC[S.sc][0] + ": " + S.kw.join(", "), les = SC[S.sc][1] === "subj" && N.lessonNow ? N.lessonNow(bb.c) : ""; if(les) text = "[" + les + "] " + text;
-      picked.forEach(function(s){ N.add({k: N.key(cx, s), n: s.name, date: td, area: SC[S.sc][1], src: "1분 기록", text: text, sc: SC[S.sc][0], kw: S.kw.slice()}); });
+      picked.forEach(function(s){ N.add({k: N.key(cx, s), n: s.name, date: td, area: SC[S.sc][1], src: "1분 기록", text: text, sc: SC[S.sc][0], kw: S.kw.slice(), chg: S.chg ? 1 : 0}); });
       TT.ui.toast(picked.length === 1 ? (nm(picked[0].name) || picked[0].no + "번") + " 기록을 저장했어요." : picked.length + "명에게 같은 기록을 저장했어요.");
-      S.pick = {}; S.kw = []; S.last = ""; window.dispatchEvent(new CustomEvent("tt-notes-change")); window.dispatchEvent(new Event("tt-home-change")); return;
+      S.pick = {}; S.kw = []; S.chg = 0; S.last = ""; window.dispatchEvent(new CustomEvent("tt-notes-change")); window.dispatchEvent(new Event("tt-home-change")); return;
     }
   });
   document.addEventListener("click", function(e){                       // 날짜 이동: 맨 위 줄 ‹ › [오늘로] · 시간표 요일 머리 · 달력 [이 날로 보기]

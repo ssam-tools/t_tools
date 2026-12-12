@@ -276,6 +276,7 @@
     <select id="clsSel" aria-label="학급 선택"></select>
     <div class="seg" role="group" aria-label="영역" id="areas"></div>
     <button type="button" class="btn primary" id="qrec" title="학생(여러 명) → 장면 → 한 일을 눌러 기록">✍️ 빠른 기록</button>
+    <button type="button" class="btn" id="more1" title="낱말만 눌러 둔 최근 기록에 한 줄 더 적기">📝 한 줄 더</button>
     <button type="button" class="btn" id="acts" title="활동 한 번 등록 → 참여 학생 모두의 근거">📒 활동 장부</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
@@ -333,6 +334,7 @@
   <span class="priv">🔒 초안·기록은 이 기기(와 내 보관함)에만 · AI에는 [보내기]를 누른 글만</span>
 </footer>
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/kwbank.js"></script>
 <script src="../../shared/setuk.js"></script>
 <script src="../../shared/neisfill.js"></script>
 <script src="../../shared/helpside.js"></script>
@@ -408,6 +410,9 @@
   $("stl").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); if(matchMedia("(max-width:900px)").matches) show("rec"); };
   $("views").onclick = function(e){ var b = e.target.closest("button"); if(b) show(b.dataset.v); };
   $("acts").onclick = function(){ flush(); TTActs.open({cls: cls && cls.id}); };
+  function more1Label(){ try{ var n = TT.notesUI.moreCount(); $("more1").textContent = "📝 한 줄 더" + (n ? " (" + n + ")" : ""); }catch(e){} }
+  $("more1").onclick = function(){ flush(); TT.notesUI.more(); };
+  window.addEventListener("tt-notes-change", more1Label); setTimeout(more1Label, 0);
   $("recall").onclick = function(){
     var s = stus()[sel]; if(!s) return; var k = stuKey(s), a = area;
     TTActs.recall({k: k, name: s.name, area: a, label: s.no + "번 " + (s.name || ""),
@@ -419,10 +424,14 @@
   /* 근거 기록 */
   function drawRecs(){
     var s = stus()[sel]; if(!s){ $("recs").innerHTML = ""; return; }
-    var all = $("allAreas").checked, L = recsOf(stuKey(s), all);
-    $("recInfo").textContent = (all ? "모든 영역 " : N.area(area) + " ") + L.length + "건";
+    var all = $("allAreas").checked, L = recsOf(stuKey(s), all), X = [];
+    /* 행동특성은 각 항목 기록을 '종합'하는 영역(기재요령): 다른 영역에서 ⭐ 또는 🌱 로 눈에 띈 기록을 읽기용으로 함께 보여 줍니다(옮기거나 복사하지 않음) */
+    if(area === "beh" && !all) X = N.list(stuKey(s)).filter(function(r){ return r.area !== "beh" && r.src !== "지도·상담" && (r.chg || /⭐\s*$/.test(String(r.text || ""))); });
+    var nb = L.length; L = L.concat(X);
+    $("recInfo").textContent = (all ? "모든 영역 " : N.area(area) + " ") + nb + "건" + (X.length ? " · 다른 영역 ⭐·🌱 " + X.length + "건(읽기용)" : "");
     $("recs").innerHTML = L.length ? L.map(function(r){
-      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span></li>";
+      var other = r.area !== area && !all;
+      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all || other ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.chg ? '<span class="tag rc">🌱</span>' : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span></li>";
     }).join("") : '<li class="muted" style="border:0">이 영역 기록이 아직 없습니다. 아래에 더하거나, 수업 중 ✍️ 학생 기록·뽑기 👍 발표로 모아 두세요.</li>';
     $("paste").disabled = !Object.keys(picked).length;
   }

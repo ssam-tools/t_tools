@@ -55,8 +55,9 @@
     + ".ttn .pickrow button{font:inherit;font-size:13px;border:1px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);color:var(--t-ink,#1d2733);border-radius:999px;padding:4px 11px;cursor:pointer}"
     + ".ttn .pickrow button[aria-pressed=true]{background:var(--t-rec,#7a4fb5);border-color:var(--t-rec,#7a4fb5);color:var(--t-on,#fff);font-weight:700}"
     + ".ttn.qr .kws{min-height:30px}.ttn.qr textarea{height:44px;flex:none}"
-    + "@media (max-width:600px){.ttn.qr{padding:10px;gap:6px;max-height:calc(100dvh - 10px)}.ttn.qr h2 small,.ttn.qr [data-k=last]{display:none}.ttn.qr .stu{grid-template-columns:repeat(4,minmax(0,1fr));max-height:28vh}.ttn.qr .stu button{font-size:12.5px;padding:5px 4px}.ttn.qr .stu button i{margin-right:2px}.ttn.qr .pickrow button{font-size:12.5px;padding:4px 8px}.ttn.qr .areas button{padding:3px 8px;font-size:12px}}"
-    + ".ttn.qr [data-k=les]:empty,.ttn.qr [data-k=last]:empty{display:none}";
+    + "@media (max-width:600px){.ttn.qr{padding:10px;gap:6px;max-height:calc(100dvh - 10px)}.ttn.qr .kwr{gap:3px;margin-bottom:2px}.ttn.qr .kwr em{display:none}.ttn.qr .kwr button{padding:4px 8px;font-size:12.5px}.ttn.qr h2 small,.ttn.qr [data-k=last]{display:none}.ttn.qr .stu{grid-template-columns:repeat(4,minmax(0,1fr));max-height:28vh}.ttn.qr .stu button{font-size:12.5px;padding:5px 4px}.ttn.qr .stu button i{margin-right:2px}.ttn.qr .pickrow button{font-size:12.5px;padding:4px 8px}.ttn.qr .areas button{padding:3px 8px;font-size:12px}}"
+    + ".ttn.qr [data-k=les]:empty,.ttn.qr [data-k=last]:empty{display:none}"
+    + ".ttn .kws{display:block}.ttn .kwr{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:3px}.ttn .kwr em{font-style:normal;font-size:12px;font-weight:800;color:var(--t-sub,#5b6773);min-width:30px}.ttn .kwr .gtab{background:var(--t-chip,#eceff3);border-color:transparent}.ttn .kwr .gtab[aria-pressed=true]{background:var(--t-rec,#7a4fb5);color:var(--t-on,#fff)}";
   css += ".ttn .m1{height:6px;flex:none;border-radius:999px;background:var(--t-chip,#eceff3);overflow:hidden}.ttn .m1 i{display:block;height:100%;background:var(--t-rec,#7a4fb5);transform-origin:left;animation:ttm1 60s linear forwards}@keyframes ttm1{to{transform:scaleX(0)}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -82,7 +83,7 @@
   }
 
   /* 장면 → 기본 영역 · 행동 낱말(실제 본 것만 누름 · 미리 고르거나 추천하지 않음) */
-  var SCENES = [
+  var SCENES = (window.TTKW && TTKW.SCENES) || [
     ["수업", "subj", ["스스로 질문함", "발표함", "풀이를 설명함", "친구를 도움", "다른 방법을 시도함", "틀린 곳을 고침", "끝까지 풀어 봄", "필기·정리함"]],
     ["모둠 활동", "subj", ["역할을 맡음", "의견을 냄", "의견을 모음", "친구 말을 경청함", "친구를 격려함", "자료를 준비함", "대표로 발표함", "끝까지 참여함"]],
     ["학급 생활", "beh", ["맡은 일을 꾸준히 함", "먼저 나서서 도움", "약속을 지킴", "친구를 챙김", "주변을 정리함", "갈등을 중재함", "먼저 인사함", "의견을 제안함"]],
@@ -99,7 +100,7 @@
     var now = classNow(list), home = R.home(d0);
     var c = list.filter(function(x){ return x.id === o.cls; })[0] || now || (home && home.students.length ? home : list[0]);
     if(o.cc){ var cx = list.filter(function(x){ return +x.grade * 100 + +x.cls === +o.cc; })[0]; if(!cx){ TT.ui.toast(TN("roster", "", "학급 명렬표") + "에 이 반 명단이 없습니다."); return; } c = cx; }
-    var area = o.area || (o.min1 || now ? "subj" : "beh"), picked = {}, sc = o.min1 ? 0 : -1, kw = [];
+    var area = o.area || (o.min1 || now ? "subj" : "beh"), picked = {}, sc = o.min1 ? 0 : -1, kw = [], gr = 0, chg = false;
     (o.nos || []).forEach(function(n){ picked[n] = 1; });
     var d = dlg((o.min1 ? '<h2>⏱️ 1분 기록 <small>눈에 띈 학생 → 한 일 → 저장</small></h2><div class="m1" aria-hidden="true"><i></i></div>' : '<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>')
       + '<div class="top"><select data-k="cls" aria-label="학급">' + list.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + ">" + (x === now ? "● " : x.id === d0.home ? "★ " : "") + esc(x.name) + "</option>"; }).join("") + "</select>"
@@ -112,18 +113,39 @@
       + '<div class="acts"><span class="muted" data-k="cnt">학생을 골라 주세요 (여러 명 가능)</span><div class="r"><button type="button" class="b" data-a="close">닫기</button><button type="button" class="b p" data-a="save" disabled>저장</button></div></div>');
     var q = function(s){ return d.querySelector(s); }, ta = q("[data-k=text]");
     d.classList.add("qr");
+    function recentKw(){   // 최근 쓴 낱말(이 장면 것만 5개) — 묶음을 열지 않고 바로 누르게
+      if(sc < 0) return [];
+      var all = SCENES[sc][2], out = [];
+      try{ N.load().recs.slice().sort(function(x, y){ return (y.at || 0) - (x.at || 0); }).slice(0, 60).forEach(function(r){ (r.kw || []).forEach(function(w){ if(all.indexOf(w) >= 0 && out.indexOf(w) < 0 && out.length < 5) out.push(w); }); }); }catch(e){}
+      return out;
+    }
+    function kwBtn(w){ return '<button type="button" data-kw="' + esc(w) + '" aria-pressed="' + (kw.indexOf(w) >= 0) + '">' + esc(w) + "</button>"; }
     function drawKw(){
-      q("[data-k=kws]").innerHTML = sc < 0 ? '<span class="muted">장면을 고르면 한 일을 눌러 담을 수 있어요. 아래에 직접 적어도 됩니다.</span>'
-        : "<em>한 일</em>" + SCENES[sc][2].map(function(w){ return '<button type="button" data-kw="' + esc(w) + '" aria-pressed="' + (kw.indexOf(w) >= 0) + '">' + esc(w) + "</button>"; }).join("");
+      if(sc < 0){ q("[data-k=kws]").innerHTML = '<span class="muted">장면을 고르면 한 일을 눌러 담을 수 있어요. 아래에 직접 적어도 됩니다.</span>'; return; }
+      var G = SCENES[sc][3], rc = recentKw(), h = "";
+      if(rc.length) h += '<div class="kwr"><em>최근</em>' + rc.map(kwBtn).join("") + "</div>";
+      if(G && G.length > 1){
+        if(gr >= G.length) gr = 0;
+        h += '<div class="kwr"><em>묶음</em>' + G.map(function(g, i){ return '<button type="button" data-gr="' + i + '" aria-pressed="' + (i === gr) + '" class="gtab">' + esc(g[0]) + "</button>"; }).join("") + "</div>";
+        h += '<div class="kwr"><em>한 일</em>' + G[gr][1].map(kwBtn).join("") + "</div>";
+      } else h += '<div class="kwr"><em>한 일</em>' + SCENES[sc][2].map(kwBtn).join("") + "</div>";
+      h += '<div class="kwr"><em>변화</em><button type="button" data-chg="1" aria-pressed="' + chg + '" class="gtab" title="이 학생이 전보다 나아진 모습일 때만 누르세요 (초안에 \'이전보다 나아진 모습\'이 들어갑니다)">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button></div>";
+      q("[data-k=kws]").innerHTML = h;
     }
     function setArea(a){ area = a; q(".areas").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.area === a); }); }
     function body(){ var t = ta.value.trim(); if(sc < 0 || !kw.length) return t; return SCENES[sc][0] + ": " + kw.join(", ") + (t ? " — " + t : ""); }
     q("[data-k=scs]").onclick = function(e){
-      var b = e.target.closest("button"); if(!b) return; var i = +b.dataset.sc; sc = sc === i ? -1 : i; kw = [];
+      var b = e.target.closest("button"); if(!b) return; var i = +b.dataset.sc; sc = sc === i ? -1 : i; kw = []; gr = 0; chg = false;
       this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.sc === sc); });
       if(sc >= 0) setArea(SCENES[sc][1]); drawKw(); upd();
     };
-    q("[data-k=kws]").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; var w = b.dataset.kw, i = kw.indexOf(w); if(i >= 0) kw.splice(i, 1); else kw.push(w); b.setAttribute("aria-pressed", i < 0); upd(); };
+    q("[data-k=kws]").onclick = function(e){
+      var b = e.target.closest("button"); if(!b) return;
+      if(b.dataset.gr != null){ gr = +b.dataset.gr; drawKw(); return; }
+      if(b.dataset.chg){ chg = !chg; b.setAttribute("aria-pressed", chg); upd(); return; }
+      var w = b.dataset.kw, i = kw.indexOf(w); if(i >= 0) kw.splice(i, 1); else kw.push(w);
+      q("[data-k=kws]").querySelectorAll("[data-kw]").forEach(function(x){ if(x.dataset.kw === w) x.setAttribute("aria-pressed", i < 0); }); upd();
+    };
     if(o.text) ta.value = o.text;
     function cnts(){ var m = N.count(); return m; }
     function drawStu(){
@@ -158,9 +180,9 @@
       var s = sel(), text = body(), date = q("[data-k=date]").value || ymd();
       if(!s.length || !text) return;
       var l = les(); if(l && text.indexOf("[") !== 0) text = "[" + l + "] " + text;
-      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || (o.min1 ? "1분 기록" : "빠른 기록"), text: text, sc: sc >= 0 ? SCENES[sc][0] : "", kw: kw.slice()}); });
+      s.forEach(function(x){ N.add({k: N.key(c, x), n: x.name, date: date, area: area, src: o.src || (o.min1 ? "1분 기록" : "빠른 기록"), text: text, sc: sc >= 0 ? SCENES[sc][0] : "", kw: kw.slice(), chg: chg && kw.length ? 1 : 0}); });
       TT.ui.toast(s.length === 1 ? (s[0].name || s[0].no + "번") + " 기록을 저장했습니다." : s.length + "명에게 같은 기록을 저장했습니다.");
-      picked = {}; ta.value = ""; kw = []; drawKw(); drawStu();   // 장면은 남겨 이어서 기록
+      picked = {}; ta.value = ""; kw = []; chg = false; drawKw(); drawStu();   // 장면은 남겨 이어서 기록
       window.dispatchEvent(new CustomEvent("tt-notes-change"));
     };
     if(o.min1) q('[data-sc="0"]').setAttribute("aria-pressed", "true");
@@ -258,5 +280,26 @@
     box.querySelector("[data-a=print]").onclick = function(){ window.print(); };
   }
 
-  TT.notesUI = {quick: quick, card: card, sheet: sheet, SCENES: SCENES};
+  /* ========== 한 줄 더: 낱말만 눌러 둔 최근 기록에 한 줄(무엇을 어떻게)을 덧붙입니다. 하루 끝에 한 번 ========== */
+  function needMore(){
+    var from = ymd(new Date(Date.now() - 3 * 864e5));
+    return N.load().recs.filter(function(r){ return r.kw && r.kw.length && r.sc && r.date >= from && r.src !== "지도·상담" && !/ — /.test(String(r.text || "")); }).sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+  }
+  function more(){
+    var L = needMore().slice(0, 40);
+    var d = dlg('<h2>📝 한 줄 더 <small>최근 3일 · 낱말만 있는 기록 ' + L.length + '건 · 비워 두어도 괜찮아요</small></h2><ul class="recs" data-k="ml"></ul><div class="acts"><span class="muted">무엇을(개념·문제) 어떻게 했는지 한 줄이면 초안이 훨씬 구체적이 돼요</span><div class="r"><button type="button" class="b" data-a="close">닫기</button></div></div>');
+    var ul = d.querySelector("[data-k=ml]");
+    function draw(){
+      ul.innerHTML = L.length ? L.map(function(r){ return '<li data-id="' + esc(r.id) + '" style="flex-wrap:wrap"><span class="d">' + md(r.date) + '</span><span class="t"><b>' + esc(r.n || String(r.k).split("-")[2] + "번") + "</b> " + esc(String(r.text).replace(/^\[[^\]]*\]\s*/, "")) + '</span><input type="text" maxlength="200" style="flex:1 1 100%" placeholder="한 줄 (예: 풀이 순서를 나누어 설명함)" aria-label="한 줄"><button type="button" class="b p" data-a="save">저장</button></li>'; }).join("") : '<li style="border:0" class="muted">한 줄을 더 적을 기록이 없어요.</li>';
+    }
+    draw();
+    ul.onclick = function(e){
+      var b = e.target.closest("[data-a=save]"); if(!b) return; var li = b.closest("li"), id = li.dataset.id, v = li.querySelector("input").value.trim(); if(!v) return;
+      var r = L.filter(function(x){ return x.id === id; })[0]; if(!r) return;
+      N.update(id, {text: String(r.text).replace(/\s*⭐\s*$/, "") + " — " + v}); L = L.filter(function(x){ return x.id !== id; }); draw();
+      window.dispatchEvent(new CustomEvent("tt-notes-change"));
+    };
+    d.querySelector("[data-a=close]").onclick = function(){ d.close(); };
+  }
+  TT.notesUI = {quick: quick, card: card, sheet: sheet, SCENES: SCENES, more: more, moreCount: function(){ return needMore().length; }};
 })();
