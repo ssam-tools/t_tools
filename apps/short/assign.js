@@ -1,4 +1,4 @@
-/* 쌤 노트 · 🧩 희망 배정 (apps/short 화면 안, v2.177 · PLAN_희망배정) — 동아리·영역·숙소·모둠 주제를 학생 희망(1~3지망·같이 갈 친구)으로 자동 배정
+/* 쌤 노트 · 🧩 희망 배정 (apps/short 화면 안, v2.177 · PLAN_희망배정) — 동아리·영역·숙소를 학생 희망(1~3지망·같이 갈 친구)으로 자동 배정
    TTASSIGN.mount(el, ctx)  ctx = TTVOTE와 같음 {post, root, schoolPart, makeShort, link, bigU, qr, esc, copy, toast, err}
    · 서버(board/Poll.gs 배정 부분)에는 영역 이름·정원과 '번호별 지망'만 감(이름·성별 없음). 계산은 이 기기에서(assign-core.js).
    · 이름·성별·금지/고정 조건·열쇠·결과는 이 기기(tt_assign_v1)에만. 결과를 올리면 서버의 지망 기록은 지워짐. */
@@ -7,10 +7,9 @@
   var KEY = "tt_assign_v1", S = null, ctx = null, box = null, cur = null, timer = null, stage = null, D = null, st = null, view = null;
   var CORE = window.TTASSIGNCORE;
   var TPL = {
-    club: {n: "🎨 동아리·영역", title: "동아리 배정", areas: [["🎨 미술", 6], ["⚽ 체육", 6], ["🎵 음악", 6], ["🔬 과학", 6], ["📚 독서", 6]], R: 3, grp: 2, gen: false},
-    room: {n: "🛏️ 숙소 방", title: "숙소 방 배정", areas: [["1호실 (남)", 4, "남"], ["2호실 (남)", 4, "남"], ["3호실 (남)", 4, "남"], ["4호실 (여)", 4, "여"], ["5호실 (여)", 4, "여"], ["6호실 (여)", 4, "여"], ["7호실 (여)", 4, "여"]], R: 0, grp: 3, gen: true},
-    team: {n: "👥 모둠 주제", title: "모둠 주제 정하기", areas: [["주제 A", 7], ["주제 B", 7], ["주제 C", 7], ["주제 D", 7]], R: 2, grp: 1, gen: false},
-    free: {n: "✏️ 직접", title: "", areas: [["", 5], ["", 5]], R: 2, grp: 1, gen: false}
+    club: {n: "동아리·영역", title: "", areas: [["", 6], ["", 6], ["", 6], ["", 6], ["", 6]], R: 3, grp: 2, gen: false},
+    room: {n: "숙소 방", title: "", areas: [["1호실", 4], ["2호실", 4], ["3호실", 4], ["4호실", 4], ["5호실", 4], ["6호실", 4], ["7호실", 4]], R: 0, grp: 3, gen: true},
+    free: {n: "직접", title: "", areas: [["", 5], ["", 5]], R: 2, grp: 1, gen: false}
   };
   var HOW = {r1: "1지망", r2: "2지망", r3: "3지망", r4: "4지망", r5: "5지망", g1: "1지망·친구와", g2: "2지망·친구와", g3: "3지망·친구와", g4: "4지망·친구와", g5: "5지망·친구와", g0: "남는 자리·친구와", fill: "남는 자리", nosub: "미제출·남는 자리", lock: "🔒 고정", none: "자리 없음"};
   function store(){ if(!S){ S = TT.store.get(KEY, null) || {}; if(!Array.isArray(S.mine)) S.mine = []; } return S; }
@@ -36,7 +35,7 @@
       + '<label>제목<input id="aT" maxlength="60" placeholder="예: 창체 동아리 배정" value="' + esc(D.title) + '"></label>'
       + (classes().length > 1 ? '<label>반<select id="aCl">' + classes().map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === D.cid ? " selected" : "") + ">" + (c.id === homeId() ? "★ " : "") + esc(c.name) + "</option>"; }).join("") + "</select></label>" : "")
       + '<label>영역 · 정원 <span class="hint">' + (D.gen ? "방마다 남·여를 정해요(성별은 이 기기에만)" : "정원 합계가 학생 수 이상이어야 해요") + "</span></label>"
-      + D.areas.map(function(a, i){ return '<div class="asgar"><input data-an="' + i + '" maxlength="20" placeholder="영역 ' + (i + 1) + '" value="' + esc(a.n) + '"><input data-ac="' + i + '" type="number" min="1" max="60" value="' + a.c + '" title="정원">'
+      + D.areas.map(function(a, i){ return '<div class="asgar"><input data-an="' + i + '" maxlength="20" placeholder="영역 ' + (i + 1) + ' 이름" value="' + esc(a.n) + '"><input data-ac="' + i + '" type="number" min="1" max="60" value="' + a.c + '" title="정원">'
         + (D.gen ? '<select data-ag="' + i + '"><option value="">공용</option><option value="남"' + (a.g === "남" ? " selected" : "") + '>남</option><option value="여"' + (a.g === "여" ? " selected" : "") + ">여</option></select>" : "")
         + '<button type="button" class="btn" data-ad="' + i + '" title="빼기"' + (D.areas.length <= 2 ? " disabled" : "") + ">✕</button></div>"; }).join("")
       + '<div class="go" style="justify-content:flex-start"><button class="btn" type="button" id="aAdd"' + (D.areas.length >= 14 ? " disabled" : "") + '>＋ 영역 더하기</button><label class="votck"><input type="checkbox" id="aGen"' + (D.gen ? " checked" : "") + '> 남·여 구분 쓰기</label></div>'
