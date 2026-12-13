@@ -119,7 +119,8 @@ var TT_TOOLS = [
   {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
   {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"kit",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
-  {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소·모둠: 학생이 번호로 1~3지망·같이 갈 친구를 내면 자동 추첨 배정) · 학생·선생님 조사.", href:"apps/short/", ready:true},
+  {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 학생·선생님 조사.", href:"apps/short/", ready:true},
+  {id:"vote", icon:"🗳️", cat:"work", menu:"school", group:"kit",  short:"투표 · 배정", name:"투표 · 배정", desc:"🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소: 학생이 번호로 1~3지망·같이 갈 친구를 내면 지망 순서·추첨으로 자동 배정).", href:"apps/short/?tab=vote", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"kit",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
   {id:"pdf", icon:"📄", cat:"work", menu:"school", group:"kit",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
   /* ── 설정 ── */

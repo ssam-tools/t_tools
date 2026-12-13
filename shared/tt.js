@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.178.0";
+  var VERSION = "2.178.1";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -673,7 +673,7 @@ var TT = (function(){
     /* 개편 2단계: 메뉴(TT_MENUS) → 묶음 → 도구. 지금 메뉴는 펼쳐 모든 도구를, 다른 메뉴는 아이콘 하나(누르면 그 메뉴 첫 도구)로. all=true면 모두 펼침(좁은 화면 목록)
        '교과만' 선생님(학교·선생님 설정)에게는 우리 반 메뉴를 숨깁니다(지금 보고 있는 도구는 그대로 둠). */
     function items(all){
-      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here;
+      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here === "short" && /[?&]tab=(vote|assign)\b/.test(location.search) ? "vote" : here;
       var me = TT_TOOLS.filter(function(t){ return t.id === hereId; })[0], curMenu = me ? me.menu : null;
       function ok(t){ return t.ready && t.href && !(classroom && !t.room) && !(t.id !== hereId && typeof ttPcOnly === "function" && ttPcOnly(t)) && (!t.subject || t.id === hereId || typeof ttPackId !== "function" || (typeof ttPackOnly === "function" && !ttPackOnly()) || t.subject === ttPackId()); }   // 내려받는 프로그램은 첫 화면에서, 교실 기기는 수업용만, 교과 팩은 고른 교과만
       function shown(mid){ return mid === curMenu || typeof ttMenuShown !== "function" || ttMenuShown(mid); }
@@ -710,7 +710,7 @@ var TT = (function(){
       return MAN_A[id] ? "apps/guide/admin.html?p=" + MAN_A[id] : "apps/guide/teacher.html" + (MAN_P[id] ? "?p=" + MAN_P[id] : "");
     }
     function railItems(){
-      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here;
+      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here === "short" && /[?&]tab=(vote|assign)\b/.test(location.search) ? "vote" : here;
       var me = TT_TOOLS.filter(function(t){ return t.id === hereId; })[0], curMenu = me ? me.menu : null;
       function ok(t){ return t.ready && t.href && !(classroom && !t.room) && !(t.id !== hereId && typeof ttPcOnly === "function" && ttPcOnly(t)) && (!t.subject || t.id === hereId || typeof ttPackId !== "function" || (typeof ttPackOnly === "function" && !ttPackOnly()) || t.subject === ttPackId()); }
       function shown(mid){ return mid === curMenu || typeof ttMenuShown !== "function" || ttMenuShown(mid); }

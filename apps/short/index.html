@@ -149,7 +149,7 @@
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); }, m = $("m");
-  var B = TT.store.get("tt_board_v1", null) || {}, L = [], last = null, filt = "", tabv = "link", scope = "";
+  var B = TT.store.get("tt_board_v1", null) || {}, L = [], last = null, filt = "", tabv = (/[?&]tab=(vote|assign)\b/.exec(location.search) || [0, "link"])[1], scope = "";
   var KEY = "tt_golink_v1";                                                     // v2.131.1: '바로가기'(shared/short.js)가 쓰는 tt_short_v1 과 이름이 겹쳐 mine 이 없어지던 문제 → 따로 보관
   var ME = TT.store.get(KEY, null) || {}; if(!ME.mine || typeof ME.mine !== "object"){ var old = TT.store.get("tt_short_v1", null); ME = {mine: (old && old.mine && typeof old.mine === "object") ? old.mine : {}}; }
   scope = Object.keys(ME.mine).length ? "mine" : "all";
@@ -229,7 +229,9 @@
       return;
     }
     var P = prefix();
-    m.innerHTML = '<div class="splt" id="stabs"><button type="button" data-tab="link" aria-pressed="' + (tabv === "link") + '">🔗 짧은 주소·QR</button><button type="button" data-tab="poll" aria-pressed="' + (tabv === "poll") + '">📊 간단 설문</button><button type="button" data-tab="vote" aria-pressed="' + (tabv === "vote") + '">🗳️ 투표</button><button type="button" data-tab="assign" aria-pressed="' + (tabv === "assign") + '">🧩 희망 배정</button></div><div class="spltc" id="tabc"></div>';
+    var vm = tabv === "vote" || tabv === "assign", h1 = document.querySelector("header h1"); if(h1) h1.textContent = vm ? "🗳️ 투표 · 배정" : "📲 QR · 설문"; document.title = (vm ? "투표 · 배정" : "QR · 설문") + " · 쌤 노트";
+    var TB = tabv === "vote" || tabv === "assign" ? [["vote", "🗳️ 투표"], ["assign", "🧩 희망 배정"]] : [["link", "🔗 짧은 주소·QR"], ["poll", "📊 간단 설문"]];
+    m.innerHTML = '<div class="splt" id="stabs">' + TB.map(function(x){ return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (tabv === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</div><div class="spltc" id="tabc"></div>';
     $("stabs").onclick = function(e){ var b = e.target.closest("button"); if(!b || b.dataset.tab === tabv) return; tabv = b.dataset.tab; if(window.TTPOLL) TTPOLL.stop(); if(window.TTVOTE) TTVOTE.stop(); if(window.TTASSIGN) TTASSIGN.stop(); draw(); };
     if(tabv === "poll"){ if(window.TTPOLL) TTPOLL.mount($("tabc"), pollCtx()); return; }
     if(tabv === "vote"){ if(window.TTVOTE) TTVOTE.mount($("tabc"), pollCtx()); return; }

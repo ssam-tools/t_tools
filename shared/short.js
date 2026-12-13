@@ -230,6 +230,7 @@
     var count = function(){                                              // 도구 화면: 어떤 도구를 연 날인지만 이 기기에
       var m = location.pathname.match(/\/apps\/([^\/]+)\//), id = m ? m[1] : "";
       if(id === "sguide") id = /[?&]tab=counsel/.test(location.search) ? "counsel" : "gquick";
+      if(id === "short" && /[?&]tab=(vote|assign)\b/.test(location.search)) id = "vote";
       if(window.top === window) visit(id);
     };
     if(document.readyState === "complete") count(); else window.addEventListener("load", count);

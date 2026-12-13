@@ -34,6 +34,7 @@
     if(HOME) return null;
     var m = location.pathname.match(/\/apps\/([^\/]+)\//), id = m ? m[1] : "";
     if(id === "tardy" && /[?&]tab=counsel/.test(location.search)) id = "counsel";
+    if(id === "short" && /[?&]tab=(vote|assign)\b/.test(location.search)) id = "vote";   // v2.178.1 QR · 설문 아래 투표 · 배정
     if(id === "sguide") id = /[?&]tab=counsel/.test(location.search) ? "counsel" : "gquick";
     if(id === "school") id = "schoolhub";                              // v2.55 학교 업무판 폴더 이름과 도구 id가 달라 메뉴 표시가 빠졌던 것
     return typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(x){ return x.id === id; })[0] || null : null;
