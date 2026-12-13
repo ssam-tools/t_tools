@@ -39,91 +39,41 @@
 <div id="w"></div>
 <script>window.TT = {BASE: "../../"};</script>
 <script src="../../shared/sbart.js"></script>
+<script src="../../shared/ciview.js"></script>
 <script>
 (function(){
   "use strict";
   var w = document.getElementById("w"), b = (new URLSearchParams(location.search).get("b") || "").replace(/[^A-Za-z0-9_-]/g, "");
   var hs = /^#([a-z0-9]{12})\.([A-Za-z0-9_-]{40,50})$/.exec(location.hash || ""), url = b.length >= 20 ? "https://script.google.com/macros/s/" + b + "/exec" : "";
-  var D = null, tab = "now", timer = null, loadedAt = 0, KIND = {A: "결석", L: "지각", E: "조퇴"};
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function ic(n){ return window.TT_SBART ? TT_SBART.icon(n, 20) : ""; }
-  function unb64u(s){ s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  var D = null, tab = "now", loadedAt = 0, first = true;
+  function esc(s){ return TT_CIVIEW.esc(s); }
   function msg(i, a, s){ w.innerHTML = '<div class="cimsg"><div class="big">' + i + "</div><b>" + esc(a) + "</b>" + (s ? "<div>" + esc(s) + "</div>" : "") + "</div>"; }
   function post(o){
     return fetch(url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({action: "ci"}, o))})
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
-  function open(r){
-    var raw = unb64u(r.blob);
-    return crypto.subtle.importKey("raw", unb64u(hs[2]), "AES-GCM", false, ["decrypt"]).then(function(k){ return crypto.subtle.decrypt({name: "AES-GCM", iv: raw.slice(0, 12)}, k, raw.slice(12)); })
-      .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
-  }
-  var first = true;
   function load(){
     var f = first; first = false;
-    return post({op: "get", id: hs[1], first: f}).then(open).then(function(o){ D = o; loadedAt = Date.now(); draw(); }).catch(function(e){
+    return post({op: "get", id: hs[1], first: f}).then(function(r){ return TT_CIVIEW.open(r.blob, hs[2]); }).then(function(o){ D = o; loadedAt = Date.now(); draw(); }).catch(function(e){
       var m = String(e.message || e);
       if(/열어 둔 시간/.test(m)) msg("⏰", "열어 둔 시간이 지났어요", "담임 선생님께 다시 열어 달라고 해 주세요.");
       else if(/찾지 못/.test(m)) msg("🔒", "이 링크는 닫혔어요", "링크를 끊었거나 새로 만들었을 수 있어요. 담임 선생님께 새 링크를 받아 주세요.");
-      else if(D) { draw(); } else msg("😢", "열 수 없어요", /OperationError|decrypt/i.test(m) ? "링크가 일부만 복사된 것 같아요. 전체 주소를 다시 열어 주세요." : "인터넷 연결을 확인하고 다시 열어 주세요.");
+      else if(D) draw(); else msg("😢", "열 수 없어요", /OperationError|decrypt/i.test(m) ? "링크가 일부만 복사된 것 같아요. 전체 주소를 다시 열어 주세요." : "인터넷 연결을 확인하고 다시 열어 주세요.");
     });
   }
-  /* 지금 교시: 조회 0 · 1~7 · 종례 8 (쉬는 시간은 다음 교시) */
-  function periodNow(){
-    var P = D.per || [], d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if(!P.length) return {p: -1, t: ""};
-    function mn(t){ var a = t.split(":"); return +a[0] * 60 + +a[1]; }
-    if(m < mn(P[0].t)) return {p: 0, t: "조회"};
-    for(var i = 0; i < P.length; i++){ var s = mn(P[i].t), e = i + 1 < P.length && mn(P[i + 1].t) - s < 60 ? mn(P[i + 1].t) : s + 45; if(m < s) return {p: P[i].n, t: "쉬는 시간 · 다음 " + P[i].n + "교시"}; if(m < s + 45) return {p: P[i].n, t: P[i].n + "교시"}; }
-    return {p: 8, t: "종례"};
-  }
-  function when(x){
-    if(x.all) return "하루";
-    var n = (x.p || []).filter(function(v){ return v >= 1 && v <= 7; });
-    if(x.k === "E") return n.length ? n[0] + "교시부터" : "종례만";
-    return n.length ? "조회~" + n[n.length - 1] + "교시" : "조회만";
-  }
-  function absNow(p){ if(p < 0) return D.abs || []; return (D.abs || []).filter(function(x){ return x.all || (x.p && x.p.indexOf(p) >= 0); }); }
-  function nameOf(n){ var s = (D.st || []).filter(function(x){ return x.n === n; })[0]; return s ? s.nm : ""; }
   function draw(){
     if(!D) return;
     if(D.until < Date.now()){ msg("⏰", "열어 둔 시간이 지났어요", "담임 선생님께 다시 열어 달라고 해 주세요."); return; }
-    var PN = periodNow(), mins = Math.max(0, Math.round((D.until - Date.now()) / 60000)), old = Math.round((Date.now() - D.at) / 60000);
-    var h = '<div class="cih"><h1>' + ic("school") + " " + esc(D.label) + ' 학급 정보</h1><p><span class="cichip">담임이 열어 둠</span>' + (mins >= 60 ? Math.floor(mins / 60) + "시간 " + (mins % 60) + "분" : mins + "분") + " 남음 · 지금 " + esc(PN.t || "") + (old >= 10 ? ' · <span class="cichip y">' + old + "분 전 기준</span>" : "") + "</p></div>"
-      + '<div class="seg cisg">' + [["now", "지금"], ["seat", "자리"], ["roll", "명렬표"]].map(function(x){ return '<button type="button" data-t="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
-    var body = "";
-    if(tab === "now"){
-      var L = absNow(PN.p);
-      body = '<div class="cicd"><h2>' + (PN.p >= 0 ? "이 시간" : "오늘") + ' 자리에 없는 학생 <small>' + L.length + "명 / " + (D.st || []).length + "명</small></h2>"
-        + (L.length ? L.map(function(x){ return '<div class="ciab"><span class="no">' + x.n + "</span><b>" + esc(nameOf(x.n)) + '</b><em><span class="cichip y">' + KIND[x.k] + "</span><br>" + when(x) + "</em></div>"; }).join("") : '<div style="color:var(--sub);font-size:14px;padding:4px 2px">' + (D.ain ? "지금은 모두 자리에 있어요." : "아직 입력된 출결이 없어요(담임이 입력하기 전일 수 있어요).") + "</div>")
-        + '<p class="cinote">담임이 입력한 출결만 보여요. 사유(병결·체험학습 등)는 안 보여요. 궁금하면 담임에게 물어 주세요.</p></div>';
-    }
-    if(tab === "seat" || tab === "now"){
-      var Z = D.seat, ab = absNow(PN.p).map(function(x){ return x.n; });
-      body += Z && Z.s ? '<div class="cicd"><h2>오늘 자리 <small>빈자리 노랑</small></h2><div class="cimini" style="grid-template-columns:repeat(' + Z.c + ',1fr)">' + Z.s.map(function(n){ return n ? "<div" + (ab.indexOf(n) >= 0 ? ' class="x"' : "") + "><b>" + esc(nameOf(n)) + "</b><i>" + n + "번</i></div>" : '<div class="e">&nbsp;</div>'; }).join("") + "</div></div>"
-        : '<div class="cicd"><h2>오늘 자리</h2><div style="color:var(--sub);font-size:14px">담임이 자리표를 아직 안 만들었어요.</div></div>';
-    }
-    if(tab === "roll"){
-      body = '<div class="cicd" style="padding:6px"><h2 style="padding:4px 6px 0">명렬표 <small>' + (D.st || []).length + "명 · 역할은 담임이 적은 것만</small></h2>"
-        + '<table class="cirt"><thead><tr><th>번호</th><th>이름</th><th>비고</th></tr></thead><tbody>' + (D.st || []).map(function(s){ return "<tr><td>" + s.n + "</td><td>" + esc(s.nm) + '</td><td class="r">' + esc(s.r) + "</td></tr>"; }).join("") + "</tbody></table></div>";
-    }
-    w.innerHTML = h + '<div class="cibd">' + body + '</div><div class="cift">' + ic("eye") + " 이 화면은 저장·캡처·전달하지 마세요. 시간이 지나면 저절로 닫혀요.</div>";
+    w.innerHTML = TT_CIVIEW.html(D, tab);
     w.querySelectorAll("[data-t]").forEach(function(x){ x.onclick = function(){ tab = x.dataset.t; draw(); }; });
   }
-  /* 5분 동안 만지지 않으면 이름을 가림(눌러서 다시 보기) */
-  var idleAt = Date.now(), idleOn = false;
-  function bump(){ idleAt = Date.now(); }
-  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function(e){ document.addEventListener(e, bump, true); });
-  setInterval(function(){
-    if(!D || idleOn || Date.now() - idleAt < 5 * 60000) return; idleOn = true;
-    var d = document.createElement("div"); d.className = "ciidle"; d.innerHTML = '<div style="font-size:38px">🔒</div><b>화면을 가렸어요</b><div style="color:var(--sub);font-size:14px">한참 만지지 않아서 이름을 숨겼어요.</div><button type="button">다시 보기</button>';
-    d.querySelector("button").onclick = function(){ d.remove(); idleOn = false; bump(); load(); }; document.body.appendChild(d);
-  }, 15000);
   if(!hs || !url){ msg("🤔", "학급 정보 주소가 이상해요", "담임 선생님께 받은 링크를 전체 그대로 열어 주세요."); return; }
   if(!window.crypto || !crypto.subtle){ msg("🔒", "이 브라우저에서는 열 수 없어요", "https 주소에서 최신 브라우저로 열어 주세요."); return; }
   msg("⏳", "불러오는 중…", "");
   load();
-  timer = setInterval(function(){ if(!document.hidden) load(); }, 60000);
+  setInterval(function(){ if(!document.hidden) load(); }, 60000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - loadedAt > 20000) load(); });
+  TT_CIVIEW.idle(function(){ return D; }, load);
 })();
 </script>
 </body>

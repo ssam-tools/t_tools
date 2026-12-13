@@ -148,6 +148,8 @@
         + '<div class="opts" id="ciSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>'
         + '<div class="opts">열어 둔 시간 ' + seg + ' <b>' + (mm >= 60 ? Math.floor(mm / 60) + "시간 " + (mm % 60) + "분" : mm + "분") + ' 남음</b> <button type="button" class="btn" id="ciX">링크 끊기</button></div>'
         : '<div class="opts">열어 둘 시간 ' + seg + ' <button type="button" class="btn primary" id="ciGo">🔗 링크 만들기</button></div>')
+      + '<div class="opts"><label style="font-weight:700"><input type="checkbox" id="ciAu"' + (I.auto(cls) ? " checked" : "") + '> 📚 수업하는 선생님께 <b>링크 없이 자동으로</b> 보이기</label></div>'
+      + (I.auto(cls) ? '<div class="opts" id="ciAuSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>' : '')
       + '<div class="opts" style="color:var(--sub);font-size:12.5px">칠판에는 이름이 안 가요 · 내용은 암호로 올라가서 서버도 못 봐요 · 시간이 지나면 저절로 닫혀요 · 링크는 교과 선생님께만 보내 주세요</div></div>';
   }
   function noteTab(R, tabs){
@@ -170,6 +172,8 @@
         + (n.col && colOpen === n.id ? '<li class="colg">' + colGrid(n) + "</li>" : ""); }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
     R.querySelectorAll("#ciM button").forEach(function(b){ b.onclick = function(){ ciMins = b.dataset.m; if(C.ci.open(cls)) C.ci.start(ciMins, cls).then(after("열어 둘 시간을 바꿨어요")); else draw(); }; });
     if($("ciSt")) C.ci.stat(cls).then(function(r){ var e = $("ciSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 지금까지 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "아직 아무도 안 열었어요"; }).catch(function(){ if($("ciSt")) $("ciSt").textContent = ""; });
+    if($("ciAu")) $("ciAu").onchange = function(){ var on = this.checked; C.ci.setAuto(on, cls).then(function(r){ if(r && r.error){ TT.ui.toast("바꾸지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); } else TT.ui.toast(on ? "📚 오늘 수업하는 선생님 쌤 노트 [학급 정보]에 열려요(수업 끝나면 닫힘)" : "자동 보이기를 껐어요"); draw(); }); };
+    if($("ciAuSt")) C.ci.autoStat(cls).then(function(r){ var e = $("ciAuSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 오늘 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "오늘은 아직 아무도 안 열었어요"; }).catch(function(){ if($("ciAuSt")) $("ciAuSt").textContent = ""; });
     if($("ciGo")) $("ciGo").onclick = function(){ this.disabled = true; C.ci.start(ciMins, cls).then(function(r){ if(r && r.error) TT.ui.toast("만들지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); else TT.ui.toast("🔗 링크를 만들었어요 · 교과 선생님께 보내 주세요"); draw(); }); };
     if($("ciCp")) $("ciCp").onclick = function(){ var v = $("ciL").value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function(){ TT.ui.toast("📋 링크를 복사했어요"); }, function(){ $("ciL").select(); TT.ui.toast("길게 눌러 복사해 주세요"); }); };
     if($("ciX")) $("ciX").onclick = function(){ TT.ui.confirm("링크 끊기", "지금 링크는 더 이상 열리지 않아요. 다시 만들면 새 링크가 생겨요.", "끊기", function(){ C.ci.stop(cls).then(after("링크를 끊었어요")); }); };

@@ -25,7 +25,7 @@ function ciGet_(req) {
   const until = Number(x.r[2]) || 0;
   if (until < Date.now()) throw new Error('열어 둔 시간이 지났어요');
   const now = Date.now(), last = Number(x.r[6]) || 0;   // 열람 기록: 누가 열었는지는 모르고 횟수·마지막 시각만(처음 열 때 +1, 5분에 한 번만 씀)
-  if (req.first || now - last > 300000) { try { ciS_().getRange(x.row, 6, 1, 2).setValues([[(Number(x.r[5]) || 0) + (req.first ? 1 : 0), now]]); } catch (e) {} }
+  if (!req.peek && (req.first || now - last > 300000)) { try { ciS_().getRange(x.row, 6, 1, 2).setValues([[(Number(x.r[5]) || 0) + (req.first ? 1 : 0), now]]); } catch (e) {} }
   return { blob: String(x.r[4]), at: Number(x.r[3]) || 0, until: until };
 }
 function ciPut_(req) {

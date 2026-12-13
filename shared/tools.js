@@ -37,7 +37,7 @@
    📅 학교 업무판  📝 내 할 일  ☁️ 동기화(보관함)  🏫 교실 기기  🏷️ 학교·선생님 설정  💾 백업  🖼️ 그림 저장  🔒 개인정보 보호 안내  📖 지금 차시
    🗃️ 문장 은행  🧾 기록 마감 점검표  🗂️ 상담 카드  🖨 인쇄
    📘 교과서·수업 모드  🗺️ 개념지도·도전 문제  🔥 도전 문제(기출)  🔢 문항 생성기  ✅ 형성평가  🔁 보충  🎯 이원목적분류표  ⏳ 진도·시수
-   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 바꾸기  🖥️ 우리 반 칠판(교실 화면)  📢 긴급 전달
+   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 바꾸기  👩‍🏫 학급 정보(교과 선생님용)  🖥️ 우리 반 칠판(교실 화면)  📢 긴급 전달
    📆 연간 업무  🤖 AI·문서 도우미 (📃 학습지·문항 📏 채점 기준 📨 가정통신문 🏛️ 공문 🗒️ 회의록 💬 민원 답변 ✒️ 세특 다듬기 ✨ 자유 요청 🗄️ 보관함)  🔎 학교 자료실
    📥 제출함(📜 의무연수 취합 포함)  🛠️ 부탁함  🧳 학기초 세팅
    🎮 수학 놀이터 (🎁 보물 상자 💣 숫자 폭탄 🎡 돌림판 🛤️ 주사위 말판 🏇 주사위 합 경주 🃏 하이·로우 🏁 퀴즈 배틀 🎱 수학 빙고 ➕ 숫자 만들기 🕵️ 수 탐정 📈 그래프 맞히기 🔲 스도쿠 ⬛ 네모네모로직 🔷 세 장 찾기 🎴 짝 맞추기 🗼 하노이 탑 🪄 마방진 🔥 성냥개비 식) */
@@ -61,7 +61,7 @@ var TT_MENUS = [
    왼쪽 메뉴(shared/sbbar.js)와 쌤 노트 안내서의 메뉴 지도(apps/guide/man.js)가 이 목록 하나를 함께 씁니다.
    여기에 없는 수업 도구(다른 교과 팩 도구 등)는 group 으로 알맞은 묶음에 붙습니다: eval → 평가, 나머지 → 수업 활동 */
 var TT_CLASS_FLOW = [
-  {id:"prep", icon:"📋", name:"수업 준비",   sum:"수업 전에", tools:["timetable", "group", "concept", "hmath"]},
+  {id:"prep", icon:"📋", name:"수업 준비",   sum:"수업 전에", tools:["timetable", "ci", "group", "concept", "hmath"]},
   {id:"act",  icon:"🎬", name:"수업 활동",   sum:"수업 중에", tools:["book", "class", "mlab", "play"]},
   {id:"eval", icon:"📝", name:"평가",        sum:"확인하고", tools:["mgen", "mcheck", "assess", "mblue"]},
   {id:"back", icon:"🔁", name:"피드백·기록", sum:"수업 뒤에", tools:["journal", "stuprog"]}
@@ -86,6 +86,7 @@ var TT_TOOLS = [
   {id:"book", pc:true,   icon:"📘", cat:"teach", menu:"class", group:"teach", short:"교과서", name:"교과서 띄우기", old:"교과서·수업 모드", desc:"▶ 수업 모드: ① 교과서 ② 개념 정리 ③ 교과서 문제(타이머) ④ 도전 문제 → [오늘 수업 끝] 한 번으로 진도 저장 · 반마다 지난 쪽에서 · 진도표.", href:"apps/book/", ready:true, room:true},
   {id:"remote", icon:"📱", cat:"teach", menu:"class", group:"teach", noRail:true, short:"리모컨", name:"수업 리모컨", desc:"휴대폰으로 교실 화면의 교과서를 넘기고 확대·단계·타이머·번호 뽑기·목표 띄우기 (보관함 연결 필요).", href:"apps/remote/", ready:true},
   {id:"journal",icon:"📒", cat:"teach", menu:"class", group:"teach", short:"수업 기록", name:"수업 기록", old:"수업 기록장", desc:"수업 진도와 학생 활동을 반별로 기록합니다.", href:"apps/journal/", ready:true, room:true},
+  {id:"ci",           icon:"👩‍🏫", cat:"teach", menu:"class", group:"teach", short:"학급 정보", name:"학급 정보", desc:"수업 들어가는 반의 자리·명렬표·지금 자리에 없는 학생을 담임에게 묻지 않고 봐요 — 담임이 열어 둔 반만, 오늘 수업 끝까지(링크 없이 자동).", href:"apps/classinfo/", ready:true},
   {id:"class", pc:true,  icon:"🧰", cat:"teach", menu:"class", group:"teach", short:"교실 도구", name:"교실 도구", old:"수업 도구", desc:"칠판(모눈·좌표평면) · 뽑기 · 타이머 · 모둠 점수 · 소음 신호등.", href:"apps/class/", ready:true, room:true},
   {id:"group", pc:true,  icon:"🧩", cat:"teach", menu:"class", group:"teach", short:"모둠 편성", name:"모둠 편성", old:"조 편성", desc:"반만 고르면 명단·오늘 결석은 저절로 · 무작위·고르게·수준별 · 역할 돌리기 · 칠판에 띄우기 · 정한 모둠은 교실 도구·교과서·수행평가·수업 기록에서 함께.", href:"apps/group/", ready:true, room:true, months:[3], season:["start"]},
   /* ── 수업 · 평가 ── */

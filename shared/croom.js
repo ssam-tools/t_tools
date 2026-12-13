@@ -65,7 +65,7 @@
     + ".crm .k-chp{font-size:17px;font-weight:700;color:var(--t-accent,#2F6FB5);background:var(--t-accent-soft,#E8F0F9);padding:4px 12px;border-radius:10px;white-space:nowrap}.crm .k-chp.k-mv{color:#2e7d4f;background:#e3f3ea}"
     + ".crm .k-bub.k-soon .k-tx{background:#FFF6D6;border-color:#f0d98a;animation:crmSoon 2s ease-in-out 3}@keyframes crmSoon{50%{background:#fff}}"
     /* 오늘 알림장 */
-    + ".crm .k-ab{flex:0 0 auto}.crm .k-ab .k-abn{display:flex;gap:12px;flex-wrap:wrap}.crm .k-ab{gap:10px}.crm .k-ab .k-abn b{min-width:56px;height:56px;border-radius:14px;background:#FFF6D6;border:2px solid #f0d98a;color:#7a5a00;display:grid;place-items:center;font-size:30px;font-weight:900;padding:0 8px}.crm .k-ab .k-abs{font-size:17px;color:var(--t-sub,#5B6370)}"
+    + ".crm .k-ab{flex:0 0 auto}.crm .k-ab .k-abc{color:#7a5a00;background:#FFF6D6;border-radius:10px;padding:2px 12px;font-size:24px}.crm .k-ab .k-abn{display:flex;gap:12px;flex-wrap:wrap}.crm .k-ab{gap:10px}.crm .k-ab .k-abn b{min-width:56px;height:56px;border-radius:14px;background:#FFF6D6;border:2px solid #f0d98a;color:#7a5a00;display:grid;place-items:center;font-size:30px;font-weight:900;padding:0 8px}.crm .k-ab .k-abs{font-size:17px;color:var(--t-sub,#5B6370)}"
     + ".crm .k-sg{flex:1;min-height:0;display:grid;gap:8px}.crm .k-sg div{border:2px solid var(--t-line,#E6E3DC);border-radius:12px;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;position:relative}.crm .k-sg div.k-sx{background:#F7F5F0;border-style:dashed;color:#b9bec6;text-decoration:line-through}.crm .k-sg div.k-se{border-style:dashed;border-color:#eceae4;background:transparent}.crm .k-sf{background:#2e4a3f;color:#fff;border-radius:10px;text-align:center;font-size:17px;font-weight:700;padding:6px;letter-spacing:6px;flex:0 0 auto}"
     + ".crm .k-nt{flex:0 1 auto}.crm .k-nt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}"
     + ".crm .k-nt li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:#FDFCFA;border:1px solid var(--t-line,#E6E3DC);font-size:22px;font-weight:700;line-height:1.3;flex:0 0 auto}"
@@ -340,7 +340,8 @@
   function absCard(S, N){
     var L = absNow(S, N); if(L === null || N.off) return "";
     var lab = N.cur ? N.cur.n + "교시" : N.before ? "조회" : N.after ? "종례" : "쉬는 시간";
-    return '<div class="k-cd k-ab"><h3>👥 지금 자리에 없는 번호<span class="k-sp"></span><span class="k-hm">' + lab + ' · 이름·사유는 안 보여요</span></h3>'
+    var tot = +(S.abs && S.abs.n) || (S.seat && S.seat.s ? S.seat.s.filter(Boolean).length : 0);
+    return '<div class="k-cd k-ab"><h3>👥 지금 자리에 없는 번호 <b class="k-abc">' + L.length + '명</b><span class="k-sp"></span><span class="k-hm">' + (tot ? "현원 " + (tot - L.length) + " / " + tot + "명 · " : "") + lab + '</span></h3>'
       + (L.length ? '<div class="k-abn">' + L.map(function(n){ return "<b>" + n + "</b>"; }).join("") + "</div>" : '<div class="k-abs">지금은 모두 자리에 있어요</div>')
       + "</div>";
   }
