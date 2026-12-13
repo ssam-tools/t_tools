@@ -29,7 +29,7 @@
   function personal(){ try{ return !!J(localStorage.getItem("ttv_vault")) && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
 
   /* ── 저장 ── */
-  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
+  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q", "absOff"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
   function save(o){ o.at = Date.now(); TT.store.set(KEY, o); try{ window.dispatchEvent(new Event("tt-cboard")); }catch(e){} }
 
   /* ── 우리 반 ── */
@@ -68,7 +68,7 @@
       neis: S.neisA && S.neisS ? {a: S.neisA, s: S.neisS, key: S.neisKey || ""} : null,
       periods: P, wk: wk, ev: ev,
       notes: notesOf(cls).map(function(n){ var x = {id: n.id, t: n.t, pin: !!n.pin, until: n.until}; if(n.col) x.col = {n: +n.col.n || 0, k: (n.col.got || []).length}; return x; }),
-      dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null,
+      dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null, seat: seatNos(cls), abs: o.absOff[cls] ? null : absNos(cls),
       posts: postsOf(cls).map(function(p){ return {id: p.id, t: p.t, n: p.n, pin: pinned(p), until: p.until, slot: p.slot || "always"}; }),
       stay: (function(L){ return L.length ? {d: today(), nos: L} : null; })(stayList(cls)),
       move: moveOf(cls), bell: !!o.bell[cls],
@@ -196,6 +196,29 @@
   function dqSnap(cls){ var d = dqOf(cls); if(d.off) return {off: true}; return {skip: d.skip, rv: d.rv ? today() : "", own: d.own ? {d: d.own.d, q: d.own.q, ask: d.own.ask || "", c: d.own.c || [], a: d.own.a, e: d.own.e || ""} : null}; }
   function dqSet(ch, cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; Object.keys(ch || {}).forEach(function(k){ d[k] = ch[k]; }); save(o); return publish(cls, true); }
   function reveal(cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; d.rv = today(); save(o); return fast(cls); }
+  /* ── v2.182 학급 정보 칠판 (PLAN_학급정보칠판 2단계): 번호 자리표 + 지금 자리에 없는 번호. 이름·출결 종류·사유는 보내지 않음 ──
+     seat {r,c,s:[번호|0]} · abs {d:날짜, l:[{n, all:1} | {n, p:[0=조회,1~7교시,8=종례]}]} (결석·지각·조퇴 구분 없이 '언제 자리에 없는지'만) */
+  function seatNos(cls){
+    try{
+      var h = home(); if(!h || +cls !== myCls()) return null;
+      var o = JSON.parse(localStorage.getItem("snseat_v1") || "null"), s = o && o.c && o.c[h.id]; if(!s || !s.seats || !s.seats.length) return null;
+      var have = {}; (h.students || []).forEach(function(x){ have[x.no] = 1; });
+      return {r: +s.r || 1, c: +s.c || 1, s: s.seats.slice(0, s.r * s.c).map(function(x){ return have[+x] ? +x : 0; })};
+    }catch(e){ return null; }
+  }
+  function absNos(cls){
+    try{
+      var h = home(); if(!h || +cls !== myCls() || !window.TT_ATT) return null;
+      var G = TT.store.get("tt_guide_v1", null), T = (G && G.att && G.att[today()]) || {}, l = [];
+      (h.students || []).forEach(function(s){
+        var r = T[s.no]; if(!r) return; var c = TT_ATT.cells(r, today()); if(!c || (c !== "day" && !c.length)) return;
+        if(c === "day") l.push({n: +s.no, all: 1});
+        else l.push({n: +s.no, p: c.map(function(x){ return x === "hr" ? 0 : x === "end" ? 8 : +x; })});
+      });
+      return {d: today(), l: l.sort(function(a, b){ return a.n - b.n; })};
+    }catch(e){ return null; }
+  }
+  function setAbs(on, cls){ cls = cls || myCls(); var o = load(); if(on) delete o.absOff[cls]; else o.absOff[cls] = true; save(o); return publish(cls, true); }
   /* ── v2.84 주번 (1인 1역·당번 tt_duty_v1과 같은 계산, 번호만) ── */
   function dutyNos(cls){
     try{
@@ -395,7 +418,7 @@
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
     stay: stayParts, setStay: setStay, addStay: addStay, move: moveOf, setMove: setMove, setBell: setBell, classWeek: classWeek,
-    dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
+    dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setAbs: setAbs, absOn: function(cls){ return !load().absOff[cls || myCls()]; }, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
     colToggle: colToggle, setMode: setMode, mode: modeOf,
     setMute: function(on, cls){ cls = cls || myCls(); var o = load(); o.mute = o.mute || {}; o.mute[cls] = !!on; save(o); return publish(cls, true); },
     savePhr: function(L){ var o = load(); o.phr = (L || []).map(function(x){ return String(x).trim().slice(0, 40); }).filter(Boolean).slice(0, 10); save(o); }};
@@ -405,7 +428,7 @@
     var pT = null;
     var kick = function(){ clearTimeout(pT); pT = setTimeout(function(){ if(room()) publish(); }, 4000); };
     kick(); watch();
-    window.addEventListener("storage", function(e){ if(/^tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1$/.test(e.key || "")) kick(); });
+    window.addEventListener("storage", function(e){ if(/^(tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1|snseat_v1)$/.test(e.key || "")) kick(); });
     document.addEventListener("visibilitychange", function(){ if(!document.hidden){ kick(); watch(); } });
   }
 })();

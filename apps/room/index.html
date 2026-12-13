@@ -105,6 +105,7 @@
 </footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/attkind.js"></script>
 <script src="../../shared/cboard.js"></script>
 <script>
 (function(){
@@ -148,7 +149,7 @@
       + '<div class="row" style="margin-top:6px"><input type="url" id="qcU" placeholder="https://ssam-tools.github.io/t_tools/g/?수학1  (짧은 주소가 가장 잘 찍혀요)" autocomplete="off" value="' + esc(Q.get("qu") || "") + '"><button type="button" class="btn primary big" id="qcB">📱 칠판에 띄우기</button></div>'
       + '<div class="opts">띄워 둘 시간 <span class="seg" id="qcM">' + [["5", "5분"], ["10", "10분"], ["30", "30분"], ["45", "수업 끝까지(45분)"]].map(function(x){ return '<button type="button" data-m="' + x[0] + '" aria-pressed="' + (qcMin === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</span> <a href="../short/" style="font-size:12.5px">🔗 짧은 주소 만들기·고르기</a></div>'
       + '<div id="qcst"></div></div>'
-      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label></h2>'
+      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label> <label style="font-size:12.5px;font-weight:700;white-space:nowrap;margin-left:8px" title="수업 중 자리에 없는 학생의 번호만 칠판에(이름·사유 없음)"><input type="checkbox" id="absB"' + (C.absOn(cls) ? " checked" : "") + '> 👥 없는 번호</label></h2>'
       + '<div class="row"><input type="text" id="nT" maxlength="80" placeholder="예: 내일 체육복, 수련회 동의서 금요일까지" autocomplete="off"><button type="button" class="btn primary" id="nB">칠판에 올리기</button></div>'
       + '<div class="opts">기한 <span class="seg" id="until"><button type="button" data-u="auto" aria-pressed="' + (untilMode === "auto") + '">글에서</button><button type="button" data-u="today" aria-pressed="' + (untilMode === "today") + '">오늘</button><button type="button" data-u="1" aria-pressed="' + (untilMode === "1") + '">내일</button><button type="button" data-u="7" aria-pressed="' + (untilMode === "7") + '">1주</button></span>'
       + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + '</button><button type="button" class="btn" id="colB" aria-pressed="' + colOn + '" style="padding:4px 10px;font-size:12.5px" title="낸 학생 수를 칠판에 ‘18/25 냄’처럼 (번호만)">' + (colOn ? "📥 낼 것 ✓" : "📥 낼 것") + "</button></div>"
@@ -163,6 +164,7 @@
     $("uD").onchange = function(){ if(this.value){ untilMode = "date"; $("until").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
     $("pinB").onclick = function(){ pinOn = !pinOn; this.setAttribute("aria-pressed", pinOn); this.textContent = pinOn ? "📌 고정함" : "📌 고정"; };
     $("colB").onclick = function(){ colOn = !colOn; this.setAttribute("aria-pressed", colOn); this.textContent = colOn ? "📥 낼 것 ✓" : "📥 낼 것"; };
+    $("absB").onchange = function(){ var on = this.checked; C.setAbs(on, cls).then(after(on ? "👥 지금 자리에 없는 번호를 칠판에 보여요(이름·사유 없음)" : "없는 번호 카드를 내렸어요")); };
     $("dutyB").onchange = function(){ var on = this.checked; C.setDuty(on, cls).then(after(on ? (C.duty(cls) ? "🙋 이번 주 주번 " + C.duty(cls).nos.join(", ") + "번을 칠판에" : "1인 1역·당번에서 주번을 먼저 정해 주세요") : "주번 줄을 내렸어요")); };
     R.querySelectorAll("[data-cg]").forEach(function(b){ b.onclick = function(){ colOpen = colOpen === b.dataset.cg ? "" : b.dataset.cg; right(); }; });
     R.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ C.colToggle(colOpen, +b.dataset.cn, cls).then(function(){ draw(); }); right(); }; });
