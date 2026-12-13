@@ -15,15 +15,15 @@
   if(!HOME && R.getAttribute("data-ui") !== "ssambi") return;          // 도구 화면은 쌤비 홈 디자인일 때만 (첫 화면은 바꾸는 즉시 보이도록 늘 만들어 둠)
   try{ if(localStorage.getItem("sb_rail_mini") === "1") R.classList.add("sbMini"); }catch(e){}   // v2.45 왼쪽 메뉴 접기(아이콘만) — 기억
   function miniBtn(){ var m = R.classList.contains("sbMini"); return '<button type="button" class="rmin" data-rmini title="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '" aria-label="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '">' + (m ? "»" : "«") + "</button>"; }
-  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", "우리 반"], ["student", "학생"], ["school", "학교"], ["lib", "자료실"], ["settings", "설정"]];
-  var KEYS = {home: "Alt+1", "class": "Alt+2", homeroom: "Alt+3", student: "Alt+4", school: "Alt+5", lib: "Alt+6", settings: "Alt+0"};
+  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", "우리 반"], ["student", "학생"], ["school", "학교"], ["kit", "도구함"], ["settings", "설정"]];
+  var KEYS = {home: "Alt+1", "class": "Alt+2", homeroom: "Alt+3", student: "Alt+4", school: "Alt+5", kit: "Alt+6", settings: "Alt+0"};
   var SUBK = "sbSub";                                                  // 자료실 = 학교 메뉴의 자료실 묶음 (이 창에서만 기억)
   var DOW = "일월화수목금토";
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function icon(n, s){ return ART && ART.icon ? ART.icon(n, s) : ""; }
   var CRM = !!TT.classroom;                                             // 교실 기기: 수업용(room) 도구가 있는 메뉴만, 검색·말로 기록·쌤비 창·나무 없음
   function PH(){ return typeof ttIsPhone === "function" && ttIsPhone(); }   // v2.55 휴대폰: 아래 탭 5칸(홈·수업·우리 반·학생·학교) — 자료실은 학교 안에, 설정은 오른쪽 위 ⋯
-  function shown(id){ if(CRM) return id === "home" || tools(id).length > 0; if(PH() && (id === "lib" || id === "settings")) return false; return id === "home" || id === "settings" || id === "lib" || typeof ttMenuShown !== "function" || ttMenuShown(id); }
+  function shown(id){ if(CRM) return id === "home" || tools(id).length > 0; if(PH() && (id === "kit" || id === "settings")) return false; return id === "home" || id === "settings" || id === "kit" || typeof ttMenuShown !== "function" || ttMenuShown(id); }
   if(CRM) R.setAttribute("data-room", "on");
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function sub(){ try{ return sessionStorage.getItem(SUBK) || ""; }catch(e){ return ""; } }
@@ -41,11 +41,11 @@
   function curMenu(){
     if(HOME){
       var h = (location.hash || "").replace(/^#/, "");
-      if(h === "school" && sub() === "lib") return "lib";
+      if(h === "school" && sub() === "kit") return "kit";
       return MENUS.some(function(m){ return m[0] === h; }) ? h : "home";
     }
     var t = hereTool(); if(!t) return "";
-    return t.menu === "school" && t.group === "lib" && !PH() ? "lib" : t.menu;
+    return t.menu === "school" && t.group === "kit" && !PH() ? "kit" : t.menu;
   }
   function season(){
     var lk = R.getAttribute("data-look"), m = new Date().getMonth() + 1;
@@ -105,7 +105,7 @@
   var tempItem = null;                                                  // v2.12 잠깐 드는 소품(즐겨찾기 서랍 = 책갈피)
   function owlSvg(size){ var p = P(), it = tempItem || p.item; return ART ? ART.svg({acc: TT.joy && TT.joy.acc ? TT.joy.acc() : "", item: it, deco: (TT.joy && TT.joy.on && !TT.joy.on()) || it === "scarf" ? "" : season(), open: !!p.open, sleep: !!p.sleep, listen: !!p.listen, size: size}) : "🦉"; }
   /* v2.3: 메뉴를 누르면 중메뉴 없이 대표 도구가 바로 (홈·설정은 메인 화면) */
-  var REP = {"class": "apps/book/", homeroom: "apps/tardy/", student: "apps/stucard/", school: "apps/school/", lib: "apps/lib/"};
+  var REP = {"class": "apps/book/", homeroom: "apps/tardy/", student: "apps/stucard/", school: "apps/school/", kit: "apps/ai/"};
   var REP_PH = {"class": "apps/journal/"};                             // v2.55 휴대폰: 수업 = 수업 기록 (교과서 띄우기는 PC·전자칠판)
   function rep(id){
     var r = (PH() && !CRM && REP_PH[id]) || REP[id];
@@ -119,7 +119,7 @@
   if(HOME){                                                             // 예전 주소(#class …)·단축키(Alt+2~6)로 와도 대표 도구로
     var toRep = function(){
       if(R.getAttribute("data-ui") !== "ssambi") return false;
-      var h = (location.hash || "").replace(/^#/, ""), k = h === "school" && sub() === "lib" ? "lib" : h;
+      var h = (location.hash || "").replace(/^#/, ""), k = h === "school" && sub() === "kit" ? "kit" : h;
       if(rep(k)){ location.replace(BASE + rep(k)); return true; }
       return false;
     };
@@ -312,8 +312,8 @@
     return TT_TOOLS.filter(function(t){
       if(!t.ready || !t.href || t.noRail || (CRM && !t.room)) return false;   // v2.8.1: 리모컨은 교과서 화면 위 [📱 리모컨] 단추로 (왼쪽 목록이 길어 스크롤 생기지 않게)
       if(typeof ttToolShown === "function" && !ttToolShown(t) && !(HT && HT.id === t.id)) return false;   // 휴대폰에서 숨긴 도구도 지금 열린 화면이면 보임
-      if(mid === "lib") return t.menu === "school" && t.group === "lib";
-      if(mid === "school") return t.menu === "school" && (t.group !== "lib" || PH());   // 휴대폰: 자료실 탭이 없으니 학교 안에
+      if(mid === "kit") return t.menu === "school" && t.group === "kit";
+      if(mid === "school") return t.menu === "school" && (t.group !== "kit" || PH());   // 휴대폰: 도구함 탭이 없으니 학교 안에
       return t.menu === mid;
     });
   }
@@ -785,11 +785,11 @@
     if(t.hasAttribute("data-qx")) return;
     if(t.hasAttribute("data-plus")){ if(window.TT_QUICK) TT_QUICK.open(); return; }
     var m = t.dataset.m; if(!m) return;
-    setSub(m === "lib" ? "lib" : "");
+    setSub(m === "kit" ? "kit" : "");
     if(rep(m)) return;                                                  // 대표 도구로 그대로 이동
     if(HOME){                                                           // 첫 화면 안에서는 다시 불러오지 않고 화면만 바꿈
       e.preventDefault();
-      var h = m === "home" ? "" : m === "lib" ? "school" : m;
+      var h = m === "home" ? "" : m === "kit" ? "school" : m;
       if((location.hash || "").replace(/^#/, "") === h){ draw(); window.dispatchEvent(new Event("tt-home-change")); }
       else location.hash = h;
     }

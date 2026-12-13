@@ -54,7 +54,7 @@ var TT_MENUS = [
   {id:"class",    icon:"📚", name:"수업",  color:"blue",   who:"all",      groups:[{id:"teach", name:"수업하기"}, {id:"eval", name:"평가"}, {id:"subject", name:"교과 칸"}]},
   {id:"homeroom", icon:"🌱", name:"우리 반", color:"green", who:"homeroom", groups:[{id:"room", name:"우리 반"}]},
   {id:"student",  icon:"🤝", name:"학생",  color:"purple", who:"all",      groups:[{id:"stu", name:"학생"}]},
-  {id:"school",   icon:"🏫", name:"학교",  color:"teal",   who:"all",      groups:[{id:"board", name:"업무판"}, {id:"lib", name:"자료실"}, {id:"work", name:"업무 도구"}]},
+  {id:"school",   icon:"🏫", name:"학교",  color:"teal",   who:"all",      groups:[{id:"board", name:"업무판"}, {id:"work", name:"업무 도구"}, {id:"lib", name:"자료실"}, {id:"kit", name:"도구함"}]},
   {id:"settings", icon:"⋯",  name:"설정",  color:"",       who:"all",      groups:[{id:"set", name:"설정"}]}
 ];
 /* v2.76 수업 메뉴 = 수업 순서 (PLAN_수업정비 2단계): 위에서 아래로 준비 → 활동 → 평가 → 피드백·기록.
@@ -114,14 +114,14 @@ var TT_TOOLS = [
   /* ── 학교 ── (업무판 묶음의 '주간·월간 업무판'은 연결한 학교 업무판 주소로 그립니다) */
   {id:"schoolhub", icon:"🏫", cat:"work", menu:"school", group:"board", short:"업무판", name:"학교 업무판", desc:"주간·월간 업무판 · 연락처(교직원·내선) · 자주 보는 문서(자료실에서 ★)를 한 화면에.", href:"apps/school/", ready:true},
   {id:"year", icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 업무 길잡이(맡은 업무 흐름·인수인계장) · 학사일정 → 첫 화면 달력.", href:"apps/year/", ready:true},
-  {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
   {id:"inbox",           icon:"📥", cat:"work", menu:"school", group:"work",  short:"제출함", name:"제출함", old:"의무연수", desc:"이수증·인수인계서·완료 확인을 한 곳에서 — 파일은 끌어다 놓거나 사진으로, 담당은 현황·미제출 문구·PDF 하나로 합치기.", href:"apps/inbox/", ready:true},
   {id:"ask",             icon:"🛠️", cat:"work", menu:"school", group:"work",  short:"부탁함", name:"부탁함", desc:"고쳐 주세요·부탁해요·협조 구해요 — 위치·내용·사진만 적으면 주무관·행정실·정보부 담당에게. 처리 상태를 바로 봅니다.", href:"apps/ask/", ready:true},
   {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
-  {id:"short", icon:"📲", cat:"work", menu:"school", group:"lib",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소·모둠: 학생이 번호로 1~3지망·같이 갈 친구를 내면 자동 추첨 배정) · 학생·선생님 조사.", href:"apps/short/", ready:true},
-  {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"lib",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
-  {id:"pdf", icon:"📄", cat:"work", menu:"school", group:"lib",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
-  {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"lib",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
+  {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
+  {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"kit",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
+  {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소·모둠: 학생이 번호로 1~3지망·같이 갈 친구를 내면 자동 추첨 배정) · 학생·선생님 조사.", href:"apps/short/", ready:true},
+  {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"kit",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
+  {id:"pdf", icon:"📄", cat:"work", menu:"school", group:"kit",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
   /* ── 설정 ── */
   {id:"setup", pc:true,  icon:"🧳", cat:"work", menu:"settings", group:"set",  short:"학기초 세팅", name:"학기초 세팅", desc:"담당자가 학교 원본 파일(학생 명렬 엑셀 · 한글 교직원 명렬·내선번호·시간표·학사일정)을 한꺼번에 넣고 잠근 파일 하나로 → 선생님은 불러와 내 이름만 고르면 끝.", href:"apps/setup/", ready:true, months:[2,3], season:["start"]},
   {id:"admin", pc:true,  icon:"🛡️", cat:"work", menu:"settings", group:"set",  short:"관리", name:"관리", desc:"관리자(담당자) 전용: 교직원·학교 정보·학생 명렬·학사일정·🔐 금고를 쌤 노트에서 넣고·고치고·지우기 · 관리자 만들기 · 변경 기록. 관리자 모드는 30분.", href:"apps/admin/", ready:true},

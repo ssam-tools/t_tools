@@ -8,12 +8,12 @@
   if(window.TT_KEYS) return;
   var BASE = (function(){ var s = document.currentScript && document.currentScript.src; try{ return new URL("../", s).href; }catch(e){ return "./"; } })();
   var HOME = !/\/apps\//.test(location.pathname);
-  var MENUS = [["Digit1", "home", "🏠 홈"], ["Digit2", "class", "📚 수업"], ["Digit3", "homeroom", "🌱 우리 반"], ["Digit4", "student", "🤝 학생"], ["Digit5", "school", "🏫 학교"], ["Digit6", "lib", "🔎 자료실"], ["Digit0", "settings", "⚙️ 설정"]];
+  var MENUS = [["Digit1", "home", "🏠 홈"], ["Digit2", "class", "📚 수업"], ["Digit3", "homeroom", "🌱 우리 반"], ["Digit4", "student", "🤝 학생"], ["Digit5", "school", "🏫 학교"], ["Digit6", "kit", "🪛 도구함"], ["Digit0", "settings", "⚙️ 설정"]];
   /* v2.72.1 단축키 안내 — 한 키에 한 줄, 빠짐없이. 번호 = 메뉴 순서, 글자 = 기능 첫 글자 (B 쌤비 · N 노트 · T 시간 · S 사이트)
      LIST 는 [묶음 제목, [[키, 설명, "in"(적는 글이면)], …], 묶음 id] — 왼쪽 칸 COL_L 개 묶음, 나머지는 오른쪽 칸 */
   var LIST = [
     ["이동", [
-      ["Alt + 1~6", "메뉴 순서대로: 1 홈 · 2 수업 · 3 우리 반 · 4 학생 · 5 학교 · 6 자료실"],
+      ["Alt + 1~6", "메뉴 순서대로: 1 홈 · 2 수업 · 3 우리 반 · 4 학생 · 5 학교 · 6 도구함"],
       ["Alt + 0", "설정"],
       ["Alt + ←", "이전 화면"],
       ["Alt", "잠깐 누르고 있으면 메뉴·단추 위에 단축키 딱지"]

@@ -97,8 +97,8 @@
         L.sort(function(a, b){ var x = f.tools.indexOf(a.id), y = f.tools.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
         return '<section class="mstep"><h4><em>' + (n + 1) + "</em>" + esc(f.icon + " " + f.name) + "<small>" + esc(f.sum || "") + '</small></h4><ul class="mtl">' + L.map(toolLi).join("") + "</ul></section>";
       }).join('<span class="marr" aria-hidden="true">→</span>');
-      var cols = [["homeroom", "🌱 우리 반"], ["student", "🤝 학생"], ["school", "🏫 학교"], ["lib", "🗂️ 자료실"], ["settings", "⚙️ 설정"]].map(function(m){
-        var L = TT_TOOLS.filter(function(t){ return shownTool(t) && (m[0] === "lib" ? t.menu === "school" && t.group === "lib" : m[0] === "school" ? t.menu === "school" && t.group !== "lib" : t.menu === m[0]); });
+      var cols = [["homeroom", "🌱 우리 반"], ["student", "🤝 학생"], ["school", "🏫 학교"], ["kit", "🪛 도구함"], ["settings", "⚙️ 설정"]].map(function(m){
+        var L = TT_TOOLS.filter(function(t){ return shownTool(t) && (m[0] === "kit" ? t.menu === "school" && t.group === "kit" : m[0] === "school" ? t.menu === "school" && t.group !== "kit" : t.menu === m[0]); });
         return L.length ? '<section class="mcol"><h4>' + esc(m[1]) + '</h4><ul class="mtl">' + L.map(toolLi).join("") + "</ul></section>" : "";
       }).join("");
       return '<main class="man mmap wide">' + phd(PAGES[i])

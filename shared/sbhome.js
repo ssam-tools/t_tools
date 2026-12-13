@@ -284,8 +284,8 @@
   }
   function midHTML(){
     var m = window.TT_SBAR ? TT_SBAR.cur() : "", G = midData() || [];
-    if(m === "lib") G = G.filter(function(g){ return /자료실/.test(g.name); });
-    else if(m === "school") G = G.filter(function(g){ return !/자료실/.test(g.name); });
+    if(m === "kit") G = G.filter(function(g){ return /도구함/.test(g.name); });
+    else if(m === "school") G = G.filter(function(g){ return !/도구함/.test(g.name); });
     var L = []; G.forEach(function(g){ g.items.forEach(function(it){ L.push(it); }); });
     if(!L.length) return '<div class="sbMid"><p class="sbEmpty">이 메뉴에 보일 도구가 없어요.</p></div>';
     var use = ((TT.store.get("tt_ui_v1", {}) || {}).tools || {}).use || {};
