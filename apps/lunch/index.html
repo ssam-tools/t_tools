@@ -52,6 +52,9 @@
   .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
   .fld input,.fld select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);max-width:none}
   .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;padding-top:8px;border-top:1px solid var(--line)}.sg b{grid-column:1/-1;font-size:14.5px;font-weight:900}
+  .alert{display:flex;gap:10px;align-items:center;background:#FFF3C9;border:1px solid #E8B923;color:#5c4300;border-radius:14px;padding:10px 14px;font-size:14px}.alert.hot{background:#FFE08A}.alert b{font-size:15.5px}
+  .card.mn{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}.tg.star{border:0;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;background:#eef2f6;color:#5b6773}.tg.star.on{background:#FFF3C9;color:#7a5a00}
+  .c.me{background:var(--accent);border-color:var(--accent);color:#fff}.c.me small,.c.me em{color:#fff}.c.me.in,.c.me.snt{background:#F2F0EB;color:#1F2328}.c.me.in em,.c.me.in small{color:#8A919C}
   .c.rc{cursor:pointer;font-family:inherit;color:var(--ink)}.c.rc:disabled{cursor:default}.c.rc.snt em{color:#7a5a00}
   .line{font-size:20px;font-weight:900;line-height:1.35}.line em{font-style:normal;color:var(--accent)}
   .msg{background:#FFF3C9;color:#7A5A00;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
@@ -97,12 +100,12 @@
   function demoSeed(){
     var t = Date.now(), mon = L.ymd(L.monday(new Date()));
     ST.cfg = {ord: [3, 2, 1], n: {3: 6, 2: 6, 1: 6}, first: {3: 2, 2: 5, 1: 3}, wk: mon, step: 3, t0: "12:20", on: true};
-    ST.day = {d: today(), en: {3: 6, 2: 3}, at: {}, out: {"2-1": t - 120000}, msg: null, pz: false, t: t}; ST.ver = 1;
+    ST.day = {d: today(), en: {3: 4}, at: {}, ent: {}, out: {}, msg: null, pz: false, t: t}; L.order(ST.cfg, 3, new Date()).slice(0, 4).forEach(function(c, i){ ST.day.ent["3-" + c] = t - (4 - i) * 180000; }); ST.ver = 1;
   }
   function demoOp(o){
     var c = ST.cfg, d = ST.day, g;
     if(o.op === "cfg") ST.cfg = o.cfg;
-    else if(o.op === "enter"){ g = o.g || curGrade(); if(g) d.en[g] = Math.min((d.en[g] || 0) + 1, c.n[g]); }
+    else if(o.op === "enter"){ g = o.g || curGrade(); if(g){ d.ent = d.ent || {}; var oc = L.order(c, g, new Date())[d.en[g] || 0]; if(oc) d.ent[g + "-" + oc] = Date.now(); d.en[g] = Math.min((d.en[g] || 0) + 1, c.n[g]); } }
     else if(o.op === "undo"){ g = o.g || [1, 2, 3].filter(function(x){ return d.en[x] > 0; })[0]; if(g && d.en[g]) d.en[g]--; }
     else if(o.op === "end"){ g = o.g || curGrade(); if(g) d.en[g] = c.n[g]; }
     else if(o.op === "out") d.out[o.g + "-" + o.c] = Date.now();
@@ -144,7 +147,7 @@
     return '<div class="card ' + st + '"><h2><span class="ic">' + ic(x.done ? "check" : run ? "meal" : "clock", 18) + "</span>" + x.g + "학년 " + tag + "<small>첫 반 " + x.cls[0].c + "반 · " + ord + "</small></h2>"
       + '<div class="g" style="grid-template-columns:repeat(' + Math.min(6, x.n) + ',1fr)">' + x.cls.map(function(k, i){
         var sent = !!k.out;
-        return '<span class="c ' + (k.st === "in" ? "in" : k.st === "next" ? "next" : sent ? "snt" : "") + '"><small>' + (i + 1) + "</small>" + k.c + "반" + (k.st === "next" ? "<em>입장 차례</em>" : sent && k.st !== "in" ? "<em>내려옴</em>" : "") + "</span>";
+        return '<span class="c ' + (k.st === "in" ? "in" : k.st === "next" ? "next" : sent ? "snt" : "") + '"><small>' + (i + 1) + "</small>" + k.c + "반" + (k.st === "in" ? "<em>" + (k.ent ? hm(k.ent) : "들어감") + "</em>" : k.st === "next" ? "<em>입장 차례</em>" : sent ? "<em>내려옴</em>" : "") + "</span>";
       }).join("") + "</div></div>";
   }
   function viewMap(){
@@ -164,34 +167,47 @@
     return '<div class="two">' + left + '<div class="col">' + now + sg + ms + '<div class="pair"><button class="btn" type="button" data-a="reset">오늘 처음부터</button></div></div></div>';
   }
 
-  /* ---------- 교실 담당 (학년별 한 분 · 우리 학년 한 카드) ---------- */
+  /* ---------- 교실 담당 (전 학년 흐름 · 내 학년만 단추) ---------- */
   function myGrade(){
     var o = me(), g = +o.grade || 0;
-    if(!g){ var s = TT.school.load() || {}, cls = +s.cls || 0; g = cls ? Math.floor(cls / 100) : 0; }
+    if(!g){ var sc = TT.school.load() || {}, cls = +sc.cls || 0; g = cls ? Math.floor(cls / 100) : 0; }
     if(!g && DEMO) g = 2;
     return ST.cfg && ST.cfg.n[g] != null ? g : 0;
   }
+  function myClass(){ var sc = TT.school.load() || {}, cls = +sc.cls || 0; return cls ? {g: Math.floor(cls / 100), c: cls % 100} : DEMO ? {g: 2, c: 3} : null; }
+  function roomGrade(x, mine, mc){
+    var cur = L.all(ST.cfg, dayNow(), new Date()).cur, run = cur && cur.g === x.g, st = (x.done ? "fin " : run ? "run " : "") + (mine ? "mn" : "");
+    var tag = x.done ? '<span class="tg ok">끝</span>' : run ? '<span class="tg ing">진행 중</span>' : '<span class="tg n">대기</span>';
+    var star = '<button type="button" class="tg star' + (mine ? " on" : "") + '" data-a="grade" data-g="' + x.g + '" title="내 학년으로 정하기">' + (mine ? "★ 내 학년" : "☆ 내 학년으로") + "</button>";
+    return '<div class="card ' + st + '"><h2><span class="ic">' + ic(x.done ? "check" : run ? "meal" : "clock", 18) + "</span>" + x.g + "학년 " + tag + " " + star + "<small>첫 반 " + x.cls[0].c + "반</small></h2>"
+      + '<div class="g" style="grid-template-columns:repeat(' + Math.min(6, x.n) + ',1fr)">' + x.cls.map(function(k, i){
+        var inn = k.st === "in", sent = k.out && !inn, us = mc && mc.g === x.g && mc.c === k.c;
+        var cl = (us ? "me " : "") + (inn ? "in" : sent ? "snt" : k.st === "next" && x.g === curG() ? "next" : "");
+        var em = inn ? (k.ent ? hm(k.ent) : "들어감") : sent ? "내려감" : us ? "우리 반" : k.st === "next" && x.g === curG() ? "입장 차례" : "";
+        return mine && !inn ? '<button type="button" class="c rc ' + cl + '" data-a="' + (sent ? "outx" : "out") + '" data-g="' + x.g + '" data-c="' + k.c + '"><small>' + (i + 1) + "</small>" + k.c + "반<em>" + em + "</em></button>"
+          : '<span class="c ' + cl + '"><small>' + (i + 1) + "</small>" + k.c + "반<em>" + em + "</em></span>";
+      }).join("") + "</div></div>";
+  }
+  function curG(){ var cu = L.all(ST.cfg, dayNow(), new Date()).cur; return cu ? cu.g : 0; }
+  function sigList(){
+    var c = ST.cfg, d = dayNow(), rows = [];
+    c.ord.forEach(function(g){ L.grade(c, d, g, new Date()).cls.forEach(function(k){ if(k.st === "in" && k.ent) rows.push({g: g, c: k.c, t: k.ent}); }); });
+    rows.sort(function(a, b){ return b.t - a.t; });
+    var last = '<div class="card"><h2>급식소에서 온 신호<small>급식소 지도 선생님이 눌러요</small></h2>' + (rows.length ? rows.slice(0, 5).map(function(r){ return '<div class="row"><span class="tg ok">' + r.g + "학년 " + r.c + "반</span>입장했어요<em>" + hm(r.t) + "</em></div>"; }).join("") : '<div class="row" style="color:#8A919C">아직 없어요</div>') + "</div>";
+    var out = Object.keys(d.out || {}).map(function(k){ return {k: k, t: d.out[k]}; }).sort(function(a, b){ return b.t - a.t; }).slice(0, 5);
+    return last + '<div class="card"><h2>교실에서 온 신호<small>교실 담당 선생님이 눌러요</small></h2>' + (out.length ? out.map(function(o){ var p = o.k.split("-"); return '<div class="row"><span class="tg ing">' + p[0] + "학년 " + p[1] + "반</span>내려보냈어요<em>" + hm(o.t) + "</em></div>"; }).join("") : '<div class="row" style="color:#8A919C">아직 없어요</div>') + "</div>";
+  }
   function viewRoom(){
-    var c = ST.cfg, d = dayNow(), g = myGrade();
-    var pick = '<div class="card"><h2>내 학년<small>학년별 담당 선생님 한 분</small></h2><div class="chips">' + c.ord.slice().sort().map(function(x){ return '<button type="button" data-a="grade" data-g="' + x + '" aria-pressed="' + (g === x) + '">' + x + "학년</button>"; }).join("") + "</div></div>";
-    if(!g) return '<div class="col" style="max-width:640px;margin:0 auto;width:100%">' + pick + '<div class="empty">맡은 학년을 눌러 주세요</div></div>';
-    var G = L.grade(c, d, g, new Date()), prev = [], pdone = true;
-    for(var i = 0; i < c.ord.length && c.ord[i] !== g; i++){ var pg = L.grade(c, d, c.ord[i], new Date()); prev.push(pg); if(!pg.done) pdone = false; }
-    var pnote = pdone ? "" : '<span class="tg n">' + prev.filter(function(x){ return !x.done; })[0].g + "학년 급식 중</span>";
-    var sentN = 0, nxt = null;
-    G.cls.forEach(function(k){ if(k.out && k.st !== "in") sentN++; if(!nxt && k.st !== "in" && !k.out) nxt = k; });
-    var head = G.done ? "우리 학년은 급식소에 모두 들어갔어요" : !pdone ? "앞 학년이 끝나면 시작해요" : G.en ? "급식소 " + G.cls[G.en - 1].c + "반까지 들어갔어요" : "곧 시작해요";
-    var cells = G.cls.map(function(k, i){
-      var inn = k.st === "in", sent = k.out && !inn, nextIn = k.st === "next";
-      return '<button type="button" class="c rc ' + (inn ? "in" : sent ? "snt" : nextIn ? "next" : "") + '" data-a="' + (sent ? "outx" : "out") + '" data-g="' + g + '" data-c="' + k.c + '"' + (inn ? " disabled" : "") + '><small>' + (i + 1) + "</small>" + k.c + "반<em>" + (inn ? "들어감" : sent ? "내려감" : nextIn ? "입장 차례" : "") + "</em></button>";
-    }).join("");
-    var gate = '<div class="card ' + (!G.done && pdone ? "run" : "") + '"><h2><span class="ic">' + ic("meal", 18) + "</span>" + g + "학년 " + pnote + "<small>첫 반 " + G.cls[0].c + "반</small></h2>"
-      + '<div class="line">' + head + "</div>"
-      + (dayNow().msg ? '<div class="msg">📣 ' + esc(dayNow().msg.t) + "</div>" : "")
-      + '<div class="g" style="grid-template-columns:repeat(' + Math.min(3, G.n) + ',1fr)">' + cells + "</div>"
-      + '<button class="go" type="button" data-a="out" data-g="' + g + '" data-c="' + (nxt ? nxt.c : 0) + '"' + (nxt && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + (nxt ? nxt.c + "반 내려보냈어요" : "모두 내려보냈어요") + "</button>"
-      + '<div class="priv">반을 누르면 내려보냄(또는 취소)이 바뀌어요. 아래 큰 단추는 차례대로 한 반씩 보내요.</div></div>';
-    return '<div class="col" style="max-width:640px;margin:0 auto;width:100%">' + pick + gate + "</div>";
+    var c = ST.cfg, d = dayNow(), g = myGrade(), mc = myClass(), A = L.all(c, d, new Date());
+    var pr = g ? L.prep(c, d, g, new Date(), Date.now()) : {on: false};
+    var banner = pr.on ? '<div class="alert ' + (pr.ph === "last" ? "hot" : "") + '"><span class="ic">' + ic("bell", 20) + "</span><div><b>" + esc(pr.txt) + "</b></div></div>" : "";
+    var G = g ? L.grade(c, d, g, new Date()) : null, nxt = null;
+    if(G) G.cls.forEach(function(k){ if(!nxt && k.st !== "in" && !k.out) nxt = k; });
+    var now = A.cur ? A.cur.g + "학년 " + (A.cur.en ? A.cur.cls[A.cur.en - 1].c + "반 입장" : "곧 시작") : "오늘 급식 끝!";
+    var side = '<div class="card"><div class="now"><small>급식소 상황</small><h3>' + now + "</h3></div>"
+      + (g ? '<button class="go" type="button" data-a="out" data-g="' + g + '" data-c="' + (nxt ? nxt.c : 0) + '"' + (nxt && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + g + "학년 " + (nxt ? nxt.c + "반 내려보냈어요" : "모두 내려보냈어요") + "</button>" : '<div class="priv">★를 눌러 내 학년을 정해 주세요</div>')
+      + '<div class="priv">★ 내 학년만 단추가 있어요 · 다른 학년은 흐름만 봐요 · 반을 눌러도 내려보냄/취소가 돼요</div></div>' + sigList();
+    return '<div class="two"><div class="col">' + banner + A.gs.map(function(x){ return roomGrade(x, x.g === g, mc); }).join("") + '</div><div class="col">' + side + "</div></div>";
   }
 
   /* ---------- 설정 ---------- */

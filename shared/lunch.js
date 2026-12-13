@@ -27,7 +27,7 @@
   /* 한 학년의 지금 모습: 반마다 st = 'in'(들어감) | 'next'(다음 차례) | 'wait'(기다림) */
   function grade(cfg, day, g, date){
     var o = order(cfg, g, date), en = Math.min((day.en || {})[g] || 0, o.length);
-    return {g: g, en: en, n: o.length, done: en >= o.length, cls: o.map(function(c, i){ return {c: c, st: i < en ? "in" : i === en ? "next" : "wait", out: !!(day.out || {})[g + "-" + c]}; })};
+    return {g: g, en: en, n: o.length, done: en >= o.length, cls: o.map(function(c, i){ return {c: c, st: i < en ? "in" : i === en ? "next" : "wait", out: !!(day.out || {})[g + "-" + c], ent: (day.ent || {})[g + "-" + c] || 0}; })};
   }
   /* 우리 반(g학년 c반) 입장에서의 지금 상황 */
   function where(cfg, day, g, c, date, now){
@@ -57,6 +57,18 @@
     var cur = gs.filter(function(x){ return !x.done; })[0] || null;
     return {gs: gs, cur: cur, done: !cur};
   }
+  /* 학년 준비 알림(교실 담당 화면·쌤 노트 점심 칸): 바로 앞 학년이 앞 2반 남으면 '준비', 1반 이하면 '내려보내 주세요' */
+  function prep(cfg, day, g, date, now){
+    if(!cfg || !cfg.on || !cfg.n || cfg.n[g] == null) return {on: false};
+    var i = cfg.ord.indexOf(g); if(i < 1) return {on: false};
+    var p = cfg.ord[i - 1], pg = grade(cfg, day, p, date), left = pg.n - pg.en, me = grade(cfg, day, g, date);
+    var started = me.en > 0 || me.cls.some(function(k){ return k.out; });
+    if(started || (now || Date.now()) - (day.t || 0) > 12 * 60000) return {on: false};   // 이미 시작했거나 멈춘 판
+    var ph = left <= 1 ? "last" : left <= 2 ? "prep" : "";
+    if(!ph) return {on: false};
+    var txt = left <= 0 ? p + "학년이 모두 들어갔어요. " + g + "학년 내려보내 주세요" : left === 1 ? p + "학년 1반 남았어요. " + g + "학년 내려보내 주세요" : p + "학년이 거의 다 들어갔어요 (앞 2반 남음) · " + g + "학년은 줄 세울 준비를 해요";
+    return {on: true, ph: ph, left: left, p: p, g: g, txt: txt};
+  }
   /* 칠판·휴대폰에 쓰는 짧은 말 */
   function line(w){
     if(!w || !w.on) return "";
@@ -68,5 +80,5 @@
     if(w.ph === "out") return "내려갔어요 · 급식소로 출발!";
     return "우리 반은 급식소에 들어갔어요";
   }
-  window.TT_LUNCH = {first: first, order: order, grade: grade, where: where, all: all, line: line, eta: eta, ymd: ymd, monday: monday, hm: hm};
+  window.TT_LUNCH = {prep: prep, first: first, order: order, grade: grade, where: where, all: all, line: line, eta: eta, ymd: ymd, monday: monday, hm: hm};
 })();

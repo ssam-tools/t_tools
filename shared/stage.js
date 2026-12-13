@@ -190,6 +190,8 @@
     if(!LGS || !LGS.cfg || !LGS.cfg.on) return out;
     var day = LGS.day && LGS.day.d === ymd(new Date()) ? LGS.day : {d: "", en: {}, out: {}, t: 0};
     lgMine().forEach(function(x){
+      var pp = TT_LUNCH.prep ? TT_LUNCH.prep(LGS.cfg, day, x.g, new Date(), Date.now()) : {on: false};
+      if(pp.on) out.push({html: '<div class="stgStep stgLg hot"><i>' + ic("bell", 14) + '</i><span class="tx"><b>' + esc(pp.txt) + "</b></span></div>"});
       var w = TT_LUNCH.where(LGS.cfg, day, x.g, x.c, new Date(), Date.now()); if(!w.on) return;
       var key = x.g + "-" + x.c, sent = w.ph === "out" || w.ph === "in";
       var head = w.ph === "go" ? "우리 반 차례예요 — 내려보내세요" : w.ph === "soon" ? "앞에 " + w.left + "반 남았어요 · 줄 세워요" : w.ph === "out" ? "내려보냈어요" : w.ph === "in" ? "급식소에 들어갔어요"

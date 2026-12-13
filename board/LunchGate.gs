@@ -11,7 +11,15 @@
 const LG_CFG = 'LG_CFG', LG_DAY = 'LG_DAY', LG_VER = 'LG_VER', LG_LOG = 'LG_LOG';
 function lgJson_(k, d) { try { return JSON.parse(PROPS_.getProperty(k) || 'null') || d; } catch (e) { return d; } }
 function lgToday_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'); }
-function lgFresh_() { return { d: lgToday_(), en: {}, at: {}, out: {}, msg: null, pz: false, t: 0 }; }
+function lgFresh_() { return { d: lgToday_(), en: {}, at: {}, ent: {}, out: {}, msg: null, pz: false, t: 0 }; }
+/* v2.181 반별 입장 시각(ent) — 이번 주 급식 순서(shared/lunch.js order 와 같은 셈: 기준 주에서 한 주마다 첫 반이 한 반씩 뒤로) */
+function lgUtc_(s) { const p = String(s).split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function lgMon_(s) { const t = lgUtc_(s), w = new Date(t).getUTCDay(); return t - (w === 0 ? 6 : w - 1) * 86400000; }
+function lgOrder_(cfg, g) {
+  const n = cfg.n[g], wks = Math.round((lgMon_(lgToday_()) - lgMon_(cfg.wk)) / 604800000), f = ((((cfg.first[g] || 1) - 1 + wks) % n) + n) % n, r = [];
+  for (let i = 0; i < n; i++) r.push(((f + i) % n) + 1);
+  return r;
+}
 /* 지금 판: {ver, cfg, day} — 캐시 6시간. 날짜가 바뀌면 입장 기록은 빈 판으로(저장은 다음 쓰기 때) */
 function lgCur_() {
   const c = CacheService.getScriptCache(); let v = c.get('lg_cur'), o = null;
@@ -54,9 +62,9 @@ function lgRoute_(req) {
     if (op === 'cfg') { cfg = lgCfgOk_(req.cfg); w = '설정'; }
     else {
       if (!cfg) throw new Error('먼저 학년 순서와 반 수를 정해 주세요');
-      if (op === 'enter') { const g = lgInt_(req.g, 1, 6, 0) || lgCurGrade_(cfg, day); if (!g || cfg.n[g] == null) throw new Error('모든 학년이 입장했어요'); if ((day.en[g] || 0) >= cfg.n[g]) throw new Error(g + '학년은 모두 입장했어요'); day.en[g] = (day.en[g] || 0) + 1; day.at[g] = Date.now(); w = g + '학년 ' + day.en[g] + '번째 반 입장'; }
-      else if (op === 'undo') { let g = lgInt_(req.g, 1, 6, 0); if (!g) for (let i = cfg.ord.length - 1; i >= 0; i--) if ((day.en[cfg.ord[i]] || 0) > 0) { g = cfg.ord[i]; break; } if (!g || !(day.en[g] > 0)) throw new Error('되돌릴 입장이 없어요'); day.en[g]--; w = g + '학년 한 반 되돌림'; }
-      else if (op === 'end') { const g = lgInt_(req.g, 1, 6, 0) || lgCurGrade_(cfg, day); if (!g || cfg.n[g] == null) throw new Error('끝낼 학년이 없어요'); day.en[g] = cfg.n[g]; day.at[g] = Date.now(); w = g + '학년 끝'; }
+      if (op === 'enter') { const g = lgInt_(req.g, 1, 6, 0) || lgCurGrade_(cfg, day); if (!g || cfg.n[g] == null) throw new Error('모든 학년이 입장했어요'); if ((day.en[g] || 0) >= cfg.n[g]) throw new Error(g + '학년은 모두 입장했어요'); day.ent = day.ent || {}; day.ent[g + '-' + lgOrder_(cfg, g)[day.en[g] || 0]] = Date.now(); day.en[g] = (day.en[g] || 0) + 1; day.at[g] = Date.now(); w = g + '학년 ' + day.en[g] + '번째 반 입장'; }
+      else if (op === 'undo') { let g = lgInt_(req.g, 1, 6, 0); if (!g) for (let i = cfg.ord.length - 1; i >= 0; i--) if ((day.en[cfg.ord[i]] || 0) > 0) { g = cfg.ord[i]; break; } if (!g || !(day.en[g] > 0)) throw new Error('되돌릴 입장이 없어요'); day.en[g]--; if (day.ent) delete day.ent[g + '-' + lgOrder_(cfg, g)[day.en[g]]]; w = g + '학년 한 반 되돌림'; }
+      else if (op === 'end') { const g = lgInt_(req.g, 1, 6, 0) || lgCurGrade_(cfg, day); if (!g || cfg.n[g] == null) throw new Error('끝낼 학년이 없어요'); day.ent = day.ent || {}; lgOrder_(cfg, g).slice(day.en[g] || 0).forEach(function (c) { day.ent[g + '-' + c] = Date.now(); }); day.en[g] = cfg.n[g]; day.at[g] = Date.now(); w = g + '학년 끝'; }
       else if (op === 'out') { const g = lgInt_(req.g, 1, 6, 0), c = lgInt_(req.c, 1, 20, 0); if (!g || !c) throw new Error('반을 확인해 주세요'); day.out[g + '-' + c] = Date.now(); w = g + '-' + c + ' 내려보냄'; }
       else if (op === 'outx') { const g = lgInt_(req.g, 1, 6, 0), c = lgInt_(req.c, 1, 20, 0); delete day.out[g + '-' + c]; w = g + '-' + c + ' 내려보냄 취소'; }
       else if (op === 'msg') { const t = String(req.t || '').replace(/\s+/g, ' ').trim().slice(0, 40); day.msg = t ? { t: t, at: Date.now() } : null; w = t ? '안내 ' + t : '안내 내림'; }
