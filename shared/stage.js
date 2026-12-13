@@ -166,11 +166,9 @@
 
   /* ── v2.180 🍚 급식 지도 연동: 점심시간에 우리(담당) 반 앞쪽 상황 + [내려보냈어요] (apps/lunch · board/LunchGate.gs) ── */
   var LGS = null, LGT = 0, LGB = false, LGW = 0;
-  function lgMine(){
-    var o = {}; try{ o = TT.store.get("tt_lunch_v1", null) || {}; }catch(e){}
-    var a = Array.isArray(o.mine) && o.mine.length ? o.mine : null;
-    if(!a){ var sc = {}; try{ sc = TT.school.load() || {}; }catch(e){} var c = +sc.cls || 0; if(c) a = [{g: Math.floor(c / 100), c: c % 100}]; }
-    return a || [];
+  function lgMine(){   // 쌤 노트 점심 칸에는 담임 반 한 줄만 (교실 담당은 급식 지도 화면에서 학년 전체)
+    var sc = {}; try{ sc = TT.school.load() || {}; }catch(e){} var c = +sc.cls || 0;
+    return c ? [{g: Math.floor(c / 100), c: c % 100}] : [];
   }
   function lgPost(o){
     var B = {}; try{ B = TT.store.get("tt_board_v1", null) || {}; }catch(e){}

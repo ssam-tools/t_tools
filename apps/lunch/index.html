@@ -50,13 +50,14 @@
   .chips button{font:inherit;font-weight:800;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
   .chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
-  .fld input,.fld select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);max-width:none}
-  .set{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;font-size:14px}.set b{font-weight:900}
+  .fld input,.fld select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);max-width:none}
+  .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;padding-top:8px;border-top:1px solid var(--line)}.sg b{grid-column:1/-1;font-size:14.5px;font-weight:900}
+  .c.rc{cursor:pointer;font-family:inherit;color:var(--ink)}.c.rc:disabled{cursor:default}.c.rc.snt em{color:#7a5a00}
   .line{font-size:20px;font-weight:900;line-height:1.35}.line em{font-style:normal;color:var(--accent)}
   .msg{background:#FFF3C9;color:#7A5A00;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
   .empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--sub);text-align:center;padding:30px 10px}
   .ic svg{display:block}
-  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:17px;padding:18px 0 8px}.g{gap:5px}.set{grid-template-columns:auto 1fr}}
+  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:17px;padding:18px 0 8px}.g{gap:5px}}
 </style>
 </head>
 <body>
@@ -163,52 +164,51 @@
     return '<div class="two">' + left + '<div class="col">' + now + sg + ms + '<div class="pair"><button class="btn" type="button" data-a="reset">오늘 처음부터</button></div></div></div>';
   }
 
-  /* ---------- 교실 담당 ---------- */
-  function mineList(){
-    var o = me(), a = Array.isArray(o.mine) ? o.mine : [];
-    if(!a.length){ var s = TT.school.load() || {}, cls = +s.cls || 0; if(cls) a = [{g: Math.floor(cls / 100), c: cls % 100}]; }
-    if(!a.length && DEMO) a = [{g: 2, c: 3}];
-    return a;
-  }
-  function roomCard(x){
-    var c = ST.cfg, d = dayNow(), w = L.where(c, d, x.g, x.c, new Date(), Date.now());
-    if(!w.on) return '<div class="card"><h2>' + x.g + "학년 " + x.c + '반</h2><div class="row" style="color:#8A919C">이 학년은 급식 순서에 없어요 (설정에서 학년을 확인해 주세요)</div></div>';
-    var sent = w.ph === "out" || w.ph === "in", can = !sent;
-    var prev = w.prevG && !w.prevDone ? '<span class="tg n">' + w.prevG.g + "학년 급식 중 " + w.prevG.en + "/" + w.prevG.n + "반</span>" : "";
-    var txt = w.ph === "wait" ? "앞 학년이 아직 급식 중이에요 · 우리 반은 <em>" + w.pos + "번째</em>" : w.ph === "in" ? "<em>급식소에 들어갔어요</em>" : w.ph === "out" ? "<em>내려보냈어요</em> · " + hm(w.out) : w.ph === "go" ? "<em>우리 반 차례예요!</em> 지금 내려보내세요" : w.ph === "soon" ? "앞에 <em>" + w.left + "반</em> 남았어요 · 줄 세워요" : "우리 반은 <em>" + w.pos + "번째</em> · 앞에 " + w.left + "반" + (w.at ? " · " + w.at + "쯤" : "");
-    return '<div class="card ' + (w.ph === "go" || w.ph === "soon" ? "run" : "") + '"><h2><span class="ic">' + ic("meal", 18) + "</span>" + x.g + "학년 " + x.c + "반 " + prev + "<small>" + (w.at ? w.at + "쯤" : "") + "</small></h2>"
-      + '<div class="line">' + txt + "</div>"
-      + (w.ph === "in" ? "" : '<div class="g" style="grid-template-columns:repeat(' + Math.min(6, w.near.length) + ',1fr)">' + w.near.map(function(k){ return '<span class="c ' + (k.st === "in" ? "in" : k.st === "next" ? "next" : k.st === "me" ? "me" : "") + '"><small>' + (k.st === "in" ? "들어감" : k.st === "next" ? "다음" : k.st === "me" ? "우리 반" : "") + "</small>" + k.c + "반</span>"; }).join("") + "</div>")
-      + (w.msg ? '<div class="msg">📣 ' + esc(w.msg) + "</div>" : "")
-      + (w.ph === "out" && w.out ? '<button class="btn" type="button" data-a="outx" data-g="' + x.g + '" data-c="' + x.c + '">내려보낸 것 취소</button>'
-        : '<button class="go' + (w.ph === "go" ? "" : "") + '" type="button" data-a="out" data-g="' + x.g + '" data-c="' + x.c + '"' + (can && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>내려보냈어요</button>") + "</div>";
+  /* ---------- 교실 담당 (학년별 한 분 · 우리 학년 한 카드) ---------- */
+  function myGrade(){
+    var o = me(), g = +o.grade || 0;
+    if(!g){ var s = TT.school.load() || {}, cls = +s.cls || 0; g = cls ? Math.floor(cls / 100) : 0; }
+    if(!g && DEMO) g = 2;
+    return ST.cfg && ST.cfg.n[g] != null ? g : 0;
   }
   function viewRoom(){
-    var a = mineList(), p = edit && edit.pick, grades = ST.cfg.ord;
-    var pk = '<div class="card"><h2>내가 맡은 반<small>줄 세우는 교실 · 여러 반도 돼요</small></h2><div class="chips">' + a.map(function(x, i){ return '<button type="button" data-a="rm" data-i="' + i + '" aria-pressed="true">' + x.g + "학년 " + x.c + "반 ✕</button>"; }).join("")
-      + '<button type="button" data-a="add">＋ 반 더하기</button></div>';
-    if(p){
-      pk += '<div class="chips">' + grades.map(function(g){ return '<button type="button" data-a="pg" data-g="' + g + '" aria-pressed="' + (p.g === g) + '">' + g + "학년</button>"; }).join("") + "</div>";
-      if(p.g) pk += '<div class="chips">' + Array.apply(null, Array(ST.cfg.n[p.g] || 0)).map(function(_, i){ return '<button type="button" data-a="pc" data-c="' + (i + 1) + '">' + (i + 1) + "반</button>"; }).join("") + "</div>";
-    }
-    pk += "</div>";
-    return '<div class="col" style="max-width:640px;margin:0 auto;width:100%">' + pk + (a.length ? a.map(roomCard).join("") : '<div class="empty">맡은 반을 더해 주세요</div>') + "</div>";
+    var c = ST.cfg, d = dayNow(), g = myGrade();
+    var pick = '<div class="card"><h2>내 학년<small>학년별 담당 선생님 한 분</small></h2><div class="chips">' + c.ord.slice().sort().map(function(x){ return '<button type="button" data-a="grade" data-g="' + x + '" aria-pressed="' + (g === x) + '">' + x + "학년</button>"; }).join("") + "</div></div>";
+    if(!g) return '<div class="col" style="max-width:640px;margin:0 auto;width:100%">' + pick + '<div class="empty">맡은 학년을 눌러 주세요</div></div>';
+    var G = L.grade(c, d, g, new Date()), prev = [], pdone = true;
+    for(var i = 0; i < c.ord.length && c.ord[i] !== g; i++){ var pg = L.grade(c, d, c.ord[i], new Date()); prev.push(pg); if(!pg.done) pdone = false; }
+    var pnote = pdone ? "" : '<span class="tg n">' + prev.filter(function(x){ return !x.done; })[0].g + "학년 급식 중</span>";
+    var sentN = 0, nxt = null;
+    G.cls.forEach(function(k){ if(k.out && k.st !== "in") sentN++; if(!nxt && k.st !== "in" && !k.out) nxt = k; });
+    var head = G.done ? "우리 학년은 급식소에 모두 들어갔어요" : !pdone ? "앞 학년이 끝나면 시작해요" : G.en ? "급식소 " + G.cls[G.en - 1].c + "반까지 들어갔어요" : "곧 시작해요";
+    var cells = G.cls.map(function(k, i){
+      var inn = k.st === "in", sent = k.out && !inn, nextIn = k.st === "next";
+      return '<button type="button" class="c rc ' + (inn ? "in" : sent ? "snt" : nextIn ? "next" : "") + '" data-a="' + (sent ? "outx" : "out") + '" data-g="' + g + '" data-c="' + k.c + '"' + (inn ? " disabled" : "") + '><small>' + (i + 1) + "</small>" + k.c + "반<em>" + (inn ? "들어감" : sent ? "내려감" : nextIn ? "입장 차례" : "") + "</em></button>";
+    }).join("");
+    var gate = '<div class="card ' + (!G.done && pdone ? "run" : "") + '"><h2><span class="ic">' + ic("meal", 18) + "</span>" + g + "학년 " + pnote + "<small>첫 반 " + G.cls[0].c + "반</small></h2>"
+      + '<div class="line">' + head + "</div>"
+      + (dayNow().msg ? '<div class="msg">📣 ' + esc(dayNow().msg.t) + "</div>" : "")
+      + '<div class="g" style="grid-template-columns:repeat(' + Math.min(3, G.n) + ',1fr)">' + cells + "</div>"
+      + '<button class="go" type="button" data-a="out" data-g="' + g + '" data-c="' + (nxt ? nxt.c : 0) + '"' + (nxt && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + (nxt ? nxt.c + "반 내려보냈어요" : "모두 내려보냈어요") + "</button>"
+      + '<div class="priv">반을 누르면 내려보냄(또는 취소)이 바뀌어요. 아래 큰 단추는 차례대로 한 반씩 보내요.</div></div>';
+    return '<div class="col" style="max-width:640px;margin:0 auto;width:100%">' + pick + gate + "</div>";
   }
 
   /* ---------- 설정 ---------- */
   function viewSet(){
     var c = ST.cfg || {ord: [3, 2, 1], n: {1: 6, 2: 6, 3: 6}, first: {1: 1, 2: 1, 3: 1}, wk: L.ymd(L.monday(new Date())), step: 3, t0: "12:20", on: true};
-    if(!edit || !edit.cfg) edit = {cfg: JSON.parse(JSON.stringify(c)), fresh: !ST.cfg};
+    if(!edit || !edit.cfg){ edit = {cfg: JSON.parse(JSON.stringify(c)), fresh: !ST.cfg}; edit.cfg.ord = edit.cfg.ord.filter(function(g){ return g <= 3; }); }
     var e = edit.cfg, f = {};
     e.ord.forEach(function(g){ f[g] = e.first && e.first[g] ? L.first(e, g, new Date()) : 1; });
-    var gs = [1, 2, 3, 4, 5, 6], rows = e.ord.map(function(g, i){
-      return "<b>" + (i + 1) + "번째 · " + g + "학년</b>" + '<label class="fld">반 수<select data-s="n" data-g="' + g + '">' + Array.apply(null, Array(12)).map(function(_, k){ return '<option value="' + (k + 1) + '"' + (e.n[g] === k + 1 ? " selected" : "") + ">" + (k + 1) + "반</option>"; }).join("") + "</select></label>"
-        + '<label class="fld">이번 주 첫 반<select data-s="first" data-g="' + g + '">' + Array.apply(null, Array(e.n[g] || 6)).map(function(_, k){ return '<option value="' + (k + 1) + '"' + (f[g] === k + 1 ? " selected" : "") + ">" + (k + 1) + "반</option>"; }).join("") + "</select></label>";
+    var rows = e.ord.map(function(g, i){
+      return '<div class="sg"><b>' + (i + 1) + "번째 · " + g + "학년</b>"
+        + '<label class="fld">반 수<select data-s="n" data-g="' + g + '">' + Array.apply(null, Array(12)).map(function(_, k){ return '<option value="' + (k + 1) + '"' + (e.n[g] === k + 1 ? " selected" : "") + ">" + (k + 1) + "반</option>"; }).join("") + "</select></label>"
+        + '<label class="fld">이번 주 첫 반<select data-s="first" data-g="' + g + '">' + Array.apply(null, Array(e.n[g] || 6)).map(function(_, k){ return '<option value="' + (k + 1) + '"' + (f[g] === k + 1 ? " selected" : "") + ">" + (k + 1) + "반</option>"; }).join("") + "</select></label></div>";
     }).join("");
     return '<div class="col" style="max-width:640px;margin:0 auto;width:100%"><div class="card"><h2>급식 순서 정하기<small>처음 한 번만</small></h2>'
-      + '<div class="fld">급식하는 학년 (누른 순서대로 먼저 먹어요)</div><div class="chips">' + gs.map(function(g){ var k = e.ord.indexOf(g); return '<button type="button" data-a="sg" data-g="' + g + '" aria-pressed="' + (k >= 0) + '">' + (k >= 0 ? (k + 1) + "번째 · " : "") + g + "학년</button>"; }).join("") + "</div>"
-      + (e.ord.length ? '<div class="set">' + rows + "</div>" : "")
-      + '<div class="set"><b>급식 시작</b><label class="fld">시각<input type="text" id="sT0" value="' + esc(e.t0) + '" maxlength="5"></label><label class="fld">한 반 간격(분)<select id="sStep">' + [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function(v){ return '<option value="' + v + '"' + (e.step === v ? " selected" : "") + ">" + (v ? v + "분" : "시각 안 보임") + "</option>"; }).join("") + "</select></label></div>"
+      + '<div class="fld">급식하는 학년 (누른 순서대로 먼저 먹어요)</div><div class="chips">' + [1, 2, 3].map(function(g){ var k = e.ord.indexOf(g); return '<button type="button" data-a="sg" data-g="' + g + '" aria-pressed="' + (k >= 0) + '">' + (k >= 0 ? (k + 1) + "번째 · " : "") + g + "학년</button>"; }).join("") + "</div>"
+      + rows
+      + '<div class="sg"><b>급식 시작</b><label class="fld">시각<input type="text" id="sT0" value="' + esc(e.t0) + '" maxlength="5"></label><label class="fld">한 반 간격(분)<select id="sStep">' + [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function(v){ return '<option value="' + v + '"' + (e.step === v ? " selected" : "") + ">" + (v ? v + "분" : "시각 안 보임") + "</option>"; }).join("") + "</select></label></div>"
       + '<div class="priv">해마다 학기 초에 한 번 정하면, 매주 첫 반이 한 반씩 저절로 뒤로 가요. 어긋나면 ‘이번 주 첫 반’만 고치세요 (주번 바꾸듯).</div>'
       + '<div class="pair"><button class="btn primary" type="button" data-a="save"' + (e.ord.length ? "" : " disabled") + ">저장</button></div></div>"
       + '<div class="card"><h2>내 이름<small>누가 눌렀는지 기록에 남아요</small></h2><div class="fld"><input type="text" id="sWho" maxlength="20" value="' + esc(who()) + '" placeholder="예: 이○○"></div></div></div>';
@@ -246,10 +246,7 @@
     if(a === "msgx") return act({op: "msg", t: ""}, "안내를 내렸어요");
     if(a === "out") return act({op: "out", g: +b.dataset.g, c: +b.dataset.c}, "내려보냈어요 · 칠판에 ‘출발!’이 떠요");
     if(a === "outx") return act({op: "outx", g: +b.dataset.g, c: +b.dataset.c});
-    if(a === "add"){ edit = {pick: {g: 0}}; return paint(); }
-    if(a === "pg"){ edit = {pick: {g: +b.dataset.g}}; return paint(); }
-    if(a === "pc"){ var l = mineList().slice(); l.push({g: edit.pick.g, c: +b.dataset.c}); o.mine = l; saveMe(o); edit = null; return paint(); }
-    if(a === "rm"){ var l2 = mineList().slice(); l2.splice(+b.dataset.i, 1); o.mine = l2; saveMe(o); return paint(); }
+    if(a === "grade"){ o.grade = +b.dataset.g; saveMe(o); return paint(); }
     if(a === "sg"){ var g = +b.dataset.g, e = edit.cfg, k = e.ord.indexOf(g); if(k >= 0) e.ord.splice(k, 1); else { e.ord.push(g); e.n[g] = e.n[g] || 6; e.first[g] = e.first[g] || 1; } return paint(); }
     if(a === "save"){
       var w = $("sWho"); if(w){ o.who = w.value.trim().slice(0, 20); saveMe(o); }
