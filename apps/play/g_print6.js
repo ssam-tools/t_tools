@@ -88,24 +88,37 @@
     var rows = '<p class="wr_cap">' + esc(p[2]) + " — 구별해서 또박또박 써요</p>" + lineRow('<div class="wr_x" style="gap:0">' + tr + "</div>", s, "wr_tx") + lineRow("", s);
     return {h: 4.6 + 2 * s + GAP, html: '<div class="wr_bl wr_ls" style="font-size:' + (s * 0.7).toFixed(2) + 'mm">' + rows + "</div>"};
   }
-  function paginate(blocks, maxPages){
-    var pages = [], cur = [], hh = 0, used = 0;
-    for(var i = 0; i < blocks.length; i++){
-      var b = blocks[i];
-      if(cur.length && hh + b.h > BODY){ pages.push(cur); cur = []; hh = 0; if(pages.length >= maxPages) return {pages: pages, used: used}; }
-      cur.push(b); hh += b.h; used++;
+  /* 쪽 수만큼 꽉 채움: 자료가 모자라면 다시 섞어 반복하고, 남는 자투리는 빈 칸·빈 줄로 채움 */
+  function filler(kind, o, rem){
+    var s = o.size, cols = Math.floor(W / s), n = Math.floor(rem / s), rows = "";
+    if(n < 1) return "";
+    for(var i = 0; i < n; i++) rows += kind === "line" ? lineRow("", s) : crow(blanks(cols));
+    return '<div class="wr_bl">' + rows + "</div>";
+  }
+  function fillPages(kind, o, seed){
+    var pages = [], cur = [], hh = 0, used = 0, round = 0, uniq = 0;
+    for(; round < 60 && pages.length < o.pages; round++){
+      var blocks = blocksOf(kind, o, seed, round);
+      if(!blocks.length) break;
+      if(!round) uniq = blocks.length;
+      for(var i = 0; i < blocks.length && pages.length < o.pages; i++){
+        var b = blocks[i];
+        if(cur.length && hh + b.h > BODY){ var f = filler(kind, o, BODY - hh); if(f) cur.push({h: 0, html: f}); pages.push(cur); cur = []; hh = 0; if(pages.length >= o.pages) break; }
+        cur.push(b); hh += b.h; used++;
+      }
     }
-    if(cur.length && pages.length < maxPages) pages.push(cur);
-    return {pages: pages, used: used};
+    if(cur.length && pages.length < o.pages){ var f2 = filler(kind, o, BODY - hh); if(f2) cur.push({h: 0, html: f2}); pages.push(cur); }
+    return {pages: pages, used: used, uniq: uniq};
   }
 
   function unitLabel(o){ var sel = DATA.filter(function(u){ return o.units.indexOf(uk(u)) >= 0; }); return !sel.length ? "" : sel[0].n + (sel.length > 1 ? " 외 " + (sel.length - 1) + "개 단원" : ""); }
-  function blocksOf(kind, o, seed){
+  function blocksOf(kind, o, seed, round){
     var s = o.size, cols = Math.floor(W / s), out = [], i;
+    seed = seed + (round || 0) * 131;
     if(kind === "term") termList(o, seed).forEach(function(t){ out.push(termBlock(t, cols, s)); });
     else if(kind === "sent") shuf(pool(o, "s"), rngOf(seed, 2)).forEach(function(t){ out.push(sentBlock(t, cols, s)); });
     else if(kind === "line"){
-      if(o.pairs) shuf(PAIRS, rngOf(seed, 3)).forEach(function(p){ out.push(pairBlock(p, s)); });
+      if(o.pairs && !round) shuf(PAIRS, rngOf(seed, 3)).forEach(function(p){ out.push(pairBlock(p, s)); });
       var ex = shuf(pool(o, "e"), rngOf(seed, 4)), se = shuf(pool(o, "s"), rngOf(seed, 5)), a = 0, b = 0;
       while(a < ex.length || b < se.length){ if(a < ex.length) out.push(exprBlock(ex[a++], s)); if(a < ex.length && a % 3 === 0 || a >= ex.length){ if(b < se.length) out.push(textBlock(se[b++], s)); } }
     }
@@ -121,9 +134,9 @@
         var n = Math.floor(BODY / s), rows = ""; for(var i = 0; i < n; i++) rows += lineRow("", s);
         pg = []; for(i = 0; i < o.pages; i++) pg.push([{h: n * s, html: '<div class="wr_bl wr_ls">' + rows + "</div>"}]); counts.mine = o.pages + "쪽";
       } else {
-        var blocks = blocksOf(kind, o, seed), r = paginate(blocks, o.pages); pg = r.pages;
-        counts[kind] = r.used + (kind === "term" ? "개" : kind === "sent" ? "문장" : "칸");
-        if(kind === "line") counts[kind] = r.used + "묶음";
+        var r = fillPages(kind, o, seed); pg = r.pages;
+        counts[kind] = r.uniq + (kind === "term" ? "개" : kind === "sent" ? "문장" : "칸");
+        if(kind === "line") counts[kind] = r.uniq + "묶음";
       }
       pg.forEach(function(blks, pi){
         var head = '<div class="ph"><b>✍️ 글씨 연습 · ' + k[1] + "</b>" + (o.name ? "<span>이름 ____________ &nbsp; 날짜 ____월 ____일</span>" : "<span></span>") + "</div>" +
@@ -180,12 +193,12 @@
       tog(ru, "전체", allOn, function(v){ var keep = o.units.filter(function(k){ return !us.some(function(u){ return uk(u) === k; }); }); o.units = v ? keep.concat(us.map(uk)) : [uk(us[0])]; }, "이 학년 단원을 모두 섞어서");
       rk.innerHTML = ""; KIND.forEach(function(k){ tog(rk, k[1], o.kinds[k[0]], function(v){ if(v) o.kinds[k[0]] = true; else if(KIND.filter(function(q){ return o.kinds[q[0]]; }).length > 1) delete o.kinds[k[0]]; }); });
       chips(rs, SIZES.map(function(n){ return [n, n + "mm", n === 8 ? "공책 줄 간격(기본)" : ""]; }), o.size, function(v){ o.size = v; });
-      chips(rp, [1, 2, 3, 4].map(function(n){ return [n, "종류마다 " + n + "쪽까지"]; }), o.pages, function(v){ o.pages = v; });
+      chips(rp, [1, 2, 3, 4].map(function(n){ return [n, "종류마다 " + n + "쪽"]; }), o.pages, function(v){ o.pages = v; });
       ro.innerHTML = ""; tog(ro, "이름·날짜 칸", o.name, function(v){ o.name = v; }); tog(ro, "헷갈리는 글자 줄", o.pairs, function(v){ o.pairs = v; }, "줄 연습 맨 앞: 1·7, 4·9, 2·Z, x·×, y·g, 0·O"); tog(ro, "제작자 표기", o.credit, function(v){ o.credit = v; });
       var r = build(o, 1), n = r.pages.length, c = r.counts, bits = [];
       KIND.forEach(function(k){ if(c[k[0]]) bits.push(k[2] + " " + r.pages.filter(function(p){ return p.kind === k[0]; }).length + "쪽(" + c[k[0]] + ")"); });
       var phone = window.matchMedia && matchMedia("(max-width:700px)").matches;
-      info.textContent = "중" + o.grade + " · " + unitLabel(o) + " · " + bits.join(" + ") + " = 모두 " + n + "쪽. 회차 번호를 바꾸면 용어·문장 차례가 달라지고, 쪽마다 번호가 찍혀요." + (phone ? " 휴대폰에서는 아래 미리보기를 보고 인쇄 창에서 'PDF로 저장'을 고르세요." : "");
+      info.textContent = "중" + o.grade + " · " + unitLabel(o) + " · " + bits.join(" + ") + " = 모두 " + n + "쪽. 자료가 모자라면 다시 섞어 반복해서 쪽을 꽉 채워요. 회차 번호를 바꾸면 차례가 달라지고, 쪽마다 번호가 찍혀요." + (phone ? " 휴대폰에서는 아래 미리보기를 보고 인쇄 창에서 'PDF로 저장'을 고르세요." : "");
       pv.innerHTML = ""; var pg = r.pages[0]; if(pg){ var box = h("div", "wr_pvb"); box.innerHTML = pg.html; pv.appendChild(box); pv.setAttribute("aria-label", "첫 쪽 미리보기"); }
       if(go) go.disabled = !ready || !n;
     }
