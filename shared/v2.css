@@ -2357,3 +2357,14 @@ html.mob .stgNei .ck.on::after{left:7px;top:3px}
 .stgM .stlTool .stgScn[aria-label="장면"]::-webkit-scrollbar,.stgM .stlTool .stgScn[aria-label="묶음"]::-webkit-scrollbar{display:none}
 .stgM .stlTool .stgScn[aria-label="장면"] .stgChip,.stgM .stlTool .stgScn[aria-label="묶음"] .stgChip{flex:none}
 .stgM[data-sheet]{padding-bottom:calc(290px + env(safe-area-inset-bottom))}
+/* v2.179 조회·종례 공용 전달사항 칸 */
+.stgBgR{flex-wrap:wrap;row-gap:2px;padding:4px 0}
+.stgBgR .tx{flex:1 1 140px;white-space:normal}
+.stgBgS{display:inline-flex;gap:0;flex:none;border:1px solid var(--t-line);border-radius:8px;overflow:hidden}
+.stgBgS button{border:0;background:var(--t-card);font:inherit;font-size:12px;font-weight:700;color:var(--t-sub);padding:4px 8px;min-height:28px;cursor:pointer}
+.stgBgS button[aria-pressed="true"]{background:var(--t-accent);color:#fff}
+.stgBgB{flex:none;border:1px solid var(--t-line);border-radius:8px;background:var(--t-card);font:inherit;font-size:12px;font-weight:700;color:var(--t-accent);padding:4px 8px;min-height:28px;cursor:pointer}
+.stgHrTop .stgBgG{margin-top:0}
+.stgM .stgBgS button,.stgM .stgBgB{min-height:34px}
+.stgM .stgBgR .stgBgS{margin-left:33px}
+.stgBgG .stgInl{flex-wrap:wrap}
