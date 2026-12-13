@@ -26,6 +26,9 @@
   .go:disabled{opacity:.5}
   .msg{text-align:center;padding:40px 10px}.msg .big{font-size:56px}
   .err{color:#c0392b;font-size:14px;min-height:1.2em;margin-top:6px}
+  .vcode{font:inherit;font-size:40px;font-weight:900;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:100%;border:2px solid #cfd8e3;border-radius:14px;padding:12px 8px 12px 20px;margin:10px 0}
+  .vgrid button{min-width:72px;font-size:19px}
+  .vback{display:block;margin:10px auto 0;font:inherit;font-size:14px;border:0;background:none;color:#5b6773;cursor:pointer;text-decoration:underline}
   .priv{font-size:12.5px;color:#5b6773;text-align:center;margin-top:14px}
 </style>
 </head>
@@ -46,12 +49,61 @@
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
   if(!url || !id){ msg("🤔", "설문 주소가 이상해요", "QR을 다시 찍거나 선생님께 알려 주세요."); return; }
+  if(P.get("v") === "1"){ voteMode(); return; }
   try{ if(localStorage.getItem(DONE)){ msg("✅", "이미 답했어요", "고마워요! 이 기기에서는 한 번만 답할 수 있어요."); return; } }catch(e){}
   post({action: "pollget", id: id}).then(function(r){
     D = r; document.title = r.title + " · 설문";
     if(!r.open){ msg("⏰", "마감된 설문이에요", "선생님께 물어보세요."); return; }
     draw();
   }).catch(function(e){ msg("😢", "설문을 열 수 없어요", /찾지 못/.test(e.message) ? "지워졌거나 주소가 달라요." : "인터넷 연결을 확인하고 다시 시도해 주세요."); });
+
+  /* 🗳️ 투표 (v2.176, PLAN_반투표) — 코드(또는 번호) → 고르기 → 확인 → 끝. 이름·기기 정보는 보내지 않음 */
+  function vpost(op, o){ o = o || {}; o.action = "vote"; o.op = op; o.id = id; return post(o); }
+  function voteMode(){
+    var VD = "ttv_" + id;
+    try{ if(localStorage.getItem(VD)){ msg("✅", "이미 투표했어요", "고마워요! 이 기기에서는 한 번만 투표할 수 있어요. (다른 사람이 쓸 수 있게 기기를 돌려 쓰는 경우는 선생님께 말씀드려요)"); return; } }catch(e){}
+    vpost("get").then(function(r){
+      document.title = r.title + " · 투표";
+      if(r.state === "closed"){ msg("🏁", "투표가 끝났어요", "결과는 칠판에서 함께 봐요!"); return; }
+      if(r.state === "full"){ msg("🙌", "투표할 수 있는 사람 수가 다 찼어요", "칠판을 봐 주세요."); return; }
+      vstep1(r);
+    }).catch(function(e){ msg("😢", "투표를 열 수 없어요", /찾지 못/.test(e.message) ? "지워졌거나 주소가 달라요." : "인터넷 연결을 확인하고 다시 시도해 주세요."); });
+  }
+  function vstep1(r){
+    w.textContent = ""; w.appendChild(el("h1", "", "🗳️ " + r.title)); var tk = null;
+    var er = el("div", "err");
+    if(r.mode === "code"){
+      w.appendChild(el("div", "sub", "받은 투표 코드 4글자를 적어 주세요 · 이름은 묻지 않아요"));
+      var inp = el("input", "vcode"); inp.maxLength = 4; inp.autocomplete = "off"; inp.autocapitalize = "characters"; inp.placeholder = "K7P4"; inp.setAttribute("aria-label", "투표 코드"); w.appendChild(inp);
+      var nx = el("button", "go", "다음"); nx.type = "button"; w.appendChild(er); w.appendChild(nx);
+      nx.onclick = function(){ var c = inp.value.replace(/[^A-Za-z0-9]/g, ""); if(c.length !== 4){ er.textContent = "코드는 4글자예요."; return; } vstep2(r, c); };
+    } else {
+      w.appendChild(el("div", "sub", "내 번호를 눌러 주세요 · 이름은 보내지 않아요"));
+      var g = el("div", "o vgrid");
+      for(var i = 1; i <= r.tn; i++){ (function(n){ var b = el("button", "", String(n)); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.onclick = function(){ tk = n; Array.prototype.forEach.call(g.children, function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); }); }; g.appendChild(b); })(i); }
+      w.appendChild(g); var nx2 = el("button", "go", "다음"); nx2.type = "button"; w.appendChild(er); w.appendChild(nx2);
+      nx2.onclick = function(){ if(!tk){ er.textContent = "내 번호를 눌러 주세요."; return; } vstep2(r, tk); };
+    }
+    w.appendChild(el("div", "priv", "🔒 누가 누구를 뽑았는지는 아무도 알 수 없어요"));
+  }
+  function vstep2(r, t){
+    w.textContent = ""; w.appendChild(el("h1", "", "🗳️ " + r.title));
+    w.appendChild(el("div", "sub", r.picks > 1 ? "최대 " + r.picks + "명(개)까지 골라 주세요" : "하나를 골라 주세요"));
+    var sel = [], ab = false, o = el("div", "o vgrid"), er = el("div", "err");
+    function paint(){ Array.prototype.forEach.call(o.children, function(c, i){ var on = c.dataset.ab ? ab : sel.indexOf(i) >= 0; c.setAttribute("aria-pressed", on ? "true" : "false"); }); }
+    for(var i = 0; i < r.k; i++){ (function(j){ var lab = (r.names && r.names[j]) ? (j + 1) + ". " + r.names[j] : (j + 1) + "번"; var b = el("button", "", lab); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.onclick = function(){ ab = false; var x = sel.indexOf(j); if(x >= 0) sel.splice(x, 1); else if(r.picks === 1) sel = [j]; else if(sel.length < r.picks) sel.push(j); else { er.textContent = "최대 " + r.picks + "개까지예요."; return; } er.textContent = ""; paint(); }; o.appendChild(b); })(i); }
+    if(r.abstain){ var a = el("button", "", "기권"); a.type = "button"; a.dataset.ab = "1"; a.setAttribute("aria-pressed", "false"); a.onclick = function(){ ab = !ab; if(ab) sel = []; paint(); }; o.appendChild(a); }
+    w.appendChild(o); var go = el("button", "go", "투표하기"); go.type = "button"; w.appendChild(er); w.appendChild(go);
+    var bk = el("button", "vback", "← 코드(번호) 다시"); bk.type = "button"; bk.onclick = function(){ vstep1(r); }; w.appendChild(bk);
+    go.onclick = function(){
+      if(!ab && !sel.length){ er.textContent = "먼저 골라 주세요."; return; }
+      if(go.dataset.sure !== "1"){ go.dataset.sure = "1"; go.textContent = "한 번 하면 바꿀 수 없어요 · 정말 투표하기"; return; }
+      go.disabled = true; go.textContent = "보내는 중…"; er.textContent = "";
+      vpost("ans", {t: t, a: ab ? [-1] : sel}).then(function(){ try{ localStorage.setItem("ttv_" + id, "1"); }catch(e){} msg("🎉", "투표했어요!", "결과는 칠판에서 함께 봐요."); })
+        .catch(function(e){ go.disabled = false; go.dataset.sure = ""; go.textContent = "투표하기"; er.textContent = e.message || "보내지 못했어요. 다시 눌러 주세요."; });
+    };
+  }
   function draw(){
     w.textContent = ""; w.appendChild(el("h1", "", D.title)); w.appendChild(el("div", "sub", "이름은 묻지 않아요 · 모든 문항에 답해 주세요"));
     D.qs.forEach(function(q, i){
