@@ -29,7 +29,7 @@
   function personal(){ try{ return !!J(localStorage.getItem("ttv_vault")) && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
 
   /* ── 저장 ── */
-  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q", "absOff"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
+  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q", "absOff", "ci"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
   function save(o){ o.at = Date.now(); TT.store.set(KEY, o); try{ window.dispatchEvent(new Event("tt-cboard")); }catch(e){} }
 
   /* ── 우리 반 ── */
@@ -219,6 +219,73 @@
     }catch(e){ return null; }
   }
   function setAbs(on, cls){ cls = cls || myCls(); var o = load(); if(on) delete o.absOff[cls]; else o.absOff[cls] = true; save(o); return publish(cls, true); }
+  /* ── v2.183 👩‍🏫 교과 선생님용 학급 정보 (PLAN_학급정보칠판 3단계) ──
+     이름·자리·출결 종류·비고를 이 기기에서 AES-GCM으로 잠가 업무판(board/ClassInfo.gs)에 올립니다. 열쇠는 링크의 # 뒤에만 있고 서버·칠판 기기는 모릅니다.
+     사유(질병·체험학습 등)·증빙은 묶음에 넣지 않습니다. 저장 o.ci[cls] = {id, ok(관리 열쇠), k(암호 열쇠), until, mins} (이 기기 보관함, 칠판 기기로 가지 않음) */
+  var CI_K = {Lu: "L", ls: "L", le: "L", late: "L", es: "E", ee: "E", eu: "E", early: "E", sick: "A", ok: "A"};
+  function b64u(u8){ var t = ""; for(var i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(s){ s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  function rnd(n, chars){ var a = crypto.getRandomValues(new Uint8Array(n)), r = ""; for(var i = 0; i < n; i++) r += chars.charAt(a[i] % chars.length); return r; }
+  function ciOf(cls){ return load().ci[cls || myCls()] || null; }
+  function ciOpen(cls){ var c = ciOf(cls); return !!(c && c.until > Date.now()); }
+  function ciBoard(){ var B = TT.store.get("tt_board_v1", null) || {}; return B.url && B.pw ? B : null; }
+  function ciPost(o){
+    var B = ciBoard(); if(!B) return Promise.reject(new Error("업무판 연결이 필요해요 (설정에서 업무판 주소·비밀번호)"));
+    return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw, action: "ci"}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function ciLink(cls){
+    var c = ciOf(cls), B = ciBoard(); if(!c || !B) return "";
+    var b = (/\/s\/([A-Za-z0-9_-]+)\/exec/.exec(B.url) || [])[1] || "";
+    return TT.BASE + "apps/ci/?b=" + b + "#" + c.id + "." + c.k;
+  }
+  function ciBundle(cls){
+    var h = home(); if(!h || +cls !== myCls()) return null;
+    var seatO = null; try{ seatO = JSON.parse(localStorage.getItem("snseat_v1") || "null"); }catch(e){}
+    var roles = (seatO && seatO.n && seatO.n[h.id]) || {}, G = TT.store.get("tt_guide_v1", null), T = (G && G.att && G.att[today()]) || {}, T0 = TT.timetable.load(), A = TT.store.get("tt_alltt_v1", null);
+    var P = (T0 && T0.periods && T0.periods.length ? T0.periods : (A && A.periods) || []).map(function(p){ return {n: +p.n, t: String(p.t || "").slice(0, 5)}; }).filter(function(p){ return p.n && /^\d{1,2}:\d{2}$/.test(p.t); });
+    var abs = [];
+    if(window.TT_ATT) (h.students || []).forEach(function(st){
+      var r = T[st.no]; if(!r) return; var k = CI_K[TT_ATT.kind(r)], c = TT_ATT.cells(r, today()); if(!k || !c || (c !== "day" && !c.length)) return;
+      var x = {n: +st.no, k: k}; if(c === "day") x.all = 1; else x.p = c.map(function(v){ return v === "hr" ? 0 : v === "end" ? 8 : +v; }); abs.push(x);
+    });
+    return {v: 1, d: today(), at: Date.now(), label: label(cls), per: P, ain: Object.keys(T).length > 0,
+      st: (h.students || []).slice().sort(function(a, b){ return a.no - b.no; }).map(function(x){ return {n: +x.no, nm: String(x.name || "").slice(0, 12), r: String(roles[x.no] || "").slice(0, 8)}; }), seat: seatNos(cls), abs: abs};
+  }
+  function ciSeal(k, obj){
+    return crypto.subtle.importKey("raw", unb64u(k), "AES-GCM", false, ["encrypt"]).then(function(key){
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, key, new TextEncoder().encode(JSON.stringify(obj))).then(function(ct){ var out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return b64u(out); });
+    });
+  }
+  function ciPush(cls, force){
+    cls = cls || myCls(); var c = ciOf(cls); if(!c) return Promise.resolve({skip: true});
+    if(c.until <= Date.now()) return ciStop(cls);
+    var b = ciBundle(cls); if(!b) return Promise.resolve({skip: true});
+    var txt = JSON.stringify(b), HK = "ttci_pub_" + cls, h = hashOf(txt.replace(/"at":\d+,/, ""));
+    if(!force && localStorage.getItem(HK) === h) return Promise.resolve({same: true});
+    return ciSeal(c.k, Object.assign(b, {until: c.until})).then(function(blob){ return ciPost({op: "put", id: c.id, ok: c.ok, blob: blob, until: c.until}); })
+      .then(function(){ try{ localStorage.setItem(HK, h); }catch(e){} return {ok: true}; }).catch(function(e){ return {error: e.message}; });
+  }
+  /* mins: "30" | "class"(오늘 수업 끝까지) | "day"(오늘 하루) — 이미 열려 있으면 같은 링크로 시간만 바꿈 */
+  function ciStart(mins, cls){
+    cls = cls || myCls(); if(!personal() || !window.crypto || !crypto.subtle) return Promise.resolve({error: "이 기기에서는 암호를 만들 수 없어요"});
+    var now = Date.now(), d = new Date(), until;
+    if(mins === "30") until = now + 30 * 60000;
+    else if(mins === "day") until = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).getTime();
+    else { var S = (window.TT_ATT && TT_ATT.starts) ? TT_ATT.starts() : [], lp = window.TT_ATT ? TT_ATT.lastP(today()) : 6, ls = S[Math.min(lp, S.length) - 1], m = ls ? ls.split(":") : null;
+      until = m ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[0], +m[1] + 50).getTime() : now + 8 * 3600000; if(until < now + 30 * 60000) until = now + 30 * 60000; }
+    var o = load(), c = o.ci[cls];
+    if(!c || !c.id){ c = o.ci[cls] = {id: rnd(12, "abcdefghijklmnopqrstuvwxyz0123456789"), ok: rnd(24, "abcdefghijklmnopqrstuvwxyz0123456789"), k: b64u(crypto.getRandomValues(new Uint8Array(32)))}; }
+    c.until = until; c.mins = mins; save(o);
+    return ciPush(cls, true).then(function(r){ if(r && r.error){ var o2 = load(); delete o2.ci[cls]; save(o2); } return r; });
+  }
+  function ciStop(cls){
+    cls = cls || myCls(); var o = load(), c = o.ci[cls]; if(!c) return Promise.resolve({});
+    delete o.ci[cls]; save(o); try{ localStorage.removeItem("ttci_pub_" + cls); }catch(e){}
+    return ciPost({op: "del", id: c.id, ok: c.ok}).catch(function(e){ return {error: e.message}; });
+  }
+
   /* ── v2.84 주번 (1인 1역·당번 tt_duty_v1과 같은 계산, 번호만) ── */
   function dutyNos(cls){
     try{
@@ -413,7 +480,7 @@
   }
   function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
 
-  window.TT_CBOARD = {load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
+  window.TT_CBOARD = {ci: {open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
     addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
@@ -428,7 +495,9 @@
     var pT = null;
     var kick = function(){ clearTimeout(pT); pT = setTimeout(function(){ if(room()) publish(); }, 4000); };
     kick(); watch();
-    window.addEventListener("storage", function(e){ if(/^(tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1|snseat_v1)$/.test(e.key || "")) kick(); });
+    var ciT = null, ciKick = function(){ clearTimeout(ciT); ciT = setTimeout(function(){ if(ciOf()) ciPush(); }, 3000); };
+    ciKick(); setInterval(function(){ if(!document.hidden && ciOf()) ciPush(); }, 5 * 60000);
+    window.addEventListener("storage", function(e){ if(/^(tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1|snseat_v1)$/.test(e.key || "")){ kick(); ciKick(); } });
     document.addEventListener("visibilitychange", function(){ if(!document.hidden){ kick(); watch(); } });
   }
 })();
