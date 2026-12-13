@@ -106,6 +106,19 @@
   #votStage .vsc2{font-size:.8em;text-align:right}#votStage .vshint{font-size:clamp(14px,2.4vh,24px);opacity:.85}
   .vcf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.vcf span{position:absolute;top:-8vh;animation:vsfall 3s linear forwards}@keyframes vsfall{to{transform:translateY(112vh) rotate(300deg)}}
   @media (prefers-reduced-motion:reduce){#votStage .vscn,#votStage .vsbt i{animation:none}}
+  /* 🧩 희망 배정 (v2.177) — 클래스는 asg 접두, 칠판 무대는 #votStage 틀을 같이 씀 */
+  .asgar{display:grid;grid-template-columns:1fr 70px auto auto;gap:6px;align-items:center}.asgar input,.asgar select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:0;width:100%}.asgar .btn{padding:4px 9px}
+  .asgw{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.asgc{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:90px;cursor:pointer}.asgc:hover{border-color:var(--accent)}.asgc.over{border-color:#c0392b;background:#fff4f2}
+  .asgh{width:100%;display:flex;justify-content:space-between;gap:6px;font-size:14px;margin-bottom:2px}.asgh span{color:var(--sub);font-size:13px}.asgh sup{font-size:11px}
+  .asgch{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 7px;cursor:pointer;color:var(--ink,#1d2733)}.asgch sup{font-size:10px;margin-left:2px;color:var(--sub)}
+  .asgch[data-h^=r1],.asgch[data-h=g1]{background:#e6f5ea;border-color:#8cc79c}.asgch[data-h^=r2],.asgch[data-h=g2]{background:#fff6dc;border-color:#e3c76a}.asgch[data-h^=r3],.asgch[data-h^=r4],.asgch[data-h^=r5],.asgch[data-h=g3]{background:#ffeadb;border-color:#e6a66d}.asgch[data-h=fill],.asgch[data-h=nosub],.asgch[data-h=g0],.asgch[data-h=none]{background:#eef0f3;border-color:#b9c0c9}.asgch.sel{outline:3px solid var(--accent);outline-offset:1px}.asgch.bad{border-style:dashed;border-color:#c0392b}
+  .asgcond{border:1px dashed var(--line);border-radius:10px;padding:6px 10px}.asgcond summary{cursor:pointer;font-weight:700;font-size:14px}.asgcond label{display:flex;flex-direction:column;gap:2px;font-size:13px;margin-top:6px}.asgcond input{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+  #votStage .asgst{width:min(1300px,97vw);display:flex;flex-direction:column;gap:clamp(8px,1.6vh,18px);align-items:flex-start}
+  #votStage .asgw.big{width:100%;grid-template-columns:repeat(auto-fit,minmax(clamp(170px,22vw,300px),1fr));gap:clamp(8px,1.4vh,16px)}
+  #votStage .asgc{background:#1c3157;border-color:#3b5379;cursor:default;min-height:clamp(90px,16vh,200px);position:relative;padding:12px}#votStage .asgh{font-size:clamp(16px,3vh,32px)}#votStage .asgh span{color:#ffd35c;font-weight:800}
+  #votStage .asgch{font-size:clamp(14px,2.6vh,28px);background:#2a3d5e;border-color:#3b5379;color:#fff;font-weight:800}#votStage .asgch.new{background:#ffd35c;border-color:#ffd35c;color:#12213a;animation:vspop .7s ease-out}
+  #votStage .asgc.dice{border-color:#ffd35c}#votStage .asgdice{width:100%;font-size:clamp(16px,3vh,30px);font-weight:900;color:#ffd35c}
+  #votPrint .apg{display:block}#votPrint .apg div{margin:6px 0;font-size:14px;break-inside:avoid}
   #votPrint{display:none}
   @media print{body>*:not(#votPrint){display:none!important}#votPrint{display:block!important}#votPrint .vpg{display:grid;grid-template-columns:repeat(4,1fr);gap:0}#votPrint .vsl{border:1px dashed #666;padding:14px 8px;text-align:center;break-inside:avoid;height:4.2cm;display:flex;flex-direction:column;justify-content:center;gap:4px}#votPrint .vsl b{font-size:30px;letter-spacing:.2em;font-family:monospace}#votPrint .vsl small{font-size:10px;color:#333}}
   @media (max-width:760px){ .two{grid-template-columns:1fr} body{height:auto;min-height:100dvh;overflow:auto} .tbl{max-height:none} }
@@ -129,6 +142,8 @@
 <script src="../../shared/cboard.js"></script>
 <script src="poll.js"></script>
 <script src="vote.js"></script>
+<script src="assign-core.js"></script>
+<script src="assign.js"></script>
 <script src="../../g/schools.js"></script>
 <script>
 (function(){
@@ -214,10 +229,11 @@
       return;
     }
     var P = prefix();
-    m.innerHTML = '<div class="splt" id="stabs"><button type="button" data-tab="link" aria-pressed="' + (tabv === "link") + '">🔗 짧은 주소·QR</button><button type="button" data-tab="poll" aria-pressed="' + (tabv === "poll") + '">📊 간단 설문</button><button type="button" data-tab="vote" aria-pressed="' + (tabv === "vote") + '">🗳️ 투표</button></div><div class="spltc" id="tabc"></div>';
-    $("stabs").onclick = function(e){ var b = e.target.closest("button"); if(!b || b.dataset.tab === tabv) return; tabv = b.dataset.tab; if(window.TTPOLL) TTPOLL.stop(); if(window.TTVOTE) TTVOTE.stop(); draw(); };
+    m.innerHTML = '<div class="splt" id="stabs"><button type="button" data-tab="link" aria-pressed="' + (tabv === "link") + '">🔗 짧은 주소·QR</button><button type="button" data-tab="poll" aria-pressed="' + (tabv === "poll") + '">📊 간단 설문</button><button type="button" data-tab="vote" aria-pressed="' + (tabv === "vote") + '">🗳️ 투표</button><button type="button" data-tab="assign" aria-pressed="' + (tabv === "assign") + '">🧩 희망 배정</button></div><div class="spltc" id="tabc"></div>';
+    $("stabs").onclick = function(e){ var b = e.target.closest("button"); if(!b || b.dataset.tab === tabv) return; tabv = b.dataset.tab; if(window.TTPOLL) TTPOLL.stop(); if(window.TTVOTE) TTVOTE.stop(); if(window.TTASSIGN) TTASSIGN.stop(); draw(); };
     if(tabv === "poll"){ if(window.TTPOLL) TTPOLL.mount($("tabc"), pollCtx()); return; }
     if(tabv === "vote"){ if(window.TTVOTE) TTVOTE.mount($("tabc"), pollCtx()); return; }
+    if(tabv === "assign"){ if(window.TTASSIGN) TTASSIGN.mount($("tabc"), pollCtx()); return; }
     $("tabc").innerHTML = '<div class="two"><section class="box"><h2>새 짧은 주소</h2>'
       + '<label>긴 주소<input id="url" type="url" placeholder="https://… (구글 설문, 패들렛, 유튜브 등)" autocomplete="off"></label>'
       + '<label>짧은 이름 <span class="hint">비워 두면 4글자로 정해 줘요</span><div class="pre"><span>' + esc(shown(P).replace(/^ssam-tools\.github\.io/, "…")) + '</span><input id="code" maxlength="24" placeholder="수학1" autocomplete="off"></div></label>'

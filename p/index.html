@@ -50,6 +50,7 @@
   }
   if(!url || !id){ msg("🤔", "설문 주소가 이상해요", "QR을 다시 찍거나 선생님께 알려 주세요."); return; }
   if(P.get("v") === "1"){ voteMode(); return; }
+  if(P.get("v") === "2"){ assignMode(); return; }
   try{ if(localStorage.getItem(DONE)){ msg("✅", "이미 답했어요", "고마워요! 이 기기에서는 한 번만 답할 수 있어요."); return; } }catch(e){}
   post({action: "pollget", id: id}).then(function(r){
     D = r; document.title = r.title + " · 설문";
@@ -103,6 +104,71 @@
       vpost("ans", {t: t, a: ab ? [-1] : sel}).then(function(){ try{ localStorage.setItem("ttv_" + id, "1"); }catch(e){} msg("🎉", "투표했어요!", "결과는 칠판에서 함께 봐요."); })
         .catch(function(e){ go.disabled = false; go.dataset.sure = ""; go.textContent = "투표하기"; er.textContent = e.message || "보내지 못했어요. 다시 눌러 주세요."; });
     };
+  }
+
+  /* 🧩 희망 배정 (v2.177, PLAN_희망배정) — 내 번호 → 1~3지망(+같이 갈 친구) → 보내기. 마감 전엔 같은 번호로 다시 들어와 고칠 수 있음. 이름은 보내지 않음 */
+  function apost(op, o){ o = o || {}; o.action = "assign"; o.op = op; o.id = id; return post(o); }
+  function assignMode(){
+    apost("get").then(function(r){ document.title = r.title + " · 희망 배정"; if(r.state === "closed") aResult(r); else aStep1(r); })
+      .catch(function(e){ msg("😢", "배정을 열 수 없어요", /찾지 못/.test(e.message) ? "지워졌거나 주소가 달라요." : "인터넷 연결을 확인하고 다시 시도해 주세요."); });
+  }
+  function aNums(r, onPick, sel, max){
+    var g = el("div", "o vgrid"), cur = sel || [];
+    for(var i = 1; i <= r.tn; i++){ (function(n){ var b = el("button", "", String(n)); b.type = "button"; b.setAttribute("aria-pressed", cur.indexOf(n) >= 0 ? "true" : "false");
+      b.onclick = function(){ onPick(n); Array.prototype.forEach.call(g.children, function(c, j){ c.setAttribute("aria-pressed", onPick.sel().indexOf(j + 1) >= 0 ? "true" : "false"); }); }; g.appendChild(b); })(i); }
+    return g;
+  }
+  function aStep1(r){
+    w.textContent = ""; w.appendChild(el("h1", "", "🧩 " + r.title)); w.appendChild(el("div", "sub", "내 번호를 눌러 주세요 · 이름은 보내지 않아요"));
+    var me = null, pick = function(n){ me = n; }; pick.sel = function(){ return me ? [me] : []; };
+    w.appendChild(aNums(r, pick)); var er = el("div", "err"), nx = el("button", "go", "다음"); nx.type = "button"; w.appendChild(er); w.appendChild(nx);
+    nx.onclick = function(){ if(!me){ er.textContent = "내 번호를 눌러 주세요."; return; } aStep2(r, me); };
+    w.appendChild(el("div", "priv", "🔒 마감 전에는 같은 번호로 다시 들어와 바꿀 수 있어요"));
+  }
+  function aStep2(r, me){
+    w.textContent = ""; w.appendChild(el("h1", "", "🧩 " + me + "번 · " + r.title));
+    var sel = [], fr = [], er = el("div", "err");
+    if(r.R > 0){
+      w.appendChild(el("div", "sub", "가고 싶은 순서대로 눌러요 (1지망 → " + r.R + "지망). 다시 누르면 취소돼요 · 인기 많은 곳은 추첨이에요"));
+      var o = el("div", "o vgrid");
+      function paint(){ Array.prototype.forEach.call(o.children, function(c, i){ var k = sel.indexOf(i); c.textContent = (k >= 0 ? ["①", "②", "③", "④", "⑤"][k] + " " : "") + r.areas[i].n + " (" + r.areas[i].c + "명)"; c.setAttribute("aria-pressed", k >= 0 ? "true" : "false"); }); }
+      r.areas.forEach(function(a, i){ var b = el("button", "", ""); b.type = "button"; b.onclick = function(){ var k = sel.indexOf(i); if(k >= 0) sel.splice(k, 1); else if(sel.length < r.R) sel.push(i); else { er.textContent = "최대 " + r.R + "개까지예요. 하나를 눌러 빼고 다시 골라요."; return; } er.textContent = ""; paint(); }; o.appendChild(b); });
+      w.appendChild(o); paint();
+    } else w.appendChild(el("div", "sub", "이번에는 영역을 고르지 않아요."));
+    if(r.grp > 1){
+      var fb = el("div", "q"); fb.appendChild(el("b", "", "👫 같이 가고 싶은 친구 (선택, " + (r.grp - 1) + "명까지)"));
+      fb.appendChild(el("div", "sub", "친구도 나를 골라야 같이 가요. 같이 가면 추첨에서 같이 떨어질 수도 있어요."));
+      var fp = function(n){ if(n === me){ er.textContent = "내 번호예요."; return; } var k = fr.indexOf(n); if(k >= 0) fr.splice(k, 1); else if(fr.length < r.grp - 1) fr.push(n); else { fr.shift(); fr.push(n); } };
+      fp.sel = function(){ return fr; }; fb.appendChild(aNums(r, fp, fr)); w.appendChild(fb);
+    }
+    var go = el("button", "go", "보내기"); go.type = "button"; w.appendChild(er); w.appendChild(go);
+    var bk = el("button", "vback", "← 번호 다시"); bk.type = "button"; bk.onclick = function(){ aStep1(r); }; w.appendChild(bk);
+    go.onclick = function(){
+      if(r.R > 0 && !sel.length){ er.textContent = "1지망은 꼭 골라 주세요."; return; }
+      go.disabled = true; go.textContent = "보내는 중…"; er.textContent = "";
+      apost("ans", {t: me, p: sel, f: fr}).then(function(){
+        w.textContent = ""; var m = el("div", "msg"); m.appendChild(el("div", "big", "✅")); m.appendChild(el("b", "", me + "번 선택이 들어갔어요"));
+        m.appendChild(el("div", "sub", "마감 전에는 같은 번호로 다시 들어와 바꿀 수 있어요. 결과는 선생님이 배정한 뒤 이 화면에서 볼 수 있어요."));
+        var rb = el("button", "go", "🔎 결과 보기"); rb.type = "button"; rb.onclick = function(){ apost("get").then(function(x){ aResult(x, me); }); }; m.appendChild(rb);
+        var cb = el("button", "vback", "선택 바꾸기"); cb.type = "button"; cb.onclick = function(){ aStep2(r, me); }; m.appendChild(cb); w.appendChild(m);
+      }).catch(function(e){ go.disabled = false; go.textContent = "보내기"; er.textContent = e.message || "보내지 못했어요. 다시 눌러 주세요."; });
+    };
+  }
+  function aResult(r, me){
+    w.textContent = ""; w.appendChild(el("h1", "", "🧩 " + r.title)); w.appendChild(el("div", "sub", "내 번호를 눌러 결과를 확인해요"));
+    var no = me || null, pick = function(n){ no = n; }; pick.sel = function(){ return no ? [no] : []; };
+    var box = el("div", "q"), er = el("div", "err"), bt = el("button", "go", "결과 보기"); bt.type = "button";
+    w.appendChild(aNums(r, pick, no ? [no] : [])); w.appendChild(er); w.appendChild(bt); w.appendChild(box);
+    function show(){
+      if(!no){ er.textContent = "내 번호를 눌러 주세요."; return; } er.textContent = "";
+      apost("mine", {t: no}).then(function(x){
+        box.textContent = "";
+        if(!x.pub){ box.appendChild(el("b", "", "아직 배정 전이에요")); box.appendChild(el("div", "sub", x.state === "closed" ? "선생님이 곧 발표해요. 잠시 뒤에 다시 눌러 봐요." : "받는 중이에요. 마감하고 배정하면 볼 수 있어요.")); return; }
+        if(x.a < 0){ box.appendChild(el("b", "", no + "번은 아직 자리가 없어요")); box.appendChild(el("div", "sub", "선생님이 곧 알려 줄 거예요.")); return; }
+        box.appendChild(el("div", "sub", no + "번은")); var big = el("b", "", "🎉 " + x.n); big.style.fontSize = "28px"; box.appendChild(big);
+      }).catch(function(e){ er.textContent = e.message; });
+    }
+    bt.onclick = show; if(no) show();
   }
   function draw(){
     w.textContent = ""; w.appendChild(el("h1", "", D.title)); w.appendChild(el("div", "sub", "이름은 묻지 않아요 · 모든 문항에 답해 주세요"));
