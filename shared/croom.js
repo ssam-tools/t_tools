@@ -65,6 +65,8 @@
     + ".crm .k-chp{font-size:17px;font-weight:700;color:var(--t-accent,#2F6FB5);background:var(--t-accent-soft,#E8F0F9);padding:4px 12px;border-radius:10px;white-space:nowrap}.crm .k-chp.k-mv{color:#2e7d4f;background:#e3f3ea}"
     + ".crm .k-bub.k-soon .k-tx{background:#FFF6D6;border-color:#f0d98a;animation:crmSoon 2s ease-in-out 3}@keyframes crmSoon{50%{background:#fff}}"
     /* 오늘 알림장 */
+    + ".crm .k-ab{flex:0 0 auto}.crm .k-ab .k-abc{color:#7a5a00;background:#FFF6D6;border-radius:10px;padding:2px 12px;font-size:24px}.crm .k-ab .k-abn{display:flex;gap:12px;flex-wrap:wrap}.crm .k-ab{gap:10px}.crm .k-ab .k-abn b{min-width:56px;height:56px;border-radius:14px;background:#FFF6D6;border:2px solid #f0d98a;color:#7a5a00;display:grid;place-items:center;font-size:30px;font-weight:900;padding:0 8px}.crm .k-ab .k-abs{font-size:17px;color:var(--t-sub,#5B6370)}"
+    + ".crm .k-sg{flex:1;min-height:0;display:grid;gap:8px}.crm .k-sg div{border:2px solid var(--t-line,#E6E3DC);border-radius:12px;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;position:relative}.crm .k-sg div.k-sx{background:#F7F5F0;border-style:dashed;color:#b9bec6;text-decoration:line-through}.crm .k-sg div.k-se{border-style:dashed;border-color:#eceae4;background:transparent}.crm .k-sf{background:#2e4a3f;color:#fff;border-radius:10px;text-align:center;font-size:17px;font-weight:700;padding:6px;letter-spacing:6px;flex:0 0 auto}"
     + ".crm .k-nt{flex:0 1 auto}.crm .k-nt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}"
     + ".crm .k-nt li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:#FDFCFA;border:1px solid var(--t-line,#E6E3DC);font-size:22px;font-weight:700;line-height:1.3;flex:0 0 auto}"
     + ".crm .k-nt li .k-ic{flex:0 0 auto;width:26px;text-align:center;font-size:20px}.crm .k-nt li .k-t{min-width:0;flex:1}"
@@ -225,7 +227,7 @@
 
   /* ---------- 교실 화면 ---------- */
   var bView = "a4", bIdx = 0, bPick = null, bPh = "", PV = null;   // PV: 선생님 기기 미리 보기(학교 공통 목록·쪽 그림 받는 길)
-  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx", lgEl = null, lgSeen = "";
+  var seatAt = 0, root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx", lgEl = null, lgSeen = "";
   function show(o){
     opt = o || {}; css();
     if(!cred()) return false;
@@ -238,7 +240,7 @@
     root.addEventListener("click", function(e){
       var b = e.target.closest("button");
       if(!b) return;
-      if(b.dataset.v){ view = b.dataset.v; render(); }
+      if(b.dataset.v){ view = b.dataset.v; seatAt = Date.now(); render(); }
       if(b.dataset.b){ bView = b.dataset.b; render(); }
       if(b.classList.contains("k-in")) teacherIn();
     });
@@ -272,12 +274,13 @@
   }
   function render(){
     if(!root || root.hidden) return;
+    if(view === "seat" && Date.now() - seatAt > 10 * 60000) view = "day";   // 자리 화면은 10분 뒤 오늘로
     var S = snap(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(), c = cred() || {};
     var lab = (S && S.label) || c.label || "우리 반", N = nowInfo(S), ph = phase(N, m), B = postsNow(S, ph);
     var top = '<div class="k-top"><span class="k-cl">' + esc(lab) + '</span><span>' + (S && S.school ? esc(S.school) + " · " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일 · <b class="k-tm">' + hm(m) + '</b></span>'
       + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
     root.innerHTML = '<div class="k-stg">' + top + '<div class="k-bd"><div class="k-col">' + board(B, S, N) + "</div>"
-      + '<div class="k-col">' + bubble(S, N, m) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
+      + '<div class="k-col">' + bubble(S, N, m) + absCard(S, N) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
     fit(); paintQR();
     if(B.all.length) paintA4();
     root.classList.toggle("k-dim", d.getDay() > 0 && d.getDay() < 6 ? m >= 17 * 60 + 30 || m < 7 * 60 || !!(N.after && m >= N.lastE + 90) : true);
@@ -328,6 +331,26 @@
     if(S && S.duty && S.duty.w === monday(new Date()) && S.duty.nos && S.duty.nos.length) h += li("k-dt", "🙋", "이번 주 주번: " + S.duty.nos.map(function(n){ return +n + "번"; }).join(", "));   // v2.84 번호만
     return '<div class="k-cd k-nt"><h3>📋 오늘 알림</h3>' + (h ? "<ul>" + h + "</ul>" : '<div class="k-none">오늘 알림이 아직 없어요</div>') + "</div>";
   }
+  /* v2.182 학급 정보: 지금 교시 번호 (조회 0 · 1~7교시 · 종례 8). 쉬는 시간은 다음 교시 기준 */
+  function periodNow(N){ return N.cur ? N.cur.n : N.before ? 0 : N.after ? 8 : N.brk && N.next ? N.next.n : -1; }
+  function absNow(S, N){
+    var A = S && S.abs; if(!A || A.d !== today() || !A.l) return null; var p = periodNow(N); if(p < 0) return [];
+    return A.l.filter(function(x){ return x.all || (x.p && x.p.indexOf(p) >= 0); }).map(function(x){ return +x.n; });
+  }
+  function absCard(S, N){
+    var L = absNow(S, N); if(L === null || N.off) return "";
+    var lab = N.cur ? N.cur.n + "교시" : N.before ? "조회" : N.after ? "종례" : "쉬는 시간";
+    var tot = +(S.abs && S.abs.n) || (S.seat && S.seat.s ? S.seat.s.filter(Boolean).length : 0);
+    return '<div class="k-cd k-ab"><h3>👥 지금 자리에 없는 번호 <b class="k-abc">' + L.length + '명</b><span class="k-sp"></span><span class="k-hm">' + (tot ? "현원 " + (tot - L.length) + " / " + tot + "명 · " : "") + lab + '</span></h3>'
+      + (L.length ? '<div class="k-abn">' + L.map(function(n){ return "<b>" + n + "</b>"; }).join("") + "</div>" : '<div class="k-abs">지금은 모두 자리에 있어요</div>')
+      + "</div>";
+  }
+  function seatView(S, N){
+    var Z = S && S.seat; if(!Z || !Z.s) return '<div class="k-empty">자리표가 아직 없어요</div>';
+    var ab = absNow(S, N) || [];
+    return '<div class="k-sf">교탁 · 칠판</div><div class="k-sg" style="grid-template-columns:repeat(' + Z.c + ',1fr);grid-template-rows:repeat(' + Z.r + ',1fr)">'
+      + Z.s.map(function(n){ return n ? "<div" + (ab.indexOf(+n) >= 0 ? ' class="k-sx"' : "") + ">" + (+n) + "</div>" : '<div class="k-se"></div>'; }).join("") + "</div>";
+  }
   function row2(a, b){ if(!a && !b) return ""; return '<div class="k-r2' + (a && b ? "" : " k-one") + '">' + (a || "") + (b || "") + "</div>"; }
   function events(S){
     var L = (S && S.ev || []).filter(function(e){ return e.d >= today(); }).slice(0, 6);
@@ -339,7 +362,8 @@
   }
   function t24(m){ return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
   function table(S, N){
-    var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-v="day" aria-pressed="' + (view === "day") + '">오늘</button><button type="button" data-v="wk" aria-pressed="' + (view === "wk") + '">이번 주</button></span>';
+    var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-v="day" aria-pressed="' + (view === "day") + '">오늘</button><button type="button" data-v="wk" aria-pressed="' + (view === "wk") + '">이번 주</button>' + (S && S.seat ? '<button type="button" data-v="seat" aria-pressed="' + (view === "seat") + '">자리</button>' : "") + '</span>';
+    if(view === "seat" && S && S.seat) return '<div class="k-cd k-tt"><h3>🪑 자리' + seg + "</h3>" + seatView(S, N) + "</div>";
     if(!S) return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-empty">아직 시간표가 없어요</div></div>';
     if(view === "wk"){                                                   // 이번 주: 칸마다 과목(크게) + 담당 선생님 이름 전체(작게, 과목 밑)
       var P = periods(S), d = new Date(), W = (S.wk || {})[monday(d)] || {}, w0 = d.getDay();

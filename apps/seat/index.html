@@ -57,6 +57,14 @@
   #pdlg h2{font-size:18px;margin:0 0 10px}#pdlg label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:8px 0 3px}
   #pdlg input{width:100%;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
   #pdlg .row{display:flex;gap:6px;justify-content:flex-end;margin-top:14px}
+  #rnDlg{border:0;border-radius:16px;padding:18px 20px;width:min(480px,94vw)}
+  #rnDlg h2{font-size:18px;margin:0 0 8px}#rnDlg h2 small{font-size:12.5px;color:var(--sub);font-weight:600}
+  #rnDlg .row{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+  .rnChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.rnChips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}.rnChips button:hover{background:var(--accent-soft)}
+  .rnWarn{font-size:12.5px;color:#7a5a00;background:#FFF6D6;border:1px solid #f0d98a;border-radius:10px;padding:6px 10px;margin-bottom:8px}
+  .rnList{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .rnList div{display:grid;grid-template-columns:3em 6em 1fr;align-items:center;gap:6px;padding:3px 8px;border-bottom:1px solid var(--line);font-size:14px}.rnList div:last-child{border-bottom:0}
+  .rnList span{color:var(--sub);text-align:center}.rnList input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:4px 8px;width:100%;box-sizing:border-box}.rnList input.bad{border-color:#d9822b;background:#FFF6D6}
   #pr{display:none}
   @media print{
     @page{size:A4 landscape;margin:9mm}
@@ -71,8 +79,11 @@
     #pr .pg{flex:1;display:grid;gap:2mm;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr)}
     #pr .pg div{border:1.2px solid #333;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
     #pr .pg b{font-size:14pt}#pr .pg i{font-style:normal;font-size:9pt;color:#555}#pr .pg .e{border-style:dashed;border-color:#aaa}
-    #pr .pn{border-left:1px solid #999;padding-left:4mm;font-size:9.5pt;overflow:hidden;columns:var(--cols,1);column-gap:4mm}
-    #pr .pn h3{font-size:12pt;margin:0 0 2mm;column-span:all}#pr .pn div{break-inside:avoid;line-height:1.38}#pr .pn span{display:inline-block;width:2.2em;color:#555}
+    #pr .pn{border-left:1px solid #999;padding-left:4mm;font-size:9.5pt;line-height:1.1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+    #pr .pn h3{font-size:12pt;margin:0 0 2mm}#pr .pt{flex:1;min-height:0;display:flex;gap:3mm}
+    #pr .pt table{flex:1;height:100%;border-collapse:collapse;table-layout:fixed}
+    #pr .pt th,#pr .pt td{border:1px solid #555;text-align:center;padding:0 1mm;line-height:1.1;overflow:hidden;white-space:nowrap}
+    #pr .pt th{background:#eee;font-size:9pt;height:5mm}#pr .pt td.r{font-size:8.5pt;font-weight:700}#pr .pt th:first-child,#pr .pt td:first-child{width:9mm;color:#444}
   }
 </style>
 </head>
@@ -92,6 +103,7 @@
     <span class="seg mode"><button class="btn" id="lockM" aria-pressed="false" title="누른 자리를 고정 — 무작위 때 그대로">🔒 고정</button></span>
     <span class="seg mode"><button class="btn" id="recM" aria-pressed="false" title="자리를 누르면 그 학생의 빠른 기록">✍️ 눌러 기록</button></span>
     <button class="btn" id="flip" aria-pressed="false">👀 학생 쪽에서 보기</button>
+    <button class="btn" id="rnBtn" title="반장·정보도우미처럼 학생의 역할을 명렬표 비고에 적어요">📝 명렬표 비고</button>
     <button class="btn" id="print">🖨 인쇄</button>
   </div>
 </header>
@@ -101,6 +113,7 @@
   <div class="hint" id="hint">두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로</div>
 </main>
 <div id="pr"></div>
+<dialog id="rnDlg"><h2>📝 명렬표 비고 <small>역할만 적어요</small></h2><div class="rnChips" id="rnChips"></div><div class="rnWarn">건강·가정·상담·점수 같은 내용은 적지 마세요. 인쇄물과 교과 선생님 화면에 그대로 나옵니다.</div><div class="rnList" id="rnList"></div><div class="row"><button class="btn" id="rnX" type="button">닫기</button><button class="btn primary" id="rnGo" type="button">저장</button></div></dialog>
 <dialog id="pdlg"><h2>🖨 자리표 인쇄 (A4 가로)</h2><label for="pFix">고정 문구 (저장됨 · 예: 급훈)</label><input id="pFix" maxlength="60" placeholder="예: 서로 존중하는 우리 반"><label for="pMemo">이번에 적을 한 줄</label><input id="pMemo" maxlength="60" placeholder="예: 2학기 3차 자리 (11/19~)"><div class="row"><button class="btn" id="pX" type="button">취소</button><button class="btn primary" id="pGo" type="button">인쇄</button></div></dialog>
 <footer><span class="priv">🔒 자리표는 이 기기에만 저장됩니다(백업·동기화에 들어가지 않음).</span><span id="info"></span></footer>
 <script src="../../shared/tools.js"></script>
@@ -199,7 +212,32 @@
   window.addEventListener("tt-notes-change", function(){ if(recMode) draw(); });
   $("lockM").onclick = function(){ if(recMode) $("recM").click(); lockMode = !lockMode; this.setAttribute("aria-pressed", lockMode); $("hint").textContent = lockMode ? "🔒 고정 켜짐: 자리를 누르면 고정/해제 — 다 했으면 [🔒 고정]을 다시 누르세요" : "두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로"; sel = -1; draw(); };
   $("flip").onclick = function(){ flip = !flip; this.setAttribute("aria-pressed", flip); draw(); };
-  /* 🖨 인쇄: A4 가로 · 맨 위 학년 반 + 고정 문구 + 한 줄 · 왼쪽 3/4 자리표 · 오른쪽 1/4 명단 */
+  /* 📝 명렬표 비고 (v2.181): 학생의 고정 역할(반장·정보도우미…)만. 저장: snseat_v1.n[학급id][번호] — 이 기기에만 */
+  var RN_CHIPS = ["반장", "부반장", "정보도우미", "체육부장", "도서부장", "청소부장", "방송도우미", "학습부장"];
+  var RN_BAD = /알레르기|알러지|질병|병원|투병|아픔|약\s*복용|한부모|기초수급|수급자|저소득|다문화|상담|학폭|폭력|장애|우울|치료|복지|이혼|위기|특수|성적|점수|등급|ADHD/i;
+  function rnAll(){ return all().n || {}; }
+  function rosterTables(L, N){
+    var cut = L.length > 34 ? Math.ceil(L.length / 2) : L.length, parts = cut < L.length ? [L.slice(0, cut), L.slice(cut)] : [L];
+    return parts.map(function(P){ return "<table><thead><tr><th>번호</th><th>이름</th><th>비고</th></tr></thead><tbody>" + P.map(function(x){ return "<tr><td>" + esc(x.no) + "</td><td>" + esc(x.name) + '</td><td class="r">' + esc(N[x.no] || "") + "</td></tr>"; }).join("") + "</tbody></table>"; }).join("");
+  }
+  var rnFocus = null;
+  $("rnBtn").onclick = function(){
+    if(!cls) return; var N = rnAll()[cls.id] || {};
+    $("rnChips").innerHTML = RN_CHIPS.map(function(c){ return '<button type="button">' + c + "</button>"; }).join("");
+    $("rnList").innerHTML = cls.students.slice().sort(function(a, b){ return a.no - b.no; }).map(function(x){ return "<div><span>" + esc(x.no) + "</span><b>" + esc(x.name) + '</b><input maxlength="8" data-rn="' + esc(x.no) + '" value="' + esc(N[x.no] || "") + '" placeholder="역할"></div>'; }).join("");
+    rnFocus = null; $("rnDlg").showModal();
+  };
+  $("rnList").addEventListener("focusin", function(e){ if(e.target.tagName === "INPUT") rnFocus = e.target; });
+  $("rnList").addEventListener("input", function(e){ e.target.classList.toggle("bad", RN_BAD.test(e.target.value)); });
+  $("rnChips").addEventListener("click", function(e){ if(e.target.tagName !== "BUTTON") return; var t = rnFocus || $("rnList").querySelector("input"); if(t){ t.value = e.target.textContent; t.classList.remove("bad"); t.focus(); } });
+  $("rnX").onclick = function(){ $("rnDlg").close(); };
+  $("rnGo").onclick = function(){
+    var ins = [].slice.call($("rnList").querySelectorAll("input")), bad = ins.filter(function(i){ return RN_BAD.test(i.value); });
+    if(bad.length){ bad[0].focus(); TT.ui.toast("건강·가정·상담·점수 관련 말은 비고에 적을 수 없어요. 역할만 적어 주세요."); return; }
+    var o = all(), N = {}; ins.forEach(function(i){ var v = i.value.trim(); if(v) N[i.getAttribute("data-rn")] = v; });
+    o.n = o.n || {}; o.n[cls.id] = N; saveAll(o); $("rnDlg").close(); TT.ui.toast("📝 비고를 저장했어요 · 인쇄하면 명렬표에 나와요");
+  };
+  /* 🖨 인쇄: A4 가로 · 맨 위 학년 반 + 고정 문구 + 한 줄 · 왼쪽 3/4 자리표 · 오른쪽 1/4 명렬표(번호·이름·비고) */
   $("print").onclick = function(){ if(!cls) return; var o = all(), P = (o.p || {})[cls.id] || {}; $("pFix").value = P.fix || ""; $("pMemo").value = P.memo || ""; $("pdlg").showModal(); };
   $("pX").onclick = function(){ $("pdlg").close(); };
   $("pGo").onclick = function(){
@@ -209,7 +247,7 @@
     if(flip) seats.reverse();
     var front = '<div class="pf">교탁 · 칠판</div>', grid = '<div class="pg" style="--r:' + s.r + ";--c:" + s.c + '">' + seats.join("") + "</div>";
     $("pr").innerHTML = '<div class="ph"><h1>' + esc(cls.name) + ' 자리 배치</h1>' + (P.fix ? '<span class="fx">' + esc(P.fix) + "</span>" : "") + '<span class="mm">' + esc(P.memo || "") + "</span></div>"
-      + '<div class="pb"><div class="pl">' + (flip ? grid + front : front + grid) + '</div><div class="pn" style="--cols:' + (L.length > 34 ? 2 : 1) + '"><h3>명단 (' + L.length + "명)</h3>" + L.map(function(x){ return "<div><span>" + esc(x.no) + "</span>" + esc(x.name) + "</div>"; }).join("") + "</div></div>";
+      + '<div class="pb"><div class="pl">' + (flip ? grid + front : front + grid) + '</div><div class="pn"><h3>명렬표 (' + L.length + "명)</h3><div class=\"pt\">" + rosterTables(L, rnAll()[cls.id] || {}) + "</div></div></div>";
     setTimeout(function(){ window.print(); }, 50);
   };
   /* v2.77 🧩 모둠대로: 모둠을 2열씩 묶음 단위로 앞에서부터 채움 (책상 모둠 배치) */

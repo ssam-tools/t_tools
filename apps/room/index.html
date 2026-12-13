@@ -105,6 +105,7 @@
 </footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/attkind.js"></script>
 <script src="../../shared/cboard.js"></script>
 <script>
 (function(){
@@ -137,23 +138,45 @@
     if(tab === "post") postTab(R, tabs); else if(tab === "time") timeTab(R, tabs); else if(tab === "dq") dqTab(R, tabs); else noteTab(R, tabs);
     R.querySelectorAll("#rtab button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; try{ sessionStorage.setItem("ttroom_tab", tab); }catch(e){} right(); }; });
   }
+  /* v2.183 👩‍🏫 교과 선생님용 학급 정보: 링크를 받은 선생님 휴대폰에서만 이름·자리·출결 종류가 보여요(암호·열어 둔 시간만) */
+  var ciMins = "class";
+  function ciCard(){
+    var I = C.ci, on = I.open(cls), c = I.state(cls), mm = c ? Math.max(0, Math.round((c.until - Date.now()) / 60000)) : 0;
+    var seg = '<span class="seg" id="ciM">' + [["30", "30분"], ["class", "오늘 수업 끝까지"], ["day", "오늘 하루"]].map(function(x){ return '<button type="button" data-m="' + x[0] + '" aria-pressed="' + ((on ? c.mins : ciMins) === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span>";
+    return '<div class="card"><h2>👩‍🏫 교과 선생님용 학급 정보 <small>링크를 받은 선생님 폰에서만 · 이름·자리·출결 종류(사유 없음)</small></h2>'
+      + (on ? '<div class="row"><input type="text" id="ciL" readonly value="' + esc(I.link(cls)) + '"><button type="button" class="btn primary" id="ciCp">링크 복사</button></div>'
+        + '<div class="opts" id="ciSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>'
+        + '<div class="opts">열어 둔 시간 ' + seg + ' <b>' + (mm >= 60 ? Math.floor(mm / 60) + "시간 " + (mm % 60) + "분" : mm + "분") + ' 남음</b> <button type="button" class="btn" id="ciX">링크 끊기</button></div>'
+        : '<div class="opts">열어 둘 시간 ' + seg + ' <button type="button" class="btn primary" id="ciGo">🔗 링크 만들기</button></div>')
+      + '<div class="opts"><label style="font-weight:700"><input type="checkbox" id="ciAu"' + (I.auto(cls) ? " checked" : "") + '> 📚 수업하는 선생님께 <b>링크 없이 자동으로</b> 보이기</label></div>'
+      + (I.auto(cls) ? '<div class="opts" id="ciAuSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>' : '')
+      + '<div class="opts" style="color:var(--sub);font-size:12.5px">칠판에는 이름이 안 가요 · 내용은 암호로 올라가서 서버도 못 봐요 · 시간이 지나면 저절로 닫혀요 · 링크는 교과 선생님께만 보내 주세요</div></div>';
+  }
   function noteTab(R, tabs){
     var o = C.load(), u = o.urg[cls], L = C.notes(cls);
     R.innerHTML = tabs + '<div class="card"><h2>📢 긴급 전달 <small>칠판 전체 화면 · 학생이 [확인했어요]를 누르면 알려 드려요</small></h2>'
       + '<div class="phr">' + o.phr.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + esc(p) + "</button>"; }).join("") + "</div>"
       + '<div class="row"><input type="text" id="uT" maxlength="60" placeholder="예: 반장, 학년실로 오세요" autocomplete="off"><button type="button" class="btn primary big" id="uB">📢 칠판에 띄우기</button></div>'
       + '<div id="ugst"></div></div>'
+      + ciCard()
       + '<div class="card"><h2>📱 QR 띄우기 <small>설문·제출 주소를 칠판 전체 화면에 큰 QR로 · 시간이 지나면 저절로 내려가요</small></h2>'
       + '<div class="row"><input type="text" id="qcT" maxlength="40" placeholder="제목 (예: 수학 수행평가 설문)" autocomplete="off" value="' + esc(Q.get("qt") || "") + '"></div>'
       + '<div class="row" style="margin-top:6px"><input type="url" id="qcU" placeholder="https://ssam-tools.github.io/t_tools/g/?수학1  (짧은 주소가 가장 잘 찍혀요)" autocomplete="off" value="' + esc(Q.get("qu") || "") + '"><button type="button" class="btn primary big" id="qcB">📱 칠판에 띄우기</button></div>'
       + '<div class="opts">띄워 둘 시간 <span class="seg" id="qcM">' + [["5", "5분"], ["10", "10분"], ["30", "30분"], ["45", "수업 끝까지(45분)"]].map(function(x){ return '<button type="button" data-m="' + x[0] + '" aria-pressed="' + (qcMin === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</span> <a href="../short/" style="font-size:12.5px">🔗 짧은 주소 만들기·고르기</a></div>'
       + '<div id="qcst"></div></div>'
-      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label></h2>'
+      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label> <label style="font-size:12.5px;font-weight:700;white-space:nowrap;margin-left:8px" title="수업 중 자리에 없는 학생의 번호만 칠판에(이름·사유 없음)"><input type="checkbox" id="absB"' + (C.absOn(cls) ? " checked" : "") + '> 👥 없는 번호</label></h2>'
       + '<div class="row"><input type="text" id="nT" maxlength="80" placeholder="예: 내일 체육복, 수련회 동의서 금요일까지" autocomplete="off"><button type="button" class="btn primary" id="nB">칠판에 올리기</button></div>'
       + '<div class="opts">기한 <span class="seg" id="until"><button type="button" data-u="auto" aria-pressed="' + (untilMode === "auto") + '">글에서</button><button type="button" data-u="today" aria-pressed="' + (untilMode === "today") + '">오늘</button><button type="button" data-u="1" aria-pressed="' + (untilMode === "1") + '">내일</button><button type="button" data-u="7" aria-pressed="' + (untilMode === "7") + '">1주</button></span>'
       + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + '</button><button type="button" class="btn" id="colB" aria-pressed="' + colOn + '" style="padding:4px 10px;font-size:12.5px" title="낸 학생 수를 칠판에 ‘18/25 냄’처럼 (번호만)">' + (colOn ? "📥 낼 것 ✓" : "📥 낼 것") + "</button></div>"
       + '<ul class="nl">' + (L.length ? L.map(function(n){ return '<li class="' + (n.pin ? "pin" : "") + '"><span class="t">' + (n.pin ? "📌 " : "") + esc(n.t) + '</span>' + (n.col ? '<button type="button" class="colc" data-cg="' + n.id + '" title="낸 학생 번호 누르기" style="font-size:12.5px;opacity:1;border:1px solid var(--line);border-radius:999px">📥 ' + (n.col.got || []).length + "/" + n.col.n + "</button>" : "") + '<small>~' + dl(n.until) + '</small><button type="button" data-n="' + n.id + '" data-c="pin" title="' + (n.pin ? "고정 풀기" : "맨 위에 고정 (반마다 1개)") + '">📌</button><button type="button" data-n="' + n.id + '" data-c="del" title="칠판에서 내리기">🗑</button></li>'
         + (n.col && colOpen === n.id ? '<li class="colg">' + colGrid(n) + "</li>" : ""); }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
+    R.querySelectorAll("#ciM button").forEach(function(b){ b.onclick = function(){ ciMins = b.dataset.m; if(C.ci.open(cls)) C.ci.start(ciMins, cls).then(after("열어 둘 시간을 바꿨어요")); else draw(); }; });
+    if($("ciSt")) C.ci.stat(cls).then(function(r){ var e = $("ciSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 지금까지 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "아직 아무도 안 열었어요"; }).catch(function(){ if($("ciSt")) $("ciSt").textContent = ""; });
+    if($("ciAu")) $("ciAu").onchange = function(){ var on = this.checked; C.ci.setAuto(on, cls).then(function(r){ if(r && r.error){ TT.ui.toast("바꾸지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); } else TT.ui.toast(on ? "📚 오늘 수업하는 선생님 쌤 노트 [학급 정보]에 열려요(수업 끝나면 닫힘)" : "자동 보이기를 껐어요"); draw(); }); };
+    if($("ciAuSt")) C.ci.autoStat(cls).then(function(r){ var e = $("ciAuSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 오늘 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "오늘은 아직 아무도 안 열었어요"; }).catch(function(){ if($("ciAuSt")) $("ciAuSt").textContent = ""; });
+    if($("ciGo")) $("ciGo").onclick = function(){ this.disabled = true; C.ci.start(ciMins, cls).then(function(r){ if(r && r.error) TT.ui.toast("만들지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); else TT.ui.toast("🔗 링크를 만들었어요 · 교과 선생님께 보내 주세요"); draw(); }); };
+    if($("ciCp")) $("ciCp").onclick = function(){ var v = $("ciL").value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function(){ TT.ui.toast("📋 링크를 복사했어요"); }, function(){ $("ciL").select(); TT.ui.toast("길게 눌러 복사해 주세요"); }); };
+    if($("ciX")) $("ciX").onclick = function(){ TT.ui.confirm("링크 끊기", "지금 링크는 더 이상 열리지 않아요. 다시 만들면 새 링크가 생겨요.", "끊기", function(){ C.ci.stop(cls).then(after("링크를 끊었어요")); }); };
     ugState(u); qcState(); $("qcB").onclick = sendQC;
     $("qcM").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ qcMin = b.dataset.m; $("qcM").querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed", c === b); }); }; });
     R.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ var t = o.phr[+b.dataset.p], i = $("uT"); i.value = t; i.focus(); var k = t.indexOf("○"); if(k >= 0) i.setSelectionRange(k, k + 1); }; });
@@ -163,6 +186,7 @@
     $("uD").onchange = function(){ if(this.value){ untilMode = "date"; $("until").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
     $("pinB").onclick = function(){ pinOn = !pinOn; this.setAttribute("aria-pressed", pinOn); this.textContent = pinOn ? "📌 고정함" : "📌 고정"; };
     $("colB").onclick = function(){ colOn = !colOn; this.setAttribute("aria-pressed", colOn); this.textContent = colOn ? "📥 낼 것 ✓" : "📥 낼 것"; };
+    $("absB").onchange = function(){ var on = this.checked; C.setAbs(on, cls).then(after(on ? "👥 지금 자리에 없는 번호를 칠판에 보여요(이름·사유 없음)" : "없는 번호 카드를 내렸어요")); };
     $("dutyB").onchange = function(){ var on = this.checked; C.setDuty(on, cls).then(after(on ? (C.duty(cls) ? "🙋 이번 주 주번 " + C.duty(cls).nos.join(", ") + "번을 칠판에" : "1인 1역·당번에서 주번을 먼저 정해 주세요") : "주번 줄을 내렸어요")); };
     R.querySelectorAll("[data-cg]").forEach(function(b){ b.onclick = function(){ colOpen = colOpen === b.dataset.cg ? "" : b.dataset.cg; right(); }; });
     R.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ C.colToggle(colOpen, +b.dataset.cn, cls).then(function(){ draw(); }); right(); }; });

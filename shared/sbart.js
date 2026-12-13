@@ -178,7 +178,7 @@
     dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
   };
   var TOOL = {timetable: "clock", book: "class", remote: "remote", stuprog: "qr", journal: "notebook", mpace: "hourglass", "class": "toolbox", group: "group", assess: "chart", mblue: "target",
-    roster: "rolls", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "desks",
+    roster: "rolls", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "desks", ci: "school",
     stucard: "idcard", voice: "mic", gquick: "bolt", counsel: "chat", record: "doc", advisor: "cap", bonus: "medal",
     year: "calendar", schoolhub: "dash", lib: "search", ai: "robot", train: "cert", inbox: "inbox", ask: "wrench", lunch: "meal", merge: "files", pdf: "pagefold", vote: "ballot", room: "board", guide: "open", short: "link", sites: "link", setup: "suitcase", admin: "shield",
     concept: "map", hmath: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};

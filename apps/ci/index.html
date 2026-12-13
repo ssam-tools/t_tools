@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://*.googleusercontent.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>학급 정보 · 쌤 노트</title>
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<link rel="stylesheet" href="../../shared/tt.css">
+<!-- 👩‍🏫 교과 선생님용 학급 정보 (v2.183, PLAN_학급정보칠판 3단계). 주소: apps/ci/?b=배포ID#id.열쇠
+     담임 기기가 암호로 잠가 올린 묶음을 읽어 이 폰 화면에서만 풉니다(열쇠는 # 뒤 — 서버로 가지 않음). 아무것도 이 기기에 저장하지 않아요.
+     보이는 것: 지금 교시 자리에 없는 학생(번호·이름·결석/지각/조퇴·교시) · 이름 자리표 · 명렬표(번호·이름·비고). 사유는 묶음에 없음. -->
+<style>
+  body{margin:0;display:flex;flex-direction:column;min-height:100dvh}
+  .cih{padding:14px 16px 6px}.cih h1{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}.cih h1 svg{color:var(--accent)}
+  .cih p{margin:4px 0 0;font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cichip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;background:var(--ok-soft);color:var(--ok)}
+  .cichip.y{background:#FFF6D6;color:#7a5a00}
+  .cisg{margin:6px 16px 10px;display:flex}.cisg button{flex:1;justify-content:center}
+  .cibd{flex:1;padding:0 16px 8px;display:flex;flex-direction:column;gap:10px}
+  .cicd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .cicd h2{margin:0;font-size:15px;font-weight:900;display:flex;gap:8px;align-items:center}.cicd h2 small{margin-left:auto;color:var(--sub);font-size:12.5px;font-weight:600}
+  .ciab{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:#fff}
+  .ciab .no{width:40px;height:40px;border-radius:12px;background:#FFF6D6;color:#7a5a00;display:grid;place-items:center;font-weight:900;font-size:18px}
+  .ciab b{font-size:16px}.ciab em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--sub);text-align:right}
+  .cimini{display:grid;gap:5px}.cimini div{border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center;padding:4px 0 3px;line-height:1.15}
+  .cimini b{display:block;font-size:12.5px}.cimini i{font-style:normal;font-size:10.5px;color:#8A919C}.cimini .x{background:#FFF6D6;border-color:#f0d98a}.cimini .e{border-style:dashed;background:transparent}
+  table.cirt{border-collapse:collapse;width:100%;font-size:13px;background:#fff}.cirt th,.cirt td{border:1px solid #cfd4db;padding:3px 7px;text-align:center}.cirt th{background:#F2F0EB;font-weight:800}.cirt td:first-child{width:3em;color:#555}.cirt td.r{color:var(--accent);font-weight:700}
+  .cift{padding:8px 16px 14px;font-size:12px;color:var(--sub)}
+  .cimsg{margin:auto;text-align:center;padding:30px 20px}.cimsg .big{font-size:42px}.cimsg b{display:block;font-size:18px;margin:6px 0 4px}.cimsg div{color:var(--sub);font-size:14px}
+  .ciidle{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column;gap:10px}.ciidle button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 22px;background:var(--accent);color:#fff}
+  .cinote{margin:0;font-size:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="w"></div>
+<script>window.TT = {BASE: "../../"};</script>
+<script src="../../shared/sbart.js"></script>
+<script src="../../shared/ciview.js"></script>
+<script>
+(function(){
+  "use strict";
+  var w = document.getElementById("w"), b = (new URLSearchParams(location.search).get("b") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var hs = /^#([a-z0-9]{12})\.([A-Za-z0-9_-]{40,50})$/.exec(location.hash || ""), url = b.length >= 20 ? "https://script.google.com/macros/s/" + b + "/exec" : "";
+  var D = null, tab = "now", loadedAt = 0, first = true;
+  function esc(s){ return TT_CIVIEW.esc(s); }
+  function msg(i, a, s){ w.innerHTML = '<div class="cimsg"><div class="big">' + i + "</div><b>" + esc(a) + "</b>" + (s ? "<div>" + esc(s) + "</div>" : "") + "</div>"; }
+  function post(o){
+    return fetch(url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({action: "ci"}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function load(){
+    var f = first; first = false;
+    return post({op: "get", id: hs[1], first: f}).then(function(r){ return TT_CIVIEW.open(r.blob, hs[2]); }).then(function(o){ D = o; loadedAt = Date.now(); draw(); }).catch(function(e){
+      var m = String(e.message || e);
+      if(/열어 둔 시간/.test(m)) msg("⏰", "열어 둔 시간이 지났어요", "담임 선생님께 다시 열어 달라고 해 주세요.");
+      else if(/찾지 못/.test(m)) msg("🔒", "이 링크는 닫혔어요", "링크를 끊었거나 새로 만들었을 수 있어요. 담임 선생님께 새 링크를 받아 주세요.");
+      else if(D) draw(); else msg("😢", "열 수 없어요", /OperationError|decrypt/i.test(m) ? "링크가 일부만 복사된 것 같아요. 전체 주소를 다시 열어 주세요." : "인터넷 연결을 확인하고 다시 열어 주세요.");
+    });
+  }
+  function draw(){
+    if(!D) return;
+    if(D.until < Date.now()){ msg("⏰", "열어 둔 시간이 지났어요", "담임 선생님께 다시 열어 달라고 해 주세요."); return; }
+    w.innerHTML = TT_CIVIEW.html(D, tab);
+    w.querySelectorAll("[data-t]").forEach(function(x){ x.onclick = function(){ tab = x.dataset.t; draw(); }; });
+  }
+  if(!hs || !url){ msg("🤔", "학급 정보 주소가 이상해요", "담임 선생님께 받은 링크를 전체 그대로 열어 주세요."); return; }
+  if(!window.crypto || !crypto.subtle){ msg("🔒", "이 브라우저에서는 열 수 없어요", "https 주소에서 최신 브라우저로 열어 주세요."); return; }
+  msg("⏳", "불러오는 중…", "");
+  load();
+  setInterval(function(){ if(!document.hidden) load(); }, 60000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - loadedAt > 20000) load(); });
+  TT_CIVIEW.idle(function(){ return D; }, load);
+})();
+</script>
+</body>
+</html>
