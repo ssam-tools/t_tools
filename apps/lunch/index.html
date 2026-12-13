@@ -32,9 +32,9 @@
   .card.run{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
   .card.fin{background:#F7F8FA}.card.fin h2{color:#8A919C}
   .g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-  .c{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;padding:20px 0 10px;font-weight:900;font-size:20px}
+  .c{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;padding:18px 2px 8px;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;box-sizing:border-box;line-height:1.15}
   .c small{position:absolute;left:8px;top:5px;font-size:11.5px;color:#8A919C;font-weight:700}
-  .c em{position:absolute;right:7px;top:4px;font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
+  .c em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--accent);min-height:14px;margin-top:2px}
   .c.in{background:#F2F0EB;color:#9aa0aa}.c.next{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .c.snt{background:#FFF6D6;border-color:#f0d98a}.c.snt em{color:#7a5a00}.c.me{background:var(--accent);border-color:var(--accent);color:#fff}.c.me small,.c.me em{color:#fff}
   .tg{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -60,7 +60,7 @@
   .msg{background:#FFF3C9;color:#7A5A00;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
   .empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--sub);text-align:center;padding:30px 10px}
   .ic svg{display:block}
-  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:17px;padding:18px 0 8px}.g{gap:5px}}
+  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:18px}.g{gap:6px;grid-template-columns:repeat(3,1fr)!important}main.panel{overflow:visible!important;height:auto!important;max-height:none!important;flex:none!important;min-height:auto!important}}
 </style>
 </head>
 <body>
@@ -153,15 +153,12 @@
   function viewMap(){
     var c = ST.cfg, d = dayNow(), A = L.all(c, d), cur = A.cur, g = cur ? cur.g : 0, nx = cur ? cur.cls[cur.en] : null;
     var sig = Object.keys(d.out || {}).map(function(k){ return {k: k, t: d.out[k]}; }).sort(function(a, b){ return b.t - a.t; }).slice(0, 5);
-    var left = '<div class="col">' + A.gs.map(gradeCard).join("") + "</div>";
+    var left = '<div class="col">' + A.gs.map(function(x){ return roomGrade(x, false, null, true); }).join("") + "</div>";
     var now = '<div class="card"><div class="now"><small>지금 급식소</small><h3>' + (cur ? (cur.en ? g + "학년 " + cur.cls[cur.en - 1].c + "반 입장" : g + "학년 곧 시작") : "오늘 급식 끝!") + '</h3></div>'
       + '<button class="go" type="button" data-a="enter"' + (cur && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + (nx ? g + "학년 " + nx.c + "반 들어갔어요" : "모두 들어갔어요") + "</button>"
       + '<div class="pair"><button class="btn" type="button" data-a="undo">한 반 되돌리기</button><button class="btn" type="button" data-a="end"' + (cur ? "" : " disabled") + ">학년 끝내기</button></div>"
       + '<div class="pair"><button class="btn" type="button" data-a="pz">' + (d.pz ? "배식 다시 시작" : "배식 잠시 멈춤") + '</button></div></div>';
-    var sg = '<div class="card"><h2>교실에서 온 신호<small>교실 담당 선생님이 눌러요</small></h2>' + (sig.length ? sig.map(function(s){
-      var p = s.k.split("-"), inn = (d.en[p[0]] || 0) > L.order(c, +p[0]).indexOf(+p[1]);
-      return '<div class="row"><span class="tg ' + (inn ? "ok" : "ing") + '">' + p[0] + "학년 " + p[1] + "반</span>" + (inn ? "도착" : "내려보냈어요") + "<em>" + hm(s.t) + "</em></div>";
-    }).join("") : '<div class="row" style="color:#8A919C">아직 없어요</div>') + "</div>";
+    var sg = sigList();
     var ms = '<div class="card"><h2>한 줄 안내 보내기<small>모든 칠판에 떠요</small></h2>' + (d.msg ? '<div class="msg">📣 ' + esc(d.msg.t) + "</div>" : "")
       + '<div class="fld"><input type="text" id="msgT" maxlength="40" placeholder="예: 국 보충 중이에요, 잠시만 기다려요"></div><div class="pair"><button class="btn primary" type="button" data-a="msg">보내기</button>' + (d.msg ? '<button class="btn" type="button" data-a="msgx">내리기</button>' : "") + "</div></div>";
     return '<div class="two">' + left + '<div class="col">' + now + sg + ms + '<div class="pair"><button class="btn" type="button" data-a="reset">오늘 처음부터</button></div></div></div>';
@@ -175,16 +172,16 @@
     return ST.cfg && ST.cfg.n[g] != null ? g : 0;
   }
   function myClass(){ var sc = TT.school.load() || {}, cls = +sc.cls || 0; return cls ? {g: Math.floor(cls / 100), c: cls % 100} : DEMO ? {g: 2, c: 3} : null; }
-  function roomGrade(x, mine, mc){
+  function roomGrade(x, mine, mc, map){
     var cur = L.all(ST.cfg, dayNow(), new Date()).cur, run = cur && cur.g === x.g, st = (x.done ? "fin " : run ? "run " : "") + (mine ? "mn" : "");
     var tag = x.done ? '<span class="tg ok">끝</span>' : run ? '<span class="tg ing">진행 중</span>' : '<span class="tg n">대기</span>';
-    var star = '<button type="button" class="tg star' + (mine ? " on" : "") + '" data-a="grade" data-g="' + x.g + '" title="내 학년으로 정하기">' + (mine ? "★ 내 학년" : "☆ 내 학년으로") + "</button>";
+    var star = map ? "" : '<button type="button" class="tg star' + (mine ? " on" : "") + '" data-a="grade" data-g="' + x.g + '" title="내 학년으로 정하기">' + (mine ? "★ 내 학년" : "☆ 내 학년으로") + "</button>";
     return '<div class="card ' + st + '"><h2><span class="ic">' + ic(x.done ? "check" : run ? "meal" : "clock", 18) + "</span>" + x.g + "학년 " + tag + " " + star + "<small>첫 반 " + x.cls[0].c + "반</small></h2>"
       + '<div class="g" style="grid-template-columns:repeat(' + Math.min(6, x.n) + ',1fr)">' + x.cls.map(function(k, i){
         var inn = k.st === "in", sent = k.out && !inn, us = mc && mc.g === x.g && mc.c === k.c;
         var cl = (us ? "me " : "") + (inn ? "in" : sent ? "snt" : k.st === "next" && x.g === curG() ? "next" : "");
         var em = inn ? (k.ent ? hm(k.ent) : "들어감") : sent ? "내려감" : us ? "우리 반" : k.st === "next" && x.g === curG() ? "입장 차례" : "";
-        return mine && !inn ? '<button type="button" class="c rc ' + cl + '" data-a="' + (sent ? "outx" : "out") + '" data-g="' + x.g + '" data-c="' + k.c + '"><small>' + (i + 1) + "</small>" + k.c + "반<em>" + em + "</em></button>"
+        return mine && !inn && !map ? '<button type="button" class="c rc ' + cl + '" data-a="' + (sent ? "outx" : "out") + '" data-g="' + x.g + '" data-c="' + k.c + '"><small>' + (i + 1) + "</small>" + k.c + "반<em>" + em + "</em></button>"
           : '<span class="c ' + cl + '"><small>' + (i + 1) + "</small>" + k.c + "반<em>" + em + "</em></span>";
       }).join("") + "</div></div>";
   }
