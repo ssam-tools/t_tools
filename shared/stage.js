@@ -164,13 +164,55 @@
   function jTaughtCount(td){ var tg = journalTaught(); return Object.keys(tg).filter(function(k){ return k.indexOf(td + "|") === 0; }).length; }
   function noteCount(td){ try{ return TT.notes.load().recs.filter(function(r){ return r.date === td; }).length; }catch(e){ return 0; } }
 
+  /* ── v2.180 🍚 급식 지도 연동: 점심시간에 우리(담당) 반 앞쪽 상황 + [내려보냈어요] (apps/lunch · board/LunchGate.gs) ── */
+  var LGS = null, LGT = 0, LGB = false, LGW = 0;
+  function lgMine(){
+    var o = {}; try{ o = TT.store.get("tt_lunch_v1", null) || {}; }catch(e){}
+    var a = Array.isArray(o.mine) && o.mine.length ? o.mine : null;
+    if(!a){ var sc = {}; try{ sc = TT.school.load() || {}; }catch(e){} var c = +sc.cls || 0; if(c) a = [{g: Math.floor(c / 100), c: c % 100}]; }
+    return a || [];
+  }
+  function lgPost(o){
+    var B = {}; try{ B = TT.store.get("tt_board_v1", null) || {}; }catch(e){}
+    if(!B.url || !B.pw) return Promise.reject(new Error("NOBOARD"));
+    var me = {}; try{ me = TT.store.get("tt_lunch_v1", null) || {}; }catch(e){}
+    return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({action: "lunch", pw: B.pw, who: me.who || ""}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function lgPoll(){
+    if(LGB || Date.now() - LGT < 12000 || !window.TT_LUNCH || !lgMine().length) return;
+    LGB = true; LGT = Date.now();
+    lgPost({op: "get"}).then(function(r){ LGS = {cfg: r.cfg, day: r.day}; LGB = false; refresh(); }, function(){ LGB = false; });
+  }
+  function lgSteps(){
+    var out = [];
+    if(!window.TT_LUNCH) return out;
+    lgPoll();
+    if(!LGW){ LGW = setTimeout(function(){ LGW = 0; refresh(); }, 15000); }   // 점심 칸이 보이는 동안 15초마다 새로
+    if(!LGS || !LGS.cfg || !LGS.cfg.on) return out;
+    var day = LGS.day && LGS.day.d === ymd(new Date()) ? LGS.day : {d: "", en: {}, out: {}, t: 0};
+    lgMine().forEach(function(x){
+      var w = TT_LUNCH.where(LGS.cfg, day, x.g, x.c, new Date(), Date.now()); if(!w.on) return;
+      var key = x.g + "-" + x.c, sent = w.ph === "out" || w.ph === "in";
+      var head = w.ph === "go" ? "우리 반 차례예요 — 내려보내세요" : w.ph === "soon" ? "앞에 " + w.left + "반 남았어요 · 줄 세워요" : w.ph === "out" ? "내려보냈어요" : w.ph === "in" ? "급식소에 들어갔어요"
+        : w.ph === "wait" ? (w.prevG ? w.prevG.g + "학년 급식 중 · " : "") + "우리 반 " + w.pos + "번째" : "우리 반 " + w.pos + "번째 · 앞에 " + w.left + "반";
+      var chips = sent && w.ph === "in" ? "" : '<span class="stgLgC">' + w.near.map(function(k){ return '<b class="' + k.st + '">' + (k.st === "me" ? x.c + "반(우리)" : k.c + "반") + "</b>"; }).join("") + "</span>";
+      var btn = sent ? (w.ph === "out" ? act("취소", {fn: function(){ lgPost({op: "outx", g: x.g, c: x.c}).then(function(r){ LGS = {cfg: r.cfg, day: r.day}; refresh(); }, function(){}); }}) : "")
+        : act("내려보냈어요", {p: w.ph === "go" || w.ph === "soon", fn: function(){ lgPost({op: "out", g: x.g, c: x.c}).then(function(r){ LGS = {cfg: r.cfg, day: r.day}; refresh(); }, function(e){ try{ TT.ui.toast("⚠️ 급식 지도에 연결하지 못했어요"); }catch(z){} }); }});
+      out.push({html: '<div class="stgStep stgLg' + (w.ph === "go" || w.ph === "soon" ? " hot" : "") + '"><i>' + ic("meal", 14) + '</i><span class="tx"><b>급식 순서 · ' + x.g + "-" + x.c + "</b><small>" + esc(head) + (w.at && !sent ? " · " + w.at + "쯤" : "") + "</small>" + chips + (w.msg ? '<small class="stgLgM">📣 ' + esc(w.msg) + "</small>" : "") + "</span>" + (btn ? '<span class="stgLgB">' + btn + "</span>" : "") + "</div>"});
+    });
+    return out;
+  }
+
   /* ── 왼쪽: 쌤비 브리핑 ── */
   function act(t, o){ o = o || {}; var i = -1; if(o.fn){ S.fns.push(o.fn); i = S.fns.length - 1; }
     var c = "stgBtn" + (o.p ? " p" : ""); return o.href ? '<a class="' + c + '" href="' + esc(o.href) + '">' + esc(t) + "</a>" : '<button type="button" class="' + c + '" data-stg="fn" data-i="' + i + '">' + esc(t) + "</button>"; }
   function stepsHTML(L){
     L = L.filter(Boolean); if(!L.length) return "";
+    var nn = 0;
     return '<ol class="stgNo">' + L.map(function(x, i){
-      var inner = '<i>' + (i + 1) + '</i><span class="tx"><b>' + esc(x.h) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span>" + (x.tag ? '<em>' + esc(x.tag) + "</em>" : "");
+      if(x.html) return '<li>' + x.html + '</li>'; nn++;   // v2.180 급식 순서 칸(칩·단추를 품은 줄)
+      var inner = '<i>' + nn + '</i><span class="tx"><b>' + esc(x.h) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span>" + (x.tag ? '<em>' + esc(x.tag) + "</em>" : "");
       var c = "stgStep" + (x.hot ? " hot" : "");
       if(x.href) return '<li><a class="' + c + '" href="' + esc(x.href) + '">' + inner + "</a></li>";
       if(x.fn){ S.fns.push(x.fn); return '<li><button type="button" class="' + c + '" data-stg="fn" data-i="' + (S.fns.length - 1) + '">' + inner + "</button></li>"; }
@@ -293,7 +335,8 @@
         mc ? {h: "기록 안 한 수업 " + mc + "개", s: "", href: "apps/journal/", hot: true} : null,
         nx ? {h: "다음 수업 " + nx.label + " " + nx.cls + (nx.subj ? " " + nx.subj : ""), s: hm(nx.start) + " 시작"} : null,
         ml ? {h: "오늘 급식", s: ml.replace(/^[^:]*:\s*/, "").slice(0, 60)} : null];
-      if(b.lunch){ var mi = o.steps.filter(function(x){ return x && x.h === "오늘 급식"; }); if(mi.length) o.steps = mi.concat(o.steps.filter(function(x){ return !(x && x.h === "오늘 급식"); })); }
+      if(b.lunch && b.st === "cur"){ var lgl = lgSteps(); if(lgl.length) o.steps = o.steps.concat(lgl); }   // v2.180 급식 순서(급식 지도)
+      if(b.lunch){ var mi = o.steps.filter(function(x){ return x && x.h === "오늘 급식"; }); var lgs = o.steps.filter(function(x){ return x && x.html; }); if(mi.length) o.steps = mi.concat(lgs, o.steps.filter(function(x){ return !(x && (x.h === "오늘 급식" || x.html)); })); }
       o.tip = pickTip(["tip", "info"]);
     }else if(mode === "end"){
       var tf = tmrFirst();

@@ -2368,3 +2368,9 @@ html.mob .stgNei .ck.on::after{left:7px;top:3px}
 .stgM .stgBgS button,.stgM .stgBgB{min-height:34px}
 .stgM .stgBgR .stgBgS{margin-left:33px}
 .stgBgG .stgInl{flex-wrap:wrap}
+
+/* v2.180 🍚 급식 지도(쌤 노트 '오늘' 무대 점심 칸): 우리 반 앞쪽 칩 + [내려보냈어요] */
+.stgLg{align-items:flex-start;flex-wrap:wrap}.stgLg .stgLgC{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.stgLg .stgLgC b{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--t-card);color:var(--t-sub);border:1px solid var(--t-line)}
+.stgLg .stgLgC b.in{text-decoration:line-through;opacity:.6}.stgLg .stgLgC b.next{background:#FFF3C9;border-color:#E8B923;color:#7A5A00}.stgLg .stgLgC b.me{background:var(--t-accent);border-color:var(--t-accent);color:#fff;font-weight:800}
+.stgLg .stgLgM{color:#7A5A00;font-weight:700}.stgLg .stgLgB{flex:1 1 100%;padding-left:36px;display:flex;gap:8px}.stgLg .stgBtn{height:36px}

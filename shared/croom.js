@@ -16,7 +16,7 @@
   "use strict";
   if(window.TT_CROOM) return;
   var BASE = (window.TT && TT.BASE) || "./", DOW = "일월화수목금토", LEN = 45;
-  var CK = "ttv_cboard", SK = "ttcb_snap", AK = "ttcb_ack", MK = "ttcb_meal", HK = "ttcb_sch", CACHE = "ttcb-post-v1", RK = "ttcb_cast", DK = "ttcb_md";
+  var CK = "ttv_cboard", SK = "ttcb_snap", AK = "ttcb_ack", MK = "ttcb_meal", HK = "ttcb_sch", CACHE = "ttcb-post-v1", RK = "ttcb_cast", DK = "ttcb_md", LK = "ttcb_lg";
   function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
   function LS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function LSset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
@@ -106,6 +106,13 @@
     + ".crm .k-tt .k-wk .k-x.k-mv small{color:#2e7d4f}"
     /* 급식 */
     + ".crm .k-ml{flex:1 1 auto}.crm .k-ml .k-mm{display:flex;flex-direction:column;gap:6px;font-size:22px;overflow:hidden}.crm .k-ml .k-mf{margin-top:auto;font-size:15px;color:#8A919C}"
+    /* v2.180 급식 순서(급식 지도): 메뉴 아래 · 우리 반 앞쪽만 */
+    + ".crm .k-lg{margin-top:12px;padding-top:12px;border-top:2px dashed var(--t-line,#E3E0D8);display:flex;flex-direction:column;gap:8px}.crm .k-lg .k-lh{font-size:17px;font-weight:700;color:var(--t-sub,#5B6370)}"
+    + ".crm .k-lg .k-ll{font-size:26px;font-weight:900;line-height:1.25}.crm .k-lg .k-ll em{font-style:normal;color:var(--t-accent,#2F6FB5)}.crm .k-lg .k-lc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}"
+    + ".crm .k-lg .k-lc span{min-width:42px;text-align:center;font-size:20px;font-weight:700;border-radius:999px;padding:3px 10px;background:#F1EFEA;color:#8A919C}.crm .k-lg .k-lc .in{background:#E3F1E8;color:#2E7D4F;text-decoration:line-through}"
+    + ".crm .k-lg .k-lc .next{background:#FFF3C9;color:#7A5A00;box-shadow:0 0 0 2px #E8B923}.crm .k-lg .k-lc .me{background:var(--t-accent,#2F6FB5);color:#fff;font-weight:900}.crm .k-lg .k-lc i{font-style:normal;color:#8A919C;font-size:16px}"
+    + ".crm .k-lg .k-lm{font-size:18px;font-weight:700;color:#7A5A00;background:#FFF3C9;border-radius:10px;padding:6px 12px}"
+    + ".crm .k-ml.k-hasl{flex:0 0 auto}.crm .k-ml.k-hasl .k-mm{font-size:19px;gap:2px;flex:none;overflow:visible}.crm .k-ml.k-hasl h3{margin-bottom:2px}.crm .k-ml.k-hasl .k-mf{display:none}.crm .k-ml.k-hasl .k-lg{margin-top:8px;padding-top:8px;gap:6px}.crm .k-ml.k-hasl .k-ll{font-size:23px}"
     + ".crm .k-ml.k-hl{outline:3px solid var(--t-accent,#2F6FB5);background:var(--t-accent-soft,#E8F0F9)}"
     + ".crm .k-empty{color:#8A919C;font-weight:500;font-size:19px}"
     /* 게시판 [A4 보기 | 목록] */
@@ -132,6 +139,12 @@
     + ".crm-md .k-xl{font-size:58px;font-weight:900;line-height:1.2;color:var(--t-accent,#2F6FB5);margin-top:28px}.crm-md .k-xl small{font-size:34px;font-weight:700;color:var(--t-sub,#5B6370);margin-left:18px}"
     + ".crm-md .k-xb{width:1200px;height:22px;background:rgba(0,0,0,.08);border-radius:99px;overflow:hidden;margin-top:30px}.crm-md .k-xb i{display:block;height:100%;background:var(--t-accent,#2F6FB5);border-radius:99px}.crm-md .k-xs{font-size:32px;font-weight:700;color:var(--t-sub,#5B6370);margin-top:26px}"
     /* 긴급 전달 */
+    /* v2.180 급식 큰 알림: 앞 2반 남음(노랑) · 우리 반 차례(주황) · 출발(초록) */
+    + ".crm-lg{position:fixed;inset:0;z-index:2260;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:4vh 4vw;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif);color:#2b2100;background:#FFE680}"
+    + ".crm-lg[hidden]{display:none}.crm-lg.go{background:#FFB45A;color:#3a1c00}.crm-lg.out{background:#7BD59B;color:#06301a}.crm-lg>*{flex:none}"
+    + ".crm-lg .lt{font-size:clamp(22px,4.2vh,56px);font-weight:800}.crm-lg .lb{font-size:clamp(60px,15vh,230px);font-weight:900;line-height:1.1;letter-spacing:-3px;word-break:keep-all}"
+    + ".crm-lg .ls{font-size:clamp(24px,5vh,70px);font-weight:800}.crm-lg .lc{display:flex;gap:1.6vw;justify-content:center;align-items:center}.crm-lg .lc span{font-size:clamp(28px,6.4vh,90px);font-weight:900;min-width:2.2em;padding:.1em .5em;border-radius:999px;background:rgba(255,255,255,.55)}"
+    + ".crm-lg .lc .in{opacity:.45;text-decoration:line-through}.crm-lg .lc .me{background:#2b2100;color:#fff}.crm-lg.go .lc .me{background:#3a1c00}.crm-lg.out .lc .me{background:#06301a}.crm-lg .lf{font-size:clamp(16px,2.8vh,38px);font-weight:700;opacity:.75}"
     + ".crm-ug{position:fixed;inset:0;z-index:2300;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:4vh 4vw;border:1.6vh solid var(--t-accent,#2f6fb5);animation:crmBl 1.6s ease-in-out infinite;visibility:visible!important;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif)}"
     + ".crm-ug>*{flex:none!important;overflow:visible}.crm-ug[hidden]{display:none}@keyframes crmBl{50%{border-color:var(--t-accent-soft,#cfe0f7)}}"
     + ".crm-qd{position:fixed;inset:0;z-index:2200;background:var(--t-bg,#FBFAF7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;text-align:center;padding:3vh 4vw;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif);visibility:visible!important}.crm-qd[hidden]{display:none}.crm-qd>*{flex:none!important}"
@@ -212,7 +225,7 @@
 
   /* ---------- 교실 화면 ---------- */
   var bView = "a4", bIdx = 0, bPick = null, bPh = "", PV = null;   // PV: 선생님 기기 미리 보기(학교 공통 목록·쪽 그림 받는 길)
-  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx";
+  var root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx", lgEl = null, lgSeen = "";
   function show(o){
     opt = o || {}; css();
     if(!cred()) return false;
@@ -221,6 +234,7 @@
     host().appendChild(root);
     qEl = document.createElement("div"); qEl.className = "crm-qd"; qEl.hidden = true; host().appendChild(qEl);
     ug = document.createElement("div"); ug.className = "crm-ug"; ug.hidden = true; ug.setAttribute("role", "alertdialog"); host().appendChild(ug);
+    lgEl = document.createElement("div"); lgEl.className = "crm-lg"; lgEl.hidden = true; lgEl.setAttribute("role", "alert"); host().appendChild(lgEl);
     root.addEventListener("click", function(e){
       var b = e.target.closest("button");
       if(!b) return;
@@ -350,8 +364,49 @@
     var M = J(LS(MK)), t = today();
     if(S && S.neis && (!M || M.d !== t) && !mealBusy && !offline) loadMeal(S.neis, t);
     var L = M && M.d === t ? M.L : null;
-    return '<div class="k-cd k-ml' + (ph === "lunch" ? " k-hl" : "") + '"><h3>🍚 오늘 급식</h3><div class="k-mm">' + (L ? (L.length ? L.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join("") : '<span class="k-empty">오늘은 급식이 없어요</span>') : '<span class="k-empty">' + (S && S.neis ? "불러오는 중…" : "급식 정보가 없어요") + "</span>") + '</div><div class="k-mf">나이스 급식 정보 · 매일 아침 저절로</div></div>';
+    var lgb = lgBlock();
+    return '<div class="k-cd k-ml' + (ph === "lunch" ? " k-hl" : "") + (lgb ? " k-hasl" : "") + '"><h3>🍚 오늘 급식</h3><div class="k-mm">' + (L ? (L.length ? L.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join("") : '<span class="k-empty">오늘은 급식이 없어요</span>') : '<span class="k-empty">' + (S && S.neis ? "불러오는 중…" : "급식 정보가 없어요") + "</span>") + '</div>' + lgb + '<div class="k-mf">나이스 급식 정보 · 매일 아침 저절로</div></div>';
   }
+  /* ---------- v2.180 🍚 급식 순서·급식소 상황 (급식 지도) — 메뉴는 위, 순서는 아래 · 우리 반 앞쪽만 ---------- */
+  var lgLoad = false, lgVer = (function(){ var R = J(LS(LK)); return R && +R.ver || 0; })();
+  function lgState(){
+    var R = PV ? PV.lg : J(LS(LK)); if(!R || !R.cfg || !R.day || !R.cfg.on) return null;
+    var c = cred() || {}, g = Math.floor((+c.cls || 0) / 100), cl = (+c.cls || 0) % 100;
+    if(!window.TT_LUNCH){ if(!lgLoad){ lgLoad = true; needJs("shared/lunch.js", function(){ return !!window.TT_LUNCH; }, function(){ if(root) render(); }); } return null; }
+    if(!g || !cl) return null;
+    var day = R.day.d === today() ? R.day : {d: today(), en: {}, out: {}, t: 0};
+    return TT_LUNCH.where(R.cfg, day, g, cl, new Date(), Date.now());
+  }
+  function lgChips(w, n){ return '<div class="k-lc">' + w.near.slice(-n).map(function(x){ return "<span class=\"" + x.st + "\">" + (x.st === "me" ? "우리 " : "") + x.c + "반</span>"; }).join("") + "</div>"; }
+  function lgBlock(){
+    var w = lgState(); if(!w || !w.on) return "";
+    var mm = new Date(); mm = mm.getHours() * 60 + mm.getMinutes();
+    var head = "🍚 급식 순서 · " + w.g + "학년" + (w.at ? " · 우리 반 " + w.at + "쯤" : ""), t;
+    if(w.ph === "wait") t = (w.prevG ? "<em>" + w.prevG.g + "학년</em>이 급식 중이에요 (" + w.prevG.en + "/" + w.prevG.n + "반)" : "앞 학년 급식 중") + "<br>우리 반은 <em>" + w.pos + "번째</em>";
+    else if(w.ph === "in") t = "우리 반은 <em>급식소에 들어갔어요</em>";
+    else if(w.ph === "out") t = "<em>내려갔어요</em> · 급식소로 출발!";
+    else if(w.ph === "go") t = "<em>우리 반 차례예요!</em> 줄 서서 내려가요";
+    else t = "우리 반은 <em>" + w.pos + "번째</em> · 앞에 <em>" + w.left + "반</em> 남았어요";
+    return '<div class="k-lg"><div class="k-lh">' + head + '</div><div class="k-ll">' + t + "</div>" + (w.ph === "in" || w.ph === "out" ? "" : lgChips(w, 5)) + (w.msg ? '<div class="k-lm">📣 ' + esc(w.msg) + "</div>" : "") + "</div>";
+  }
+  /* 큰 알림: 앞 2반 남음(노랑) → 우리 반 차례(주황) → 내려보냄(초록 45초). 선생님 긴급 전달·시험·끄기·QR이 있으면 양보 */
+  function lgPaint(){
+    if(!lgEl) return;
+    var w = lgState(), hide = !w || !w.on || !w.big || root.hidden || mdNow() || (ug && !ug.hidden) || (qEl && !qEl.hidden);
+    if(hide){ if(!lgEl.hidden) lgEl.hidden = true; if(!w || w.ph === "in" || w.ph === "ready" || w.ph === "wait") lgSeen = ""; return; }
+    var key = today() + w.ph + (w.ph === "soon" ? w.left : "");
+    if(lgEl.dataset.k !== key){
+      lgEl.dataset.k = key; lgEl.className = "crm-lg" + (w.ph === "go" ? " go" : w.ph === "out" ? " out" : "");
+      var front = w.near.filter(function(x){ return x.st !== "in"; }), who = w.g + "학년 " + w.c + "반";
+      lgEl.innerHTML = w.ph === "soon" ? '<div class="lt">🍚 급식 순서 · ' + who + " · " + w.pos + '번째</div><div class="lb">앞에 ' + w.left + '반 남았어요</div><div class="ls">줄 설 준비를 해요!</div><div class="lc">' + front.map(function(x){ return "<span class=\"" + (x.st === "me" ? "me" : "") + "\">" + (x.st === "me" ? "우리 " : "") + x.c + "반</span>"; }).join("") + '</div>'
+        : w.ph === "go" ? '<div class="lt">🍚 ' + who + '</div><div class="lb">우리 반 차례예요!</div><div class="ls">조용히 줄을 서요 · 선생님 신호를 기다려요</div>'
+        : '<div class="lt">🍚 ' + who + '</div><div class="lb">출발! 🚶</div><div class="ls">줄 맞춰 조용히 급식소로 가요</div>';
+      if(lgSeen !== key){ lgSeen = key; if(!(snap() && snap().mute) && !opt.preview) beep(w.ph === "soon"); }
+    }
+    if(lgEl.hidden) lgEl.hidden = false;
+  }
+  function gotLg(x){ if(!x) return; LSset(LK, JSON.stringify({ver: x.ver, cfg: x.cfg || null, day: x.day || null})); lgVer = x.ver; render(); lgPaint(); }
+  function lgWindow(){ var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return d.getDay() > 0 && d.getDay() < 6 && m >= 11 * 60 && m < 14 * 60 + 30; }
   function loadMeal(N, t){
     mealBusy = true;
     var u = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=5" + (N.key ? "&KEY=" + encodeURIComponent(N.key) : "") + "&ATPT_OFCDC_SC_CODE=" + encodeURIComponent(N.a) + "&SD_SCHUL_CODE=" + encodeURIComponent(N.s) + "&MLSV_YMD=" + t.replace(/-/g, "");
@@ -628,11 +683,13 @@
   var lastN = 0, castTick = 0;
   function pullFast(){
     var c = cred(); if(!c) return Promise.resolve();
-    return V().then(function(Vt){ return (Vt.cbPullFast ? Vt.cbPullFast(c, remVer, castVer) : Vt.cbPull(c, "tt_remote_v1", remVer)).then(function(x){
+    return V().then(function(Vt){ return (Vt.cbPullFast ? Vt.cbPullFast(c, remVer, castVer, lgVer) : Vt.cbPull(c, "tt_remote_v1", remVer)).then(function(x){
       if(x.gone) return unlinked();
       if(x.off) return revoked(Vt, c);                                  // v2.84 관리자가 원격 해제
       if(x.error){ offline = true; render(); return; }
       if(offline){ offline = false; render(); }
+      if(x.lg) gotLg(x.lg);
+      else if(!x.lgOk && lgWindow() && Vt.lgGet) Vt.lgGet(lgVer).then(function(y){ if(y && y.ok && y.lg) gotLg(y.lg); });   // 빠른 길에 급식 판이 없는 업무판: 점심때만 따로
       if(x.cast) gotCast(x.cast);
       else if(!x.castOk && Vt.castGet && ++castTick % 4 === 1) Vt.castGet(castVer).then(function(y){ if(y && y.ok && y.ver > castVer) gotCast(y); });   // 빠른 길에 전체 알림이 없는 업무판: 1분마다
       if(!x.obj) return;
@@ -648,16 +705,17 @@
   function start(){
     dqCodeMake(); bigNext(); mdPaint();
     pullSnap().then(pullFast); report();
-    loops.push(setInterval(qPaint, 1000));                       // QR 안내: 남은 시간·저절로 내림
+    loops.push(setInterval(qPaint, 1000));
+    loops.push(setInterval(lgPaint, 1000));                      // 급식 큰 알림(v2.180)                       // QR 안내: 남은 시간·저절로 내림
     loops.push(setInterval(pullFast, 15000));                    // 긴급 전달·새로 받기 신호: 15초
     loops.push(setInterval(pullSnap, 5 * 60000));                // 묶음: 5분 (신호가 오면 바로)
     loops.push(setInterval(function(){ report(); }, 10 * 60000)); // 마지막 접속
   }
   function unlinked(why){
     loops.forEach(clearInterval); loops = []; clearInterval(tick);
-    [CK, SK, AK, MK, HK, RK, DK, "ttcb_state"].forEach(function(k){ LSset(k, null); });
+    [CK, SK, AK, MK, HK, RK, DK, "ttcb_state", LK].forEach(function(k){ LSset(k, null); });
     IMGEL = {}; try{ if(window.caches) caches.delete(CACHE); }catch(e){}
-    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); root = ug = mdEl = qEl = null; curQ = null; LSset(QX, null); dqCode = "";
+    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); if(lgEl) lgEl.remove(); root = ug = mdEl = qEl = lgEl = null; curQ = null; LSset(QX, null); dqCode = "";
     wizard({gone: true, admin: why === "admin", done: opt.onDone});
   }
   function keepAwake(){
@@ -768,7 +826,7 @@
     preview: function(el, S, o){
       o = o || {};
       css(); needArt(function draw(){
-        var keep = {root: root, opt: opt}; root = el; root.hidden = false; opt = {preview: true}; PV = {sch: S && S.sch || [], getImg: o.getImg, redraw: function(){ setTimeout(draw, 0); }};
+        var keep = {root: root, opt: opt}; root = el; root.hidden = false; opt = {preview: true}; PV = {sch: S && S.sch || [], lg: o.lg, getImg: o.getImg, redraw: function(){ setTimeout(draw, 0); }};
         var real = snap; snap = function(){ return S; };
         try{ el.classList.add("crm"); el.style.cssText = "position:absolute;inset:0;z-index:auto"; render(); }finally{ snap = real; root = keep.root; opt = keep.opt; }
       });
