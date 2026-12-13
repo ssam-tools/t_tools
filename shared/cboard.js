@@ -480,7 +480,7 @@
   }
   function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
 
-  window.TT_CBOARD = {ci: {open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
+  window.TT_CBOARD = {ci: {stat: function(cls){ var c = ciOf(cls); return c ? ciPost({op: "st", id: c.id, ok: c.ok}) : Promise.resolve(null); }, open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
     addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,

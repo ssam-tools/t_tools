@@ -31,6 +31,7 @@
   table.cirt{border-collapse:collapse;width:100%;font-size:13px;background:#fff}.cirt th,.cirt td{border:1px solid #cfd4db;padding:3px 7px;text-align:center}.cirt th{background:#F2F0EB;font-weight:800}.cirt td:first-child{width:3em;color:#555}.cirt td.r{color:var(--accent);font-weight:700}
   .cift{padding:8px 16px 14px;font-size:12px;color:var(--sub)}
   .cimsg{margin:auto;text-align:center;padding:30px 20px}.cimsg .big{font-size:42px}.cimsg b{display:block;font-size:18px;margin:6px 0 4px}.cimsg div{color:var(--sub);font-size:14px}
+  .ciidle{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column;gap:10px}.ciidle button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 22px;background:var(--accent);color:#fff}
   .cinote{margin:0;font-size:12px;color:var(--sub)}
 </style>
 </head>
@@ -57,8 +58,10 @@
     return crypto.subtle.importKey("raw", unb64u(hs[2]), "AES-GCM", false, ["decrypt"]).then(function(k){ return crypto.subtle.decrypt({name: "AES-GCM", iv: raw.slice(0, 12)}, k, raw.slice(12)); })
       .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
   }
+  var first = true;
   function load(){
-    return post({op: "get", id: hs[1]}).then(open).then(function(o){ D = o; loadedAt = Date.now(); draw(); }).catch(function(e){
+    var f = first; first = false;
+    return post({op: "get", id: hs[1], first: f}).then(open).then(function(o){ D = o; loadedAt = Date.now(); draw(); }).catch(function(e){
       var m = String(e.message || e);
       if(/열어 둔 시간/.test(m)) msg("⏰", "열어 둔 시간이 지났어요", "담임 선생님께 다시 열어 달라고 해 주세요.");
       else if(/찾지 못/.test(m)) msg("🔒", "이 링크는 닫혔어요", "링크를 끊었거나 새로 만들었을 수 있어요. 담임 선생님께 새 링크를 받아 주세요.");
@@ -106,6 +109,15 @@
     w.innerHTML = h + '<div class="cibd">' + body + '</div><div class="cift">' + ic("eye") + " 이 화면은 저장·캡처·전달하지 마세요. 시간이 지나면 저절로 닫혀요.</div>";
     w.querySelectorAll("[data-t]").forEach(function(x){ x.onclick = function(){ tab = x.dataset.t; draw(); }; });
   }
+  /* 5분 동안 만지지 않으면 이름을 가림(눌러서 다시 보기) */
+  var idleAt = Date.now(), idleOn = false;
+  function bump(){ idleAt = Date.now(); }
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function(e){ document.addEventListener(e, bump, true); });
+  setInterval(function(){
+    if(!D || idleOn || Date.now() - idleAt < 5 * 60000) return; idleOn = true;
+    var d = document.createElement("div"); d.className = "ciidle"; d.innerHTML = '<div style="font-size:38px">🔒</div><b>화면을 가렸어요</b><div style="color:var(--sub);font-size:14px">한참 만지지 않아서 이름을 숨겼어요.</div><button type="button">다시 보기</button>';
+    d.querySelector("button").onclick = function(){ d.remove(); idleOn = false; bump(); load(); }; document.body.appendChild(d);
+  }, 15000);
   if(!hs || !url){ msg("🤔", "학급 정보 주소가 이상해요", "담임 선생님께 받은 링크를 전체 그대로 열어 주세요."); return; }
   if(!window.crypto || !crypto.subtle){ msg("🔒", "이 브라우저에서는 열 수 없어요", "https 주소에서 최신 브라우저로 열어 주세요."); return; }
   msg("⏳", "불러오는 중…", "");
