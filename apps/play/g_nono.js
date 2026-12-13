@@ -246,7 +246,7 @@
     var go = btn("🖨 만들어 인쇄", "primary", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); var oo = {}; for(k in o) oo[k] = o[k]; oo.seed = seedTxt ? Math.max(1, +seedTxt) : 0; go.disabled = true; build(oo, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
     if(K.PRINT.write) foot.insertBefore(btn("✍️ 글씨 연습", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.write(); }), foot.firstChild.nextSibling);
-    if(K.PRINT.esc) foot.insertBefore(btn("🔐 방탈출", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.esc(); }), foot.firstChild.nextSibling);
+    if(K.PRINT.esc) foot.insertBefore(btn("🔐 방탈출·묶음", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.esc(); }), foot.firstChild.nextSibling);
     if(K.PRINT.event) foot.insertBefore(btn("📦 행사 꾸러미", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.event(); }), foot.firstChild.nextSibling);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }

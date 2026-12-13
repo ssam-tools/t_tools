@@ -13,15 +13,20 @@ const N = +process.argv[2] || 3, OUT = process.argv[3] || "/tmp/escape_dump.json
   const data = await p.evaluate(N => {
     const out = [];
     for(const g of [0, 1, 2, 3, "mix"]) for(let ramp = 0; ramp < 4; ramp++) for(let s = 1; s <= N; s++){
-      const seed = 100 * s + ramp * 7 + 13, r = K.PRINT.escape.make({grade: g, ramp, groups: 1, ans: true, credit: false, seed});
+      for(const [vi, kinds, extra] of [[0, null, {}], [1, ["kakuro", "maze", "nono", "sudoku", "magic", "crypt"], {}], [2, null, {last: true, hints: true, theme: 1}], [3, ["maze", "nono", "kakuro", "ken", "pyramid", "sudoku"], {last: true, hints: true, theme: 2}]]){
+      const seed = 100 * s + ramp * 7 + 13 + vi * 5000, r = K.PRINT.escape.make(Object.assign({grade: g, ramp, groups: 1, ans: true, credit: false, seed, kinds: kinds || undefined}, extra));
       r.sets[0].S.answers.forEach((a, i) => {
-        const m = a.meta, P = m.P, o = {grade: g, ramp, seed, slot: i, kind: m.kind, lv: m.lv, g: m.g, d: m.d, at: m.at, code: r.code};
+        const m = a.meta, P = m.P, o = {grade: g, ramp, seed, slot: i, kind: m.kind, lv: m.lv, g: m.g, d: m.d, at: m.at, code: r.code, setId: seed + "/" + vi, rules: r.sets[0].S.rules, keys: r.sets[0].S.keys, hints: m.hints};
         if(m.kind === "sudoku" || m.kind === "ken"){ o.n = P.n; o.puz = P.puz; o.sol = P.sol; o.box = P.box; o.cages = P.cages && P.cages.map(c => ({cells: c.cells, op: c.op, t: c.t, tv: c.tv})); }
         if(m.kind === "magic"){ o.sq = P.sq; o.given = P.given; o.list = !!P.list; o.labels = [1,2,3,4,5,6,7,8,9].map(k => P.ans(k)); }
-        if(m.kind === "crypt"){ o.op = P.op; o.ws = P.ws; o.res = P.res; o.map = P.map; o.hints = P.hints; }
+        if(m.kind === "crypt"){ o.op = P.op; o.ws = P.ws; o.res = P.res; o.map = P.map; o.hints_given = P.hints; }
         if(m.kind === "pyramid"){ o.n = P.n; o.val = P.val; o.given = P.given; }
+        if(m.kind === "kakuro"){ o.n = P.n; o.sol = P.sol; o.rs = P.rs; o.cs = P.cs; o.fix = P.fix; o.D = P.D; }
+        if(m.kind === "maze"){ o.w = P.w; o.h = P.h; o.path = P.path; o.on = Object.keys(P.on).map(Number); }
+        if(m.kind === "nono"){ o.n = P.n; o.sol = P.sol; o.rows = P.rows; o.cols = P.cols; }
         out.push(o);
       });
+      }
     }
     return out;
   }, N);
