@@ -32,9 +32,9 @@
   .card.run{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
   .card.fin{background:#F7F8FA}.card.fin h2{color:#8A919C}
   .g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-  .c{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;padding:18px 2px 8px;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:68px;box-sizing:border-box;line-height:1.15}
+  .c{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:center;padding:20px 0 10px;font-weight:900;font-size:20px}
   .c small{position:absolute;left:8px;top:5px;font-size:11.5px;color:#8A919C;font-weight:700}
-  .c em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--accent);min-height:14px;margin-top:2px}
+  .c em{position:absolute;right:7px;top:4px;font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
   .c.in{background:#F2F0EB;color:#9aa0aa}.c.next{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .c.snt{background:#FFF6D6;border-color:#f0d98a}.c.snt em{color:#7a5a00}.c.me{background:var(--accent);border-color:var(--accent);color:#fff}.c.me small,.c.me em{color:#fff}
   .tg{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
@@ -53,14 +53,14 @@
   .fld input,.fld select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);max-width:none}
   .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;padding-top:8px;border-top:1px solid var(--line)}.sg b{grid-column:1/-1;font-size:14.5px;font-weight:900}
   .alert{display:flex;gap:10px;align-items:center;background:#FFF3C9;border:1px solid #E8B923;color:#5c4300;border-radius:14px;padding:10px 14px;font-size:14px}.alert.hot{background:#FFE08A}.alert b{font-size:15.5px}
-  .card.mn{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}.tg.star{border:0;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;background:#eef2f6;color:#5b6773}.tg.star.on{background:#FFF3C9;color:#7a5a00}
+  .card.mn{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}.tg.star{border:0;font:inherit;font-size:11.5px;padding:0 8px;height:20px!important;min-height:0!important;line-height:20px;margin:0;font-weight:800;cursor:pointer;background:#eef2f6;color:#5b6773}.tg.star.on{background:#FFF3C9;color:#7a5a00}
   .c.me{background:var(--accent);border-color:var(--accent);color:#fff}.c.me small,.c.me em{color:#fff}.c.me.in,.c.me.snt{background:#F2F0EB;color:#1F2328}.c.me.in em,.c.me.in small{color:#8A919C}
   .c.rc{cursor:pointer;font-family:inherit;color:var(--ink)}.c.rc:disabled{cursor:default}.c.rc.snt em{color:#7a5a00}
   .line{font-size:20px;font-weight:900;line-height:1.35}.line em{font-style:normal;color:var(--accent)}
   .msg{background:#FFF3C9;color:#7A5A00;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
   .empty{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--sub);text-align:center;padding:30px 10px}
   .ic svg{display:block}
-  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:18px}.g{gap:6px;grid-template-columns:repeat(3,1fr)!important}main.panel{overflow:visible!important;height:auto!important;max-height:none!important;flex:none!important;min-height:auto!important}}
+  @media(max-width:700px){.two{grid-template-columns:1fr}.c{font-size:17px;padding:24px 0 8px}.c small{display:none}.c em{font-size:10.5px;top:5px}.g{gap:5px}}
 </style>
 </head>
 <body>
@@ -175,7 +175,7 @@
   function roomGrade(x, mine, mc, map){
     var cur = L.all(ST.cfg, dayNow(), new Date()).cur, run = cur && cur.g === x.g, st = (x.done ? "fin " : run ? "run " : "") + (mine ? "mn" : "");
     var tag = x.done ? '<span class="tg ok">끝</span>' : run ? '<span class="tg ing">진행 중</span>' : '<span class="tg n">대기</span>';
-    var star = map ? "" : '<button type="button" class="tg star' + (mine ? " on" : "") + '" data-a="grade" data-g="' + x.g + '" title="내 학년으로 정하기">' + (mine ? "★ 내 학년" : "☆ 내 학년으로") + "</button>";
+    var star = map ? "" : '<button type="button" class="tg star' + (mine ? " on" : "") + '" data-a="grade" data-g="' + x.g + '" title="내 학년으로 정하기">' + (mine ? "★ 내 학년" : "☆ 내 학년") + "</button>";
     return '<div class="card ' + st + '"><h2><span class="ic">' + ic(x.done ? "check" : run ? "meal" : "clock", 18) + "</span>" + x.g + "학년 " + tag + " " + star + "<small>첫 반 " + x.cls[0].c + "반</small></h2>"
       + '<div class="g" style="grid-template-columns:repeat(' + Math.min(6, x.n) + ',1fr)">' + x.cls.map(function(k, i){
         var inn = k.st === "in", sent = k.out && !inn, us = mc && mc.g === x.g && mc.c === k.c;
