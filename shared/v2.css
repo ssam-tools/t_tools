@@ -1908,7 +1908,7 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
   /* 주: 시간표 아래 주간 일정 */
   .ybWkL{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
   .ybWkC.sbFull,.ybCards.sbFull{display:flex;flex-direction:column;gap:8px}
-  .ybWkC .mobF .fc{border:0;padding:0;border-radius:0;background:transparent;width:100%;box-sizing:border-box;margin:0}
+  .ybWkC .mobF .fc{border:0;box-shadow:none;padding:0;border-radius:0;background:transparent;width:100%;box-sizing:border-box;margin:0}
   .ybWkC .mobF .fev .r{align-items:flex-start}
   .ybWkC .mobF .fev .r span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
   .ybWkC .mobF h4{display:flex;justify-content:flex-end;margin:0 0 4px;font-size:0}
