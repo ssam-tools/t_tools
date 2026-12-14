@@ -492,7 +492,14 @@
   /* 원격 해제: 반 열쇠를 없앰 → 그 반 칠판은 다음 확인 때 '연결이 해제됐어요' */
   function unlink(cls){
     cls = cls || myCls(); var r = room(cls); if(!r) return Promise.resolve({ok: true});
-    return V().then(function(Vt){ return Vt.cbWipe(r); }).then(function(x){ gone(cls); var o = load(); delete o.dev[cls]; delete o.urg[cls]; save(o); return x; });
+    /* 서버에서 지우기가 실패(인터넷 끊김 등)했는데 이 기기 열쇠만 지우면, 칠판은 연결된 채 남고 담임은 내용을 못 보냄 → 실패하면 열쇠를 남기고 오류로 알림 */
+    function local(x){ gone(cls); var o = load(); delete o.dev[cls]; delete o.urg[cls]; save(o); return x; }
+    return V().then(function(Vt){
+      return Vt.cbWipe(r).then(function(x){
+        if(!x || !x.error) return local(x);
+        return Vt.cbPull(r, "tt_rstate_v1", 0).then(function(y){ return y && y.gone ? local({ok: true}) : {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; }, function(){ return {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; });
+      });
+    }).catch(function(){ return {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; });
   }
 
   /* ── 검색창 칩 (shared/pocket.js 가 부름) ── */
