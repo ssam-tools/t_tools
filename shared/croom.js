@@ -173,6 +173,14 @@
     + ".crm-wz .tabs{display:flex;justify-content:center;gap:8px;margin:1.6vh 0}.crm-wz ol{text-align:left;margin:1vh auto;max-width:640px;font-size:clamp(14px,2vh,20px);line-height:1.7}"
     + ".crm-wz .err{color:#b3261e;font-weight:700;min-height:1.4em;margin-top:.6em}.crm-wz .acts{display:flex;justify-content:center;gap:10px;margin-top:2vh;flex-wrap:wrap}"
     + ".crm-wz .ow{width:clamp(90px,15vh,170px);margin:0 auto}.crm-wz .ow svg{width:100%;height:auto}"
+    /* v2.188.1 연결 도우미: 세 가지 확인(인터넷 · 학교 업무판 · 우리 반 연결) + 해 볼 방법 단추 — 마법사와 같은 상자·단추 */
+    + ".crm-wz .ck{list-style:none;margin:1.6vh auto 0;padding:0;max-width:640px;text-align:left;font-size:clamp(15px,2.2vh,22px)}"
+    + ".crm-wz .ck li{display:flex;align-items:center;gap:12px;padding:.55em .2em;border-bottom:1px dashed var(--t-line,#e6e2da)}.crm-wz .ck li:last-child{border-bottom:0}"
+    + ".crm-wz .ck .ok,.crm-wz .ck .no,.crm-wz .ck .wt{flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.85em}"
+    + ".crm-wz .ck .ok{background:var(--t-accent-soft,#e6f0fa);color:var(--t-accent,#2f6fb5)}.crm-wz .ck .no{background:#fde8e6;color:#b3261e}.crm-wz .ck .wt{background:var(--t-chip,#eef1f4);color:var(--t-sub,#5b6773)}"
+    + ".crm-wz .ck b{flex:0 0 7.2em}.crm-wz .ck small{color:var(--t-sub,#5b6773);font-size:.82em;line-height:1.35}"
+    + ".crm-wz .acts .b{font-size:clamp(15px,2.2vh,22px)}.crm-wz .tip{font-size:clamp(12px,1.6vh,16px)!important;margin-top:1.4vh!important}"
+    + ".crm .k-top .k-sy.k-off{cursor:pointer;text-decoration:underline dotted}"
     + ".crm-back{position:fixed;left:16px;top:14px;z-index:2150;font:700 15px/1 'Malgun Gothic',sans-serif;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#1d2733;padding:10px 16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);visibility:visible!important}";
   function css(){ if(document.getElementById("crmCss")) return; var s = document.createElement("style"); s.id = "crmCss"; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -246,9 +254,20 @@
     });
     /* 담임용 숨은 길: 위쪽 동기화 글자(⟳ 시각)를 5초 길게 누르면 이 칠판의 연결을 지우고 6자리 숫자 화면으로 돌아감
        (서버의 반 열쇠는 그대로 → 담임 폰에서 다시 승인하면 같은 반 열쇠로 바로 이어짐 · 학생은 존재를 모름) */
-    var lpT = null;
-    root.addEventListener("pointerdown", function(e){ if(!e.target.closest(".k-sy")) return; clearTimeout(lpT); lpT = setTimeout(resetAsk, 5000); });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(function(n){ root.addEventListener(n, function(){ clearTimeout(lpT); }, true); });
+    /* v2.188.1 전자칠판마다 길게 누르기를 다르게 받아서, 여는 길을 여러 개로: ① 동기화 글자 5초 길게 ② 위쪽 줄 빈 곳 5초 안에 7번 톡톡
+       ③ 키보드 Ctrl+Alt+R ④ '연결 끊김' 글자를 한 번 누르기 → 모두 [연결 도우미](다시 시도·새로 고침·새 버전 받기·처음부터 다시 연결) */
+    var lpT = null, tapN = 0, tapT = null;
+    root.addEventListener("pointerdown", function(e){ if(!e.target.closest(".k-sy")) return; clearTimeout(lpT); lpT = setTimeout(function(){ tapN = 0; helpOpen(); }, 5000); });
+    ["pointerup", "pointercancel"].forEach(function(n){ root.addEventListener(n, function(){ clearTimeout(lpT); }, true); });
+    root.addEventListener("contextmenu", function(e){ if(e.target.closest(".k-top")) e.preventDefault(); });   // 길게 누르면 오른쪽 단추 메뉴가 뜨는 칠판
+    root.addEventListener("click", function(e){
+      if(!e.target.closest(".k-top") || e.target.closest("button")) return;
+      if(offline && e.target.closest(".k-sy")){ tapN = 0; helpOpen(); return; }
+      tapN++; clearTimeout(tapT); tapT = setTimeout(function(){ tapN = 0; }, 5000);
+      if(tapN >= 7){ tapN = 0; clearTimeout(tapT); helpOpen(); }
+    });
+    document.addEventListener("keydown", function(e){ if(root && !root.hidden && e.ctrlKey && e.altKey && (e.code === "KeyR" || /^r$/i.test(e.key))){ e.preventDefault(); helpOpen(); } });
+    window.addEventListener("online", function(){ if(root && offline) retryNow(); });   // 인터넷이 돌아오면 바로
     root.addEventListener("click", function(e){                          // 게시판: 그림을 누르면 다음 장 · 목록 줄을 누르면 그 게시물(1분 뒤 원래 흐름)
       var li = e.target.closest("[data-pid]");
       if(li){ bPick = {k: li.dataset.src + "/" + li.dataset.pid, until: Date.now() + 60000}; bView = "a4"; bIdx = 0; render(); return; }
@@ -259,6 +278,60 @@
     loops.push(setInterval(function(){ if(!document.hidden && bView === "a4"){ bIdx++; render(); } }, 20000));   // 게시판 20초마다
     start(); keepAwake(); nightly();
     return true;
+  }
+  /* ---------- v2.188.1 연결 도우미 ---------- */
+  var hpEl = null;
+  function helpOpen(){
+    if(!root || opt.preview || document.querySelector(".crm-wz")) return;
+    var wz = hpEl = document.createElement("div"); wz.className = "crm-wz crm-hp"; wz.setAttribute("role", "dialog"); wz.setAttribute("aria-label", "연결 도우미"); host().appendChild(wz);
+    var idle = null; function bumpIdle(){ clearTimeout(idle); idle = setTimeout(close, 120000); }   // 2분 동안 그대로면 저절로 닫힘(학생 화면 가리지 않게)
+    function close(){ clearTimeout(idle); if(wz.parentNode) wz.remove(); if(hpEl === wz) hpEl = null; }
+    wz.addEventListener("pointerdown", bumpIdle); bumpIdle();
+    function row(st, name, note){ return '<li><span class="' + st + '">' + (st === "ok" ? "✓" : st === "no" ? "!" : "…") + "</span><b>" + name + "</b><small>" + esc(note) + "</small></li>"; }
+    function paint(R){
+      R = R || {};
+      wz.innerHTML = '<div class="bx"><div class="st">연결 도우미</div><h1>🔌 칠판 연결이 안 될 때</h1>'
+        + '<p>' + (offline ? "지금은 오늘 받아 둔 자료로 보여 주고 있어요. 아래 순서대로 해 보세요." : lastSync ? "마지막으로 받은 때: " + hmT(lastSync) + " · 칠판이 늦게 바뀌면 아래를 눌러 보세요." : "아래를 눌러 연결을 확인해 보세요.") + "</p>"
+        + '<ul class="ck">' + row(R.net || "wt", "인터넷", R.netT || "확인하는 중…") + row(R.srv || "wt", "학교 업무판", R.srvT || "확인하는 중…") + row(R.key || "wt", "우리 반 연결", R.keyT || "확인하는 중…") + "</ul>"
+        + '<div class="acts"><button class="b p" data-h="retry">🔁 지금 다시 시도</button><button class="b s" data-h="reload">🔄 화면 새로 고침</button><button class="b s" data-h="fresh">🧹 새 버전 받고 새로 고침</button></div>'
+        + '<div class="acts"><button class="b s" data-h="reset">🔗 처음부터 다시 연결</button><button class="b s" data-h="close">닫기</button></div>'
+        + '<p class="tip">위에서부터 하나씩 해 보세요. 처음부터 다시 연결은 담임 선생님 휴대폰 승인이 필요해요.</p></div>';
+      wz.querySelectorAll("[data-h]").forEach(function(b){ b.onclick = function(){
+        var h = b.dataset.h;
+        if(h === "close") return close();
+        if(h === "retry"){ b.disabled = true; b.textContent = "확인하는 중…"; return check().then(function(r){ if(wz.parentNode) paint(r); }); }
+        if(h === "reload") return location.reload();
+        if(h === "fresh"){ b.disabled = true; b.textContent = "받는 중…"; return freshReload(); }
+        if(h === "reset"){ close(); return resetAsk(); }
+      }; });
+    }
+    paint(); check().then(function(r){ if(wz.parentNode) paint(r); });
+  }
+  /* 세 가지 확인: 인터넷(구글 연결 확인 주소) → 학교 업무판(보관함 창·주소) → 우리 반 연결(반 열쇠로 묶음 받기). 확인하면서 칠판 자료도 새로 받음 */
+  function check(){
+    var R = {};
+    var net = (navigator.onLine === false ? Promise.resolve(false) : fetch("https://www.gstatic.com/generate_204", {mode: "no-cors", cache: "no-store"}).then(function(){ return true; }, function(){ return false; }));
+    return net.then(function(on){
+      R.net = on ? "ok" : "no"; R.netT = on ? "연결돼 있어요." : "인터넷이 끊겼어요. 와이파이·랜선을 확인해 주세요.";
+      var c = cred();
+      if(!c){ R.srv = "wt"; R.srvT = "—"; R.key = "no"; R.keyT = "이 기기에 반 연결이 없어요. 처음부터 다시 연결해 주세요."; return R; }
+      return V().then(function(Vt){
+        var sv = Vt.server && Vt.server();
+        if(sv && (!sv.url || !sv.hasPw)){ R.srv = "no"; R.srvT = "업무판 주소나 학교 비밀번호가 이 브라우저에 없어요. 처음부터 다시 연결해 주세요."; R.key = "wt"; R.keyT = "—"; return R; }
+        return Vt.cbPull(c, "tt_cb_v1", 0).then(function(x){
+          if(x && x.gone){ R.srv = "ok"; R.srvT = "답을 받았어요."; R.key = "no"; R.keyT = "반 연결이 해제됐어요. 처음부터 다시 연결해 주세요."; return R; }
+          if(x && x.error){ R.srv = "no"; R.srvT = x.error; R.key = "wt"; R.keyT = "업무판이 답하면 확인할 수 있어요."; return R; }
+          R.srv = "ok"; R.srvT = "답을 받았어요."; R.key = "ok"; R.keyT = "반 열쇠가 맞아요. 칠판 자료를 새로 받았어요.";
+          snapVer = 0; return pullSnap().then(function(){ pullFast(); return R; });
+        });
+      }, function(e){ R.srv = "no"; R.srvT = (e && e.message) || "보관함 창을 열지 못했어요. 화면 새로 고침을 눌러 주세요."; R.key = "wt"; R.keyT = "—"; return R; });
+    });
+  }
+  /* 새 버전 받기: 쌤 노트 파일 저장본(tt-files-…)만 지우고 새로 고침 — 반 연결·게시물 그림·오늘 자료는 그대로 */
+  function freshReload(){
+    var p = Promise.resolve();
+    try{ if(window.caches) p = caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("tt-files-") === 0; }).map(function(k){ return caches.delete(k); })); }); }catch(e){}
+    p.then(function(){ try{ return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function(r){ return r && r.update(); }) : null; }catch(e){} }).catch(function(){}).then(function(){ location.reload(); });
   }
   function resetAsk(){
     if(!root || opt.preview || document.querySelector(".crm-wz")) return;
@@ -290,7 +363,7 @@
     var S = snap(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(), c = cred() || {};
     var lab = (S && S.label) || c.label || "우리 반", N = nowInfo(S), ph = phase(N, m), B = postsNow(S, ph);
     var top = '<div class="k-top"><span class="k-cl">' + esc(lab) + '</span><span>' + (S && S.school ? esc(S.school) + " · " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일 · <b class="k-tm">' + hm(m) + '</b></span>'
-      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
+      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
     root.innerHTML = '<div class="k-stg">' + top + '<div class="k-bd"><div class="k-col">' + board(B, S, N) + "</div>"
       + '<div class="k-col">' + bubble(S, N, m) + absCard(S, N) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
     fit(); paintQR();
@@ -705,16 +778,29 @@
     V().then(function(Vt){ if(!Vt.devReport) return; return Vt.devReport(c, {cls: +c.cls || 0, label: c.label || "", v: (window.TT && TT.VERSION) || "", ack: ack || undefined}).then(function(x){ if(x && x.off) revoked(Vt, c); }); }).catch(function(){});
   }
   function revoked(Vt, c){ var done = function(){ unlinked("admin"); }; Vt.cbWipe(c).then(done, done); }
+  /* v2.188.1 끊겼을 때 저절로 다시: 10초 → 20초 → 40초 → 1분마다. 인터넷은 되는데 20분 넘게 안 되면 화면을 한 번 새로 고침(1시간에 한 번까지) */
+  var failN = 0, failAt = 0, healT = null;
+  function failed(){
+    if(!offline){ offline = true; failAt = Date.now(); }
+    failN++; render();
+    clearTimeout(healT); healT = setTimeout(retryNow, Math.min(60000, 10000 * Math.pow(2, Math.max(0, failN - 1))));
+    if(Date.now() - failAt > 20 * 60000 && navigator.onLine !== false && !document.querySelector(".crm-wz")){
+      var last = +LS("ttcb_heal") || 0;
+      if(Date.now() - last > 60 * 60000){ LSset("ttcb_heal", String(Date.now())); location.reload(); }
+    }
+  }
+  function healed(){ clearTimeout(healT); healT = null; var was = offline; offline = false; failN = 0; failAt = 0; if(was) render(); }
+  function retryNow(){ clearTimeout(healT); healT = null; return pullSnap().then(function(){ if(!offline) pullFast(); }); }
   function pullSnap(){
     var c = cred(); if(!c) return Promise.resolve();
     return V().then(function(Vt){ return Vt.cbPull(c, "tt_cb_v1", snapVer); }).then(function(x){
       if(x.gone) return unlinked();
-      if(x.error){ offline = true; render(); return; }
-      offline = false; lastSync = Date.now();
+      if(x.error){ failed(); return; }
+      healed(); lastSync = Date.now();
       if(x.obj && x.obj.v){ snapVer = x.ver; x.obj.notes = (x.obj.notes || []).filter(function(n){ return (n.until || "") >= today(); }); LSset(SK, JSON.stringify(x.obj)); if(x.obj.last) urgShow(x.obj.last); }
       render();
       return pullSch().then(tidyPosts);
-    }).catch(function(){ offline = true; render(); });
+    }).catch(function(){ failed(); });
   }
   var lastN = 0, castTick = 0;
   function pullFast(){
@@ -722,8 +808,8 @@
     return V().then(function(Vt){ return (Vt.cbPullFast ? Vt.cbPullFast(c, remVer, castVer, lgVer) : Vt.cbPull(c, "tt_remote_v1", remVer)).then(function(x){
       if(x.gone) return unlinked();
       if(x.off) return revoked(Vt, c);                                  // v2.84 관리자가 원격 해제
-      if(x.error){ offline = true; render(); return; }
-      if(offline){ offline = false; render(); }
+      if(x.error){ if(!offline){ offline = true; failAt = Date.now(); render(); if(!healT) healT = setTimeout(retryNow, 10000); } return; }
+      if(offline) healed();
       if(x.lg) gotLg(x.lg);
       else if(!x.lgOk && lgWindow() && Vt.lgGet) Vt.lgGet(lgVer).then(function(y){ if(y && y.ok && y.lg) gotLg(y.lg); });   // 빠른 길에 급식 판이 없는 업무판: 점심때만 따로
       if(x.cast) gotCast(x.cast);
@@ -748,7 +834,8 @@
     loops.push(setInterval(function(){ report(); }, 10 * 60000)); // 마지막 접속
   }
   function unlinked(why){
-    loops.forEach(clearInterval); loops = []; clearInterval(tick);
+    loops.forEach(clearInterval); loops = []; clearInterval(tick); clearTimeout(healT); healT = null; offline = false; failN = 0;
+    if(hpEl){ hpEl.remove(); hpEl = null; }
     [CK, SK, AK, MK, HK, RK, DK, "ttcb_state", LK].forEach(function(k){ LSset(k, null); });
     IMGEL = {}; try{ if(window.caches) caches.delete(CACHE); }catch(e){}
     if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); if(lgEl) lgEl.remove(); root = ug = mdEl = qEl = lgEl = null; curQ = null; LSset(QX, null); dqCode = "";
@@ -794,30 +881,47 @@
       var lab = g + "학년 " + c + "반";
       var b = box('<div class="st">2 / 3 · 담임 선생님 승인</div><h1>' + lab + ' 담임 선생님, 휴대폰으로 찍어 주세요</h1>'
         + '<div class="pair"><div class="qr">QR 만드는 중…</div><div><p>또는 쌤 노트 <b>우리 반 칠판</b>에서 숫자 입력</p><div class="code">······</div><p style="font-size:.8em">학생이 마음대로 다른 반으로 바꿀 수 없게, 담임 선생님이 승인해야 연결돼요.</p></div></div>'
-        + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button></div>');
-      b.querySelector("[data-a=back]").onclick = function(){ clearTimeout(waitT); if(code) V().then(function(Vt){ Vt.pairStop({code: code}); }); code = ""; pick(); };
-      var err = b.querySelector(".err");
-      V().then(function(Vt){
+        + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button><button class="b s" data-a="new">🔢 새 숫자 받기</button><button class="b s" data-a="reload">🔄 새로 고침</button></div>'
+        + '<p class="tip">숫자를 넣어도 안 되면 [새 숫자 받기]를, 숫자가 안 나오면 [새로 고침]을 눌러 보세요.</p>');
+      function stopOld(){ clearTimeout(waitT); if(code){ var old = code; V().then(function(Vt){ Vt.pairStop({code: old}); }).catch(function(){}); } code = ""; }
+      b.querySelector("[data-a=back]").onclick = function(){ stopOld(); pick(); };
+      b.querySelector("[data-a=new]").onclick = function(){ stopOld(); pair(); };
+      b.querySelector("[data-a=reload]").onclick = function(){ stopOld(); location.reload(); };
+      var err = b.querySelector(".err"), tries = 0;
+      /* v2.188.1 숫자 만들기가 실패하면 저절로 2번 더(3초·6초 뒤) — 그래도 안 되면 단추로 */
+      function soft(t){ err.style.color = "var(--t-sub,#5b6773)"; err.textContent = t; }
+      function hard(t){ err.style.color = ""; err.textContent = t; }
+      V().then(function Go(Vt){
         return Vt.pairStart({g: g, c: c, room: lab + " 교실"}).then(function(r){
-          if(!alive) return;
-          if(r.error){ err.textContent = r.error; return; }
+          if(!alive || !wz.contains(b)) return;
+          if(r.error){
+            if(++tries < 3){ soft("숫자를 만들지 못해 다시 해 보는 중… (" + tries + "/2)"); setTimeout(function(){ if(alive && wz.contains(b)) Go(Vt); }, 3000 * tries); return; }
+            hard(r.error + " [새 숫자 받기]나 [새로 고침]을 눌러 보세요."); return;
+          }
+          err.textContent = "";
           code = r.code;
           var cd = b.querySelector(".code"); if(cd) cd.textContent = code.slice(0, 3) + " " + code.slice(3);
           var url = new URL(BASE + "apps/room/?pair=" + code, location.href).href, q = b.querySelector(".qr");
           (window.TTQR ? Promise.resolve() : new Promise(function(res){ var s = document.createElement("script"); s.src = BASE + "shared/qr.js"; s.onload = res; s.onerror = res; document.head.appendChild(s); })).then(function(){ if(q) q.innerHTML = window.TTQR ? TTQR.svg(url, {size: 260}) : ""; });
-          var t0 = Date.now();
+          var t0 = Date.now(), bad = 0, mine = code;
           (function poll(){
-            if(!alive || !wz.querySelector(".code")) return;
-            if(Date.now() - t0 > 14 * 60000){ err.textContent = "시간이 지났어요. ‘반 다시 고르기’를 눌러 다시 해 주세요."; return; }
+            if(!alive || !wz.contains(b) || code !== mine) return;
+            if(Date.now() - t0 > 14 * 60000){ stopOld(); pair(); return; }   // v2.188.1 시간이 지나면 저절로 새 숫자
             Vt.pairWait({code: code}).then(function(x){
-              if(!alive) return;
+              if(!alive || code !== mine) return;
               if(x.ok){ var cr = x.cred; LSset(CK, JSON.stringify({id: cr.id, k: cr.k, auth: cr.auth, cls: cr.cls || g * 100 + c, label: cr.label || lab, by: cr.by || "", at: Date.now()})); LSset("ttv_room", (cr.label || lab) + " 교실 화면"); code = ""; auto(); return; }
-              if(x.error){ err.textContent = x.error; code = ""; return; }
+              if(x.error){
+                /* v2.188.1 인터넷이 잠깐 끊긴 것이면 멈추지 않고 계속 기다림(점점 천천히). 거절·열쇠 오류만 멈추고 새 숫자를 권함 */
+                if(/거절|열쇠|깨져|요청이 없어요/.test(x.error)){ hard(x.error + " [새 숫자 받기]를 눌러 다시 해 주세요."); code = ""; return; }
+                bad++; soft("연결이 불안해 다시 확인하는 중… (" + x.error + ")");
+                waitT = setTimeout(poll, Math.min(15000, 3000 * (bad + 1))); return;
+              }
+              if(bad){ bad = 0; err.textContent = ""; }
               waitT = setTimeout(poll, 3000);
-            });
+            }, function(){ bad++; soft("연결이 불안해 다시 확인하는 중…"); waitT = setTimeout(poll, Math.min(15000, 3000 * (bad + 1))); });
           })();
         });
-      }).catch(function(e){ err.textContent = e.message; });
+      }).catch(function(e){ hard((e && e.message || "연결하지 못했어요.") + " [새로 고침]을 눌러 보세요."); });
     }
     function auto(tab){
       tab = tab || (/Android/i.test(navigator.userAgent) ? "and" : "win");

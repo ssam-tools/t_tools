@@ -25,7 +25,17 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var SS = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  /* v2.188.1 열쇠 글자 풀기: 시트에 저장되며 앞에 ' 가 붙거나, 줄바꿈·빈칸·URL용 글자(-_)가 섞이거나, 끝의 = 가 빠져도 풀리게.
+     그래도 깨진 글자면 'B64BAD'(errText가 다시 정하는 방법을 안내) — 예전에는 atob 오류 글이 그대로 보였음 */
+  function unb64(s) {
+    var t = String(s == null ? '' : s).replace(/^'+/, '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    if (!t || !/^[A-Za-z0-9+\/]*$/.test(t) || t.length % 4 === 1) throw new Error('B64BAD');
+    while (t.length % 4) t += '=';
+    var b; try { b = atob(t); } catch (e) { throw new Error('B64BAD'); }
+    var u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u;
+  }
+  /* v2.188.1 새 소금(salt)·열쇠 글자는 숫자·영문으로 시작하게: + = / 로 시작하면 구글 시트가 수식으로 바꿔 저장해 다음에 못 풀 수 있음 */
+  function safeB64(n) { for (var i = 0; i < 20; i++) { var x = b64(crypto.getRandomValues(new Uint8Array(n))); if (/^[A-Za-z0-9]/.test(x)) return x; } return x; }
   function hex(u8) { return Array.prototype.map.call(u8, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
   /* ---------- 상태 ---------- */
@@ -80,13 +90,28 @@
 
   /* ---------- 서버 ---------- */
   function server() { return J(LS.get(SRV)) || {}; }
+  /* v2.188.1 연결이 불안할 때: 읽기는 20초(올리기 등 쓰기는 90초) 넘게 답이 없으면 끊고, 읽기만 하는 요청은 한 번 더 시도(1.5초 뒤).
+     쓰기(vpush·vreg 등)와 번호 확인(ropen, 틀린 횟수가 늘어남)은 두 번 보내지 않음 */
+  var RETRY_OK = ['vpull', 'vinfo', 'rlist', 'rget', 'rpend', 'rstat', 'cpget', 'cplist', 'rcget', 'lunch'];
+  async function callOnce(s, action, body, ms) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    try {
+      var res = await fetch(s.url, { method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, pw: s.pw }, body)) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.text();
+    } catch (e) { if (e && e.name === 'AbortError') throw new Error('TIMEOUT'); throw e; }
+    finally { if (tm) clearTimeout(tm); }
+  }
+  function shaky(e) { var m = String(e && e.message || e); return e instanceof TypeError || m === 'TIMEOUT' || /^HTTP 5\d\d|Failed to fetch|NetworkError|Load failed/.test(m); }
   async function call(action, body) {
     var s = server();
     if (!s.url || !URL_RE.test(s.url) || !s.pw) throw new Error('NOSERVER');
-    var res = await fetch(s.url, { method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, pw: s.pw }, body)) });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    var j = J(await res.text());
+    var text, again = RETRY_OK.indexOf(action) >= 0 && !(action === 'lunch' && body && body.op !== 'get'), ms = again ? 20000 : 90000;
+    try { text = await callOnce(s, action, body, ms); }
+    catch (e) { if (!again || !shaky(e)) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); text = await callOnce(s, action, body, ms); }
+    var j = J(text);
+    if (!j && again) { await new Promise(function (r) { setTimeout(r, 1500); }); j = J(await callOnce(s, action, body, ms)); }   // 구글이 잠깐 오류 쪽(HTML)을 줄 때
     if (!j) throw new Error('NOVAULT');
     if (!j.ok) throw new Error(j.error || '알 수 없는 오류');
     return j;
@@ -100,6 +125,8 @@
     if (m.indexOf('RLOCKED') >= 0) return '번호가 5번 틀려 잠겼어요. 선생님 휴대폰이나 교무실 PC의 쌤 노트에서 번호를 다시 정하면 풀려요.';
     if (m.indexOf('RPIN:') >= 0) return '번호가 맞지 않아요. (남은 기회 ' + m.split('RPIN:')[1].replace(/\D.*$/, '') + '번)';
     if (m.indexOf('RNOUSER') >= 0) return '교실 열기를 설정하지 않은 선생님이에요.';
+    if (m === 'B64BAD' || /atob|correctly encoded|InvalidCharacterError/i.test(m)) return '저장된 열쇠 글자가 깨져서 풀지 못했어요. 칠판 연결이면 새 숫자로 다시 연결하고, 숫자 6자리 열기면 내 기기에서 번호를 다시 정해 주세요.';
+    if (m === 'TIMEOUT') return '업무판이 너무 오래 답하지 않아요. 잠시 뒤 다시 해 주세요.';
     if (m.indexOf('OperationError') >= 0 || (e && e.name === 'OperationError')) return '열쇠를 풀지 못했어요. 내 기기에서 번호를 다시 정해 주세요.';
     if (m.indexOf('AUTH') >= 0) return '학교 비밀번호가 맞지 않아요.';
     if (e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(m)) return '인터넷이나 업무판에 연결할 수 없어요.';
@@ -223,7 +250,7 @@
     if (!info.exists) {
       if (wantMode === 'classroom') throw new Error('보관함에 없는 ID예요. 먼저 내 기기(교무실 PC)에서 보관함을 만들어 주세요.');
       if (!o.create) return { needCreate: true };
-      salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      salt = safeB64(16);
       d = await derive(pass, salt);
       await call('vreg', { id: id, salt: salt, auth: d.auth });
     } else {
@@ -292,8 +319,12 @@
     var id = 'pair' + code, info = await call('vinfo', { id: id });
     if (create && info.exists) return null;
     if (!create && !info.exists) return null;
-    var salt = create ? b64(crypto.getRandomValues(new Uint8Array(16))) : info.salt, d = await derive('ttpair-' + code + '-ssamnote', salt);
-    if (create) await call('vreg', { id: id, salt: salt, auth: d.auth });
+    var salt = create ? safeB64(16) : info.salt, d = await derive('ttpair-' + code + '-ssamnote', salt);
+    if (create) {
+      await call('vreg', { id: id, salt: salt, auth: d.auth });
+      var back = await call('vinfo', { id: id });                       // v2.188.1 시트에 제대로 저장됐는지 한 번 더 확인 → 다르면 다른 숫자로
+      if (!back.exists || String(back.salt) !== salt) { try { await call('vwipe', { id: id, auth: d.auth }); } catch (e) {} return null; }
+    }
     return { id: id, k: d.k, auth: d.auth };
   }
 
@@ -389,7 +420,7 @@
       if (/^(\d)\1{5}$/.test(pin) || '0123456789'.indexOf(pin) >= 0 || '9876543210'.indexOf(pin) >= 0) return { error: '같은 숫자나 이어지는 숫자(111111, 123456)는 쓸 수 없어요.' };
       if (!name) return { error: '칠판에 보일 이름을 넣어 주세요.' };
       try {
-        var salt = b64(crypto.getRandomValues(new Uint8Array(16))), s = crypto.getRandomValues(new Uint8Array(32));
+        var salt = safeB64(16), s = unb64(safeB64(32));
         var d = await pinKey(pin, salt, s);
         var env = await envSeal(d.key, JSON.stringify({ id: c.id, k: c.k, auth: c.auth }));
         return await call('rset', { id: c.id, auth: c.auth, name: name, salt: salt, v: d.v, s: b64(s), env: env });
@@ -463,7 +494,7 @@
     cbCreate: async function () {
       try {
         var id = 'cb' + hex(crypto.getRandomValues(new Uint8Array(9))), pass = b64(crypto.getRandomValues(new Uint8Array(32)));
-        var salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(pass, salt);
+        var salt = safeB64(16), d = await derive(pass, salt);
         await call('vreg', { id: id, salt: salt, auth: d.auth });
         return { ok: true, cred: { id: id, k: d.k, auth: d.auth } };
       } catch (e) { return { error: errText(e) }; }

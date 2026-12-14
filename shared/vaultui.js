@@ -76,12 +76,15 @@
   var frame = null, ready = null, lastStatus = null;
   function vault(){
     if(ready) return ready;
-    ready = new Promise(function(resolve){
-      frame = document.createElement("iframe");
-      frame.src = BASE + "shared/sync.html"; frame.title = "보관함 동기화"; frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
-      frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
-      frame.addEventListener("load", function(){ resolve(frame.contentWindow.Vault); });
-      (document.body || document.documentElement).appendChild(frame);
+    /* v2.188.1 동기화 창이 안 열리거나(30초) 열렸는데 엔진이 없으면 실패로 알리고, 다음에 부를 때 창을 새로 만듦 (예전에는 새로 고침 전까지 계속 멈춰 있었음) */
+    var me = ready = new Promise(function(resolve, reject){
+      var f = frame = document.createElement("iframe"), done = false;
+      function fail(){ if(done) return; done = true; try{ f.remove(); }catch(e){} if(ready === me){ ready = null; if(frame === f) frame = null; } reject(new Error("보관함 동기화 창을 열지 못했어요. 잠시 뒤 다시 시도해 주세요.")); }
+      var tm = setTimeout(fail, 30000);
+      f.src = BASE + "shared/sync.html"; f.title = "보관함 동기화"; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1;
+      f.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+      f.addEventListener("load", function(){ var V = null; try{ V = f.contentWindow.Vault; }catch(e){} if(!V) return fail(); clearTimeout(tm); done = true; resolve(V); });
+      (document.body || document.documentElement).appendChild(f);
     });
     return ready;
   }
