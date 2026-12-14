@@ -42,7 +42,7 @@
     + ".crm .k-top{height:48px;flex:0 0 auto;display:flex;align-items:center;gap:16px;font-size:22px;color:var(--t-sub,#5B6370)}"
     + ".crm .k-top .k-cl{background:var(--t-accent,#2F6FB5);color:#fff;border-radius:12px;padding:6px 16px;font-weight:700}"
     + ".crm .k-top .k-tm{color:var(--t-ink,#1F2328);font-weight:700}"
-    + ".crm .k-top .k-sy{font-size:16px;color:#8A919C}.crm .k-top .k-sy.k-off{color:#b3261e}"
+    + ".crm .k-top .k-sy{font-size:16px;color:#8A919C;min-width:90px;padding:10px 0;user-select:none;-webkit-user-select:none}.crm .k-top .k-sy.k-off{color:#b3261e}"
     + ".crm .k-top .k-sp{flex:1}.crm .k-top .k-in{font:inherit;font-size:18px;border:1px solid var(--t-line,#E6E3DC);background:var(--t-card,#fff);color:var(--t-sub,#5B6370);border-radius:12px;padding:9px 16px;cursor:pointer}"
     + ".crm .k-bd{flex:1;min-height:0;display:grid;grid-template-columns:600px minmax(0,1fr) 440px;gap:22px}"
     + ".crm .k-col{min-height:0;display:flex;flex-direction:column;gap:18px}"
@@ -244,6 +244,11 @@
       if(b.dataset.b){ bView = b.dataset.b; render(); }
       if(b.classList.contains("k-in")) teacherIn();
     });
+    /* 담임용 숨은 길: 위쪽 동기화 글자(⟳ 시각)를 5초 길게 누르면 이 칠판의 연결을 지우고 6자리 숫자 화면으로 돌아감
+       (서버의 반 열쇠는 그대로 → 담임 폰에서 다시 승인하면 같은 반 열쇠로 바로 이어짐 · 학생은 존재를 모름) */
+    var lpT = null;
+    root.addEventListener("pointerdown", function(e){ if(!e.target.closest(".k-sy")) return; clearTimeout(lpT); lpT = setTimeout(resetAsk, 5000); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function(n){ root.addEventListener(n, function(){ clearTimeout(lpT); }, true); });
     root.addEventListener("click", function(e){                          // 게시판: 그림을 누르면 다음 장 · 목록 줄을 누르면 그 게시물(1분 뒤 원래 흐름)
       var li = e.target.closest("[data-pid]");
       if(li){ bPick = {k: li.dataset.src + "/" + li.dataset.pid, until: Date.now() + 60000}; bView = "a4"; bIdx = 0; render(); return; }
@@ -254,6 +259,13 @@
     loops.push(setInterval(function(){ if(!document.hidden && bView === "a4"){ bIdx++; render(); } }, 20000));   // 게시판 20초마다
     start(); keepAwake(); nightly();
     return true;
+  }
+  function resetAsk(){
+    if(!root || opt.preview || document.querySelector(".crm-wz")) return;
+    var wz = document.createElement("div"); wz.className = "crm-wz"; host().appendChild(wz);
+    wz.innerHTML = '<div class="bx"><h1>🔄 이 칠판 연결을 처음부터 다시 할까요?</h1><p>이 기기의 반 연결만 지우고 6자리 숫자 화면으로 돌아가요.<br>담임 선생님 휴대폰에서 다시 승인하면 이어져요. (담임 선생님만 누르세요)</p><div class="acts"><button class="b p" data-a="ok">처음부터 다시 연결</button><button class="b s" data-a="no">취소</button></div></div>';
+    wz.querySelector("[data-a=no]").onclick = function(){ wz.remove(); };
+    wz.querySelector("[data-a=ok]").onclick = function(){ wz.remove(); unlinked("reset"); };
   }
   function teacherIn(){
     if(!opt.onTeacher) return;
@@ -740,7 +752,7 @@
     [CK, SK, AK, MK, HK, RK, DK, "ttcb_state", LK].forEach(function(k){ LSset(k, null); });
     IMGEL = {}; try{ if(window.caches) caches.delete(CACHE); }catch(e){}
     if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); if(lgEl) lgEl.remove(); root = ug = mdEl = qEl = lgEl = null; curQ = null; LSset(QX, null); dqCode = "";
-    wizard({gone: true, admin: why === "admin", done: opt.onDone});
+    wizard({gone: why !== "reset", admin: why === "admin", done: opt.onDone});
   }
   function keepAwake(){
     var lock = null;
