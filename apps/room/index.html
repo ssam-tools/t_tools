@@ -373,7 +373,7 @@
       TT.ui.confirm("🖥️ " + C.label(cls) + " 칠판 연결", "‘" + (r.room || C.label(cls) + " 교실") + "’ 칠판에서 연결을 요청했어요. 이 칠판에 우리 반 화면을 띄울까요? (칠판은 반 열쇠만 받아요)", "연결하기", function(){
         if(e){ e.style.color = "var(--sub)"; e.textContent = "연결하는 중…"; }
         C.pairOk(code, cls).then(function(x){ if(x.error){ if(e){ e.style.color = ""; e.textContent = x.error; } return; } TT.ui.toast("🎉 " + C.label(cls) + " 칠판이 연결됐어요"); right(); dev(); draw(); });
-      });
+      }, function(){ C.pairNo(code).catch(function(){}); TT.ui.toast("연결하지 않았어요"); });   // 취소하면 칠판에도 '거절'을 알려 칠판이 대기 상태로 남지 않게
     });
   }
 
@@ -392,7 +392,7 @@
     top.innerHTML = '<i class="dot' + (live ? " on" : "") + '"></i>' + (live ? "칠판 켜짐" : "칠판 꺼짐 또는 확인 전");
     $("rf").onclick = function(){ poll(true); };
     $("mu").onchange = function(){ C.setMute(!this.checked, cls).then(after(this.checked ? "알림음을 켰어요" : "알림음을 껐어요")); };
-    $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(){ TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
+    $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(x){ if(x && x.error) return TT.ui.toast(x.error); TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
   }
   /* ── v2.84 🌙 화면 끄기 · ⏱️ 시험 모드 (15초 안에 칠판에) ── */
   function modeBar(){

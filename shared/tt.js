@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.187.1";
+  var VERSION = "2.187.2";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -310,6 +310,17 @@ var TT = (function(){
     var d = el("dialog"), f = el("form");
     d.appendChild(f); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
+    /* 휴대폰에서 화면을 손가락으로 확대한 상태면 창이 '보이는 화면'이 아닌 원래 화면 기준으로 떠서 한쪽으로 밀려 잘림 → 보이는 화면 한가운데로 다시 맞춤 */
+    var vv = window.visualViewport, sm = d.showModal;
+    function fit(){
+      if(!vv || !d.isConnected) return;
+      if(vv.scale < 1.02){ d.style.cssText = ""; return; }
+      var w = Math.min(520, vv.width * 0.92); d.style.cssText = "position:fixed;margin:0;width:" + w + "px;max-height:" + (vv.height * 0.9) + "px;overflow:auto;transform-origin:0 0";
+      var h = d.offsetHeight;
+      d.style.left = (vv.offsetLeft + (vv.width - w) / 2) + "px"; d.style.top = (vv.offsetTop + Math.max(0, (vv.height - h) / 2)) + "px";
+      d.style.fontSize = (1 / vv.scale) * 100 + "%";
+    }
+    d.showModal = function(){ sm.call(d); if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); d.addEventListener("close", function(){ vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }, {once: true}); fit(); } };
     return {d: d, f: f};
   }
   function actions(f, okLabel, onCancel){
@@ -334,11 +345,12 @@ var TT = (function(){
       }
       t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, ms || 8000);
     },
-    confirm: function(title, msg, okLabel, cb){
-      var x = dialog();
+    confirm: function(title, msg, okLabel, cb, onNo){
+      var x = dialog(), ok = false;
       x.f.appendChild(el("h2", "", title)); x.f.appendChild(el("p", "", msg));
       actions(x.f, okLabel, function(){ x.d.close(); });
-      x.f.addEventListener("submit", function(e){ e.preventDefault(); x.d.close(); if(cb) cb(); });
+      x.f.addEventListener("submit", function(e){ e.preventDefault(); ok = true; x.d.close(); if(cb) cb(); });
+      if(onNo) x.d.addEventListener("close", function(){ if(!ok) onNo(); });
       x.d.showModal();
     },
     prompt: function(title, init, placeholder, cb, onClose){
