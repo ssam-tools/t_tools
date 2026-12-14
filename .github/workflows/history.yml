@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main          # 앞 실행이 올린 기록까지 받은 최신 main 에서 시작 (기록 파일 충돌 방지)
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -39,5 +40,9 @@ jobs:
           git add history apps/guide/shots
           if git diff --cached --quiet; then echo "바뀐 기록 없음"; exit 0; fi
           git commit -m "제작 히스토리 자동 기록"
-          git pull --rebase origin main
-          git push
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
