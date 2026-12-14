@@ -387,7 +387,7 @@
       + '<label><input type="checkbox" id="mu"' + (mute ? "" : " checked") + '> 긴급 전달 알림음</label>'
       + '<button type="button" class="btn" id="ul" style="padding:4px 10px;font-size:12.5px">기기 해제</button></div>'
       + modeBar()
-      + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요. 칠판이 이미 연결된 채라 6자리 숫자가 안 나오면, 칠판 위쪽 동기화 글자(⟳ 시각)를 <b>5초 길게</b> 눌러 처음부터 다시 연결하세요.</div>';
+      + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요. 칠판이 이미 연결된 채라 6자리 숫자가 안 나오면, 칠판 맨 위쪽 줄(단추 아닌 빈 곳)을 <b>5초 안에 7번 톡톡</b> 누르거나(키보드가 있으면 <b>Ctrl+Alt+R</b>) 동기화 글자를 5초 길게 눌러 처음부터 다시 연결하세요.</div>';
     wireMode();
     top.innerHTML = '<i class="dot' + (live ? " on" : "") + '"></i>' + (live ? "칠판 켜짐" : "칠판 꺼짐 또는 확인 전");
     $("rf").onclick = function(){ poll(true); };

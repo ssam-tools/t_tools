@@ -248,6 +248,14 @@
        (서버의 반 열쇠는 그대로 → 담임 폰에서 다시 승인하면 같은 반 열쇠로 바로 이어짐 · 학생은 존재를 모름) */
     var lpT = null;
     root.addEventListener("pointerdown", function(e){ if(!e.target.closest(".k-sy")) return; clearTimeout(lpT); lpT = setTimeout(resetAsk, 5000); });
+    /* 전자칠판은 길게 누르기를 다르게 받을 수 있어, 위쪽 줄(버튼 아닌 곳)을 5초 안에 7번 톡톡 눌러도 같은 창이 열림 · 키보드가 있으면 Ctrl+Alt+R */
+    var tapN = 0, tapT = null;
+    root.addEventListener("click", function(e){
+      if(!e.target.closest(".k-top") || e.target.closest("button")) return;
+      tapN++; clearTimeout(tapT); tapT = setTimeout(function(){ tapN = 0; }, 5000);
+      if(tapN >= 7){ tapN = 0; clearTimeout(tapT); resetAsk(); }
+    });
+    document.addEventListener("keydown", function(e){ if(e.ctrlKey && e.altKey && (e.key === "r" || e.key === "R" || e.code === "KeyR") && root) resetAsk(); });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function(n){ root.addEventListener(n, function(){ clearTimeout(lpT); }, true); });
     root.addEventListener("click", function(e){                          // 게시판: 그림을 누르면 다음 장 · 목록 줄을 누르면 그 게시물(1분 뒤 원래 흐름)
       var li = e.target.closest("[data-pid]");
