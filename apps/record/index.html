@@ -262,6 +262,66 @@
   .nxdW h3{margin:12px 0 4px;font-size:14px}.nxdW .nxdSum{font-size:13.5px;margin:2px 0}.nxdW .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.nxdW .ex .btn{padding:3px 9px;font-size:12px}
   .nxdW .how{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.nxdW .how .btn{padding:10px 12px;text-align:left;line-height:1.4;height:auto}.nxdW .how small{display:block;font-weight:400;color:var(--sub)}.nxdW .how .primary small{color:#dbe8f7}
   .fnlOpt{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  /* 📥 기록 가져오기 (rcm 접두 · shared/recimp.js) */
+  dialog.rcmW{width:min(860px,96vw);max-height:calc(100vh - 16px)}
+  dialog.rcmW[open]{display:flex;flex-direction:column}
+  dialog.rcmW form{display:flex;flex-direction:column;gap:8px;min-height:0}
+  dialog.rcmW.rcmOver{outline:3px dashed var(--accent);outline-offset:-6px}
+  .rcmTop{display:flex;align-items:center;gap:6px}.rcmTop h2{font-size:16px;margin:0}.rcmTop small{font-weight:400;font-size:12.5px}.rcmTop .sp{flex:1}
+  .rcmQ{width:32px;height:32px;padding:0;border-radius:999px;font-weight:800}
+  .rcmIn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .rcmBox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;padding:14px 10px;cursor:pointer;background:#fff;min-height:132px;position:relative}
+  .rcmBox:hover,.rcmBox:focus-within{border-color:var(--accent);background:#f7fafd}
+  .rcmFile{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+  .rcmBox:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+  .rcmBox .ic{font-size:26px;line-height:1}.rcmBox b{font-size:14px}.rcmBox small{font-size:12px;color:var(--sub);line-height:1.4}
+  .rcmPaste textarea{position:absolute;inset:0;width:100%;height:100%!important;opacity:0;cursor:pointer;resize:none;border:0}
+  .rcmPaste:focus-within small::after{content:" · 지금 Ctrl+V";font-weight:700;color:var(--accent)}
+  .rcmDropTip{margin:-2px 0 0;font-size:12px;text-align:center}
+  .rcmW .err{color:var(--danger);font-size:13px;margin:0}
+  .rcmChips{display:flex;gap:6px;flex-wrap:wrap}
+  .rcmChip{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;background:#fff}
+  .rcmChip b{font-size:12.5px}.rcmChip select{font:inherit;font-size:12.5px;border:0;background:#f3f6f9;border-radius:999px;padding:3px 6px;max-width:9.5em}
+  .rcmChip.miss{border-style:dashed;color:var(--sub)}
+  .rcmDef{font-size:12.5px}.rcmDef select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:2px 6px}
+  .rcmTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .rcmTiles div{border:1px solid var(--line);border-radius:10px;padding:5px 8px;text-align:center;font-size:12px;color:var(--sub)}
+  .rcmTiles b{display:block;font-size:20px;color:var(--ink)}.rcmTiles .ok b{color:var(--ok)}.rcmTiles .chk b{color:#9a6b00}
+  .rcmGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+  .rcmGrid button{position:relative;font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:56px;color:var(--ink)}
+  .rcmGrid button i{position:absolute;left:5px;top:2px;font-style:normal;font-size:var(--stu-no,12px);color:var(--sub)}
+  .rcmGrid button b{font-size:13.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rcmGrid button small{font-size:11.5px;color:var(--sub)}
+  .rcmGrid .on{background:#eef7e4;border-color:#a9cf7a}.rcmGrid .on small{color:#3f5d18;font-weight:700}
+  .rcmGrid .chk{background:var(--star-soft);border-color:#e0a100}
+  .rcmGrid button:hover,.rcmGrid button:focus-visible{border-color:var(--accent)}
+  .rcmPg{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px}.rcmPg .btn{padding:3px 12px}
+  .rcmBad{font-size:12.5px;color:var(--danger);margin:0}.rcmNote{font-size:12px;margin:0}
+  .rcmHead{display:flex;gap:8px;align-items:center}.rcmHead .btn{padding:4px 10px;font-size:12.5px}
+  .rcmRows{list-style:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0}
+  .rcmRows li{display:flex;gap:6px;align-items:flex-start;border:1px solid #eef1f4;border-radius:8px;padding:5px 7px;font-size:13.5px;line-height:1.45}
+  .rcmRows li.on{background:#f3f9ec;border-color:#cfe5b4}
+  .rcmRows input[type=checkbox]{margin-top:3px;width:16px;height:16px;flex:none;accent-color:var(--ok)}
+  .rcmRows .d{flex:none;color:var(--sub);font-size:12px;min-width:34px;padding-top:1px}
+  .rcmRows .t{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}.rcmRows .src{color:var(--sub);font-size:11.5px}
+  .rcmWhy{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 8px;background:#eef1f4;color:var(--sub)}
+  .rcmWhy.chk{background:var(--star-soft);color:#6b4e00}.rcmWhy.bad{background:var(--danger-soft);color:var(--danger)}
+  .rcmFill{font:inherit;font-size:13.5px;width:100%;border:1px solid #e0a100;border-radius:8px;padding:4px 8px;margin:2px 0}
+  .rcmBank{display:flex;gap:4px;flex-wrap:wrap}.rcmBank button{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:1px 8px;cursor:pointer}
+  .rcmHelp h3{font-size:14px;margin:0 0 4px}.rcmHelp ol{margin:0 0 6px 18px;padding:0;font-size:13.5px;line-height:1.6}.rcmHelp p{font-size:12.5px}
+  .rcmW a.btn{text-decoration:none}
+  .tag.rcmSelf{background:#e3edf8;color:#245a99}
+  .recs .rcmOk{font:inherit;font-size:11.5px;font-weight:700;border:1px solid #9cc0e6;border-radius:999px;background:#fff;color:#245a99;padding:0 8px;cursor:pointer;flex:none}
+  .leaf.rcmPop{animation:rcmPop .9s ease both}
+  @keyframes rcmPop{0%{transform:scale(.3) rotate(-30deg);opacity:.2}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
+  @media (prefers-reduced-motion:reduce){.leaf.rcmPop{animation:none}}
+  @media (max-width:700px){
+    .rcmIn{grid-template-columns:1fr}.rcmBox{min-height:64px;flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:10px 12px}
+    .rcmTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rcmTiles b{font-size:17px}
+    .rcmGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.rcmGrid button{min-height:52px}
+    .rcmChip select,.rcmDef select,.rcmFill{font-size:16px}.rcmDropTip{display:none}
+    .rcmBank button,.rcmPg .btn,.rcmHead .btn,.rcmChip select,.recs .rcmOk{min-height:44px}.rcmRows input[type=checkbox]{width:22px;height:22px}
+  }
 </style>
 <link rel="stylesheet" href="../../shared/stu.css">
 </head>
@@ -281,6 +341,7 @@
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
+        <button type="button" id="mImp">📥 기록 가져오기 (파일·설문)</button>
         <button type="button" id="mTree">🌳 학급 기록 나무</button>
         <button type="button" id="mDue">📅 마감 현황·마감일</button>
         <button type="button" id="mWrite">✏️ 쓰기 화면</button>
@@ -299,7 +360,7 @@
     <ul class="stl" id="stl"></ul>
   </section>
   <section class="col" aria-label="근거 기록">
-    <h2>근거 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
+    <h2>근거 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted" id="onlyImpL" hidden><input type="checkbox" id="onlyImp"> 📥 가져온 것만</label><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
     <div class="ready" id="ready" role="group" aria-label="이 학생의 영역별 준비 신호등"></div>
     <ul class="recs" id="recs"></ul>
     <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록 붙이기</button><button type="button" class="btn" id="recall" title="실제 본 것만 골라 남기기">🔎 관찰 떠올리기</button></div>
@@ -314,7 +375,7 @@
     <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="기본 문장과 내 문장 · 빈칸을 채워 넣기">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="낱말·문장을 AI로 다듬고 점검">✨ AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
   </section>
   <section class="col xcol" id="treeCol" aria-label="학급 기록 나무">
-    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
+    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn" id="rcmGo" title="기록 모으기 양식·채점표·설문 응답을 학생 근거로 한 번에 넣기">📥 가져오기</button><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
     <div class="tsum" id="tsum"></div>
     <div class="tree"><div class="crown" id="crown"></div><div class="trunk"></div><div class="soil"></div></div>
     <div class="legend"><span><i class="leaf"></i>아직</span><span><i class="leaf y"></i>새잎</span><span><i class="leaf g"></i>준비됨</span><span><i class="leaf ok"></i>확정 열매</span></div>
@@ -344,6 +405,7 @@
 <script src="../../shared/aipolish.js"></script>
 <script src="../../shared/notes.js"></script>
 <script src="../../shared/acts.js"></script>
+<script src="../../shared/recimp.js"></script>
 <script>
 (function(){
   "use strict";
@@ -364,7 +426,7 @@
   function setDraft(k, t){ SK.put(D, k, area, t); save(); }
   function recsOf(k, all){ return N.list(k).filter(function(r){ return all || r.area === area; }); }
   /* 준비 신호등: 영역별 근거 수(지도·상담 기록은 생기부 재료로 세지 않음) · 0건 빨강 / 설정값 미만 노랑 / 이상 초록 */
-  function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && !r.plain && c[r.area] != null) c[r.area]++; }); return c; }
+  function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && !r.plain && !(r.self && !r.chk) && c[r.area] != null) c[r.area]++; }); return c; }
   function lv(n){ return n >= D.few ? "g" : n ? "y" : "r"; }
   var LV = {r: "근거 없음", y: "조금 부족", g: "준비됨"};
   function stus(){ return cls ? cls.students : []; }
@@ -425,18 +487,22 @@
   function drawRecs(){
     var s = stus()[sel]; if(!s){ $("recs").innerHTML = ""; return; }
     var all = $("allAreas").checked, L = recsOf(stuKey(s), all), X = [];
+    var hasImp = N.list(stuKey(s)).some(function(r){ return r.imp; }); $("onlyImpL").hidden = !hasImp; if(!hasImp) $("onlyImp").checked = false;
+    if($("onlyImp").checked) L = L.filter(function(r){ return r.imp; });
     /* 행동특성은 각 항목 기록을 '종합'하는 영역(기재요령): 다른 영역에서 ⭐ 또는 🌱 로 눈에 띈 기록을 읽기용으로 함께 보여 줍니다(옮기거나 복사하지 않음) */
     if(area === "beh" && !all) X = N.list(stuKey(s)).filter(function(r){ return r.area !== "beh" && r.src !== "지도·상담" && (r.chg || /⭐\s*$/.test(String(r.text || ""))); });
     var nb = L.length; L = L.concat(X);
     $("recInfo").textContent = (all ? "모든 영역 " : N.area(area) + " ") + nb + "건" + (X.length ? " · 다른 영역 ⭐·🌱 " + X.length + "건(읽기용)" : "");
     $("recs").innerHTML = L.length ? L.map(function(r){
       var other = r.area !== area && !all;
-      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all || other ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.chg ? '<span class="tag rc">🌱</span>' : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span></li>";
+      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all || other ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.chg ? '<span class="tag rc">🌱</span>' : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + (r.self ? '<span class="tag rcmSelf" title="학생 설문으로 들어온 자기평가 · 확인한 것만 준비 신호등·초안에 쓰여요">🙋 자기평가' + (r.chk ? "·확인" : "") + "</span>" : "") + (r.ref ? '<span class="tag rc">참고</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span>" + (r.self && !r.chk ? '<button type="button" class="rcmOk" data-chk="' + esc(r.id) + '" title="수업에서 본 것과 맞으면 눌러 근거로 쓰기">✔ 확인함</button>' : "") + "</li>";
     }).join("") : '<li class="muted" style="border:0">이 영역 기록이 아직 없습니다. 아래에 더하거나, 수업 중 ✍️ 학생 기록·뽑기 👍 발표로 모아 두세요.</li>';
     $("paste").disabled = !Object.keys(picked).length;
   }
   $("recs").onchange = function(e){ var c = e.target; if(!c.dataset.id) return; if(c.checked) picked[c.dataset.id] = 1; else delete picked[c.dataset.id]; drawRecs(); };
   $("allAreas").onchange = drawRecs;
+  $("onlyImp").onchange = drawRecs;
+  $("recs").onclick = function(e){ var b = e.target.closest("[data-chk]"); if(!b) return; var t0 = new Date(); N.update(b.dataset.chk, {chk: t0.getFullYear() + "-" + ("0" + (t0.getMonth() + 1)).slice(-2) + "-" + ("0" + t0.getDate()).slice(-2)}); drawList(); drawRecs(); if(tab !== "write") drawTab(); TT.ui.toast("자기평가를 확인했어요. 이제 근거로 쓰여요."); };
   $("paste").onclick = function(){
     var s = stus()[sel], L = recsOf(stuKey(s), true).filter(function(r){ return picked[r.id]; }).reverse();
     var add = L.map(function(r){ return "- " + r.text; }).join("\n");
@@ -585,6 +651,18 @@
   }
   $("crown").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; go(+b.dataset.i); if(matchMedia("(max-width:900px)").matches){ setTab("write"); show("rec"); } };
   $("min1").onclick = function(){ if(cls) TT.notes.quick({cls: cls.id, min1: true}); };
+  /* 📥 기록 가져오기 (shared/recimp.js): 넣은 묶음은 새잎으로 돋고, 토스트의 [되돌리기]로 한 번에 지울 수 있어요 */
+  function impOpen(){
+    if(!cls){ TT.ui.toast("먼저 반을 골라 주세요."); return; }
+    TTRecImp.open({cls: cls, area: area, onDone: function(res){
+      setTab("gather"); drawList(); drawRecs();
+      var mine = {}; stus().forEach(function(s, i){ if(res.keys[stuKey(s)]) mine[i] = 1; });
+      $("crown").querySelectorAll(".leaf").forEach(function(b, j){ if(mine[b.dataset.i]){ b.classList.add("rcmPop"); b.style.animationDelay = (j % 12) * 40 + "ms"; } });
+      TT.ui.toast("새잎 " + res.n + "장이 돋았어요. 노란 잎부터 확인해 볼까요?", function(){ var n = TTRecImp.undo(res.imp); drawAll(); TT.ui.toast("가져온 기록 " + n + "건을 지웠어요."); }, "되돌리기", 8000);
+    }});
+  }
+  $("rcmGo").onclick = impOpen;
+  if(TT.classroom) $("rcmGo").hidden = true;
   function korDay(s){ var a = s.split("-"); return (+a[1]) + "월 " + (+a[2]) + "일"; }
   /* ---------- 나이스 입력 진행 (마감 화면) ----------
      학생·영역마다 상태: 나이스 ✓(나이스에서 받은 글과 초안이 같음) · 넣음(파일/붙여넣기로 보냄, 아직 확인 전) · 다름 ⚠(보낸/확인한 뒤 글을 고침).
@@ -706,6 +784,8 @@
   document.querySelector(".dueacts").addEventListener("click", function(e){ var x = e.target.closest("[data-x]"); if(x){ e.stopPropagation(); NZ.area = area; if(NZ.rows && NZ.rows.area && NZ.rows.area !== area){ NZ.rows = null; NZ.res = null; } nzOpen(); return; } var b = e.target.closest("[data-m]"); if(b){ e.stopPropagation(); $(b.dataset.m).click(); } });
   $("tabs").onclick = function(e){ var b = e.target.closest("button"); if(b) setTab(b.dataset.t); };
   $("mTree").onclick = function(){ closeMenu(); setTab("gather"); };
+  $("mImp").onclick = function(){ closeMenu(); impOpen(); };
+  if(TT.classroom) $("mImp").hidden = true;
   $("mDue").onclick = function(){ closeMenu(); setTab("due"); };
   $("mWrite").onclick = function(){ closeMenu(); setTab("write"); };
   window.addEventListener("tt-notes-change", function(){ if(cls){ drawList(); drawRecs(); drawTab(); } });
@@ -746,7 +826,7 @@
   function toDocs(){
     flush(); var s = stus()[sel]; if(!s) return;
     var cur = draftOf(stuKey(s)).trim(), chosen = Object.keys(picked).length;
-    var recs = recsOf(stuKey(s), chosen).filter(function(r){ return !chosen || picked[r.id]; }).map(function(r){ return "- " + r.text; }).join("\n");
+    var recs = recsOf(stuKey(s), chosen).filter(function(r){ return (!chosen || picked[r.id]) && r.src !== "지도·상담" && !(r.self && !r.chk); }).map(function(r){ return "- " + (r.self ? "(학생 자기평가·교사 확인) " : "") + r.text; }).join("\n");
     var t = cur && recs ? cur + "\n\n[근거 기록]\n" + recs : cur || recs;
     if(!t.trim()){ TT.ui.toast("초안이나 근거 기록이 없습니다."); return; }
     sessionStorage.setItem("tt_ai_handoff", JSON.stringify({kind: "saeteuk", k: stuKey(s), area: area, areaName: N.area(area), lim: D.limits[area], label: cls.name + " " + s.no + "번", text: t}));

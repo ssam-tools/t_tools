@@ -144,8 +144,8 @@
     if(r.jid){ var tags = head.split(", "); if(tags.every(function(t){ return BANK[t] || internal(t); })) return {r: r, les: les, sc: "", kw: tags.filter(function(t){ return !internal(t); }), memo: tail, role: "", star: star}; }
     return {r: r, les: les, sc: "", kw: [], memo: s, role: "", star: star};
   }
-  /* 초안 재료: 지도·상담 기록은 뺍니다 */
-  function material(k, area){ return TT.notes.list(k).filter(function(r){ return r.area === area && r.src !== "지도·상담"; }).map(parse).reverse(); }
+  /* 초안 재료: 지도·상담 기록과 확인 전 학생 자기평가(🙋)는 뺍니다 */
+  function material(k, area){ return TT.notes.list(k).filter(function(r){ return r.area === area && r.src !== "지도·상담" && !(r.self && !r.chk); }).map(parse).reverse(); }
   /* 반의 다른 학생 초안에서 덜 쓴 표현 고르기 */
   function picker(D, k, area, seed){
     var others = [], pre = String(k).replace(/[^-]*$/, "");
@@ -220,7 +220,7 @@
   }
   /* 문장마다 근거 기록: 초안 만들기에서 온 문장은 그대로, 직접 쓴 문장은 낱말이 가장 겹치는 기록 */
   function evidence(D, k, area, text){
-    var e = get(D, k, area), L = TT.notes.list(k).filter(function(r){ return r.area === area && r.src !== "지도·상담"; });
+    var e = get(D, k, area), L = TT.notes.list(k).filter(function(r){ return r.area === area && r.src !== "지도·상담" && !(r.self && !r.chk); });
     return split(text).map(function(t){
       var hit = (e.src || []).filter(function(x){ return norm(x.t) === norm(t); })[0];
       if(hit){ var R = L.filter(function(r){ return hit.ids.indexOf(r.id) >= 0; }); if(R.length) return {t: t, recs: R, exact: true}; }
