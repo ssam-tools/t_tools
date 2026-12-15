@@ -2377,8 +2377,8 @@ html.mob .stgNei .ck.on::after{left:7px;top:3px}
 
 /* v2.191.0 왼쪽 메뉴 연락처 찾기 (shared/railct.js) — 메모 아래 한 줄 칸 + 오른쪽으로 열리는 결과 판 · 파일 던지기는 한 줄로 */
 #sbRail .stgPk .pkd.pkd1{flex-direction:row;justify-content:flex-start;gap:8px!important;height:42px;padding:0 14px!important;border-width:1.5px;border-radius:12px}
-#sbRail .stgPk .pkd.pkd1 b{font-size:14px;font-weight:700}
-#sbRail .stgPk .pkd.pkd1 small{display:inline!important;margin-left:auto;font-size:12px;color:var(--t-sub)}
+#sbRail .stgPk .pkd.pkd1 b{font-size:14px;font-weight:700;white-space:nowrap}
+#sbRail .stgPk .pkd.pkd1 small{display:inline!important;margin-left:auto;font-size:12px;color:var(--t-sub);white-space:nowrap;line-height:1}
 .sbCtf{display:flex;align-items:center;gap:8px;width:100%;height:42px;padding:0 10px 0 14px;box-sizing:border-box;border:1px solid var(--t-line);border-radius:12px;background:var(--t-card);color:var(--t-ink)}
 .sbCtf:focus-within{border-color:var(--t-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--t-focus) 45%,transparent)}
 .sbCtf .pki{display:inline-flex;flex:none;color:var(--t-accent)}
