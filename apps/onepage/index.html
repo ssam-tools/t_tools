@@ -34,21 +34,25 @@
   .op1flow,.op1stage,.op1dockp{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0}
 
   /* ── 흐름(위쪽 띠) ── */
-  .op1flow{display:flex;align-items:stretch;padding:6px;gap:6px;height:64px}
-  .op1cnt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:52px;font-weight:800;font-size:13px;color:var(--sub)}
+  /* v2.192.3 칸이 몇 개든 띠 안에 다 들어가게: 칸 폭을 나눠 쓰고, 모자라면 두 줄로 (가로 스크롤 없음) */
+  .op1flow{display:flex;align-items:center;padding:6px 8px;gap:8px}
+  .op1cnt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:52px;font-weight:800;font-size:14px;color:var(--sub)}
   .op1bar{width:100%;height:5px;border-radius:5px;background:#e4eaf0;overflow:hidden}
   .op1bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
-  .op1list{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden}
-  .op1row{display:flex;flex-direction:column;justify-content:center;gap:1px;flex:none;min-width:110px;max-width:170px;padding:3px 6px;border-radius:10px;border:1.5px solid var(--line);background:#f6f8fb;cursor:pointer}
+  .op1list{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;overflow:hidden}
+  /* 한 줄에 몇 칸 놓을지는 fitFlow()가 띠 폭으로 정함: 칸 폭 120px 이상, 모자라면 줄을 늘려 고르게 */
+  .op1row{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;flex:0 0 calc((100% - (var(--op1per,8) - 1) * 5px) / var(--op1per,8));min-width:0;max-width:240px;box-sizing:border-box;height:50px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:#f6f8fb;cursor:pointer}
   .op1row:hover{background:#eef2f6}
   .op1row[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
-  .op1row .top{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--sub)}
+  .op1row .top{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--sub);line-height:1.2}
   .op1row .top b{font-weight:800}
-  .op1row .top .sp{flex:1}
-  .op1row.done{opacity:.7}
   .op1row.done .top b{color:var(--ok)}
-  .op1t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .op1x{border:0;background:none;cursor:pointer;color:var(--sub);font-size:11px;width:20px;height:20px;border-radius:6px;flex:none;padding:0}
+  .op1t{font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .op1row.done .op1t{color:var(--sub)}
+  /* ✥·✕는 마우스를 올리거나 지금 칸일 때만 (제목 자리를 넓게) */
+  .op1ctl{position:absolute;top:2px;right:3px;display:flex;gap:1px;visibility:hidden}
+  .op1row:hover .op1ctl,.op1row[aria-current=true] .op1ctl,.op1row:focus-within .op1ctl,.op1picking .op1row .op1ctl{visibility:visible}
+  .op1x{border:0;background:rgba(255,255,255,.85);cursor:pointer;color:var(--sub);font-size:12px;width:22px;height:20px;border-radius:6px;flex:none;padding:0}
   .op1x:hover{background:#dde4ec;color:var(--ink)}
   .op1x.del:hover{color:var(--danger)}
   .op1picking .op1row{border-style:dashed;border-color:#b8c6d6}
@@ -56,7 +60,7 @@
   .op1drop{box-shadow:inset 3px 0 0 var(--accent)}
   .op1side{flex:none;align-self:center;padding:5px 9px;font-size:13px}
   /* 넣기 칸: 검색창처럼 테두리 상자 하나(안의 입력칸은 테두리 없음) + 넣을 자리 칩 + [넣기] — 한 줄 */
-  .op1add{flex:none;width:340px;display:flex;align-items:center;gap:6px}
+  .op1add{flex:none;width:310px;display:flex;align-items:center;gap:6px}
   .op1q{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:38px;box-sizing:border-box;border:1px solid var(--t-line,var(--line));border-radius:9px;background:var(--card);padding:0 4px 0 10px;cursor:text}
   .op1q:hover{border-color:var(--t-accent,var(--accent))}
   .op1q:focus-within{border-color:var(--t-accent,var(--accent));box-shadow:0 0 0 3px var(--t-accent-soft,var(--accent-soft))}
@@ -133,8 +137,8 @@
   @media (max-width:800px){
     body{height:auto!important;overflow:auto!important}
     main,main.op1dock{grid-template-columns:1fr;grid-template-rows:none}
-    .op1flow{height:auto;flex-wrap:wrap}
-    .op1list{flex-basis:100%;order:2;padding-bottom:2px}
+    .op1flow{flex-wrap:wrap}
+    .op1list{flex-basis:100%;order:2}
     .op1add{width:auto;flex:1 1 100%;order:3}
     .op1q input{font-size:16px}
     .op1stage{min-height:70vh}
@@ -232,8 +236,8 @@
     var L = blocks(), c = bd().cur || 0, f = $("op1flow");
     var rows = L.map(function(b, i){
       var K = KIND[b.k] || KIND.memo, cls = "op1row" + (i < c ? " done" : "") + (pick === i ? " op1src" : "");
-      return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '"><div class="top"><b>' + (i + 1) + "</b>" + K[0] + '<span class="sp"></span>'
-        + '<button type="button" class="op1x" data-mv="' + i + '" title="옮기기: 누른 뒤 갈 자리의 칸을 누르세요">✥</button><button type="button" class="op1x del" data-del="' + i + '" title="빼기">✕</button></div><div class="op1t">' + esc(b.t || K[1]) + "</div></div>";
+      return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '" title="' + esc((i + 1) + ". " + (b.t || K[1])) + '"><div class="top"><b>' + (i + 1) + "</b>" + K[0] + "</div>"
+        + '<span class="op1ctl"><button type="button" class="op1x" data-mv="' + i + '" title="옮기기: 누른 뒤 갈 자리의 칸을 누르세요">✥</button><button type="button" class="op1x del" data-del="' + i + '" title="빼기">✕</button></span><div class="op1t">' + esc(b.t || K[1]) + "</div></div>";
     }).join("");
     if(!L.length) rows = '<div class="op1hint" style="align-self:center;padding:0 8px">오른쪽에 첫 활동을 적고 Enter를 눌러 보세요 →</div>';
     f.className = "op1flow" + (pick !== null ? " op1picking" : "");
@@ -243,7 +247,16 @@
       + (lastDel ? '<button type="button" class="btn op1side" id="op1undo">↶ 되돌리기</button>' : "")
       + '<div class="op1add"><label class="op1q"><input id="op1in" maxlength="300" placeholder="활동·발문·주소 적고 Enter" aria-label="넣을 활동" autocomplete="off" title="주소를 넣으면 영상·PDF·앱을 알아서 골라요 · 5분은 타이머 · ?로 끝나면 발문">'
       + '<button type="button" class="op1at" data-at="' + (addAt === "next" ? "end" : "next") + '" title="넣을 자리 바꾸기 (누를 때마다 지금 바로 다음에 ↔ 맨 끝에)">' + (addAt === "next" ? "바로 다음에" : "맨 끝에") + '</button></label><button type="button" class="btn primary" id="op1put">넣기</button></div>';
-    var cr = f.querySelector('.op1row[aria-current=true]'); if(cr && cr.scrollIntoView) cr.scrollIntoView({block: "nearest", inline: "nearest"});
+    fitFlow();
+  }
+  /* 칸이 몇 개든 가로 스크롤 없이: 띠 폭에 120px 칸이 몇 개 들어가는지 보고, 줄 수를 정한 뒤 줄마다 칸 수를 고르게 */
+  var fitRO = null;
+  function fitFlow(){
+    var l = $("op1list"), n = blocks().length; if(!l || !n) return;
+    var W = l.clientWidth || 900, k = Math.max(1, Math.floor((W + 5) / 125)), rows = Math.ceil(n / k), per = Math.ceil(n / rows);
+    l.style.setProperty("--op1per", per);
+    if(!fitRO && window.ResizeObserver){ fitRO = new ResizeObserver(function(){ fitFlow(); }); }
+    if(fitRO){ fitRO.disconnect(); fitRO.observe(l); }
   }
   function go(i){
     var L = blocks(); if(!L.length) return;
