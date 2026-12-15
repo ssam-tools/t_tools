@@ -55,11 +55,15 @@
   .op1picking .op1row.op1src{border-color:var(--star);background:var(--star-soft);border-style:solid}
   .op1drop{box-shadow:inset 3px 0 0 var(--accent)}
   .op1side{flex:none;align-self:center;padding:5px 9px;font-size:13px}
-  .op1add{flex:none;width:270px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:1px solid var(--line);padding-left:8px}
-  .op1add .r{display:flex;gap:5px}
-  .op1add input{flex:1;min-width:0;font:inherit;font-size:14px;padding:5px 9px;border:1.5px solid var(--line);border-radius:10px}
-  .op1add .btn{padding:5px 10px}
-  .op1add .seg button{font-size:12px;padding:2px 8px}
+  /* 넣기 칸: 검색창처럼 테두리 상자 하나(안의 입력칸은 테두리 없음) + 넣을 자리 칩 + [넣기] — 한 줄 */
+  .op1add{flex:none;width:340px;display:flex;align-items:center;gap:6px}
+  .op1q{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:38px;box-sizing:border-box;border:1px solid var(--t-line,var(--line));border-radius:9px;background:var(--card);padding:0 4px 0 10px;cursor:text}
+  .op1q:hover{border-color:var(--t-accent,var(--accent))}
+  .op1q:focus-within{border-color:var(--t-accent,var(--accent));box-shadow:0 0 0 3px var(--t-accent-soft,var(--accent-soft))}
+  .op1q input{flex:1;min-width:0;height:100%;border:0;outline:none!important;background:transparent;font:inherit;font-size:14px;color:inherit;padding:0}
+  .op1at{flex:none;border:0;border-radius:999px;background:var(--t-chip,#eef2f6);color:var(--t-sub,var(--sub));font:inherit;font-size:12px;font-weight:700;padding:4px 9px;cursor:pointer;white-space:nowrap}
+  .op1at:hover{color:var(--t-accent,var(--accent))}
+  .op1add .btn{height:38px;box-sizing:border-box;padding:0 14px;flex:none}
   .op1hint{font-size:12px;color:var(--sub)}
 
   /* ── 가운데 내용 ── */
@@ -131,7 +135,8 @@
     main,main.op1dock{grid-template-columns:1fr;grid-template-rows:none}
     .op1flow{height:auto;flex-wrap:wrap}
     .op1list{flex-basis:100%;order:2;padding-bottom:2px}
-    .op1add{width:auto;flex:1;border-left:0;padding-left:0;order:3}
+    .op1add{width:auto;flex:1 1 100%;order:3}
+    .op1q input{font-size:16px}
     .op1stage{min-height:70vh}
     .op1opv{grid-template-columns:1fr}
     .op1dockp{min-height:50vh}
@@ -236,8 +241,8 @@
       + '<div class="op1list" id="op1list">' + rows + "</div>"
       + (pick !== null ? '<button type="button" class="btn op1side" id="op1pc">옮기기 취소</button>' : "")
       + (lastDel ? '<button type="button" class="btn op1side" id="op1undo">↶ 되돌리기</button>' : "")
-      + '<div class="op1add"><div class="r"><input id="op1in" maxlength="300" placeholder="활동·발문·주소를 적고 Enter" autocomplete="off" title="주소를 넣으면 영상·PDF·앱을 알아서 골라요 · 5분은 타이머 · ?로 끝나면 발문"><button type="button" class="btn primary" id="op1put">넣기</button></div>'
-      + '<div class="seg"><button type="button" data-at="next" aria-pressed="' + (addAt === "next") + '">지금 바로 다음에</button><button type="button" data-at="end" aria-pressed="' + (addAt === "end") + '">맨 끝에</button></div></div>';
+      + '<div class="op1add"><label class="op1q"><input id="op1in" maxlength="300" placeholder="활동·발문·주소 적고 Enter" aria-label="넣을 활동" autocomplete="off" title="주소를 넣으면 영상·PDF·앱을 알아서 골라요 · 5분은 타이머 · ?로 끝나면 발문">'
+      + '<button type="button" class="op1at" data-at="' + (addAt === "next" ? "end" : "next") + '" title="넣을 자리 바꾸기 (누를 때마다 지금 바로 다음에 ↔ 맨 끝에)">' + (addAt === "next" ? "바로 다음에" : "맨 끝에") + '</button></label><button type="button" class="btn primary" id="op1put">넣기</button></div>';
     var cr = f.querySelector('.op1row[aria-current=true]'); if(cr && cr.scrollIntoView) cr.scrollIntoView({block: "nearest", inline: "nearest"});
   }
   function go(i){
@@ -267,7 +272,7 @@
     if(t.id === "op1put"){ addBlock(); return; }
     if(t.id === "op1pc"){ pick = null; renderFlow(); return; }
     if(t.id === "op1undo" && lastDel){ var D = lastDel; lastDel = null; var B = S.boards.filter(function(x){ return x.id === D.board; })[0]; if(B){ B.blocks.splice(Math.min(D.i, B.blocks.length), 0, D.b); } save(); render(); return; }
-    var at = t.closest("[data-at]"); if(at){ addAt = at.dataset.at; renderFlow(); $("op1in").focus(); return; }
+    var at = t.closest("[data-at]"); if(at){ var keep = $("op1in").value; addAt = at.dataset.at; renderFlow(); $("op1in").value = keep; $("op1in").focus(); return; }
     var mv = t.closest("[data-mv]"); if(mv){ var mi = +mv.dataset.mv; pick = pick === mi ? null : mi; renderFlow(); return; }
     var dl = t.closest("[data-del]"); if(dl){ delBlock(+dl.dataset.del); return; }
     var r = t.closest(".op1row"); if(!r) return;
