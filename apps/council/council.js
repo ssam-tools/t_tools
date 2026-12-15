@@ -57,11 +57,13 @@
   /* ---------- 2. 개근 · 정근 · 출석 미달 ---------- */
   const hakbun = (g, c, no) => String(g) + String(c == null ? '' : c) + String(no).padStart(2, '0');
   function statusText(t) { return KINDS.filter(([k]) => t[k] > 0).map(([k, lab]) => lab + t[k]).join(','); }
-  /* mode: 'grad'(졸업) | 'promo'(진급). opt.mixed: 결석 1일 + 지각·조퇴·결과가 함께 있는 학생 중 정근에 넣을 학번 Set */
+  /* mode: 'grad'(졸업) | 'promo'(진급).
+     3년 정근 = 3개년 통산 결석 1일(지각·조퇴·결과 없음), 또는 결석 없이 지각·조퇴·결과 합 3회 이내.
+     결석 1일에 지각·조퇴·결과가 더 있으면 정근이 아님 (v2.190.1, 선생님 기준) */
   function compute(att, mode, opt) {
     opt = opt || {};
     const g = att.grade, out = { mode, grade: g, cls: att.cls, teacher: att.teacher, total: att.students.length,
-      perfect: [], diligent: [], short: [], mixed: [], missing: [], rows: [] };
+      perfect: [], diligent: [], short: [], missing: [], rows: [] };
     for (const s of att.students) {
       const hb = hakbun(g, att.cls, s.no), base = { no: s.no, hb, name: s.name };
       const ys = mode === 'grad' ? [1, 2, 3] : [g];
@@ -74,10 +76,6 @@
       else if (all === 0) { out.perfect.push(base); kind = 'perfect'; }
       else if (mode === 'grad') {
         if ((t.abs === 1 && O === 0) || (t.abs === 0 && O <= 3)) { out.diligent.push(Object.assign({ st: statusText(t) }, base)); kind = 'diligent'; }
-        else if (t.abs === 1 && O <= 3) {
-          const m = Object.assign({ st: statusText(t) }, base); out.mixed.push(m);
-          if (opt.mixed && opt.mixed.has(hb)) { out.diligent.push(m); kind = 'diligent'; } else kind = 'mixed';
-        }
       }
       const cy = s.years[g];                                            // 출석 미달: 이번 학년 결석 > 수업일수의 1/3
       let short = false;
@@ -96,9 +94,11 @@
 
   function cellText(tc) { let s = ''; tc.replace(/<hp:t(?:\s[^>]*)?>([^<]*)<\/hp:t>/g, (m, t) => { s += unesc(t); return m; }); return s; }
   /* 칸 글자 바꾸기: 첫 문단의 글자 묶음(run)을 하나로 바꾸고, 다른 문단의 글자는 지움 */
+  const tidyRuns = (x) => x.replace(/<hp:run\b([^>]*?)>\s*<\/hp:run>/g, '<hp:run$1/>');
   function setCell(tc, text) {
+    if (cellText(tc) === text) return tc;                              // 그대로인 칸은 손대지 않음 (한글이 고친 흔적으로 보지 않게)
     let first = true;
-    return tc.replace(/<hp:p\b[^>]*>[\s\S]*?<\/hp:p>/g, (p) => {
+    return tidyRuns(tc.replace(/<hp:p\b[^>]*>[\s\S]*?<\/hp:p>/g, (p) => {
       if (!first) return p.replace(/<hp:t(?:\s[^>]*)?>[^<]*<\/hp:t>/g, '');
       first = false;
       let done = false, cp = null;
@@ -106,11 +106,11 @@
         if (cp == null) cp = (/charPrIDRef="(\d+)"/.exec(run) || [])[1];
         if (done) return '';
         done = true;
-        return '<hp:run charPrIDRef="' + (cp || '0') + '">' + (text === '' ? '' : '<hp:t>' + esc(text) + '</hp:t>') + '</hp:run>';
+        return '<hp:run charPrIDRef="' + (cp || '0') + '"' + (text === '' ? '/>' : '><hp:t>' + esc(text) + '</hp:t></hp:run>');
       });
-      if (done) return q;
+      if (done || text === '') return q;
       return p.replace(/(<hp:linesegarray>|<\/hp:p>)/, '<hp:run charPrIDRef="0"><hp:t>' + esc(text) + '</hp:t></hp:run>$1');
-    });
+    }));
   }
   function parseTable(tb) {
     const trs = [], re = /<hp:tr>[\s\S]*?<\/hp:tr>/g; let m;
@@ -255,6 +255,74 @@
     return '';
   }
 
-  const API = { parseAttendance, compute, fillSection, fillHwpxFiles, kindOfFiles, formKind, hakbun, statusText, _setCell: setCell, _parseTable: parseTable };
+  /* ---------- 4. 한글 파일 다시 묶기 (v2.190.1) ----------
+     한글은 묶음(zip) 모양이 자기가 만든 것과 다르면 '변조 가능성' 경고를 띄웁니다.
+     그래서 바뀌지 않은 파일은 원본 바이트를 그대로 두고, 바뀐 본문만 같은 방식(deflate)으로 다시 압축합니다.
+     파일 차례·날짜·플래그·속성도 원본 그대로. */
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  const streamed = async (u8, st) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(st)).arrayBuffer());
+  function zipRead(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), bad = () => new Error('한글(.hwpx) 파일을 읽지 못했어요. 한글에서 다시 저장해 올려 주세요.');
+    let e = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw bad();
+    const n = dv.getUint16(e + 10, true), out = []; let p = dv.getUint32(e + 16, true);
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw bad();
+      const nlen = dv.getUint16(p + 28, true), lho = dv.getUint32(p + 42, true), csize = dv.getUint32(p + 20, true);
+      if (dv.getUint32(lho, true) !== 0x04034b50) throw bad();
+      const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), nameB = u8.slice(p + 46, p + 46 + nlen);
+      out.push({ name: new TextDecoder('utf-8').decode(nameB), nameB, made: dv.getUint16(p + 4, true), need: dv.getUint16(p + 6, true),
+        flag: dv.getUint16(p + 8, true) & ~8, method: dv.getUint16(p + 10, true), time: dv.getUint16(p + 12, true), date: dv.getUint16(p + 14, true),
+        crc: dv.getUint32(p + 16, true), usize: dv.getUint32(p + 24, true), attr: dv.getUint32(p + 38, true), raw: u8.slice(start, start + csize) });
+      p += 46 + nlen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+    }
+    return out;
+  }
+  async function entryData(en) {
+    if (en.method === 0) return en.raw;
+    if (en.method === 8) return streamed(en.raw, new DecompressionStream('deflate-raw'));
+    throw new Error('한글(.hwpx) 파일을 읽지 못했어요. 한글에서 다시 저장해 올려 주세요.');
+  }
+  async function setEntry(en, data) {
+    en.raw = en.method === 8 ? await streamed(data, new CompressionStream('deflate-raw')) : data;
+    en.crc = crc32(data); en.usize = data.length;
+  }
+  function zipWrite(ents) {
+    let size = 22; ents.forEach((en) => { size += 30 + en.nameB.length + en.raw.length + 46 + en.nameB.length; });
+    const u8 = new Uint8Array(size), dv = new DataView(u8.buffer); let p = 0; const offs = [];
+    const head = (en, central) => {
+      dv.setUint32(p, central ? 0x02014b50 : 0x04034b50, true); p += 4;
+      if (central) { dv.setUint16(p, en.made, true); p += 2; }
+      [en.need, en.flag, en.method, en.time, en.date].forEach((v) => { dv.setUint16(p, v, true); p += 2; });
+      [en.crc, en.raw.length, en.usize].forEach((v) => { dv.setUint32(p, v, true); p += 4; });
+      dv.setUint16(p, en.nameB.length, true); p += 2; dv.setUint16(p, 0, true); p += 2;
+    };
+    ents.forEach((en) => { offs.push(p); head(en, false); u8.set(en.nameB, p); p += en.nameB.length; u8.set(en.raw, p); p += en.raw.length; });
+    const cd = p;
+    ents.forEach((en, i) => {
+      head(en, true);
+      dv.setUint16(p, 0, true); dv.setUint16(p + 2, 0, true); dv.setUint16(p + 4, 0, true); dv.setUint32(p + 6, en.attr, true); dv.setUint32(p + 10, offs[i], true); p += 14;
+      u8.set(en.nameB, p); p += en.nameB.length;
+    });
+    dv.setUint32(p, 0x06054b50, true); dv.setUint16(p + 8, ents.length, true); dv.setUint16(p + 10, ents.length, true);
+    dv.setUint32(p + 12, p - cd, true); dv.setUint32(p + 16, cd, true);
+    return u8;
+  }
+  /* 원본 양식(ArrayBuffer) → 채운 한글 파일(Uint8Array) */
+  async function fillHwpx(buf, res) {
+    const ents = zipRead(buf), td = new TextDecoder('utf-8'), te = new TextEncoder();
+    const secs = ents.filter((en) => /^Contents\/section\d+\.xml$/.test(en.name));
+    if (!secs.length) throw new Error('한글(.hwpx) 양식이 아니에요.');
+    let notes = [];
+    for (const en of secs) {
+      const old = td.decode(await entryData(en)), r = fillSection(old, res); notes = notes.concat(r.notes);
+      if (r.xml !== old) await setEntry(en, te.encode(r.xml));
+    }
+    return { data: zipWrite(ents), notes };
+  }
+
+  const API = { parseAttendance, compute, fillSection, fillHwpx, fillHwpxFiles, kindOfFiles, formKind, hakbun, statusText, _setCell: setCell, _parseTable: parseTable, _zipRead: zipRead, kindOfFiles, formKind, hakbun, statusText, _setCell: setCell, _parseTable: parseTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.TTCouncil = API;
 })(typeof window !== 'undefined' ? window : globalThis);
