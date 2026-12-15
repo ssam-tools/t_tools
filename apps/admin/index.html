@@ -535,7 +535,7 @@
         + '<p><label class="btn primary" style="cursor:pointer">📄 PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
         + '<div class="card"><h3>📋 게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기">🗑</button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
         + castCards()
-        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 우리 반 칠판</a></p></div>'
+        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 교실 칠판</a></p></div>'
         + "</div></div>";
       wireCast();
       $("cF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) up(f); };

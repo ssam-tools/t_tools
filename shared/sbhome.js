@@ -157,7 +157,7 @@
     if(mi && !headMiss && wk){ BC.push(function(){ location.href = "apps/journal/"; }); b.miss.push([mi.count > 1 ? "기록 안 한 수업 " + mi.count : mi.n + "교시 " + mi.cls + " 기록", BC.length - 1]); }
     if(mi && wk) T.forEach(function(x){ if(/기록 안 한 수업/.test(x.t)) briefKeys[tKey(x)] = 1; });   // 같은 일이 할 일 목록에 또 나오지 않게
     if(used) briefKeys[tKey(used)] = 1;
-    /* v2.84 (PLAN_교실화면 7단계) 우리 반 칠판 한 줄: "3-1 칠판 · 알림 2 · 게시물 3" → 누르면 우리 반 칠판 */
+    /* v2.84 (PLAN_교실화면 7단계) 교실 칠판 한 줄: "3-1 칠판 · 알림 2 · 게시물 3" → 누르면 교실 칠판 */
     try{ var CBo = window.TT_CBOARD, bc = CBo && !TT.classroom ? CBo.myCls() : 0;
       if(bc && CBo.room(bc)){ var uu = CBo.load().urg[bc], md = CBo.mode(bc); BC.push(function(){ location.href = "apps/room/"; });
         b.room = [CBo.short(bc) + " 칠판 · 알림 " + CBo.notes(bc).length + " · 게시물 " + CBo.posts(bc).length + (uu && Date.now() - uu.at < 30 * 60000 ? (uu.ack ? " · 📢 확인됨" : " · 📢 확인 전") : "") + (md ? (md.k === "off" ? " · 🌙 꺼짐" : " · ⏱️ 시험 중") : ""), BC.length - 1]; } }catch(e){}

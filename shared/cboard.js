@@ -1,4 +1,4 @@
-/* 쌤 노트 · 우리 반 칠판 — 선생님 기기 쪽 (PLAN_교실화면 1~4단계, v2.82~2.83)
+/* 쌤 노트 · 교실 칠판 — 선생님 기기 쪽 (PLAN_교실화면 1~4단계, v2.82~2.83)
    교실 전자칠판의 '우리 반 화면'에 보낼 것을 만들고 보냅니다. 화면은 shared/croom.js(칠판 쪽)가 그립니다.
    · 반 열쇠: 담임 기기가 만드는 작은 보관함(반 칠판 칸). 칠판 기기는 이 열쇠만 가짐 → 선생님 보관함(기록·상담·금고)은 칠판에서 열 수 없음.
    · 보내는 것은 '표시 허용 목록'뿐: 반 이름·학교 이름·교시 시각·반 시간표(과목·담당 교사)·학사일정(2주)·급식 학교 코드·알림장·긴급 전달.
@@ -9,7 +9,7 @@
               stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)
         v2.84 mode:{"301":{k:"off"|"exam",t,at,until}}(화면 끄기·시험 모드, 빠른 길로) · dq:{"301":{off,skip,own:{d,q,ask,c,a,e},rv}}(오늘의 한 문제) · duty:{"301":true}(주번 한 줄)
               알림장 낼 것: notes[].col = {n: 전체, got:[번호]} → 칠판에는 "18/25 냄" 숫자만}
-   · 화면: apps/room/ (우리 반 칠판) · 검색창 칩 [🏫 우리 반 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
+   · 화면: apps/room/ (교실 칠판) · 검색창 칩 [🏫 교실 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
 (function(){
   "use strict";
   if(window.TT_CBOARD || !window.TT || TT.classroom) return;
@@ -517,12 +517,12 @@
     if(!body || (!urg && !pre && !CUE.test(t))) return [];
     var sc = short(cls), out = [];
     function nb(){ return '<b>' + esc(body.slice(0, 50)) + '</b>'; }
-    var nRow = {ic: "🏫", tx: "우리 반 칠판에 · " + nb(), sub: sc + " 알림장 · " + (function(u){ return u === today() ? "오늘까지" : u.slice(5).replace("-", "/") + "까지"; })(untilOf(body)) + " · 누르면 칠판에 떠요", rec: 1, go: function(){ guard(body, function(x){ addNote(x).then(done("🏫 " + sc + " 칠판 알림장에 올렸어요")); }); }};
+    var nRow = {ic: "🏫", tx: "교실 칠판에 · " + nb(), sub: sc + " 알림장 · " + (function(u){ return u === today() ? "오늘까지" : u.slice(5).replace("-", "/") + "까지"; })(untilOf(body)) + " · 누르면 칠판에 떠요", rec: 1, go: function(){ guard(body, function(x){ addNote(x).then(done("🏫 " + sc + " 칠판 알림장에 올렸어요")); }); }};
     var uRow = {ic: "📢", tx: "칠판 긴급 · " + nb(), sub: sc + " 칠판 전체 화면으로 바로 · 학생이 [확인했어요]를 누르면 알려 드려요", rec: 1, go: function(){ guard(body, function(x){ urgent(x).then(done("📢 " + sc + " 칠판에 띄웠어요 — 확인하면 알려 드릴게요")); }); }};
     out = urg ? [uRow, nRow] : [nRow, uRow];
     return out;
   }
-  function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
+  function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "교실 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
 
   window.TT_CBOARD = {ci: {auto: ciAutoOn, setAuto: ciAuto, autoStat: ciAutoStat, stat: function(cls){ var c = ciOf(cls); return c ? ciPost({op: "st", id: c.id, ok: c.ok}) : Promise.resolve(null); }, open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
     addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,

@@ -288,8 +288,8 @@
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
     if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
-    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 우리 반 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
-    if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
+    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 교실 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
+    if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
     if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return cb;
     var ak = askRow(t); if(ak && /^부탁\s*[:：]/.test(t)) return [ak];               // v2.88 '부탁:'으로 쓰면 부탁만
     var a = attRow(t); if(a) return [a];
@@ -302,7 +302,7 @@
     var o = TT_FIND.rows;
     TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
       var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : r.ic === "🛠️"; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
-      if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 우리 반 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
+      if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 교실 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
       return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
     TT_FIND.__pk = 1;
   }
@@ -332,7 +332,7 @@
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
-    {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "우리 반 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
+    {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "교실 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
     {id: "ask", re: /고장|수리|부탁|파손|누수/, nm: "부탁함 사진"},   // v2.88 고장 사진 → 부탁함 새 부탁에 (PLAN_부탁함 5단계)
     {id: "photo", img: 1, nm: "사진 파일명"},
     {id: "merge", any: 1, nm: "파일 합치기"}

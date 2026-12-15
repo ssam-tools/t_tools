@@ -14,9 +14,9 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
-<title>우리 반 칠판 · 쌤 노트</title>
+<title>교실 칠판 · 쌤 노트</title>
 <!--
-  우리 반 칠판 (PLAN_교실화면 1~4단계, v2.82~2.83): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
+  교실 칠판 (PLAN_교실화면 1~4단계, v2.82~2.83): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
   · 칠판 연결(칠판의 QR 또는 숫자 6자리 → 승인) · 미리 보기 · 기기 해제
   · 오른쪽 세 칸: [📋 알림장] 📢 긴급 전달(전체 화면 + 확인됨)·알림장(고정·기한·자동 내림)
                  [📌 게시판] PDF·그림 올리기(고정·시간대·기한) · 게시 중 · 학교 공통 · 지난 게시물 다시 올리기
@@ -88,7 +88,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🖥️ 우리 반 칠판 <small id="lab" style="font-size:.6em;color:var(--sub);font-weight:700"></small></h1>
+    <h1>🖥️ 교실 칠판 <small id="lab" style="font-size:.6em;color:var(--sub);font-weight:700"></small></h1>
   </div>
   <div class="bar"><span class="dev" id="devTop"></span></div>
 </header>
@@ -130,7 +130,7 @@
   /* ── 오른쪽: 긴급 전달 · 알림장 (또는 연결 안내) ── */
   function right(){
     var R = $("right");
-    if(!C){ R.innerHTML = '<div class="card msg">우리 반 칠판을 불러오지 못했어요. 새로 고침해 주세요.</div>'; return; }
+    if(!C){ R.innerHTML = '<div class="card msg">교실 칠판을 불러오지 못했어요. 새로 고침해 주세요.</div>'; return; }
     if(!cls){ R.innerHTML = '<div class="card msg">우리 반이 아직 없어요. <a href="../roster/">학급 명렬표</a>에서 우리 반(★)을 정하면 칠판을 연결할 수 있어요. (교과 선생님의 칠판 보내기는 다음 단계에서 열려요)</div>'; return; }
     if(!personal()){ R.innerHTML = '<div class="card msg">칠판에 보내려면 이 기기를 <b>내 기기</b>로 보관함에 연결해야 해요.<br><a href="#" id="vOpen">기기 연결·동기화 열기</a></div>'; $("vOpen").onclick = function(e){ e.preventDefault(); if(TT.vault) TT.vault.open(); }; return; }
     if(!C.room(cls)){ R.innerHTML = pairHTML(); wirePair(); return; }

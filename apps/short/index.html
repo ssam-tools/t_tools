@@ -136,7 +136,7 @@
   <span>긴 주소를 짧게 · QR로 칠판에 띄우기 · 간단 설문 만들고 결과 보기</span>
   <span class="priv">🔒 짧은 이름과 원래 주소만 학교 업무판에 저장돼요 · 학생 개인정보가 든 주소는 만들지 마세요</span>
 </footer>
-<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">📺 우리 반 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때">🖥️ 이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
+<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">📺 교실 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때">🖥️ 이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
 <script src="../../shared/attkind.js"></script>
@@ -181,11 +181,11 @@
   var QCUR = "";
   var QTIT = "";
   function bigU(u, title){ QCUR = u; QTIT = title || ""; var d = $("qd"); d.classList.remove("splfull"); $("qbox").innerHTML = qrSvg(u, 420); $("qtx").textContent = shown(u); $("qhint").textContent = u.length > 90 ? "주소가 길면 QR 칸이 촘촘해져 멀리서 잘 안 찍혀요 · 짧은 주소로 만들면 더 잘 찍혀요" : ""; if(!d.open) d.showModal(); }
-  /* 📺 우리 반 칠판에 띄우기 · 🖥️ 이 화면에 크게 (v2.159) */
+  /* 📺 교실 칠판에 띄우기 · 🖥️ 이 화면에 크게 (v2.159) */
   function risky(u){ return /[?&#](token|key|sig|password|pw)=|\/edit(\?|#|$)/i.test(u); }
   $("qboard").onclick = function(){
     var C = window.TT_CBOARD, cls = C && C.myCls();
-    function go(){ var b = $("qboard"); b.disabled = true; C.qShow(QCUR, QTIT, +$("qmin").value, cls).then(function(r){ b.disabled = false; if(r && r.error){ TT.ui.toast(r.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + r.error); return; } TT.ui.toast("📺 칠판에 띄웠어요 — 15초 안에 떠요 · 내리기는 우리 반 칠판 화면에서"); $("qd").close(); }); }
+    function go(){ var b = $("qboard"); b.disabled = true; C.qShow(QCUR, QTIT, +$("qmin").value, cls).then(function(r){ b.disabled = false; if(r && r.error){ TT.ui.toast(r.error === "nodev" ? "교실 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + r.error); return; } TT.ui.toast("📺 칠판에 띄웠어요 — 15초 안에 떠요 · 내리기는 교실 칠판 화면에서"); $("qd").close(); }); }
     if(!C || !cls){ TT.ui.toast("우리 반이 아직 없어요 · 학급 명렬표에서 우리 반(★)을 정해 주세요"); return; }
     if(!C.room(cls)){ TT.ui.confirm("📺 칠판이 아직 연결되지 않았어요", "교실 전자칠판을 한 번 연결하면 이 단추로 바로 띄울 수 있어요.", "칠판 연결하러 가기", function(){ location.href = "../room/?qu=" + encodeURIComponent(QCUR) + "&qt=" + encodeURIComponent(QTIT); }); return; }
     if(risky(QCUR)) TT.ui.confirm("⚠️ 학생에게 보여도 되는 주소인가요?", "편집용이거나 열쇠가 든 주소처럼 보여요. 칠판 QR은 학생 모두가 찍을 수 있어요. 응답용(보기만) 주소가 맞나요?", "맞아요, 띄우기", go); else go();

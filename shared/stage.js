@@ -717,7 +717,7 @@
   function bagDayRows(date){ return window.TT_TODAY && TT_TODAY.bagDay ? TT_TODAY.bagDay(date) : []; }
   function toBoard(L){                                                  // v2.179 전달사항 → 칠판 알림장 (이름은 번호로, 기한은 그 전달 날짜)
     var C = window.TT_CBOARD; if(!C){ TT.ui.toast("칠판 연결을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
-    if(!C.room()){ TT.ui.toast("우리 반 칠판이 아직 연결되지 않았어요.", function(){ location.href = TT.BASE + "apps/room/"; }, "연결하러 가기", 9000); return; }
+    if(!C.room()){ TT.ui.toast("교실 칠판이 아직 연결되지 않았어요.", function(){ location.href = TT.BASE + "apps/room/"; }, "연결하러 가기", 9000); return; }
     var n = 0, i = 0;
     (function next(){ var x = L[i++]; if(!x){ TT.ui.toast("🏫 칠판 알림장에 " + n + "개를 올렸어요"); return; }
       C.guard(x.t, function(t){ C.addNote(t, {until: x.date && x.date >= ymd(new Date()) ? x.date : ymd(new Date())}).then(function(r){ if(r && r.error && r.error !== "nodev") TT.ui.toast("칠판에 올리지 못했어요: " + r.error); else n++; next(); }); }); })();

@@ -517,7 +517,7 @@
       classroomBand(); vault();
       return;
     }
-    if(personal){ (function(){ if(!window.TT_ATT){ var a = document.createElement("script"); a.src = BASE + "shared/attkind.js?v=" + TT.VERSION; document.head.appendChild(a); } var s = document.createElement("script"); s.src = BASE + "shared/cboard.js?v=" + TT.VERSION; s.defer = true; document.head.appendChild(s); })();   // v2.82 우리 반 칠판(교실 화면)에 보낼 묶음 맞추기·긴급 전달 확인
+    if(personal){ (function(){ if(!window.TT_ATT){ var a = document.createElement("script"); a.src = BASE + "shared/attkind.js?v=" + TT.VERSION; document.head.appendChild(a); } var s = document.createElement("script"); s.src = BASE + "shared/cboard.js?v=" + TT.VERSION; s.defer = true; document.head.appendChild(s); })();   // v2.82 교실 칠판(교실 화면)에 보낼 묶음 맞추기·긴급 전달 확인
       vault(); roomWatch(); document.addEventListener("visibilitychange", function(){ if(!document.hidden) roomWatch(); }); }
     firstRun();
     if(/[?&]room=1\b/.test(location.search) && document.getElementById("mBoard")){   // v2.40 교실 기기 QR → 학기초 세팅에서 비밀번호 확인 → 여기서 교실 기기로 정하기

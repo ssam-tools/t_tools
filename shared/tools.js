@@ -37,7 +37,7 @@
    📅 학교 업무판  📝 내 할 일  ☁️ 동기화(보관함)  🏫 교실 기기  🏷️ 학교·선생님 설정  💾 백업  🖼️ 그림 저장  🔒 개인정보 보호 안내  📖 지금 차시
    🗃️ 문장 은행  🧾 기록 마감 점검표  🗂️ 상담 카드  🖨 인쇄
    📘 교과서·수업 모드  🗺️ 개념지도·도전 문제  🔥 도전 문제(기출)  🔢 문항 생성기  ✅ 형성평가  🔁 보충  🎯 이원목적분류표  ⏳ 진도·시수
-   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 배치  👩‍🏫 학급 정보(교과 선생님용)  🖥️ 우리 반 칠판(교실 화면)  📢 긴급 전달
+   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 배치  👩‍🏫 학급 정보(교과 선생님용)  🖥️ 교실 칠판(교실 화면)  📢 긴급 전달
    📆 연간 업무  🤖 AI·문서 도우미 (📃 학습지·문항 📏 채점 기준 📨 가정통신문 🏛️ 공문 🗒️ 회의록 💬 민원 답변 ✒️ 세특 다듬기 ✨ 자유 요청 🗄️ 보관함)  🔎 학교 자료실
    📥 제출함(📜 의무연수 취합 포함)  🛠️ 부탁함  🧳 학기초 세팅
    🎮 수학 놀이터 (🎁 보물 상자 💣 숫자 폭탄 🎡 돌림판 🛤️ 주사위 말판 🏇 주사위 합 경주 🃏 다음 카드 크게 작게 🏁 퀴즈 배틀 🎱 수학 빙고 ➕ 숫자 만들기 🕵️ 수 탐정 📈 그래프 맞히기 🔲 스도쿠 ⬛ 네모네모로직 🔷 세 장 찾기 🎴 짝 맞추기 🗼 하노이 탑 🪄 마방진 🔥 성냥개비 식) */
@@ -106,7 +106,7 @@ var TT_TOOLS = [
   {id:"bonus", pc:true,  icon:"🏅", cat:"life", menu:"homeroom", group:"room",  short:"가산점", name:"가산점 계산", old:"가산점 자동 입력", desc:"수상경력·창체 파일을 올리면 가산점 양식을 자동으로 채웁니다.", href:"apps/bonus/", ready:true, home:true, months:[10,11], season:["end"]},
   {id:"duty", icon:"🧹", cat:"life", menu:"homeroom", group:"room",  short:"1인 1역", name:"1인 1역·당번", desc:"역할을 정하면 주마다 학생이 자동으로 돌아갑니다. 전자칠판에 띄워 씁니다.", href:"apps/duty/", ready:true, room:true, home:true, months:[3], season:["start"]},
   {id:"seat", icon:"🪑", cat:"life", menu:"homeroom", group:"room",  short:"자리 배치", name:"자리 배치", desc:"명렬표로 자리표 만들기 · 무작위 · 바꾸기 · 고정 · 학생 쪽에서 보기 · 인쇄 (이 기기에만).", href:"apps/seat/", ready:true, room:true, season:["start"]},
-  {id:"room",   icon:"🖥️", cat:"life", menu:"homeroom", group:"room",  short:"우리 반 칠판", name:"우리 반 칠판", desc:"교실 전자칠판에 늘 떠 있는 우리 반 화면(시간표·담당 선생님·급식·행사) · 📋 알림장 · 📢 긴급 전달(전체 화면, 확인됨 알림) · 📌 게시판(PDF A4) · ⏰ 시간 흐름(종례 후 남기 번호·이동 수업) · 칠판 연결·해제.", href:"apps/room/", ready:true, home:true},
+  {id:"room",   icon:"🖥️", cat:"life", menu:"homeroom", group:"room",  short:"교실 칠판", name:"교실 칠판", old:"우리 반 칠판", desc:"교실 전자칠판에 늘 떠 있는 우리 반 화면(시간표·담당 선생님·급식·행사) · 📋 알림장 · 📢 긴급 전달(전체 화면, 확인됨 알림) · 📌 게시판(PDF A4) · ⏰ 시간 흐름(종례 후 남기 번호·이동 수업) · 칠판 연결·해제.", href:"apps/room/", ready:true, home:true},
   /* ── 학생 ── */
   {id:"stucard",icon:"📇", cat:"care", menu:"student", group:"stu",  short:"학생 카드", name:"학생 카드", desc:"학생 한 명의 기록 · 출결 · 상담 · 제출물을 한 화면에 (읽기 전용).", href:"apps/stucard/", ready:true},
   {id:"voice",  icon:"🎙️", cat:"care", menu:"student", group:"stu",  short:"말로 기록", name:"말로 기록", old:"녹음", desc:"상담·학부모 상담·회의·수업 관찰·할 일을 말로 남기고, 이름을 가린 뒤 AI로 정리해 제자리에 저장(소리는 저장 안 함).", href:"apps/voice/", ready:true},
@@ -123,7 +123,7 @@ var TT_TOOLS = [
   {id:"train", pc:true, noRail:true, railAs:"inbox", icon:"📜", cat:"work", menu:"school", group:"work",  short:"의무연수", name:"의무연수 취합", desc:"꾸러미 이수증·이수번호를 한 번 내면 연수 담당자들이 한 번에 모아 갑니다.", href:"apps/train/", ready:true},
   {id:"lib",    icon:"🔎", cat:"work", menu:"school", group:"lib",  short:"자료실", name:"자료실", old:"학교 자료실", desc:"규정집·교육계획서·기재요령·서식을 누구나 올리고 내용까지 찾기 (몇 쪽인지).", href:"apps/lib/", ready:true},
   {id:"ai", pc:true,     icon:"🤖", cat:"work", menu:"school", group:"kit",  short:"문서 도우미", name:"문서 도우미", old:"AI·문서 도우미", desc:"개인정보를 가린 AI 요청문 · 🧾 자동 채움(가정통신문·안내 문자·신청서·명단 표·공문 틀에 학교·날짜·담임·명단을 채움) · 보관함.", href:"apps/ai/", ready:true},
-  {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 학생·선생님 조사.", href:"apps/short/", ready:true},
+  {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 교실 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 학생·선생님 조사.", href:"apps/short/", ready:true},
   {id:"vote", icon:"🗳️", cat:"work", menu:"school", group:"kit",  short:"투표 · 배정", name:"투표 · 배정", desc:"🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소: 학생이 번호로 1~3지망·같이 갈 친구를 내면 지망 순서·추첨으로 자동 배정).", href:"apps/short/?tab=vote", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"kit",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
   {id:"pdf", icon:"🖨️", cat:"work", menu:"school", group:"kit",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},

@@ -2,7 +2,7 @@
    서버(board/LunchGate.gs)는 설정(cfg)과 오늘 입장 기록(day)만 갖고, "우리 반이 몇 번째이고 앞에 몇 반이 남았는지"는 여기서 셈합니다.
    cfg = {ord:[3,2,1], n:{3:6,2:6,1:6}, first:{3:1,..}(기준 주의 첫 반), wk:'yyyy-mm-dd'(기준 주 월요일), step:3(분), t0:'12:20', on}
    day = {d, en:{학년:들어간 반 수}, at, out:{'학년-반':시각}, msg:{t,at}|null, pz, t}
-   쓰는 곳: apps/lunch(급식 지도 화면) · shared/stage.js(쌤 노트 '오늘' 점심 칸) · shared/croom.js(우리 반 칠판) */
+   쓰는 곳: apps/lunch(급식 지도 화면) · shared/stage.js(쌤 노트 '오늘' 점심 칸) · shared/croom.js(교실 칠판) */
 (function(){
   "use strict";
   var W = 7 * 86400000;

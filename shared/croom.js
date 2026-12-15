@@ -691,7 +691,7 @@
   function gotCast(x){ if(!x) return; LSset(RK, JSON.stringify({ver: x.ver, obj: x.obj || null})); castVer = x.ver; bigNext(); render(); }
   var castVer = (function(){ var R = J(LS(RK)); return R && +R.ver || 0; })();
 
-  /* ---------- v2.84 🌙 화면 끄기 · ⏱️ 시험 모드 (담임 리모컨 · 우리 반 칠판) ---------- */
+  /* ---------- v2.84 🌙 화면 끄기 · ⏱️ 시험 모드 (담임 리모컨 · 교실 칠판) ---------- */
   var mdEl = null;
   function mdNow(){ var M = J(LS(DK)); return M && M.k && M.until > Date.now() ? M : null; }
   function mdPaint(){
@@ -866,7 +866,7 @@
         + (o.gone ? '<p style="color:#b3261e;font-weight:800">' + (o.admin ? "관리자" : "담임 선생님") + '이 이 기기의 연결을 해제했어요. 다시 연결하려면 아래를 눌러 주세요.</p>' : "")
         + '<p>교실 전자칠판에 우리 반 시간표·알림장·급식·행사가 늘 보이고,<br>담임 선생님이 휴대폰에서 적으면 바로 바뀌어요.</p>'
         + '<p style="font-size:.85em">🌐 반 연결은 <b>지금 이 브라우저</b>에만 저장돼요. 엣지에서 연결했다면 늘 엣지로 열어 주세요(크롬·웨일은 따로).</p>'
-        + '<p style="font-size:.85em">🔒 이 기기는 우리 반 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
+        + '<p style="font-size:.85em">🔒 이 기기는 교실 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
         + '<div class="acts"><button class="b p" data-a="go">시작하기</button>' + (o.cancel ? '<button class="b s" data-a="cancel">나중에</button>' : "") + "</div>");
       b.querySelector("[data-a=go]").onclick = pick;
       needArt(function(){ var w = wz.querySelector(".ow"); if(w && !w.innerHTML) w.innerHTML = owl({item: "homeroom", open: true}); });
@@ -883,7 +883,7 @@
     function pair(){
       var lab = g + "학년 " + c + "반";
       var b = box('<div class="st">2 / 3 · 담임 선생님 승인</div><h1>' + lab + ' 담임 선생님, 휴대폰으로 찍어 주세요</h1>'
-        + '<div class="pair"><div class="qr">QR 만드는 중…</div><div><p>또는 쌤 노트 <b>우리 반 칠판</b>에서 숫자 입력</p><div class="code">······</div><p style="font-size:.8em">학생이 마음대로 다른 반으로 바꿀 수 없게, 담임 선생님이 승인해야 연결돼요.</p></div></div>'
+        + '<div class="pair"><div class="qr">QR 만드는 중…</div><div><p>또는 쌤 노트 <b>교실 칠판</b>에서 숫자 입력</p><div class="code">······</div><p style="font-size:.8em">학생이 마음대로 다른 반으로 바꿀 수 없게, 담임 선생님이 승인해야 연결돼요.</p></div></div>'
         + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button><button class="b s" data-a="new">🔢 새 숫자 받기</button><button class="b s" data-a="reload">🔄 새로 고침</button></div>'
         + '<p class="tip">숫자를 넣어도 안 되면 [새 숫자 받기]를, 숫자가 안 나오면 [새로 고침]을 눌러 보세요.</p>');
       function stopOld(){ clearTimeout(waitT); if(code){ var old = code; V().then(function(Vt){ Vt.pairStop({code: old}); }).catch(function(){}); } code = ""; }

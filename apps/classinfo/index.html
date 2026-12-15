@@ -15,7 +15,7 @@
 <title>학급 정보 · 쌤 노트</title>
 <!--
   👩‍🏫 학급 정보 (PLAN_학급정보칠판, v2.184): 수업 들어가는 반의 자리·명렬표·지금 자리에 없는 학생을 담임에게 묻지 않고 봅니다.
-  · 링크 없이: 담임이 우리 반 칠판에서 [수업하는 선생님께 자동으로 보이기]를 켠 반만. 오늘 하루(그날 수업 끝까지)만 열려요.
+  · 링크 없이: 담임이 교실 칠판에서 [수업하는 선생님께 자동으로 보이기]를 켠 반만. 오늘 하루(그날 수업 끝까지)만 열려요.
   · 반 목록 = 이 기기 내 시간표(tt_timetable_v1)에서 가져와요. 오늘 수업 반이 위에, 지금 수업 중인 반이 맨 위.
   · id·열쇠는 업무판 공용 비밀번호+반+오늘 날짜에서 만들고(shared/ciview.js derive), 서버(board/ClassInfo.gs)에는 암호로 잠긴 글자만 있어요.
   · 담임이 링크로 보낸 반은 그 링크(apps/ci/)로 열어요. 이 기기에는 아무 학생 정보도 저장하지 않아요.
@@ -97,7 +97,7 @@
     if(U.wk.length){ h += '<div class="cmh">이번 주 다른 반</div>' + U.wk.map(function(c){ return '<button type="button" class="cmrow" data-c="' + c + '"><b>' + lab(c) + '</b><span class="sp"></span>' + chip(c) + "</button>"; }).join(""); }
     if(!h) h = '<div class="cmh">내 시간표가 없어요</div><p style="color:var(--sub);font-size:14px">내 시간표(수업 ▸ 시간표)를 먼저 넣으면 수업 반이 여기에 나와요. 담임이 링크를 보냈다면 그 링크를 바로 열어도 돼요.</p>';
     M.innerHTML = h;
-    M.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if(st[+b.dataset.c] === "off"){ TT.ui.toast("담임 선생님이 아직 이 반을 열어 두지 않았어요. 우리 반 칠판에서 [수업하는 선생님께 자동으로 보이기]를 켜야 해요."); return; } openClass(+b.dataset.c); }; });
+    M.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ if(st[+b.dataset.c] === "off"){ TT.ui.toast("담임 선생님이 아직 이 반을 열어 두지 않았어요. 교실 칠판에서 [수업하는 선생님께 자동으로 보이기]를 켜야 해요."); return; } openClass(+b.dataset.c); }; });
     var all = U.today.map(function(x){ return x.cls; }).concat(U.wk).filter(function(c, i, a){ return a.indexOf(c) === i; });
     if(!window.crypto || !crypto.subtle){ M.insertAdjacentHTML("afterbegin", '<p style="color:#b3261e">이 브라우저에서는 열 수 없어요(https 필요).</p>'); return; }
     all.forEach(function(c){ if(st[c] && st[c] !== "?") return; fetchIt(c, {peek: true}).then(function(){ st[c] = "ok"; }).catch(function(e){ st[c] = /찾지 못|열어 둔 시간/.test(String(e.message)) ? "off" : "?"; }).then(function(){ if(!cur) list(); }); });
