@@ -1154,7 +1154,7 @@
       var home = TT.roster.home(); if(home && home.id === R.id){ var GD = TT.store.get("tt_guide_v1", null), A = GD && GD.att ? GD.att[today()] || {} : {}, nos = Object.keys(A).filter(function(n){ return A[n]; }); if(nos.length) lines.push("🧭 오늘 결석·지각: " + nos.join("·") + "번"); }
     }
     P.innerHTML = '<div class="sc"><div class="tag">수업 시작</div><h1>' + cname(c) + " 수업</h1><ul>" + lines.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"
-      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="' + esc(u ? u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "") + "을(를) 이해하고 문제를 풀 수 있다" : "오늘 배울 것을 한 줄로") + '" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
+      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="' + esc(u ? (window.ttJosa ? ttJosa(u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, ""), "을") : u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "") + "을(를)") + " 이해하고 문제를 풀 수 있다" : "오늘 배울 것을 한 줄로") + '" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
       + '<div class="row go2"><button class="btn primary" id="scGo">▶ 수업 시작 (① 교과서)</button></div></div>';
     function keep(){ var v = $("gIn").value.trim(); if(v) S.goal[c] = {d: today(), t: v}; else delete S.goal[c]; save(); goalBn(); }
     $("gIn").onchange = keep;

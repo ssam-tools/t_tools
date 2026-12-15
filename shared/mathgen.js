@@ -33,6 +33,21 @@ var MG = (function(){
   function rtk(s){ return s[1] === 1 ? String(s[0]) : (s[0] === 1 ? "" : s[0]) + rt(s[1]); }
   function rtkT(s){ return s[1] === 1 ? String(s[0]) : (s[0] === 1 ? "" : s[0]) + "√" + s[1]; }
   function frac(n, d){ if(d < 0){ n = -n; d = -d; } var g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? sg(n) : (n < 0 ? "−" : "") + Math.abs(n) + "/" + d; }
+  /* 수식 뒤 조사: 읽는 소리의 끝 받침으로 을/를·이/가·은/는·과/와를 고릅니다 (x²→제곱, 3/4→4분의 3, 7→칠) */
+  function hasB(before){
+    var h = String(before).replace(/\s+$/, "");
+    if(/<\/sup>$/.test(h) || /\^\d+$/.test(h) || /[²³]$/.test(h)) return true;   /* ~제곱 */
+    var s = h.replace(/<[^>]+>/g, "").replace(/[\s·]+$/, "");
+    s = s.replace(/[\s)\]}·]+$/, "");
+    var m = s.match(/\/\d+$/); if(m) s = s.slice(0, -m[0].length);   /* a/b → 'b분의 a' : 끝소리는 a */
+    s = s.replace(/[\s)\]}·]+$/, "");
+    var c = s.slice(-1), k = c.charCodeAt(0);
+    if(/\d/.test(c)) return "013678".indexOf(c) >= 0;   /* 영·일·삼·육·칠·팔 / 십·백·천 */
+    if(k >= 0xAC00 && k <= 0xD7A3) return (k - 0xAC00) % 28 > 0;
+    return /[lmnr]/i.test(c);   /* 엘·엠·엔·알 */
+  }
+  var JO = {"을(를)": ["을", "를"], "이(가)": ["이", "가"], "은(는)": ["은", "는"], "와(과)": ["과", "와"], "과(와)": ["과", "와"]};
+  function fixJo(q){ return String(q).replace(/(을\(를\)|이\(가\)|은\(는\)|와\(과\)|과\(와\))/g, function(t, _, at, all){ return JO[t][hasB(all.slice(0, at)) ? 0 : 1]; }); }
 
   var T = [
     {id: "prime", g: 1, unit: "소인수분해", n: "소인수분해", f: function(R, lv){
@@ -271,8 +286,8 @@ var MG = (function(){
     }},
     {id: "fact2", g: 3, unit: "인수분해", n: "인수분해 (완전제곱·ac형)", f: function(R, lv){
       if(lv === 1){ var k = ri(R, 2, 6), m = nz(R, -7, 7); return {q: poly([k, k * m, 0], "x") + " 을(를) 인수분해하시오.", a: k + "x(" + poly([1, m], "x") + ")", t: k + "x(" + poly([1, m], "x", true) + ")"}; }
-      if(lv === 2){ var a = ri(R, 1, 3), p = nz(R, -7, 7); return {q: poly([a * a, 2 * a * p, p * p], "x") + " 을(를) 인수분해하시오.", a: "(" + poly([a, p], "x") + ")<sup>2</sup>", t: "(" + poly([a, p], "x", true) + ")^2"}; }
-      var P = ri(R, 2, 3), Q = nz(R, -6, 6), S2 = ri(R, 1, 3), T2 = nz(R, -6, 6), g0 = 0; while(gcd(P, Q) > 1 && g0++ < 20) Q = nz(R, -6, 6);
+      if(lv === 2){ var a = ri(R, 1, 3), p = nz(R, -7, 7), g2 = 0; while(gcd(a, p) > 1 && g2++ < 30) p = nz(R, -7, 7); if(gcd(a, p) > 1) a = 1; return {q: poly([a * a, 2 * a * p, p * p], "x") + " 을(를) 인수분해하시오.", a: "(" + poly([a, p], "x") + ")<sup>2</sup>", t: "(" + poly([a, p], "x", true) + ")^2"}; }
+      var P = ri(R, 2, 3), Q = nz(R, -6, 6), S2 = ri(R, 1, 3), T2 = nz(R, -6, 6), g0 = 0; while(gcd(P, Q) > 1 && g0++ < 20) Q = nz(R, -6, 6); var g3 = 0; while(gcd(S2, T2) > 1 && g3++ < 30) T2 = nz(R, -6, 6); if(gcd(S2, T2) > 1) S2 = 1;   /* 공통인수가 남지 않게 (끝까지 인수분해) */
       var cs = [P * S2, P * T2 + Q * S2, Q * T2];
       return {q: poly(cs, "x") + " 을(를) 인수분해하시오.", a: "(" + poly([P, Q], "x") + ")(" + poly([S2, T2], "x") + ")", t: "(" + poly([P, Q], "x", true) + ")(" + poly([S2, T2], "x", true) + ")"};
     }},
@@ -362,9 +377,13 @@ var MG = (function(){
       return {q: c + " − " + rt(a) + " 의 소수 부분을 구하시오.", a: (k + 1) + " − " + rt(a), t: (k + 1) + "−√" + a};
     }},
     {id: "multvar", g: 3, unit: "다항식의 곱셈", n: "곱셈공식의 변형", f: function(R, lv){
-      var a = nz(R, -7, 7), b = nz(R, -9, 9);
+      var a = nz(R, -7, 7), b = nz(R, -9, 9), md = R() < .5, gm = 0;
+      /* 실수 x, y가 있는 숫자만: (x − y)² = (x + y)² − 4xy ≥ 0 */
+      function okv(){ return lv === 2 && md ? a * a + 4 * b > 0 : a * a - 4 * b > 0; }
+      while(lv < 3 && !okv() && gm++ < 60){ a = nz(R, -7, 7); b = nz(R, -9, 9); }
+      if(lv < 3 && !okv()) b = lv === 2 && md ? Math.abs(b) : -Math.abs(b);
       if(lv === 1) return {q: "x + y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a - 2 * b), t: sg(a * a - 2 * b)};
-      if(lv === 2) return R() < .5 ? {q: "x − y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a + 2 * b), t: sg(a * a + 2 * b)}
+      if(lv === 2) return md ? {q: "x − y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a + 2 * b), t: sg(a * a + 2 * b)}
         : {q: "x + y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("(x − y)", 2) + " 의 값을 구하시오.", a: sg(a * a - 4 * b), t: sg(a * a - 4 * b)};
       var c = ri(R, 2, 6); return R() < .5 ? {q: "x + 1/x = " + c + " 일 때, " + sup("x", 2) + " + 1/" + sup("x", 2) + " 의 값을 구하시오.", a: String(c * c - 2), t: String(c * c - 2)}
         : {q: "x + 1/x = " + c + " 일 때, " + sup("(x − 1/x)", 2) + " 의 값을 구하시오.", a: String(c * c - 4), t: String(c * c - 4)};
@@ -422,7 +441,7 @@ var MG = (function(){
   function unitIndex(g, name){ var L = units(g), r = -1; L.forEach(function(u, i){ if(u.kw.test(name || "")) r = i; }); return r; }
   function type(id){ return T.filter(function(t){ return t.id === id; })[0] || null; }
   /* 문항 하나: 유형·난이도·씨앗(+번호) */
-  function make(id, lv, seed){ var t = type(id); if(!t) return null; var o = t.f(rng(seed), lv || 2); o.type = id; o.lv = lv || 2; return o; }
+  function make(id, lv, seed){ var t = type(id); if(!t) return null; var o = t.f(rng(seed), lv || 2); o.q = fixJo(o.q); o.type = id; o.lv = lv || 2; return o; }
   /* 학습지: spec = [{id, n}], lv, seed, who(학생 번호 또는 0=공통) → 문항 목록 */
   function sheet(spec, lv, seed, who){
     var out = [];

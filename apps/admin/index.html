@@ -861,7 +861,7 @@
   });
   $("body").addEventListener("change", function(e){
     if(cur !== "fb" || !FB) return; var s2 = e.target.closest("[data-fst]"); if(!s2) return;
-    var x = fbFind(s2.dataset.fst); if(x) fbSave(x, {st: s2.value}, "처리 상태를 '" + (s2.value || "새 글") + "'(으)로 바꿨어요");
+    var x = fbFind(s2.dataset.fst); if(x) fbSave(x, {st: s2.value}, "처리 상태를 " + (window.ttJosa ? ttJosa("'" + (s2.value || "새 글") + "'", "으로") : "'" + (s2.value || "새 글") + "'" + "(으)로") + " 바꿨어요");
   });
   SF.on(function(s){ if(!s.open && cur === "staff" && staffHook && AD.state() && document.getElementById("tb")) staffHook(); });
   SF.on(function(s){ if(!s.open && cur === "safe" && AD.state() && document.getElementById("tb") && SD){ SD = null; if(!dirty) secSafe(); } });

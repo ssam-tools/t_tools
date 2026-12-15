@@ -15,6 +15,8 @@
   function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a || 1; }
   function fr(p, q){ if(q < 0){ p = -p; q = -q; } var g = gcd(p, q); return [p / g, q / g]; }
   function M(n){ return n < 0 ? "−" + (-n) : String(n); }
+  /* 수 뒤 조사: 끝 숫자를 읽는 소리로 (일·삼·육·칠·팔·영/십 → 받침) */
+  function J(n, a, b){ var c = String(n).slice(-1); return String(n) + ("013678".indexOf(c) >= 0 ? a : b); }
   function P(n){ return n < 0 ? "(" + M(n) + ")" : String(n); }
   function term(c, v, first){ if(!c) return ""; var s = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + "), a = Math.abs(c); return s + (v && a === 1 ? "" : a) + (v || ""); }
   function poly(cs, vs){ var o = "", f = true; cs.forEach(function(c, i){ var t = term(c, vs[i], f); if(t){ o += t; f = false; } }); return o || "0"; }
@@ -28,10 +30,10 @@
       if(Math.random() < .5){ var s = rnd(8, 14), k = rnd(2, 10), m = pick([2, 3]), f = m * (s + k) - k;
         return {q: "올해 아버지는 " + f + "살, 아들은 " + s + "살이다.", ask: "몇 년 후 아버지 나이가 아들 나이의 " + m + "배가 될까?", n: k, e: f + " + x = " + m + "(" + s + " + x) → x = " + k}; }
       var x = rnd(2, 15), a = rnd(3, 6), c = rnd(1, a - 1), b = rnd(1, (a - c) * x - 1), d = (a - c) * x - b;
-      return {q: "어떤 수의 " + a + "배에서 " + b + "을(를) 빼면, 그 수의 " + c + "배에 " + d + "을(를) 더한 것과 같다.", ask: "어떤 수는?", n: x, e: a + "x − " + b + " = " + c + "x + " + d + " → " + (a - c) + "x = " + (b + d)};
+      return {q: "어떤 수의 " + a + "배에서 " + J(b, "을", "를") + " 빼면, " + (c === 1 ? "그 수에 " : "그 수의 " + c + "배에 ") + J(d, "을", "를") + " 더한 것과 같다.", ask: "어떤 수는?", n: x, e: a + "x − " + b + " = " + c + "x + " + d + " → " + (a - c) + "x = " + (b + d)};
     },
     "해로 계수 찾기 · 적용": function(){ var a = nz(-5, 5), k = nz(-5, 5), b = rnd(-9, 9), c = a * k + b;
-      return {q: "x = " + M(k) + " 이(가) 일차방정식 ax " + (b < 0 ? "− " + (-b) : "+ " + b) + " = " + M(c) + " 의 해", ask: "상수 a의 값은?", n: a, e: "x 자리에 " + M(k) + "를 넣으면 " + P(k) + "a = " + M(c - b)}; },
+      return {q: "x = " + J(M(k), " 이", " 가") + " 일차방정식 ax " + (b < 0 ? "− " + (-b) : "+ " + b) + " = " + M(c) + " 의 해", ask: "상수 a의 값은?", n: a, e: "x 자리에 " + J(M(k), "을", "를") + " 넣으면 " + P(k) + "a = " + M(c - b)}; },
     "부등식 문장제": function(){ var p = rnd(5, 15) * 100, f = rnd(1, 5) * 500, N = rnd(4, 12), B = f + p * N + rnd(0, p / 100 - 1) * 100;
       return {q: "한 개에 " + p + "원인 빵을 " + f + "원짜리 상자에 담아 전체 " + B + "원 이하로 사려고 한다.", ask: "빵은 최대 몇 개까지 살 수 있을까?", n: N, e: p + "x + " + f + " ≤ " + B + " → x ≤ " + ((B - f) / p).toFixed(2).replace(/\.?0+$/, "") + " → 최대 " + N + "개"}; },
     "연립방정식 문장제": function(){
@@ -72,7 +74,7 @@
       var so = v.slice().sort(function(a, b){ return a - b; });
       if(Math.random() < .5) return {q: "자료: " + shuffle(v).join(", "), ask: "중앙값은?", n: so[3], e: "크기 순: " + so.join(", ") + " → 4번째"};
       var m = rnd(1, 20), o = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].filter(function(x){ return x !== m; })).slice(0, 4);
-      return {q: "자료: " + shuffle(o.concat([m, m, m])).join(", "), ask: "최빈값은?", n: m, e: m + "이(가) 3번으로 가장 많아요"};
+      return {q: "자료: " + shuffle(o.concat([m, m, m])).join(", "), ask: "최빈값은?", n: m, e: J(m, "이", "가") + " 3번으로 가장 많아요"};
     },
     "평균 문장제": function(){ var n = pick([4, 5]), a = rnd(70, 88), b = a + pick([1, 2, -1, -2]), x = (n + 1) * b - n * a; if(x > 100 || x < 30) return G["평균 문장제"]();
       return {q: n + "번의 시험 평균이 " + a + "점이었다. 한 번 더 시험을 본 뒤 평균이 " + b + "점이 되었다.", ask: "마지막 시험 점수는?", n: x, e: (n + 1) + " × " + b + " − " + n + " × " + a + " = " + x}; },
@@ -114,7 +116,7 @@
       var b = rnd(2, 8) * 10; return {q: "AB = AC인 이등변삼각형 ABC에서 ∠B = " + b + "°", ask: "∠A 의 크기는? (°)", n: 180 - 2 * b, e: "∠C = ∠B → 180° − 2 × " + b + "°"}; },
     "평행사변형 각 · 도형": function(){ var x = rnd(5, 13) * 10 + pick([0, 5]), k = Math.random() < .5;
       return {q: "평행사변형 ABCD에서 ∠A = " + x + "°", ask: (k ? "∠C" : "∠B") + " 의 크기는? (°)", n: k ? x : 180 - x, e: k ? "마주 보는 두 각의 크기는 같아요" : "이웃한 두 각의 합은 180°"}; },
-    "원주각·중심각 · 도형": function(){ var k = rnd(2, 17) * 10, c = Math.random() < .5;
+    "원주각·중심각 · 도형": function(){ var k = rnd(2, 8) * 10,   /* 원주각 20°~80° (중심각 160° 이하: 중학교 범위) */ c = Math.random() < .5;
       return c ? {q: "원 O에서 호 AB에 대한 중심각 ∠AOB = " + k * 2 + "°", ask: "호 AB에 대한 원주각 ∠APB 의 크기는? (°)", n: k, e: "원주각 = 중심각의 1/2"}
         : {q: "원 O에서 호 AB에 대한 원주각 ∠APB = " + k + "°", ask: "중심각 ∠AOB 의 크기는? (°)", n: 2 * k, e: "중심각 = 원주각의 2배"}; },
     "접선의 길이 · 도형": function(){ var s = sides();

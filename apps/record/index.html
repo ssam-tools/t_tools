@@ -455,7 +455,9 @@
   var bytes = SK.bytes;
   function draftOf(k){ return ((D.drafts[k] || {})[area] || {}).t || ""; }
   function setDraft(k, t){ SK.put(D, k, area, t); save(); }
-  function recsOf(k, all){ return N.list(k).filter(function(r){ return all || r.area === area; }); }
+  /* 상담 내용(예전 버전에서 지도·상담이 옮겨 둔 "상담(…)" 기록)은 생기부 재료로 보여 주지 않습니다 (v2.192.4) */
+  function cns(r){ return r.src === "지도·상담" && /^상담\(/.test(String(r.text || "")); }
+  function recsOf(k, all){ return N.list(k).filter(function(r){ return !cns(r) && (all || r.area === area); }); }
   /* 준비 신호등: 영역별 근거 수(지도·상담 기록은 생기부 재료로 세지 않음) · 0건 빨강 / 설정값 미만 노랑 / 이상 초록 */
   function ready(L){ var c = {}; AREAS.forEach(function(a){ c[a[0]] = 0; }); L.forEach(function(r){ if(r.src !== "지도·상담" && !r.plain && !(r.self && !r.chk) && c[r.area] != null) c[r.area]++; }); return c; }
   function lv(n){ return n >= D.few ? "g" : n ? "y" : "r"; }
@@ -475,7 +477,7 @@
 
   /* 학생 목록: 숫자 = 이 영역 근거 수 · 아래 다섯 칸 = 영역별 준비 신호등 · 위 표시 = 초안(✎ 작성 중 / ✔ 확정 / ▢ 비워 둠 / 👀 눈여겨보기) */
   function drawList(){
-    var list = stus(), by = {}; N.list().forEach(function(r){ (by[r.k] = by[r.k] || []).push(r); });
+    var list = stus(), by = {}; N.list().forEach(function(r){ if(!cns(r)) (by[r.k] = by[r.k] || []).push(r); });
     var R = list.map(function(s){ return ready(by[stuKey(s)] || []); }), counts = R.map(function(c){ return c[area]; }), n = {r: 0, y: 0, g: 0};
     counts.forEach(function(x){ n[lv(x)]++; });
     var done = list.filter(function(s){ return okOf(stuKey(s)); }).length;
@@ -665,7 +667,7 @@
     if(t === "write") drawAll(); else { drawList(); drawRecs(); drawTab(); }
   }
   function drawTab(){ if(!cls) return; if(tab === "gather") drawTree(); if(tab === "due") drawDue(); }
-  function byKey(){ var by = {}; N.list().forEach(function(r){ (by[r.k] = by[r.k] || []).push(r); }); return by; }
+  function byKey(){ var by = {}; N.list().forEach(function(r){ if(!cns(r)) (by[r.k] = by[r.k] || []).push(r); }); return by; }
   function drawTree(){
     var L = stus(), by = byKey(), n = {r: 0, y: 0, g: 0, ok: 0};
     var leaves = L.map(function(s, i){
@@ -994,7 +996,7 @@
     var tot = {}; AREAS.forEach(function(a){ tot[a[0]] = 0; });
     var body = stus().map(function(s){
       return "<tr><td>" + s.no + '</td><td class="l">' + esc(s.name || "") + "</td>" + AREAS.map(function(a){
-        var n = N.list(stuKey(s)).filter(function(r){ return r.area === a[0]; }).length, v = verdict(s, a[0]);
+        var n = N.list(stuKey(s)).filter(function(r){ return !cns(r) && r.area === a[0]; }).length, v = verdict(s, a[0]);
         if(v.st === "확정") tot[a[0]]++;
         var cl = v.st === "확정" ? "ok" : v.st === "점검 필요" ? "no" : v.st === "작성 중" ? "mid" : "";
         return '<td class="' + (n < D.few ? "no" : "") + '">' + n + '</td><td class="' + cl + '">' + (v.st === "없음" ? "—" : v.st + (v.b ? "<br><small>" + v.b + "B</small>" : "")) + "</td>";
@@ -1055,7 +1057,7 @@
     var rows = [], seen = {}, cnt = {done: 0, empty: 0, over: 0, warn: 0, diff: 0};
     stus().forEach(function(s, i){
       var x = map["n" + s.no] || map["m" + String(s.name || "").replace(/\s+/g, "")];
-      var k = stuKey(s), dr = ((D.drafts[k] || {})[A] || {}).t || "", nrec = N.list(k).filter(function(r){ return r.area === A; }).length;
+      var k = stuKey(s), dr = ((D.drafts[k] || {})[A] || {}).t || "", nrec = N.list(k).filter(function(r){ return !cns(r) && r.area === A; }).length;
       if(x) seen[x.no != null ? "n" + x.no : "m" + x.nm] = 1;
       var t = x ? x.t : "", b = bytes(t), why = [];
       if(!t){ cnt.empty++; why.push(["bad", x ? "나이스 빈칸" : "나이스 파일에 없음"]); if(dr) why.push(["", "초안 있음 → 옮기기"]); else if(nrec) why.push(["", "근거 기록 " + nrec + "건"]); }

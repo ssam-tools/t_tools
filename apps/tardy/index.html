@@ -677,7 +677,7 @@ function gLate(sids) {   /* ⚡ 지도 · 무단지각: 출결 기록만 만들�
   const d = view.gdate; if (!L.isSchoolDay(d, S.holidays)) { toast('수업일이 아닙니다'); return; }
   const one = sids.length === 1, cur = one ? rec(sids[0], d) : null;
   if (one && cur && grpOf(cur) === 'U') { setRec(sids[0], d, null); render(); toast(nm(stu(sids[0])) + ' 무단지각을 지웠습니다'); return; }
-  if (one && cur) { toast(nm(stu(sids[0])) + '은(는) 이미 ' + recLabel(cur) + '(으)로 입력돼 있어요 · 바꾸려면 길게 누르세요'); return; }
+  if (one && cur) { toast((window.ttJosa ? ttJosa(nm(stu(sids[0])), "은") : nm(stu(sids[0])) + "은(는)") + ' 이미 ' + (window.ttJosa ? ttJosa(recLabel(cur), "으로") : recLabel(cur) + "(으)로") + ' 입력돼 있어요 · 바꾸려면 길게 누르세요'); return; }
   let n = 0;
   sids.forEach(sid => { if (rec(sid, d)) return; const before = wkStat(sid, L.weekStart(d)).level; setRec(sid, d, { t: 'L', p: 0 }); n++; if (one) afterDelta(sid, d, before); });
   render(); if (!one) toast(n + '명 무단지각을 기록했습니다');

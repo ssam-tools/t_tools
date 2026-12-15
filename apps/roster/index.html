@@ -389,14 +389,14 @@
     var r = document.querySelector('input[name="homeSel"]:checked'); if(!r) return;
     D.home = r.value; if(D.home) D.current = D.home;
     save(); $("dlgHome").close(); renderAll();
-    toast(D.home ? cur().name + "을(를) 우리 반(담임)으로 지정했습니다." : "담임 반 없이 사용합니다.");
+    toast(D.home ? (window.ttJosa ? ttJosa(cur().name, "을") : cur().name + "을(를)") + " 우리 반(담임)으로 지정했습니다." : "담임 반 없이 사용합니다.");
   });
   $("homeLater").onclick = function(){ $("dlgHome").close(); };
 
   $("btnHome").onclick = function(){
     var c = cur();
     if(D.home === c.id){ D.home = ""; toast("우리 반 지정을 해제했습니다."); }
-    else{ D.home = c.id; toast(c.name + "을(를) 우리 반(담임)으로 지정했습니다. 담임 업무용 도구에서 자동으로 쓰입니다."); }
+    else{ D.home = c.id; toast((window.ttJosa ? ttJosa(c.name, "을") : c.name + "을(를)") + " 우리 반(담임)으로 지정했습니다. 담임 업무용 도구에서 자동으로 쓰입니다."); }
     save(); renderAll();
   };
   /* ================= 파일 올리기 ================= */

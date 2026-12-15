@@ -21,7 +21,8 @@
   지도·상담 (모든 반): 교과 시간 등 어느 반에서나 빠른 지도와 상담 일지를 씁니다. 출결·결석계·학부모 문자 같은 담임 내용은 없습니다.
   · 우리 반(★)을 고르면 출결·결석계의 지도·상담(tt_guide_v1)에 그대로 함께 저장 → 주간·학생·통계·청소 당번과 이어짐
   · 다른 반: "tt_sguide_v1" {c:{학급id:{gd:[{id,no,date,time,kind,how,memo}], cs:[{id,no,date,topic,content,act,next,done}]}}}
-  · 칭찬 지도와 상담 내용은 학생 기록(TT.notes, 교과 세특 참고)에도 남아 학생 카드·생기부 도우미에 모입니다. 번호로 저장(이름은 이 기기 명렬표에서만).
+  · 칭찬 지도는 학생 기록(TT.notes, 교과 세특 참고)에도 남아 학생 카드·생기부 도우미에 모입니다. 번호로 저장(이름은 이 기기 명렬표에서만).
+  · 상담 내용은 가정사·건강처럼 민감할 수 있어 학생 기록으로 옮기지 않습니다(v2.192.4). 생기부 도우미에도 보이지 않습니다.
   · 주소: ?tab=guide | counsel
 -->
 <style>
@@ -168,7 +169,7 @@
     var D = data(), L = D.cs.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
     $("m").innerHTML = '<div class="row"><b>' + esc(cls.name) + " 상담 " + L.length + '건</b><span style="flex:1"></span><button class="btn primary" id="newCs">＋ 상담 쓰기</button></div>'
       + '<div class="list">' + (L.length ? L.map(function(c){ var s = stuOf(c.no); return '<div class="it"><div class="w">' + c.no + "번 " + esc(s.name) + "<small>" + esc(c.date) + "</small></div><div class=\"t\">" + (c.topic ? '<span class="pill">' + esc(c.topic) + "</span>" : "") + (c.next ? '<span class="pill">' + (c.done ? "✔ 확인함" : "후속 " + md(c.next)) + "</span>" : "") + "\n" + esc(c.content) + (c.act ? "\n→ " + esc(c.act) : "") + '</div><button class="btn" data-ed="' + c.id + '">고치기</button><button class="x" data-csdel="' + c.id + '">✕</button></div>'; }).join("") : '<p class="note">아직 상담 기록이 없어요. [＋ 상담 쓰기]를 누르세요.</p>') + "</div>"
-      + '<p class="note">상담 내용은 학생 기록(교과 세특 참고)에도 남아 학생 카드·생기부 도우미에서 볼 수 있어요.' + (isHome() ? " 우리 반은 출결·결석계의 상담 탭과 같은 기록이에요." : "") + "</p>";
+      + '<p class="note">🔒 상담 내용은 이 상담 일지에만 남고, 생기부 도우미로는 넘어가지 않아요.' + (isHome() ? " 우리 반은 출결·결석계의 상담 탭과 같은 기록이에요." : "") + "</p>";
   }
   function csDlg(id){
     var D = data(), c = id ? D.cs.filter(function(x){ return x.id === id; })[0] : null, dl = $("dlg");
@@ -183,7 +184,7 @@
     $("cOk").onclick = function(){
       var o = {id: c ? c.id : uid(), no: +$("cNo").value, date: $("cDate").value || ymd(), topic: $("cTop").value, content: $("cTxt").value.trim(), act: $("cAct").value.trim(), next: $("cNext").value, done: !!($("cDone") && $("cDone").checked)};
       if(!o.content){ toast("상담 내용을 적어 주세요"); return; }
-      saveCs(o); if(!c) note(o.no, "상담(" + o.topic + "): " + o.content + (o.act ? " → " + o.act : ""));
+      saveCs(o);   /* 상담 내용은 학생 기록(생기부 참고)으로 옮기지 않음 */
       dl.close(); draw(); toast("상담을 저장했어요");
     };
   }

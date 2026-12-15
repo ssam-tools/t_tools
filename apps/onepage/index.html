@@ -278,7 +278,7 @@
     var inp = $("op1in"), t = inp.value.trim(); if(!t) { inp.focus(); return; }
     var b = makeBlock(t), L = blocks(), at = addAt === "end" || !L.length ? L.length : (bd().cur || 0) + 1;
     L.splice(at, 0, b); save(); if(L.length === 1) render(); else { renderFlow(); var nx = L[(bd().cur || 0) + 1], ne = document.querySelector(".op1next"); if(ne) ne.textContent = nx ? "다음: " + (KIND[nx.k] || KIND.memo)[0] + " " + (nx.t || "") : "마지막 활동"; var nb = $("op1nextB"); if(nb) nb.disabled = !nx; }
-    var n = $("op1in"); n.value = ""; n.focus(); TT.ui.toast((at + 1) + "번째에 " + KIND[b.k][0] + " " + KIND[b.k][1] + "(으)로 넣었어요", function(){ edit(at); }, "✎ 고치기", 5000);
+    var n = $("op1in"); n.value = ""; n.focus(); TT.ui.toast((at + 1) + "번째에 " + KIND[b.k][0] + " " + (window.ttJosa ? ttJosa(KIND[b.k][1], "으로") : KIND[b.k][1] + "(으)로") + " 넣었어요", function(){ edit(at); }, "✎ 고치기", 5000);
   }
   $("op1flow").addEventListener("click", function(e){
     var t = e.target;

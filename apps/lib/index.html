@@ -292,7 +292,7 @@
     if(qq) DF.want = qq;                                                // v2.7: 쌤비 "○○에서 △△ 찾아 줘" → 그 문서를 열고 바로 찾기
     var x = id ? items.filter(function(i){ return i.id === id; })[0] : pick(find);
     if(!x && early){ opened = false; return; }                         // 저장해 둔 목록에 없으면 새 목록이 올 때 다시
-    if(!x){ TT.ui.toast("자료실에서 " + (find ? "'" + find + "'" : "그 자료") + "을(를) 찾지 못했습니다. 자료 이름에 연도와 '문제'·'해설'을 넣어 올려 주세요."); return; }
+    if(!x){ TT.ui.toast("자료실에서 " + (window.ttJosa ? ttJosa((find ? "'" + find + "'" : "그 자료"), "을") : (find ? "'" + find + "'" : "그 자료") + "을(를)") + " 찾지 못했습니다. 자료 이름에 연도와 '문제'·'해설'을 넣어 올려 주세요."); return; }
     if(!isPdf(x.name)){ TT.ui.toast("PDF가 아니라 바로 볼 수 없습니다. ⬇ 내려받기를 눌러 주세요."); return; }
     view(x.id, page, null, side);
   }
@@ -520,7 +520,7 @@
       var c = DF.hits.filter(function(x){ return x.p === h.p; }).length;
       rows.push({ic: "📄", tx: h.p + "쪽" + (c > 1 ? " <small>" + c + "곳</small>" : ""), sub: dfSnip(h), go: function(){ dfJump(k); }}); });
     if(DF.q && !busy) rows.push({ic: "🗂️", tx: "다른 자료에서도 찾기", sub: "규정집 · 교육계획서 등 자료실 전체", go: function(){ dfOthers(DF.raw); }});
-    var r = {n: DF.q ? DF.hits.length : null, i: DF.i >= 0 ? DF.i + 1 : 0, busy: busy, rows: DF.q ? rows : [], note: DF.q && !busy && !DF.hits.length ? "이 문서에는 '" + esc(DF.raw) + "'이(가) 없어요" : ""};
+    var r = {n: DF.q ? DF.hits.length : null, i: DF.i >= 0 ? DF.i + 1 : 0, busy: busy, rows: DF.q ? rows : [], note: DF.q && !busy && !DF.hits.length ? "이 문서에는 " + (window.ttJosa ? ttJosa("'" + esc(DF.raw) + "'", "이") : "'" + esc(DF.raw) + "'" + "이(가)") + " 없어요" : ""};
     if(window.top !== window){ try{ if(parent.TT_DOCFIND_EMIT) parent.TT_DOCFIND_EMIT(r); }catch(e){} }
     else pfShow(r);
   }
@@ -563,7 +563,7 @@
       var cur = last && last.id, H = (r.hits || []).filter(function(h){ return h.id !== cur && !/^ttbook__/.test(String(h.name || "")) && !/^교과서 조각/.test(String(h.title || "")); }).slice(0, 20);
       var res = {n: null, rows: H.map(function(h){ return {ic: "📕", tx: esc(h.title) + (h.page ? " <small>" + esc(pg(h.page)) + "</small>" : ""), sub: hl(h.snip || "", [q]).replace(/^…?/, "…"), go: function(){
         var x = items.filter(function(i){ return i.id === h.id; })[0]; if(x && !isPdf(x.name)){ TT.ui.toast("PDF가 아니라 바로 볼 수 없어요. 자료실에서 내려받아 주세요."); return; }
-        DF.want = q; view(h.id, /^\d+$/.test(h.page) ? +h.page : 1); }}; }), note: H.length ? "누르면 그 자료를 열고 이어서 찾아요" : "다른 자료에도 '" + esc(q) + "'이(가) 없어요"};
+        DF.want = q; view(h.id, /^\d+$/.test(h.page) ? +h.page : 1); }}; }), note: H.length ? "누르면 그 자료를 열고 이어서 찾아요" : "다른 자료에도 " + (window.ttJosa ? ttJosa("'" + esc(q) + "'", "이") : "'" + esc(q) + "'" + "이(가)") + " 없어요"};
       if(window.top !== window){ try{ parent.TT_DOCFIND_EMIT(res); }catch(e){} } else pfShow(res);
     }).catch(function(e){ var res = {n: null, rows: [], note: esc(err(e))}; if(window.top !== window){ try{ parent.TT_DOCFIND_EMIT(res); }catch(x){} } else pfShow(res); });
   }
@@ -590,7 +590,7 @@
   }
   function del(id){
     var x = items.filter(function(i){ return i.id === id; })[0]; if(!x) return;
-    TT.ui.confirm("자료 지우기", "'" + x.title + "'을(를) 자료실에서 지웁니다. 드라이브 휴지통으로 옮겨집니다.", "지우기", function(){
+    TT.ui.confirm("자료 지우기", (window.ttJosa ? ttJosa("'" + x.title + "'", "을") : "'" + x.title + "'" + "을(를)") + " 자료실에서 지웁니다. 드라이브 휴지통으로 옮겨집니다.", "지우기", function(){
       var o = mine(); post({action: "libdel", id: id, tok: o.mine[id] || "", atok: atok(), admin: atok() ? "" : admin}).then(function(){ delete o.mine[id]; TT.store.set("tt_lib_v1", o); var st = TT.store.get("tt_lib_star_v1", null) || {}; if(st.ids && st.ids[id]){ delete st.ids[id]; TT.store.set("tt_lib_star_v1", st); } TT.ui.toast("지웠습니다."); load(); }).catch(function(e){ TT.ui.toast(err(e)); });
     });
   }

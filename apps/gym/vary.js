@@ -85,10 +85,15 @@
      카드 하나(물음 + 정답)를 '사실'로 보고, 같은 단원의 오답 보기와 짝지어 다른 얼굴로 냅니다. 새 id = 원래 id + "#x" */
   if(R.kor && R.kor.bank){
     var KC = R.kor.bank.filter(function(it){ return /카드$/.test(it.tag || "") && it.u && it.c && it.c.length >= 2 && it.a === 0; });
+    /* 「답」 뒤 조사: 한글은 받침, 숫자는 읽는 소리(일·삼·육·칠·팔·영/십)로 */
+    function iga(w){ var t = String(w).replace(/<[^>]+>/g, "").replace(/[\s)\]°%]+$/, ""), c = t.slice(-1), k = c.charCodeAt(0);
+      if(k >= 0xAC00 && k <= 0xD7A3) return (k - 0xAC00) % 28 ? "이" : "가";
+      if(/\d/.test(c)) return "013678".indexOf(c) >= 0 ? "이" : "가";
+      return /[lmnr]/i.test(c) ? "이" : "가"; }
     var kadd = [], KU = {};
     KC.forEach(function(it, i){
       var tru = i % 2 === 0, w = it.c[1 + (i % (it.c.length - 1))], q = String(it.q).replace(/\s*[?？]\s*$/, "");
-      kadd.push({id: it.id + "#x", tag: it.tag.replace(/카드$/, "카드 · 답 확인"), u: it.u, q: it.q, ask: "「" + (tru ? it.c[0] : w) + "」이(가) 답이면 O, 아니면 X", c: ["O", "X"], ox: true, a: tru ? 0 : 1,
+      kadd.push({id: it.id + "#x", tag: it.tag.replace(/카드$/, "카드 · 답 확인"), u: it.u, q: it.q, ask: "「" + (tru ? it.c[0] : w) + "」" + iga(tru ? it.c[0] : w) + " 답이면 O, 아니면 X", c: ["O", "X"], ox: true, a: tru ? 0 : 1,
         e: (tru ? "맞아요 · " : "답은 「" + it.c[0] + "」 · ") + (it.e || "")});
       (KU[it.u] = KU[it.u] || []).push({q: q, t: it.c[0], f: it.c.slice(1), e: it.e});
     });

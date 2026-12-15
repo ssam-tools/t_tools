@@ -23,6 +23,14 @@ var K = (function(){
   function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ var t = a % b; a = b; b = t; } return a; }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function sg(n){ return n < 0 ? "−" + (-n) : String(n); }
+  /* 조사: jo(w, "을") → w + 을/를 · 이/가 · 은/는 · 과/와 · 으로/로 (한글은 받침, 숫자는 읽는 소리: 일·삼·육·칠·팔·영/십) */
+  function jo(w, j){
+    var P = {"을": ["을", "를"], "이": ["이", "가"], "은": ["은", "는"], "과": ["과", "와"], "으로": ["으로", "로"]}[j] || [j, j];
+    var t = String(w).replace(/<[^>]+>/g, "").replace(/[\s)\]'"」』]+$/, ""), c = t.slice(-1), k = c.charCodeAt(0), b = 0;
+    if(k >= 0xAC00 && k <= 0xD7A3) b = (k - 0xAC00) % 28; else if(/\d/.test(c)) b = {"0": 21, "1": 8, "3": 16, "6": 1, "7": 8, "8": 8}[c] || 0; else if(/[lmnr]/i.test(c)) b = /[lr]/i.test(c) ? 8 : 4;
+    if(j === "으로") return String(w) + (b && b !== 8 ? "으로" : "로");   /* ㄹ 받침은 '로' */
+    return String(w) + (b ? P[0] : P[1]);
+  }
 
   /* ---------- 소리 ---------- */
   var AC = null;
@@ -200,7 +208,7 @@ var K = (function(){
 
   return {
     recent: {list: recentList, add: remember, seen: seen}, fresh: fresh, turnRow: turnRow, seg: seg, awardSel: awardSel, award: award, applyPrize: applyPrize,
-    C: C, h: h, btn: btn, rnd: rnd, mkrng: mkrng, setSeed: setSeed, ri: ri, pick: pick, shuffle: shuffle, gcd: gcd, sleep: sleep, sg: sg,
+    C: C, h: h, btn: btn, rnd: rnd, mkrng: mkrng, setSeed: setSeed, ri: ri, pick: pick, shuffle: shuffle, gcd: gcd, sleep: sleep, sg: sg, jo: jo,
     S: S, tone: tone, noise: noise, sound: function(v){ if(v != null){ C.sound = !!v; save(); } return C.sound; },
     layer: layer, confetti: confetti, fireworks: fireworks, shake: shake, flash: flash, big: big, timer: timer, rollDice: rollDice, DIE: DIE,
     teams: teams, add: add, setScore: setScore, turn: function(){ return turn; }, setTurn: setTurn, nextTurn: nextTurn, setCount: setCount, resetScores: resetScores, rename: rename, setClass: setClass,

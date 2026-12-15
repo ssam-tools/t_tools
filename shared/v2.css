@@ -2091,7 +2091,9 @@ body.stpOn #sbHero .hrow,body.stpOn #sbHero .circ,body.stpOn #sbHero .bub{displa
 .stpRoot .tg:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
 .stpRoot .tg.on{background:var(--t-accent)}.stpRoot .tg.on:after{left:16px}
 .stpRoot .sw1:focus-visible,.stpRoot .sm:focus-visible,.stpRoot .bt:focus-visible,.stpRoot .lk:focus-visible,.stpRoot .stpP:focus-visible{outline:2px solid var(--t-accent);outline-offset:2px}
-.stpRoot .lk{border:0;background:none;color:var(--t-accent);font-size:12.5px;padding:0}
+.stpRoot .lk{border:0;background:none;color:var(--t-accent);font-size:12.5px;padding:0;flex:none;white-space:nowrap}
+/* 글자 크기: 좁은 칸에서 버튼 이름이 [처음대로]와 겹치지 않게 (v2.192.4) */
+.stpL[data-stk="size"]{flex-wrap:wrap;row-gap:4px}.stpL[data-stk="size"] .seg{flex:none}.stpL[data-stk="size"] .seg button{padding:3px 9px;white-space:nowrap}
 .stpLk{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 .stpRoot .inp{flex:1;min-width:0;height:30px;border:1px solid var(--t-line);border-radius:9px;background:var(--t-card);padding:0 9px;font-size:13px}
 .stpRoot .inp:focus{outline:0;border-color:var(--t-accent);box-shadow:inset 0 0 0 1px var(--t-accent)}

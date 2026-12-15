@@ -265,7 +265,7 @@
     BADGES.forEach(function(b){ if(!J.badges[b[0]]){ var ok = false; try{ ok = b[3](J); }catch(e){} if(ok){ J.badges[b[0]] = Date.now(); got.push(b); } } });
     if(!got.length) return; save(J);
     var nb = Object.keys(J.badges).length, nu = ACCS.filter(function(a){ return a[3] && a[3] <= nb && a[3] > nb - got.length; })[0];
-    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("🏅 새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 '" + nu[2] + "'이(가) 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 9000); }, 600);
+    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("🏅 새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 " + (window.ttJosa ? ttJosa("'" + nu[2] + "'", "이") : "'" + nu[2] + "'" + "이(가)") + " 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 9000); }, 600);
   }
   function count(k){ J = load(); J.cnt[k] = (J.cnt[k] || 0) + 1; save(J); if(k === "keys" && J.cnt.keys === 30) badges(); }
   (function(){   // 하루에 쓴 도구 가짓수

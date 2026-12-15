@@ -242,7 +242,7 @@
       var row = h("div", "qrow"), ob = h("button", "bigbtn y", "🔍 다음 단서"), ok = h("button", "bigbtn g", "✅ 맞힌 모둠"), sh = h("button", "bigbtn k", "👀 정답 공개"); ob.type = ok.type = sh.type = "button";
       ob.disabled = DS.solved || DS.open >= DS.plan.length; ok.disabled = sh.disabled = DS.solved;
       ob.onclick = function(){ DS.open++; DS.fresh = DS.open - 1; K.S.pop(); draw(); DS.fresh = -1; };
-      ok.onclick = function(){ var p = pts(); K.askTeam("🕵️ " + DS.x + "을(를) 맞힌 모둠은? (+" + p + "점)", function(i){ DS.solved = true; K.add(i, p); K.S.win(); K.fireworks(3); K.big("🎉 " + DS.x + "!", K.teams()[i].name + " +" + p, K.teams()[i].color, 2000); draw(); }); };
+      ok.onclick = function(){ var p = pts(); K.askTeam("🕵️ " + K.jo(DS.x, "을") + " 맞힌 모둠은? (+" + p + "점)", function(i){ DS.solved = true; K.add(i, p); K.S.win(); K.fireworks(3); K.big("🎉 " + DS.x + "!", K.teams()[i].name + " +" + p, K.teams()[i].color, 2000); draw(); }); };
       sh.onclick = function(){ DS.solved = true; K.S.drum(1); setTimeout(function(){ K.S.fanfare(); K.big(String(DS.x), "숨은 수", "#c2410c"); draw(); }, 1000); };
       row.appendChild(ob); row.appendChild(sh); row.appendChild(ok); cl.appendChild(row);
       var left = DS.solved ? [DS.x] : DS.plan[Math.min(DS.open, DS.plan.length) - 1].left;

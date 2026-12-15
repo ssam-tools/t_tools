@@ -282,7 +282,7 @@
     var b = e.target.closest && e.target.closest("[data-coat]"); if(!b) return;
     e.preventDefault();
     var c = coatOf(b.getAttribute("data-coat"));
-    if(!unlocked(c)){ if(window.TT && TT.ui) TT.ui.toast("🔒 " + c.name + "은(는) 배지 " + c.need + "개를 모으면 열려요 (지금 " + joyInfo().n + "개)"); return; }
+    if(!unlocked(c)){ if(window.TT && TT.ui) TT.ui.toast("🔒 " + (window.ttJosa ? ttJosa(c.name, "은") : c.name + "은(는)") + " 배지 " + c.need + "개를 모으면 열려요 (지금 " + joyInfo().n + "개)"); return; }
     if(setCoat(c.id) && window.TT && TT.joy && TT.joy.bubble && TT.joy.on && TT.joy.on()) TT.joy.bubble("🦉 " + c.name + "로 갈아입었어요!", 2600);
   });
   window.addEventListener("storage", function(e){ if(!e.key || e.key === "tt_ui_v1" || e.key === "tt_joy_v1") applyCoat(); });

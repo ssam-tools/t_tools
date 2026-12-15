@@ -428,6 +428,8 @@
 <script>
 (function(){
   "use strict";
+  /* 조사: 한글은 받침, 숫자는 읽는 소리(일·삼·육·칠·팔·영/십)로 */
+  function ttJo(w, a, b){ var t = String(w).replace(/<[^>]+>/g, "").replace(/[\s)\]'"」』]+$/, ""), c = t.slice(-1), k = c.charCodeAt(0); return (k >= 0xAC00 && k <= 0xD7A3 ? (k - 0xAC00) % 28 : "013678".indexOf(c) >= 0 && /\d/.test(c)) ? a : b; }
   var R = GYM_ROOMS, IDS = R.order, KEY = "gym_v1";
   var SET_SEC = 300, ATT_SEC = 600, REV_MAX = 30, BOX_DAYS = {1: 1, 2: 2, 3: 4, 4: 7, 5: 14};
   if(/[?&]fast=1/.test(location.search)) SET_SEC = +(new URLSearchParams(location.search).get("sec") || 15);   // 화면 점검용(세트 15초). 출석 시간은 실제로 한 시간만 셉니다.
@@ -714,7 +716,7 @@
       if(a >= 90){ toSuk(x); return {fid: fid, up: 2, msg: "🎯 진단 " + a + "% → 테스트 아웃! <b>" + f.n + " 숙달</b><br>7일 뒤 확인 세트도 90%면 마스터 ⭐"}; }
       if(x.st === 0){ x.st = 1; x.run = 0; }
       S.cur[f.room] = fid;
-      return {fid: fid, up: 1, msg: "📍 진단 " + a + "% → <b>" + f.n + "</b>을(를) 오늘 단원으로!<br>세트 정확도 90%를 2번 연속 넘기면 숙달"};
+      return {fid: fid, up: 1, msg: "📍 진단 " + a + "% → <b>" + f.n + "</b>" + ttJo(f.n, "을", "를") + " 오늘 단원으로!<br>세트 정확도 90%를 2번 연속 넘기면 숙달"};
     }
     if(kind === "check"){
       if(a >= 90){ x.st = 3; x.ms = TODAY; x.ck = add(TODAY, 14); return {fid: fid, up: 3, msg: "⭐ <b>" + f.n + " 마스터!</b> (" + a + "%)<br>14일 뒤 한 번 더 확인 문제가 나와요"}; }
@@ -1699,7 +1701,7 @@
     else if(kind === "week") t.wk[monday(TODAY)] = {d: TODAY, r: r, up: up};
     else if(kind === "fin"){ t.fin = t.fin || {r: {}}; Object.keys(r).forEach(function(k){ t.fin.r[k] = r[k]; }); if(IDS.every(function(k){ return t.fin.r[k]; })) t.fin.d = TODAY; }   // 최종 측정은 과목별로 나눠서
     else t[kind] = {d: TODAY, r: r, up: up, rx: rx};
-    var msg = kind === "mock" ? "📝 3월 학평형 실전 끝! " + rows.map(function(w){ return R[w[0]].emo + " <b>" + band(pctOf([w[1], w[2]])) + "</b>"; }).join(" ") + '<br><span class="muted">예상 등급대는 이 앱 문제로 본 어림값이에요' + (rx.length ? "</span><br>📍 처방: <b>" + esc(T.mrx || "") + "</b>을(를) 오늘 단원으로 바꿨어요<span>" : "") + "</span>"
+    var msg = kind === "mock" ? "📝 3월 학평형 실전 끝! " + rows.map(function(w){ return R[w[0]].emo + " <b>" + band(pctOf([w[1], w[2]])) + "</b>"; }).join(" ") + '<br><span class="muted">예상 등급대는 이 앱 문제로 본 어림값이에요' + (rx.length ? "</span><br>📍 처방: <b>" + esc(T.mrx || "") + "</b>" + ttJo(T.mrx || "", "을", "를") + " 오늘 단원으로 바꿨어요<span>" : "") + "</span>"
       : kind === "week" ? "🏋️ 주말 종합 PT 끝! " + (up.length ? "레벨 업 <b>" + up.map(function(k){ return R[k].emo; }).join(" ") + "</b>" : "80% 넘으면 레벨이 올라요")
       : kind === "fin" ? (t.fin.d ? "🎓 최종 측정 모두 끝! 📈 성장 리포트에서 입소 때와 비교해 보자" : "🎓 " + rows.map(function(w){ return R[w[0]].name; }).join("") + " 최종 측정 끝! 남은 과목 " + IDS.filter(function(k){ return !t.fin.r[k]; }).length + "개")
       : "🩺 " + (kind === "c4" ? "4주" : "8주") + " 검사 끝! 통과 <b>" + up.length + "</b> · 처방 <b>" + rx.length + "</b>" + (rx.length ? "<br>처방 과목은 4주 동안 하루 10분 → 15분" : "");
