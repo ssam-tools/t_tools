@@ -239,7 +239,8 @@
     if(window.top !== window || document.getElementById("snDemo")) return;
     var b = document.createElement("div"); b.id = "snDemo"; b.setAttribute("role", "status");
     var nar = Math.min(window.innerWidth || 999, screen.width || 999) < 640;
-    b.innerHTML = nar ? '<span>🎬 견본</span><button type="button">끝내기</button>' : '<span>🎬 견본 모드 · 가짜 자료예요</span><button type="button">견본 끝내기</button>';
+    b.innerHTML = nar ? '<span>🎬 견본</span><button type="button">끝내기</button>' : '<span>🎬 견본 모드</span><button type="button">끝내기</button>';   // v2.194.0 짧게: 홈 위쪽 '오늘·한 해' 단추를 가리지 않게
+    b.title = "견본 모드 · 가짜 자료예요. 진짜 자료는 건드리지 않아요.";
     b.style.cssText = "position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;white-space:nowrap;border-radius:999px;background:#2b2b33;color:#fff;font:600 12.5px/1.2 system-ui,'Malgun Gothic',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92;pointer-events:auto";
     if(nar){ b.style.left = "auto"; b.style.right = "96px"; b.style.transform = "none"; b.style.fontSize = "11.5px"; }
     var btn = b.querySelector("button"); btn.style.cssText = "border:0;border-radius:999px;padding:4px 10px;background:#ffd84d;color:#2b2b33;font:inherit;cursor:pointer";

@@ -924,7 +924,7 @@
         case "lib": case "libd": var Bd = g("tt_board_v1") || {}; return Bd.url ? "학교 업무판 연결됨" + (used ? " · " + used : "") : "⚠ 학교 업무판 연결 필요";
         case "setup": var sc = TT.school.load(); return sc.name ? "학교 정보 들어감 · " + sc.name : "세팅 파일 불러오기";
         case "concept": case "play": case "class": case "group": case "photo": case "parent": case "mgen": case "mcheck": case "advisor": case "bonus": case "council": case "ai": case "train":
-          return used || ({concept: "단원 25장 · 세부 개념 51개 · 도전 문제", play: "수학 게임·퍼즐 41가지", "class": "칠판 · 뽑기 · 타이머", group: "조건 맞춰 모둠·좌석", photo: "사진 이름·용량 정리", parent: "상황별 안내 문자", mgen: "숫자만 바꾼 문항·정답지", mcheck: "빠른 채점 · 보충", advisor: "성적 분석 · 고교 살펴보기", bonus: "가산점 양식 채우기", council: "개근·정근 양식 채우기", ai: "개인정보 가린 요청문 · 자동 채움", train: "이수증 한 번 내기"}[id]);
+          return used || ({concept: "단원 25장 · 세부 개념 51개 · 도전 문제", play: "수학 게임·퍼즐 40여 가지", "class": "칠판 · 뽑기 · 타이머", group: "조건 맞춰 모둠·좌석", photo: "사진 이름·용량 정리", parent: "상황별 안내 문자", mgen: "숫자만 바꾼 문항·정답지", mcheck: "빠른 채점 · 보충", advisor: "성적 분석 · 고교 살펴보기", bonus: "가산점 양식 채우기", council: "개근·정근 양식 채우기", ai: "개인정보 가린 요청문 · 자동 채움", train: "이수증 한 번 내기"}[id]);
         case "inbox": var IB = g("tt_inbox_v1"), ibn = IB && IB.cache && IB.cache.items ? IB.cache.items.filter(function(x){ return !x.done; }).length : 0; return ibn ? "아직 낼 것 " + ibn + "개" : "이수증·서류·완료 확인 내고 모으기";
         case "ask": var AK = g("tt_ask_v1"), ako = AK && AK.cache && AK.cache.items ? AK.cache.items.filter(function(x){ return x.st !== "완료"; }).length : 0; return ako ? "진행 중인 부탁 " + ako + "개" : "고쳐 주세요 · 부탁해요 · 협조 구해요";
         case "merge": return "윈도우 PC 프로그램";

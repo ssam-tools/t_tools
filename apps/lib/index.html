@@ -240,13 +240,13 @@
       + G.map(function(g){ return '<div class="offSec"><h3>' + esc(g) + '</h3><div class="olist">' + by[g].map(offRow).join("") + "</div></div>"; }).join("") + "</div>";
     $("info").textContent = "공식 자료 " + L.length + "곳 · 기관 누리집으로 바로 연결 · 찾는 말 말고는 아무것도 보내지 않아요";
   }
-  /* v2.73 📘 쌤 노트 안내서는 설정 → 도움말로 옮김 — 자료실에서는 찾을 때만 (설명서·발표·영상 이름·찾을 말이 맞으면 아래에 함께) */
+  /* v2.73 📖 쌤 노트 안내서는 설정 → 도움말로 옮김 — 자료실에서는 찾을 때만 (설명서·발표·영상 이름·찾을 말이 맞으면 아래에 함께) */
   function guideHTML(q){
     if(!window.TT_GUIDES || !q) return "";
     var base = TT.BASE || "../../", W = String(q).toLowerCase().split(/\s+/).filter(Boolean);
     var M = TT_GUIDES.filter(function(g){ var t = (g.t + " " + g.d + " " + g.kind + " " + g.who + " " + (g.kw || "") + " 쌤 노트 안내서").toLowerCase(); return g.ready && W.every(function(w){ return t.indexOf(w) >= 0; }); }).slice(0, 4);
     if(!M.length) return "";
-    return '<div class="offSec"><h3>📘 쌤 노트 안내서에서 <small>설정 → 도움말에도 있어요</small></h3><div class="olist">'
+    return '<div class="offSec"><h3>📖 쌤 노트 안내서에서 <small>설정 → 도움말에도 있어요</small></h3><div class="olist">'
       + M.map(function(g){ var nt = /\.mp4$|\?demo=1/.test(g.href) ? ' target="_blank" rel="noopener"' : "";
         return '<div class="it off"><span class="ic">' + g.ic + '</span><div class="mn"><div class="tt">' + esc(g.t) + '</div><div class="mt"><span class="chip">' + esc(g.who + " · " + g.kind) + "</span><span>" + esc(g.d) + '</span></div></div><a class="btn" href="' + esc(base + g.href) + '"' + nt + ">열기 ›</a></div>"; }).join("") + "</div></div>";
   }

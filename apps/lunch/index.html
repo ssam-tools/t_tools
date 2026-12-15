@@ -154,8 +154,8 @@
     var c = ST.cfg, d = dayNow(), A = L.all(c, d), cur = A.cur, g = cur ? cur.g : 0, nx = cur ? cur.cls[cur.en] : null;
     var sig = Object.keys(d.out || {}).map(function(k){ return {k: k, t: d.out[k]}; }).sort(function(a, b){ return b.t - a.t; }).slice(0, 5);
     var left = '<div class="col">' + A.gs.map(function(x){ return roomGrade(x, false, null, true); }).join("") + "</div>";
-    var now = '<div class="card"><div class="now"><small>지금 급식소</small><h3>' + (cur ? (cur.en ? g + "학년 " + cur.cls[cur.en - 1].c + "반 입장" : g + "학년 곧 시작") : "오늘 급식 끝!") + '</h3></div>'
-      + '<button class="go" type="button" data-a="enter"' + (cur && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + (nx ? g + "학년 " + nx.c + "반 들어갔어요" : "모두 들어갔어요") + "</button>"
+    var now = '<div class="card"><div class="now"><small>지금 급식소</small><h3>' + (cur ? (cur.en ? g + "학년 " + cur.cls[cur.en - 1].c + "반까지 입장" : g + "학년 곧 시작") : "오늘 급식 끝!") + '</h3></div>'
+      + '<button class="go" type="button" data-a="enter"' + (cur && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + (nx ? "다음 " + g + "학년 " + nx.c + "반 들어갔어요" : "모두 들어갔어요") + "</button>"
       + '<div class="pair"><button class="btn" type="button" data-a="undo">한 반 되돌리기</button><button class="btn" type="button" data-a="end"' + (cur ? "" : " disabled") + ">학년 끝내기</button></div>"
       + '<div class="pair"><button class="btn" type="button" data-a="pz">' + (d.pz ? "배식 다시 시작" : "배식 잠시 멈춤") + '</button></div></div>';
     var sg = sigList();
@@ -200,7 +200,7 @@
     var banner = pr.on ? '<div class="alert ' + (pr.ph === "last" ? "hot" : "") + '"><span class="ic">' + ic("bell", 20) + "</span><div><b>" + esc(pr.txt) + "</b></div></div>" : "";
     var G = g ? L.grade(c, d, g, new Date()) : null, nxt = null;
     if(G) G.cls.forEach(function(k){ if(!nxt && k.st !== "in" && !k.out) nxt = k; });
-    var now = A.cur ? A.cur.g + "학년 " + (A.cur.en ? A.cur.cls[A.cur.en - 1].c + "반 입장" : "곧 시작") : "오늘 급식 끝!";
+    var now = A.cur ? A.cur.g + "학년 " + (A.cur.en ? A.cur.cls[A.cur.en - 1].c + "반까지 입장" : "곧 시작") : "오늘 급식 끝!";
     var side = '<div class="card"><div class="now"><small>급식소 상황</small><h3>' + now + "</h3></div>"
       + (g ? '<button class="go" type="button" data-a="out" data-g="' + g + '" data-c="' + (nxt ? nxt.c : 0) + '"' + (nxt && !busy ? "" : " disabled") + '><span class="ic">' + ic("arrow", 22) + "</span>" + g + "학년 " + (nxt ? nxt.c + "반 내려보냈어요" : "모두 내려보냈어요") + "</button>" : '<div class="priv">★를 눌러 내 학년을 정해 주세요</div>')
       + '<div class="priv">★ 내 학년만 단추가 있어요 · 다른 학년은 흐름만 봐요 · 반을 눌러도 내려보냄/취소가 돼요</div></div>' + sigList();

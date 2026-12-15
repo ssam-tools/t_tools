@@ -361,7 +361,7 @@
     for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th class=\"" + thAttr(ymd(di), td).trim() + "\" data-stgday=\"" + ymd(di) + "\" title=\"이 날로 보기\" role=\"button\">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     t.periods.forEach(function(p){
-      h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
+      h += "<tr><th" + (nc && nc.n === p.n ? (nc.cur ? ' class="nr"' : ' class="nr nxr" title="다음 수업"') : "") + ">" + p.n + "</th>";   // v2.194.0 쉬는 시간·점심엔 '지금'처럼 칠하지 않고 '다음'으로 옅게
       for(var i = 1; i <= 5; i++){
         var k = i + "-" + p.n, s = S2[k], chg = !TT.timetable.same(s, B[k]), tdc = ymd(add(monD, i - 1)) === td, now = nc && nc.w === i && nc.n === p.n;
         var c = (tdc ? "td" : "") + (now ? (nc.cur ? " now" : " nx") : "") + (chg ? " chg" : "") + (s ? "" : " e");
@@ -380,7 +380,7 @@
     for(var i = 0; i < 5; i++){ var di = add(monD, i); h += "<th class=\"" + thAttr(ymd(di), td).trim() + "\" data-stgday=\"" + ymd(di) + "\" title=\"이 날로 보기\" role=\"button\">" + DOW[i + 1] + "<small>" + di.getDate() + "</small></th>"; }
     h += "</tr></thead><tbody>";
     D.periods.forEach(function(p){
-      h += "<tr><th" + (nc && nc.n === p.n ? ' class="nr"' : "") + ">" + p.n + "</th>";
+      h += "<tr><th" + (nc && nc.n === p.n ? (nc.cur ? ' class="nr"' : ' class="nr nxr" title="다음 수업"') : "") + ">" + p.n + "</th>";   // v2.194.0 쉬는 시간·점심엔 '지금'처럼 칠하지 않고 '다음'으로 옅게
       for(var j = 1; j <= 5; j++){ var x = out[j + "-" + p.n], tdc = ymd(add(monD, j - 1)) === td, now = nc && nc.w === j && nc.n === p.n;
         h += '<td class="' + (tdc ? "td" : "") + (now ? (nc.cur ? " now" : " nx") : "") + (x && x.me ? " me" : "") + (x ? "" : " e") + '"' + (x ? ' title="' + esc(x.s + " · " + x.t + (x.me ? " (내 수업)" : "")) + '"' : "") + ">" + (x ? "<b>" + esc(x.s) + "</b><small>" + esc(x.t) + "</small>" : "") + "</td>"; }
       h += "</tr>";

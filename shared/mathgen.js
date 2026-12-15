@@ -73,7 +73,7 @@ var MG = (function(){
       var d1 = ri(R, 2, lv === 1 ? 6 : 9), d2 = ri(R, 2, lv === 1 ? 6 : 9), n1 = lv === 1 ? ri(R, 1, 5) : nz(R, -8, 8), n2 = lv === 1 ? ri(R, 1, 5) : nz(R, -8, 8), o = pick(R, ["+", "−"]), g1 = 0;
       while((n1 % d1 === 0 || n2 % d2 === 0) && g1++ < 40){ n1 = nz(R, 1, 8); n2 = nz(R, 1, 8); }      // 정수가 되는 분수는 피함
       var n = o === "+" ? n1 * d2 + n2 * d1 : n1 * d2 - n2 * d1, d = d1 * d2;
-      if(lv === 3){ var d3 = ri(R, 2, 9), n3 = nz(R, -8, 8), o2 = pick(R, ["+", "−"]), N = o2 === "+" ? n * d3 + n3 * d : n * d3 - n3 * d, D = d * d3; return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") " + o2 + " (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)}; }
+      if(lv === 3){ var d3 = ri(R, 2, 9), n3 = nz(R, -8, 8), g3 = 0; while(n3 % d3 === 0 && g3++ < 40) n3 = nz(R, -8, 8); var o2 = pick(R, ["+", "−"]), N = o2 === "+" ? n * d3 + n3 * d : n * d3 - n3 * d, D = d * d3; return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") " + o2 + " (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)}; }
       return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") 을(를) 계산하시오.", a: frac(n, d), t: frac(n, d)};
     }},
     {id: "lin", g: 1, unit: "일차방정식", n: "일차방정식", f: function(R, lv){
@@ -127,7 +127,7 @@ var MG = (function(){
     }},
     {id: "vertex", g: 3, unit: "이차함수", n: "이차함수의 꼭짓점", f: function(R, lv){
       var a = lv === 1 ? pick(R, [1, -1]) : nz(R, -3, 3), p = nz(R, -5, 5), q = ri(R, -9, 9);
-      if(lv === 1) return {q: "이차함수 y = " + (a < 0 ? "−" : "") + "(x " + (p < 0 ? "+ " + (-p) : "− " + p) + ")<sup>2</sup> " + (q < 0 ? "− " + (-q) : "+ " + q) + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
+      if(lv === 1) return {q: "이차함수 y = " + (a < 0 ? "−" : "") + "(x " + (p < 0 ? "+ " + (-p) : "− " + p) + ")<sup>2</sup>" + (q < 0 ? " − " + (-q) : q > 0 ? " + " + q : "") + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
       if(lv === 2) return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
       var m = nz(R, -4, 4), n = nz(R, -4, 4);
       return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 그래프를 x축 방향으로 " + sg(m) + "만큼, y축 방향으로 " + sg(n) + "만큼 평행이동한 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p + m) + ", " + sg(q + n) + ")", t: "(" + sg(p + m) + "," + sg(q + n) + ")"};
@@ -147,17 +147,19 @@ var MG = (function(){
       var v = (x - y) * k / d - k; return {q: "{" + par(x) + " − " + par(y) + "} × " + k + " ÷ " + par(d) + " − " + k + " 을(를) 계산하시오.", a: sg(v), t: sg(v)};
     }},
     {id: "fracmd", g: 1, unit: "정수와 유리수의 계산", n: "분수 곱셈·나눗셈", f: function(R, lv){
-      var n1 = ri(R, 1, 9), d1 = ri(R, 2, 9), n2 = ri(R, 1, 9), d2 = ri(R, 2, 9);
+      var n1 = ri(R, 1, 9), d1 = ri(R, 2, 9), n2 = ri(R, 1, 9), d2 = ri(R, 2, 9), g2 = 0;
+      while((n1 % d1 === 0 || n2 % d2 === 0) && g2++ < 40){ n1 = ri(R, 1, 9); n2 = ri(R, 1, 9); }   // v2.194.0 (1)·(2) 같은 정수 분수는 피함
       if(lv === 1) return {q: "(" + frac(n1, d1) + ") × (" + frac(n2, d2) + ") 을(를) 계산하시오.", a: frac(n1 * n2, d1 * d2), t: frac(n1 * n2, d1 * d2)};
       var s1 = pick(R, [1, -1]), s2 = pick(R, [1, -1]);
       if(lv === 2) return {q: "(" + frac(s1 * n1, d1) + ") ÷ (" + frac(s2 * n2, d2) + ") 을(를) 계산하시오.", a: frac(s1 * s2 * n1 * d2, d1 * n2), t: frac(s1 * s2 * n1 * d2, d1 * n2)};
-      var n3 = ri(R, 1, 9), d3 = ri(R, 2, 9), N = s1 * n1 * d2 * n3, D = d1 * s2 * n2 * d3;
+      var n3 = ri(R, 1, 9), d3 = ri(R, 2, 9), g3 = 0; while(n3 % d3 === 0 && g3++ < 40) n3 = ri(R, 1, 9);
+      var N = s1 * n1 * d2 * n3, D = d1 * s2 * n2 * d3;
       return {q: "(" + frac(s1 * n1, d1) + ") ÷ (" + frac(s2 * n2, d2) + ") × (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)};
     }},
     {id: "subst", g: 1, unit: "문자와 식", n: "식의 값", f: function(R, lv){
       var a = nz(R, lv === 1 ? 1 : -5, 5), b = nz(R, -5, 5), p = nz(R, 2, 5), q = nz(R, 1, 6);
       if(lv === 1) return {q: "a = " + sg(a) + " 일 때, " + p + "a − " + q + " 의 값을 구하시오.", a: sg(p * a - q), t: sg(p * a - q)};
-      if(lv === 2) return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + p + "a − " + q + "b 의 값을 구하시오.", a: sg(p * a - q * b), t: sg(p * a - q * b)};
+      if(lv === 2) return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + p + "a − " + (q === 1 ? "" : q) + "b 의 값을 구하시오.", a: sg(p * a - q * b), t: sg(p * a - q * b)};
       var v = a * a - 2 * a * b + b; return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + sup("a", 2) + " − 2ab + b 의 값을 구하시오.", a: sg(v), t: sg(v)};
     }},
     {id: "linsimp", g: 1, unit: "문자와 식", n: "일차식의 계산", f: function(R, lv){
@@ -224,10 +226,11 @@ var MG = (function(){
     {id: "mono", g: 2, unit: "식의 계산", n: "단항식의 곱셈·나눗셈", f: function(R, lv){
       var a = nz(R, -6, 6), b = nz(R, -6, 6);
       function c1(n){ return n === 1 ? "" : n === -1 ? "−" : sg(n); }
-      if(lv === 1) return {q: c1(a) + "x × " + par(b) + "y 을(를) 간단히 하시오.", a: c1(a * b) + "xy", t: c1(a * b) + "xy"};
-      if(lv === 2){ var k = nz(R, -3, 3); return {q: "(" + c1(k) + "a)<sup>2</sup> × " + par(b) + "ab 을(를) 간단히 하시오.", a: c1(k * k * b) + sup("a", 3) + "b", t: c1(k * k * b) + "a^3b"}; }
+      function pv(n, v){ return n === 1 ? v : n === -1 ? "(−" + v + ")" : par(n) + v; }   // v2.194.0 1y → y, (−1)y → (−y)
+      if(lv === 1) return {q: c1(a) + "x × " + pv(b, "y") + " 을(를) 간단히 하시오.", a: c1(a * b) + "xy", t: c1(a * b) + "xy"};
+      if(lv === 2){ var k = nz(R, -3, 3); return {q: "(" + c1(k) + "a)<sup>2</sup> × " + pv(b, "ab") + " 을(를) 간단히 하시오.", a: c1(k * k * b) + sup("a", 3) + "b", t: c1(k * k * b) + "a^3b"}; }
       var p = nz(R, -4, 4), q = ri(R, 2, 4), r = nz(R, -3, 3), top = p * q * 3;
-      return {q: top + sup("a", 3) + sup("b", 2) + " ÷ (" + c1(3 * p) + "ab) × " + par(r) + "b 을(를) 간단히 하시오.", a: c1(q * r) + sup("a", 2) + sup("b", 2), t: c1(q * r) + "a^2b^2"};
+      return {q: sg(top) + sup("a", 3) + sup("b", 2) + " ÷ (" + c1(3 * p) + "ab) × " + pv(r, "b") + " 을(를) 간단히 하시오.", a: c1(q * r) + sup("a", 2) + sup("b", 2), t: c1(q * r) + "a^2b^2"};
     }},
     {id: "polyadd", g: 2, unit: "식의 계산", n: "다항식의 덧셈·뺄셈", f: function(R, lv){
       function xy(a, b){ var s = poly([a, 0], "x").replace(/ [+−] 0$/, ""); if(!a) s = ""; var t = b === 0 ? "" : (b < 0 ? (s ? " − " : "−") : (s ? " + " : "")) + (Math.abs(b) === 1 ? "" : Math.abs(b)) + "y"; return (s + t) || "0"; }
@@ -328,8 +331,8 @@ var MG = (function(){
       if(lv === 1){ for(var i = 0; i < 4; i++) d.push(nz(R, -4, 4)); var last = -d.reduce(function(a, b){ return a + b; }, 0); return {q: "5개의 변량의 편차가 " + d.map(sg).join(", ") + ", x 일 때, x의 값을 구하시오.", a: sg(last), t: sg(last)}; }
       var g0 = 0; do{ d = []; for(var j = 0; j < 4; j++) d.push(ri(R, -4, 4)); d.push(-d.reduce(function(a, b){ return a + b; }, 0)); g0++; } while((Math.abs(d[4]) > 6 || d.reduce(function(a, b){ return a + b * b; }, 0) % 5) && g0 < 200);
       var vals = d.map(function(x){ return m + x; }), V = d.reduce(function(a, b){ return a + b * b; }, 0) / 5;
-      if(lv === 2) return {q: "자료 " + vals.join(", ") + " 의 분산을 구하시오.", a: String(V), t: String(V)};
-      var s = simp(V); return {q: "자료 " + vals.join(", ") + " 의 표준편차를 구하시오.", a: rtk(s), t: rtkT(s)};
+      if(lv === 2) return {q: "자료 " + vals.map(sg).join(", ") + " 의 분산을 구하시오.", a: String(V), t: String(V)};
+      var s = simp(V); return {q: "자료 " + vals.map(sg).join(", ") + " 의 표준편차를 구하시오.", a: rtk(s), t: rtkT(s)};
     }},
     /* ════ v2.6.1: 고1 3월 기출에 자주 나오는 개념 (개념지도 세부 개념과 연결) ════ */
     {id: "solid", g: 1, unit: "입체도형", n: "기둥·뿔·구의 부피", f: function(R, lv){

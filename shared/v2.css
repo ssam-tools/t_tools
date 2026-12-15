@@ -1544,6 +1544,8 @@ a.stgStep:hover .tx b,button.stgStep:hover .tx b{color:var(--t-accent)}
 .stg .chip:hover{border-color:var(--t-accent);color:var(--t-accent)}
 .stgB.ask{border-color:var(--t-accent);background:var(--t-accent-soft)}
 /* 오른쪽 업무 화면 */
+@keyframes stgFlashK{0%,60%{box-shadow:0 0 0 3px var(--t-accent)}100%{box-shadow:0 0 0 0 transparent}}
+.stgW.stgFlash{animation:stgFlashK 1.2s ease-out}
 .stgW{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:flex;flex-direction:column;background:var(--t-card);border:1px solid var(--t-line);border-top:4px solid var(--t-accent);border-radius:16px;padding:16px 20px 14px}
 .stgWh{display:flex;align-items:center;gap:9px;margin-bottom:4px}
 .stgWh .ic{color:var(--t-accent);display:inline-flex}
@@ -1852,6 +1854,7 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
 #sbSide.stgS .sdW.stgTb td.nx{background:var(--t-accent-soft);box-shadow:inset 0 0 0 1.5px var(--t-accent);color:var(--t-accent)}
 #sbSide.stgS .sdW.stgTb td.nx.e{border:1.5px dashed var(--t-accent)}
 #sbSide.stgS .sdW.stgTb tbody th.nr{color:#fff;background:var(--t-accent);border-radius:8px;font-weight:800}
+#sbSide.stgS .sdW.stgTb tbody th.nr.nxr{color:var(--t-accent);background:var(--t-accent-soft);box-shadow:inset 0 0 0 1.5px var(--t-accent)}
 #sbSide.stgS .sdW.stgTb thead th.td{color:#fff}
 #sbSide.stgS .sdW.stgTb thead th.td{background:var(--t-accent);border-radius:8px}
 #sbSide.stgS .sdW.stgTb thead th.td small{color:#fff;opacity:.85}

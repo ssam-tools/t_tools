@@ -52,7 +52,7 @@
   </div>
 </main>
 <footer>
-  <span>문구는 아래 칸에서 바로 고쳐 쓸 수 있습니다</span>
+  <span>완성된 문구 칸에서 바로 고쳐 쓸 수 있습니다</span>
   <span class="priv">🔒 문구의 학생 이름은 저장되지 않습니다</span>
 </footer>
 <script src="../../shared/tt.js"></script>
@@ -62,6 +62,9 @@
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
+  /* v2.194.0 글자 수 옆에 단문·장문 표시 (휴대폰 문자: 한글 1자 = 2바이트, 단문은 90바이트 = 한글 45자까지) */
+  function lenTxt(){ var v = $("out").value, b = 0; for(var i = 0; i < v.length; i++) b += v.charCodeAt(i) > 127 ? 2 : 1;
+    $("len").textContent = v.length + "자 · " + (b <= 90 ? "단문" : "장문") + " (" + b + "/" + (b <= 90 ? 90 : 2000) + "바이트)"; $("len").title = "단문은 90바이트(한글 45자)까지, 넘으면 장문(LMS)으로 가요."; }
   /* 문구 (0.2.0 원본 그대로) */
   var K = [
  {id:'late',n:'지각',xl:'지각 시각·횟수 (선택)',x:'',f:function(s,d,x,me){return '안녕하세요. '+me+'입니다.\n'+d+' '+s+' 학생이 지각하였습니다.'+(x?' ('+x+')':'')+'\n등교 시간 준수를 위해 가정에서도 지도 부탁드립니다. 지각 사유나 어려운 점이 있으시면 편하게 말씀해 주세요.'}},
@@ -94,7 +97,7 @@
   function build(){
     var k = cur(), s = $("stu").value || "(학생)";
     $("out").value = k.f(s, fmtDate($("dt").value), TTFill.dates($("x").value.trim()).text, me.value.trim() || "담임교사");   // 내용 칸의 "다음 주 월요일"도 날짜로
-    $("len").textContent = $("out").value.length + "자";
+    lenTxt();
     $("call").hidden = !(picked() && window.TT_CLS && TT_CLS.canContact($("clsSel").value));
   }
   function picked(){ var o = $("stu").options[$("stu").selectedIndex]; return o && o.dataset.no ? {no: +o.dataset.no, name: o.value} : null; }
@@ -102,7 +105,7 @@
   ["stu","dt","x","me"].forEach(function(i){
     $(i).addEventListener("input", function(){ if(i === "me") TT.store.setRaw(SIG, me.value); build(); });
   });
-  $("out").addEventListener("input", function(){ $("len").textContent = $("out").value.length + "자"; });
+  $("out").addEventListener("input", function(){ lenTxt(); });
   $("cp").onclick = function(){
     var text = $("out").value;
     function done(ok){ TT.ui.toast(ok ? "복사했습니다. 문자 앱에 붙여넣으세요." : "복사하지 못했습니다. 글을 길게 눌러 직접 복사하세요."); }

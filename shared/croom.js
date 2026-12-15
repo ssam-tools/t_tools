@@ -390,7 +390,7 @@
     }
     else if(N.brk){
       var nx = N.next, left = nx ? nx.s - m : 99;
-      if(nx && left <= 5){ soon = true; lb = "쉬는 시간 · 곧 수업"; big = "곧 " + nx.n + "교시 " + esc(nx.subj) + sub(nx); lf = "<b>" + left + "</b>분 뒤"; sm = moveOf(S, nx.subj) ? mvc(nx) : '<span class="k-g">자리에 앉아 교과서를 꺼내요</span>'; item = "alarm";
+      if(nx && left <= 5){ soon = true; lb = (N.lunch ? "점심시간" : "쉬는 시간") + " · 곧 수업"; big = "곧 " + nx.n + "교시 " + esc(nx.subj) + sub(nx); lf = "<b>" + left + "</b>분 뒤"; sm = moveOf(S, nx.subj) ? mvc(nx) : '<span class="k-g">자리에 앉아 교과서를 꺼내요</span>'; item = "alarm";
         var bk = today() + "-" + nx.n; if(S.bell && soonBeep !== bk && root && !opt.preview){ soonBeep = bk; beep(true); } }
       else if(N.lunch){ var aft = daySlots(S).filter(function(x){ return x.subj && x.s > m; }); lb = "점심시간"; big = "맛있게 먹어요"; sm = aft.length ? '<span class="k-g">오후</span><b>' + list(aft) + "</b>" : ""; item = "spoon"; }
       else if(nx && moveOf(S, nx.subj)){ var w = moveOf(S, nx.subj); lb = "쉬는 시간"; big = "🚶 " + esc(w) + ro(w) + " 이동해요"; lf = nx ? "<b>" + left + "</b>분 뒤" : ""; sm = nxt(nx); item = "alarm"; }
@@ -424,7 +424,7 @@
   }
   function absCard(S, N){
     var L = absNow(S, N); if(L === null || N.off) return "";
-    var lab = N.cur ? N.cur.n + "교시" : N.before ? "조회" : N.after ? "종례" : "쉬는 시간";
+    var lab = N.cur ? N.cur.n + "교시" : N.before ? "조회" : N.after ? "종례" : N.lunch ? "점심시간" : "쉬는 시간";
     var tot = +(S.abs && S.abs.n) || (S.seat && S.seat.s ? S.seat.s.filter(Boolean).length : 0);
     return '<div class="k-cd k-ab"><h3>👥 지금 자리에 없는 번호 <b class="k-abc">' + L.length + '명</b><span class="k-sp"></span><span class="k-hm">' + (tot ? "현원 " + (tot - L.length) + " / " + tot + "명 · " : "") + lab + '</span></h3>'
       + (L.length ? '<div class="k-abn">' + L.map(function(n){ return "<b>" + n + "</b>"; }).join("") + "</div>" : '<div class="k-abs">지금은 모두 자리에 있어요</div>')

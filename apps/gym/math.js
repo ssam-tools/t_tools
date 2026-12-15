@@ -34,7 +34,9 @@ var GYM_MATH = (function(){
       var e = [rnd(1, 4), rnd(0, 3), rnd(0, 2), rnd(0, 1)], ps = [2, 3, 5, 7], n = 1;
       ps.forEach(function(p, i){ n *= Math.pow(p, e[i]); });
       if(n > 3000 || e.filter(Boolean).length < 2) return G["소인수분해"]();
-      var idx = [0, 1, 2, 3].filter(function(i){ return e[i]; }), k = pick(idx);
+      var idx = [0, 1, 2, 3].filter(function(i){ return e[i]; }), big = idx.filter(function(i){ return e[i] > 1; });
+      if(!big.length) return G["소인수분해"]();   // v2.194.0 지수 1을 묻지 않게(6 = 2 × 3^□ 같은 문제 빼기)
+      var k = pick(big);
       var full = idx.map(function(i){ return ps[i] + (e[i] > 1 ? "^" + e[i] : ""); }).join(" × ");
       var blank = idx.map(function(i){ return ps[i] + (i === k ? "^□" : e[i] > 1 ? "^" + e[i] : ""); }).join(" × ");
       return {q: n + " = " + blank, ask: "소인수분해 · □에 알맞은 수는?", n: e[k], e: n + " = " + full};
@@ -76,7 +78,7 @@ var GYM_MATH = (function(){
     /* ── 문자와 식 (m.letter) ── */
     "식의 값": function(){
       var x = nz(-4, 4), a = nz(-3, 3), b = nz(-6, 6), c = rnd(-9, 9);
-      return {q: "x = " + M(x) + " 일 때, " + poly([a, b, c], ["x^2", "x", ""]) + " 의 값", n: a * x * x + b * x + c, e: "x 자리에 " + P(x) + " 대입(음수는 괄호째): " + a + "×" + P(x) + "^2 " + (b < 0 ? "− " + (-b) : "+ " + b) + "×" + P(x) + (c ? (c < 0 ? " − " + (-c) : " + " + c) : "")};
+      return {q: "x = " + M(x) + " 일 때, " + poly([a, b, c], ["x^2", "x", ""]) + " 의 값", n: a * x * x + b * x + c, e: "x 자리에 " + P(x) + " 대입(음수는 괄호째): " + M(a) + "×" + P(x) + "^2 " + (b < 0 ? "− " + (-b) : "+ " + b) + "×" + P(x) + (c ? (c < 0 ? " − " + (-c) : " + " + c) : "")};
     },
     "일차식 계산": function(){
       var p = rnd(2, 4), a = nz(-3, 4), b = nz(-5, 5), q = rnd(1, 3), c = nz(-3, 3), d = nz(-5, 5), X = Math.random() < .5;
@@ -117,7 +119,7 @@ var GYM_MATH = (function(){
     "지수법칙": function(){
       var b = pick([2, 3, 5, 10, "a", "x"]);
       if(Math.random() < .6){ var m = rnd(2, 7), n = rnd(2, 7); return {q: b + "^" + m + " × " + b + "^" + n + " = " + b + "^□", n: m + n, e: "밑이 같은 거듭제곱의 곱 → 지수끼리 더해요."}; }
-      var p = rnd(4, 9), k = rnd(1, p - 1); return {q: b + "^" + p + " ÷ " + b + "^" + k + " = " + b + "^□", n: p - k, e: "밑이 같은 거듭제곱의 나눗셈 → 지수끼리 빼요."};
+      var p = rnd(4, 9), k = rnd(2, p - 2); return {q: b + "^" + p + " ÷ " + b + "^" + k + " = " + b + "^□", n: p - k, e: "밑이 같은 거듭제곱의 나눗셈 → 지수끼리 빼요."};
     },
     "거듭제곱의 거듭제곱": function(){ var b = pick(["a", "x", 2, 3]), m = rnd(2, 5), n = rnd(2, 4); return {q: "(" + b + "^" + m + ")^" + n + " = " + b + "^□", n: m * n, e: "거듭제곱의 거듭제곱 → 지수끼리 곱해요."}; },
     "단항식 곱셈·나눗셈": function(){
@@ -139,7 +141,7 @@ var GYM_MATH = (function(){
     "분모의 유리화": function(){ var b = pick([2, 3, 5, 6, 7]), m = rnd(2, 5); return {q: (b * m) + "/√" + b + " = □√" + b, n: m, e: "분모·분자에 √" + b + " 곱하기 → " + (b * m) + "√" + b + "/" + b + " = " + m + "√" + b}; },
     "근호 덧셈·뺄셈": function(){
       var b = pick([2, 3, 5]), a = rnd(1, 6), c = rnd(1, 5), d = rnd(2, 4); if(a + c - d === 0) a++;
-      return {q: a + "√" + b + " + " + c + "√" + b + " − √" + (d * d * b) + " = □√" + b, n: a + c - d, e: "√" + (d * d * b) + " = " + d + "√" + b + ", 그다음 √" + b + " 끼리 계산"};
+      return {q: (a === 1 ? "" : a) + "√" + b + " + " + (c === 1 ? "" : c) + "√" + b + " − √" + (d * d * b) + " = □√" + b, n: a + c - d, e: "√" + (d * d * b) + " = " + d + "√" + b + ", 그다음 √" + b + " 끼리 계산"};
     },
     /* ── 다항식의 곱셈 (m.mul) ── */
     "곱셈공식 전개": function(){
@@ -168,7 +170,7 @@ var GYM_MATH = (function(){
     },
     "인수분해 이용 계산": function(){ var c = pick([50, 100, 30]), k = rnd(1, 6); return {q: (c + k) + "^2 − " + (c - k) + "^2", n: 4 * c * k, e: "a^2 − b^2 = (a + b)(a − b) = " + (2 * c) + " × " + (2 * k)}; },
     /* ── 일차방정식 (m.lin, 2단계) ── */
-    "일차방정식": function(R){ var x = rnd(-9, 9), a = rnd(2, 6) * (Math.random() < .3 ? -1 : 1), b = rnd(-R, R); return {q: mono(a, 1) + " " + (b < 0 ? "− " + (-b) : "+ " + b) + " = " + M(a * x + b), ask: "x의 값은?", n: x, e: "상수항을 넘기고(이항) x의 계수로 나눠요."}; }
+    "일차방정식": function(R){ var x = rnd(-9, 9), a = rnd(2, 6) * (Math.random() < .3 ? -1 : 1), b = rnd(-R, R); return {q: mono(a, 1) + (b < 0 ? " − " + (-b) : b > 0 ? " + " + b : "") + " = " + M(a * x + b), ask: "x의 값은?", n: x, e: "상수항을 넘기고(이항) x의 계수로 나눠요."}; }
   };
   var UNIT = {
     "소인수분해": "m.prime", "약수의 개수": "m.prime", "최대공약수": "m.prime", "최소공배수": "m.prime",
@@ -242,7 +244,7 @@ var GYM_MATH = (function(){
     ["m.expr", "2^x × 4^3 = 2^11 을 만족시키는 자연수 x의 값은?", ["5", "3", "4", "6", "8"], "4^3 = 2^6 → x + 6 = 11"],
     ["m.root", "√(48n) 이 자연수가 되도록 하는 가장 작은 자연수 n의 값은?", ["3", "2", "4", "6", "12"], "48 = 2^4 × 3 → 3을 곱하면 2^4 × 3^2 = 12^2"],
     ["m.mul", "(2x + a)(x − 3) 을 전개한 식에서 x의 계수가 −1 일 때, 상수 a의 값은?", ["5", "1", "3", "6", "7"], "2x^2 + (a − 6)x − 3a → a − 6 = −1"],
-    ["m.fact", "x^2 + ax + 12 가 (x + b)(x + c) (b, c는 자연수) 꼴로 인수분해될 때, a의 값이 될 수 없는 것은?", ["9", "7", "8", "13"], "곱이 12인 자연수 쌍 (1,12) (2,6) (3,4) → a = 13, 8, 7"],
+    ["m.fact", "x^2 + ax + 24 가 (x + b)(x + c) (b, c는 자연수) 꼴로 인수분해될 때, a의 값이 될 수 없는 것은?", ["12", "10", "11", "14", "25"], "곱이 24인 자연수 쌍 (1,24) (2,12) (3,8) (4,6) → a = 25, 14, 11, 10"],
     ["m.lin", "일차방정식 0.3(x − 2) = 0.5x + 1 의 해는?", ["−8", "−4", "4", "8", "−2"], "양변 × 10: 3x − 6 = 5x + 10 → −2x = 16 → x = −8"]
   ].map(function(x, i){ return {id: "math:d:" + (i + 1), tag: "한 문제 깊게", u: x[0], q: x[1], c: x[2], a: 0, e: x[3], deep: true}; });
 

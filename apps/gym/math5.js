@@ -69,7 +69,7 @@
       for(;;){
         var a = [rnd(-5, 5), rnd(-5, 5), rnd(-5, 5), rnd(-5, 5)], x = -(a[0] + a[1] + a[2] + a[3]), all = a.concat(x), ss = all.reduce(function(s, v){ return s + v * v; }, 0);
         if(ss % 5 || !ss || Math.abs(x) > 9) continue;
-        return {q: "다섯 변량의 편차가 " + a.map(function(v){ return v < 0 ? "−" + (-v) : v; }).join(", ") + ", k 이다.", ask: "분산은?", n: ss / 5, e: "k = " + x + " (편차의 합 0) → 편차² 의 합 " + ss + " ÷ 5"};
+        return {q: "다섯 변량의 편차가 " + a.map(function(v){ return v < 0 ? "−" + (-v) : v; }).join(", ") + ", k 이다.", ask: "분산은?", n: ss / 5, e: "k = " + (x < 0 ? "−" + (-x) : x) + " (편차의 합 0) → 편차² 의 합 " + ss + " ÷ 5"};
       }
     },
     "무게중심과 평행선 · 도형": function(){ var k = rnd(2, 15); return {q: "삼각형 ABC의 무게중심 G를 지나고 BC에 평행한 직선이 AC와 만나는 점이 D이다. BC = " + 3 * k, ask: "GD의 길이는?", n: k, e: "중선 AM에서 AG : AM = 2 : 3 → GD = MC × 2/3 = BC ÷ 3"}; },

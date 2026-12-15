@@ -37,7 +37,7 @@
    📅 학교 업무판  📝 내 할 일  ☁️ 동기화(보관함)  🏫 교실 기기  🏷️ 학교·선생님 설정  💾 백업  🖼️ 그림 저장  🔒 개인정보 보호 안내  📖 지금 차시
    🗃️ 문장 은행  🧾 기록 마감 점검표  🗂️ 상담 카드  🖨 인쇄
    📘 교과서·수업 모드  🗺️ 개념지도·도전 문제  🔥 도전 문제(기출)  🔢 문항 생성기  ✅ 형성평가  🔁 보충  🎯 이원목적분류표  ⏳ 진도·시수
-   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 바꾸기  👩‍🏫 학급 정보(교과 선생님용)  🖥️ 우리 반 칠판(교실 화면)  📢 긴급 전달
+   📊 수행평가  📦 제출물 체크  🧹 1인 1역·당번  🪑 자리 배치  👩‍🏫 학급 정보(교과 선생님용)  🖥️ 우리 반 칠판(교실 화면)  📢 긴급 전달
    📆 연간 업무  🤖 AI·문서 도우미 (📃 학습지·문항 📏 채점 기준 📨 가정통신문 🏛️ 공문 🗒️ 회의록 💬 민원 답변 ✒️ 세특 다듬기 ✨ 자유 요청 🗄️ 보관함)  🔎 학교 자료실
    📥 제출함(📜 의무연수 취합 포함)  🛠️ 부탁함  🧳 학기초 세팅
    🎮 수학 놀이터 (🎁 보물 상자 💣 숫자 폭탄 🎡 돌림판 🛤️ 주사위 말판 🏇 주사위 합 경주 🃏 다음 카드 크게 작게 🏁 퀴즈 배틀 🎱 수학 빙고 ➕ 숫자 만들기 🕵️ 수 탐정 📈 그래프 맞히기 🔲 스도쿠 ⬛ 네모네모로직 🔷 세 장 찾기 🎴 짝 맞추기 🗼 하노이 탑 🪄 마방진 🔥 성냥개비 식) */
@@ -97,7 +97,7 @@ var TT_TOOLS = [
   {id:"mblue", pc:true,  icon:"🎯", cat:"math", menu:"class", group:"eval",  short:"분류표", name:"이원목적분류표", desc:"문항별 성취기준·난이도·배점·정답 → 합계·분포 점검, 인쇄.", href:"apps/mblue/", ready:true, exam:21, season:["end"]},
   /* ── 수업 · 교과 칸 ── 교과 전용 도구는 교과 팩 파일(subjects/<교과>.js)에 있습니다. 아래 TT_PACKS 참고 */
   /* ── 우리 반 (담임) ── */
-  {id:"roster", icon:"👥", cat:"life", menu:"homeroom", group:"room",  short:"명렬표", name:"명렬표", old:"학급 명렬표", desc:"나이스 명단 · 학생 사진과 메모 · 학생 카드(상담 카드).", href:"apps/roster/", ready:true, room:true, months:[3], season:["start"]},
+  {id:"roster", icon:"👥", cat:"life", menu:"homeroom", group:"room",  short:"명렬표", name:"명렬표", old:"학급 명렬표", desc:"나이스 명단 · 학생 사진과 메모 · 학생 카드 · 상담 카드 인쇄.", href:"apps/roster/", ready:true, room:true, months:[3], season:["start"]},
   {id:"photo", pc:true,  icon:"📷", cat:"life", menu:"homeroom", group:"room",  short:"사진", in:"roster", name:"사진 파일명", old:"나이스 사진 이름", desc:"반 사진을 명렬표 순서대로 이름(번호)로 바꾸고 용량도 줄입니다.", href:"apps/photo/", ready:true, home:true, season:["start"]},
   {id:"tardy",  icon:"🧭", cat:"life", menu:"homeroom", group:"room",  short:"출결", name:"출결·결석계", desc:"무단지각 확인, 결석 사유와 결석신고서(한글 파일·인쇄).", href:"apps/tardy/", ready:true, home:true},
   {id:"parent", icon:"✉️", cat:"life", menu:"homeroom", group:"room",  short:"문자", name:"학부모 문자", desc:"상황별 학부모 안내 문자를 빠르게 만듭니다.", href:"apps/parent/", ready:true},
@@ -126,11 +126,11 @@ var TT_TOOLS = [
   {id:"short", icon:"📲", cat:"work", menu:"school", group:"kit",  short:"QR · 설문", name:"QR · 설문", old:"짧은 주소", desc:"짧은 주소·QR 만들기 → 우리 반 칠판에 큰 QR로 띄우기(저절로 내려감) · 1~5문항 간단 설문 · 학생·선생님 조사.", href:"apps/short/", ready:true},
   {id:"vote", icon:"🗳️", cat:"work", menu:"school", group:"kit",  short:"투표 · 배정", name:"투표 · 배정", desc:"🗳️ 반장선거·모범학생 추천 1인 1표 투표(투표 코드·번호, 칠판 개표 연출) · 🧩 희망 배정(동아리·숙소: 학생이 번호로 1~3지망·같이 갈 친구를 내면 지망 순서·추첨으로 자동 배정).", href:"apps/short/?tab=vote", ready:true},
   {id:"merge", pc:true,  icon:"📎", cat:"work", menu:"school", group:"kit",  short:"파일 합치기", name:"파일 합치기·나누기", desc:"엑셀·한글(hwpx)·PDF를 이 기기 안에서 합치기 · PDF 쪽 정리·나누기·글자/그림 뽑기. 서식까지 그대로는 윈도우 프로그램.", href:"apps/merge/", ready:true},
-  {id:"pdf", icon:"📄", cat:"work", menu:"school", group:"kit",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
+  {id:"pdf", icon:"🖨️", cat:"work", menu:"school", group:"kit",  short:"PDF 만들기", name:"한글·엑셀 PDF 만들기", desc:"한글(hwpx)·엑셀(xlsx) 파일을 이 기기 안에서 PDF로 바꿔 저장·공유 (글·표 위주, 서식은 단순화)", ready:true, href:"apps/pdf/"},
   /* ── 설정 ── */
   {id:"setup", pc:true,  icon:"🧳", cat:"work", menu:"settings", group:"set",  short:"학기초 세팅", name:"학기초 세팅", desc:"담당자가 학교 원본 파일(학생 명렬 엑셀 · 한글 교직원 명렬·내선번호·시간표·학사일정)을 한꺼번에 넣고 잠근 파일 하나로 → 선생님은 불러와 내 이름만 고르면 끝.", href:"apps/setup/", ready:true, months:[2,3], season:["start"]},
   {id:"admin", pc:true,  icon:"🛡️", cat:"work", menu:"settings", group:"set",  short:"관리", name:"관리", desc:"관리자(담당자) 전용: 교직원·학교 정보·학생 명렬·학사일정·🔐 금고를 쌤 노트에서 넣고·고치고·지우기 · 관리자 만들기 · 변경 기록. 관리자 모드는 30분.", href:"apps/admin/", ready:true},
-  {id:"guide",  icon:"📘", cat:"work", menu:"settings", group:"set",  short:"안내서", name:"쌤 노트 안내서", desc:"설명서(선생님·학생·관리자) · 소개 발표 · 소개 영상 · 견본으로 써 보기. 설정 → 도움말에 있고, 도구 화면 왼쪽 메뉴의 ❓로 그 화면 설명이 바로 열립니다.", href:"apps/guide/", ready:true}
+  {id:"guide",  icon:"📖", cat:"work", menu:"settings", group:"set",  short:"안내서", name:"쌤 노트 안내서", desc:"설명서(선생님·학생·관리자) · 소개 발표 · 소개 영상 · 견본으로 써 보기. 설정 → 도움말에 있고, 도구 화면 왼쪽 메뉴의 ❓로 그 화면 설명이 바로 열립니다.", href:"apps/guide/", ready:true}
 ];
 
 /* ── 도구 정보 꺼내 쓰기 (모든 화면 공통) ── 목록이 없거나 id 가 틀리면 fallback(지금 적힌 글자)을 그대로 씁니다. */

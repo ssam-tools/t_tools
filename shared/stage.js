@@ -103,7 +103,14 @@
   /* 쌤비 소품 (새로 만들지 않고 있는 것에서) */
   var ITEM = {pre: "coffee", hr: "paper", les: "book", free: "coffee", end: "alarm", post: "stamp", off: "night"};
 
-  var GAP = "틈새 할 일";                                                // 공강·점심 때 오른쪽 화면 이름
+  var GAP = "틈새 할 일";
+  function showGap(){                                                    // v2.194.0 브리핑 '밀린 일 n개'를 누르면 오른쪽 할 일 목록을 보여 줌
+    var w = document.querySelector(".stgW"); if(!w) return;
+    try{ w.scrollIntoView({block: "nearest", behavior: "smooth"}); }catch(e){ w.scrollIntoView(); }
+    w.classList.remove("stgFlash"); void w.offsetWidth; w.classList.add("stgFlash");
+    setTimeout(function(){ w.classList.remove("stgFlash"); }, 1200);
+    var f = w.querySelector("button, a[href], input"); if(f) try{ f.focus({preventScroll: true}); }catch(e){}
+  }                                                // 공강·점심 때 오른쪽 화면 이름
   /* ── 자료 읽기 도우미 ── */
   /* 한 일 낱말: 묶음이 있으면 묶음 탭 + 그 묶음 낱말 + 🌱 변화 표시 (낱말 목록은 shared/kwbank.js) */
   function kwChip(w){ var on = S.kw.indexOf(w) >= 0; return '<button type="button" class="stgChip' + (on ? " on" : "") + '" data-stg="kw" data-w="' + esc(w) + '" aria-pressed="' + on + '">' + esc(w) + "</button>"; }
@@ -331,7 +338,7 @@
       var lf = b.st === "cur" ? b.left : b.end - b.start;
       o.lab = b.lunch ? "점심시간 · " + timeTxt : b.label + " · 공강 · " + timeTxt; o.head = b.lunch ? "점심시간이에요. " + lf + "분 남았어요" : lf + "분 쉬는 틈이에요";
       o.sub = b.lunch ? "먼저 식사하고, 남는 틈에 짧은 일 하나만 해도 좋아요. 고르는 건 오른쪽 " + GAP + "에서." : "짧은 일부터 하나씩 끝내 봐요. 고르는 건 오른쪽 " + GAP + "에서.";
-      o.steps = [dl ? {h: "밀린 일 " + dl + "개", s: urg.length ? "급한 일 " + urg.length + "개" : "급한 건 없어요", hot: urg.length > 0} : {h: "밀린 일이 없어요", s: ""},
+      o.steps = [dl ? {h: "밀린 일 " + dl + "개", s: (urg.length ? "급한 일 " + urg.length + "개" : "급한 건 없어요") + " · 눌러서 보기", hot: urg.length > 0, fn: showGap} : {h: "밀린 일이 없어요", s: ""},
         mc ? {h: "기록 안 한 수업 " + mc + "개", s: "", href: "apps/journal/", hot: true} : null,
         nx ? {h: "다음 수업 " + nx.label + " " + nx.cls + (nx.subj ? " " + nx.subj : ""), s: hm(nx.start) + " 시작"} : null,
         ml ? {h: "오늘 급식", s: ml.replace(/^[^:]*:\s*/, "").slice(0, 60)} : null];
