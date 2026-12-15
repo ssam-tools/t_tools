@@ -194,6 +194,18 @@
     return '';
   }
   /* section0.xml 전체 채우기 → {xml, notes:[...]} */
+  /* 줄 정보(lineseg) 맞추기 (v2.190.2)
+     한글은 문단마다 '몇 번째 글자부터 다음 줄'을 적어 둡니다. 글자를 줄였는데 그 번호가 글자 수보다 크면
+     '손상·변조 가능성'으로 보고 열지 않습니다. 글자만 있는 문단에서 글자 수를 넘는 줄 정보는 지웁니다. */
+  function fixSegs(xml) {
+    return xml.replace(/<hp:p\b[^>]*>(?:(?!<hp:p\b)[\s\S])*?<\/hp:p>/g, (p) => {
+      const body = p.replace(/^<hp:p\b[^>]*>/, '').replace(/<\/hp:p>$/, '');
+      const other = body.replace(/<hp:linesegarray>[\s\S]*?<\/hp:linesegarray>/g, '').replace(/<\/?hp:(run|t)\b[^>]*>/g, '').replace(/[^<]+/g, '');
+      if (other) return p;                                              // 표·그림·탭 등이 섞인 문단은 그대로
+      let len = 0; body.replace(/<hp:t(?:\s[^>]*)?>([^<]*)<\/hp:t>/g, (m, t) => { len += unesc(t).length; return m; });
+      return p.replace(/<hp:lineseg\b[^>]*?textpos="(\d+)"[^>]*?\/>/g, (seg, tp) => (+tp > 0 && +tp >= len ? '' : seg));
+    });
+  }
   function fillSection(xml, res) {
     const notes = [];
     /* 표 */
@@ -232,7 +244,7 @@
       cnt(/출석\s*미달/, res.short.length);
       return t === o ? m : '<hp:t>' + esc(t) + '</hp:t>';
     });
-    return { xml, notes };
+    return { xml: fixSegs(xml), notes };
   }
 
   /* hwpx 파일 묶음 [{name, data:Uint8Array}] → 채운 묶음 */
