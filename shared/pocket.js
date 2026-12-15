@@ -143,7 +143,7 @@
     if(document.documentElement.hasAttribute("data-stage")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음) · v2.151 PC 넓은 화면은 홈·수업·우리 반·학생·학교·자료실·설정 모두 같게
       last = []; var A = window.TT_SBART, nm0 = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0;
       return '<div class="sbNote sbPk stgPk" data-pkdrop aria-label="쌤비 주머니">'
-        + '<button type="button" class="pkd pkd1" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 18) : "") + '</span><b>파일 던지기</b><small>끌어다 놓기</small></button>'   // v2.191 한 줄로 (끌어 올 때만 크게) — 아래 연락처 찾기 자리
+        + '<button type="button" class="pkd pkd1" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 20) : "") + '</span><b>파일 던지기</b><small>끌어다 놓기</small></button>'   // v2.191 한 줄로 (끌어 올 때만 크게) — 아래 연락처 찾기 자리
         + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "")
         + '<div class="sbCtfSlot" data-ctslot></div>' + "</div>";
     }
