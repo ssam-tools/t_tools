@@ -228,7 +228,7 @@
   function rnd(n, chars){ var a = crypto.getRandomValues(new Uint8Array(n)), r = ""; for(var i = 0; i < n; i++) r += chars.charAt(a[i] % chars.length); return r; }
   function ciOf(cls){ return load().ci[cls || myCls()] || null; }
   function ciOpen(cls){ var c = ciOf(cls); return !!(c && c.until > Date.now()); }
-  function ciBoard(){ var B = TT.store.get("tt_board_v1", null) || {}; return B.url && B.pw ? B : null; }
+  function ciBoard(){ var B = TT.store.get("tt_board_v1", null) || {}; return B.url && B.pw && !/^rk_/.test(B.pw) ? B : null; }   // v2.195.0 교실 기기(교실 열쇠)에서는 학급 정보 열쇠를 만들 수 없음
   function ciPost(o){
     var B = ciBoard(); if(!B) return Promise.reject(new Error("업무판 연결이 필요해요 (설정에서 업무판 주소·비밀번호)"));
     return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw, action: "ci"}, o))})

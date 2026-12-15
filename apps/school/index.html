@@ -435,7 +435,8 @@
     var b = B(), s = null; try{ s = JSON.parse(localStorage.getItem("ttv_server") || "null"); }catch(e){}
     var url = b.url || (s && s.url) || (window.TT_GO_SCHOOLS && TT_GO_SCHOOLS[""]) || "";
     if(window.TT_DEMO || !/^https:\/\/script\.google\.com\//.test(url)) url = "";
-    return {pw: b.pw || (s && s.url === url && s.pw) || "", url: url};
+    var pw = b.pw || (s && s.url === url && s.pw) || ""; if(/^rk_/.test(pw)) pw = "";   // v2.195.0 교실 열쇠로는 비교하지 않고 업무판에 확인
+    return {pw: pw, url: url};
   }
   function extOpen(){ var c = extPw(); if(!c.pw && !c.url) return true; return Date.now() - (+sessionStorage.getItem(OK) || 0) < EXMS; }
   function extLock(){ sessionStorage.removeItem(OK); EXL = []; if(cur === "ext" && XS === "ext"){ if(SB()) TT_SBAR.show({n: null, rows: [], note: "내선번호가 잠겼어요"}); drawContacts($("pane")); } }

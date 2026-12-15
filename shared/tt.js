@@ -7,12 +7,39 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.194.4";
+  var VERSION = "2.195.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
   })();
 
+  /* v2.195.0 교실 열쇠: 교실 기기에는 학교 공용 비밀번호 대신 '교실 열쇠'(rk_…)만 둠 — 서버 board/RoomKey.gs.
+     공용 비밀번호가 남아 있으면 업무판에서 교실 열쇠를 한 번 받아 바꿔 넣고, 학교 게시물·전체 알림을 풀 열쇠(sk)만 함께 저장.
+     업무판이 아직 교실 열쇠를 모르면(옛 버전) 지금처럼 두고 하루 뒤 다시 시도. */
+  function roomKey(sv, bd){
+    if(sv && /^rk_/.test(String(sv.pw || "")) && bd && bd.pw && bd.pw !== sv.pw && (!bd.url || bd.url === sv.url)){ bd.url = sv.url; bd.pw = sv.pw; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); }   // 다시 세팅하며 공용 비밀번호가 들어와도 교실 열쇠로
+    var pw = sv && sv.url && sv.pw ? String(sv.pw) : "", url = sv && sv.url;
+    if(!pw || /^rk_/.test(pw) || typeof fetch !== "function" || !window.crypto || !crypto.subtle || navigator.onLine === false) return;
+    try{ var t = +(localStorage.getItem("ttv_rktry") || 0); if(Date.now() - t < 6 * 3600 * 1000) return; localStorage.setItem("ttv_rktry", String(Date.now())); }catch(e){ return; }
+    var E = new TextEncoder();
+    function b64(u8){ var x = ""; for(var i = 0; i < u8.length; i++) x += String.fromCharCode(u8[i]); return btoa(x); }
+    setTimeout(function(){
+      fetch(url, {method: "POST", redirect: "follow", credentials: "omit", cache: "no-store", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "roomkey", pw: pw})})
+        .then(function(r){ return r.json(); }).then(function(j){
+          if(!j || !j.ok || !/^rk_[a-f0-9]{40,}$/.test(String(j.room || ""))) return;
+          return crypto.subtle.importKey("raw", E.encode(("ssamnote-board-post|" + pw).normalize("NFC")), "PBKDF2", false, ["deriveBits"]).then(function(base){
+            return crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: E.encode("ttcp-school-v1"), iterations: 310000}, base, 512);
+          }).then(function(bits){
+            var s2 = JSON.parse(localStorage.getItem("ttv_server") || "null") || {};
+            if(s2.url !== url || s2.pw !== pw || localStorage.getItem("ttv_device") !== "classroom") return;   // 그 사이 다시 연결했으면 손대지 않음
+            localStorage.setItem("ttv_server", JSON.stringify({url: url, pw: j.room, sk: b64(new Uint8Array(bits).slice(0, 32))}));
+            var b2 = JSON.parse(localStorage.getItem("tt_board_v1") || "null") || {};
+            if(!b2.url || b2.url === url){ b2.url = url; b2.pw = j.room; delete b2.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(b2)); }
+            localStorage.removeItem("ttv_rktry");
+          });
+        }).catch(function(){});
+    }, 1500);
+  }
   /* ================= 교실 기기(전자칠판) 보호 =================
      교실 기기로 정한 기기에서는 "수업 시작" 때 받은 자료를 창을 닫거나 20분 동안 쓰지 않으면 지웁니다.
      도구가 자료를 읽기 전에 실행되어야 해서 맨 앞에 둡니다. (자세한 동작은 shared/vault.js) */
@@ -20,7 +47,8 @@ var TT = (function(){
     var dev = null; try{ dev = localStorage.getItem("ttv_device"); }catch(e){}
     if(dev !== "classroom") return null;
     try{ var sv = JSON.parse(localStorage.getItem("ttv_server") || "null"), bd = JSON.parse(localStorage.getItem("tt_board_v1") || "null") || {};   // v2.80.1 교실 기기: 기기 설정 때 넣은 업무판 주소로 이번 주 업무판·교과서 받기도 (예전엔 '업무판 미연결')
-      if(sv && sv.url && sv.pw && (!bd.url || !bd.pw)){ bd.url = sv.url; bd.pw = sv.pw; delete bd.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); } }catch(e){}
+      if(sv && sv.url && sv.pw && (!bd.url || !bd.pw)){ bd.url = sv.url; bd.pw = sv.pw; delete bd.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); }
+      roomKey(sv, bd); }catch(e){}
     var ses = null; try{ ses = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
     if(ses && ses.k && Date.now() - (ses.last || 0) < 20 * 60 * 1000 && !(ses.until && Date.now() > ses.until)){   // v2.10.0: 교시가 끝나도(until) 잠김
       ses.last = Date.now(); try{ sessionStorage.setItem("ttv_session", JSON.stringify(ses)); }catch(e){}

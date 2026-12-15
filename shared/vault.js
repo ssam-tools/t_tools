@@ -126,6 +126,7 @@
     if (m.indexOf('RPIN:') >= 0) return '번호가 맞지 않아요. (남은 기회 ' + m.split('RPIN:')[1].replace(/\D.*$/, '') + '번)';
     if (m.indexOf('RNOUSER') >= 0) return '교실 열기를 설정하지 않은 선생님이에요.';
     if (m === 'B64BAD' || /atob|correctly encoded|InvalidCharacterError/i.test(m)) return '저장된 열쇠 글자가 깨져서 풀지 못했어요. 칠판 연결이면 새 숫자로 다시 연결하고, 숫자 6자리 열기면 내 기기에서 번호를 다시 정해 주세요.';
+    if (m === 'ROOMKEY') return '업무판의 교실 열쇠가 바뀌었어요. 이 기기를 [나만 쓰는 기기로 되돌리기] 한 뒤 공용 비밀번호로 교실 기기를 다시 정해 주세요.';
     if (m === 'TIMEOUT') return '업무판이 너무 오래 답하지 않아요. 잠시 뒤 다시 해 주세요.';
     if (m.indexOf('OperationError') >= 0 || (e && e.name === 'OperationError')) return '열쇠를 풀지 못했어요. 내 기기에서 번호를 다시 정해 주세요.';
     if (m.indexOf('AUTH') >= 0) return '학교 비밀번호가 맞지 않아요.';
@@ -229,7 +230,13 @@
   }
 
   /* ---------- 교실 기기 ---------- */
-  var KEEP = ['tt_board_v1', 'tt_mode'];
+  var KEEP = ['tt_board_v1', 'tt_mode'];   // tt_board_v1: 교실 기기에서는 공용 비밀번호가 아니라 교실 열쇠(rk_…)만 들어 있음 (v2.195.0, shared/tt.js roomKey)
+  /* v2.195.0 교실 기기에서 내 기기로 되돌릴 때: 교실 열쇠는 내 기기에서 쓸 수 없으니 지움(업무판 주소는 남김) */
+  function dropRoomKey() {
+    var s = server(); if (/^rk_/.test(String(s.pw || ''))) LS.set(SRV, JSON.stringify({ url: s.url || '' }));
+    try { var b = JSON.parse(LS.get('tt_board_v1') || 'null'); if (b && /^rk_/.test(String(b.pw || ''))) { delete b.pw; LS.set('tt_board_v1', JSON.stringify(b)); } } catch (e) {}
+    LS.del('ttv_rktry');
+  }
   function wipeLocal() {
     var del = [];
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('tt_') === 0 && KEEP.indexOf(k) < 0) del.push(k); } } catch (e) {}
@@ -239,9 +246,10 @@
 
   /* ---------- 바깥 화면이 부르는 기능 ---------- */
   async function login(o, wantMode) {
-    var s = { url: String(o.url || server().url || '').trim(), pw: String(o.pw || server().pw || '') };
+    var s0 = server(), s = { url: String(o.url || s0.url || '').trim(), pw: String(o.pw || s0.pw || '') };
     if (!URL_RE.test(s.url)) throw new Error('업무판 주소는 https://script.google.com/…/exec 형태여야 해요.');
     if (!s.pw) throw new Error('학교 비밀번호를 넣어 주세요.');
+    if (s0.sk && s.url === s0.url && s.pw === s0.pw) s.sk = s0.sk;   // v2.195.0 교실 열쇠로 바꾼 교실 기기: 학교 게시물 열쇠도 그대로
     LS.set(SRV, JSON.stringify(s));
     var id = String(o.id || '').trim().toLowerCase(), pass = String(o.pass || '');
     if (!/^[a-z0-9_.-]{3,30}$/.test(id)) throw new Error('ID는 영문 소문자·숫자 3~30자로 정해 주세요.');
@@ -303,7 +311,8 @@
   /* v2.83 학교 공통 게시물 열쇠: 공용 비밀번호 → PBKDF2 (한 번 만들면 이 창에서 기억) */
   var schK = null;
   async function schKey() {
-    var pw = server().pw; if (!pw) throw new Error('NOSERVER');
+    var sv = server(), pw = sv.pw; if (!pw) throw new Error('NOSERVER');
+    if (sv.sk && /^rk_/.test(pw)) return { id: 'school', k: sv.sk };            // v2.195.0 교실 기기: 공용 비밀번호 대신 미리 만들어 둔 열쇠
     if (schK && schK.pw === pw) return schK.c;
     var d = await derive('ssamnote-board-post|' + pw, b64(enc.encode('ttcp-school-v1')));
     schK = { pw: pw, c: { id: 'school', k: d.k } }; return schK.c;
@@ -345,10 +354,11 @@
     },
     /* 교실 기기로 정하기(전자칠판). 이 기기의 학생 자료는 지움 */
     setClassroom: function (o) {
-      var s = { url: String(o.url || '').trim(), pw: String(o.pw || '') };
+      var s0 = server(), s = { url: String(o.url || '').trim(), pw: String(o.pw || '') };
       if (!URL_RE.test(s.url)) return { error: '업무판 주소는 https://script.google.com/…/exec 형태여야 해요.' };
       if (!s.pw) return { error: '학교 비밀번호를 넣어 주세요.' };
-      LS.set(SRV, JSON.stringify(s)); LS.del(CFG); LS.del(META); wipeLocal(); LS.set(DEV, 'classroom');
+      if (/^rk_/.test(s.pw)) { if (!(s0.sk && s0.pw === s.pw && s0.url === s.url)) return { error: '학교 공용 비밀번호를 넣어 주세요.' }; s.sk = s0.sk; }   // v2.195.0 교실 열쇠는 그대로 다시 쓸 때만
+      LS.set(SRV, JSON.stringify(s)); LS.del(CFG); LS.del(META); wipeLocal(); LS.set(DEV, 'classroom'); LS.del('ttv_rktry');
       try { var b = JSON.parse(LS.get('tt_board_v1') || 'null') || {}; if (b.url !== s.url || !b.pw) { b.url = s.url; b.pw = s.pw; delete b.hidden; LS.set('tt_board_v1', JSON.stringify(b)); } } catch (e) {}   // v2.80.1 업무판 연결도 함께
       return { ok: true };
     },
@@ -373,7 +383,7 @@
     syncNow: function () { return sync().then(status); },
     /* 이 기기 연결 끊기 (내 기기: 자료는 이 기기에 남음 / 교실 기기: 일반 기기로 되돌림) */
     disconnect: function () {
-      if (mode() === 'classroom') wipeLocal();
+      if (mode() === 'classroom') { wipeLocal(); dropRoomKey(); }
       LS.del(CFG); LS.del(META); LS.del(DEV); keyCache = {}; tell('status'); return { ok: true };
     },
     /* 보관함 지우기 (서버의 내 자료와 ID를 모두 지움) */

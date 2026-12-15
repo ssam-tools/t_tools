@@ -146,7 +146,7 @@
     dlg.showModal(); return dlg;
   }
   function q(s){ return dlg.querySelector(s); }
-  function serverPrefill(){ var s = J(LS("ttv_server")) || {}, b = J(LS("tt_board_v1")) || {}, d = (window.TT_GO_SCHOOLS || {})[""] || ""; return {url: s.url || b.url || d, pw: s.pw || b.pw || ""}; }   // d = 우리 학교 업무판 기본 주소(g/schools.js)
+  function serverPrefill(){ var s = J(LS("ttv_server")) || {}, b = J(LS("tt_board_v1")) || {}, d = (window.TT_GO_SCHOOLS || {})[""] || ""; var pw = s.pw || b.pw || ""; if(/^rk_/.test(pw)) pw = ""; return {url: s.url || b.url || d, pw: pw}; }   // v2.195.0 교실 열쇠는 채워 넣지 않음(다시 정할 때 공용 비밀번호를 넣게)   // d = 우리 학교 업무판 기본 주소(g/schools.js)
   function localData(){ var n = 0; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^tt_(roster|journal|timetable|guide|tardy|notes|record|seat|duty|book|stucard|alltt|staff|calendar)/.test(k || "")) n++; } }catch(e){} return n; }
   function open(want){
     if(typeof want !== "string") want = "";
