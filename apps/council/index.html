@@ -10,10 +10,10 @@
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../assets/ssambi3-192.png">
-<title>심의회 자료 · 쌤 노트</title>
+<title>졸업·진급 자료 · 쌤 노트</title>
 <!--
-  [심의회 자료]
-  나이스 출결상황 파일(XLS data) + 진급·졸업 심의회 한글 양식(.hwpx)을 넣으면 개근·정근·출석 미달을 채운 한글 파일을 만듭니다.
+  [졸업·진급 자료] (v2.191.3까지 이름: 심의회 자료)
+  나이스 출결상황 파일(XLS data) + 졸업·진급 한글 양식(.hwpx)을 넣으면 개근·정근·출석 미달을 채운 한글 파일을 만듭니다.
   · 계산·한글 채우기는 council.js. 화면 틀은 '가산점 계산'과 같습니다.
   · 이 페이지는 외부로 전송하지 않으며, 아무것도 저장하지 않습니다.
 -->
@@ -114,7 +114,7 @@
     .panel.left{overflow:visible}
     #drop span.pc{display:none}
   }
-  /* ── 심의회 자료 전용 (cn 접두) ── */
+  /* ── 졸업·진급 자료 전용 (cn 접두) ── */
   .cnSum{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-content:start;overflow:auto}
   .cnCard{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:#fff}
   .cnCard h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
@@ -141,7 +141,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🎖️ 심의회 자료 <small id="homeChip" hidden></small> <small id="modeChip" hidden></small></h1>
+    <h1>🎖️ 졸업·진급 자료 <small id="homeChip" hidden></small> <small id="modeChip" hidden></small></h1>
   </div>
   <div class="bar">
     <button type="button" class="btn" id="btnPick">📂 파일 선택</button>
@@ -164,7 +164,7 @@
     <input id="file" type="file" accept=".xlsx,.xls,.csv,.txt,.hwpx,.hwp" multiple hidden>
     <div class="slots" id="slots">
       <div class="slot" data-r="att"><span class="st">1</span><div class="tx"><b>출결상황 파일</b><span>필요 (나이스 학생부 · XLS data)</span></div></div>
-      <div class="slot" data-r="tpl"><span class="st">2</span><div class="tx"><b>심의회 양식 파일</b><span>필요 (한글 .hwpx · 진급 또는 졸업)</span></div></div>
+      <div class="slot" data-r="tpl"><span class="st">2</span><div class="tx"><b>졸업·진급 양식 파일</b><span>필요 (한글 .hwpx · 졸업 또는 진급)</span></div></div>
     </div>
     <div class="msg" id="msg"></div>
     <div class="acts">
@@ -191,7 +191,7 @@
   <h2>나이스에서 파일 받는 방법</h2>
   <ol>
     <li><b>출결상황 파일</b> : 나이스 학급담임 - 학생부 - 학교생활기록부 - 학생부 항목별 조회 - 출결상황 - 저장 - XLS data</li>
-    <li><b>심의회 양식 파일</b> : 학교에서 받은 진급(1·2학년) 또는 졸업(3학년) 심의회 자료 한글 파일</li>
+    <li><b>졸업·진급 양식 파일</b> : 학교에서 받은 졸업(3학년) 또는 진급(1·2학년) 자료 한글 파일</li>
   </ol>
   <p class="note" style="margin-top:10px">양식이 옛 한글 파일(.hwp)이면 한글에서 열어 '다른 이름으로 저장 → 한글 문서(*.hwpx)'로 저장해 주세요. 출결 파일이 옛 엑셀(.xls)이면 엑셀에서 .xlsx로 저장해 주세요.</p>
   <div class="dacts"><button type="button" class="btn" data-close>닫기</button></div>
@@ -231,7 +231,7 @@
   if (HOME) chip.textContent = '★ ' + HOME.name; else { chip.textContent = '우리 반 미지정'; chip.className = 'none'; }
 
   const slots = { att: null, tpl: null };
-  const ROLE_TXT = { att: '필요 (나이스 학생부 · XLS data)', tpl: '필요 (한글 .hwpx · 진급 또는 졸업)' };
+  const ROLE_TXT = { att: '필요 (나이스 학생부 · XLS data)', tpl: '필요 (한글 .hwpx · 졸업 또는 진급)' };
   let att = null, tplBuf = null, tplKind = '', res = null, outBlob = null, outName = '', view = 'sum';
 
   function say(box, cls, text) { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = text; box.appendChild(p); }
@@ -252,7 +252,7 @@
         if (/\.hwp$/i.test(f.name)) throw new Error("옛 한글 파일(.hwp)이에요. 한글에서 '다른 이름으로 저장 → 한글 문서(*.hwpx)'로 저장해 올려 주세요.");
         if (/\.hwpx$/i.test(f.name)) {
           const buf = await f.arrayBuffer(), files = await TT.file.unzip(buf), k = C.kindOfFiles(files);
-          if (!k) throw new Error('진급 또는 졸업 심의회 양식이 아니에요. (양식 제목에서 진급·졸업을 찾지 못했어요)');
+          if (!k) throw new Error('졸업 또는 진급 양식이 아니에요. (양식 제목에서 졸업·진급을 찾지 못했어요)');
           slots.tpl = { name: f.name }; tplBuf = buf; tplKind = k; continue;
         }
         const rows = await TT.file.toRows(f, { firstSheet: true });

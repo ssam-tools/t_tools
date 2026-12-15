@@ -26,7 +26,7 @@
     var id = hereId(), m = new Date().getMonth() + 1;
     if(id === "advisor"){ var A = TT.store.get("tt_advisor_v1", null); if(!A || !(A.students || []).length) return {ic: "📥", t: "성적일람표 여기로", s: "나이스 → 성적 → 학급별일람표 엑셀", drop: 1}; }
     if(id === "bonus") return {ic: "📥", t: "파일 3개 여기로", s: "수상경력 · 창체 · 가산점 양식", drop: 1};
-    if(id === "council") return {ic: "📥", t: "파일 2개 여기로", s: "나이스 출결상황 · 심의회 양식", drop: 1};
+    if(id === "council") return {ic: "📥", t: "파일 2개 여기로", s: "나이스 출결상황 · 졸업·진급 양식", drop: 1};
     if(id === "photo") return {ic: "📥", t: "반 사진 여기로", s: "명렬표 순서대로 이름이 붙어요", drop: 1};
     if(!hasRoster() && id !== "roster" && tool("roster")) return {ic: "👥", t: "명렬표부터 넣기", s: "나이스 학생 명단 파일을 여기로 끌어와도 돼요", href: BASE + tool("roster").href};
     if((id === "book" || id === "journal" || id === "timetable") && TT.timetable && TT.timetable.has && !TT.timetable.has() && tool("timetable") && id !== "timetable") return {ic: "🕘", t: "내 시간표 넣기", s: "컴시간 화면을 붙여 넣기", href: BASE + tool("timetable").href};
@@ -328,7 +328,7 @@
     {id: "advisor", re: /일람표|성적\s*일람/, nm: "진학 추천 · 성적 넣기"},
     {id: "group", nm: "모둠 편성 · 성적"},                                // v2.77 모둠 편성 화면에서 던진 일람표는 그 화면으로
     {id: "bonus", re: /수상\s*경력|창의적\s*체험|창체|가산점/, nm: "가산점 계산"},
-    {id: "council", re: /출결\s*상황|심의회/, nm: "심의회 자료"},   // v2.190 출결상황 파일 + 진급·졸업 심의회 양식
+    {id: "council", re: /출결\s*상황|심의회/, nm: "졸업·진급 자료"},   // v2.190 출결상황 파일 + 졸업·진급 양식 (v2.191.4 이름 바꿈, 파일 감지는 양식 제목의 '심의회' 그대로)
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
