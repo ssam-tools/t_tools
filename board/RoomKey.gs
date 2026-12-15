@@ -26,7 +26,8 @@ function rkGate_(req) {
   if (pw.indexOf('rk_') !== 0 || pw === PASSWORD) return;                      // 교실 열쇠가 아니면 원래대로(auth_)
   const k = String(PROPS_.getProperty(RK_PROP_) || '');
   if (!k || pw.length !== k.length || !rkSame_(pw, k)) throw new Error('ROOMKEY');   // 틀린 열쇠: 공용 비밀번호 틀린 횟수에는 넣지 않음(교실 기기 여러 대가 학교 전체를 잠그지 않게)
-  if (RK_DENY_[req.action] || req.admin || req.npw) throw new Error('교실 기기에서는 할 수 없는 일이에요. 내 기기(교무실 PC·휴대폰)에서 해 주세요.');
+  const pair = req.action === 'vreg' && /^pair\d{6}$/.test(String(req.id || ''));   // v2.195.1 칠판 연결(숫자 6자리 우편함)은 교실 기기에서도 만들어야 함
+  if ((RK_DENY_[req.action] && !pair) || req.admin || req.npw) throw new Error('교실 기기에서는 할 수 없는 일이에요. 내 기기(교무실 PC·휴대폰)에서 해 주세요.');
   req.pw = PASSWORD; req.room = true;
 }
 function rkSame_(a, b) { let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
