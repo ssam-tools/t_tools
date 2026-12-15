@@ -5,7 +5,7 @@
    그래야 새로 올린 화면 파일과 예전 공통 파일이 섞여 화면이 비는 일이 없습니다. */
 importScripts('shared/tools.js');
 TT_PACKS.forEach(p => { try { importScripts(p.file); } catch (e) {} });   // 교과 팩 도구도 오프라인 저장
-const CACHE = 'tt-files-v440';
+const CACHE = 'tt-files-v441';
 const CORE = ['./', 'manifest.webmanifest', 'assets/ssambi3-192.png', 'assets/ssambi3-512.png', 'assets/ssambi3-maskable-512.png', 'assets/ssambi3-180.png', 'assets/ssambi3-32.png',
               'shared/look.css', 'shared/tt.css', 'shared/demo.js', 'shared/guides.js', 'shared/focus.js', 'shared/kwbank.js', 'shared/layers.js', 'shared/qevent.js', 'shared/stu.css', 'apps/guide/', 'apps/guide/teacher.html', 'apps/guide/student.html', 'apps/guide/admin.html', 'apps/guide/man.js', 'apps/guide/man.css', 'apps/guide/pages.js', 'apps/guide/intro-teacher.html', 'apps/guide/intro-student.html', 'apps/guide/intro.js', 'apps/guide/intro.css', 'apps/guide/slides.js', 'shared/tt.js', 'shared/tools.js', ...TT_PACKS.map(p => p.file), 'shared/board.js', 'shared/early.js', 'apps/mstudy/', 'apps/kread/', 'shared/mytodo.js', 'shared/mob.js', 'shared/quick.js', 'shared/autostart.js', 'shared/today.js', 'shared/clock.js', 'shared/meal.js', 'shared/vaultui.js', 'shared/vault.js', 'shared/notes.js', 'shared/guidelogic.js', 'shared/attkind.js', 'shared/theme.css', 'shared/calendar.js', 'apps/year/guide.js', 'apps/year/guide.json', 'apps/year/flows.json', 'shared/mathgen.js', 'shared/comci.js', 'shared/ttneis.js', 'shared/autobk.js', 'shared/hwpx.js', 'shared/auto.js', 'shared/fonts.css', 'shared/fill.js', 'shared/libd.js', 'shared/libcache.js', 'shared/vendor/pdfjs/pdf.min.mjs', 'shared/vendor/pdfjs/pdf.worker.min.mjs', 'shared/voice.js', 'shared/mask.js', 'shared/setuk.js', 'shared/neisfill.js', 'shared/helpside.js', 'shared/phrases.js', 'shared/myai.js', 'shared/acts.js', 'shared/ssambi.js', 'shared/ink.js', 'shared/follow.js', 'shared/exam-data.js', 'shared/challenge.js', 'shared/concepts.js', 'shared/worksheet.js', 'shared/sync.html', 'apps/tardy/absence-form.hwpx', 'apps/kread/data.js', 'apps/gym/', 'apps/gym/rooms.js', 'apps/gym/map.js', 'apps/gym/math.js', 'apps/gym/math2.js', 'apps/gym/math3.js', 'apps/gym/math4.js', 'apps/gym/math5.js', 'apps/gym/eng2.js', 'apps/gym/eng3.js', 'apps/gym/more25.js', 'apps/gym/board.html', 'apps/gym/kor.js', 'apps/gym/kor2.js', 'apps/gym/kor3.js', 'apps/gym/kor4.js', 'apps/gym/kor5.js', 'apps/gym/eng.js', 'apps/gym/warm.js', 'apps/gym/sci.js', 'apps/gym/sci2.js', 'apps/gym/soc.js', 'apps/gym/soc2.js', 'apps/gym/coach.js', 'apps/gym/core.js', 'apps/gym/feedback.js', 'apps/gym/his.js', 'apps/gym/vary.js', 'apps/lessonkit/', 'shared/lessonkit.js', 'shared/lessonroad.js', 'shared/mathlab.js', 'shared/mathtools.js', 'apps/mlab/', 'apps/onepage/', 'shared/mathgen.js', 'apps/hmath/', 'apps/hmath/data.js', 'apps/jidang/', 'apps/jidang/subjects.js', 'shared/jdgym.js', 'shared/qr.js', 'shared/clean.js', 'apps/qr/', 'apps/remote/', 'apps/stuprog/', 'apps/sguide/', 'apps/mgen/ans.html', 'shared/peek.js', 'shared/quick.js', 'shared/keys.js', 'shared/joy.js', 'shared/hidden.js', 'shared/sbart.js', 'shared/short.js', 'shared/stage.js', 'shared/yearboard.js', 'shared/sbhome.js', 'shared/sbside.js', 'shared/setpage.js', 'shared/brief.js', 'brief/Brief.gs', 'shared/sbbar.js', 'shared/pocket.js', 'shared/memo.js', 'shared/railct.js', 'shared/me.js', 'shared/v2.css', 'g/schools.js', 'g/sites.js', 'shared/wx.js', 'shared/favs.js', 'shared/talk.js', 'shared/schoolset.js', 'shared/official.js', 'shared/admin.js', 'shared/safe.js', 'shared/clsbook.js', 'shared/clsshare.js', 'shared/cboard.js', 'shared/croom.js', 'shared/lunch.js', 'shared/ciview.js', 'shared/cpost.js', 'apps/room/', 'apps/room/preview.html'];
 // 글꼴 파일(shared/fonts/)은 미리 받지 않고, 그 글꼴을 골라 처음 쓸 때 저장해 둡니다(아래 fetch).
@@ -19,10 +19,21 @@ function addAll(c, list) {
   const next = () => i >= list.length ? null : c.add(new Request(list[i++], { cache: 'no-cache', credentials: 'same-origin' })).catch(() => null).then(next);
   return Promise.all([1, 2, 3, 4, 5, 6].map(next));
 }
+/* v2.194.1 점검 기록: 새 버전으로 바뀌는 순간 첫 화면이 안 뜨는 원인을 찾기 위해, 화면을 열 때의 처리 과정만 짧게 적어 둡니다.
+   주소의 ? 뒤·학생 자료는 적지 않습니다. /__swdiag 주소로만 볼 수 있습니다. */
+const DIAG = [];
+function dlog(s) {
+  try {
+    DIAG.push(new Date().toISOString().slice(5, 23) + ' ' + CACHE + ' ' + s); if (DIAG.length > 60) DIAG.shift();
+    caches.open('tt-diag').then(c => c.put('/__diag/' + CACHE, new Response(DIAG.join('\n')))).catch(() => null);
+  } catch (x) {}
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => addAll(c, Array.from(new Set(FILES)))).then(() => self.skipWaiting()));
+  dlog('install start');
+  e.waitUntil(caches.open(CACHE).then(c => addAll(c, Array.from(new Set(FILES)))).then(() => { dlog('install done, skipWaiting'); return self.skipWaiting(); }));
 });
 self.addEventListener('activate', e => {
+  dlog('activate');
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k !== CACHE && (k.indexOf('tt-files-') === 0 || k.indexOf('teacher-tools-') === 0)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
@@ -77,6 +88,11 @@ function netGetV(cache, k, v) {
 }
 self.addEventListener('fetch', e => {
   const req = e.request;
+  if (/\/__swdiag$/.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.open('tt-diag').then(c => c.keys().then(ks => Promise.all(ks.map(k => c.match(k).then(r => r.text())))))
+      .then(t => new Response(t.join('\n\n') || 'empty', { headers: { 'content-type': 'text/plain; charset=utf-8' } })));
+    return;
+  }
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.indexOf('/downloads/') >= 0) return;            // 큰 실행파일은 그대로 내려받기
   if (/\/version\.json$/.test(new URL(req.url).pathname)) return;               // 새 버전 확인은 늘 인터넷에서 (저장본에 쌓지 않음)
@@ -84,7 +100,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url), url = req.mode === 'navigate' && u.search ? u.origin + u.pathname : req.url;
   // v2.193.1 새 버전이 올라온 직후 예전 저장본이 지워지는 순간에 화면이 '연결할 수 없음'으로 뜨지 않게 — 무슨 일이 있어도 마지막엔 인터넷에서 받기
   //         v2.193.4 인터넷도 안 되면 어느 저장본(새 버전·옛 버전)에서든 찾아서 보여 줌
-  const last = () => fetch(url, { credentials: 'same-origin' }).then(r => r, err => caches.match(url, { ignoreSearch: true }).then(h => h || Promise.reject(err)));
+  const last = () => { if (req.mode === 'navigate') dlog('nav fallback ' + u.pathname); return fetch(url, { credentials: 'same-origin' }).then(r => r, err => { dlog('net err ' + u.pathname + ' ' + err); return caches.match(url, { ignoreSearch: true }).then(h => h || Promise.reject(err)); }); };
   const safe = p => p.then(r => r || last(), last);
   // v2.12.2 버전이 붙은 파일(…js?v=2.12.2)은 저장본을 바로 보여 주고, 뒤에서 새로 받아 둠 → 메뉴를 눌렀을 때 화면이 빨리 뜸
   //         버전이 바뀌면 주소가 달라지므로 새 파일을 받음(예전 파일과 섞이지 않음)
@@ -107,6 +123,12 @@ self.addEventListener('fetch', e => {
         return hit;                                                                // 같은 버전 때 받은 파일 → 바로
       });
     }))));
+    return;
+  }
+  if (req.mode === 'navigate') {
+    const t0 = Date.now(), np = u.pathname; dlog('nav start ' + np);
+    e.respondWith(safe(caches.open(CACHE).then(plain)).then(r => { dlog('nav ok ' + np + ' ' + (Date.now() - t0) + 'ms st=' + r.status + ' type=' + r.type + ' red=' + r.redirected + ' url=' + new URL(r.url || url).pathname); return r; },
+      err => { dlog('nav FAIL ' + np + ' ' + (Date.now() - t0) + 'ms ' + err); throw err; }));
     return;
   }
   e.respondWith(safe(caches.open(CACHE).then(plain)));
