@@ -89,7 +89,7 @@
   var ACC = {spring: ["🌸", "봄 꽃 핀"], summer: ["🕶️", "여름 선글라스"], autumn: ["🍂", "가을 낙엽"], winter: ["🧣", "겨울 목도리"]};
 
   /* ---------- ③ 아껴 준 시간 ---------- */
-  var MIN = {tardy: 10, bonus: 30, advisor: 15, merge: 15, photo: 10, ai: 8, voice: 10, journal: 10, stucard: 5, parent: 5, setup: 10, record: 10, submit: 5, seat: 5, group: 5, mgen: 15, assess: 10, mcheck: 10, duty: 5, year: 5, train: 5, home: 0};   // 첫 화면 내려받기(백업 등)는 셈하지 않음
+  var MIN = {tardy: 10, bonus: 30, council: 30, advisor: 15, merge: 15, photo: 10, ai: 8, voice: 10, journal: 10, stucard: 5, parent: 5, setup: 10, record: 10, submit: 5, seat: 5, group: 5, mgen: 15, assess: 10, mcheck: 10, duty: 5, year: 5, train: 5, home: 0};   // 첫 화면 내려받기(백업 등)는 셈하지 않음
   var PMIN = {tardy: 5, advisor: 10, seat: 5, group: 5, record: 5, mgen: 10, home: 0};
   var lastSave = {};
   function saved(kind, m){

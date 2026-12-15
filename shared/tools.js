@@ -101,6 +101,8 @@ var TT_TOOLS = [
   {id:"tardy",  icon:"🧭", cat:"life", menu:"homeroom", group:"room",  short:"출결", name:"출결·결석계", desc:"무단지각 확인, 결석 사유와 결석신고서(한글 파일·인쇄).", href:"apps/tardy/", ready:true, home:true},
   {id:"parent", icon:"✉️", cat:"life", menu:"homeroom", group:"room",  short:"문자", name:"학부모 문자", desc:"상황별 학부모 안내 문자를 빠르게 만듭니다.", href:"apps/parent/", ready:true},
   {id:"submit", icon:"📦", cat:"life", menu:"homeroom", group:"room",  short:"제출물", name:"제출물 확인", old:"제출물 체크", desc:"동의서·회신·신청서를 학생별로 체크하고 미제출자만 모아 봅니다.", href:"apps/submit/", ready:true},
+  {id:"council", pc:true, icon:"🎖️", cat:"life", menu:"homeroom", group:"room",  short:"심의회", name:"심의회 자료", old:"진급·졸업 심의회", desc:"나이스 출결상황 파일로 진급·졸업 심의회 양식의 개근·정근·출석 미달을 채웁니다.", href:"apps/council/", ready:true, home:true, months:[12,1,2], season:["end"]},
+  {id:"bonus", pc:true,  icon:"🏅", cat:"life", menu:"homeroom", group:"room",  short:"가산점", name:"가산점 계산", old:"가산점 자동 입력", desc:"수상경력·창체 파일을 올리면 가산점 양식을 자동으로 채웁니다.", href:"apps/bonus/", ready:true, home:true, months:[10,11], season:["end"]},
   {id:"duty", icon:"🧹", cat:"life", menu:"homeroom", group:"room",  short:"1인 1역", name:"1인 1역·당번", desc:"역할을 정하면 주마다 학생이 자동으로 돌아갑니다. 전자칠판에 띄워 씁니다.", href:"apps/duty/", ready:true, room:true, home:true, months:[3], season:["start"]},
   {id:"seat", icon:"🪑", cat:"life", menu:"homeroom", group:"room",  short:"자리 배치", name:"자리 배치", desc:"명렬표로 자리표 만들기 · 무작위 · 바꾸기 · 고정 · 학생 쪽에서 보기 · 인쇄 (이 기기에만).", href:"apps/seat/", ready:true, room:true, season:["start"]},
   {id:"room",   icon:"🖥️", cat:"life", menu:"homeroom", group:"room",  short:"우리 반 칠판", name:"우리 반 칠판", desc:"교실 전자칠판에 늘 떠 있는 우리 반 화면(시간표·담당 선생님·급식·행사) · 📋 알림장 · 📢 긴급 전달(전체 화면, 확인됨 알림) · 📌 게시판(PDF A4) · ⏰ 시간 흐름(종례 후 남기 번호·이동 수업) · 칠판 연결·해제.", href:"apps/room/", ready:true, home:true},
@@ -111,7 +113,6 @@ var TT_TOOLS = [
   {id:"counsel",icon:"🗣️", cat:"care", menu:"student", group:"stu",  short:"상담 일지", name:"상담 일지", old:"상담", desc:"어느 반에서나 상담일지 · 후속 확인 (교과 세특 참고로도 모임).", href:"apps/sguide/?tab=counsel", ready:true},
   {id:"advisor", icon:"🎓", cat:"care", menu:"student", group:"stu",  short:"진학 추천", name:"진학 추천", old:"진학", desc:"성적 분석 · 지원 가능 고교 살펴보기 · 가산점 자동 입력.", href:"apps/advisor/", ready:true, home:true, months:[10,11], season:["end"]},
   {id:"record", pc:true, icon:"📑", cat:"care", menu:"student", group:"stu",  short:"생기부", name:"생기부 도우미", desc:"모인 학생 기록을 영역별로 보며 초안 쓰기 · 나이스 글자 수 · 유의 낱말 점검.", href:"apps/record/", ready:true, months:[7,12], season:["end"]},
-  {id:"bonus", pc:true,  icon:"🏅", cat:"care", menu:"student", group:"stu",  short:"가산점", in:"advisor", name:"가산점 계산", old:"가산점 자동 입력", desc:"수상경력·창체 파일을 올리면 가산점 양식을 자동으로 채웁니다.", href:"apps/bonus/", ready:true, home:true, months:[10,11], season:["end"]},
   /* ── 학교 ── (업무판 묶음의 '주간·월간 업무판'은 연결한 학교 업무판 주소로 그립니다) */
   {id:"schoolhub", icon:"🏫", cat:"work", menu:"school", group:"board", short:"업무판", name:"학교 업무판", desc:"주간·월간 업무판 · 연락처(교직원·내선) · 자주 보는 문서(자료실에서 ★)를 한 화면에.", href:"apps/school/", ready:true},
   {id:"year", icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 업무 길잡이(맡은 업무 흐름·인수인계장) · 학사일정 → 첫 화면 달력.", href:"apps/year/", ready:true},

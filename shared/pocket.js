@@ -25,6 +25,7 @@
     var id = hereId(), m = new Date().getMonth() + 1;
     if(id === "advisor"){ var A = TT.store.get("tt_advisor_v1", null); if(!A || !(A.students || []).length) return {ic: "📥", t: "성적일람표 여기로", s: "나이스 → 성적 → 학급별일람표 엑셀", drop: 1}; }
     if(id === "bonus") return {ic: "📥", t: "파일 3개 여기로", s: "수상경력 · 창체 · 가산점 양식", drop: 1};
+    if(id === "council") return {ic: "📥", t: "파일 2개 여기로", s: "나이스 출결상황 · 심의회 양식", drop: 1};
     if(id === "photo") return {ic: "📥", t: "반 사진 여기로", s: "명렬표 순서대로 이름이 붙어요", drop: 1};
     if(!hasRoster() && id !== "roster" && tool("roster")) return {ic: "👥", t: "명렬표부터 넣기", s: "나이스 학생 명단 파일을 여기로 끌어와도 돼요", href: BASE + tool("roster").href};
     if((id === "book" || id === "journal" || id === "timetable") && TT.timetable && TT.timetable.has && !TT.timetable.has() && tool("timetable") && id !== "timetable") return {ic: "🕘", t: "내 시간표 넣기", s: "컴시간 화면을 붙여 넣기", href: BASE + tool("timetable").href};
@@ -323,6 +324,7 @@
     {id: "advisor", re: /일람표|성적\s*일람/, nm: "진학 추천 · 성적 넣기"},
     {id: "group", nm: "모둠 편성 · 성적"},                                // v2.77 모둠 편성 화면에서 던진 일람표는 그 화면으로
     {id: "bonus", re: /수상\s*경력|창의적\s*체험|창체|가산점/, nm: "가산점 계산"},
+    {id: "council", re: /출결\s*상황|심의회/, nm: "심의회 자료"},   // v2.190 출결상황 파일 + 진급·졸업 심의회 양식
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
@@ -341,6 +343,7 @@
       var txt = (rows || []).slice(0, 25).map(function(r){ return (r || []).join(" "); }).join(" ");
       if(/일람표/.test(txt)) return RT("advisor");
       if(/수상\s*경력|수상명|창의적\s*체험|가산점/.test(txt)) return RT("bonus");
+      if(/수업\s*일수/.test(txt) && /결석/.test(txt)) return RT("council");
       if(/성\s*명/.test(txt) && /(성별|생년월일|번호)/.test(txt) && !/점수|원점수|평균/.test(txt)) return RT("roster");
     }catch(e){}
     return null;
@@ -353,6 +356,7 @@
     if(hereId() === "group") R = R.map(function(r){ return r && r.id === "advisor" ? RT("group") : r; });   // v2.77
     var ids = R.map(function(r){ return r ? r.id : ""; }), one = ids.every(function(x){ return x && x === ids[0]; }) ? R[0] : null;
     if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = RT("bonus");   // 가산점 양식은 이름이 제각각
+    if(!one && ids.indexOf("council") >= 0 && L.length <= 2 && L.every(function(f, i){ return ids[i] === "council" || /\.hwpx$/i.test(f.name || ""); })) one = RT("council");   // 심의회 양식(.hwpx)은 이름이 제각각
     if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = RT("merge");   // 모르는 문서 여러 개 → 합치기
     var ibF = L.length === 1 && okRoute(RT("inbox")) && ibox().some(function(x){ return x.kind === "file"; });
     if(hereId() === "ask" && L.length === 1 && /^image\//.test(L[0].type || "")) return send(L, RT("ask"));   // v2.88 부탁함 화면에서 던진 사진은 바로 새 부탁에
@@ -360,7 +364,8 @@
     if(one && okRoute(one) && !askQ && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
     var xl = L.some(function(f){ return /\.(xlsx|xls|csv|html?)$/i.test(f.name || ""); }), pdf = L.some(function(f){ return /\.pdf$/i.test(f.name || ""); }), img = L.some(function(f){ return /^image\//.test(f.type || ""); });
     var cbOk = !!(window.TT_CBOARD && TT_CBOARD.room && TT_CBOARD.room());
-    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, ask: img && L.length === 1, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
+    var hwpx = L.some(function(f){ return /\.hwpx$/i.test(f.name || ""); });
+    var fit = {advisor: xl, bonus: xl, council: xl || hwpx, roster: xl, train: pdf || img, photo: img, ask: img && L.length === 1, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
     var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).sort(function(a, b){ return (b.id === "inbox") - (a.id === "inbox"); }).slice(0, 3);   // 안 낸 파일 취합이 있으면 '제출함에 내기'를 맨 앞에 (한 번 눌러 확인)
     if(okRoute(RT("merge"))) O.push(RT("merge"));
     pend = {files: L, opts: O};
