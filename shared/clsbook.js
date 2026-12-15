@@ -817,6 +817,8 @@
       if(kind === "copy"){ copy(v, "번호를 복사했어요 · 30초 뒤 비워요"); return; }
       var a = document.createElement("a"); a.href = (kind === "sms" ? "sms:" : "tel:") + n; document.body.appendChild(a); a.click(); a.remove();
     },
+    /* v2.191 왼쪽 메뉴 연락처 찾기: 마우스를 올린 한 줄의 번호만 꺼내 보여 줌 (열려 있을 때만 · 저장하지 않음) */
+    peek: function(id){ if(!mem) return ""; var i = String(id).split("\u0001"), x = people().filter(function(y){ return y.key === i[0]; })[0]; if(!x || !x.e) return ""; var v = numOf(x.e, i[1]); if(!digits(v)) return ""; touch(); return fmtPhone(v) || v; },
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};

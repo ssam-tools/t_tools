@@ -9,6 +9,7 @@
   if(!window.TT || window.TT_POCKET) return;
   var BASE = TT.BASE || "./", CRM = !!TT.classroom, DOW = "일월화수목금토";
   if(!CRM && !window.TT_MEMO && !document.querySelector('script[src*="shared/memo.js"]')){ var mms = document.createElement("script"); mms.src = BASE + "shared/memo.js?v=" + (TT.VERSION || ""); mms.onload = function(){ redraw(); }; document.head.appendChild(mms); }   // v2.80 📝 내 메모
+  if(!CRM && !window.TT_RAILCT && !document.querySelector('script[src*="shared/railct.js"]')){ var rcs = document.createElement("script"); rcs.src = BASE + "shared/railct.js?v=" + (TT.VERSION || ""); document.head.appendChild(rcs); }   // v2.191 왼쪽 메뉴 연락처 찾기
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -142,8 +143,9 @@
     if(document.documentElement.hasAttribute("data-stage")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음) · v2.151 PC 넓은 화면은 홈·수업·우리 반·학생·학교·자료실·설정 모두 같게
       last = []; var A = window.TT_SBART, nm0 = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0;
       return '<div class="sbNote sbPk stgPk" data-pkdrop aria-label="쌤비 주머니">'
-        + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 26) : "") + '</span><b>파일 던지기</b><small>끌어다 놓거나 눌러 고르세요<br>쌤비가 알맞은 도구에 넣어요</small></button>'
-        + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "") + "</div>";
+        + '<button type="button" class="pkd pkd1" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 18) : "") + '</span><b>파일 던지기</b><small>끌어다 놓기</small></button>'   // v2.191 한 줄로 (끌어 올 때만 크게) — 아래 연락처 찾기 자리
+        + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "")
+        + '<div class="sbCtfSlot" data-ctslot></div>' + "</div>";
     }
     last = items(tips, opt).slice(0, 6);
     var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip" && x.k !== "memo"; }).length, fz = fat();
@@ -154,9 +156,11 @@
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
       }).join("")
       + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
+      + '<div class="sbCtfSlot" data-ctslot data-pri="8"></div>'
       + "</div>";
   }
   function fit(){
+    if(window.TT_RAILCT) try{ TT_RAILCT.mount(); }catch(e){}   // v2.191 다시 그린 자리에 연락처 찾기 칸 끼우기
     Array.prototype.forEach.call(document.querySelectorAll("#sbRail .sbPk.full"), function(p){
       var box = p.parentNode; if(!box || !box.offsetParent) return;
       var E = Array.prototype.slice.call(p.querySelectorAll("[data-pri]")).sort(function(a, b){ return b.getAttribute("data-pri") - a.getAttribute("data-pri"); });
