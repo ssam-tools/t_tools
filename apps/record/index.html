@@ -12,7 +12,7 @@
   .pstBad{color:var(--danger);font-weight:700}
 </style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://script.google.com https://script.googleusercontent.com https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -315,7 +315,36 @@
   .leaf.rcmPop{animation:rcmPop .9s ease both}
   @keyframes rcmPop{0%{transform:scale(.3) rotate(-30deg);opacity:.2}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:none}}
   @media (prefers-reduced-motion:reduce){.leaf.rcmPop{animation:none}}
+  /* 🗳️ 구글 설문 자동 반영 (rcf 접두 · shared/recform.js) */
+  .rcfBox{cursor:default}.rcfTwo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}.rcfTwo .btn{padding:5px 10px;font-size:12.5px}
+  .rcfFileL{position:relative;font-size:11.5px;color:var(--sub);text-decoration:underline;cursor:pointer;margin-top:2px}
+  .rcfLine{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 10px;font-size:13px;background:#f7fafd}.rcfLine .btn{padding:3px 12px;font-size:12.5px}
+  .rcfWarn{color:#9a6b00}
+  .rcfHost{display:flex;flex-direction:column;gap:8px;min-height:0}
+  .rcfHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rcfHead .btn{padding:4px 10px;font-size:12.5px}.rcfHead b{font-size:14.5px}.rcfHead .muted{font-size:12.5px}.rcfHead .sp{flex:1}
+  .rcfMk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+  .rcfL,.rcfR{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .rcfF{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub)}.rcfF>span,.rcfQh{font-weight:700;color:var(--ink);font-size:12.5px}
+  .rcfF input,.rcfQ{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;color:var(--ink);background:#fff;width:100%;box-sizing:border-box}
+  .rcfF input:focus,.rcfQ:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 2px #dfe9f7}
+  .rcfChips{display:flex;gap:5px;flex-wrap:wrap}.rcfChips .btn{padding:3px 11px;font-size:12.5px;border-radius:999px}.rcfChips .btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .rcfGo{display:flex;align-items:center;gap:8px;justify-content:space-between}.rcfGo .muted{font-size:12px}
+  .rcfQr{display:flex;gap:16px;align-items:flex-start}
+  .rcfQi{flex:none;width:224px;height:224px;border:1px solid var(--line);border-radius:14px;padding:6px;background:#fff;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+  .rcfQi svg{width:100%;height:100%}.rcfQi.big{width:min(420px,60vh);height:min(420px,60vh);cursor:zoom-out}
+  .rcfQt{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.rcfUrl{font-size:18px;font-weight:800;margin:0;word-break:break-all}
+  .rcfSteps{margin:0 0 0 18px;padding:0;font-size:13px;line-height:1.6}.rcfQt .muted{font-size:12.5px;margin:0}
+  .rcfList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .rcfList li{display:flex;align-items:center;gap:6px;border:1px solid #eef1f4;border-radius:10px;padding:6px 8px}.rcfList .btn{padding:3px 10px;font-size:12.5px}
+  .rcfT{flex:1;min-width:0;display:flex;flex-direction:column}.rcfT b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcfT small{font-size:12px}
+  .rcfChk,.rcfChip{background:var(--star-soft);border-color:#e0a100;color:#6b4e00;font-weight:700}
+  .rcfShare{border:1px solid #e0a100;background:var(--star-soft);border-radius:10px;padding:8px 10px;font-size:13px}.rcfShare p{margin:4px 0 0}
+  .rcfMail{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rcfMail code{background:#fff;border-radius:6px;padding:2px 6px}.rcfMail .btn{padding:2px 10px;font-size:12px}
+  .rcfTip{font-size:12px;margin:0}.rcfEmpty{text-align:center;color:var(--sub);font-size:13.5px;padding:24px 0;display:flex;flex-direction:column;gap:10px;align-items:center}
   @media (max-width:700px){
+    .rcfMk{grid-template-columns:1fr}.rcfQr{flex-direction:column;align-items:center}.rcfQi{width:200px;height:200px}
+    .rcfF input,.rcfQ{font-size:16px}.rcfChips .btn,.rcfList .btn,.rcfHead .btn,.rcfTwo .btn,.rcfLine .btn{min-height:44px}
+    .rcfList li{flex-wrap:wrap}.rcfT{flex-basis:100%}
     .rcmIn{grid-template-columns:1fr}.rcmBox{min-height:64px;flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:10px 12px}
     .rcmTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.rcmTiles b{font-size:17px}
     .rcmGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.rcmGrid button{min-height:52px}
@@ -375,7 +404,7 @@
     <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="기본 문장과 내 문장 · 빈칸을 채워 넣기">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="낱말·문장을 AI로 다듬고 점검">✨ AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
   </section>
   <section class="col xcol" id="treeCol" aria-label="학급 기록 나무">
-    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn" id="rcmGo" title="기록 모으기 양식·채점표·설문 응답을 학생 근거로 한 번에 넣기">📥 가져오기</button><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
+    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn rcfChip" id="rcfChip" hidden title="명렬표에 없는 번호 등 확인이 필요한 설문 응답">🗳️ 확인 0</button><button type="button" class="btn" id="rcmGo" title="기록 모으기 양식·채점표·구글 설문을 학생 근거로 한 번에 넣기">📥 가져오기</button><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
     <div class="tsum" id="tsum"></div>
     <div class="tree"><div class="crown" id="crown"></div><div class="trunk"></div><div class="soil"></div></div>
     <div class="legend"><span><i class="leaf"></i>아직</span><span><i class="leaf y"></i>새잎</span><span><i class="leaf g"></i>준비됨</span><span><i class="leaf ok"></i>확정 열매</span></div>
@@ -406,6 +435,8 @@
 <script src="../../shared/notes.js"></script>
 <script src="../../shared/acts.js"></script>
 <script src="../../shared/recimp.js"></script>
+<script src="../../shared/qr.js"></script>
+<script src="../../shared/recform.js"></script>
 <script>
 (function(){
   "use strict";
@@ -654,7 +685,7 @@
   /* 📥 기록 가져오기 (shared/recimp.js): 넣은 묶음은 새잎으로 돋고, 토스트의 [되돌리기]로 한 번에 지울 수 있어요 */
   function impOpen(){
     if(!cls){ TT.ui.toast("먼저 반을 골라 주세요."); return; }
-    TTRecImp.open({cls: cls, area: area, onDone: function(res){
+    TTRecImp.open({cls: cls, area: area, onRfChange: rfChip, onSync: function(force){ return rfSync(true); }, onDone: function(res){
       setTab("gather"); drawList(); drawRecs();
       var mine = {}; stus().forEach(function(s, i){ if(res.keys[stuKey(s)]) mine[i] = 1; });
       $("crown").querySelectorAll(".leaf").forEach(function(b, j){ if(mine[b.dataset.i]){ b.classList.add("rcmPop"); b.style.animationDelay = (j % 12) * 40 + "ms"; } });
@@ -663,6 +694,23 @@
   }
   $("rcmGo").onclick = impOpen;
   if(TT.classroom) $("rcmGo").hidden = true;
+  /* 🗳️ 구글 설문 자동 반영 (shared/recform.js): 생기부 도우미를 열 때·이 창으로 돌아올 때(2분에 한 번까지) 새 응답만 받아 🙋 자기평가로 바로 넣음 */
+  function rfChip(){ var c = window.TTRecForm ? TTRecForm.pending() : 0, b = $("rcfChip"); b.hidden = !c || !!TT.classroom; b.textContent = "🗳️ 확인 " + c; }
+  function rfPop(keys){
+    var mine = {}; stus().forEach(function(s, i){ if(keys[stuKey(s)]) mine[i] = 1; });
+    $("crown").querySelectorAll(".leaf").forEach(function(b, j){ if(mine[b.dataset.i]){ b.classList.add("rcmPop"); b.style.animationDelay = (j % 12) * 40 + "ms"; } });
+  }
+  function rfSync(force){
+    if(!window.TTRecForm || TT.classroom) return Promise.resolve();
+    return TTRecForm.sync({cls: cls, force: !!force}).then(function(r){
+      rfChip();
+      if(r && r.n){ drawAll(); rfPop(r.res.keys); TT.ui.toast("🗳️ 설문 새 응답 " + r.n + "건이 🙋 자기평가로 들어왔어요" + (r.chk ? " · 확인 " + r.chk + "건" : ""), function(){ var n = TTRecForm.undo(r.res); drawAll(); TT.ui.toast("설문으로 들어온 기록 " + n + "건을 지웠어요."); }, "되돌리기", 8000); }
+      else if(force && r && r.err) TT.ui.toast(r.err);
+      else if(force) TT.ui.toast(r && r.chk ? "새 응답은 없어요 · 확인할 응답 " + r.chk + "건" : "새 응답이 없어요.");
+    });
+  }
+  $("rcfChip").onclick = function(){ if(!cls){ TT.ui.toast("먼저 반을 골라 주세요."); return; } TTRecImp.open({cls: cls, area: area, mode: "list", onRfChange: rfChip, onSync: function(){ return rfSync(true); }, onDone: function(res){ drawAll(); rfPop(res.keys); rfChip(); TT.ui.toast("새잎 " + res.n + "장이 돋았어요.", function(){ var n = TTRecImp.undo(res.imp); drawAll(); TT.ui.toast("가져온 기록 " + n + "건을 지웠어요."); }, "되돌리기", 8000); }}); };
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && cls) rfSync(false); });
   function korDay(s){ var a = s.split("-"); return (+a[1]) + "월 " + (+a[2]) + "일"; }
   /* ---------- 나이스 입력 진행 (마감 화면) ----------
      학생·영역마다 상태: 나이스 ✓(나이스에서 받은 글과 초안이 같음) · 넣음(파일/붙여넣기로 보냄, 아직 확인 전) · 다름 ⚠(보낸/확인한 뒤 글을 고침).
@@ -1247,7 +1295,7 @@
     startScreen(!c); if(!c) return;
     if(wantTab){ var wt = wantTab; wantTab = ""; var du = D.due; if(wt === "due" && du && du.area && du.area !== area){ area = du.area; drawAreas(); } setTab(wt); }
     if(wantK){ var i = c.students.findIndex(function(x){ return N.key(c, x) === wantK; }); if(i >= 0) sel = i; wantK = ""; }
-    drawAll();
+    drawAll(); rfChip(); setTimeout(function(){ rfSync(false); }, 600);
     if(nzAuto){ nzAuto = null; history.replaceState(null, "", location.pathname); nzOpen(); } });
   var fx = SK.fixedNote(); if(fx) TT.ui.toast("글자 수 기본값을 바꿨어요: " + fx);
 })();

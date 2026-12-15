@@ -186,6 +186,7 @@
       if(it.act) r.act = it.act;
       if(it.self) r.self = 1;
       if(it.ref) r.ref = 1;
+      if(it.rf) r.rf = it.rf;                                   // 🗳️ 구글 설문 자동 반영 묶음(shared/recform.js)
       d.recs.push(r); n++; keys[it.k] = (keys[it.k] || 0) + 1;
     });
     if(!n) return null;
@@ -233,7 +234,9 @@
   function open(o){
     if(TT.classroom) return;
     var N = TT.notes, AREAS = N.AREAS, cls = o.cls, base = o.base || "../../";
-    var S = {P: null, R: null, err: "", area: o.area || "subj", src: "담임 관찰", view: null, page: 0, rpage: 0, help: false, name: ""};
+    var S = {P: null, R: null, err: "", area: o.area || "subj", src: "담임 관찰", view: null, page: 0, rpage: 0, help: false, name: "", mode: o.mode || null, fix: null};
+    var RF = window.TTRecForm, rfx = {cls: cls, area: S.area, mode: o.mode, back: function(){ S.mode = null; draw(); }, onChange: o.onRfChange, onSync: o.onSync,
+      loadRows: function(rows, name, sv){ S.mode = null; S.fix = sv || null; if(sv && sv.area) S.area = sv.area; load(rows, name); }};
     var d = document.createElement("dialog"); d.className = "pk rcmW"; d.setAttribute("aria-label", "기록 가져오기"); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
     function have(k){ return N.list(k); }
@@ -244,7 +247,7 @@
     }
     function load(rows, name){
       S.err = ""; S.busy = ""; S.view = null; S.page = 0;
-      try{ S.P = parse(rows); S.name = name || ""; if(S.P.kind === "survey") S.area = o.area || "subj"; rerun(); }
+      try{ S.P = parse(rows); if(S.fix && RF) RF._t.fixCols(S.P, S.fix); S.name = name || ""; if(S.P.kind === "survey" && !S.fix) S.area = o.area || "subj"; rerun(); }
       catch(e){ S.P = null; S.R = null; S.err = e.userMsg || e.message || "읽지 못했어요."; }
       draw();
     }
@@ -313,7 +316,7 @@
       return '<div class="rcmHelp"><h3>이렇게 넣어요</h3><ol>'
         + "<li><b>기록 모으기 양식</b>(⬇ 빈 양식 받기)에 번호·날짜·영역·활동명·관찰 내용·출처를 적어 넣어요. 이름은 적지 않아도 돼요.</li>"
         + "<li>쓰던 <b>활동지·채점표·나이스 누가기록</b> 표는 그대로 넣거나, 표를 골라 복사해 [표 붙여넣기]에 Ctrl+V 해요. 열 이름이 다르면 위 칩에서 바꿔요.</li>"
-        + "<li><b>학생 설문</b>: 아래 스크립트를 script.google.com에 붙여 넣고 makeSurvey를 한 번 실행하면 학번만 받는 설문과 응답 시트가 생겨요. 응답 시트를 xlsx로 내려받아 넣어요.</li>"
+        + "<li><b>학생 설문</b>: [✨ 설문 만들기]를 누르면 학번만 받는 구글 설문과 QR이 바로 생겨요. 이미 만든 설문은 [🔗 시트 연결]로 응답 시트를 한 번만 이어 두면 돼요. 그다음부터는 생기부 도우미를 열 때마다 새 응답이 저절로 들어와요(학교 업무판 필요).</li>"
         + "<li>학생 설문은 <b>🙋 자기평가</b>로 들어가요. 수업에서 본 것과 맞는지 보고 근거 목록에서 [✔ 확인함]을 눌러야 준비 신호등·초안에 쓰여요.</li></ol>"
         + '<p class="muted">🔒 설문은 이메일 수집을 끄고, 응답 시트를 내려받은 뒤 구글 드라이브의 응답은 지워 주세요. 넣은 파일은 이 기기 안에서만 읽고 저장하지 않아요.</p>'
         + '<div class="row"><a class="btn" href="' + base + GS + '" download="student_survey_form.gs">⬇ 설문 만들기 스크립트</a><button type="button" class="btn" data-help>돌아가기</button></div></div>';
@@ -321,25 +324,28 @@
     function draw(){
       var h = '<form method="dialog"><div class="rcmTop"><h2>📥 기록 가져오기 <small class="muted">' + esc(cls ? cls.name : "") + (S.name ? " · " + esc(S.name.slice(0, 30)) : "") + '</small></h2><span class="sp"></span><button type="button" class="btn rcmQ" data-help aria-label="도움말" title="도움말">?</button></div>';
       if(S.help) h += helpView();
+      else if(S.mode && RF) h += '<div class="rcfHost" id="rcfHost"></div>';
       else if(!S.R){
         h += '<p class="muted" style="margin:0">손에 있는 자료를 넣으면 학생마다 근거로 쌓여요. 번호(또는 학번)만 있으면 되고, 열 맞추기·같은 기록 걸러내기는 쌤 노트가 해요.</p>'
           + '<div class="rcmIn" id="rcmDrop">'
           + '<label class="rcmBox"><span class="ic">📂</span><b>파일 고르기</b><small>기록 모으기 양식 · 채점표 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv,.xls,.html,.htm,.txt"></label>'
           + '<label class="rcmBox rcmPaste"><span class="ic">📋</span><b>표 붙여넣기</b><small>엑셀·구글 시트·나이스 화면에서 복사</small><textarea id="rcmP" aria-label="표 붙여넣기" placeholder="여기를 누르고 Ctrl+V"></textarea></label>'
-          + '<label class="rcmBox"><span class="ic">🗳️</span><b>설문 응답</b><small>구글 설문 응답 시트 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv"></label></div>'
+          + (RF ? RF.box() : '<label class="rcmBox"><span class="ic">🗳️</span><b>설문 응답</b><small>구글 설문 응답 시트 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv"></label>') + "</div>"
           + '<p class="rcmDropTip muted">파일을 이 창으로 끌어 놓아도 돼요.</p>'
           + (S.busy ? '<p class="muted" role="status">' + esc(S.busy.slice(0, 30)) + " 읽는 중…</p>" : "")
           + (S.err ? '<p class="err" role="alert">' + esc(S.err) + "</p>" : "")
-          + '<div class="row"><a class="btn" href="' + base + FORM + '" download="saenggibu_record_form.xlsx">⬇ 빈 양식 받기</a><span class="muted">이름 대신 번호만 · 예시 줄은 지우지 않아도 들어가지 않아요</span></div>';
+          + '<div class="row"><a class="btn" href="' + base + FORM + '" download="saenggibu_record_form.xlsx">⬇ 빈 양식 받기</a><span class="muted">이름 대신 번호만 · 예시 줄은 지우지 않아도 들어가지 않아요</span></div>'
+          + (RF ? RF.line() : "");
       } else {
         var c = counts();
         h += chips() + tiles(c) + (!S.R.items.length ? '<p class="muted rcmNote">가져올 줄을 찾지 못했어요. 위 칩에서 번호·관찰 칸이 맞는지 봐 주세요.</p>' : S.view ? rowsView() : grid());
         var sk = S.R.skip; if(sk.ex) h += '<p class="muted rcmNote">예시 줄 ' + sk.ex + "개는 넣지 않았어요.</p>";
       }
       var c2 = S.R ? counts() : null;
-      h += '<div class="acts"><span class="muted">🔒 파일은 이 기기 안에서만 읽고 저장하지 않아요</span><span class="r">' + (S.R ? '<button type="button" class="btn" data-reset>다른 자료</button>' : "") + '<button type="submit" class="btn">닫기</button>'
+      h += '<div class="acts"><span class="muted">' + (S.mode && !S.help ? "🔒 학생 이름·이메일은 받지 않아요 · 응답은 🙋 자기평가로 들어가요" : "🔒 파일은 이 기기 안에서만 읽고 저장하지 않아요") + '</span><span class="r">' + (S.R ? '<button type="button" class="btn" data-reset>다른 자료</button>' : "") + '<button type="submit" class="btn">닫기</button>'
         + (S.R ? '<button type="button" class="btn primary" data-go' + (c2.on ? "" : " disabled") + ">🌱 " + c2.on + "건 가져오기</button>" : "") + "</span></div></form>";
       d.innerHTML = h; wire();
+      var host = d.querySelector("#rcfHost"); if(host){ rfx.state = rfx.state || {mode: S.mode}; rfx.state.mode = rfx.state.mode || S.mode; RF.mount(host, rfx); }
     }
     function wire(){
       d.querySelectorAll("[data-f]").forEach(function(i){ i.onchange = function(){ fromFile(i.files[0]); }; });
@@ -359,7 +365,8 @@
       });
     }
     d.addEventListener("click", function(e){
-      var b = e.target.closest("button,[data-on]"); if(!b || !d.contains(b)) return;
+      var b = e.target.closest("button,[data-on]"); if(!b || !d.contains(b) || b.closest("#rcfHost")) return;
+      if(b.dataset.rcf && RF){ S.mode = b.dataset.rcf; rfx.state = null; rfx.mode = S.mode; draw(); return; }
       if(b.hasAttribute("data-help")){ S.help = !S.help; draw(); return; }
       if(b.hasAttribute("data-reset")){ S.P = S.R = null; S.view = null; S.name = ""; draw(); return; }
       if(b.dataset.k){ S.view = b.dataset.k; S.rpage = 0; draw(); return; }
