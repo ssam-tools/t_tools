@@ -1766,7 +1766,7 @@ button.tx{cursor:pointer}button.tx:hover b{color:var(--t-accent)}
 .stgMain>.stgB,.stgMain>.stgW{min-height:0}
 @media (min-width:1280px) and (max-height:820px){.stgBh h2{font-size:19px}.stgStep{padding:10px 2px}.stgStep .tx small{-webkit-line-clamp:2}}
 @media (min-width:1280px) and (max-height:820px){   /* v2.193 노트북(768 높이): 브리핑 칸 안에 스크롤이 생기지 않게 — 쌤비 그림·간격을 줄이고 팁은 한 줄로 */
-  .stgB .stgBh{grid-template-columns:56px minmax(0,1fr);gap:12px;min-height:0;padding:2px 4px}.stgB .stgBh .owl,.stgB .stgBh .owl svg{width:56px;height:56px}
+  .stgB .stgBh{grid-template-columns:56px minmax(0,1fr);gap:12px;min-height:64px;flex:none;padding:4px 8px 4px 4px}.stgB .stgBh .owl,.stgB .stgBh .owl svg{width:56px;height:56px}
   .stgB .stgSub{margin-top:6px;font-size:13.5px}.stgB .stgStep{padding:7px 2px}.stgB .stgNo{margin-top:6px}.stgB .stgTip{margin-top:8px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.stgB .stgTip p{margin:0;min-width:0;flex:1 1 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stgB .stgTip .stgAct{flex-basis:100%;margin-top:4px}.stgB .stgShort{margin-top:8px}.stgB .stgMiss{padding-top:8px}
 }
 /* 시간표: [내 수업|반별] 탭 + 드롭다운 */
