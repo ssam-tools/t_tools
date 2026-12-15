@@ -84,7 +84,7 @@ var TT_TOOLS = [
   /* ── 수업 · 수업하기 ── */
   {id:"timetable",icon:"🕘", cat:"teach", menu:"class", group:"teach", short:"내 시간표", name:"내 시간표", desc:"컴시간 시간표를 붙여 넣으면 오늘 수업·수업 기록에 쓰입니다. 수업 교체는 그 주에만 반영.", href:"apps/timetable/", ready:true, room:true, season:["start"]},
   {id:"book", pc:true,   icon:"📘", cat:"teach", menu:"class", group:"teach", short:"교과서", name:"교과서 띄우기", old:"교과서·수업 모드", desc:"▶ 수업 모드: ① 교과서 ② 개념 정리 ③ 교과서 문제(타이머) ④ 도전 문제 → [오늘 수업 끝] 한 번으로 진도 저장 · 반마다 지난 쪽에서 · 진도표.", href:"apps/book/", ready:true, room:true},
-  {id:"onepage", pc:true, icon:"📄", cat:"teach", menu:"class", group:"teach", short:"한 장 수업", name:"한 장 수업", desc:"교과서 없이 한 시간 수업을 한 장에: 작은 흐름(왼쪽·위) + 넓은 내용 칸 · 발문·영상·PDF·칠판·실험실·타이머·뽑기를 바로 · 💬 학생 의견판(QR) · 넣고 빼고 옮기기 자유롭게.", href:"apps/onepage/", ready:true, room:true},
+  {id:"onepage", pc:true, icon:"📄", cat:"teach", menu:"class", group:"teach", short:"한 장 수업", name:"한 장 수업", desc:"교과서 없이 한 시간 수업을 한 장에: 위쪽 작은 흐름 띠 + 넓은 내용 칸 · 발문·영상·PDF·칠판·실험실·타이머·뽑기를 바로 · 💬 학생 의견판(QR) · 넣고 빼고 옮기기 자유롭게.", href:"apps/onepage/", ready:true, room:true},
   {id:"remote", icon:"📱", cat:"teach", menu:"class", group:"teach", noRail:true, short:"리모컨", name:"수업 리모컨", desc:"휴대폰으로 교실 화면의 교과서를 넘기고 확대·단계·타이머·번호 뽑기·목표 띄우기 (보관함 연결 필요).", href:"apps/remote/", ready:true},
   {id:"journal",icon:"📒", cat:"teach", menu:"class", group:"teach", short:"수업 기록", name:"수업 기록", old:"수업 기록장", desc:"수업 진도와 학생 활동을 반별로 기록합니다.", href:"apps/journal/", ready:true, room:true},
   {id:"ci",           icon:"👩‍🏫", cat:"teach", menu:"class", group:"teach", short:"학급 정보", name:"학급 정보", desc:"수업 들어가는 반의 자리·명렬표·지금 자리에 없는 학생을 담임에게 묻지 않고 봐요 — 담임이 열어 둔 반만, 오늘 수업 끝까지(링크 없이 자동).", href:"apps/classinfo/", ready:true},

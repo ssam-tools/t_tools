@@ -20,62 +20,47 @@
 <title>한 장 수업 · 쌤 노트</title>
 <!--
   📄 한 장 수업 (PLAN_한장수업 1~4단계, v2.192.0)
-  · 교과서 없이 한 시간 수업을 한 장에: 왼쪽(또는 위) 작은 흐름 + 넓은 내용 칸 + 필요할 때 💬 학생 의견 칸
+  · 교과서 없이 한 시간 수업을 한 장에: 위쪽 작은 흐름 띠 + 넓은 내용 칸 + 필요할 때 💬 학생 의견 칸 (v2.192.1 흐름은 위쪽 띠 하나로)
   · 흐름은 형식 없이 자유롭게 넣고 빼고 옮기기(✥ 누르고 자리 누르기 · 끌어서 옮기기)
   · 이 기기에 저장(tt_onepage_v1 · 금고 켜면 다른 기기와 맞춤). PDF 파일은 이 기기 안(IndexedDB)에만
   · 의견판은 업무판의 간단 설문(한 줄 글)을 그대로 써요. 이름은 받지 않아요
   jidangmath가 Claude와 함께 제작
 -->
 <style>
-  main{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;padding:10px!important;min-height:0}
-  main.op1top{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  main.op1dock{grid-template-columns:250px minmax(0,1fr) 320px}
-  main.op1top.op1dock{grid-template-columns:minmax(0,1fr) 320px}
-  main.op1top.op1dock .op1flow{grid-column:1 / -1}
+  main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;padding:10px!important;min-height:0}
+  main.op1dock{grid-template-columns:minmax(0,1fr) 320px}
+  .op1flow{grid-column:1 / -1}
   .op1dockp[hidden]{display:none!important}
   .op1flow,.op1stage,.op1dockp{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0}
 
-  /* ── 흐름(왼쪽) ── */
-  .op1flow{display:flex;flex-direction:column;padding:10px;gap:6px}
-  .op1fh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
-  .op1fh small{color:var(--sub);font-weight:700}
-  .op1bar{height:5px;border-radius:5px;background:#e4eaf0;overflow:hidden;flex:none}
+  /* ── 흐름(위쪽 띠) ── */
+  .op1flow{display:flex;align-items:stretch;padding:6px;gap:6px;height:64px}
+  .op1cnt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:52px;font-weight:800;font-size:13px;color:var(--sub)}
+  .op1bar{width:100%;height:5px;border-radius:5px;background:#e4eaf0;overflow:hidden}
   .op1bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
-  .op1list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:3px}
-  .op1row{display:flex;align-items:center;gap:6px;height:36px;flex:none;padding:0 4px 0 6px;border-radius:10px;border:1.5px solid transparent;cursor:pointer;font-size:14px}
-  .op1row:hover{background:#f3f6f9}
+  .op1list{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden}
+  .op1row{display:flex;flex-direction:column;justify-content:center;gap:1px;flex:none;min-width:110px;max-width:170px;padding:3px 6px;border-radius:10px;border:1.5px solid var(--line);background:#f6f8fb;cursor:pointer}
+  .op1row:hover{background:#eef2f6}
   .op1row[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
-  .op1row.done .op1t{color:var(--sub)}
-  .op1no{width:22px;height:22px;border-radius:50%;background:#e4eaf0;color:var(--sub);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
-  .op1row[aria-current=true] .op1no{background:var(--accent);color:#fff}
-  .op1row.done .op1no{background:var(--ok-soft);color:var(--ok)}
-  .op1t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .op1x{border:0;background:none;cursor:pointer;color:var(--sub);font-size:13px;width:24px;height:26px;border-radius:7px;flex:none;padding:0}
-  .op1x:hover{background:#e4eaf0;color:var(--ink)}
+  .op1row .top{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--sub)}
+  .op1row .top b{font-weight:800}
+  .op1row .top .sp{flex:1}
+  .op1row.done{opacity:.7}
+  .op1row.done .top b{color:var(--ok)}
+  .op1t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .op1x{border:0;background:none;cursor:pointer;color:var(--sub);font-size:11px;width:20px;height:20px;border-radius:6px;flex:none;padding:0}
+  .op1x:hover{background:#dde4ec;color:var(--ink)}
   .op1x.del:hover{color:var(--danger)}
   .op1picking .op1row{border-style:dashed;border-color:#b8c6d6}
   .op1picking .op1row.op1src{border-color:var(--star);background:var(--star-soft);border-style:solid}
-  .op1drop{box-shadow:inset 0 3px 0 var(--accent)}
-  .op1add{display:flex;flex-direction:column;gap:5px;flex:none;border-top:1px solid var(--line);padding-top:8px}
+  .op1drop{box-shadow:inset 3px 0 0 var(--accent)}
+  .op1side{flex:none;align-self:center;padding:5px 9px;font-size:13px}
+  .op1add{flex:none;width:270px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:1px solid var(--line);padding-left:8px}
   .op1add .r{display:flex;gap:5px}
-  .op1add input{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px}
-  .op1add .seg button{font-size:12px;padding:4px 8px}
+  .op1add input{flex:1;min-width:0;font:inherit;font-size:14px;padding:5px 9px;border:1.5px solid var(--line);border-radius:10px}
+  .op1add .btn{padding:5px 10px}
+  .op1add .seg button{font-size:12px;padding:2px 8px}
   .op1hint{font-size:12px;color:var(--sub)}
-
-  /* ── 흐름(위 띠) ── */
-  main.op1top .op1flow{flex-direction:row;align-items:stretch;padding:6px;gap:6px;height:64px}
-  main.op1top .op1list{flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:5px}
-  main.op1top .op1row{flex-direction:column;align-items:stretch;justify-content:center;gap:1px;height:auto;min-width:110px;max-width:170px;padding:3px 6px;background:#f6f8fb;border-color:var(--line)}
-  main.op1top .op1row[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
-  main.op1top .op1row .top{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--sub)}
-  main.op1top .op1row .top b{font-weight:800}
-  main.op1top .op1row .top .sp{flex:1}
-  main.op1top .op1x{width:20px;height:20px;font-size:11px}
-  main.op1top .op1t{font-size:13px;font-weight:700}
-  main.op1top .op1fh,main.op1top .op1bar{display:none}
-  main.op1top .op1add{border-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:8px;width:270px;justify-content:center}
-  main.op1top .op1add .op1hint{display:none}
-  .op1cancel{flex:none;align-self:center}
 
   /* ── 가운데 내용 ── */
   .op1stage{display:flex;flex-direction:column;padding:12px 14px;gap:10px;min-width:0}
@@ -143,10 +128,10 @@
 
   @media (max-width:800px){
     body{height:auto!important;overflow:auto!important}
-    main,main.op1dock,main.op1top,main.op1top.op1dock{grid-template-columns:1fr;grid-template-rows:none}
-    .op1flow{max-height:none}
-    main.op1top .op1flow{height:auto;flex-direction:column}
-    main.op1top .op1add{width:auto;border-left:0;padding-left:0}
+    main,main.op1dock{grid-template-columns:1fr;grid-template-rows:none}
+    .op1flow{height:auto;flex-wrap:wrap}
+    .op1list{flex-basis:100%;order:2;padding-bottom:2px}
+    .op1add{width:auto;flex:1;border-left:0;padding-left:0;order:3}
     .op1stage{min-height:70vh}
     .op1opv{grid-template-columns:1fr}
     .op1dockp{min-height:50vh}
@@ -159,7 +144,6 @@
   <div class="bar">
     <select id="op1board" aria-label="차시 고르기" title="차시 고르기"></select>
     <button class="btn" type="button" id="op1boardMenu" title="차시 새로 만들기·복사·이름 바꾸기·빼기">차시 ▾</button>
-    <div class="seg" role="group" aria-label="흐름 위치"><button type="button" data-side="left">흐름: 왼쪽</button><button type="button" data-side="top">위</button></div>
     <button class="btn" type="button" id="op1dockBtn" aria-pressed="false" title="학생 의견 칸 열기·닫기">💬 학생 의견<span class="n" id="op1dockN" hidden>0</span></button>
     <span class="op1clock" id="op1clock"></span>
   </div>
@@ -169,7 +153,7 @@
   <section class="op1stage" id="op1stage"></section>
   <aside class="op1dockp" id="op1dock" hidden></aside>
 </main>
-<footer><span>← → 또는 발표용 리모컨으로 다음 활동 · ✥ 누르고 자리를 누르면 옮겨요</span><span class="priv">🔒 이 기기에 저장 · 의견판은 이름을 받지 않아요</span></footer>
+<footer><span>← → 또는 발표용 리모컨으로 다음 활동 · ✥ 누르고 다른 칸을 누르면 그 자리로 옮겨요</span><span class="priv">🔒 이 기기에 저장 · 의견판은 이름을 받지 않아요</span></footer>
 <dialog class="op1dlg" id="op1dlg"></dialog>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
@@ -205,8 +189,8 @@
     ]};
   }
   var S = TT.store.get(KEY, null);
-  if(!S || !Array.isArray(S.boards) || !S.boards.length) S = {boards: [sample()], b: 0, side: "left", dock: false};
-  S.b = Math.max(0, Math.min(S.b || 0, S.boards.length - 1));
+  if(!S || !Array.isArray(S.boards) || !S.boards.length) S = {boards: [sample()], b: 0, dock: false};
+  S.b = Math.max(0, Math.min(S.b || 0, S.boards.length - 1)); delete S.side;   // v2.192.1 흐름은 위쪽 띠 하나
   var saveT = null;
   function save(){ clearTimeout(saveT); saveT = setTimeout(function(){ if(!TT.store.set(KEY, S)) TT.ui.toast("저장하지 못했어요(저장 공간). 칠판 판서를 줄여 주세요."); }, 300); }
   function bd(){ return S.boards[S.b]; }
@@ -240,22 +224,20 @@
   /* ── 흐름 ── */
   var pick = null, addAt = "next", lastDel = null, dragI = -1;
   function renderFlow(){
-    var L = blocks(), c = bd().cur || 0, f = $("op1flow"), top = S.side === "top";
+    var L = blocks(), c = bd().cur || 0, f = $("op1flow");
     var rows = L.map(function(b, i){
       var K = KIND[b.k] || KIND.memo, cls = "op1row" + (i < c ? " done" : "") + (pick === i ? " op1src" : "");
-      var ctl = '<button type="button" class="op1x" data-mv="' + i + '" title="옮기기: 누른 뒤 갈 자리를 누르세요">✥</button><button type="button" class="op1x del" data-del="' + i + '" title="빼기">✕</button>';
-      if(top) return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '"><div class="top"><b>' + (i + 1) + "</b>" + K[0] + '<span class="sp"></span>' + ctl + '</div><div class="op1t">' + esc(b.t || K[1]) + "</div></div>";
-      return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '"><span class="op1no">' + (i + 1) + "</span>" + K[0] + '<span class="op1t">' + esc(b.t || K[1]) + "</span>" + ctl + "</div>";
+      return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '"><div class="top"><b>' + (i + 1) + "</b>" + K[0] + '<span class="sp"></span>'
+        + '<button type="button" class="op1x" data-mv="' + i + '" title="옮기기: 누른 뒤 갈 자리의 칸을 누르세요">✥</button><button type="button" class="op1x del" data-del="' + i + '" title="빼기">✕</button></div><div class="op1t">' + esc(b.t || K[1]) + "</div></div>";
     }).join("");
-    if(!L.length) rows = '<div class="op1hint" style="padding:8px">아래에 첫 활동을 적어 보세요.</div>';
+    if(!L.length) rows = '<div class="op1hint" style="align-self:center;padding:0 8px">오른쪽에 첫 활동을 적고 Enter를 눌러 보세요 →</div>';
     f.className = "op1flow" + (pick !== null ? " op1picking" : "");
-    f.innerHTML = '<div class="op1fh">수업 흐름 <small>' + (L.length ? (c + 1) + " / " + L.length : "0") + '</small><span class="sp" style="flex:1"></span>' + (lastDel ? '<button type="button" class="btn" id="op1undo" style="padding:2px 8px;font-size:12px">↶ 되돌리기</button>' : "") + "</div>"
-      + '<div class="op1bar"><i style="width:' + (L.length ? Math.round((c + 1) / L.length * 100) : 0) + '%"></i></div>'
+    f.innerHTML = '<div class="op1cnt" title="수업 흐름">' + (L.length ? (c + 1) + " / " + L.length : "0") + '<div class="op1bar"><i style="width:' + (L.length ? Math.round((c + 1) / L.length * 100) : 0) + '%"></i></div></div>'
       + '<div class="op1list" id="op1list">' + rows + "</div>"
-      + (pick !== null ? '<button type="button" class="btn op1cancel" id="op1pc">옮기기 취소</button>' : "")
-      + '<div class="op1add"><div class="r"><input id="op1in" maxlength="300" placeholder="활동·발문·주소를 적고 Enter" autocomplete="off"><button type="button" class="btn primary" id="op1put">넣기</button></div>'
-      + '<div class="r" style="align-items:center"><div class="seg"><button type="button" data-at="next" aria-pressed="' + (addAt === "next") + '">지금 바로 다음에</button><button type="button" data-at="end" aria-pressed="' + (addAt === "end") + '">맨 끝에</button></div></div>'
-      + '<div class="op1hint">주소를 넣으면 영상·PDF·앱을 알아서 골라요 · "5분"은 타이머 · ?로 끝나면 발문</div></div>';
+      + (pick !== null ? '<button type="button" class="btn op1side" id="op1pc">옮기기 취소</button>' : "")
+      + (lastDel ? '<button type="button" class="btn op1side" id="op1undo">↶ 되돌리기</button>' : "")
+      + '<div class="op1add"><div class="r"><input id="op1in" maxlength="300" placeholder="활동·발문·주소를 적고 Enter" autocomplete="off" title="주소를 넣으면 영상·PDF·앱을 알아서 골라요 · 5분은 타이머 · ?로 끝나면 발문"><button type="button" class="btn primary" id="op1put">넣기</button></div>'
+      + '<div class="seg"><button type="button" data-at="next" aria-pressed="' + (addAt === "next") + '">지금 바로 다음에</button><button type="button" data-at="end" aria-pressed="' + (addAt === "end") + '">맨 끝에</button></div></div>';
     var cr = f.querySelector('.op1row[aria-current=true]'); if(cr && cr.scrollIntoView) cr.scrollIntoView({block: "nearest", inline: "nearest"});
   }
   function go(i){
@@ -635,14 +617,8 @@
     dl.showModal();
   };
 
-  /* ── 흐름 위치(왼쪽/위) ── */
-  document.querySelector("header .seg").onclick = function(e){ var t = e.target.closest("[data-side]"); if(!t) return; S.side = t.dataset.side; save(); render(); };
-
   /* ── 전체 그리기 ── */
   function render(){
-    var m = $("op1main");
-    m.classList.toggle("op1top", S.side === "top");
-    [].forEach.call(document.querySelectorAll("header [data-side]"), function(x){ x.setAttribute("aria-pressed", String(x.dataset.side === (S.side === "top" ? "top" : "left"))); });
     renderBoards(); renderFlow(); renderStage(); renderDock();
   }
 
