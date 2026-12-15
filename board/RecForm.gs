@@ -114,7 +114,7 @@ function rfReadSheet_(ss, since) {
 function rfReadForm_(form, since) {
   const items = form.getItems().filter(function (it) { const t = it.getType(); return t === FormApp.ItemType.TEXT || t === FormApp.ItemType.PARAGRAPH_TEXT; });
   const head = ['타임스탬프'].concat(items.map(function (it) { return it.getTitle(); })), rows = []; let last = since || 0;
-  const rs = form.getResponses(since ? new Date(since + 1) : undefined);
+  const rs = since ? form.getResponses(new Date(since + 1)) : form.getResponses();
   rs.forEach(function (r) {
     const ms = r.getTimestamp().getTime(); if (ms <= (since || 0)) return;
     if (ms > last) last = ms;
