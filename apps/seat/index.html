@@ -22,7 +22,7 @@
   자리 배치 (개편 10단계): 명렬표 학생으로 교실 자리를 정합니다.
   · 줄·칸 수 정하기 → [🎲 무작위] 또는 [번호순] → 두 자리를 차례로 누르면 서로 바뀜 · 🔒 자리 고정(무작위 때 그대로) · 빈자리
   · [👀 학생 쪽에서 보기]: 칠판에 띄울 때 학생이 보는 방향으로 뒤집기 · 🖨 인쇄
-  · 저장 "snseat_v1" {c:{학급id:{r, c, seats:[번호|""], lock:{자리번호:1}, at}}} — 이 기기에만(백업·동기화에 들어가지 않음)
+  · 저장 "snseat_v1" {c:{학급id:{r, c, seats:[번호|""], lock:{자리번호:1}, at}}} — v2.193부터 사본 tt_seat_v1 {t, v}이 전체 백업·동기화에 함께 들어감 (번호·역할만)
 -->
 <style>
   header{align-items:center}
@@ -125,7 +125,7 @@
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   var KEY = "snseat_v1", cls = null, sel = -1, lockMode = false, recMode = false, flip = false;
   function all(){ try{ var o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && o.c ? o : {v: 1, c: {}}; }catch(e){ return {v: 1, c: {}}; } }
-  function saveAll(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){ TT.ui.toast("저장하지 못했습니다(저장 공간)."); } }
+  function saveAll(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); var t = Date.now(); localStorage.setItem("snseat_at", String(t)); TT.store.set("tt_seat_v1", {t: t, v: o}); }catch(e){ TT.ui.toast("저장하지 못했습니다(저장 공간)."); } }   // v2.193 백업·동기화용 사본(tt_seat_v1)도 함께
   function cur(){
     var o = all(), n = cls ? cls.students.length : 0, s = cls && o.c[cls.id];
     if(!s){ var c0 = 6, r0 = Math.max(1, Math.ceil(n / c0)); s = {r: r0, c: c0, seats: [], lock: {}}; fillOrder(s); }

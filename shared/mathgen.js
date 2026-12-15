@@ -194,7 +194,7 @@ var MG = (function(){
     }},
     {id: "sector", g: 1, unit: "원과 부채꼴", n: "부채꼴의 호·넓이", f: function(R, lv){
       var r = ri(R, 2, 12), th = pick(R, lv === 1 ? [90, 180, 60, 120] : [30, 45, 60, 72, 120, 135, 150]);
-      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (d === 1 ? (n === 1 ? "" : n) : n + "/" + d) + "π"; }
+      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (n === 1 ? "" : n) + "π" + (d === 1 ? "" : "/" + d); }   // v2.193.0 9π/2 (π가 분모로 읽히지 않게)
       if(lv === 1) return {q: "반지름 " + r + " cm, 중심각 " + th + "°인 부채꼴의 호의 길이를 구하시오.", a: pi(r * th, 180) + " cm", t: pi(r * th, 180)};
       if(lv === 2) return {q: "반지름 " + r + " cm, 중심각 " + th + "°인 부채꼴의 넓이를 구하시오.", a: pi(r * r * th, 360) + " cm²", t: pi(r * r * th, 360)};
       var l = ri(R, 2, 9); return {q: "반지름 " + r + " cm, 호의 길이 " + l + "π cm인 부채꼴의 넓이를 구하시오.", a: pi(r * l, 2) + " cm²", t: pi(r * l, 2)};
@@ -301,7 +301,7 @@ var MG = (function(){
     }},
     {id: "qmax", g: 3, unit: "이차함수", n: "최댓값·최솟값", f: function(R, lv){
       var a = lv === 1 ? 1 : lv === 2 ? pick(R, [-1, 2, -2]) : pick(R, [3, -3, 2, -2]), p = nz(R, -5, 5), q = ri(R, -9, 9);
-      if(lv === 3){ return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 " + (a > 0 ? "최솟값" : "최댓값") + "과 그때의 x의 값을 구하시오.", a: "x = " + sg(p) + " 일 때 " + (a > 0 ? "최솟값 " : "최댓값 ") + sg(q), t: sg(p) + "," + sg(q)}; }
+      if(lv === 3){ return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 은 x = □ 일 때 " + (a > 0 ? "최솟값" : "최댓값") + " □ 를 갖는다. □에 알맞은 수를 차례로 구하시오.", a: "x = " + sg(p) + " 일 때 " + (a > 0 ? "최솟값 " : "최댓값 ") + sg(q), t: sg(p) + "," + sg(q)}; }
       return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 " + (a > 0 ? "최솟값" : "최댓값") + "을 구하시오.", a: sg(q), t: sg(q)};
     }},
     {id: "trig", g: 3, unit: "삼각비", n: "삼각비의 값", f: function(R, lv){
@@ -333,7 +333,7 @@ var MG = (function(){
     }},
     /* ════ v2.6.1: 고1 3월 기출에 자주 나오는 개념 (개념지도 세부 개념과 연결) ════ */
     {id: "solid", g: 1, unit: "입체도형", n: "기둥·뿔·구의 부피", f: function(R, lv){
-      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (d === 1 ? (n === 1 ? "" : n) : n + "/" + d) + "π"; }
+      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (n === 1 ? "" : n) + "π" + (d === 1 ? "" : "/" + d); }   // v2.193.0 9π/2 (π가 분모로 읽히지 않게)
       var r = ri(R, 2, 6), h = ri(R, 3, 10);
       if(lv === 1) return R() < .5 ? {q: "밑면의 반지름이 " + r + " cm, 높이가 " + h + " cm인 원기둥의 부피를 구하시오.", a: pi(r * r * h, 1) + " cm³", t: pi(r * r * h, 1)}
         : {q: "가로 " + r + " cm, 세로 " + (r + 1) + " cm, 높이 " + h + " cm인 직육면체의 부피를 구하시오.", a: r * (r + 1) * h + " cm³", t: String(r * (r + 1) * h)};

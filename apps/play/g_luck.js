@@ -1,4 +1,4 @@
-/* 🍀 운으로 — 보물 상자 · 숫자 폭탄 · 돌림판 · 주사위 말판 · 주사위 합 경주 · 하이·로우 */
+/* 🍀 운으로 — 보물 상자 · 숫자 폭탄 · 돌림판 · 주사위 말판 · 주사위 합 경주 · 다음 카드 크게 작게 */
 (function(){
   "use strict";
   var h = K.h, btn = K.btn;
@@ -337,8 +337,8 @@
     return stop;
   }});
 
-  /* =============== 🃏 하이·로우 =============== */
-  K.game({id: "hilo", icon: "🃏", cat: "luck", name: "하이·로우", desc: "다음 카드가 더 클까, 작을까? 반 전체가 손을 들어 정합니다. 연속으로 맞힌 만큼 점수로!", mount: function(el, ctl){
+  /* =============== 🃏 다음 카드 크게 작게 (옛 이름 하이·로우) =============== */
+  K.game({id: "hilo", icon: "🃏", cat: "luck", name: "다음 카드 크게 작게", desc: "다음 카드가 더 클까, 작을까? 반 전체가 손을 들어 정합니다. 연속으로 맞힌 만큼 점수로!", mount: function(el, ctl){
     var deck, curC, streak = 0, best = 0, used = [], showP = false;
     var w = h("div", "gwrap"), hl = h("div", "hl"), card = h("div", "pcard"), nx = h("div", "pcard back", "?"), side = h("div", "hlside");
     var up = h("button", "bigbtn g", "⬆ 더 크다"), dn = h("button", "bigbtn", "⬇ 더 작다"), st = h("div", "streak"), pr = h("div", "hint"), bank = h("button", "bigbtn y", "🏦 점수로 바꾸기"), us = h("div", "used");

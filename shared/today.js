@@ -1010,6 +1010,10 @@
     function rank(x){ return x.imp === "now" ? 0 : x.imp === "soon" ? 1 : 2; }
     function byImp(a){ return a.map(function(x, i){ return [x, i]; }).sort(function(p, q){ return rank(p[0]) - rank(q[0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
     var AU = A.map(Au).filter(function(x){ if(!TT_FOCUS.hidden(x.hk)) return true; lastGone.push({key: x.hk, label: "✨ " + x.t, sub: x.n}); return false; });
+    /* v2.193.0 같은 일이 두 번 뜨지 않게: 쌤 노트가 준비해 둔 일(결석신고서 챙기기·시험 준비 점검)이 있으면 같은 원인의 알림은 빼고, 준비된 쪽을 짧은 일(10분 안에)로 */
+    var auIds = {}; AU.forEach(function(x){ var id = String(x.hk).split("|")[1] || ""; auIds[id] = 1; if(id === "absence-doc" || id === "exam-prep") x.quick = true; });
+    function dupe(x){ return (auIds["absence-doc"] && x.hk === "sys|report") || (auIds["exam-prep"] && x.ic === "📝" && x.lv === "dd" && /^D-\d+$|^오늘$/.test(String(x.n))); }
+    hi = hi.filter(function(x){ return !dupe(x); }); mid = mid.filter(function(x){ return !dupe(x); }); dd = dd.filter(function(x){ return !dupe(x); });
     var tasks = byImp(myNow.sort(sortD).map(My).concat(BG.sort(sortD).map(Bg), mySoon.sort(sortD).map(My), myNo.map(My))).concat(byImp(hi.map(C).concat(AU, mid.map(C), dd.map(C))));
     var evs = TT.cal.days(td, td).map(function(e){ return e.t + (e.from !== e.to ? " (" + TT.cal.when({d: e.from, to: e.to}, {dow: false}) + ")" : ""); });   // v2.61 같은 날 중복 없이
     return {gone: lastGone.length, now: now, tasks: tasks, events: evs, mode: md0 ? md0.id : "", modeLabel: md0 ? md0.label : "", close: weekday ? closeMin(w) : 0, later: MY.length - myNow.length - mySoon.length - myNo.length};

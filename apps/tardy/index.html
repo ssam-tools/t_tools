@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../../shared/stu.css">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../assets/ssambi3-192.png">
-<title>출결·결석계·상담 · 쌤 노트</title>
+<title>출결·결석계 · 쌤 노트</title>
 <!--
   학생 생활지도(출결 포함)  — 예전 이름: 지각 관리 노트
   · 명단: 학급 명렬표의 "우리 반"(TT.roster.home). 프로그램 안에 학생 이름을 넣어 두지 않습니다.
@@ -176,6 +176,8 @@ main{flex:1;min-height:0;overflow:hidden}
 .egc{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .egc h4{margin:0;font-size:14px}.egc p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
 .egc .row{gap:6px;flex-wrap:wrap}.egc textarea{min-height:66px;font-size:13px}
+.egc .egsz{margin-top:2px;padding-top:8px;border-top:1px dashed var(--line);align-items:center}   /* v2.193 학생 칸 크기를 첫 도움 칸 안으로 — 노트북에서 가려지지 않게 */
+@media (max-height:820px){ .egside{gap:8px} .egc{padding:8px 10px;gap:5px} .egc textarea{min-height:44px} }
 .egc .cellsz{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .egc .cellsz button{border:0;background:none;padding:3px 10px;font-size:12.5px;min-height:26px;cursor:pointer}
 .egc .cellsz button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:800}
@@ -249,7 +251,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 <body>
 <div class="app">
   <header class="hdr">
-    <div class="hl"><a class="back" href="../../">← 쌤 노트</a><h1>🧭 출결·결석계 <span class="sub" style="font-size:13px;font-weight:700">· 🗣️ 상담</span></h1><span class="sub" id="classname"></span></div>
+    <div class="hl"><a class="back" href="../../">← 쌤 노트</a><h1>🧭 출결·결석계</h1><span class="sub" id="classname"></span></div>
     <div class="hr"><button class="btn btn-sm" id="maskBtn" data-act="mask" aria-pressed="false">이름 가리기</button></div>
   </header>
   <main id="main"></main>
@@ -259,7 +261,7 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
     <button class="tab" role="tab" data-act="tab" data-tab="week">주간</button>
     <button class="tab" role="tab" data-act="tab" data-tab="student">학생</button>
     <button class="tab" role="tab" data-act="tab" data-tab="stats">통계</button>
-    <button class="tab" role="tab" data-act="tab" data-tab="counsel">상담</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="counsel">상담 일지</button>
     <button class="tab" role="tab" data-act="tab" data-tab="report" id="tabReport">결석신고서</button>
     <button class="tab" role="tab" data-act="tab" data-tab="neis" id="tabNeis">나이스</button>
     <button class="tab" role="tab" data-act="tab" data-tab="settings">설정</button>
@@ -421,19 +423,17 @@ function entrySide() {
   const nRep = episodes().filter(e => !S.reports[e.key]).length, m = view.mode;
   const how = { L: '질병지각·기타지각으로 남아요. 무단은 ⚡ 지도 탭의 무단지각(나이스: 미인정지각).', E: '질병조퇴·기타조퇴·미인정조퇴 중에서 골라요. 몇 교시부터인지도 함께 남아요.', A: '질병결석으로 남고, 이어진 결석은 결석신고서 한 건으로 묶여요.', R: '인정결·인정조퇴·인정지각 중에서 골라요(나이스: 출석인정).' }[m] || '';
   return `<aside class="egside" aria-label="출결 도움">
-    <div class="egc"><h4>${esc(TYPES[m] || '')} 입력 도움</h4><p>${esc(how)}</p><p class="small">증빙 서류의 종류·기한은 <b>우리 학교 규정이 우선</b>이에요.</p></div>
+    <div class="egc"><h4>${esc(TYPES[m] || '')} 입력 도움</h4><p>${esc(how)}</p><p class="small">증빙 서류의 종류·기한은 <b>우리 학교 규정이 우선</b>이에요.</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
     <div class="egc"><h4>결석신고서·양식</h4><p>${nRep ? `아직 만들지 않은 결석 <b>${nRep}건</b>이 있어요.` : '만들 결석신고서가 없어요.'}</p>
       <div class="row"><button class="btn btn-sm${nRep ? ' btn-primary' : ''}" data-act="tab" data-tab="report">결석신고서 열기</button><a class="btn btn-sm" href="absence-form.hwpx" download>빈 양식(한글)</a></div></div>
     <div class="egc"><h4>우리 학교 출결 규정</h4>${ruleBox('att', '예) 질병결석 증빙·제출 기한, 체험학습 신청 시기 등 — 내 메모')}<div class="row">${libLink()}<span class="small muted">규정 문서는 자료실에서</span></div></div>
-    <div class="egc"><h4>보기</h4><div class="row"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
   </aside>`;
 }
 function guideSide() {
   const k = view.gk, isLU = k === GLU;
   return `<aside class="egside" aria-label="지도 도움">
-    <div class="egc"><h4>${esc(isLU ? '무단지각' : k)} 지도 도움</h4><p>${isLU ? '누르면 무단지각(나이스: 미인정지각)으로 남고, 한 번 더 누르면 지워요. 길게 누르면 사유·늦은 교시를 넣어요.' : '이름을 누르면 지도 기록이 남고, 위쪽 방법(구두·학부모 연락 등)이 함께 기록돼요. 길게 누르면 한 줄 메모.'}</p></div>
+    <div class="egc"><h4>${esc(isLU ? '무단지각' : k)} 지도 도움</h4><p>${isLU ? '누르면 무단지각(나이스: 미인정지각)으로 남고, 한 번 더 누르면 지워요. 길게 누르면 사유·늦은 교시를 넣어요.' : '이름을 누르면 지도 기록이 남고, 위쪽 방법(구두·학부모 연락 등)이 함께 기록돼요. 길게 누르면 한 줄 메모.'}</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
     <div class="egc"><h4>우리 학교 생활규정 · ${esc(isLU ? '무단지각' : k)}</h4>${ruleBox(isLU ? GLU : k, '예) 이 지도에 해당하는 규정 조항·지도 순서·벌점 기준 — 내 메모')}<div class="row">${libLink()}<span class="small muted">생활규정 문서는 자료실에서</span></div></div>
-    <div class="egc"><h4>보기</h4><div class="row"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
   </aside>`;
 }
 
@@ -618,7 +618,7 @@ function renderCounsel() {
   const list = list0.concat(gl).sort((a, b) => (b.date + (b.created || '')).toString().localeCompare((a.date + (a.created || '')).toString()));
   const opts = '<option value="">전체 학생</option>' + students().map(s => `<option value="${s.id}" ${view.logStudent === s.id ? 'selected' : ''}>${s.no} ${esc(nm(s))}</option>`).join('');
   return `<div class="view"><div class="row spread" style="flex:none"><span class="row"><select id="logStu" data-chg="logStu" style="width:auto" aria-label="학생 선택">${opts}</select>${segs}</span>
-    <div class="row"><button class="btn btn-primary" data-act="counsel-new" data-sid="${esc(view.logStudent)}">새 상담일지</button><button class="btn" data-act="csv">표(CSV)로 저장</button></div></div>
+    <div class="row"><button class="btn btn-primary" data-act="counsel-new" data-sid="${esc(view.logStudent)}">새 상담일지</button><button class="btn" data-act="csv">표(CSV)로 저장</button><a class="btn" href="../sguide/?tab=counsel" title="학생 › 상담 일지와 같은 기록이에요 (다른 반 상담도 거기서)">상담 일지 화면으로</a></div></div>
     <div class="stack scroll" style="gap:8px;flex:1">${list.length ? list.map(c => {
       if (c.g) { const g = c.g; return `<article class="log"><div class="row spread"><b>${esc(nm(stu(g.sid)))} <span class="muted small">${esc(g.date)}${g.time ? ' ' + esc(g.time) : ''}</span></b><span class="row"><span class="pill">⚡ ${esc(g.kind)}</span><span class="pill">${esc(g.how || '')}</span></span></div>${g.memo ? `<p class="small">${esc(g.memo)}</p>` : ''}<div class="row"><button class="btn btn-sm" data-act="g-counsel" data-id="${g.id}">상담일지로 자세히</button></div></article>`; }
       const st = stu(c.sid), after = logAfter(c);

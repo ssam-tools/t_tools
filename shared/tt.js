@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.192.4";
+  var VERSION = "2.193.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -60,6 +60,11 @@ var TT = (function(){
       return out.sort();
     }
   };
+  /* v2.193 자리표(snseat_v1, tt_ 밖)를 백업·동기화에 함께: 자리 배치 화면이 tt_seat_v1 {t, v}에 사본을 남기고,
+     다른 기기·백업에서 더 새 사본이 오면 여기서 되살림 (번호·역할만 — 이름 없음) */
+  try{ var seatM = store.get("tt_seat_v1", null), seatAt = +(store.raw("snseat_at") || 0);
+    if(seatM && seatM.v && typeof seatM.v === "object" && +seatM.t > seatAt){ localStorage.setItem("snseat_v1", JSON.stringify(seatM.v)); localStorage.setItem("snseat_at", String(+seatM.t)); }
+    else if(!seatM && store.raw("snseat_v1")){ var seatT = Date.now(); store.set("tt_seat_v1", {t: seatT, v: JSON.parse(store.raw("snseat_v1"))}); localStorage.setItem("snseat_at", String(seatT)); } }catch(e){}   // 처음 한 번: 이미 있던 자리표도 사본 만들기
 
   /* ================= 명렬표 자료 (공개본에서 검증된 코드 그대로) ================= */
   var KEY = "tt_roster_v1";

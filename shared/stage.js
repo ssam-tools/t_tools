@@ -219,10 +219,10 @@
       return '<li><div class="' + c + '">' + inner + "</div></li>";
     }).join("") + "</ol>";
   }
-  function missHTML(B, mode){
+  function missHTML(B, mode, noRec){                                    // v2.193 noRec: 브리핑 줄에 '기록 안 한 수업'이 이미 있으면 칩은 빼기(같은 말 반복 X)
     if(!B) return "";
     var nl = mode && /^(les|free|end|post)$/.test(mode) ? neisLeft() : 0;
-    var ch = (nl ? ['<a class="chip" href="apps/tardy/?tab=neis" title="나이스 출결 미리보기·넣기">나이스 출결 ' + nl + "</a>"] : []).concat((B.miss || []).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; }));
+    var ch = (nl ? ['<a class="chip" href="apps/tardy/?tab=neis" title="나이스 출결 미리보기·넣기">나이스 출결 ' + nl + "</a>"] : []).concat((B.miss || []).filter(function(x){ return !(noRec && /기록 안 한 수업|교시 .* 기록$/.test(x[0])); }).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; }));
     [B.room, B.due].forEach(function(x){ if(x) ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     (B.ask || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     return '<div class="stgMiss"><span class="k">놓친 것</span><span class="v">' + (ch.length ? ch.join("") : '<span class="ok">없어요 ✓</span>') + "</span></div>";
@@ -372,7 +372,7 @@
     return '<section class="stgB m-' + mode + '" aria-label="쌤비 브리핑"><header class="stgBh"><button type="button" class="owl" data-stg="owl" title="쌤비 — 말로 기록 (Alt+B)" aria-label="쌤비 열기">' + owl + "</button>"
       + '<div><span class="stgLab">' + esc(o.lab) + '</span><h2>' + esc(o.head) + "</h2></div></header>"
       + (o.sub ? '<p class="stgSub">' + esc(o.sub) + "</p>" : "") + (o.acts.length ? '<div class="stgAct">' + o.acts.join("") + "</div>" : "")
-      + stepsHTML(o.steps) + wordCard(o.word) + tip + (sh ? '<div class="stgShort">' + sh + "</div>" : "") + (o.miss ? missHTML(B, mode) : "") + "</section>";
+      + stepsHTML(o.steps) + wordCard(o.word) + tip + (sh ? '<div class="stgShort">' + sh + "</div>" : "") + (o.miss ? missHTML(B, mode, (o.steps || []).some(function(x){ return x && /^기록 안 한 수업/.test(x.h || ""); })) : "") + "</section>";
   }
   function askHTML(B, P){                                               // 한 줄 입력 확인("3번 지각") · 듣는 중 — 쌤비가 그대로 말함
     var acts = (B.acts || []).map(function(a){ return '<button type="button" class="stgBtn' + (a[1] ? " p" : "") + '" data-stg="bact" data-i="' + a[3] + '">' + esc(a[0]) + "</button>"; }).join("");
@@ -479,9 +479,9 @@
       + (rec.length ? '<div class="stgRec"><span class="k">' + (view().rel === "today" ? "오늘" : md(td)) + ' 이 반 기록</span>' + rec.map(function(r){ return "<p><b>" + esc(nm(r.n) || r.k.split("-")[2] + "번") + "</b> " + esc(String(r.text).slice(0, 38)) + "</p>"; }).join("") + "</div>" : "");
   }
   function pane30(M, b, H){                                             // 공강 회수실
-    var left = b.st === "cur" ? b.left : b.end - b.start, L = H.tasks.filter(function(x){ return x.kind !== "bag" || true; });
+    var left = b.st === "cur" ? b.left : b.end - b.start, mc0 = (H.now && H.now.miss) ? H.now.miss.count : 0, L = H.tasks.filter(function(x){ return !(mc0 && x.t === "기록 안 한 수업"); });   // v2.193 기록 안 한 수업은 왼쪽 브리핑에만
     var big = /생기부|성적|공문|보고|계획|문서|입력|출제/;
-    var A = L.filter(function(x){ return x.kind !== "auto" && !big.test(x.t); }), B2 = L.filter(function(x){ return !(x.kind !== "auto" && !big.test(x.t)); });
+    var short = function(x){ return (x.kind !== "auto" || x.quick) && !big.test(x.t); }, A = L.filter(short), B2 = L.filter(function(x){ return !short(x); });   // v2.193.0 준비된 결석신고서·시험 점검은 짧은 일
     var h = head("clock", GAP, left + (b.st === "cur" ? "분 남음" : "분")) + '<p class="stgHint">남은 시간에 맞는 일부터 골라 끝내요. 동그라미를 누르면 사라져요.</p>';
     h += '<div class="stgGrp"><h4>10분 안에 <small>' + A.length + "</small></h4>" + (A.length ? rowsHTML(A) : '<p class="stgNone">짧게 끝낼 일이 없어요. 쉬어도 돼요.</p>') + "</div>";
     h += '<div class="stgGrp' + (left < 30 ? " dim" : "") + '"><h4>30분 안에 <small>' + B2.length + "</small></h4>" + (B2.length ? rowsHTML(B2) : '<p class="stgNone">30분짜리 일은 없어요.</p>') + "</div>";

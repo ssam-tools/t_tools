@@ -438,11 +438,14 @@
   }
   function row2(a, b){ if(!a && !b) return ""; return '<div class="k-r2' + (a && b ? "" : " k-one") + '">' + (a || "") + (b || "") + "</div>"; }
   function events(S){
-    var L = (S && S.ev || []).filter(function(e){ return e.d >= today(); }).slice(0, 6);
+    var G = [];                                                         // v2.193 같은 행사가 여러 날(기말고사 3일)이면 한 줄로 묶기
+    (S && S.ev || []).filter(function(e){ return e.d >= today(); }).forEach(function(e){ var g = G[G.length - 1]; if(g && g.t === e.t && g.k === e.k) g.to = e.d; else G.push({d: e.d, to: e.d, t: e.t, k: e.k}); });
+    var L = G.slice(0, 6);
     if(!L.length) return "";
+    function dw(s){ var p = s.split("-"); return DOW[new Date(+p[0], p[1] - 1, +p[2]).getDay()]; }
     return '<div class="k-cd k-ev"><h3>📅 이번 주 행사</h3><ul>' + L.map(function(e){
-      var p = e.d.split("-"), x = new Date(+p[0], p[1] - 1, +p[2]), dd = dday(e.d);
-      return '<li class="k-' + e.k + (dd === 0 ? " k-today" : "") + '"><b>' + md(e.d) + "(" + DOW[x.getDay()] + ")</b><span>" + esc(e.t) + "</span><em>" + (dd === 0 ? "오늘" : "D-" + dd) + "</em></li>";
+      var dd = dday(e.d), span = e.to !== e.d ? "~" + (e.to.slice(0, 7) === e.d.slice(0, 7) ? +e.to.slice(8) : md(e.to)) + "(" + dw(e.to) + ")" : "";
+      return '<li class="k-' + e.k + (dd === 0 ? " k-today" : "") + '"><b>' + md(e.d) + "(" + dw(e.d) + ")" + span + "</b><span>" + esc(e.t) + "</span><em>" + (dd === 0 ? "오늘" : dd < 0 ? "진행 중" : "D-" + dd) + "</em></li>";
     }).join("") + "</ul></div>";
   }
   function t24(m){ return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }

@@ -186,6 +186,11 @@
     $("roles").innerHTML = c.roles.map(function(r, j){ return '<div class="role"><div class="rn">' + esc(r.name) + '</div><div class="who' + ((A[j] || []).length >= 3 ? " m" : (A[j] || []).length === 2 ? " m2" : "") + '">' + (A[j] || []).map(function(s){ return esc(s.name || s.no + "번"); }).join(", ") + "</div></div>"; }).join("");
     var slots = c.roles.reduce(function(a, r){ return a + (+r.n || 0); }, 0), n = cls.students.length - Object.keys(c.skip).length;
     $("info").textContent = "역할 " + c.roles.length + "개 · " + slots + "자리 / 학생 " + n + "명 · " + (slots < n ? "당번처럼 다음 학생들로 넘어갑니다" : "1인 1역처럼 한 칸씩 돌아갑니다") + " (" + (c.per === "week" ? "매주" : "수업일마다") + ")";
+    if(slots < n){                                                       // v2.193 이번 차례에 역할이 없는 학생을 번호로 알려 주기 (다음 차례에 돌아감)
+      var got = {}; A.forEach(function(L){ (L || []).forEach(function(s){ got[s.no] = 1; }); });
+      var free = cls.students.filter(function(s){ return !c.skip[s.no] && !got[s.no]; }).map(function(s){ return s.no; }).sort(function(a, b){ return a - b; });
+      if(free.length) $("info").textContent += " · " + (c.per === "week" ? "이번 주" : "오늘") + " 역할 없는 학생 " + free.length + "명: " + free.join(", ") + "번";
+    }
     drawSide(c);
   }
   function drawSide(c){
