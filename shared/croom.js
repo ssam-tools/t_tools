@@ -307,12 +307,22 @@
     }
     paint(); check().then(function(r){ if(wz.parentNode) paint(r); });
   }
-  /* 세 가지 확인: 인터넷(구글 연결 확인 주소) → 학교 업무판(보관함 창·주소) → 우리 반 연결(반 열쇠로 묶음 받기). 확인하면서 칠판 자료도 새로 받음 */
+  /* 세 가지 확인: 인터넷(쌤 노트 사이트의 version.json) → 학교 업무판(보관함 창·주소) → 우리 반 연결(반 열쇠로 묶음 받기). 확인하면서 칠판 자료도 새로 받음
+     v2.195.3 예전엔 구글 확인 주소를 물었는데, 화면 보안 규칙(CSP)이 그 주소를 막아 늘 '끊겼어요'로 나왔음 → 우리 사이트로 묻고, 업무판이 답하면 인터넷도 된 것으로 봄 */
+  function netOk(){
+    if(navigator.onLine === false) return Promise.resolve(false);
+    var u; try{ u = new URL("../../version.json?t=" + Date.now(), location.href).href; }catch(e){ return Promise.resolve(true); }
+    return fetch(u, {cache: "no-store"}).then(function(r){ return !!r; }, function(){ return false; });
+  }
   function check(){
     var R = {};
-    var net = (navigator.onLine === false ? Promise.resolve(false) : fetch("https://www.gstatic.com/generate_204", {mode: "no-cors", cache: "no-store"}).then(function(){ return true; }, function(){ return false; }));
-    return net.then(function(on){
+    return netOk().then(function(on){
       R.net = on ? "ok" : "no"; R.netT = on ? "연결돼 있어요." : "인터넷이 끊겼어요. 와이파이·랜선을 확인해 주세요.";
+      return chk2(R);
+    }).then(function(R){ if(R.srv === "ok"){ R.net = "ok"; R.netT = "연결돼 있어요."; } return R; });
+  }
+  function chk2(R){
+    return Promise.resolve().then(function(){
       var c = cred();
       if(!c){ R.srv = "wt"; R.srvT = "—"; R.key = "no"; R.keyT = "이 기기에 반 연결이 없어요. 처음부터 다시 연결해 주세요."; return R; }
       return V().then(function(Vt){
