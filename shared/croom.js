@@ -379,7 +379,7 @@
     function mvc(p){ var w = p && moveOf(S, p.subj); return w ? '<span class="k-chp k-mv">🚶 ' + esc(w) + ro(w) + " 이동</span>" : ""; }
     function nxt(p, g){ return '<span class="k-g">' + (g || "다음") + "</span><b>" + p.n + "교시 " + esc(p.subj || "수업") + "</b>" + who(p) + mvc(p); }
     function list(L){ return L.map(function(x){ return x.n + " " + esc(x.subj); }).join(" · "); }
-    if(!S){ lb = "우리 반 화면"; big = "선생님이 곧 채워 줄 거예요"; sm = '<span class="k-g">시간표·알림장이 여기에 보여요</span>'; }
+    if(!S){ lb = "우리 반 화면"; big = "선생님이 곧 채워 줄 거예요"; sm = '<span class="k-g">담임 선생님 쌤 노트에서 [교실 칠판]을 열면 시간표·알림장이 와요</span>'; }
     else if(N.off){ var d = new Date(); lb = "오늘"; big = d.getDay() === 0 || d.getDay() === 6 ? "즐거운 주말 보내요!" : "오늘은 수업이 없어요"; sm = '<span class="k-g">다음 수업일에 만나요</span>'; item = "night"; }
     else if(N.cur){ lb = "지금 · " + N.cur.n + "교시"; big = esc(N.cur.subj || "수업") + " 시간이에요" + sub(N.cur); lf = "<b>" + N.left + "</b>분 남았어요"; pg = Math.max(0, Math.min(100, Math.round((LEN - N.left) / LEN * 100)));
       sm = N.next ? nxt(N.next) : '<span class="k-g">오늘 마지막 수업이에요</span>'; item = "book"; }

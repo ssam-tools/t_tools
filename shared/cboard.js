@@ -363,7 +363,7 @@
     cls = cls || myCls(); var r = room(cls); if(!r || !personal()) return Promise.resolve({skip: true});
     if(busy[cls]) return busy[cls];
     sweep(cls);
-    var snap = snapshot(cls), txt = JSON.stringify(snap), h = hashOf(txt), HK = "ttcb_pub_" + cls;
+    var snap = snapshot(cls), txt = JSON.stringify(snap), h = hashOf(r.id + "|" + txt), HK = "ttcb_pub_" + cls;   // v2.195.2 반 열쇠가 바뀌면(다른 기기에서 연결) 같은 내용이어도 새 칸에 다시 보냄
     if(!force && localStorage.getItem(HK) === h) return Promise.resolve({same: true});
     busy[cls] = V().then(function(Vt){
       return Vt.cbPush(r, "tt_cb_v1", snap).then(function(x){
@@ -484,7 +484,7 @@
       var getKey = r ? Promise.resolve({cred: r}) : Vt.cbCreate().then(function(x){ if(x.error) return x; var o = load(); o.rooms[cls] = Object.assign({at: Date.now()}, x.cred); save(o); return x; });
       return getKey.then(function(x){
         if(x.error) return x;
-        return Vt.pairOk({code: code, cred: x.cred, cls: cls, label: label(cls), by: TT.school.load().teacher}).then(function(y){ if(y.error) return y; try{ localStorage.removeItem("ttcb_pub_" + cls); }catch(e){} return publish(cls, true).then(function(){ return {ok: true}; }); });
+        return Vt.pairOk({code: code, cred: x.cred, cls: cls, label: label(cls), by: TT.school.load().teacher}).then(function(y){ if(y.error) return y; try{ localStorage.removeItem("ttcb_pub_" + cls); }catch(e){} return publish(cls, true).then(function(p){ return p && p.error ? {ok: true, warn: p.error} : {ok: true}; }, function(e){ return {ok: true, warn: (e && e.message) || "보내지 못했어요"}; }); });
       });
     }).catch(function(e){ return {error: e.message}; });
   }
