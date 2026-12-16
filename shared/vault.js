@@ -16,7 +16,7 @@
   'use strict';
   var DEV = 'ttv_device', CFG = 'ttv_vault', SES = 'ttv_session', META = 'ttv_meta', SRV = 'ttv_server';
   var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
-  var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1'];   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
+  var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1', 'tt_onepage_v1', 'tt_sitescls_v1', 'tt_ciroom_v1'];   // v2.196 한 장 수업 · 수업용 사이트(수업용만 따로 뽑은 목록) · 오늘 들어가는 반 학급 정보(번호만)도 교실 기기로   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
   var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/?#\s]+|macros)\/s\/[\w-]+\/exec$/;
   var ITER = 310000, IDLE_MS = 20 * 60 * 1000;
   var enc = new TextEncoder(), dec = new TextDecoder();
@@ -210,6 +210,23 @@
     saveMeta(meta);
     return rejected;
   }
+  /* v2.196 교실 기기용 따로 뽑은 목록: 내 기기는 자주 가는 사이트(tt_sites_v1)에서 '수업용'만 tt_sitescls_v1 로 만들어 올리고,
+     교실 기기는 받은 목록을 이 기기 tt_sites_v1 로 펼침(교실 기기 tt_sites_v1 은 올리지 않고, 잠그면 지워짐). 업무용·개인용 주소는 칠판에 가지 않음 */
+  function classViews(after) {
+    try {
+      if (mode() === 'classroom') {
+        if (!after) return;
+        var c = J(LS.get('tt_sitescls_v1'));
+        if (c && Array.isArray(c.items)) { var nv = JSON.stringify({ v: 1, room: 1, items: c.items.map(function (x, i) { return { id: 'r' + i, t: x.t, u: x.u, c: 'class' }; }) }); if (LS.get('tt_sites_v1') !== nv) LS.set('tt_sites_v1', nv); }
+        return;
+      }
+      if (after) return;
+      var D = J(LS.get('tt_sites_v1')); if (!D || !Array.isArray(D.items)) return;
+      var items = D.items.filter(function (x) { return x && x.c === 'class' && /^https?:\/\//i.test(String(x.u || '')); }).slice(0, 60).map(function (x) { return { t: String(x.t || '').slice(0, 60), u: String(x.u) }; });
+      var v = JSON.stringify({ v: 1, items: items }), o = LS.get('tt_sitescls_v1');
+      if (o !== v && (items.length || o != null)) LS.set('tt_sitescls_v1', v);
+    } catch (e) {}
+  }
   var running = null;
   function sync() {
     if (running) return running;
@@ -217,8 +234,10 @@
     st.busy = true; tell('status');
     running = (async function () {
       try {
+        classViews(false);
         await markLocal();
         var changed = await pull();
+        classViews(true);
         var rej = await push();
         if (rej) { changed = changed.concat(await pull()); await push(); }
         st.last = Date.now(); st.error = '';
@@ -375,9 +394,15 @@
         return { ok: true };
       } catch (e) { wipeLocal(); return { error: errText(e) }; }
     },
-    /* 교실 기기: 수업 끝(잠그기) — 남은 변경을 올린 뒤 지움 */
-    lock: async function () {
-      try { if (active()) await sync(); } catch (e) {}
+    /* 교실 기기: 수업 끝(잠그기) — 남은 변경을 올린 뒤 지움
+       v2.196 올리지 못했으면(인터넷 끊김 등) 지우기 전에 { unsaved } 로 알려 화면이 먼저 묻게 함. o.force: 그래도 잠금(교시 끝 자동 잠금은 한 번 더 시도한 뒤 지움) */
+    lock: async function (o) {
+      o = o || {};
+      try { if (running) await running; if (active()) await sync(); } catch (e) { st.error = errText(e); }   // 돌던 동기화가 방금 저장한 진도를 놓쳤을 수 있으니 한 번 더
+      if (active() && st.error) {
+        if (!o.force) return { unsaved: true, error: st.error };
+        try { await new Promise(function (r) { setTimeout(r, 2500); }); await sync(); } catch (e) {}
+      }
       wipeLocal(); tell('status'); return { ok: true };
     },
     syncNow: function () { return sync().then(status); },

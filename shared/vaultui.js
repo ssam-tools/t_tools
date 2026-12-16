@@ -69,6 +69,8 @@
     + ".ttv-big button b{display:block;font-size:16px;color:var(--t-ink,#1d2733);margin-bottom:4px}.ttv-big button:hover{border-color:var(--t-accent,#2f6fb5);background:var(--t-accent-soft,#e6f0fa)}@media(max-width:520px){.ttv-big{grid-template-columns:1fr}}"
     + ".ttv-band .warn{background:#ffd36b;color:#3a2a00;border-radius:8px;padding:0 8px}"
     + ".ttv-room,.ttv-lock{visibility:visible!important}"   // v2.11.4 쌤비 디자인이 몸통을 잠깐 감춰도 수업 시작 화면은 바로 보이게
+    + ".ttv-band{font-size:14.5px;padding:4px 6px 4px 14px}.ttv-band button{padding:4px 12px}"   /* v2.196 전자칠판에서 멀리서도 읽히게 */
+    + ".ttv-uns{position:fixed;inset:0;z-index:1600;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}.ttv-uns .box{background:var(--t-card,#fff);color:var(--t-ink,#222);border-radius:16px;padding:20px 22px;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:16px;line-height:1.6}.ttv-uns b{font-size:18px}.ttv-uns p{margin:6px 0 14px;color:var(--t-sub,#555)}.ttv-uns .bt{display:flex;gap:8px;justify-content:flex-end}.ttv-uns button{font:inherit;font-weight:700;border:1px solid var(--t-line,#ddd);border-radius:12px;padding:10px 16px;min-height:44px;background:var(--t-card,#fff);color:var(--t-ink,#222);cursor:pointer}.ttv-uns .re{background:var(--t-accent,#2f6fd6);border-color:transparent;color:#fff}"
     + "@media print{.ttv-band,.ttv-note,.ttv-lock,.ttv-room{display:none!important}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -401,11 +403,33 @@
     }
     if(LS("ttv_cboard") || /[?&]crm=1\b/.test(location.search)) crm(false);
   }
-  function lockNow(){ try{ localStorage.removeItem("ttv_live"); sessionStorage.removeItem("tt_bookink_tmp"); }catch(e){} vault().then(function(V){ return V.lock(); }).then(function(){ location.href = BASE; }); }
+  /* v2.196 잠그기: 교과서 수업 중이면 진도부터 저장(TTV_BEFORE_LOCK) → 올리기 → 지우기.
+     올리지 못했으면(인터넷 끊김) 지우기 전에 묻기. 교시 끝·자리 비움 자동 잠금(auto)은 한 번 더 시도한 뒤 잠금(개인정보가 칠판에 남지 않게) */
+  var locking = false;
+  function lockNow(auto){
+    auto = auto === true;
+    if(locking) return; locking = true;
+    try{ if(typeof window.TTV_BEFORE_LOCK === "function") window.TTV_BEFORE_LOCK(); }catch(e){}
+    var b = document.querySelector(".ttv-band .end"); if(b){ b.disabled = true; b.textContent = "저장하는 중…"; }
+    function done(){ try{ localStorage.removeItem("ttv_live"); sessionStorage.removeItem("tt_bookink_tmp"); }catch(e){} location.href = BASE; }
+    vault().then(function(V){ return V.lock({force: auto}); }).then(function(r){
+      if(r && r.unsaved){ locking = false; if(b){ b.disabled = false; b.textContent = "수업 끝 · 잠그기"; } unsavedAsk(); return; }
+      done();
+    }, function(){ if(auto) done(); else { locking = false; if(b){ b.disabled = false; b.textContent = "수업 끝 · 잠그기"; } unsavedAsk(); } });
+  }
+  function unsavedAsk(){
+    var old = document.querySelector(".ttv-uns"); if(old) old.remove();
+    var d = document.createElement("div"); d.className = "ttv-uns"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-label", "저장하지 못했어요");
+    d.innerHTML = '<div class="box"><b>아직 저장하지 못했어요</b><p>인터넷 연결을 확인해 주세요. 그래도 잠그면 이 칠판에서 바꾼 진도·한 장 수업·점수가 사라져요.</p>'
+      + '<div class="bt"><button type="button" class="re">다시 저장해 보기</button><button type="button" class="go">그래도 잠그기</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector(".re").onclick = function(){ d.remove(); lockNow(); };
+    d.querySelector(".go").onclick = function(){ d.remove(); vault().then(function(V){ return V.lock({force: true}); }).then(function(){ try{ localStorage.removeItem("ttv_live"); sessionStorage.removeItem("tt_bookink_tmp"); }catch(e){} location.href = BASE; }); };
+  }
   function classroomBand(){
     var band = document.createElement("div"); band.className = "ttv-band";
     band.innerHTML = '<span>🏫 <b>' + esc(CR.name || CR.id) + '</b> 선생님 수업 중</span><span class="left"></span><button type="button" class="more" hidden>계속 쓰기</button><button type="button" class="end">수업 끝 · 잠그기</button>';
-    band.querySelector(".end").onclick = lockNow;
+    band.querySelector(".end").onclick = function(){ lockNow(); };
     band.querySelector(".more").onclick = function(){ setSes(function(x){ x.until = x.until ? extendEnd(x.until) : 0; x.last = Date.now(); }); check(); };
     document.body.appendChild(band);
     var last = Date.now();
@@ -413,17 +437,17 @@
     ["pointerdown", "keydown", "wheel"].forEach(function(ev){ document.addEventListener(ev, bump, true); });
     function check(){
       var s = null; try{ s = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
-      if(!s){ lockNow(); return; }
+      if(!s){ lockNow(true); return; }
       try{ localStorage.setItem("ttv_live", String(Date.now())); }catch(e){}   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
       var now = Date.now(), act = Math.max(s.last || 0, +(localStorage.getItem("ttv_act") || 0)), end = s.until ? s.until - now : Infinity, idle = document.documentElement.classList.contains("tt-lesson") && s.until && end > 0 ? Infinity : 20 * 60000 - (now - act);   // v2.81 수업 모드에서는 교시가 끝날 때까지 '쓰지 않음' 잠금 없음 (설명하는 동안 칠판을 안 만져도)
       var L = band.querySelector(".left"), M = band.querySelector(".more");
-      if(end <= 0 || idle <= 0){ lockNow(); return; }
+      if(end <= 0 || idle <= 0){ lockNow(true); return; }
       var soon = end < 2 * 60000 || idle < 3 * 60000; band.classList.toggle("soon", soon);   // v2.81 수업 모드(띠 숨김)에서도 곧 잠길 때는 띠가 나옴
       if(end < 2 * 60000){ L.innerHTML = '<span class="warn">⏰ 수업 끝 · ' + Math.ceil(end / 60000) + '분 뒤 잠겨요</span>'; M.hidden = false; }
       else { M.hidden = true; L.textContent = idle < 3 * 60000 ? "· " + Math.ceil(idle / 60000) + "분 뒤 잠김" : (s.until ? "· " + new Date(s.until).toTimeString().slice(0, 5) + "까지" : ""); }
     }
     check(); setInterval(check, 10000);
-    window.TTV_ROOM = {lock: lockNow, name: CR.name || CR.id};   // v2.81 교과서 수업 모드의 🔒 · 수업 끝 화면에서 잠그기
+    window.TTV_ROOM = {lock: function(){ lockNow(); }, name: CR.name || CR.id};   // v2.81 교과서 수업 모드의 🔒 · 수업 끝 화면에서 잠그기
   }
   /* ---------- 내 기기: 교실 칠판 열기 번호 정하기 ---------- */
   function pinBox(){
@@ -529,7 +553,7 @@
     var mb = document.getElementById("mBoard");                                      // 첫 화면 ⋯ 메뉴에 "기기 연결·동기화" 추가
     if(mb && !document.getElementById("mVault")){ var m = document.createElement("button"); m.type = "button"; m.id = "mVault"; m.textContent = "기기 연결·동기화"; m.onclick = function(){ var d = document.getElementById("more"); if(d) d.open = false; open(); }; mb.parentNode.insertBefore(m, mb.nextSibling); }
   }
-  TT.vault = {open: function(){ open(); }, lock: lockNow};
+  TT.vault = {open: function(){ open(); }, lock: function(){ lockNow(); }};
   function boot(){ withTools(start); }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

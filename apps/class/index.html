@@ -570,6 +570,7 @@
     if(c) $("nowTag").textContent = "● 지금 " + n.n + "교시 " + c.name;
   })();
   maskUI(); sndUI();
+  (function(){ var m = /[?&]t=(board|pick|timer|score|noise)\b/.exec(location.search); if(m && m[1] !== tab) setTab(m[1]); })();   // v2.196 교실 기기 홈 도구 줄에서 그 탭으로 바로
 })();
 </script>
 </body>

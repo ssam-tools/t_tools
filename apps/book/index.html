@@ -632,6 +632,14 @@
     return {p: p, u: u, ch: ch};
   }
 
+  /* v2.196 교실 기기에서 띠의 [수업 끝 · 잠그기]·교시 끝 자동 잠금 때도, 수업 모드였으면 지금 쪽을 진도로 저장한 뒤 잠금 */
+  window.TTV_BEFORE_LOCK = function(){
+    if(!st.c || !st.lesson || st.ended) return;
+    var r = done(); if(!r) return; st.ended = true;
+    try{ journalSync(r); }catch(e){}
+    try{ inkClear(); }catch(e){}
+  };
+
   /* ── 수업 기록장 연동 (6단계) ──
      [오늘 수업 끝]·[오늘 여기까지] → 그 반의 오늘 교시를 수업 기록장에 '진행 완료'(다음 차시 1개) + 📖 쪽·🔥 도전 문제
      ✍️ 기록 → 학생 활동 한 줄(번호·꼬리표·메모)을 수업 기록장 학생 기록으로 → 학생 카드·생기부 도우미에 모임
@@ -707,7 +715,7 @@
   /* ── 수업 모드 (5단계) ── */
   function setLesson(on){
     st.lesson = on; document.body.classList.toggle("lesson", on); document.documentElement.classList.toggle("tt-lesson", on); setPen(false); st.zoom = 1;
-    if(on){ lockBtn(); st.t0 = Date.now(); st.used = []; setMode(1); startCard(); rStart(); clearInterval(st.rIv); st.rIv = setInterval(roadDraw, 30000); } else { $("lpane").classList.remove("on", "road", "tool"); timer(0); st.goalOn = false; clearInterval(st.rIv); barOpen(false); menuOpen(false); var nk = inkClear(); if(nk && TT.ui && TT.ui.toast) TT.ui.toast("✏️ 수업 판서 " + nk + "쪽을 지웠어요", inkUndo, "↩ 되살리기", 8000); }   // v2.81
+    if(on){ lockBtn(); st.ended = false; st.t0 = Date.now(); st.used = []; setMode(1); startCard(); rStart(); clearInterval(st.rIv); st.rIv = setInterval(roadDraw, 30000); } else { $("lpane").classList.remove("on", "road", "tool"); timer(0); st.goalOn = false; clearInterval(st.rIv); barOpen(false); menuOpen(false); var nk = inkClear(); if(nk && TT.ui && TT.ui.toast) TT.ui.toast("✏️ 수업 판서 " + nk + "쪽을 지웠어요", inkUndo, "↩ 되살리기", 8000); }   // v2.81
     goalBn();
     try{ history.replaceState(null, "", on ? "?lesson=1&c=" + st.c : "?c=" + st.c); }catch(e){}
     show();
@@ -768,6 +776,7 @@
   function endLesson(info){
     if(!info || info.code === undefined) info = null;
     var r = done(); if(!r) return;
+    st.ended = true;   // v2.196 잠글 때 한 번 더 저장하지 않게
     timer(0); setPen(false);
     var nInk = inkClear(); inkKey = ""; show();   // v2.81 수업 판서 지우기
     var js = journalSync(r), nrec = todayRecs(st.c).length;
@@ -782,7 +791,7 @@
       + (function(){ var m = window.TT_ROAD ? TT_ROAD.summary(st.c) : null; return m && m.lessons ? '<br><small style="color:#777">이번 학기 이 반: 수업 길 ' + m.lessons + "시간 · 만난 수학자 " + m.people.length + "명 · 해 보기 " + m.labs + "번</small>" : ""; })()
       + (nInk ? '<br>✏️ 수업 판서 <b>' + nInk + '쪽</b> 지웠어요 <button class="btn" id="sumInk" style="padding:2px 10px">↩ 되살리기</button>' : "")
       + '<br><small style="color:#777">다음 시간에는 이 쪽에서 이어서 열립니다</small><div class="row">' + (window.TTV_ROOM ? '<button class="btn primary" id="sumLock" style="font-size:20px;padding:10px 22px">🔒 잠그고 끝내기</button>' : "") + '<a class="btn" href="../../">🍎 쌤 노트로</a><button class="btn" id="sumBack">계속 보기</button></div></div>';
-    $("sumBack").onclick = function(){ st.shown = []; setMode(1); };
+    $("sumBack").onclick = function(){ st.shown = []; st.ended = false; setMode(1); };
     if($("sumInk")) $("sumInk").onclick = function(){ inkUndo(); this.remove(); };
     if($("sumLock")) $("sumLock").onclick = function(){ inkClear(); window.TTV_ROOM.lock(); };
     st.shown = [];

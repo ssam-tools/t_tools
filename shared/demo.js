@@ -140,6 +140,13 @@
     }
     prog[303].memo = "다음 시간: 활용 문제 모둠 발표 · 활동지 회수"; prog[303].memoAt = ymd(T0);
     put("tt_journal_v1", {v: 2, hideNames: false, tt: {}, cur: {3: CUR3.join("\n")}, prog: prog, taught: taught, students: students, seats: seats, records: recs, lastCls: 303, nextId: id});
+    /* v2.196 교실 기기 수업 홈 견본(?demo=1&crh=1): 교과서 지난 쪽 · 쪽-단원표 · 차시 자료 · 한 장 수업 · 수업용 사이트 · 모둠 점수 · 뽑기 */
+    var bl = {}; [301, 302, 303, 304, 305].forEach(function(c, i){ bl[c] = {p: 84 + i, d: ymd(schoolDay(T0, -1)), u: "삼각비", code: "TRIG"}; });
+    put("tt_book_v1", {last: bl, map: {3: "78 삼각비 TRIG\n102 원의 성질 CIRCLE\n130 통계 STAT2"}, res: {3: [{p0: 84, p1: 86, t: "높이 재기 활동지", u: "https://example.com/demo/height"}, {p0: 86, p1: 88, t: "삼각비 개념 영상", u: "https://example.com/demo/trig"}]}, log: [], given: {}});
+    put("tt_onepage_v1", {boards: [{id: "demo1", title: "3학년 · 삼각비 · 높이 구하기", cur: 0, blocks: [{id: "d1", k: "ask", t: "지난 시간 떠올리기", big: "sin 30° 의 값은?", ans: "1/2"}, {id: "d2", k: "memo", t: "정리", big: "높이 = 거리 × tan θ"}]}], b: 0, dock: false});
+    put("tt_sites_v1", {v: 1, items: [{id: "s1", t: "지오지브라", u: "https://www.geogebra.org", c: "class"}, {id: "s2", t: "알지오매스", u: "https://www.algeomath.kr", c: "class"}, {id: "s3", t: "나이스", u: "https://neis.go.kr", c: "work"}]});
+    var pk = {}, scs = {}; [301, 302, 303, 304, 305].forEach(function(c, i){ var o = {}; for(var q = 1; q <= 26; q++) if((q * 7 + i) % 3 === 0) o[q] = 1; pk[c] = o; scs[c] = {g: [{name: "1모둠", score: 6 + i}, {name: "2모둠", score: 4}, {name: "3모둠", score: 7 - i % 3}, {name: "4모둠", score: 3 + i}]}; });
+    put("tt_class_v1", {v: 1, mask: false, sound: true, picks: pk, scores: scs});
     /* 학생 기록 창고: 행동특성·진로·자율 기록 + 학생 메모 (수업 기록은 쌤 노트가 알아서 옮겨 옴) */
     var H = cls[2].students, nr = [], nm2 = function(no){ return H[no - 1].name; };
     [[1,"beh","학급 회의에서 의견을 조리 있게 정리해 발표함"],[1,"career","진로 체험의 날 소감문에 건축가의 하루를 자세히 적음"],[1,"auto","환경 정리 1인 1역(분리수거)을 한 학기 동안 꾸준히 해냄"],

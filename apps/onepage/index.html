@@ -199,6 +199,7 @@
   }
   var S = TT.store.get(KEY, null);
   if(!S || !Array.isArray(S.boards) || !S.boards.length) S = {boards: [sample()], b: 0, dock: false};
+  (function(){ var m = /[?&]b=([\w-]+)/.exec(location.search); if(!m) return; for(var i = 0; i < S.boards.length; i++) if(String(S.boards[i].id) === m[1]) { S.b = i; break; } })();   // v2.196 교실 기기 홈 '한 장 수업' 타일에서 그 판으로 바로
   S.b = Math.max(0, Math.min(S.b || 0, S.boards.length - 1)); delete S.side;   // v2.192.1 흐름은 위쪽 띠 하나
   var saveT = null;
   function save(){ clearTimeout(saveT); saveT = setTimeout(function(){ if(!TT.store.set(KEY, S)) TT.ui.toast("저장하지 못했어요(저장 공간). 칠판 판서를 줄여 주세요."); }, 300); }
