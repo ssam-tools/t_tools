@@ -2532,3 +2532,7 @@ body.crhOn #sbHero{margin-bottom:6px;gap:0}
 .crhSeat span.e{border-style:dashed;opacity:.4}.crhSeat span.x{background:#FFE7A3;border-color:#E0B23A;color:#5A4300}
 @media (max-width:1180px){.crhBody{grid-template-columns:minmax(0,1fr)}.crhTools{grid-template-columns:repeat(3,minmax(0,1fr))}.crhMat .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crhDay{flex-wrap:wrap}.crhDay a,.crhDay span{flex:1 1 120px}}
 @media (max-width:640px){.crhNow{flex-wrap:wrap}.crhNow > svg{display:none}.crhNow .go{width:100%}}
+/* v2.196.1 교실 기기 수업 홈: 양옆 칸이 있어 가운데가 좁을 때(1440 화면 등) 가운데 폭 기준으로 한 줄 배치 */
+.sbWrap.crhWrap{container-type:inline-size}
+@container (max-width:1180px){.crhBody{grid-template-columns:minmax(0,1fr)}.crhNow .go{width:clamp(180px,26cqw,230px)}}
+@container (max-width:700px){.crhNow{flex-wrap:wrap}.crhNow > svg{display:none}.crhNow .go{width:100%}.crhMat .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crhTools{grid-template-columns:repeat(3,minmax(0,1fr))}}

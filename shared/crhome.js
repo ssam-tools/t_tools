@@ -141,7 +141,7 @@
     if(tool("lessonkit")){ var LK = window.TT_LESSONKIT && TT_LESSONKIT.units ? Object.keys(TT_LESSONKIT.units) : ["PRIME", "PYTH", "QE"], lk = R.code && LK.indexOf(R.code) >= 0;   // 수업 길은 아직 견본 단원만
       T.push({ic: "map", t: "수업 길", s: lk ? "이 단원 45분 6단계" : "45분 6단계 · 견본 단원", href: "apps/lessonkit/" + (lk ? uq : "")}); mt++; }
     if(tool("mlab")){ var lab = window.TT_MTOOLS && R.code ? TT_MTOOLS.lab(R.code) : ""; T.push({ic: "compass", t: "수학 실험실", s: lab ? "이 단원 실험 바로" : "학년별 실험 20개", href: "apps/mlab/" + (lab ? "#" + lab : "")}); mt++; }
-    if(tool("concept")){ T.push({ic: "concept", t: "개념 카드", s: R.code ? "이 단원 개념 크게" : "단원 카드 25장", href: "apps/concept/" + uq}); mt++; }
+    if(tool("concept")){ T.push({ic: "open", t: "개념 카드", s: R.code ? "이 단원 개념 크게" : "단원 카드 25장", href: "apps/concept/" + uq}); mt++; }
     if(mt && window.TT_MTOOLS && R.code){ var rc = (TT_MTOOLS.REC[R.code] || [])[0], ap = rc && TT_MTOOLS.APPS[rc[0]]; if(ap) T.push({ic: "chart", t: ap.n, s: rc[1], href: ap.u, ext: true}); }
     var cols = T.length > 4 ? 4 : T.length;
     var mats = '<section class="crhMat" aria-label="이번 차시 자료"><div class="hd"><h2>이번 차시 자료</h2><span>' + (R.uname ? esc(R.uname) + "에 맞춰 모았어요" : "교과서와 만들어 둔 자료") + "</span></div>"
