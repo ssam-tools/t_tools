@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.195.3";
+  var VERSION = "2.195.4";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -347,11 +347,13 @@ var TT = (function(){
     var vv = window.visualViewport, sm = d.showModal;
     function fit(){
       if(!vv || !d.isConnected) return;
-      if(vv.scale < 1.02){ d.style.cssText = ""; return; }
+      /* v2.195.4 화면이 확대되지 않았어도, 페이지 안 무언가가 옆으로 넓어 '틀 화면'이 보이는 화면보다 넓으면 창이 오른쪽으로 밀려 잘림 → 그때도 보이는 화면에 맞춤 */
+      var wide = (window.innerWidth || 0) > vv.width + 2 || vv.offsetLeft > 1;
+      if(vv.scale < 1.02 && !wide){ d.style.cssText = ""; return; }
       var w = Math.min(520, vv.width * 0.92); d.style.cssText = "position:fixed;margin:0;width:" + w + "px;max-height:" + (vv.height * 0.9) + "px;overflow:auto;transform-origin:0 0";
       var h = d.offsetHeight;
       d.style.left = (vv.offsetLeft + (vv.width - w) / 2) + "px"; d.style.top = (vv.offsetTop + Math.max(0, (vv.height - h) / 2)) + "px";
-      d.style.fontSize = (1 / vv.scale) * 100 + "%";
+      d.style.fontSize = vv.scale > 1.02 ? (1 / vv.scale) * 100 + "%" : "";
     }
     d.showModal = function(){ sm.call(d); if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); d.addEventListener("close", function(){ vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }, {once: true}); fit(); } };
     return {d: d, f: f};
