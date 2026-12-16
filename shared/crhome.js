@@ -147,7 +147,8 @@
     var mats = '<section class="crhMat" aria-label="이번 차시 자료"><div class="hd"><h2>이번 차시 자료</h2><span>' + (R.uname ? esc(R.uname) + "에 맞춰 모았어요" : "교과서와 만들어 둔 자료") + "</span></div>"
       + '<div class="grid" style="--cols:' + cols + '">' + T.map(tile).join("") + "</div></section>";
     /* ④ 교실 도구 */
-    var tools = [["hourglass", "타이머", "apps/class/?t=timer"], ["numbers", "번호 뽑기", "apps/class/?t=pick"], ["board", "칠판", "apps/class/?t=board"], ["medal", "모둠 점수", "apps/class/?t=score"], ["megaphone", "소음 신호등", "apps/class/?t=noise"], ["qr", "학생 QR", "apps/stuprog/"]]
+    var cc = R.c ? "&c=" + R.c : "";   // v2.196.1 교실 도구도 이 반으로 열기
+    var tools = [["hourglass", "타이머", "apps/class/?t=timer" + cc], ["numbers", "번호 뽑기", "apps/class/?t=pick" + cc], ["board", "칠판", "apps/class/?t=board" + cc], ["medal", "모둠 점수", "apps/class/?t=score" + cc], ["megaphone", "소음 신호등", "apps/class/?t=noise" + cc], ["qr", "학생 QR", "apps/stuprog/"]]
       .filter(function(x, i){ return i < 5 ? tool("class") : tool("stuprog"); });
     var tl = tools.length ? '<nav class="crhTools" aria-label="교실 도구">' + tools.map(function(x){ return '<a href="' + x[2] + '">' + ic(x[0], 28) + "<span>" + x[1] + "</span></a>"; }).join("") + "</nav>" : "";
     /* ⑤ 이 반 한눈에 */
@@ -159,9 +160,9 @@
           + "<p>" + R.unit.les.length + "차시 중 " + (R.allDone ? "모두 마쳤어요" : "이번이 " + (R.pos + 1) + "차시예요") + (R.page ? ". 지난 시간 p." + R.page + "에서 멈췄어요" : "") + ".</p></div>";
       }else steps = '<div class="crhSec"><h3>' + ic("target", 18) + '이 반 진도</h3><p class="muted">수업 기록장에 차시 목록을 넣으면 이 단원 진도가 칸으로 보여요.</p></div>';
       var mx = Math.max.apply(null, R.scores.map(function(x){ return +x.score || 0; }).concat([0]));
-      var sc = '<div class="crhSec"><div class="hr"><h3>' + ic("medal", 18) + '모둠 점수</h3><a href="apps/class/?t=score">점수판 열기</a></div>'
+      var sc = '<div class="crhSec"><div class="hr"><h3>' + ic("medal", 18) + '모둠 점수</h3><a href="apps/class/?t=score' + cc + '">점수판 열기</a></div>'
         + (mx > 0 ? R.scores.slice(0, 6).map(function(x){ var v = +x.score || 0; return '<div class="bar"><span class="nm">' + esc(x.name) + '</span><span class="tr"><i style="width:' + Math.round(v / mx * 100) + '%"></i></span><b>' + v + "</b></div>"; }).join("") : '<p class="muted">아직 점수가 없어요.</p>') + "</div>";
-      var pk = '<div class="crhSec"><div class="hr"><h3>' + ic("numbers", 18) + '공평 뽑기</h3><a href="apps/class/?t=pick">번호 뽑기 열기</a></div>'
+      var pk = '<div class="crhSec"><div class="hr"><h3>' + ic("numbers", 18) + '공평 뽑기</h3><a href="apps/class/?t=pick' + cc + '">번호 뽑기 열기</a></div>'
         + (R.nos.length ? '<div class="big"><b>' + R.never + "명</b><span>아직 한 번도 안 뽑혔어요 (" + R.nos.length + "명 중)</span></div>" : '<p class="muted">명렬표가 이 칠판에 오면 셀 수 있어요.</p>') + "</div>";
       var ex = R.exam ? '<div class="crhEx">' + ic("calendar", 22) + "<div><b>" + esc(R.exam.t) + " " + (R.exam.dd ? "D-" + R.exam.dd : "오늘") + " · " + (+R.exam.d.slice(5, 7)) + "월 " + (+R.exam.d.slice(8, 10)) + "일</b>"
         + (R.exam.left != null ? "<span>시험 전 이 반 수업이 오늘 빼고 " + R.exam.left + "시간 남았어요</span>" : "") + "</div></div>" : "";

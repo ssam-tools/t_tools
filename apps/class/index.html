@@ -562,12 +562,13 @@
   var sel = $("clsSel");
   TT.ui.classSelect(sel, "class", function(c){ cls = c; P.used = {}; P.off = {}; P.last = []; render(); });
   (function(){
-    var n = TT.timetable.has() && TT.timetable.now();
+    var q = /[?&]c=(\d{3,4})\b/.exec(location.search);   // v2.196.1 교실 기기 홈에서 보던 반으로 (?c=302)
+    var n = q ? {cls: +q[1]} : TT.timetable.has() && TT.timetable.now();
     if(!n || !n.cls) return;
     var g = Math.floor(n.cls / 100), k = n.cls % 100;
     var c = TT.roster.classes().filter(function(x){ return +x.grade === g && +x.cls === k && x.students.length; })[0];
     if(c && (!cls || cls.id !== c.id)){ sel.value = c.id; sel.dispatchEvent(new Event("change")); }
-    if(c) $("nowTag").textContent = "● 지금 " + n.n + "교시 " + c.name;
+    if(c && n.n) $("nowTag").textContent = "● 지금 " + n.n + "교시 " + c.name;
   })();
   maskUI(); sndUI();
   (function(){ var m = /[?&]t=(board|pick|timer|score|noise)\b/.exec(location.search); if(m && m[1] !== tab) setTab(m[1]); })();   // v2.196 교실 기기 홈 도구 줄에서 그 탭으로 바로
