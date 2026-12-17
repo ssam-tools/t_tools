@@ -1908,8 +1908,8 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
   .ym .mo{margin-top:2px;font-size:11px;color:var(--t-accent)}
   /* v2.202 연 띠 층별 점 · 보는 날 · 이 달 업무 · 입력 안내 (접두 ybDt·ybVw·ybVp·ybEv·ybMw·ybHt) */
   .ym{position:relative}
-  .ybDt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;margin-top:4px;min-height:12px;position:sticky;bottom:-5px;background:inherit;padding-bottom:1px}
-  .ybDt i{width:7px;height:7px;border-radius:50%;flex:none}.ybDt b{font-size:10.5px;font-weight:700;color:var(--t-sub);margin-right:3px}
+  .ybDt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;margin:0 0 3px;min-height:0}
+  .ybDt i{width:8px;height:8px;border-radius:50%;flex:none}.ybDt b{font-size:10.5px;font-weight:700;color:var(--t-sub);margin-right:3px}
   .dt-me{background:#2E9D5B}.dt-bd{background:var(--t-accent)}.dt-yw{background:#8A5AD6}.dt-gg{background:#6B84A8}
   .ybHd .lg i.dt-me,.ybHd .lg i.dt-bd,.ybHd .lg i.dt-yw,.ybHd .lg i.dt-gg{display:inline-block}
   #sbSide .sdG .d.ybVw{box-shadow:inset 0 0 0 2px var(--t-accent);outline:2px dashed var(--t-accent);outline-offset:-3px}

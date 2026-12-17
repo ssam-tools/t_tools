@@ -40,7 +40,7 @@
       var more = L.length > K ? '<div class="mo" role="button" tabindex="0" data-ymore="' + m + '" title="' + m + '월 일정 전체 보기">+' + (L.length - K) + "개 더</div>" : "";
       var off = (m - new Date().getMonth() - 1) + ((m >= 3 ? Y : Y + 1) - now.getFullYear()) * 12;   // 지금 보는 달로부터 몇 달 뒤
       YM[m] = {L: L, off: off};
-      return '<button type="button" class="ym' + (cur ? " cur" : "") + (past ? " past" : "") + (vac ? " vac" : "") + '" data-ymon="' + off + '" title="' + m + '월 달력 보기"><span class="mh"><b>' + m + "월</b>" + (cur ? "<i>이번 달</i>" : vac ? "<i>방학</i>" : "") + "</span>" + (rows || '<span class="none">일정 없음</span>') + more + dotsHTML(DOT[m]) + "</button>";
+      return '<button type="button" class="ym' + (cur ? " cur" : "") + (past ? " past" : "") + (vac ? " vac" : "") + '" data-ymon="' + off + '" title="' + m + '월 달력 보기"><span class="mh"><b>' + m + "월</b>" + (cur ? "<i>이번 달</i>" : vac ? "<i>방학</i>" : "") + "</span>" + dotsHTML(DOT[m]) + (rows || '<span class="none">일정 없음</span>') + more + "</button>";
     }).join("");
     return '<div class="ybHd"><span class="ybLv">연</span><b>' + Y + '학년도</b><small>연간 일정 · 3월 → 2월</small><span class="rt"><span class="lg"><i class="k-off"></i>휴일</span><span class="lg"><i class="k-sch"></i>학사일정</span><span class="lg"><i class="dt-me"></i>내 일정</span><span class="lg"><i class="dt-bd"></i>업무판</span><span class="lg"><i class="dt-yw"></i>연간 업무</span><span class="lg"><i class="dt-gg"></i>구글</span><a href="apps/year/">연간 업무 ›</a></span></div><div class="ybMon">' + cells + "</div>";
   }
