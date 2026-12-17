@@ -13,7 +13,7 @@
   function tripClean(d) {
     if (!d || typeof d !== 'object') return null;
     const t = { kind: d.kind, from: String(d.from || ''), to: String(d.to || ''), t1: String(d.t1 || ''), t2: String(d.t2 || ''),
-      place: str(d.place, 60), purpose: str(d.purpose, 200), move: str(d.move, 100), car: d.car === true, nofee: d.nofee === true };
+      place: str(d.place, 60), purpose: str(d.purpose, 200), move: str(d.move, 100), tel: /^[0-9-]{9,14}$/.test(String(d.tel || '')) ? String(d.tel) : '', car: d.car === true, nofee: d.nofee === true };
     if (KINDS.indexOf(t.kind) < 0 || !D10.test(t.from) || !D10.test(t.to) || t.to < t.from || !T5.test(t.t1) || !T5.test(t.t2) || !t.place || !t.purpose) return null;
     t.exp = Date.now() + 30 * 60 * 1000;
     return t;

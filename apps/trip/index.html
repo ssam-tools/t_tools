@@ -67,8 +67,9 @@
     <div class="tpRow"><label for="place">출장지</label><div class="in"><input type="text" id="place" maxlength="60" placeholder="예: 창원교육지원청" autocomplete="off"></div></div>
     <div class="tpRow"><label for="purpose">출장목적</label><div class="in"><input type="text" id="purpose" maxlength="200" placeholder="예: 2026학년도 수학 교과 연수 참석" autocomplete="off"></div></div>
     <div class="tpRow"><label for="move">이동사항</label><div class="in"><input type="text" id="move" maxlength="100" placeholder="선택 · 예: 자가용, 시외버스" autocomplete="off"></div></div>
+    <div class="tpRow"><label for="tel">내 연락처</label><div class="in"><input type="text" id="tel" inputmode="tel" maxlength="14" placeholder="선택 · 010-0000-0000" autocomplete="off"><span class="tpNote">이 기기에만 저장 · 보관함 동기화 제외</span></div></div>
     <div class="tpRow"><label>체크</label><div class="in tpChk"><label><input type="checkbox" id="car"> 공용차량 이용</label><label><input type="checkbox" id="nofee"> 여비 지급하지 않음</label></div></div>
-    <p class="tpNote">연락처·성명은 받지 않아요(나이스에서 직접). 학생 이름·전화번호는 적지 마세요.</p>
+    <p class="tpNote">성명은 받지 않아요. 내 연락처는 적어 두면 나이스 연락처 칸에 넣고, 비워 두면 나이스에서 직접 적어요. 학생 이름·전화번호는 적지 마세요.</p>
   </section>
   <section aria-label="나이스로 보내기">
     <h2>나이스에 넣기</h2>
@@ -77,9 +78,8 @@
     <button type="button" class="btn primary" id="send" style="align-self:flex-start">나이스로 보내기</button>
     <ol class="tpHow">
       <li>[나이스로 보내기] (30분 안에)</li>
-      <li>나이스 → 복무 → 개인출장관리 → [신청] 창</li>
-      <li>왼쪽 아래 <b>🦉 쌤 노트 출장 넣기</b> → [넣기]</li>
-      <li>노란 칸 확인 → 연락처 적기 → <b>[승인요청]·결재선·상신은 직접</b></li>
+      <li>나이스에 <b>로그인</b>한 탭에서 왼쪽 아래 <b>🦉 쌤 노트 출장 열기</b> → 복무 → 개인출장관리 → [신청] 창을 열고 칸을 채워요</li>
+      <li>노란 칸을 확인하고 <b>[승인요청]·결재선·상신은 직접</b></li>
     </ol>
     <p class="tpNote">결재선은 나이스 상신 창의 <b>[개인결재선]</b>에 '출장'으로 미리 만들어 두면 한 번에 불러올 수 있어요.</p>
     <div class="tpNote" id="inst"></div>
@@ -103,20 +103,20 @@
   var KINDS = {in: "국내(관내)", out: "국내(관외)", train: "연수", abroad: "국외"};
   var S = TT.store.get(KEY, null) || {};
   var F = {kind: S.kind || "in", from: S.from || ymd(new Date()), to: S.to || S.from || ymd(new Date()), t1: S.t1 || "08:30", t2: S.t2 || "16:30",
-           place: S.place || "", purpose: S.purpose || "", move: S.move || "", car: !!S.car, nofee: !!S.nofee};
+           place: S.place || "", purpose: S.purpose || "", move: S.move || "", tel: S.tel || "", car: !!S.car, nofee: !!S.nofee};
   var EXT = null;
 
   function opts(sel, from, to, step, val){ var h = ""; for(var i = from; i <= to; i += step) h += '<option value="' + pad(i) + '"' + (pad(i) === val ? " selected" : "") + ">" + pad(i) + "</option>"; sel.innerHTML = h; }
   function paint(){
     opts($("h1"), 0, 23, 1, F.t1.slice(0, 2)); opts($("m1"), 0, 50, 10, F.t1.slice(3)); opts($("h2"), 0, 23, 1, F.t2.slice(0, 2)); opts($("m2"), 0, 50, 10, F.t2.slice(3));
-    $("from").value = F.from; $("to").value = F.to; $("place").value = F.place; $("purpose").value = F.purpose; $("move").value = F.move; $("car").checked = F.car; $("nofee").checked = F.nofee;
+    $("from").value = F.from; $("to").value = F.to; $("place").value = F.place; $("purpose").value = F.purpose; $("move").value = F.move; $("tel").value = F.tel; $("car").checked = F.car; $("nofee").checked = F.nofee;
     Array.prototype.forEach.call($("kind").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.dataset.k === F.kind ? "true" : "false"); });
   }
   function save(){ TT.store.set(KEY, F); }                                   // 이 기기에만 (보관함 동기화 제외 키)
   function read(){
     F.from = $("from").value; F.to = $("to").value; if(F.to && F.from && F.to < F.from){ F.to = F.from; $("to").value = F.to; }
     F.t1 = $("h1").value + ":" + $("m1").value; F.t2 = $("h2").value + ":" + $("m2").value;
-    F.place = $("place").value.trim(); F.purpose = $("purpose").value.trim(); F.move = $("move").value.trim(); F.car = $("car").checked; F.nofee = $("nofee").checked; save();
+    F.place = $("place").value.trim(); F.purpose = $("purpose").value.trim(); F.move = $("move").value.trim(); F.tel = $("tel").value.replace(/[^0-9-]/g, "").slice(0, 14); F.car = $("car").checked; F.nofee = $("nofee").checked; save();
   }
   document.addEventListener("input", read); document.addEventListener("change", read);
   $("kind").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; F.kind = b.dataset.k; save(); paint(); });
@@ -166,10 +166,11 @@
     if(!F.from || !F.to) warn.push("날짜를 정해 주세요");
     if(!F.place) warn.push("출장지를 적어 주세요");
     if(!F.purpose) warn.push("출장목적을 적어 주세요");
+    if(F.tel && !/^[0-9-]{9,14}$/.test(F.tel)) warn.push("연락처는 숫자와 - 로 적어 주세요");
     if(F.from && F.to && F.from + F.t1 > F.to + F.t2) warn.push("종료가 시작보다 빨라요");
     try{ var r = TTMask.mask([F.place, F.purpose, F.move].join(" \n "), ""); if(r.cnt && (r.cnt.name || r.cnt.phone || r.cnt.etc)) warn.push("학생 이름·전화번호·주민번호 같은 글이 있어요 — 지우고 다시 보내 주세요"); }catch(e){}
     if(warn.length){ $("msg").innerHTML = '<span class="tpWarn">' + warn.map(esc).join(" · ") + "</span>"; return; }
-    window.postMessage({src: "ssamnote", type: "put-trip", data: {kind: F.kind, from: F.from, to: F.to, t1: F.t1, t2: F.t2, place: F.place, purpose: F.purpose, move: F.move, car: F.car, nofee: F.nofee}}, location.origin);
+    window.postMessage({src: "ssamnote", type: "put-trip", data: {kind: F.kind, from: F.from, to: F.to, t1: F.t1, t2: F.t2, place: F.place, purpose: F.purpose, move: F.move, tel: F.tel, car: F.car, nofee: F.nofee}}, location.origin);
   });
 
   document.title = "출장 신청 · 쌤 노트";

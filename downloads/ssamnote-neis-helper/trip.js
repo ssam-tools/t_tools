@@ -1,7 +1,7 @@
 /* 쌤 노트 나이스 도우미 — 출장 신청 칸 채우기 (0.2.0 시험판)
    나이스 [출장신청] 창(개인출장관리 → 신청)에서만 🦉 단추가 나타납니다.
    채우는 것: 출장종류 · 기간(날짜·시·분) · 출장지 · 출장목적 · 이동사항 · 공용차량 · 여비지급하지않음.
-   하지 않는 것: [승인요청]·[상신]·결재선은 누르지도 읽지도 않습니다. 성명·연락처·사용자ID는 읽지 않습니다.
+   하지 않는 것: [승인요청]·[상신]·결재선은 누르지도 읽지도 않습니다. (찾아가기: 왼쪽 메뉴 '복무'·'개인출장관리'와 목록의 [신청]만 누름) 성명·연락처·사용자ID는 읽지 않습니다.
    보낸 자료는 이 PC의 확장 저장 공간에 30분만 두고, 다 넣으면 지웁니다. 어디로도 전송하지 않습니다.
    출결(neis.js)과는 완전히 따로 동작합니다. 나이스 화면이 바뀌면 아래 FIND 한 곳만 고칩니다. */
 (function () {
@@ -67,6 +67,21 @@
       const combos = tops('[class*="cl-combobox"]', root).filter(e => inUp(e) && !e.closest('[class*="cl-dateinput"]')).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
       return { dates, combos };
     },
+    /* 개인출장관리 목록 화면: 제목 '개인출장관리'와 '출장 목록'이 함께 보이고 신청 창은 아닐 때 */
+    listScreen() {
+      const t = document.body ? txt(document.body) : '';
+      return /개인출장관리/.test(t) && /출장\s?목록/.test(t) && !FIND.dialog() && !!FIND.newBtn();
+    },
+    /* 목록의 [신청] 단추 — 글자가 정확히 '신청'인 것만 ([변경신청]·[대리신청]·[승인요청]은 아님) */
+    newBtn() {
+      return all('button,[role=button],[class*="cl-button"],div,span').filter(e => vis(e) && e.children.length <= 1 && txt(e) === '신청' && !e.closest('[class*="cl-dialog"]'))
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
+    },
+    /* 왼쪽 메뉴 글자('복무'·'개인출장관리') — 화면 왼쪽(320px 안)에 있는 것만 */
+    menuItem(name) {
+      return all('a,li,span,div,button').filter(e => vis(e) && e.children.length <= 1 && txt(e) === name && e.getBoundingClientRect().left < 320 && e.getBoundingClientRect().top > 60)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+    },
     checked(c) { if (!c) return false; return /checked|selected/.test(cls(c)) || !!(c.querySelector && (c.querySelector('input:checked') || c.querySelector('[class*="cl-checked"]'))) || c.getAttribute('aria-checked') === 'true'; }
   };
 
@@ -115,20 +130,53 @@
     };
     document.body.appendChild(btn);
   }
+  /* ── 찾아가기: 로그인된 나이스 탭에서 🦉를 누르면 복무 → 개인출장관리 → [신청] 창을 열고 칸을 채움.
+     누르는 것은 왼쪽 메뉴·목록의 [신청]뿐이며 [승인요청]·[상신]·결재선은 누르지 않습니다. 로그인은 다루지 않습니다. ── */
+  let goBtn = null, lastClick = 0, goBusy = false;
+  const clickable = e => e.closest('button,[role=button],[class*="cl-button"]') || e;
+  function launcher() {
+    if (window.top !== window || !chrome.runtime || !chrome.runtime.id) return;
+    chrome.storage.local.get(['trip', 'tripGo'], o => {
+      const ok = o.trip && o.trip.exp > Date.now() && !FIND.dialog();
+      if (!ok) { if (goBtn) { goBtn.remove(); goBtn = null; } return; }
+      if (!document.getElementById('ssnTStyle')) { const st = document.createElement('style'); st.id = 'ssnTStyle'; st.textContent = css; document.head.appendChild(st); }
+      const going = !!(o.tripGo && o.tripGo.t + 90000 > Date.now());
+      if (!goBtn || !document.contains(goBtn)) {
+        goBtn = document.createElement('button'); goBtn.id = 'ssnTGo'; goBtn.type = 'button'; goBtn.style.cssText = 'position:fixed;left:22px;bottom:78px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)';
+        goBtn.onclick = () => chrome.storage.local.set({ tripGo: { t: Date.now() } }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+        document.body.appendChild(goBtn);
+      }
+      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going ? '찾아가는 중…' : '쌤 노트 출장 열기'}`;
+    });
+  }
+  async function driveTick() {
+    if (goBusy || !chrome.runtime || !chrome.runtime.id) return;
+    const o = await new Promise(r => chrome.storage.local.get(['tripGo', 'trip'], r)), g = o.tripGo, P = o.trip;
+    if (!g) return;
+    if (g.t + 90000 < Date.now() || !P || P.exp < Date.now()) { chrome.storage.local.remove('tripGo'); return; }
+    goBusy = true;
+    try {
+      if (FIND.dialog()) { chrome.storage.local.remove('tripGo'); mount(); await new Promise(r => open(true, r)); return; }
+      if (Date.now() - lastClick < 2500) return;
+      if (FIND.listScreen()) { lastClick = Date.now(); press(clickable(FIND.newBtn())); return; }
+      const mi = FIND.menuItem('개인출장관리'); if (mi) { lastClick = Date.now(); press(clickable(mi)); return; }
+      const m = FIND.menuItem('복무'); if (m) { lastClick = Date.now(); press(clickable(m)); }
+    } finally { goBusy = false; }
+  }
   const KIND_LABEL = { in: '국내출장(관내)', out: '국내출장(관외)', abroad: '국외출장', train: '출장(연수)' };
   const hm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-  function open() {
+  function open(auto, done) {
     chrome.storage.local.get('trip', o => {
       const P = o.trip; box = document.createElement('div'); box.id = 'ssnTBox'; document.body.appendChild(box);
       if (!P || !P.exp || P.exp < Date.now()) {
         if (P) chrome.storage.local.remove('trip');   // 만료된 자료는 지움
         box.innerHTML = '<h3>🦉 넣을 출장이 없어요</h3><p class="s">쌤 노트 → 출장 신청에서 [나이스로 보내기]를 먼저 눌러 주세요. (보낸 자료는 30분 뒤 저절로 지워져요)</p><div class="r"><button data-a="x">닫기</button></div>';
-        box.onclick = e => { if (e.target.dataset.a === 'x') { box.remove(); box = null; } }; return;
+        box.onclick = e => { if (e.target.dataset.a === 'x') { box.remove(); box = null; } }; if (done) done(); return;
       }
-      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>[승인요청]·상신은 선생님이 직접</b> 누릅니다. 연락처·결재선은 건드리지 않아요.</div>
+      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>[승인요청]·상신은 선생님이 직접</b> 누릅니다. 결재선은 건드리지 않아요.</div>
         <table><tr><th>출장종류</th><td>${esc(KIND_LABEL[P.kind])}</td></tr><tr><th>기간</th><td>${esc(P.from)} ${esc(P.t1)} ~ ${esc(P.to)} ${esc(P.t2)}</td></tr>
         <tr><th>출장지</th><td>${esc(P.place)}</td></tr><tr><th>출장목적</th><td>${esc(P.purpose)}</td></tr>${P.move ? `<tr><th>이동사항</th><td>${esc(P.move)}</td></tr>` : ''}
-        ${P.car ? '<tr><th>공용차량</th><td>이용</td></tr>' : ''}${P.nofee ? '<tr><th>여비</th><td>지급하지 않음</td></tr>' : ''}</table><div id="ssnTLog"></div>
+        ${P.tel ? `<tr><th>연락처</th><td>${esc(P.tel.replace(/(\d+)-?(\d{2})(\d{2})-?(\d{4})$/, '$1-**$3-$4'))}</td></tr>` : ''}${P.car ? '<tr><th>공용차량</th><td>이용</td></tr>' : ''}${P.nofee ? '<tr><th>여비</th><td>지급하지 않음</td></tr>' : ''}</table><div id="ssnTLog"></div>
         <div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="x">닫기</button><button class="p" data-a="go">넣기</button></div>`;
       box.onclick = async e => {
         const a = e.target.dataset && e.target.dataset.a; if (!a) return;
@@ -136,6 +184,7 @@
         if (a === 'scan') scan();
         if (a === 'go') { e.target.disabled = true; await fill(P); }
       };
+      if (auto) fill(P).then(() => done && done()); else if (done) done();
     });
   }
   const log = (m, good) => { const L = box && box.querySelector('#ssnTLog'); if (L) L.insertAdjacentHTML('beforeend', `<div class="${good ? 'ok' : 'w'}">${good ? '✓' : '⚠'} ${esc(m)}</div>`); };
@@ -173,6 +222,13 @@
         if (i.value !== v) { typeInto(i, v); await sleep(150); }
         (c.classList || i.classList).add('ssnTHit'); rep(i.value === v ? lab + ' 넣음' : lab + '이(가) 안 들어갔어요 — 직접 적어 주세요', i.value === v);
       }
+      /* 3-2) 연락처 — 쌤 노트 '내 연락처'를 적어 둔 경우만, 비어 있을 때만 */
+      if (P.tel) {
+        const i = FIND.input(FIND.ctl('연락처', D, '[class*="cl-inputbox"],input'));
+        if (!i) rep('연락처 칸을 찾지 못했어요 — 직접 적어 주세요', false);
+        else if (i.value && /\d/.test(i.value)) rep('연락처: 이미 적혀 있어 그대로 뒀어요', true);
+        else { typeInto(i, P.tel); await sleep(200); const dg = s => String(s).replace(/\D/g, ''); if (dg(i.value) !== dg(P.tel)) { typeInto(i, dg(P.tel)); await sleep(200); } rep(dg(i.value) === dg(P.tel) ? '연락처 넣음' : '연락처가 안 들어갔어요 — 직접 적어 주세요', dg(i.value) === dg(P.tel)); }
+      }
       /* 4) 체크칸 */
       for (const [lab, on] of [['공용차량 이용여부', P.car], ['여비지급하지않음', P.nofee]]) {
         if (!on) continue;
@@ -182,8 +238,8 @@
         rep(FIND.checked(c) ? lab + ' 체크함' : lab + ' 체크를 못 했어요 — 직접 눌러 주세요', FIND.checked(c));
       }
     } catch (e) { rep('중간에 멈췄어요: ' + e.message, false); }
-    log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고, 연락처를 적은 뒤 [승인요청]은 직접 누르세요.', !ng);
-    chrome.storage.local.remove('trip');   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
+    log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고, ' + (P.tel ? '' : '연락처를 적은 뒤 ') + '[승인요청]은 직접 누르세요.', !ng);
+    chrome.storage.local.remove(['trip', 'tripGo']);   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
   }
 
   /* ── 화면 구조 점검 — 글자 값은 읽지 않고, 이름표·부품 모양·위치만 복사 ── */
@@ -200,5 +256,6 @@
     log('점검 결과를 복사했어요. 쌤 노트 대화창에 붙여 넣어 주세요 (이름·번호·연락처 같은 값은 들어 있지 않아요).', true);
   }
 
+  setInterval(() => { try { launcher(); driveTick(); } catch (e) {} }, 800);
   mount(); new MutationObserver(() => { clearTimeout(mount.t); mount.t = setTimeout(mount, 400); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
