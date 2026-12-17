@@ -131,7 +131,15 @@
     if(!s){ var c0 = 6, r0 = Math.max(1, Math.ceil(n / c0)); s = {r: r0, c: c0, seats: [], lock: {}}; fillOrder(s); }
     s.lock = s.lock || {}; return s;
   }
-  function put(s){ var o = all(); s.at = Date.now(); o.c[cls.id] = s; saveAll(o); }
+  /* v2.201 바뀐 게 없으면 저장하지 않음: 화면을 열어 그리기만 해도 '방금 고침'으로 찍혀 다른 기기의 더 새 자리표를 덮던 문제 */
+  function same(a, b){ if(!a || !b) return false; var x = {}, y = {}, k; for(k in a) if(k !== "at") x[k] = a[k]; for(k in b) if(k !== "at") y[k] = b[k]; return JSON.stringify(x) === JSON.stringify(y); }
+  function put(s){ var o = all(); if(same(o.c[cls.id], s)) return; s.at = Date.now(); o.c[cls.id] = s; saveAll(o); }
+  /* v2.201 자리 화면이 열려 있을 때 다른 기기에서 자리표가 오면 조용히 다시 그림 */
+  window.TT_ON_CHANGED = function(keys){
+    if(keys.indexOf("tt_seat_v1") < 0 || keys.length > 1){ if(!document.querySelector("dialog[open]")) location.reload(); return; }
+    var m = TT.store.get("tt_seat_v1", null);
+    if(m && m.v && +m.t > +(localStorage.getItem("snseat_at") || 0)){ localStorage.setItem(KEY, JSON.stringify(m.v)); localStorage.setItem("snseat_at", String(+m.t)); sel = -1; if(cls) draw(); TT.ui.toast("💾 다른 기기에서 바꾼 자리표를 가져왔어요"); }
+  };
   function nos(){ return (cls ? cls.students : []).map(function(x){ return String(x.no); }); }
   function fillOrder(s){ var L = nos(); s.seats = []; for(var i = 0; i < s.r * s.c; i++) s.seats.push(L[i] || ""); s.lock = {}; }
   /* 명단이 바뀌었으면 맞춤: 없는 번호는 빼고, 새 번호는 빈자리에 */
