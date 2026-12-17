@@ -41,17 +41,22 @@
       const t = document.body ? txt(document.body) : '';
       return /출장신청/.test(t) && /출장목적/.test(t) && /출장종류/.test(t) && /승인요청/.test(t) ? document.body : null;
     },
-    /* 이름표 글자(앞의 '*'·'필수입력' 뺌) → 그 글자 칸 */
-    label(lab, root) {
+    /* 이름표 글자(앞의 '*'·'필수입력' 뺌) → 그 글자 칸들. 같은 글자가 '비공개여부' 체크 이름표로도 있어 후보를 모두 돌려줌 */
+    labels(lab, root) {
       return all('label,span,div,th,td', root).filter(e => vis(e) && e.children.length <= 1 && clean(txt(e)) === lab && !e.closest('[role=gridcell],[class*="cl-grid"]'))
-        .sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] || null;
+        .sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width);
     },
-    /* 이름표 오른쪽 같은 줄에서 가장 가까운 입력 부품 */
+    label(lab, root) { return FIND.labels(lab, root)[0] || null; },
+    /* 이름표 오른쪽 같은 줄에서 가장 가까운 입력 부품 — 후보 이름표마다 찾아 처음 성공한 것 (체크 이름표는 옆에 글 칸이 없어 건너뜀) */
     ctl(lab, root, kinds) {
-      const L = FIND.label(lab, root); if (!L) return null; const r = L.getBoundingClientRect(), cy = r.top + r.height / 2;
       const sel = kinds || '[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-inputbox"],[class*="cl-checkbox"],input';
-      return tops(sel, root).filter(e => vis(e) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 18 && e.getBoundingClientRect().left >= r.right - 2)
-        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+      for (const L of FIND.labels(lab, root)) {
+        const r = L.getBoundingClientRect(), cy = r.top + r.height / 2;
+        const c = tops(sel, root).filter(e => vis(e) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 18 && e.getBoundingClientRect().left >= r.right - 2)
+          .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0];
+        if (c) return c;
+      }
+      return null;
     },
     input(c) { return c ? (c.tagName === 'INPUT' ? c : c.querySelector('input')) : null; },
     /* 기간 목록: '출장기본정보' 제목보다 위에 있는 날짜 칸 둘과 시·분 콤보 넷 */
@@ -186,7 +191,7 @@
     const D = FIND.dialog() || document.body, out = [];
     ['출장종류', '공용차량 이용여부', '여비지급하지않음', '여비지급기관', '출장지', '출장목적', '이동사항', '연락처', '출장기본정보'].forEach(lab => {
       const L = FIND.label(lab, D); if (!L) { out.push(lab + ': 이름표 없음'); return; }
-      const c = FIND.ctl(lab, D); out.push(lab + ' → ' + (c ? cls(c).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 60) + ' <' + c.tagName.toLowerCase() + '>' : '옆 칸 없음'));
+      const c = FIND.ctl(lab, D, /^(출장지|출장목적|이동사항|연락처)$/.test(lab) ? '[class*="cl-inputbox"],input' : null); out.push(lab + ' → ' + (c ? cls(c).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 60) + ' <' + c.tagName.toLowerCase() + '>' : '옆 칸 없음'));
     });
     const per = FIND.period(D);
     out.push('기간: 날짜칸 ' + per.dates.length + ' · 콤보 ' + per.combos.length);
