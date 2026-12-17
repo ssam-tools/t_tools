@@ -446,11 +446,11 @@
       host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return;
     }
     if(window.TT_CRHOME && TT_CRHOME.on()){                                                                   // v2.196 교실 기기 수업 홈 (shared/crhome.js) · 내 기기는 ?crh=1 미리 보기
-      document.body.classList.add("crhOn"); R.setAttribute("data-hv", "brief");
+      if(!document.body.classList.contains("crhOn")) document.body.classList.add("crhOn"); if(R.getAttribute("data-hv") !== "brief") R.setAttribute("data-hv", "brief");
       host.innerHTML = '<div class="sbWrap crhWrap">' + TT_CRHOME.html(H) + "</div>"; TT_CRHOME.bind(host);
       return;
     }
-    document.body.classList.remove("crhOn");
+    if(document.body.classList.contains("crhOn")) document.body.classList.remove("crhOn");   // v2.201.1 바뀔 게 없어도 remove 는 body class 변화 알림을 내 다시 그리기가 끝없이 반복됐음
     if(window.TT_STAGE && (TT_STAGE.wanted() || (TT_STAGE.phone && TT_STAGE.phone()))){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
       if(YBK && window.TT_YB){                                        // v2.150 '한 해' 보드: 위 연 · 아래 월·주·일 (shared/yearboard.js)
         R.setAttribute("data-hv", "full"); TT_STAGE.sync();
