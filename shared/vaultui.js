@@ -428,9 +428,9 @@
   }
   function classroomBand(){
     var band = document.createElement("div"); band.className = "ttv-band";
-    band.innerHTML = '<span>🏫 <b>' + esc(CR.name || CR.id) + '</b> 선생님 수업 중</span><span class="left"></span><button type="button" class="more" hidden>계속 쓰기</button><button type="button" class="end">수업 끝 · 잠그기</button>';
+    band.innerHTML = '<span>🏫 <b>' + esc(CR.name || CR.id) + '</b> 선생님 수업 중</span><span class="left"></span><button type="button" class="ttvMore" hidden>계속 쓰기</button><button type="button" class="end">수업 끝 · 잠그기</button>';
     band.querySelector(".end").onclick = function(){ lockNow(); };
-    band.querySelector(".more").onclick = function(){ setSes(function(x){ x.until = x.until ? extendEnd(x.until) : 0; x.last = Date.now(); }); check(); };
+    band.querySelector(".ttvMore").onclick = function(){ setSes(function(x){ x.until = x.until ? extendEnd(x.until) : 0; x.last = Date.now(); }); check(); };
     document.body.appendChild(band);
     var last = Date.now();
     function bump(){ var now = Date.now(); if(now - last < 10000) return; last = now; setSes(function(x){ x.last = now; }); try{ localStorage.setItem("ttv_act", String(now)); }catch(e){} }   // v2.81 다른 탭에서 쓰는 동안 이 탭이 잠그지 않게(잠그면 모든 탭 자료가 지워짐)
@@ -440,7 +440,7 @@
       if(!s){ lockNow(true); return; }
       try{ localStorage.setItem("ttv_live", String(Date.now())); }catch(e){}   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
       var now = Date.now(), act = Math.max(s.last || 0, +(localStorage.getItem("ttv_act") || 0)), end = s.until ? s.until - now : Infinity, idle = document.documentElement.classList.contains("tt-lesson") && s.until && end > 0 ? Infinity : 20 * 60000 - (now - act);   // v2.81 수업 모드에서는 교시가 끝날 때까지 '쓰지 않음' 잠금 없음 (설명하는 동안 칠판을 안 만져도)
-      var L = band.querySelector(".left"), M = band.querySelector(".more");
+      var L = band.querySelector(".left"), M = band.querySelector(".ttvMore");
       if(end <= 0 || idle <= 0){ lockNow(true); return; }
       var soon = end < 2 * 60000 || idle < 3 * 60000; band.classList.toggle("soon", soon);   // v2.81 수업 모드(띠 숨김)에서도 곧 잠길 때는 띠가 나옴
       if(end < 2 * 60000){ L.innerHTML = '<span class="warn">⏰ 수업 끝 · ' + Math.ceil(end / 60000) + '분 뒤 잠겨요</span>'; M.hidden = false; }
