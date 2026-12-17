@@ -148,9 +148,9 @@
       + '<div class="grid" style="--cols:' + cols + '">' + T.map(tile).join("") + "</div></section>";
     /* ④ 교실 도구 */
     var cc = R.c ? "&c=" + R.c : "";   // v2.196.1 교실 도구도 이 반으로 열기
-    var tools = [["hourglass", "타이머", "apps/class/?t=timer" + cc], ["numbers", "번호 뽑기", "apps/class/?t=pick" + cc], ["board", "칠판", "apps/class/?t=board" + cc], ["medal", "모둠 점수", "apps/class/?t=score" + cc], ["megaphone", "소음 신호등", "apps/class/?t=noise" + cc], ["qr", "학생 QR", "apps/stuprog/"]]
-      .filter(function(x, i){ return i < 5 ? tool("class") : tool("stuprog"); });
-    var tl = tools.length ? '<nav class="crhTools" aria-label="교실 도구">' + tools.map(function(x){ return '<a href="' + x[2] + '">' + ic(x[0], 28) + "<span>" + x[1] + "</span></a>"; }).join("") + "</nav>" : "";
+    var tools = [["hourglass", "타이머", "apps/class/?t=timer" + cc], ["numbers", "번호 뽑기", "apps/class/?t=pick" + cc], ["board", "칠판", "apps/class/?t=board" + cc], ["medal", "모둠 점수", "apps/class/?t=score" + cc], ["megaphone", "소음 신호등", "apps/class/?t=noise" + cc], ["qr", "학생 QR", "apps/stuprog/"], ["game", "수학 놀이터", "apps/play/"]]
+      .filter(function(x, i){ return i < 5 ? tool("class") : i === 5 ? tool("stuprog") : tool("play"); });   // v2.198 놀이터도 교실 도구 줄에(가장 많이 쓰는 도구)
+    var tl = tools.length ? '<nav class="crhTools" aria-label="교실 도구" style="--crt:' + tools.length + '">' + tools.map(function(x){ return '<a href="' + x[2] + '">' + ic(x[0], 28) + "<span>" + x[1] + "</span></a>"; }).join("") + "</nav>" : "";
     /* ⑤ 이 반 한눈에 */
     var side = "";
     if(R.c){
