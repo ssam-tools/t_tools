@@ -218,9 +218,11 @@
       if (!row) return log("개인결재선 목록에서 '출장'을 찾지 못했어요 — 직접 골라 주세요");
       press(row); await sleep(700);
       if (/데이터를\s?조회/.test(txt(S))) { ['mousedown', 'mouseup', 'click', 'dblclick'].forEach(ty => row.dispatchEvent(new MouseEvent(ty, { bubbles: true, cancelable: true, view: window, detail: 2 }))); await sleep(900); }
-      let ap = ['적용', '확인', '선택'].map(n => btnIn(S, n)).filter(Boolean)[0];
-      if (!ap) return log("'출장' 결재선을 골랐어요. 적용 단추를 직접 눌러 주세요 (단추를 못 찾음)");
+      if (/데이터를\s?조회/.test(txt(S))) return log("'출장' 행을 눌렀지만 결재선 내용이 안 떴어요 — 직접 '출장'을 눌러 내용을 확인하고 [지정]을 눌러 주세요");
+      const ap = ['지정', '적용', '선택'].map(n => btnIn(S, n)).filter(Boolean)[0];
+      if (!ap) return log("'출장' 결재선을 골랐어요. [지정] 단추를 직접 눌러 주세요 (단추를 못 찾음)");
       safePress(ap); await sleep(700);
+      { const nt = await takeNotice(); if (nt) return log('나이스 알림: ' + nt + ' — 결재선을 직접 확인해 주세요'); }
       if (dlgBy(/개인\s?결재선\s?지정/)) return log("'출장' 결재선을 골랐지만 창이 닫히지 않았어요 — 직접 확인해 주세요");
       log("결재선 '출장'을 불러왔어요. 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누르세요.", true);
     } catch (e) { log('멈췄어요: ' + e.message); }
