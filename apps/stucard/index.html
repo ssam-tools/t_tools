@@ -108,7 +108,7 @@
   var TN = function(id, fb){ return typeof ttTool === "function" && ttTool(id) ? ttTool(id).name : fb; };
   var q = new URLSearchParams(location.search), cls = null, st = null;
   var AK = {Lu: "무단지각", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "병결", ok: "인정결", early: "인정조퇴", late: "인정지각"};
-  function kindOf(r){ if(!r) return ""; if(r.t === "L") return r.o ? "late" : r.k === "sick" ? "ls" : r.k === "etc" ? "le" : "Lu"; if(r.t === "E") return r.k === "etc" ? "ee" : r.k === "no" ? "eu" : "es"; return (r.k === "ok" || r.k === "early") ? r.k : "sick"; }   // shared/attkind.js 와 같음
+  function kindOf(r){ if(!r) return ""; if(r.t === "L") return r.o ? "late" : r.k === "sick" ? "ls" : r.k === "etc" ? "le" : "Lu"; if(r.t === "E") return r.k === "etc" ? "ee" : r.k === "no" ? "eu" : "es"; if(r.t === "X") return "xs"; return (r.k === "ok" || r.k === "early") ? r.k : "sick"; }   // shared/attkind.js 와 같음
 
   function fillStu(){
     var sel = $("stuSel"); sel.innerHTML = "";
