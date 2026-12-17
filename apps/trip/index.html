@@ -156,7 +156,9 @@
   function extUi(){
     var ok = EXT && String(EXT.v).split(".").map(Number), good = ok && (ok[0] > 0 || ok[1] >= 2);   // 0.2.0 이상만 출장 넣기 지원
     $("extst").innerHTML = !EXT ? "<b>나이스 도우미</b>가 연결되지 않았어요." : good ? '<span class="tpOk">✓ 쌤 노트 나이스 도우미 연결됨 (v' + esc(EXT.v) + ")</span>" : '<span class="tpWarn">나이스 도우미(v' + esc(EXT.v) + ")가 옛 판이에요. 0.2.0 이상으로 업데이트해 주세요.</span>";
-    $("inst").innerHTML = good ? "" : '<a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/ldjmpkkciclbngnimejahggeohamilhi" target="_blank" rel="noopener">엣지에 설치하기 (무료)</a> · 학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.';
+    var edge = /Edg\//.test(navigator.userAgent);   // 크롬에서는 엣지 스토어 설치가 안 됨(사용자 브라우저와 호환되지 않음)
+    var chromeHow = '<details class="small" open style="margin-top:4px"><summary style="cursor:pointer;font-weight:700">크롬에서 설치·업데이트하는 법</summary><ol class="tpHow"><li><a href="../../downloads/ssamnote-neis-helper.zip" download>도우미 내려받기</a> → <b>지우지 않을 폴더</b>에 압축 풀기(이미 설치했다면 같은 폴더에 덮어쓰기)</li><li>주소창에 <b>chrome://extensions</b> → 오른쪽 위 <b>개발자 모드</b> 켜기</li><li>처음이면 <b>[압축해제된 확장 프로그램을 로드합니다]</b> → 폴더 선택 · 이미 있으면 카드의 <b>⟳ 새로고침</b></li><li>나이스 탭과 이 화면을 F5로 새로고침</li></ol></details>';
+    $("inst").innerHTML = good ? "" : edge ? '<a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/ldjmpkkciclbngnimejahggeohamilhi" target="_blank" rel="noopener">엣지에 설치하기 (무료)</a> · 학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.' : chromeHow + '<p class="tpNote">엣지를 쓰신다면 엣지에서 이 화면을 열면 [엣지에 설치하기]가 나와요. 학교 업무 PC에 확장 프로그램을 깔아도 되는지 정보보안 담당께 먼저 여쭤 주세요.</p>';
     $("send").disabled = !good;
   }
   $("send").addEventListener("click", function(){
