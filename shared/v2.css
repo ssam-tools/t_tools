@@ -1906,6 +1906,21 @@ html[data-stage] body.sbOn:not(.inmenu) #sbHero .top #stgFollowBtn+.srow{margin-
   .ym .e span{min-width:0;flex:1 1 auto}
   .ym .e.o span{color:#C0392B}
   .ym .mo{margin-top:2px;font-size:11px;color:var(--t-accent)}
+  /* v2.202 연 띠 층별 점 · 보는 날 · 이 달 업무 · 입력 안내 (접두 ybDt·ybVw·ybVp·ybEv·ybMw·ybHt) */
+  .ym{position:relative}
+  .ybDt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px;margin-top:4px;min-height:12px;position:sticky;bottom:-5px;background:inherit;padding-bottom:1px}
+  .ybDt i{width:7px;height:7px;border-radius:50%;flex:none}.ybDt b{font-size:10.5px;font-weight:700;color:var(--t-sub);margin-right:3px}
+  .dt-me{background:#2E9D5B}.dt-bd{background:var(--t-accent)}.dt-yw{background:#8A5AD6}.dt-gg{background:#6B84A8}
+  .ybHd .lg i.dt-me,.ybHd .lg i.dt-bd,.ybHd .lg i.dt-yw,.ybHd .lg i.dt-gg{display:inline-block}
+  #sbSide .sdG .d.ybVw{box-shadow:inset 0 0 0 2px var(--t-accent);outline:2px dashed var(--t-accent);outline-offset:-3px}
+  .ybVp{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t-accent);background:var(--t-accent-soft);border-radius:999px;padding:2px 4px 2px 10px;white-space:nowrap}
+  .ybVp button{border:0;background:var(--t-accent);color:#fff;font:inherit;font-size:11.5px;border-radius:999px;padding:1px 9px;cursor:pointer}
+  .ybEv .ybEk{flex:none;font-size:10.5px;font-weight:700;border-radius:6px;padding:0 5px;margin-right:6px;background:var(--t-chip);color:var(--t-sub)}
+  .ybEv .ybEk.k-me{background:#E5F4EA;color:#2E7D4C}.ybEv .ybEk.k-off{background:#FDECEA;color:#C0392B}.ybEv .ybEk.k-sch{background:#FFF1DC;color:#B26A00}
+  #sbSide .ybMw{margin:6px 0 0;font-size:12.5px;color:var(--t-ink)}
+  #sbSide .ybMw summary{cursor:pointer;color:var(--t-accent);font-weight:700}
+  #sbSide .ybMw ul{margin:4px 0 4px;padding-left:16px}#sbSide .ybMw a{color:var(--t-accent);text-decoration:none}
+  #sbSide .ybHt{margin:4px 2px 0;font-size:11.5px;color:var(--t-faint)}
   .ym .none{display:block;margin-top:2px;font-size:11px;color:var(--t-faint)}
   /* 월: 달력 칸 */
   html[data-yb] #sbSide.stgS .sdG{flex:1 1 auto;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:2px}
