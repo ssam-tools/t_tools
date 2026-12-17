@@ -472,7 +472,14 @@
   function slide(dir){
     var L = ["sbHero", "mobView", "sbHome"].map(function(i){ return document.getElementById(i); }).filter(function(e){ return e && e.offsetParent; });
     L.filter(function(e){ return !L.some(function(p){ return p !== e && p.contains(e); }); }).forEach(function(e){
-      if(e.animate) e.animate([{transform: "translateX(" + (dir * 48) + "px)", opacity: .25}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.2,.8,.3,1)"});
+      /* transform 은 쓰지 않습니다: transform 이 걸린 조상 안의 position:fixed(＋ 할 일 적기 줄)는 화면이 아니라 그 조상 기준이 되어 가운데로 떴다 내려옵니다. left+opacity 로만 움직입니다. */
+      if(e.animate){
+        var pos = getComputedStyle(e).position, keep = e.style.position;
+        if(pos === "static") e.style.position = "relative";
+        var an = e.animate([{left: (dir * 48) + "px", opacity: .25}, {left: "0px", opacity: 1}], {duration: 220, easing: "cubic-bezier(.2,.8,.3,1)"});
+        var done = function(){ if(pos === "static") e.style.position = keep; };
+        an.onfinish = done; an.oncancel = done;
+      }
     });
   }
   function step(dir){
