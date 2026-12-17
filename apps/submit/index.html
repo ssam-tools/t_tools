@@ -56,7 +56,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📦 학생 제출물 확인</h1>
+    <h1 id="ttl">📦 학생 제출물 확인</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
@@ -136,6 +136,8 @@
 
   TT.ui.classSelect($("clsSel"), "submit", function(c){ cls = c; cur = null; drawItems(); drawRight(); });
 })();
+  /* 수업 메뉴 '과제 제출'(?as=hw): 같은 도구를 교과 선생님 말로 — 저장·표는 그대로, 이 기기에만 */
+  if(/[?&]as=hw\b/.test(location.search)){ document.getElementById("ttl").textContent = "📦 과제 제출"; document.title = "과제 제출 · 쌤 노트"; }
 </script>
 </body>
 </html>

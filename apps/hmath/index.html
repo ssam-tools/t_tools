@@ -178,7 +178,7 @@
       + '<div class="box"><h3>💬 학생이 자주 묻는 질문 <small>눌러서 30초 설명</small></h3><div class="qa">'
         + t.qa.map(function(q, i){ return '<button data-q="' + i + '" aria-expanded="' + (openQ === i) + '">Q. ' + q.q + "</button>" + (openQ === i ? '<div class="a"><b class="t">⏱ 30초 설명</b>' + q.a + "</div>" : ""); }).join("") + "</div>"
         + '<h3 style="margin-top:4px">🧑‍🏫 중3에게 답할 때</h3><div class="m3">' + t.mid3 + "</div>"
-        + '<h3 style="margin-top:4px">📝 내 메모 <small>학생이 물어본 것·보탤 설명</small></h3><textarea class="memo" id="memo" maxlength="600" placeholder="예: 3반 학생이 조립제법을 물어봄 → 세로 나눗셈과 비교해서 설명">' + esc(S.memo[cur] || "") + "</textarea></div>"
+        + (TT.classroom ? "" : '<h3 style="margin-top:4px">📝 내 메모 <small>학생이 물어본 것·보탤 설명</small></h3><textarea class="memo" id="memo" maxlength="600" placeholder="예: 3반 학생이 조립제법을 물어봄 → 세로 나눗셈과 비교해서 설명">' + esc(S.memo[cur] || "") + "</textarea></div>")
       + '<div class="box"><h3>✏️ 대표 유형</h3>' + t.ex.map(exHtml).join("")
         + '<h3 style="margin-top:4px">🎯 학평 연결</h3><div class="exam">' + t.exam.t + ' <a href="../concept/?u=' + t.exam.u + '">개념지도에서 도전 문제 보기 ›</a></div></div>'
       + "</div>";
