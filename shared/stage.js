@@ -139,7 +139,7 @@
   function nm(n){ n = String(n || ""); return maskOn() && n ? n[0] + "○".repeat(Math.max(1, n.length - 1)) : n; }
   /* v2.146 출결 묶음 (shared/attkind.js): U 무단지각 · L 지각 · E 조퇴 · A 결석 · R 인정 */
   function kindOf(r){ return window.TT_ATT ? TT_ATT.group(r) : (!r ? "" : r.t === "L" ? (r.o ? "R" : r.k ? "L" : "U") : r.t === "E" ? "E" : (r.k === "ok" || r.k === "early") ? "R" : "A"); }
-  var KN = {U: "무단지각", L: "지각", E: "조퇴", A: "결석", R: "인정"};
+  var KN = {U: "무단지각", L: "지각", E: "조퇴", X: "결과", A: "결석", R: "인정"};
   function attLabel(r){ return window.TT_ATT ? TT_ATT.SHORT[TT_ATT.kind(r)] : KN[kindOf(r)]; }
   function neisOk(td){ var G = guide(), o = G && G.neis && G.neis[td]; return o && o.ok ? o.ok.map(String) : []; }
   function neisLeft(){ var T = attToday(), ok = neisOk(vdS()), h = homeCls(), by = {}; if(h) h.students.forEach(function(s){ by[String(s.no)] = 1; });
