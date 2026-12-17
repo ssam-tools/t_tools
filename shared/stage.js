@@ -1003,5 +1003,5 @@
   });
   window.addEventListener("resize", function(){ sync(); });
   sync();
-  window.TT_STAGE = {mode: function(){ try{ var C = curState(); return C && C.b ? C.b.k : "off"; }catch(e){ return "off"; } }, on: on, wanted: wanted, phone: phoneWanted, phoneBase: phoneBase, board: board, hvTop: hvTop, render: render, sync: sync, build: build, navHTML: navHTML, setDate: setDate, viewDate: function(){ return view().vd; }};
+  window.TT_STAGE = {mode: function(){ try{ var C = curState(); return C && C.b ? C.b.k : "off"; }catch(e){ return "off"; } }, on: on, wanted: wanted, phone: phoneWanted, phoneBase: phoneBase, board: board, hvTop: hvTop, render: render, sync: sync, build: build, navHTML: navHTML, setDate: setDate, viewDate: function(){ return view().vd; }, picked: function(){ var ts = ymd(new Date()); return S.dsel && S.dsel.t === ts && S.dsel.d && S.dsel.d !== ts ? S.dsel.d : ""; }, dayH: function(){ return dayH(view()); }};   // v2.202 picked: 사용자가 고른 다른 날(없으면 "")
 })();

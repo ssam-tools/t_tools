@@ -45,7 +45,7 @@
   function catOf(e){ return K.cat(e); }
   var CATS = K.CATS;
   function dDiff(a, b){ return K.dday(a, b); }
-  function when(g, td){ return K.when(g, {today: td}); }
+  function when(g, td){ return K.when(g, {today: td === ymd(new Date()) ? td : ""}); }   // v2.202 고른 날 기준일 때는 "오늘" 대신 날짜
   /* 한 줄: [색 점] 일정 [D-day / 진행 중 / 다른 학년]  날짜 */
   function evRow(g, td, G, dateFirst){
     var sp = g.k === "bd" || g.k === "sch" || g.k === "off" ? K.dsplit(g.t) : null, dp = sp && sp.dp ? sp.dp : "", full = g.t;   // v2.133 업무판 부서는 내용 뒤 작은 칩으로
@@ -303,7 +303,7 @@
   function findHTML(o){
     o = o || {};
     var FH = o.pc || o.full, HID = FH ? hiddenCards() : []; if(o.hide) HID = HID.concat(o.hide);   // v2.150 보드: 칸마다 필요한 카드만
-    var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';
+    var d = o.date && /^\d{4}-\d{2}-\d{2}$/.test(o.date) ? new Date(+o.date.slice(0, 4), +o.date.slice(5, 7) - 1, +o.date.slice(8, 10)) : new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = '<div class="mobF">';   // v2.202 o.date: 한 해 보드에서 고른 날부터 7일
     var NOWTAB = !o.pc && !o.full && !!(window.TT_STAGE && TT_STAGE.phoneBase && TT_STAGE.phoneBase());   // v2.169 '지금' 화면이 있으면 찾기에서 오늘 내 수업 카드는 뺌 · 자주 찾는 곳을 위로
     /* ① 오늘 내 수업 */
     var s0 = h.length;

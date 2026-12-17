@@ -368,6 +368,14 @@
   }
 
   /* ── 🧷 내 바로가기 (v2.100, shared/short.js) — 휴대폰 6칸 · PC 검색창 아래 한 줄, 선생님이 직접 고름 (처음 값은 v2.59 6칸) ── */
+  function mdw0(ds){ var p = ds.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + "/" + (+p[2]) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
+  /* v2.202 한 해 보드 일 칸: 고른 날 일정(층 칩 반영) — 날씨·급식·오늘 수업·우리 반 숫자는 오늘 것이라 숨김 */
+  function ybDayBlock(ds){
+    var L = []; try{ L = window.TT_SBSIDE && TT_SBSIDE.dayItems ? TT_SBSIDE.dayItems(ds) : []; }catch(e){}
+    var lab = {me: "내", gg: "구글", bd: "업무", sch: "학사", off: "휴"};
+    return '<div class="sbFull ybCards"><section class="fc ybEv" aria-label="고른 날 일정"><h4>' + ic(I.check, 16) + " " + mdw0(ds) + " 일정</h4>"
+      + (L.length ? '<div class="fev">' + L.slice(0, 8).map(function(x){ return '<div class="r ev"><span class="ybEk k-' + x.k + '">' + (lab[x.k] || "") + "</span><span class=\"tx\">" + esc(String(x.t || "").replace(/^\[[^\]]{1,12}\]\s*/, "")) + "</span></div>"; }).join("") + (L.length > 8 ? '<div class="r ev"><span class="tx">… ' + (L.length - 8) + "개 더</span></div>" : "") + "</div>" : '<p class="no">이 날은 일정이 없어요.</p>') + "</section></div>";
+  }
   function quickRow(){ try{ return window.TT_SHORT ? TT_SHORT.html() : ""; }catch(e){ console.warn("바로가기:", e); return ""; } }
   /* ── 그리기: 쌤비·말풍선·검색창·메뉴는 shared/sbbar.js(머리), 여기는 홈 = 지금 · 오늘 할 일 / 중메뉴 = 도구 ── */
   var lastP = null;
@@ -446,18 +454,21 @@
       host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return;
     }
     if(window.TT_CRHOME && TT_CRHOME.on()){                                                                   // v2.196 교실 기기 수업 홈 (shared/crhome.js) · 내 기기는 ?crh=1 미리 보기
-      document.body.classList.add("crhOn"); R.setAttribute("data-hv", "brief");
+      if(!document.body.classList.contains("crhOn")) document.body.classList.add("crhOn"); if(R.getAttribute("data-hv") !== "brief") R.setAttribute("data-hv", "brief");
       host.innerHTML = '<div class="sbWrap crhWrap">' + TT_CRHOME.html(H) + "</div>"; TT_CRHOME.bind(host);
       return;
     }
-    document.body.classList.remove("crhOn");
+    if(document.body.classList.contains("crhOn")) document.body.classList.remove("crhOn");   // v2.201.1 바뀔 게 없어도 remove 는 body class 변화 알림을 내 다시 그리기가 끝없이 반복됐음
     if(window.TT_STAGE && (TT_STAGE.wanted() || (TT_STAGE.phone && TT_STAGE.phone()))){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
       if(YBK && window.TT_YB){                                        // v2.150 '한 해' 보드: 위 연 · 아래 월·주·일 (shared/yearboard.js)
         R.setAttribute("data-hv", "full"); TT_STAGE.sync();
         var yr = host.querySelector(".ybRoot"); if(!yr){ host.innerHTML = '<div class="sbWrap ybWrap"><div class="ybRoot"></div></div>'; yr = host.querySelector(".ybRoot"); }
-        var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h}); } : function(){ return ""; };
-        TT_YB.render(yr, {week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>",
-          tasks: '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)] && x.kind !== "auto"; }), H.gone) + "</section>", quick: quickRow()});   // 쌤 노트가 챙긴 일은 한 해 보드에서 뺌
+        var VD = window.TT_STAGE && TT_STAGE.picked ? TT_STAGE.picked() : "";   // v2.202 달력·시간표에서 고른 다른 날 (없으면 오늘)
+        var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h, date: VD}); } : function(){ return ""; };
+        var dayCards = VD ? ybDayBlock(VD) : '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>";
+        var dayTasks = VD && TT_STAGE.dayH ? tasks(TT_STAGE.dayH().tasks, 0).replace("오늘 할 일", mdw0(VD) + " 할 일") : tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)] && x.kind !== "auto"; }), H.gone);
+        TT_YB.render(yr, {vd: VD, week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: dayCards,
+          tasks: '<section class="sbTasks" aria-label="' + (VD ? "고른 날 할 일" : "오늘 할 일") + '">' + dayTasks + "</section>", quick: quickRow()});   // 쌤 노트가 챙긴 일은 한 해 보드에서 뺌
         if(window.TT_MOB && TT_MOB.fillMeal) TT_MOB.fillMeal(host);
         if(window.TT_SBSIDE) TT_SBSIDE.render();
         return;
@@ -510,7 +521,7 @@
 
   /* ── 다시 그리기: 자료가 바뀌거나, 분이 바뀌거나, 화면을 옮길 때 ── */
   var rT = 0; function soon(){ clearTimeout(rT); rT = setTimeout(function(){ fitMax(); render(); }, 60); }
-  ["tt-short-change", "tt-mytodo-change", "tt-auto-change", "tt-home-change", "hashchange", "popstate", "pageshow", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
+  ["tt-short-change", "tt-mytodo-change", "tt-auto-change", "tt-layer-change", "tt-home-change", "hashchange", "popstate", "pageshow", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
   window.addEventListener("storage", function(e){ if(!e.key || /^(tt_|snlook_v1)/.test(e.key)) soon(); });
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") soon(); });
   new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-ui", "data-look"]});

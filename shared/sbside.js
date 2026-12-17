@@ -272,8 +272,9 @@
   /* v2.123 (PLAN_빠른일정) 달력 아래 빠른 입력줄: 문장 + 시간(선택) + 층 칩. 고른 날(없으면 오늘, 문장에 날짜 말이 있으면 그 날) */
   var qa = {v: "", tm: "", rp: "", f: false};
   function qaOn(){ return window.TTQEvent && !TT.classroom && !(window.TTLayers && TTLayers.room()); }
-  function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, rp: qa.rp, date: st.pick || ymd(new Date())}) : ""; }
-  function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm, rep: qa.rp}) : ""; }
+  function qaForm(){ return qaOn() ? TTQEvent.formHTML({v: qa.v, tm: qa.tm, rp: qa.rp, date: st.pick || qDay()}) : ""; }
+  function qDay(){ return ybOn() && window.TT_STAGE && TT_STAGE.picked && TT_STAGE.picked() || ymd(new Date()); }   // v2.202 보고 있는 날에 일정 넣기
+  function qaPrev(){ var p = side && side.querySelector(".qaP"); if(p) p.textContent = qa.v ? TTQEvent.preview(qa.v, {date: st.pick || qDay(), time: qa.tm, rep: qa.rp}) : ""; }
   function fullOn(){ return R.getAttribute("data-hv") === "full"; }
   /* v2.136 한눈에형 달력: 날짜 밑에 내 일정 제목 (최대 3개 + N개 더) — 학교·휴일·구글은 점으로만 */
   function dtl(X){
@@ -439,7 +440,7 @@
   }
   function lyAll(L, k){ return !window.TTLayers || TTLayers.show(k) ? L : []; }
   function stgCal(){
-    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {};
+    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), td = ymd(t), L = mine().concat(boardItems(D)).filter(lyShow), by = {}, vwk = ybOn() && window.TT_STAGE && TT_STAGE.picked ? TT_STAGE.picked() : "";
     L.forEach(function(x){ (by[x.d] = by[x.d] || []).push(x); });
     var h = '<div class="sdH"><span class="hi' + (ybOn() ? " ybLv" : "") + '">' + (ybOn() ? "월" : ico("calendar")) + "</span><b>달력</b>" + (window.TTLayers ? TTLayers.chipsHTML() : "") + "</div>"
       + '<div class="sdCh"><button type="button" data-cm="-1" aria-label="이전 달">‹</button><b>' + (D.getFullYear() !== t.getFullYear() ? D.getFullYear() + "년 " : "") + (D.getMonth() + 1) + '월</b><button type="button" data-cm="1" aria-label="다음 달">›</button>' + (st.mon ? '<button type="button" class="tdb" data-cm="0">오늘</button>' : "") + "</div>";
@@ -449,7 +450,7 @@
     for(var dd = 1; dd <= last; dd++){
       var k = D.getFullYear() + "-" + pad(D.getMonth() + 1) + "-" + pad(dd), X = (by[k] || []).filter(function(x){ return !isGone(x); }), wd = new Date(D.getFullYear(), D.getMonth(), dd).getDay(), kinds = {};
       X.forEach(function(x){ kinds[x.k] = 1; });
-      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '" aria-label="' + (D.getMonth() + 1) + "월 " + dd + '일"' + (ybOn() && X.length ? ' title="' + esc(X.slice(0, 6).map(function(x){ return x.t; }).join("\n")) + '"' : "") + '><span class="dn">' + dd + '</span>' + (ybOn() ? dtl(X) : "") + '<span class="dots">'
+      h += '<button type="button" class="d' + (k === td ? " td" : "") + (k === st.pick ? " pk" : "") + (ybOn() && k === vwk ? " ybVw" : "") + (k < td ? " past" : "") + (kinds.off || wd === 0 ? " off" : wd === 6 ? " sa" : "") + '" data-day="' + k + '" aria-label="' + (D.getMonth() + 1) + "월 " + dd + '일"' + (ybOn() && X.length ? ' title="' + esc(X.slice(0, 6).map(function(x){ return x.t; }).join("\n")) + '"' : "") + '><span class="dn">' + dd + '</span>' + (ybOn() ? dtl(X) : "") + '<span class="dots">'
         + ["off", "sch", "bd", "me", "gg"].filter(function(q){ return kinds[q]; }).map(function(q){ return '<span class="dt k-' + q + '"></span>'; }).join("") + "</span></button>";
     }
     return h + "</div>" + stgToday();
@@ -467,7 +468,7 @@
         + (N.key ? '<div class="nk"><input id="sdKey" type="text" inputmode="latin" autocomplete="off" spellcheck="false" maxlength="40" placeholder="인증키 붙여넣기" aria-label="나이스 인증키"><button type="button" class="p" data-nkey>저장</button></div><small class="nh">open.neis.go.kr → 마이페이지 → 인증키 (무료)</small>' : "")
         + (N.school ? '<div class="nk"><button type="button" class="p" data-nsch>우리 학교 찾기</button></div>' : "")
         + '<div class="na">' + (N.apply ? '<button type="button" class="p" data-napply>이번 주에 반영</button>' : "") + (st.busy ? "" : '<button type="button" data-nclose>닫기</button>') + "</div></div>" : "") + "</section>";
-    var K = '<section class="sdC sdK stgK" aria-label="달력">' + stgCal() + (st.pick ? stgDayList() : "") + '<div class="stgQa">' + qaForm() + "</div></section>";
+    var K = '<section class="sdC sdK stgK" aria-label="달력">' + stgCal() + (st.pick ? stgDayList() : "") + (ybOn() ? monthWork() : "") + '<div class="stgQa">' + qaForm() + (ybOn() ? '<p class="ybHt">내 일정은 월·주·일에 나오고, 연 띠에는 점으로 나와요</p>' : "") + "</div></section>";
     return T + K;
   }
   function stgAuto(){                                                   // 나이스 자동 반영: 한 줄 요약(자세한 것은 마우스를 올리면)
@@ -491,7 +492,7 @@
       side.addEventListener("submit", function(e){
         if(!e.target.hasAttribute("data-qa")) return; e.preventDefault();
         if(!window.TTQEvent) return;
-        var r = TTQEvent.submit(qa.v, {date: st.pick || ymd(new Date()), time: qa.tm, rep: qa.rp});
+        var r = TTQEvent.submit(qa.v, {date: st.pick || qDay(), time: qa.tm, rep: qa.rp});
         if(!r.ok){ TT.ui.toast(r.msg); return; }
         qa.v = ""; qa.tm = ""; qa.rp = ""; qa.f = true; if(r.parsed && r.parsed.date) st.pick = r.parsed.date;   // 넣은 날을 보여 줌
         var dm = new Date(); if(r.parsed){ var py = +r.parsed.date.slice(0, 4), pm = +r.parsed.date.slice(5, 7); st.mon = (py - dm.getFullYear()) * 12 + (pm - 1 - dm.getMonth()); }
@@ -510,7 +511,9 @@
           if(e.target.closest("[data-pall]")){ st.pall = !st.pall; paint(); return; }
           var vb = e.target.closest("[data-v]"); if(vb){ st.view = vb.getAttribute("data-v"); st.pill = 0; try{ localStorage.setItem("sb_side_view", st.view); }catch(x){} paint(); return; }
           var cvb = e.target.closest("[data-clsv]"); if(cvb){ st.cls = +cvb.getAttribute("data-clsv"); st.view = "cls"; st.pill = 0; try{ localStorage.setItem("sb_side_cls", st.cls); localStorage.setItem("sb_side_view", "cls"); }catch(x){} paint(); return; }
-          var dyb = e.target.closest("[data-day]"); if(dyb){ var kd = dyb.getAttribute("data-day"); st.pick = st.pick === kd ? "" : kd; st.pw = 0; st.pall = 0; paint(); return; }
+          var dyb = e.target.closest("[data-day]"); if(dyb){ var kd = dyb.getAttribute("data-day");
+            if(ybOn() && kd && window.TT_STAGE && TT_STAGE.setDate){ st.pick = ""; TT_STAGE.setDate(TT_STAGE.picked() === kd || kd === ymd(new Date()) ? "" : kd); return; }   // v2.202 한 해 보드: 날짜를 누르면 주·일 칸이 그 날로 (한 번 더 누르면 오늘로)
+            st.pick = st.pick === kd ? "" : kd; st.pw = 0; st.pall = 0; paint(); return; }
           var cmb = e.target.closest("[data-cm]"); if(cmb){ var cv = +cmb.getAttribute("data-cm"); st.mon = cv ? st.mon + cv : 0; st.pick = ""; paint(); return; }
         }
         var b = e.target.closest("[data-abk],[data-nundo],[data-clsv],[data-v],[data-cm],[data-day],[data-neis],[data-napply],[data-nclose],[data-nkey],[data-nsch],[data-act],[data-hist],[data-fdone],[data-fback],[data-fstar],[data-fall],[data-fgone]"); if(!b) return;
@@ -528,7 +531,9 @@
         if(b.hasAttribute("data-clsv")){ st.cls = +b.getAttribute("data-clsv"); try{ localStorage.setItem("sb_side_cls", st.cls); }catch(x){} paint(); return; }
         if(b.hasAttribute("data-v")){ st.view = b.getAttribute("data-v"); try{ localStorage.setItem("sb_side_view", st.view); }catch(x){} }
         else if(b.hasAttribute("data-cm")){ var v = +b.getAttribute("data-cm"); st.mon = v ? st.mon + v : 0; st.pick = ""; }
-        else if(b.hasAttribute("data-day")){ var k = b.getAttribute("data-day"); st.pick = st.pick === k ? "" : k; }
+        else if(b.hasAttribute("data-day")){
+          var k = b.getAttribute("data-day");
+          st.pick = st.pick === k ? "" : k; }
         else if(b.hasAttribute("data-neis")){ if(!st.busy) neisCheck(); return; }
         else if(b.hasAttribute("data-napply")){ if(st.neis && st.neis.apply) st.neis.apply(); st.neis = null; }
         else if(b.hasAttribute("data-nclose")){ st.neis = null; }
@@ -594,6 +599,37 @@
       if(String(x.rg ? x.rg.d : x.d).slice(0, 7) !== mk && String(x.d).slice(0, 7) !== mk) return false;
       if(isGone(x)) return false; var q = (x.rg ? x.rg.d + "~" : x.d) + x.t; if(seen[q]) return false; seen[q] = 1; return true; });
   }
-  window.TT_SBSIDE = {checks: checks, mon: function(n){ st.mon = +n || 0; st.pick = ""; paint(); }, clsData: clsData, render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
+  /* v2.202 연 띠 점: 학년도(Y 3월~다음 해 2월) 달마다 층별 개수 — 업무판은 이미 받아 둔 달만(안 받은 달은 null) · 날짜 없는 연간 업무는 그 달 연간 업무에 셈 */
+  function yearDots(Y){
+    var out = {}, seen = {}, from = Y + "-03", to = (Y + 1) + "-02";
+    function slot(mk){ var m = +mk.slice(5, 7); return out[m] || (out[m] = {me: 0, bd: null, yw: 0, gg: 0}); }
+    mine().filter(lyShow).forEach(function(x){
+      var mk = String(x.d).slice(0, 7); if(mk < from || mk > to) return;
+      if(x.k !== "me" && x.k !== "gg") return;
+      var q = x.d + "|" + String(x.t).replace(/\s/g, ""); if(seen[q]) return; seen[q] = 1;
+      slot(mk)[x.k === "gg" ? "gg" : x.year ? "yw" : "me"]++; });
+    var C = TT.store.get(BMK, null) || {}, bc = boardCfg();
+    if(bc && C.url === bc.url && C.m && lyShow({k: "bd"})) Object.keys(C.m).forEach(function(mk){
+      if(mk < from || mk > to) return; var n = 0, sn = {};
+      (C.m[mk].items || []).forEach(function(x){ if(x.type === "day") return; var q = x.d + "|" + x.t; if(sn[q]) return; sn[q] = 1; if(!TT_FOCUS.hidden(TT_FOCUS.evKey(x.d, (x.dept ? "[" + String(x.dept).replace(/(부|실)$/, "") + "] " : "") + x.t), {d: x.d, again: false})) n++; });
+      slot(mk).bd = n; });
+    var Yr = TT.store.get("tt_year_v1", null);
+    if(lyShow({k: "me"}) && Yr && Array.isArray(Yr.items)) Yr.items.forEach(function(it){ if(it.d || !it.m || (Yr.done || {})[Y + "|" + it.id]) return; var mk = (it.m <= 2 ? Y + 1 : Y) + "-" + pad(it.m); slot(mk).yw++; });
+    return out;
+  }
+  /* 이 달(달력에 보이는 달) 날짜 없는 연간 업무 — 달력 아래 접이식 한 줄 */
+  function monthWork(){
+    var Yr = TT.store.get("tt_year_v1", null); if(!Yr || !Array.isArray(Yr.items) || !lyShow({k: "me"})) return "";
+    var t = new Date(), D = new Date(t.getFullYear(), t.getMonth() + st.mon, 1), ay = t.getMonth() >= 2 ? t.getFullYear() : t.getFullYear() - 1, m = D.getMonth() + 1;
+    var L = Yr.items.filter(function(it){ return !it.d && +it.m === m && !(Yr.done || {})[ay + "|" + it.id]; });
+    if(!L.length) return "";
+    return '<details class="ybMw"><summary>' + m + "월 날짜 없는 업무 " + L.length + '개</summary><ul>' + L.slice(0, 12).map(function(it){ return "<li>" + esc(it.title) + "</li>"; }).join("") + '</ul><a href="apps/year/">연간 업무에서 날짜 넣기 ›</a></details>';
+  }
+  /* 한 날의 일정(층 칩 반영·치운 것 뺌) — 한 해 보드 일 칸 */
+  function dayItems(ds){
+    var D = new Date(+ds.slice(0, 4), +ds.slice(5, 7) - 1, 1), seen = {};
+    return mine().concat(boardItems(D)).filter(lyShow).filter(function(x){ var a = x.rg ? x.rg.d : x.d, z = x.rg ? x.rg.to : x.d; if(!(a <= ds && z >= ds) || isGone(x)) return false; var q = x.t; if(seen[q]) return false; seen[q] = 1; return true; });
+  }
+  window.TT_SBSIDE = {yearDots: yearDots, dayItems: dayItems, checks: checks, mon: function(n){ st.mon = +n || 0; st.pick = ""; paint(); }, clsData: clsData, render: soon, paint: paint, check: neisCheck, month: monthItems, board: function(D){ return boardItems(D || new Date()); }};   // v2.59 board: 휴대폰 찾기 '이번 주 일정'
   if(location.hash) soon(); else paint();   // v2.58.1 첫 화면은 바로 그림(80ms 늦게 그려 가운데가 옮겨 가던 문제)
 })();
