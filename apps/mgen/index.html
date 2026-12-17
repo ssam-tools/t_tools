@@ -124,7 +124,7 @@
       <input id="title" maxlength="40" placeholder="학습지 제목 (예: 인수분해 연습)" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;min-width:120px;flex:1;max-width:240px">
       <button type="button" class="btn primary" id="pAll">🖨 학습지 (공통)</button>
       <select id="clsSel" aria-label="학생별 학습지를 만들 반"></select>
-      <label class="chk"><input type="checkbox" id="names"> 이름 넣기</label>
+      <label class="chk" id="namesW"><input type="checkbox" id="names"> 이름 넣기</label>
       <button type="button" class="btn" id="pEach" title="번호마다 다른 숫자의 문제지 + 정답표">🖨 학생별 다른 숫자</button>
       <span style="flex:1"></span>
       <button type="button" class="btn primary" id="toQuiz" title="이 문항(공통)으로 형성평가를 만듭니다">✅ 형성평가로</button>
@@ -308,6 +308,7 @@
   drawTypes(); lvUI(); draw();
   TT.ui.classSelect($("clsSel"), "mgen", function(c){ cls = c; });
 })();
+  if(TT.classroom){ var nw = document.getElementById("namesW"); if(nw) nw.hidden = true; var nm = document.getElementById("names"); if(nm) nm.checked = false; }   /* 교실 칠판은 학생이 보는 화면 — 이름은 넣지 않음 */
 </script>
 </body>
 </html>
