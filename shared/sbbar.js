@@ -15,7 +15,7 @@
   if(!HOME && R.getAttribute("data-ui") !== "ssambi") return;          // 도구 화면은 쌤비 홈 디자인일 때만 (첫 화면은 바꾸는 즉시 보이도록 늘 만들어 둠)
   try{ if(localStorage.getItem("sb_rail_mini") === "1") R.classList.add("sbMini"); }catch(e){}   // v2.45 왼쪽 메뉴 접기(아이콘만) — 기억
   function miniBtn(){ var m = R.classList.contains("sbMini"); return '<button type="button" class="rmin" data-rmini title="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '" aria-label="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '">' + (m ? "»" : "«") + "</button>"; }
-  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", (function(){ try{ return localStorage.getItem("ttv_device") === "classroom" ? "이 반" : "우리 반"; }catch(e){ return "우리 반"; } })()], ["student", "학생"], ["school", "학교"], ["kit", "도구함"], ["settings", "설정"]];
+  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", (function(){ try{ return localStorage.getItem("ttv_device") === "classroom" ? "수업 반" : "우리 반"; }catch(e){ return "우리 반"; } })()], ["student", "학생"], ["school", "학교"], ["kit", "도구함"], ["settings", "설정"]];
   var KEYS = {home: "Alt+1", "class": "Alt+2", homeroom: "Alt+3", student: "Alt+4", school: "Alt+5", kit: "Alt+6", settings: "Alt+0"};
   var SUBK = "sbSub";                                                  // 자료실 = 학교 메뉴의 자료실 묶음 (이 창에서만 기억)
   var DOW = "일월화수목금토";

@@ -57,8 +57,8 @@ var TT_MENUS = [
   {id:"school",   icon:"🏫", name:"학교",  color:"teal",   who:"all",      groups:[{id:"board", name:"업무판"}, {id:"work", name:"업무 도구"}, {id:"lib", name:"자료실"}, {id:"kit", name:"도구함"}]},
   {id:"settings", icon:"⋯",  name:"설정",  color:"",       who:"all",      groups:[{id:"set", name:"설정"}]}
 ];
-/* v2.197 교실 칠판은 담임 반이 아니라 지금 들어온 반을 보여 주므로 '우리 반' 대신 '이 반' (담임 PC·폰은 그대로) */
-try{ if(localStorage.getItem("ttv_device") === "classroom"){ TT_MENUS.forEach(function(m){ if(m.id === "homeroom"){ m.name = "이 반"; m.groups[0].name = "이 반"; } }); } }catch(e){}
+/* v2.197 교실 칠판은 담임 반이 아니라 지금 들어온 반을 보여 주므로 '우리 반' 대신 '수업 반' (담임 PC·폰은 그대로) */
+try{ if(localStorage.getItem("ttv_device") === "classroom"){ TT_MENUS.forEach(function(m){ if(m.id === "homeroom"){ m.name = "수업 반"; m.groups[0].name = "수업 반"; } }); } }catch(e){}
 /* v2.76 수업 메뉴 = 수업 순서 (PLAN_수업정비 2단계): 위에서 아래로 준비 → 활동 → 평가 → 피드백·기록.
    왼쪽 메뉴(shared/sbbar.js)와 쌤 노트 안내서의 메뉴 지도(apps/guide/man.js)가 이 목록 하나를 함께 씁니다.
    여기에 없는 수업 도구(다른 교과 팩 도구 등)는 group 으로 알맞은 묶음에 붙습니다: eval → 평가, 나머지 → 수업 활동 */
