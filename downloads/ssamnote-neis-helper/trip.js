@@ -132,35 +132,58 @@
   }
   /* ── 찾아가기: 로그인된 나이스 탭에서 🦉를 누르면 복무 → 개인출장관리 → [신청] 창을 열고 칸을 채움.
      누르는 것은 왼쪽 메뉴·목록의 [신청]뿐이며 [승인요청]·[상신]·결재선은 누르지 않습니다. 로그인은 다루지 않습니다. ── */
-  let goBtn = null, lastClick = 0, goBusy = false;
+  let goBtn = null, lastClick = 0, goBusy = false, diagSent = 0;
+  const att = { '복무': 0, '개인출장관리': 0, '신청': 0 }, lastAt = {};
   const clickable = e => e.closest('button,[role=button],[class*="cl-button"]') || e;
+  const dbg = m => chrome.storage.local.set({ tripDbg: m });
+  /* 막혔을 때 쓰는 진단: 메뉴 글자 주변 부품의 모양만 (선생님 이름·번호 같은 값은 없음) */
+  function diag() {
+    const sh = e => { const r = e.getBoundingClientRect(); return e.tagName.toLowerCase() + '.' + cls(e).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 50) + ' ch' + e.children.length + ' ' + (vis(e) ? 'V' : 'h') + ' [' + [r.left, r.top, r.width, r.height].map(Math.round).join(',') + ']' + (e.getAttribute('aria-expanded') ? ' exp=' + e.getAttribute('aria-expanded') : '') + (e.getAttribute('role') ? ' role=' + e.getAttribute('role') : ''); };
+    const out = ['프레임: ' + (window.top === window ? '최상위' : 'iframe') + ' ' + location.pathname.slice(0, 40)];
+    ['복무', '개인출장관리', '신청'].forEach(n => {
+      const L = all('*').filter(e => txt(e) === n).sort((x, y) => x.getBoundingClientRect().width * x.getBoundingClientRect().height - y.getBoundingClientRect().width * y.getBoundingClientRect().height).slice(0, 4);
+      out.push(n + ': ' + (L.length ? L.map(e => sh(e) + ' ← ' + (e.parentElement ? sh(e.parentElement) : '')).join(' | ') : '없음') + ' · 포함 ' + all('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length + '곳');
+    });
+    return out.join('\n');
+  }
   function launcher() {
     if (window.top !== window || !chrome.runtime || !chrome.runtime.id) return;
-    chrome.storage.local.get(['trip', 'tripGo'], o => {
+    chrome.storage.local.get(['trip', 'tripGo', 'tripDbg'], o => {
       const ok = o.trip && o.trip.exp > Date.now() && !FIND.dialog();
       if (!ok) { if (goBtn) { goBtn.remove(); goBtn = null; } return; }
       if (!document.getElementById('ssnTStyle')) { const st = document.createElement('style'); st.id = 'ssnTStyle'; st.textContent = css; document.head.appendChild(st); }
-      const going = !!(o.tripGo && o.tripGo.t + 90000 > Date.now());
+      const going = !!(o.tripGo && o.tripGo.t + 90000 > Date.now()), stuck = going && o.tripGo.t + 14000 < Date.now();
       if (!goBtn || !document.contains(goBtn)) {
         goBtn = document.createElement('button'); goBtn.id = 'ssnTGo'; goBtn.type = 'button'; goBtn.style.cssText = 'position:fixed;left:22px;bottom:78px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)';
-        goBtn.onclick = () => chrome.storage.local.set({ tripGo: { t: Date.now() } }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+        goBtn.onclick = () => chrome.storage.local.get(['tripGo', 'tripDiag'], x => {
+          if (x.tripGo && x.tripGo.t + 14000 < Date.now()) {   // 막혔을 때 한 번 더 누르면 진단을 복사
+            const t = (x.tripDiag || '') + '\n' + diag(); try { navigator.clipboard.writeText(t); } catch (e) {}
+            goBtn.lastChild.textContent = '진단을 복사했어요 — 대화창에 붙여 넣어 주세요';
+          } else chrome.storage.local.set({ tripGo: { t: Date.now() }, tripDiag: '' }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+        });
         document.body.appendChild(goBtn);
       }
-      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going ? '찾아가는 중…' : '쌤 노트 출장 열기'}`;
+      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${stuck ? '못 찾았어요 · 눌러서 진단 복사' : going ? '찾아가는 중… ' + (o.tripDbg || '') : '쌤 노트 출장 열기'}`;
     });
+  }
+  /* 메뉴 글자를 누를 때: 글자 → 바깥 칸 → 그 바깥 칸 순서로 눌러 봄 (어느 쪽이 눌리는 칸인지 몰라서) */
+  function clickName(name, el) {
+    const chain = [el, el.parentElement, el.parentElement && el.parentElement.parentElement].filter(Boolean), tgt = chain[att[name] % chain.length];
+    att[name]++; lastAt[name] = Date.now(); lastClick = Date.now(); press(tgt); dbg("'" + name + "' 누름(" + att[name] + '회)');
   }
   async function driveTick() {
     if (goBusy || !chrome.runtime || !chrome.runtime.id) return;
-    const o = await new Promise(r => chrome.storage.local.get(['tripGo', 'trip'], r)), g = o.tripGo, P = o.trip;
-    if (!g) return;
+    const o = await new Promise(r => chrome.storage.local.get(['tripGo', 'trip', 'tripDiag'], r)), g = o.tripGo, P = o.trip;
+    if (!g) { att['복무'] = att['개인출장관리'] = att['신청'] = 0; diagSent = 0; return; }
     if (g.t + 90000 < Date.now() || !P || P.exp < Date.now()) { chrome.storage.local.remove('tripGo'); return; }
     goBusy = true;
     try {
       if (FIND.dialog()) { chrome.storage.local.remove('tripGo'); mount(); await new Promise(r => open(true, r)); return; }
+      if (g.t + 12000 < Date.now() && !diagSent && (FIND.menuItem('복무') || FIND.menuItem('개인출장관리') || FIND.listScreen())) { diagSent = 1; chrome.storage.local.set({ tripDiag: (o.tripDiag || '') + '\n' + diag() }); }
       if (Date.now() - lastClick < 2500) return;
-      if (FIND.listScreen()) { lastClick = Date.now(); press(clickable(FIND.newBtn())); return; }
-      const mi = FIND.menuItem('개인출장관리'); if (mi) { lastClick = Date.now(); press(clickable(mi)); return; }
-      const m = FIND.menuItem('복무'); if (m) { lastClick = Date.now(); press(clickable(m)); }
+      if (FIND.listScreen()) { clickName('신청', FIND.newBtn()); return; }
+      const mi = FIND.menuItem('개인출장관리'); if (mi) { clickName('개인출장관리', mi); return; }
+      const m = FIND.menuItem('복무'); if (m && Date.now() - (lastAt['복무'] || 0) > 5000) clickName('복무', m);   // 열린 메뉴를 다시 닫지 않게 5초 간격
     } finally { goBusy = false; }
   }
   const KIND_LABEL = { in: '국내출장(관내)', out: '국내출장(관외)', abroad: '국외출장', train: '출장(연수)' };
