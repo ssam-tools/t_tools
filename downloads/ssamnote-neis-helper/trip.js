@@ -1,7 +1,7 @@
 /* 쌤 노트 나이스 도우미 — 출장 신청 칸 채우기 (0.2.0 시험판)
    나이스 [출장신청] 창(개인출장관리 → 신청)에서만 🦉 단추가 나타납니다.
    채우는 것: 출장종류 · 기간(날짜·시·분) · 출장지 · 출장목적 · 이동사항 · 공용차량 · 여비지급하지않음.
-   하지 않는 것: [승인요청]·[상신]·결재선은 누르지도 읽지도 않습니다. (찾아가기: 왼쪽 메뉴 '복무'·'개인출장관리'와 목록의 [신청]만 누름) 성명·연락처·사용자ID는 읽지 않습니다.
+   하지 않는 것: [상신]은 누르지 않습니다(코드에서 막아 둠). [승인요청]과 개인결재선 '출장' 고르기는 선생님이 패널의 단추를 눌렀을 때만 합니다. (찾아가기: 왼쪽 메뉴 '복무'·'개인출장관리'와 목록의 [신청]만 누름) 성명·연락처·사용자ID는 읽지 않습니다.
    보낸 자료는 이 PC의 확장 저장 공간에 30분만 두고, 다 넣으면 지웁니다. 어디로도 전송하지 않습니다.
    출결(neis.js)과는 완전히 따로 동작합니다. 나이스 화면이 바뀌면 아래 FIND 한 곳만 고칩니다. */
 (function () {
@@ -183,12 +183,48 @@
         if (a === 'x') { box.remove(); box = null; }
         if (a === 'scan') scan();
         if (a === 'go') { e.target.disabled = true; await fill(P); }
+        if (a === 'appr') { e.target.disabled = true; await approve(); }
       };
       if (auto) fill(P).then(() => done && done()); else if (done) done();
     });
   }
   const log = (m, good) => { const L = box && box.querySelector('#ssnTLog'); if (L) L.insertAdjacentHTML('beforeend', `<div class="${good ? 'ok' : 'w'}">${good ? '✓' : '⚠'} ${esc(m)}</div>`); };
 
+  /* ── 승인요청 → 개인결재선 '출장' 고르기 (선생님이 패널의 단추를 눌렀을 때만).
+     여기서 멈춥니다: 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누릅니다. [상신]·결재·삭제·회수 단추는 코드에서 누르지 못하게 막아 둡니다. ── */
+  const BLOCK = /^(상신|재상신|결재|결재요청|삭제|회수|기결취소|행삭제|기간삭제)$/;
+  function safePress(el) { const t = txt(el); if (BLOCK.test(t)) throw new Error('"' + t + '" 단추는 누르지 않아요'); return press(clickable(el)); }
+  const dlgBy = re => all('[class*="cl-dialog"]').filter(e => vis(e) && re.test(txt(e))).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
+  const btnIn = (root, name) => all('button,[role=button],[class*="cl-button"],div,span', root).filter(e => vis(e) && e.children.length <= 1 && txt(e) === name)[0] || null;
+  async function waitFor(fn, ms) { for (let t = 0; t < ms; t += 250) { const v = fn(); if (v) return v; await sleep(250); } return null; }
+  async function takeNotice() {   // 나이스 [알림] 창이 뜨면 글을 읽고 [확인]으로 닫음
+    const A = dlgBy(/알림/); if (!A || /기안문서상신|출장신청|결재선/.test(txt(A).slice(0, 12))) return '';
+    const msg = txt(A).replace(/^알림\s*/, '').replace(/\s*확인$/, '').slice(0, 60); const ok = btnIn(A, '확인'); if (ok) { press(clickable(ok)); await sleep(300); } return msg || '알림';
+  }
+  async function approve() {
+    const D = FIND.dialog(); if (!D) return log('출장신청 창을 찾지 못했어요');
+    try {
+      const b = btnIn(D, '승인요청'); if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
+      press(clickable(b));
+      let A = null, note = '';
+      for (let t = 0; t < 8000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
+      if (note) return log('나이스 알림: ' + note + ' — 칸을 확인하고 다시 눌러 주세요');
+      if (!A) return log('상신 창이 안 열렸어요 — 직접 확인해 주세요');
+      log('승인요청: 상신 창이 열렸어요', true);
+      const pb = btnIn(A, '개인결재선'); if (!pb) return log('[개인결재선] 단추를 찾지 못했어요 — 직접 눌러 주세요');
+      safePress(pb);
+      const S = await waitFor(() => dlgBy(/개인\s?결재선\s?지정/), 5000); if (!S) return log('개인결재선 창이 안 열렸어요 — 직접 눌러 주세요');
+      const row = await waitFor(() => all('*', S).filter(e => vis(e) && e.children.length === 0 && txt(e) === '출장')[0], 4000);
+      if (!row) return log("개인결재선 목록에서 '출장'을 찾지 못했어요 — 직접 골라 주세요");
+      press(row); await sleep(700);
+      if (/데이터를\s?조회/.test(txt(S))) { ['mousedown', 'mouseup', 'click', 'dblclick'].forEach(ty => row.dispatchEvent(new MouseEvent(ty, { bubbles: true, cancelable: true, view: window, detail: 2 }))); await sleep(900); }
+      let ap = ['적용', '확인', '선택'].map(n => btnIn(S, n)).filter(Boolean)[0];
+      if (!ap) return log("'출장' 결재선을 골랐어요. 적용 단추를 직접 눌러 주세요 (단추를 못 찾음)");
+      safePress(ap); await sleep(700);
+      if (dlgBy(/개인\s?결재선\s?지정/)) return log("'출장' 결재선을 골랐지만 창이 닫히지 않았어요 — 직접 확인해 주세요");
+      log("결재선 '출장'을 불러왔어요. 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누르세요.", true);
+    } catch (e) { log('멈췄어요: ' + e.message); }
+  }
   /* ── 넣기 ── */
   async function fill(P) {
     const D = FIND.dialog(); if (!D) { log('출장신청 창을 찾지 못했어요'); return; }
@@ -238,7 +274,8 @@
         rep(FIND.checked(c) ? lab + ' 체크함' : lab + ' 체크를 못 했어요 — 직접 눌러 주세요', FIND.checked(c));
       }
     } catch (e) { rep('중간에 멈췄어요: ' + e.message, false); }
-    log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고, ' + (P.tel ? '' : '연락처를 적은 뒤 ') + '[승인요청]은 직접 누르세요.', !ng);
+    log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고 ' + (P.tel ? '' : '연락처를 적은 뒤 ') + '아래 [승인요청 → 결재선 출장]을 눌러 주세요.', !ng);
+    if (box && box.querySelector('.r') && !box.querySelector('[data-a=appr]')) box.querySelector('.r').insertAdjacentHTML('afterbegin', '<button class="p" data-a="appr">승인요청 → 결재선 \'출장\'</button>');   // 칸을 확인한 뒤 선생님이 누름
     chrome.storage.local.remove(['trip', 'tripGo']);   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
   }
 
@@ -252,6 +289,7 @@
     const per = FIND.period(D);
     out.push('기간: 날짜칸 ' + per.dates.length + ' · 콤보 ' + per.combos.length);
     out.push('창: ' + cls(D).slice(0, 60) + ' · 문서 ' + location.href.replace(/[?#].*/, '').replace(/^https?:\/\//, '').slice(0, 70) + (window.top !== window ? ' (iframe)' : ''));
+    all('[class*="cl-dialog"]').filter(vis).forEach(d => out.push('창 ' + txt(d).slice(0, 10) + ' · 단추: ' + Array.from(new Set(all('button,[role=button],[class*="cl-button"]', d).filter(vis).map(e => txt(e)).filter(t => t && t.length <= 8))).join('/')));
     const t = out.join('\n'); try { navigator.clipboard.writeText(t); } catch (e) {}
     log('점검 결과를 복사했어요. 쌤 노트 대화창에 붙여 넣어 주세요 (이름·번호·연락처 같은 값은 들어 있지 않아요).', true);
   }
