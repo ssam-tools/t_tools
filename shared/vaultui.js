@@ -12,6 +12,7 @@
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   var personal = !!J(LS("ttv_vault")) && LS("ttv_device") !== "classroom";
   var here = (location.pathname.match(/\/apps\/([^\/]+)\//) || [])[1] || "";
+  if(here === "submit" && /[?&]as=hw\b/.test(location.search)) here = "hw";   // v2.200.1 수업 메뉴 '과제 제출'은 칠판용(번호만) — 학생 제출물 확인 본체는 칠판에서 계속 막음
   var tool = null;
   function withTools(cb){                                                          // 도구 목록(tools.js)이 아직 없으면 불러온 뒤 실행
     function pk(){ if(typeof ttPackLoad === "function") ttPackLoad(BASE, cb, true); else cb(); }   // 교과 팩 도구도(교실 기기 막기 판단용)
