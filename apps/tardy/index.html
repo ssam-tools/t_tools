@@ -20,7 +20,7 @@
   학생 생활지도(출결 포함)  — 예전 이름: 지각 관리 노트
   · 명단: 학급 명렬표의 "우리 반"(TT.roster.home). 프로그램 안에 학생 이름을 넣어 두지 않습니다.
   · 출결: 지각(무단)·결석(병결)·인정(인정결·인정조퇴·인정지각) 3가지로 입력. 결석 사유·인정 사유는 결석신고서에 그대로 들어갑니다.
-  · 자료 모양(다른 화면과 호환): 무단지각 {t:'L'}, 인정지각 {t:'L',o:true}, 병결 {t:'A',k:'sick'}, 인정결 {t:'A',k:'ok'}, 인정조퇴 {t:'A',k:'early'}, 결과 {t:'X',k:'sick|no|etc|ok',ps:[2,3]}
+  · 자료 모양(다른 화면과 호환): 지각(교내 지도) {t:'L'}, 인정지각 {t:'L',o:true}, 병결 {t:'A',k:'sick'}, 인정결 {t:'A',k:'ok'}, 인정조퇴 {t:'A',k:'early'}, 결과 {t:'X',k:'sick|no|etc|ok',ps:[2,3]}
   · 표시 기준: 무단 지각 연속 2일 이상(주황), 한 주 3회 이상(빨강) — 설정에서 바꿀 수 있음.
   · 결석신고서: 같은 학생의 이어진 결석을 한 건으로 묶어 양식(absence-form.hwpx)에 자동으로 채우고, 한글 파일로 저장하거나 인쇄합니다. 인쇄는 같은 양식 파일을 그대로 그려서 한글 파일과 똑같이 나옵니다.
   · 저장: "tt_guide_v1" (이 기기 브라우저에만, 전체 백업에 포함). 예전 "tt_attend_v1"·"tt_counsel_v1" 자료는 처음 열 때 옮겨 옵니다.
@@ -87,6 +87,9 @@ main{flex:1;min-height:0;overflow:hidden}
 .nzhow{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
 .t-L{--c:var(--cL)} .t-E{--c:var(--cE)} .t-U{--c:var(--cU)} .t-A{--c:var(--cA)} .t-R{--c:var(--cR)} .t-X{--c:var(--cX)}
 .modebar .seg.t-X{flex:.72}
+.catbar .seg{min-height:34px;font-size:13px;padding:2px 0}
+.catbar .catnote{flex:none;padding-left:6px;white-space:nowrap}
+@media (max-width:600px){.catbar .catnote{display:none}}
 .nz tr.man td{background:#fbf3f5}
 .pill-R{color:var(--cR);border-color:var(--cR)}
 /* 입력 */
@@ -284,9 +287,9 @@ tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 const L = Logic;
 const KEY = 'tt_guide_v1';
 const AT = TT_ATT;
-const TYPES = { U: '무단지각', L: '지각', E: '조퇴', X: '결과', A: '결석', R: '인정' };
-const TKEYS = ['L', 'E', 'X', 'A', 'R'];            // 입력 탭 버튼 (무단지각은 ⚡ 지도 탭에서)
-const FKEYS = ['U', 'L', 'E', 'X', 'A', 'R'];       // 칸을 눌러 고치는 창
+const TYPES = { U: '지각(교내 지도)', L: '지각', E: '조퇴', X: '결과', A: '결석', R: '인정' };
+const TKEYS = ['L', 'E', 'X', 'A'];            // 나이스와 같은 두 칸: 위 줄 종류 · 아래 줄 구분(질병·미인정·기타·출석인정)            // 입력 탭 버튼 (지각(교내 지도)은 ⚡ 지도 탭에서)
+const FKEYS = ['U', 'L', 'E', 'X', 'A'];       // 칸을 눌러 고치는 창
 const AK = { sick: '병결', ok: '인정결', early: '인정조퇴', late: '인정지각' };   // 결석신고서 구분
 const RKEYS = ['ok', 'early', 'late'];                                              // 인정 구분
 const R_REASONS = ['교외체험학습', '경조사', '법정 감염병', '학교 대표 활동', '천재지변', '기타 인정 사유'];
@@ -304,7 +307,7 @@ const isPraise = k => String(k || '').indexOf('칭찬') >= 0;
 const isPeer = k => String(k || '').indexOf('교우') >= 0;
 const GOODW = () => (window.TTKW && TTKW.GOOD) || ['맡은 일을 꾸준히 함', '약속을 지킴', '친구를 챙김', '먼저 나서서 도움', '주변을 정리함', '갈등을 중재함', '먼저 인사함', '의견을 제안함'];
 const AFTER = [['better', '달라짐'], ['same', '비슷'], ['more', '더 필요']];
-const GLU = '무단지각';   // ⚡ 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스: 미인정지각)
+const GLU = '무단지각';   // ⚡ 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스 제외)
 const gkinds = () => (Array.isArray(S.settings.gkinds) && S.settings.gkinds.length ? S.settings.gkinds : GKINDS);
 const DEFAULT_HOL = {
   '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
@@ -371,16 +374,17 @@ if (!lsGet(KEY)) persist();
 { const sc = TT.school.load(); if (sc.name) S.settings.school = sc.name; if (sc.teacher) S.settings.teacher = sc.teacher; }   // 학교 이름·담임 이름은 공통 설정(첫 화면 설정 → 시작 세팅 → 내 정보)과 같은 값
 
 const startDate = () => { const t = today(); return L.isSchoolDay(t, S.holidays) ? t : L.prevSchoolDay(t, S.holidays); };
-let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
+let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', cat: 's', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
 const opt = () => ({ weekN: +S.settings.weekN || 3, runN: +S.settings.runN || 2 });
 const stu = id => students().find(x => x.id === String(id));
 function nm(st) { if (!st) return '(명단에 없는 학생)'; const n = st.name; return S.settings.mask && n ? n[0] + '○'.repeat(Math.max(1, n.length - 1)) : n; }
 const wkStat = (no, mon) => L.weekStatus(S.att, S.holidays, String(no), mon, opt());
 const rec = (no, d) => (S.att[d] || {})[no];
-/* 기록 → 구분 (shared/attkind.js): Lu 무단지각 · ls/le 질병·기타지각 · es/ee/eu 질병·기타·미인정조퇴 · sick 병결 · ok 인정결 · early 인정조퇴 · late 인정지각 */
+/* 기록 → 구분 (shared/attkind.js): Lu 지각(교내 지도) · ls/le 질병·기타지각 · es/ee/eu 질병·기타·미인정조퇴 · sick 병결 · ok 인정결 · early 인정조퇴 · late 인정지각 */
 const kindOf = r => AT.kind(r);
-/* 기록 → 묶음: U(무단지각) L(지각) E(조퇴) A(결석) R(인정) */
-const grpOf = r => AT.group(r);
+/* 기록 → 묶음: U(지각(교내 지도)) L(지각) E(조퇴) A(결석) R(인정) */
+const grpOf = r => AT.type(r);   // v2.199 종류 U 지각(교내 지도) · L 지각 · E 조퇴 · X 결과 · A 결석 (인정은 구분)
+const catOf = r => AT.cat(r);
 /* 구분 → 기록 (사유·증빙·교시는 이어 받음) */
 const mkRec = (k, base) => AT.make(k, base);
 const REPK = ['sick', 'ok', 'early', 'late'];   // 결석신고서로 묶는 구분 (지금 그대로)
@@ -392,8 +396,8 @@ const WHAT = k => AK[k] || '병결';
 const UNIT = k => k === 'early' || k === 'late' ? '교시' : '일';
 const pRange = (k, p, d) => k === 'early' ? [p, lastP(d)] : [1, p];
 const recLabel = r => { const k = kindOf(r); return k ? AT.LABEL[k] : ''; };
-const cellCh = r => ({ U: '무', L: '지', E: '조', X: '과', A: '결', R: '인' })[grpOf(r)] || '';
-const pText = (r, d) => { const g = grpOf(r); return g === 'X' ? AT.cellText(r, d || view.date) : (g === 'L' || g === 'E' || kindOf(r) === 'early' || kindOf(r) === 'late') && r.p != null ? AT.cellText(r, d || view.date) : ''; };
+const cellCh = r => ({ U: '교', L: '지', E: '조', X: '과', A: '결' })[grpOf(r)] || '';
+const pText = (r, d) => { const g = grpOf(r); return g === 'X' ? AT.cellText(r, d || view.date) : (g === 'L' || g === 'E') && r.p != null ? AT.cellText(r, d || view.date) : ''; };
 
 /* ---------- 화면 ---------- */
 function render() {
@@ -423,7 +427,7 @@ function ruleBox(key, ph) { const v = key === 'att' ? (rules().att || '') : (rul
 function libLink() { return `<a class="btn btn-sm" href="../lib/" target="_blank" rel="noopener">자료실 열기</a>`; }
 function entrySide() {
   const nRep = episodes().filter(e => !S.reports[e.key]).length, m = view.mode;
-  const how = { L: '질병지각·기타지각으로 남아요. 무단은 ⚡ 지도 탭의 무단지각(나이스: 미인정지각).', E: '질병조퇴·기타조퇴·미인정조퇴 중에서 골라요. 몇 교시부터인지도 함께 남아요.', X: '질병·미인정·기타·출석인정 결과 중에서 골라요. 수업에 참여하지 못한 교시를 여러 개 고를 수 있어요. 나이스에는 직접 입력해요.', A: '질병결석으로 남고, 이어진 결석은 결석신고서 한 건으로 묶여요.', R: '인정결·인정조퇴·인정지각 중에서 골라요(나이스: 출석인정).' }[m] || '';
+  const how = { L: '조회부터 고른 교시까지의 지각이에요. 위 줄 구분(질병·미인정·기타·출석인정)에 따라 나이스 구분이 정해져요. 규칙 위반 지각은 ⚡ 지도의 지각(교내 지도)로(나이스에는 안 넣어요).', E: '몇 교시부터인지도 함께 남아요. 출석인정을 고르면 결석신고서에 들어가요.', X: '수업에 참여하지 못한 교시를 여러 개 고를 수 있어요. 나이스에는 직접 입력해요.', A: '질병결석은 이어진 결석이 결석신고서 한 건으로 묶여요. 출석인정(체험학습 등)도 결석신고서로 이어져요.' }[m] || '';
   return `<aside class="egside" aria-label="출결 도움">
     <div class="egc"><h4>${esc(TYPES[m] || '')} 입력 도움</h4><p>${esc(how)}</p><p class="small">증빙 서류의 종류·기한은 <b>우리 학교 규정이 우선</b>이에요.</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
     <div class="egc"><h4>결석신고서·양식</h4><p>${nRep ? `아직 만들지 않은 결석 <b>${nRep}건</b>이 있어요.` : '만들 결석신고서가 없어요.'}</p>
@@ -434,8 +438,8 @@ function entrySide() {
 function guideSide() {
   const k = view.gk, isLU = k === GLU;
   return `<aside class="egside" aria-label="지도 도움">
-    <div class="egc"><h4>${esc(isLU ? '무단지각' : k)} 지도 도움</h4><p>${isLU ? '누르면 무단지각(나이스: 미인정지각)으로 남고, 한 번 더 누르면 지워요. 길게 누르면 사유·늦은 교시를 넣어요.' : '이름을 누르면 지도 기록이 남고, 위쪽 방법(구두·학부모 연락 등)이 함께 기록돼요. 길게 누르면 한 줄 메모.'}</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
-    <div class="egc"><h4>우리 학교 생활규정 · ${esc(isLU ? '무단지각' : k)}</h4>${ruleBox(isLU ? GLU : k, '예) 이 지도에 해당하는 규정 조항·지도 순서·벌점 기준 — 내 메모')}<div class="row">${libLink()}<span class="small muted">생활규정 문서는 자료실에서</span></div></div>
+    <div class="egc"><h4>${esc(isLU ? '지각(교내 지도)' : k)} 지도 도움</h4><p>${isLU ? '누르면 지각(교내 지도)으로 남고(나이스에는 넣지 않아요), 한 번 더 누르면 지워요. 길게 누르면 사유·늦은 교시를 넣어요.' : '이름을 누르면 지도 기록이 남고, 위쪽 방법(구두·학부모 연락 등)이 함께 기록돼요. 길게 누르면 한 줄 메모.'}</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
+    <div class="egc"><h4>우리 학교 생활규정 · ${esc(isLU ? '지각(교내 지도)' : k)}</h4>${ruleBox(isLU ? GLU : k, '예) 이 지도에 해당하는 규정 조항·지도 순서·벌점 기준 — 내 메모')}<div class="row">${libLink()}<span class="small muted">생활규정 문서는 자료실에서</span></div></div>
   </aside>`;
 }
 
@@ -444,7 +448,7 @@ function renderEntry() {
   const day = S.att[d] || {}, done = !!(S.meta[d] && S.meta[d].d);
   const n = list.length, cols = n <= 16 ? 4 : n <= 40 ? 5 : 6;
   const cnt = { U: 0, L: 0, E: 0, X: 0, A: 0, R: 0 };
-  list.forEach(s => { const g = grpOf(day[s.no]); if (g) cnt[g]++; });
+  list.forEach(s => { const g = grpOf(day[s.no]); if (g) cnt[g]++; if (catOf(day[s.no]) === 'o') cnt.R++; });
   let body;
   if (!info.ok) body = `<div class="empty">${esc(info.msg)}<br>위 화살표로 수업일을 넘겨 보세요.</div>`;
   else body = `<div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
@@ -452,7 +456,7 @@ function renderEntry() {
     const flag = w.alert ? `주${w.count}회` : w.caution ? `연속${Math.max.apply(null, w.runs.map(x => x.len))}일` : '';
     const pt = r ? pText(r, d) : '';
     const lab = r ? recLabel(r) + (pt ? '(' + pt + ')' : '') + (t !== 'U' && r.r ? '·' + r.r : '') : flag;
-    const cls = 'chip2' + (r ? ` has t-${t}` : '') + (w.alert ? ' f-alert' : w.caution ? ' f-caution' : '');
+    const cls = 'chip2' + (r ? ` has t-${t}${catOf(r) === 'o' ? ' appr' : ''}` : '') + (w.alert ? ' f-alert' : w.caution ? ' f-caution' : '');
     return `<button class="${cls}" data-act="mark" data-no="${st.no}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab || '정상')}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span></button>`;
   }).join('')}</div>`;
   return `<div class="view">
@@ -460,8 +464,9 @@ function renderEntry() {
       <input type="date" id="dpick" data-chg="dpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="dstep" data-s="1" aria-label="다음 수업일">▶</button><button class="btn" data-act="dtoday">오늘</button></div>
     <div class="modebar">${TKEYS.map(k => `<button class="seg t-${k}" data-act="mode" data-m="${k}" aria-pressed="${view.mode === k}">${TYPES[k]}</button>`).join('')}</div>
+    <div class="modebar catbar" role="group" aria-label="출결 구분">${AT.CATS.map(c => `<button class="seg ${c[0] === 'o' ? 't-R' : 't-' + view.mode}" data-act="cat" data-c="${c[0]}" aria-pressed="${view.cat === c[0]}" title="나이스: ${esc(AT.NEIS[AT.KIND_OF[view.mode][c[0]]])}">${c[1]}</button>`).join('')}<span class="small muted catnote">→ 나이스 <b>${esc(AT.NEIS[AT.KIND_OF[view.mode][view.cat]])}</b></span></div>
     <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${entrySide()}</div>
-    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span>${cnt.X ? `<span>결과 <b>${cnt.X}</b></span>` : ''}<span>결석 <b>${cnt.A}</b></span><span>인정 <b>${cnt.R}</b></span>${cnt.U ? `<span>무단지각 <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 무단지각은 ⚡ 지도에서</span></div>
+    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span>${cnt.X ? `<span>결과 <b>${cnt.X}</b></span>` : ''}<span>결석 <b>${cnt.A}</b></span>${cnt.R ? `<span>출석인정 <b>${cnt.R}</b></span>` : ''}${cnt.U ? `<span>지각(교내 지도) <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 지각(교내 지도)은 ⚡ 지도에서</span></div>
       ${info.ok ? `<button class="donebtn" data-act="done" aria-pressed="${done}">${done ? '입력 완료 ✓' : '입력 끝'}</button>` : ''}</div>
   </div>`;
 }
@@ -473,13 +478,13 @@ function renderWeek() {
   const total = rows.reduce((a, r) => a + r.w.count, 0);
   const shown = rows.filter(r => view.filter === 'alert' ? r.w.alert : view.filter === 'caution' ? r.w.caution : true);
   const todos = todoList(rows, mon);
-  const head = `<div class="wkrow wkhead"><div class="nm">학생</div>${days.map(d => `<div><button class="${d === td ? 'today' : ''}" data-act="goday" data-date="${d}" title="${esc(S.holidays[d] || '이 날 입력하기')}">${kd(d)}<br>${mdShort(d)}</button></div>`).join('')}<div>무단</div><div>상태</div></div>`;
+  const head = `<div class="wkrow wkhead"><div class="nm">학생</div>${days.map(d => `<div><button class="${d === td ? 'today' : ''}" data-act="goday" data-date="${d}" title="${esc(S.holidays[d] || '이 날 입력하기')}">${kd(d)}<br>${mdShort(d)}</button></div>`).join('')}<div>교내</div><div>상태</div></div>`;
   const body = shown.map(({ st, w }) => {
     const cells = days.map(d => {
       if (!L.isSchoolDay(d, S.holidays)) return `<div><button class="dc" disabled title="${esc(S.holidays[d] || '휴일')}">휴</button></div>`;
       const r = rec(st.no, d), t = grpOf(r);
       const tardy = t === 'U' && L.isTardy(S.att, S.holidays, String(st.no), d);
-      const cls = r ? `dc has t-${t}` + (tardy ? (w.alert ? ' c-alert' : w.runDates.has(d) ? ' c-caution' : '') + (w.runDates.has(d) ? ' run' : '') : '') : 'dc';
+      const cls = r ? `dc has t-${t}${catOf(r) === 'o' ? ' appr' : ''}` + (tardy ? (w.alert ? ' c-alert' : w.runDates.has(d) ? ' c-caution' : '') + (w.runDates.has(d) ? ' run' : '') : '') : 'dc';
       const gs = gOf(st.id, d), gp = gs.filter(g => g.kind.indexOf('칭찬') >= 0).length, gn = gs.length - gp;   /* 지도 연계: ⚡ 지도 · 👍 칭찬 */
       return `<div><button class="${cls}${gs.length ? ' gdot' : ''}" data-act="cell" data-no="${st.no}" data-date="${d}" title="${esc(recLabel(r) + (r && r.r ? ' · ' + r.r : '') + (gs.length ? ' · 지도: ' + gs.map(g => g.kind).join(', ') : ''))}">${cellCh(r)}${gn ? '<i class="gk">⚡' + (gn > 1 ? gn : '') + '</i>' : ''}${gp ? '<i class="gp">👍</i>' : ''}</button></div>`;
     }).join('');
@@ -495,10 +500,10 @@ function renderWeek() {
     <div class="split two"><div class="main">
       <div class="tiles"><button class="tile t-alert" data-act="filter" data-f="alert" aria-pressed="${view.filter === 'alert'}"><b>${nAlert}</b><span>주 ${o.weekN}회 이상</span></button>
         <button class="tile t-caution" data-act="filter" data-f="caution" aria-pressed="${view.filter === 'caution'}"><b>${nCaution}</b><span>연속 ${o.runN}일 이상</span></button>
-        <button class="tile" data-act="filter" data-f="all" aria-pressed="${view.filter === 'all'}"><b>${total}</b><span>무단지각 (전체 ${students().length}명)</span></button></div>
+        <button class="tile" data-act="filter" data-f="all" aria-pressed="${view.filter === 'all'}"><b>${total}</b><span>지각(교내 지도) (전체 ${students().length}명)</span></button></div>
       <div class="wkgrid">${head}${body || '<div class="empty" style="margin:8px">조건에 맞는 학생이 없습니다.</div>'}</div>
-      <div class="legend"><span><i class="sw" style="background:var(--cU)"></i>무단지각</span><span><i class="sw" style="background:var(--cL)"></i>지각</span><span><i class="sw" style="background:var(--cE)"></i>조퇴</span><span><i class="sw" style="background:var(--cX)"></i>결과</span><span><i class="sw" style="background:var(--cA)"></i>결석</span><span><i class="sw" style="background:var(--cR)"></i>인정</span>
-        <span><i class="sw" style="background:var(--caution-fill)"></i>연속 무단지각</span><span><i class="sw" style="background:var(--alert-fill)"></i>주간 기준 이상</span></div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--cU)"></i>지각(교내 지도)</span><span><i class="sw" style="background:var(--cL)"></i>지각</span><span><i class="sw" style="background:var(--cE)"></i>조퇴</span><span><i class="sw" style="background:var(--cX)"></i>결과</span><span><i class="sw" style="background:var(--cA)"></i>결석</span><span><i class="sw" style="background:transparent;border:2px solid var(--cA)"></i>출석인정(속이 빈 칸)</span>
+        <span><i class="sw" style="background:var(--caution-fill)"></i>연속 지각(교내 지도)</span><span><i class="sw" style="background:var(--alert-fill)"></i>주간 기준 이상</span></div></div>
     <div class="side"><section class="card"><h2>확인할 학생</h2>${todos.length ? `<ul class="todo">${todos.join('')}</ul>` : '<p class="muted small" style="margin:0">지금 확인할 학생이 없습니다.</p>'}</section>
       <section class="card small muted">칸을 누르면 그 날 출결을 고칠 수 있습니다. 표시 기준은 <b>무단 지각</b>만 셉니다.</section></div></div></div>`;
 }
@@ -518,27 +523,27 @@ function todoList(rows, mon) {
 }
 
 function typeCounts(no, inR) {
-  const c = { Lu: 0, ls: 0, le: 0, es: 0, ee: 0, eu: 0, xs: 0, xu: 0, xe: 0, xo: 0, sick: 0, ok: 0, early: 0, late: 0 };
+  const c = { Lu: 0, lun: 0, ano: 0, aet: 0, ls: 0, le: 0, es: 0, ee: 0, eu: 0, xs: 0, xu: 0, xe: 0, xo: 0, sick: 0, ok: 0, early: 0, late: 0 };
   Object.keys(S.att).forEach(d => {
     const r = (S.att[d] || {})[no]; if (!r || !L.isSchoolDay(d, S.holidays) || !inR(d)) return;
     c[kindOf(r)]++;
   });
-  c.lt = c.ls + c.le; c.ea = c.es + c.ee + c.eu; c.xr = c.xs + c.xu + c.xe + c.xo;   // 지각(질병·기타) · 조퇴
+  c.lt = c.ls + c.le + c.lun; c.ab = c.sick + c.ano + c.aet; c.ea = c.es + c.ee + c.eu; c.xr = c.xs + c.xu + c.xe + c.xo;   // 지각(질병·기타) · 조퇴
   return c;
 }
 function logAfter(c) {
   const el = Math.min(14, L.diffDays(today(), c.date)); if (el <= 0) return '';
   const end = L.addDays(c.date, 14); let n = 0;
   Object.keys(S.att).forEach(d => { if (d > c.date && d <= end && d <= today() && L.isTardy(S.att, S.holidays, c.sid, d)) n++; });
-  return `상담 후 ${el}일간 무단지각 ${n}회`;
+  return `상담 후 ${el}일간 지각(교내 지도) ${n}회`;
 }
 
 function renderStudentAll() {   /* 학생 탭 첫 화면: 반 전체 (번호·이름 + 지각·결석·인정·지도·상담 수) — 누르면 그 학생 */
   const list = students(), n = list.length, cols = n <= 16 ? 4 : n <= 36 ? 6 : 7;
-  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">무 무단지각 · 지 지각 · 조 조퇴 · 과 결과 · 결 결석 · 인 인정 · ⚡ 지도 · 🗣 상담</span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">교 지각(교내 지도) · 지 지각 · 조 조퇴 · 과 결과 · 결 결석 · 인 인정 · ⚡ 지도 · 🗣 상담</span></div>
     <div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
-      const c = typeCounts(String(st.no), () => true), A = c.sick, Rr = c.ok + c.early + c.late, G = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') < 0).length, P = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') >= 0).length, C = S.counsel.filter(x => x.sid === st.id).length;
-      const b = [c.Lu ? '무' + c.Lu : '', c.lt ? '지' + c.lt : '', c.ea ? '조' + c.ea : '', c.xr ? '과' + c.xr : '', A ? '결' + A : '', Rr ? '인' + Rr : '', G ? '⚡' + G : '', P ? '👍' + P : '', C ? '🗣' + C : ''].filter(Boolean).join(' ');
+      const c = typeCounts(String(st.no), () => true), A = c.ab, Rr = c.ok + c.early + c.late, G = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') < 0).length, P = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') >= 0).length, C = S.counsel.filter(x => x.sid === st.id).length;
+      const b = [c.Lu ? '교' + c.Lu : '', c.lt ? '지' + c.lt : '', c.ea ? '조' + c.ea : '', c.xr ? '과' + c.xr : '', A ? '결' + A : '', Rr ? '인' + Rr : '', G ? '⚡' + G : '', P ? '👍' + P : '', C ? '🗣' + C : ''].filter(Boolean).join(' ');
       return `<button class="chip2 sall${c.Lu >= 3 ? ' f-caution' : ''}" data-act="student" data-sid="${st.id}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(b)}</span></button>`;
     }).join('')}</div></div>`;
 }
@@ -571,7 +576,7 @@ function renderStudent() {
     <div class="row" style="flex:none;flex-wrap:nowrap"><button class="btn" data-act="sall" title="반 전체 보기">▦ 전체</button><button class="btn" data-act="sstep" data-s="-1" ${idx <= 0 ? 'disabled' : ''} aria-label="이전 학생">◀</button>
       <select id="stuSel" data-chg="stuSel" aria-label="학생 선택" style="font-weight:700">${list.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${s.no}번 ${esc(nm(s))}</option>`).join('')}</select>
       <button class="btn" data-act="sstep" data-s="1" ${idx >= list.length - 1 ? 'disabled' : ''} aria-label="다음 학생">▶</button>${callBtn(st.no, ' ')}</div>
-    <div class="kv"><div><b>${c.Lu}</b><span>무단지각</span></div><div><b>${c.lt}</b><span>지각</span></div><div><b>${c.ea}</b><span>조퇴</span></div><div><b>${c.xr}</b><span>결과</span></div><div><b>${c.sick}</b><span>병결</span></div>
+    <div class="kv"><div><b>${c.Lu}</b><span>지각(교내 지도)</span></div><div><b>${c.lt}</b><span>지각</span></div><div><b>${c.ea}</b><span>조퇴</span></div><div><b>${c.xr}</b><span>결과</span></div><div><b>${c.ab}</b><span>결석</span></div>
       <div><b>${c.ok}</b><span>인정결</span></div><div><b>${c.early}</b><span>인정조퇴</span></div><div><b>${c.late}</b><span>인정지각</span></div></div>
     <div class="split two"><div class="main"><h3 style="margin:0;flex:none">최근 8주 출결 <span class="muted small" style="font-weight:400">칸을 누르면 수정 · 파란 점은 상담한 날</span></h3>
       <div class="cal scroll" style="flex:1;grid-auto-rows:minmax(30px,1fr)">${cal}</div></div>
@@ -600,16 +605,16 @@ function renderStats() {
     let top = 1; for (let i = 2; i <= 5; i++) if (byDow[i] > byDow[top]) top = i;
     const gA = S.gd.filter(g => g.sid === s.id && inRange(g.date)), gp = gA.filter(g => g.kind.indexOf('칭찬') >= 0).length;
     return { s, c, aw, runs, top: dates.length ? `${L.KD[top]}(${byDow[top]})` : '-', byDow, logs: S.counsel.filter(x => x.sid === s.id).length, gd: gA.length - gp, gp };
-  }).sort((a, b) => b.c.Lu - a.c.Lu || (b.c.lt + b.c.ea + b.c.sick + b.c.ok + b.c.early + b.c.late) - (a.c.lt + a.c.ea + a.c.sick + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
+  }).sort((a, b) => b.c.Lu - a.c.Lu || (b.c.lt + b.c.ea + b.c.ab + b.c.ok + b.c.early + b.c.late) - (a.c.lt + a.c.ea + a.c.ab + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
   const dow = [0, 0, 0, 0, 0]; rows.forEach(r => { for (let i = 1; i <= 5; i++) dow[i - 1] += r.byDow[i]; });
   const mx = Math.max(1, ...dow), sum = dow.reduce((a, b) => a + b, 0);
-  const T = rows.reduce((a, r) => { Object.keys(a).forEach(k => { a[k] += r.c[k]; }); return a; }, { Lu: 0, lt: 0, ea: 0, sick: 0, ok: 0, early: 0, late: 0 });
+  const T = rows.reduce((a, r) => { Object.keys(a).forEach(k => { a[k] += r.c[k]; }); return a; }, { Lu: 0, lt: 0, ea: 0, ab: 0, ok: 0, early: 0, late: 0 });
   const sel = `<select id="rangeSel" data-chg="range" style="width:auto" aria-label="기간">${[['all', '전체 기간'], ['month', '이번 달'], ['last', '지난 달'], ['4w', '최근 4주']].map(([v, t]) => `<option value="${v}" ${view.range === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${sel}<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-chg="sAll" ${view.sAll ? 'checked' : ''}> 모두 보기</label><span class="small muted">기록 있는 학생 ${rows.filter(r => r.c.Lu + r.c.lt + r.c.ea + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).length}명 · 무단지각 <b>${T.Lu}</b> · 지각 <b>${T.lt}</b> · 조퇴 <b>${T.ea}</b> · 병결 <b>${T.sick}</b> · 인정결 <b>${T.ok}</b> · 인정조퇴 <b>${T.early}</b> · 인정지각 <b>${T.late}</b></span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${sel}<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-chg="sAll" ${view.sAll ? 'checked' : ''}> 모두 보기</label><span class="small muted">기록 있는 학생 ${rows.filter(r => r.c.Lu + r.c.lt + r.c.ea + r.c.ab + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).length}명 · 지각(교내 지도) <b>${T.Lu}</b> · 지각 <b>${T.lt}</b> · 조퇴 <b>${T.ea}</b> · 결석 <b>${T.ab}</b> · 인정결 <b>${T.ok}</b> · 인정조퇴 <b>${T.early}</b> · 인정지각 <b>${T.late}</b></span></div>
     <span class="row"><button class="btn btn-sm" data-act="att-csv">출결 표(CSV) 저장</button></span></div>
-    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th><th>무단지각</th><th>지각</th><th>조퇴</th><th>병결</th><th>인정결</th><th>인정조퇴</th><th>인정지각</th><th>주${o.weekN}회+</th><th>연속</th><th>많은 요일</th><th>⚡지도</th><th>👍칭찬</th><th>상담</th></tr></thead>
-      <tbody>${rows.filter(r => view.sAll || r.c.Lu + r.c.lt + r.c.ea + r.c.sick + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).map(r => `<tr><td><button class="btn btn-sm" style="border:0;background:none;padding:0;font-weight:700" data-act="student" data-sid="${r.s.id}">${r.s.no} ${esc(nm(r.s))}</button></td><td>${r.c.Lu}</td><td>${r.c.lt}</td><td>${r.c.ea}</td><td>${r.c.sick}</td><td>${r.c.ok}</td><td>${r.c.early}</td><td>${r.c.late}</td><td>${r.aw}주</td><td>${r.runs}회</td><td>${esc(r.top)}</td><td>${r.gd}</td><td>${r.gp}</td><td>${r.logs}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="side"><section class="card"><h3>요일별 무단지각 (${sum}회)</h3><div class="bars">${dow.map((n, i) => `<div class="b"><span>${n}</span><i style="height:${Math.round(n / mx * 62)}px"></i><span>${L.KD[i + 1]}</span></div>`).join('')}</div></section>
+    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th><th>지각(교내 지도)</th><th>지각</th><th>조퇴</th><th>결석</th><th>인정결</th><th>인정조퇴</th><th>인정지각</th><th>주${o.weekN}회+</th><th>연속</th><th>많은 요일</th><th>⚡지도</th><th>👍칭찬</th><th>상담</th></tr></thead>
+      <tbody>${rows.filter(r => view.sAll || r.c.Lu + r.c.lt + r.c.ea + r.c.ab + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).map(r => `<tr><td><button class="btn btn-sm" style="border:0;background:none;padding:0;font-weight:700" data-act="student" data-sid="${r.s.id}">${r.s.no} ${esc(nm(r.s))}</button></td><td>${r.c.Lu}</td><td>${r.c.lt}</td><td>${r.c.ea}</td><td>${r.c.ab}</td><td>${r.c.ok}</td><td>${r.c.early}</td><td>${r.c.late}</td><td>${r.aw}주</td><td>${r.runs}회</td><td>${esc(r.top)}</td><td>${r.gd}</td><td>${r.gp}</td><td>${r.logs}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="side"><section class="card"><h3>요일별 지각(교내 지도) (${sum}회)</h3><div class="bars">${dow.map((n, i) => `<div class="b"><span>${n}</span><i style="height:${Math.round(n / mx * 62)}px"></i><span>${L.KD[i + 1]}</span></div>`).join('')}</div></section>
       <section class="card small muted">주${o.weekN}회+·연속·많은 요일은 <b>무단 지각</b>만 셉니다. 실제 처리는 학교 규정과 나이스를 따르세요.</section></div></div></div>`;
 }
 
@@ -651,10 +656,10 @@ function renderGuide() {
   const dayG = S.gd.filter(g => g.date === d), rp = gRepeat(), isLU = view.gk === GLU, dayA = S.att[d] || {}, mon = L.weekStart(d);
   const nLU = list.filter(st => grpOf(dayA[st.no]) === 'U').length;
   const body = `<div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
-    if (isLU) {   /* 무단지각: 출결 기록을 바로 보여 줌 — 연속·주간 표시 그대로 */
+    if (isLU) {   /* 지각(교내 지도): 출결 기록을 바로 보여 줌 — 연속·주간 표시 그대로 */
       const r = dayA[st.no], g = grpOf(r), w = wkStat(st.no, mon), sel = view.gmulti && view.gsel.indexOf(st.id) >= 0;
       const flag = w.alert ? `주${w.count}회` : w.caution ? `연속${Math.max.apply(null, w.runs.map(x => x.len))}일` : '';
-      const lab = g === 'U' ? '무단지각' + (r.p ? '(' + AT.cellText(r, d) + ')' : '') : g ? recLabel(r) : flag;
+      const lab = g === 'U' ? '지각(교내 지도)' + (r.p ? '(' + AT.cellText(r, d) + ')' : '') : g ? recLabel(r) : flag;
       return `<button class="chip2${g === 'U' ? ' has t-U' : g ? ' has appr t-' + g : ''}${sel ? ' gsel' : ''}${w.alert ? ' f-alert' : w.caution ? ' f-caution' : ''}" data-act="gmark" data-sid="${st.id}" aria-label="${esc(nm(st))} ${st.no}번 ${esc(lab || '정상')}"><span class="cn">${st.no}</span><span class="cname">${esc(nm(st))}</span><span class="cst">${esc(lab)}</span></button>`;
     }
     const gs = gOf(st.id, d), sel = view.gmulti && view.gsel.indexOf(st.id) >= 0, mo = gMonth(st.id), warn = rp.some(r => r.sid === st.id);
@@ -666,23 +671,23 @@ function renderGuide() {
     <div class="daybar"><button class="btn" data-act="gstep" data-s="-1" aria-label="전날">◀</button>
       <input type="date" data-chg="gpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="gstep" data-s="1" aria-label="다음날">▶</button><button class="btn" data-act="gtoday">오늘</button></div>
-    <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}">⏰ ${GLU}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
+    <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}">⏰ ${esc(TYPES.U)}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
     <p class="small muted" style="margin:0;flex:none">🔒 지도 기록은 생기부에 가지 않아요 · 🌟 <b>칭찬</b>은 길게 눌러 낱말을 붙이고 [기록 보기]에서 📌 를 누르면 행동특성 근거가 돼요</p>
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
     <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${guideSide()}</div>
-    <div class="foot2"><div class="counts">${isLU ? `<span>이날 무단지각 <b>${nLU}</b></span><span class="small">누르면 무단지각(나이스: 미인정지각) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 칸의 − 로 하나 지움 · 길게 누르면 한 줄 메모'}</span>`}</div>
+    <div class="foot2"><div class="counts">${isLU ? `<span>이날 지각(교내 지도) <b>${nLU}</b></span><span class="small">누르면 지각(교내 지도)(나이스 제외) · 한 번 더 누르면 지움 · 길게 누르면 사유·늦은 교시</span>` : ''}<span>이날 지도 <b>${dayG.length}</b></span>${rp.length ? `<span class="small" style="color:var(--alert)">⚠ 30일 안 같은 지도 3번 이상 ${rp.length}명</span>` : ''}${isLU ? '' : `<span class="small">${view.gmulti ? '학생을 골라 [묶어서 저장]' : '누르면 바로 기록 · 칸의 − 로 하나 지움 · 길게 누르면 한 줄 메모'}</span>`}</div>
       <span class="row"><button class="btn" data-act="glist">기록 보기</button><button class="btn" data-act="gcsv">표(CSV)</button></span></div>
   </div>`;
 }
-function gLate(sids) {   /* ⚡ 지도 · 무단지각: 출결 기록만 만들고 지움 (지도 기록과 겹치지 않게) */
+function gLate(sids) {   /* ⚡ 지도 · 지각(교내 지도): 출결 기록만 만들고 지움 (지도 기록과 겹치지 않게) */
   const d = view.gdate; if (!L.isSchoolDay(d, S.holidays)) { toast('수업일이 아닙니다'); return; }
   const one = sids.length === 1, cur = one ? rec(sids[0], d) : null;
-  if (one && cur && grpOf(cur) === 'U') { setRec(sids[0], d, null); render(); toast(nm(stu(sids[0])) + ' 무단지각을 지웠습니다'); return; }
+  if (one && cur && grpOf(cur) === 'U') { setRec(sids[0], d, null); render(); toast(nm(stu(sids[0])) + ' 지각(교내 지도)을 지웠습니다'); return; }
   if (one && cur) { toast((window.ttJosa ? ttJosa(nm(stu(sids[0])), "은") : nm(stu(sids[0])) + "은(는)") + ' 이미 ' + (window.ttJosa ? ttJosa(recLabel(cur), "으로") : recLabel(cur) + "(으)로") + ' 입력돼 있어요 · 바꾸려면 길게 누르세요'); return; }
   let n = 0;
   sids.forEach(sid => { if (rec(sid, d)) return; const before = wkStat(sid, L.weekStart(d)).level; setRec(sid, d, { t: 'L', p: 0 }); n++; if (one) afterDelta(sid, d, before); });
-  render(); if (!one) toast(n + '명 무단지각을 기록했습니다');
+  render(); if (!one) toast(n + '명 지각(교내 지도)을 기록했습니다');
 }
 function gAdd(sids, how) {
   if (view.gk === GLU) { gLate(sids); return; }
@@ -771,7 +776,7 @@ function renderReports() {
 
 /* ---------- 나이스: 나이스 출결 입력 화면과 같은 모양으로 미리 보고, 확장 프로그램으로 넣기 (PLAN_나이스출결) ---------- */
 let EXT = null;   // 쌤 노트 나이스 도우미 (확장 프로그램) — 있으면 {v}
-/* 무단지각(규칙 위반 지각)은 나이스 미인정지각으로 보내지 않음 — 설정 스위치로 넣을 수도 있음 · 결과는 자동 입력 없이 직접 입력 */
+/* 지각(교내 지도)(규칙 위반 지각)은 나이스 미인정지각으로 보내지 않음 — 설정 스위치로 넣을 수도 있음 · 결과는 자동 입력 없이 직접 입력 */
 const neisLuOn = () => !!S.settings.neisLu;
 function neisAll(d) {
   const day = S.att[d] || {};
@@ -781,7 +786,7 @@ function neisAll(d) {
   });
 }
 const neisRows = d => neisAll(d).filter(x => !x.lu || neisLuOn());          // 나이스 표에 보여 줄 것
-const neisSkip = d => neisAll(d).filter(x => x.lu && !neisLuOn());          // 나이스에 안 넣는 무단지각
+const neisSkip = d => neisAll(d).filter(x => x.lu && !neisLuOn());          // 나이스에 안 넣는 지각(교내 지도)
 const neisAuto = d => neisRows(d).filter(x => !x.man);                      // 도우미가 자동으로 넣을 것
 /* 나이스에 사유도 넣을지 (이 기기에 기억, 기본 넣음) */
 function neisRsn() { try { return localStorage.getItem('tt_neis_rsn') !== '0'; } catch (e) { return true; } }
@@ -802,7 +807,7 @@ function renderNeis() {
         <td>${day ? `<span class="mk ${tc}">하루</span>` : ''}</td>${slots.map(sl => `<td>${!day && x.cells.indexOf(sl) >= 0 ? `<span class="mk ${tc}" title="${esc(x.neis)}">${esc(ab(x.neis))}</span>` : ''}</td>`).join('')}
         <td class="why">${esc(x.man && !x.cells.length ? '교시를 골라 주세요' : x.why || '—')}</td><td>${x.man ? '✍ 직접' : okSet.has(String(x.no)) ? '✓ 들어감' : failSet.has(String(x.no)) ? '⚠ 확인' : ''}</td></tr>`; }).join('')}</tbody></table>
     <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석) 질과(질병결과 · 나이스에서 직접)</p>` : `<div class="empty">${skip.length ? '이날은 나이스에 넣을 출결이 없어요.' : '이날은 출결 기록이 없어요 (모두 출석).'}</div>`;
-  const skipNote = skip.length && info.ok ? `<p class="small muted" style="margin:6px 0 0">무단지각 <b>${skip.length}</b>명(${esc(skip.map(x => x.no + '번').join(' '))})은 나이스에 넣지 않아요 · 오른쪽에서 바꿀 수 있어요</p>` : '';
+  const skipNote = skip.length && info.ok ? `<p class="small muted" style="margin:6px 0 0">지각(교내 지도) <b>${skip.length}</b>명(${esc(skip.map(x => x.no + '번').join(' '))})은 나이스에 넣지 않아요 · 오른쪽에서 바꿀 수 있어요</p>` : '';
   const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>
       <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>왼쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
     : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 엣지에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
@@ -820,7 +825,7 @@ function renderNeis() {
     <div class="side"><section class="card stack" style="gap:8px"><h2 style="margin:0">나이스에 넣기</h2>
         <button class="btn btn-primary" data-act="neis-send" ${auto.length && info.ok ? '' : 'disabled'}>나이스로 보내기 (${auto.length}명)</button>
         <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-chg="neisRsn" ${neisRsn() ? 'checked' : ''}> 사유도 나이스에 넣기</label>
-        <label class="small" style="display:inline-flex;gap:6px;align-items:center" title="규칙 위반으로 수업 전에 지각한 무단지각은 기본으로 나이스에 넣지 않아요. 켜면 나이스 미인정지각으로 들어가요."><input type="checkbox" data-chg="neisLu" ${neisLuOn() ? 'checked' : ''}> 무단지각도 넣기 (미인정지각)</label>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center" title="규칙 위반으로 수업 전 규칙 위반 지각(교내 지도)은 기본으로 나이스에 넣지 않아요. 켜면 나이스 미인정지각으로 들어가요."><input type="checkbox" data-chg="neisLu" ${neisLuOn() ? 'checked' : ''}> 지각(교내 지도)도 넣기 (미인정지각)</label>
         <button class="btn" data-act="neis-copy" ${rows.length ? '' : 'disabled'}>글로 복사 (직접 넣을 때)</button>
         ${nMan ? `<p class="small" style="margin:0;color:var(--cX)">✍ 결과 ${nMan}명은 자동으로 넣지 않아요. 표를 보고 나이스에서 직접 입력해 주세요 ([글로 복사]에는 들어 있어요).</p>` : ''}
         ${how}</section>
@@ -941,45 +946,31 @@ function recModal(no, d, quick) {
   const st = stu(no), r = rec(no, d) || null, t = grpOf(r), k = kindOf(r);
   let h = `<div class="head"><div><h2 style="margin:0">${esc(nm(st))} <span class="muted small">${st ? st.no + '번' : ''}</span></h2><div class="sub">${mdk(d)}${quick ? ' · ' + TYPES[t] : ''}</div></div><button class="btn btn-sm" data-act="close">닫기</button></div>
     ${quick ? '' : `<label class="f">출결</label><div class="row" style="flex-wrap:nowrap"><button class="seg" data-act="rec-type" data-t="" aria-pressed="${!r}">정상</button>${FKEYS.map(k => `<button class="seg t-${k}" data-act="rec-type" data-t="${k}" aria-pressed="${t === k}">${TYPES[k]}</button>`).join('')}</div>`}`;
-  if (t === 'L' || t === 'E') {   /* 지각: 조회 ~ 몇 교시까지 · 조퇴: 몇 교시부터 ~ 종례 */
-    const isL = t === 'L', ps = isL ? [0, 1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7, 8], pl = n => n === 0 ? '조회' : n === 8 ? '종례' : n;
-    h += `<label class="f">${isL ? '지각' : '조퇴'} 구분</label><div class="row" style="flex-wrap:nowrap">${AT.SUB[t].map(x => { const key = isL ? (x[0] === 'sick' ? 'ls' : 'le') : (x[0] === 'sick' ? 'es' : x[0] === 'etc' ? 'ee' : 'eu'); return `<button class="seg t-${t}" data-act="rec-sub" data-k="${key}" aria-pressed="${k === key}">${x[1]}</button>`; }).join('')}</div>
-    <label class="f">${isL ? '몇 교시까지 지각했나요?' : '몇 교시부터 조퇴했나요?'} <span class="muted small">${r.p != null ? '→ 나이스: ' + esc(AT.cellText(r, d)) : '(지금 시각으로 미리 골라 둡니다)'}</span></label>
-    <div class="row" style="flex-wrap:nowrap">${ps.map(n => `<button class="seg t-${t}" data-act="rec-p" data-p="${n}" aria-pressed="${r.p != null && +r.p === n}">${pl(n)}</button>`).join('')}</div>
-    <label class="f" for="rec-r">${isL ? '지각' : '조퇴'} 사유 <span class="muted small">(나이스 사유 칸에 그대로 들어갑니다)</span></label>
-    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="${isL ? '예: 병원 진료 후 등교' : '예: 복통으로 보건실 확인 후 조퇴'}">
-    <div class="chips" style="margin-top:6px">${AT.REASON[t].map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
+  if (t === 'L' || t === 'E' || t === 'X' || t === 'A') {   /* 나이스와 같은 두 칸: 종류(위) × 구분(질병·미인정·기타·출석인정) */
+    const c = AT.cat(r), ap = c === 'o', nl = lastP(d), kk = k;
+    h += `<label class="f">${esc(TYPES[t])} 구분 <span class="muted small">(나이스 ${esc(AT.NEIS[k] || '')})</span></label><div class="row" style="flex-wrap:nowrap">${AT.CATS.map(x => `<button class="seg ${x[0] === 'o' ? 't-R' : 't-' + t}" data-act="rec-sub" data-k="${AT.KIND_OF[t][x[0]]}" aria-pressed="${c === x[0]}">${x[1]}</button>`).join('')}</div>`;
+    if (t === 'L' || t === 'E') {   /* 지각: 조회 ~ 몇 교시까지 · 조퇴: 몇 교시부터 ~ 종례 (출석인정은 결석신고서 교시 칸 기준) */
+      const isL = t === 'L', ps = isL ? (ap ? [1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7]) : (ap ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4, 5, 6, 7, 8]), pl = n => n === 0 ? '조회' : n === 8 ? '종례' : n;
+      const hint = r.p == null ? '(지금 시각으로 미리 골라 둡니다)' : ap ? (isL ? `→ 결석신고서: 1교시부터 ${r.p}교시까지` : `→ 결석신고서: ${r.p}교시부터 ${lastP(d)}교시까지`) : '→ 나이스: ' + esc(AT.cellText(r, d));
+      h += `<label class="f">${isL ? '몇 교시까지 지각했나요?' : '몇 교시부터 조퇴했나요?'} <span class="muted small">${hint}</span></label>
+      <div class="row" style="flex-wrap:nowrap">${ps.map(n => `<button class="seg t-${t}" data-act="rec-p" data-p="${n}" aria-pressed="${r.p != null && +r.p === n}">${pl(n)}</button>`).join('')}</div>`;
+    }
+    if (t === 'X') {   /* 결과: 수업에 참여하지 못한 교시를 여러 개 (떨어져 있어도 됨) — 나이스에는 직접 입력 */
+      const ps = AT.xps(r, d);
+      h += `<label class="f">수업에 참여하지 못한 교시 <span class="muted small">${ps.length ? '→ ' + esc(AT.cellText(r, d)) + ' (여러 개 고를 수 있어요 · 나이스에는 직접 입력)' : '(여러 개 고를 수 있어요 — 눌러서 켜고 끄기)'}</span></label>
+      <div class="row" style="flex-wrap:nowrap">${Array.from({ length: nl }, (_, i) => i + 1).map(n => `<button class="seg t-X" data-act="rec-xp" data-p="${n}" aria-pressed="${ps.indexOf(n) >= 0}">${n}</button>`).join('')}</div>`;
+    }
+    const RS = ap ? R_REASONS : t === 'A' ? ABS_REASONS : AT.REASON[t], hold = ap ? '예: 가족 여행 교외체험학습' : t === 'A' ? '예: 감기 몸살로 병원 진료' : t === 'E' ? '예: 복통으로 보건실 확인 후 조퇴' : t === 'X' ? '예: 보건실에서 쉬다가 3교시 수업 불참' : '예: 병원 진료 후 등교';
+    h += `<label class="f" for="rec-r">${ap ? '출석인정' : TYPES[t]} 사유 <span class="muted small">(${t === 'A' || ap ? '나이스 사유 칸·결석신고서에 그대로 들어갑니다' : t === 'X' ? '나이스 사유 칸에 직접 적을 때 참고' : '나이스 사유 칸에 그대로 들어갑니다'})</span></label>
+    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="${hold}">
+    <div class="chips" style="margin-top:6px">${RS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
     <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${t === 'E' ? earlyBtn(no, d, r) : ''}<button class="btn btn-primary" data-act="close">확인</button></div>`;
+    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${t === 'E' ? earlyBtn(no, d, r) : ''}${t === 'A' ? sms('abs', no, d, '', '결석 확인 문자') : ''}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   }
-  if (t === 'U') h += `<label class="f">무단지각 사유 <span class="muted small">(⚡ 지도에서 누른 기록 · 나이스: 미인정지각)</span></label><div class="chips">${REASONS.map(x => `<button type="button" class="chip" data-act="rec-reason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
-    <label class="f">늦은 교시 <span class="muted small">→ 나이스: ${esc(AT.cellText(r, d) || '조회')}</span></label>
+  if (t === 'U') h += `<label class="f">지각(교내 지도) 사유 <span class="muted small">(⚡ 지도에서 누른 기록 · 나이스에는 넣지 않아요)</span></label><div class="chips">${REASONS.map(x => `<button type="button" class="chip" data-act="rec-reason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
+    <label class="f">늦은 교시 <span class="muted small">→ 늦은 교시 ${esc(AT.cellText(r, d) || '조회')}</span></label>
     <div class="row" style="flex-wrap:nowrap">${[0, 1, 2, 3, 4, 5, 6, 7].map(n => `<button class="seg t-U" data-act="rec-p" data-p="${n}" aria-pressed="${(+r.p || 0) === n}">${n ? n : '조회'}</button>`).join('')}</div>
     <label class="f" for="rec-min">늦은 시간(분, 선택)</label><input type="number" id="rec-min" min="0" max="240" value="${r.m || ''}" data-chg="rec-min" style="max-width:140px">`;
-  if (t === 'X') {   /* 결과: 수업에 참여하지 못한 교시를 여러 개 (떨어져 있어도 됨) — 나이스에는 직접 입력 */
-    const ps = AT.xps(r, d), nl = lastP(d), XK = { sick: 'xs', no: 'xu', etc: 'xe', ok: 'xo' };
-    h += `<label class="f">결과 구분</label><div class="row" style="flex-wrap:nowrap">${AT.SUB.X.map(x => `<button class="seg t-X" data-act="rec-sub" data-k="${XK[x[0]]}" aria-pressed="${k === XK[x[0]]}">${x[1]}</button>`).join('')}</div>
-    <label class="f">수업에 참여하지 못한 교시 <span class="muted small">${ps.length ? '→ ' + esc(AT.cellText(r, d)) + ' (여러 개 고를 수 있어요 · 나이스에는 직접 입력)' : '(여러 개 고를 수 있어요 — 눌러서 켜고 끄기)'}</span></label>
-    <div class="row" style="flex-wrap:nowrap">${Array.from({ length: nl }, (_, i) => i + 1).map(n => `<button class="seg t-X" data-act="rec-xp" data-p="${n}" aria-pressed="${ps.indexOf(n) >= 0}">${n}</button>`).join('')}</div>
-    <label class="f" for="rec-r">결과 사유 <span class="muted small">(나이스 사유 칸에 직접 적을 때 참고)</span></label>
-    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="예: 보건실에서 쉬다가 3교시 수업 불참">
-    <div class="chips" style="margin-top:6px">${AT.REASON.X.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
-    <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}<button class="btn btn-primary" data-act="close">확인</button></div>`;
-  }
-  if (t === 'A') h += `<label class="f" for="rec-r">결석 사유 <span class="muted small">(결석신고서에 그대로 들어갑니다)</span></label>
-    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="예: 감기 몸살로 병원 진료">
-    <div class="chips" style="margin-top:6px">${ABS_REASONS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
-    <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('abs', no, d, '', '결석 확인 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
-  if (t === 'R') h += `<label class="f">인정 구분</label><div class="row" style="flex-wrap:nowrap">${RKEYS.map(x => `<button class="seg t-R" data-act="rec-rkind" data-k="${x}" aria-pressed="${k === x}">${AK[x]}</button>`).join('')}</div>
-    ${k === 'early' || k === 'late' ? `<label class="f">${k === 'early' ? '몇 교시부터 조퇴했나요?' : '몇 교시까지 지각했나요?'} <span class="muted small">${r.p ? (k === 'early' ? `→ 결석신고서: ${r.p}교시부터 ${lastP(d)}교시까지` : `→ 결석신고서: 1교시부터 ${r.p}교시까지`) : '(결석신고서 교시 칸에 자동으로 들어갑니다)'}</span></label>
-    <div class="row" style="flex-wrap:nowrap">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="seg t-R" data-act="rec-p" data-p="${n}" aria-pressed="${+r.p === n}">${n}</button>`).join('')}</div>` : ''}
-    <label class="f" for="rec-r">인정 사유 <span class="muted small">(결석신고서 인정 사유에 그대로 들어갑니다)</span></label>
-    <input type="text" id="rec-r" data-chg="rec-r" value="${esc(r.r || '')}" maxlength="40" placeholder="예: 가족 여행 교외체험학습">
-    <div class="chips" style="margin-top:6px">${R_REASONS.map(x => `<button type="button" class="chip" data-act="rec-areason" data-r="${esc(x)}" aria-pressed="${r.r === x}">${esc(x)}</button>`).join('')}</div>
-    <label class="f">증빙 서류</label><div class="chips">${EVID.map(x => `<button type="button" class="chip" data-act="rec-ev" data-r="${esc(x)}" aria-pressed="${r.ev === x}">${esc(x)}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn btn-primary" data-act="close">확인</button></div>`;
   if (t === 'U') h += `<div class="row" style="justify-content:flex-end;margin-top:12px">${callBtn(no)}${sms('late', no, d, r.m ? r.m + '분 늦음' : '', '지각 안내 문자')}<button class="btn btn-primary" data-act="close">확인</button></div>`;
   openModal(h);
   if ((t === 'A' || t === 'R' || t === 'L' || t === 'E' || t === 'X') && !r.r) setTimeout(() => { const i = $('#rec-r'); if (i) i.focus(); }, 30);
@@ -994,7 +985,7 @@ function counselModal(sid, id) {
     <input type="hidden" id="c-id" value="${esc(ex ? ex.id : '')}">
     <div class="grid2"><div><label class="f" for="c-sid">학생</label><select id="c-sid" data-chg="c-sid"><option value="">선택하세요</option>${students().map(s => `<option value="${s.id}" ${c.sid === s.id ? 'selected' : ''}>${s.no} ${esc(nm(s))}</option>`).join('')}</select></div>
     <div><label class="f" for="c-date">상담일</label><input type="date" id="c-date" value="${esc(c.date)}"></div></div>
-    <label class="f" for="c-trigger">상담 계기 (무단지각 현황이 자동으로 들어갑니다)</label><input type="text" id="c-trigger" value="${esc(c.trigger)}" placeholder="예: 주 3회 무단지각(11/3(월), 11/5(수), 11/6(목))">
+    <label class="f" for="c-trigger">상담 계기 (지각(교내 지도) 현황이 자동으로 들어갑니다)</label><input type="text" id="c-trigger" value="${esc(c.trigger)}" placeholder="예: 주 3회 지각(교내 지도)(11/3(월), 11/5(수), 11/6(목))">
     <label class="f">지각·결석 사유</label>${chips(REASONS, c.reasons || [], 'reasons')}
     <label class="f" for="c-content">상담 내용</label><textarea id="c-content" placeholder="학생이 한 말, 확인한 내용을 간단히 적습니다.">${esc(c.content)}</textarea>
     <label class="f">지도·조치</label>${chips(ACTIONS, c.actions || [], 'actions')}
@@ -1377,6 +1368,7 @@ const A = {
   mask: () => { S.settings.mask = !S.settings.mask; persist(); render(); },
   cellsz: t => { S.settings.cell = t.dataset.z; persist(); render(); },
   mode: t => { view.mode = t.dataset.m; view.ok = false; render(); },
+  cat: t => { view.cat = t.dataset.c; render(); },
   dstep: t => {
     if (+t.dataset.s < 0) view.date = L.prevSchoolDay(view.date, S.holidays);
     else { const n = L.nextSchoolDay(view.date, S.holidays); if (n <= today()) view.date = n; else { toast('오늘이 마지막 수업일입니다'); return; } }
@@ -1387,9 +1379,9 @@ const A = {
     const no = t.dataset.no, d = view.date, cur = rec(no, d), m = view.mode;
     const before = wkStat(no, L.weekStart(d)).level;
     if (grpOf(cur) === m) { setRec(no, d, null); render(); return; }
-    const k = m === 'A' ? 'sick' : m === 'L' ? (view.lk || 'ls') : m === 'E' ? (view.ek || 'es') : m === 'X' ? (view.xk || 'xs') : (view.rk || 'ok'), prev = rec(no, L.prevSchoolDay(d, S.holidays));
+    const k = AT.KIND_OF[m][view.cat || 's'], prev = rec(no, L.prevSchoolDay(d, S.holidays));
     const nr = mkRec(k, prev && kindOf(prev) === k ? prev : null);   // 어제도 같은 구분이면 사유·증빙을 이어 씀
-    if (m === 'L' || m === 'E' || k === 'early' || k === 'late') nr.p = AT.guessP(k === 'early' ? 'E' : k === 'late' ? 'L' : m, d);   // 지금 시각으로 교시 미리 고름
+    if (m === 'L' || m === 'E') nr.p = AT.guessP(m, d);   // 지금 시각으로 교시 미리 고름
     if (m === 'X') nr.ps = AT.guessX(d);   // 지금 수업 중인 교시 하나를 미리 고름
     if (cur && grpOf(cur) !== m && ['L', 'E', 'X', 'A'].indexOf(grpOf(cur)) >= 0 && ['L', 'E', 'X'].indexOf(m) >= 0) { overlapBox(no, d, cur, nr); return; }   // 같은 날 다른 출결이 이미 있음 → 묻기
     setRec(no, d, nr); render(); if (grpOf(cur) === 'U') afterDelta(no, d, before);
@@ -1411,13 +1403,12 @@ const A = {
   'rec-type': t => {
     const { no, d } = recCtx, ty = t.dataset.t, cur = rec(no, d);
     if (!ty) setRec(no, d, null);
-    else if (grpOf(cur) !== ty) { const nk = { U: 'Lu', L: view.lk || 'ls', E: view.ek || 'es', X: view.xk || 'xs', A: 'sick', R: view.rk || 'ok' }[ty], n = mkRec(nk, cur); if (ty === 'X' && !n.ps.length) n.ps = AT.guessX(d); if ((ty === 'L' || ty === 'E') && n.p == null) n.p = AT.guessP(ty, d); setRec(no, d, n); }
+    else if (grpOf(cur) !== ty) { const nk = ty === 'U' ? 'Lu' : AT.KIND_OF[ty][catOf(cur) || view.cat || 's'], n = mkRec(nk, cur); if (ty === 'X' && !n.ps.length) n.ps = AT.guessX(d); if ((ty === 'L' || ty === 'E') && n.p == null) n.p = AT.guessP(ty, d); setRec(no, d, n); }
     render(); recModal(no, d);
   },
   'rec-reason': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); if (n.r === t.dataset.r) delete n.r; else n.r = t.dataset.r; setRec(no, d, n); recModal(no, d); },
   'rec-p': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); n.p = +t.dataset.p; setRec(no, d, n); render(); recModal(no, d); },
-  'rec-sub': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const k = t.dataset.k, g = grpOf(mkRec(k)); if (g === 'L') view.lk = k; else if (g === 'E') view.ek = k; else if (g === 'X') view.xk = k; setRec(no, d, mkRec(k, cur)); render(); recModal(no, d); },
-  'rec-rkind': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; view.rk = t.dataset.k; setRec(no, d, mkRec(t.dataset.k, cur)); render(); recModal(no, d); },
+  'rec-sub': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const k = t.dataset.k; view.cat = AT.CAT[k] || view.cat; setRec(no, d, mkRec(k, cur)); render(); recModal(no, d); },
   'rec-areason': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; setRec(no, d, Object.assign({}, cur, { r: t.dataset.r })); render(); recModal(no, d); },
   'rec-ev': t => { const { no, d } = recCtx, cur = rec(no, d); if (!cur) return; const n = Object.assign({}, cur); n.ev = n.ev === t.dataset.r ? '' : t.dataset.r; setRec(no, d, n); recModal(no, d); },
   'todo-open': () => todoModal(),
@@ -1540,7 +1531,7 @@ const C = {
   gkinds: t => { const k = t.value.split(/[,，]/).map(x => x.trim().slice(0, 8)).filter(Boolean).slice(0, 10); S.settings.gkinds = k.length ? k : GKINDS.slice(); persist(); render(); toast('지도 종류를 바꿨습니다'); },
   rule: t => { const k = t.dataset.rk, v = t.value.trim().slice(0, 600), r = rules(); if (k === 'att') r.att = v; else r.gd[k] = v; persist(); toast('규정 메모를 저장했어요'); },
   gpick: t => { if (t.value && t.value <= today()) { view.gdate = t.value; view.gsel = []; render(); } },
-  neisLu: t => { S.settings.neisLu = !!t.checked; persist(); render(); toast(t.checked ? '무단지각도 나이스(미인정지각)에 함께 넣어요' : '무단지각은 나이스에 넣지 않아요'); },
+  neisLu: t => { S.settings.neisLu = !!t.checked; persist(); render(); toast(t.checked ? '지각(교내 지도)도 나이스(미인정지각)에 함께 넣어요' : '지각(교내 지도)은 나이스에 넣지 않아요'); },
   neisRsn: t => { try { localStorage.setItem('tt_neis_rsn', t.checked ? '1' : '0'); } catch (e) {} toast(t.checked ? '사유도 함께 보내요' : '사유는 빼고 보내요 (나이스에서 직접 적기)'); },
   dpick: t => { if (t.value && t.value <= today()) { view.date = t.value; view.monday = L.weekStart(t.value); render(); } },
   stuSel: t => { view.sel = t.value; render(); },

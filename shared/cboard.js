@@ -222,7 +222,7 @@
   /* ── v2.183 👩‍🏫 교과 선생님용 학급 정보 (PLAN_학급정보칠판 3단계) ──
      이름·자리·출결 종류·비고를 이 기기에서 AES-GCM으로 잠가 업무판(board/ClassInfo.gs)에 올립니다. 열쇠는 링크의 # 뒤에만 있고 서버·칠판 기기는 모릅니다.
      사유(질병·체험학습 등)·증빙은 묶음에 넣지 않습니다. 저장 o.ci[cls] = {id, ok(관리 열쇠), k(암호 열쇠), until, mins} (이 기기 보관함, 칠판 기기로 가지 않음) */
-  var CI_K = {Lu: "L", ls: "L", le: "L", late: "L", es: "E", ee: "E", eu: "E", early: "E", sick: "A", ok: "A"};
+  var CI_K = {Lu: "L", lun: "L", ano: "A", aet: "A", ls: "L", le: "L", late: "L", es: "E", ee: "E", eu: "E", early: "E", sick: "A", ok: "A"};
   function b64u(u8){ var t = ""; for(var i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64u(s){ s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
   function rnd(n, chars){ var a = crypto.getRandomValues(new Uint8Array(n)), r = ""; for(var i = 0; i < n; i++) r += chars.charAt(a[i] % chars.length); return r; }

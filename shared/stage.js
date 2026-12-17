@@ -139,7 +139,7 @@
   function nm(n){ n = String(n || ""); return maskOn() && n ? n[0] + "○".repeat(Math.max(1, n.length - 1)) : n; }
   /* v2.146 출결 묶음 (shared/attkind.js): U 무단지각 · L 지각 · E 조퇴 · A 결석 · R 인정 */
   function kindOf(r){ return window.TT_ATT ? TT_ATT.group(r) : (!r ? "" : r.t === "L" ? (r.o ? "R" : r.k ? "L" : "U") : r.t === "E" ? "E" : (r.k === "ok" || r.k === "early") ? "R" : "A"); }
-  var KN = {U: "무단지각", L: "지각", E: "조퇴", X: "결과", A: "결석", R: "인정"};
+  var KN = {U: "지각(교내)", L: "지각", E: "조퇴", X: "결과", A: "결석", R: "인정"};
   function attLabel(r){ return window.TT_ATT ? TT_ATT.SHORT[TT_ATT.kind(r)] : KN[kindOf(r)]; }
   function neisOk(td){ var G = guide(), o = G && G.neis && G.neis[td]; return o && o.ok ? o.ok.map(String) : []; }
   function neisLeft(){ var T = attToday(), ok = neisOk(vdS()), h = homeCls(), by = {}; if(h) h.students.forEach(function(s){ by[String(s.no)] = 1; });
@@ -401,12 +401,12 @@
   function paneAttend(M, H){                                               // v2.146 조회: 출결 탭과 같은 4버튼(지각·조퇴·결석·인정) → 이름 누르면 같은 창
     var h = homeCls();
     if(!h) return head("homeroom", "우리 반 출결") + '<div class="stgEmpty"><p>학급 명렬표를 넣으면 여기서 바로 출결을 눌러요.</p>' + act("명렬표 넣기", {href: "apps/roster/", p: 1}) + "</div>";
-    var T = attToday(), G = guide(), td = M.td, done = !!(G && G.meta && G.meta[td] && G.meta[td].d), n = h.students.length, c = {U: 0, L: 0, E: 0, A: 0, R: 0};
+    var T = attToday(), G = guide(), td = M.td, done = !!(G && G.meta && G.meta[td] && G.meta[td].d), n = h.students.length, c = {U: 0, L: 0, E: 0, X: 0, A: 0, R: 0};
     var sts = h.students.slice().sort(function(a, b){ return a.no - b.no; });
     var tiles = sts.map(function(s){ var r = T[String(s.no)], k = kindOf(r); if(k) c[k]++;
-      return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + attLabel(r) : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + esc(k === "U" ? "무단" : attLabel(r)) + "</u>" : "") + "</button>"; }).join("");
-    var am = S.am || "U", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["U", "L", "E", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
-    var tot = c.U + c.L + c.E + c.A + c.R;
+      return '<button type="button" class="stgSt' + (k ? " s-" + k : "") + '" data-stg="att" data-no="' + s.no + '" aria-label="' + s.no + "번 " + esc(nm(s.name)) + (k ? " " + attLabel(r) : " 출석") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (k ? "<u>" + esc(k === "U" ? "교내" : attLabel(r)) + "</u>" : "") + "</button>"; }).join("");
+    var am = S.am || "U", modes = '<div class="stgMode" role="group" aria-label="출결 구분">' + ["U", "L", "E", "X", "A", "R"].map(function(m){ return '<button type="button" class="m-' + m + '" data-stg="am" data-m="' + m + '" aria-pressed="' + (am === m) + '">' + KN[m] + "</button>"; }).join("") + "</div>";
+    var tot = c.U + c.L + c.E + c.X + c.A + c.R;
     return (H && view().rel === "today" ? hrTopHTML(H) : "") + head("homeroom", "우리 반 출결", h.name + " · " + n + "명" + (view().rel === "today" ? "" : " · " + mdw(td) + " 기록"), '<button type="button" class="stgChip' + (maskOn() ? " on" : "") + '" data-stg="mask" aria-pressed="' + maskOn() + '">이름 가리기</button>')
       + modes
       + '<div class="stgGrid' + (H && view().rel === "today" && n > 16 && window.innerHeight < 820 ? " d2" : dens(n)) + '">' + tiles + "</div>"
@@ -790,8 +790,8 @@
   window.addEventListener("resize", function(){ var h = document.querySelector(".sbStgRoot"); if(h) syncTop(h); });
 
   /* ── v2.146 출결 창 (조회) · 지도 (종례) ── */
-  var SUBK = {L: [["ls", "질병지각"], ["le", "기타지각"]], E: [["es", "질병조퇴"], ["ee", "기타조퇴"], ["eu", "미인정조퇴"]], R: [["ok", "인정결"], ["early", "인정조퇴"], ["late", "인정지각"]]};
-  var MC = {U: "#C26A12", L: "#2A3A52", E: "#2F6F9E", A: "#B3261E", R: "#5E3B87"};
+  var SUBK = {A: [["sick", "질병결석"], ["ano", "미인정결석"], ["aet", "기타결석"]], X: [["xs", "질병결과"], ["xu", "미인정결과"], ["xe", "기타결과"], ["xo", "출석인정결과"]], L: [["ls", "질병지각"], ["lun", "미인정지각"], ["le", "기타지각"]], E: [["es", "질병조퇴"], ["ee", "기타조퇴"], ["eu", "미인정조퇴"]], R: [["ok", "인정결"], ["early", "인정조퇴"], ["late", "인정지각"]]};
+  var MC = {X: "#A14B5E", U: "#C26A12", L: "#2A3A52", E: "#2F6F9E", A: "#B3261E", R: "#5E3B87"};
   function stuOf(no){ var h = homeCls(); return h ? h.students.filter(function(s){ return String(s.no) === String(no); })[0] : null; }
   function prevDay(td){ return ymd(prevSchool(dateOf(td))); }
   function attTap(no){
@@ -799,11 +799,12 @@
     var A = TT_ATT, td = vdS(), cur = attToday()[no], g = kindOf(cur), m = S.am || "U";
     if(g === m){ var keep = JSON.parse(JSON.stringify(cur)); setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; });
       TT.ui.toast(no + "번 " + KN[m] + " 기록을 지웠어요", function(){ setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = keep; }); refresh(); }); refresh(); return; }
-    var kk = m === "A" ? "sick" : m === "U" ? "Lu" : m === "L" ? S.lk : m === "E" ? S.ek : S.rk, G0 = guide(), pv = G0 && G0.att && G0.att[prevDay(td)] && G0.att[prevDay(td)][no];
+    var kk = m === "A" ? (S.ak || "sick") : m === "U" ? "Lu" : m === "L" ? S.lk : m === "E" ? S.ek : m === "X" ? (S.xk || "xs") : S.rk, G0 = guide(), pv = G0 && G0.att && G0.att[prevDay(td)] && G0.att[prevDay(td)][no];
     var nr = A.make(kk, pv && A.kind(pv) === kk ? pv : null);         // 어제도 같은 구분이면 사유·증빙을 이어 씀
     if(m === "L" || m === "E" || kk === "early" || kk === "late") nr.p = A.guessP(kk === "early" ? "E" : kk === "late" ? "L" : m, td);   // 지금 시각으로 교시
+    if(m === "X") nr.ps = A.guessX(td);
     setGuide(function(G){ (G.att[td] = G.att[td] || {})[no] = nr; });
-    if(m === "U"){ var st0 = stuOf(no); TT.ui.toast((st0 ? nm(st0.name) : no + "번") + " 무단지각 기록 (누르면 되돌려요)", function(){ setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; }); refresh(); }); refresh(); return; }   // 무단지각은 다른 클릭 없이 바로 기록
+    if(m === "U"){ var st0 = stuOf(no); TT.ui.toast((st0 ? nm(st0.name) : no + "번") + " 지각(교내 지도) 기록 (누르면 되돌려요)", function(){ setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; }); refresh(); }); refresh(); return; }   // 무단지각은 다른 클릭 없이 바로 기록
     attPop(no);
   }
   function popClose(){ var b = document.querySelector(".stgPopBg"); if(b) b.remove(); document.removeEventListener("keydown", popKey); refresh(); }
@@ -825,6 +826,7 @@
         h += "<label>" + (isE ? "몇 교시부터 조퇴했나요?" : g === "U" ? "늦은 교시" : "몇 교시까지 지각했나요?") + " <small>" + (r.p != null ? "→ 나이스: " + esc(A.cellText(r, td)) : "") + '</small></label><div class="sg" style="--mc:' + mc + '">'
           + ps.map(function(n){ return '<button type="button" data-pp="p" data-p="' + n + '" aria-pressed="' + (r.p != null && +r.p === n) + '">' + (n === 0 ? "조회" : n === 8 ? "종례" : n) + "</button>"; }).join("") + "</div>";
       }
+      if(g === "X"){ var xs = A.xps(r, td), nl = A.lastP(td); h += "<label>수업에 참여하지 못한 교시 <small>" + (xs.length ? "→ " + esc(A.cellText(r, td)) + ' · 나이스엔 직접' : "(여러 개 고를 수 있어요)") + '</small></label><div class="sg" style="--mc:' + mc + '">' + Array.from({length: nl}, function(_, i){ return i + 1; }).map(function(n){ return '<button type="button" data-pp="xp" data-p="' + n + '" aria-pressed="' + (xs.indexOf(n) >= 0) + '">' + n + "</button>"; }).join("") + "</div>"; }
       var RS = g === "U" ? ["늦잠", "교통·이동", "가정 사정", "기타"] : A.REASON[g] || [];
       h += "<label>" + (g === "R" ? "인정" : KN[g]) + ' 사유 <small>(나이스 사유 칸 · 결석신고서에 그대로)</small></label><input type="text" data-pp="r" maxlength="40" value="' + esc(r.r || "") + '" placeholder="골라도 되고 적어도 돼요">'
         + '<div class="ch">' + RS.map(function(x){ return '<button type="button" data-pp="rc" data-v="' + esc(x) + '" aria-pressed="' + (r.r === x) + '">' + esc(x) + "</button>"; }).join("") + "</div>";
@@ -839,8 +841,9 @@
       var b = e.target.closest("[data-pp]"); if(!b) return; var a = b.getAttribute("data-pp");
       if(a === "close"){ popClose(); return; }
       if(a === "del"){ setGuide(function(G){ var T = G.att[td] || {}; delete T[no]; }); popClose(); return; }
-      if(a === "sub"){ var nk = b.getAttribute("data-k"), g2 = A.group(A.make(nk)); if(g2 === "L") S.lk = nk; else if(g2 === "E") S.ek = nk; else S.rk = nk;
-        put(function(r){ var n = A.make(nk, r); if(n.p == null && (g2 === "L" || g2 === "E" || nk === "early" || nk === "late")) n.p = A.guessP(nk === "early" ? "E" : nk === "late" ? "L" : g2, td); if(nk === "late" && !n.p) n.p = 1; return n; }); draw(); return; }
+      if(a === "sub"){ var nk = b.getAttribute("data-k"), g2 = A.group(A.make(nk)); if(g2 === "L") S.lk = nk; else if(g2 === "E") S.ek = nk; else if(g2 === "X") S.xk = nk; else if(g2 === "A") S.ak = nk; else S.rk = nk;
+        put(function(r){ var n = A.make(nk, r); if(n.p == null && (g2 === "L" || g2 === "E" || nk === "early" || nk === "late")) n.p = A.guessP(nk === "early" ? "E" : nk === "late" ? "L" : g2, td); if(nk === "late" && !n.p) n.p = 1; if(g2 === "X" && !(n.ps && n.ps.length)) n.ps = A.guessX(td); return n; }); draw(); return; }
+      if(a === "xp"){ var xp = +b.getAttribute("data-p"); put(function(r){ var l = A.xps(r, td), i = l.indexOf(xp); if(i >= 0) l.splice(i, 1); else l.push(xp); r.ps = l.sort(function(x, y){ return x - y; }); }); draw(); return; }
       if(a === "p"){ put(function(r){ r.p = +b.getAttribute("data-p"); }); draw(); return; }
       if(a === "rc"){ var v = b.getAttribute("data-v"); put(function(r){ if(r.r === v) delete r.r; else r.r = v; }); draw(); return; }
       if(a === "ev"){ var v2 = b.getAttribute("data-v"); put(function(r){ r.ev = r.ev === v2 ? "" : v2; }); draw(); return; }

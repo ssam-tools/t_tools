@@ -1564,11 +1564,12 @@ a.stgStep:hover .tx b,button.stgStep:hover .tx b{color:var(--t-accent)}
 .stgSt.s-E{background:#E8F1F8;border-color:#2F6F9E;color:#1F527A}.stgSt.s-E u{color:#1F527A}
 .stgSt.s-A{background:#FDECEA;border-color:#D9483B;color:#B3261E}.stgSt.s-A u{color:#B3261E}
 .stgSt.s-R{background:#F1EAF8;border-color:#8E63B9;color:#5E3B87}.stgSt.s-R u{color:#5E3B87}
+.stgSt.s-X{background:#F8ECEF;border-color:#A14B5E;color:#7D3445}.stgSt.s-X u{color:#7D3445}
 /* v2.145 조회 출결 4버튼 · 종례 오늘 지도 · 출결 창 */
 .stgMode{display:flex;gap:6px;margin:6px 0 10px;flex:none}
 .stgMode button{flex:1;height:38px;border:1.5px solid var(--t-line);background:var(--t-card);border-radius:10px;font:inherit;font-size:14.5px;font-weight:800;color:var(--mc);cursor:pointer}
 .stgMode button[aria-pressed="true"]{background:var(--mc);border-color:var(--mc);color:#fff}
-.stgMode .m-L{--mc:#2A3A52}.stgMode .m-E{--mc:#2F6F9E}.stgMode .m-A{--mc:#B3261E}.stgMode .m-R{--mc:#5E3B87}.stgMode .m-g{--mc:var(--t-accent)}
+.stgMode .m-L{--mc:#2A3A52}.stgMode .m-E{--mc:#2F6F9E}.stgMode .m-A{--mc:#B3261E}.stgMode .m-R{--mc:#5E3B87}.stgMode .m-X{--mc:#A14B5E}.stgMode .m-g{--mc:var(--t-accent)}
 .stgMode.sm button{height:32px;font-size:13px;flex:1 1 auto;padding:0 6px}
 .stgGrid.gd{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.stgGrid.gd .stgSt{height:36px;border-radius:10px}.stgGrid.gd .stgSt i{left:5px;top:2px;font-size:10.5px}.stgGrid.gd .stgSt b{font-size:14px;padding-top:7px}
 .stgGdH{font-weight:500;color:var(--t-faint);font-size:12px;margin-left:6px}.stgGdH a{color:var(--t-accent)}
