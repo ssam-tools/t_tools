@@ -85,6 +85,28 @@
     checked(c) { if (!c) return false; return /checked|selected/.test(cls(c)) || !!(c.querySelector && (c.querySelector('input:checked') || c.querySelector('[class*="cl-checked"]'))) || c.getAttribute('aria-checked') === 'true'; }
   };
 
+  /* 날짜 칸: 값을 한 번에 넣어서 안 되면 한 글자씩 키 입력처럼 넣고, 그래도 안 되면 숫자만 넣어 봄 (나이스 날짜 칸이 어느 쪽을 받는지 몰라서) */
+  const digits = x => String(x == null ? '' : x).replace(/\D/g, '');
+  async function typeKeys(inp, text) {
+    try { inp.focus(); inp.select && inp.select(); } catch (e) {}
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    set.call(inp, ''); inp.dispatchEvent(new Event('input', { bubbles: true }));
+    let cur = '';
+    for (const ch of text) {
+      const o = { key: ch, code: /\d/.test(ch) ? 'Digit' + ch : '', keyCode: ch.charCodeAt(0), which: ch.charCodeAt(0), bubbles: true, cancelable: true };
+      inp.dispatchEvent(new KeyboardEvent('keydown', o)); inp.dispatchEvent(new KeyboardEvent('keypress', o));
+      cur += ch; try { inp.dispatchEvent(new InputEvent('beforeinput', { data: ch, inputType: 'insertText', bubbles: true, cancelable: true })); } catch (e) {}
+      set.call(inp, cur); try { inp.dispatchEvent(new InputEvent('input', { data: ch, inputType: 'insertText', bubbles: true })); } catch (e) { inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      inp.dispatchEvent(new KeyboardEvent('keyup', o)); await sleep(25);
+    }
+    key(inp, 'Enter'); inp.dispatchEvent(new Event('change', { bubbles: true })); inp.dispatchEvent(new Event('blur', { bubbles: true })); await sleep(250);
+  }
+  async function setDate(dc, v) {
+    const i = FIND.input(dc); if (!i) return false; const ok = () => digits(i.value) === digits(v);
+    typeInto(i, v); await sleep(250); if (ok()) return true;
+    await typeKeys(i, v); if (ok()) return true;
+    await typeKeys(i, digits(v)); return ok();
+  }
   /* 콤보에서 글자로 고르기: 펼침 목록의 글자를 누르고, 안 되면 키보드 ↑↓Enter */
   async function pickCombo(cb, want) {
     const cur = () => { const i = FIND.input(cb); return ((i && i.value) || txt(Array.from(cb.querySelectorAll('[class*="cl-text"],[class*="cl-output"]')).filter(e => !/button/.test(cls(e)))[0] || null) || txt(cb)).trim(); };
@@ -264,13 +286,14 @@
       const per = FIND.period(D);
       if (per.dates.length >= 2 && per.combos.length >= 4) {
         const set = [[per.dates[0], P.from], [per.dates[1], P.to]];
-        for (const [dc, v] of set) { const i = FIND.input(dc); if (i) { typeInto(i, v); await sleep(200); } }
+        const dOk = [];
+        for (const [dc, v] of set) dOk.push(await setDate(dc, v));
         const want = [P.t1.slice(0, 2), P.t1.slice(3), P.t2.slice(0, 2), P.t2.slice(3)];
         let miss = [];
         for (let k = 0; k < 4; k++) { if (!(await pickCombo(per.combos[k], want[k]))) miss.push(['시작 시', '시작 분', '종료 시', '종료 분'][k]); }
         const got = per.dates.map(d => (FIND.input(d) || {}).value || txt(d));
-        const dateOk = got[0] && got[0].indexOf(P.from) >= 0 && got[1] && got[1].indexOf(P.to) >= 0;
-        rep(dateOk && !miss.length ? `기간: ${P.from} ${P.t1} ~ ${P.to} ${P.t2}` : `기간이 다 안 들어갔어요 (${[dateOk ? '' : '날짜', miss.join('·')].filter(Boolean).join(', ')}) — 직접 확인해 주세요`, dateOk && !miss.length);
+        const dateOk = digits(got[0]) === digits(P.from) && digits(got[1]) === digits(P.to);
+        rep(dateOk && !miss.length ? `기간: ${P.from} ${P.t1} ~ ${P.to} ${P.t2}` : `기간이 다 안 들어갔어요 (${[dateOk ? '' : '날짜(나이스 칸 값: ' + got.join(' / ') + ')', miss.join('·')].filter(Boolean).join(', ')}) — 직접 확인해 주세요`, dateOk && !miss.length);
         per.dates.forEach(d => d.classList.add('ssnTHit'));
       } else rep('기간 칸을 찾지 못했어요 — 직접 넣어 주세요', false);
       /* 3) 글 칸: 이미 값이 있으면 덮어쓰지 않음 */
