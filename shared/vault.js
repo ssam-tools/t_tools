@@ -165,6 +165,17 @@
     try { var db = await trashDb(); var x = await new Promise(function (ok) { var q = db.transaction('t', 'readonly').objectStore('t').get(key + '|' + at); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { ok(null); }; }); db.close();
       if (!x || !allowed(key)) return { error: '휴지통에서 찾지 못했어요.' }; LS.set(key, x.v); await sync(); return { ok: true }; } catch (e) { return { error: errText(e) }; }
   }
+  /* v2.201 자리표(tt_seat_v1 {t, v:{c:{반:{at…}}, n:{반:{번호:비고}}, p:{반:…}}}) 합치기: 반마다 at 이 더 나중인 쪽, 비고·인쇄 설정은 더 나중에 저장한 쪽 (번호·역할만, 이름 없음) */
+  function seatMerge(a, b) {
+    if (!a || !a.v || !b || !b.v) return null;
+    var nw = (+a.t || 0) >= (+b.t || 0) ? a : b, od = nw === a ? b : a, out = { v: 1, c: {}, n: {}, p: {} };
+    var ids = {}; ['c', 'n', 'p'].forEach(function (f) { [a.v[f], b.v[f]].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { ids[k] = 1; }); }); });
+    Object.keys(ids).forEach(function (k) {
+      var x = a.v.c && a.v.c[k], y = b.v.c && b.v.c[k], z = !x ? y : !y ? x : ((+x.at || 0) >= (+y.at || 0) ? x : y); if (z) out.c[k] = z;
+      ['n', 'p'].forEach(function (f) { var q = (nw.v[f] && nw.v[f][k] != null) ? nw.v[f][k] : (od.v[f] && od.v[f][k]); if (q != null) out[f][k] = q; });
+    });
+    return { t: Date.now(), v: out };
+  }
   async function pull() {
     var c = active(); if (!c) return [];
     var meta = getMeta(), since = {};
@@ -178,7 +189,10 @@
       if (it.ver <= (m.ver || 0)) continue;
       var obj = J(await unseal(c, it.key, it.data)); if (!obj) continue;
       var local = LS.get(it.key), lh = local == null ? '' : await sha(local);
-      if (lh !== m.h && m.d && m.d > it.ver) { meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue; }   // 이 기기에서 더 나중에 고침 → 올림
+      if (lh !== m.h && m.d && m.d > it.ver) {   // 이 기기에서 더 나중에 고침 → 올림
+        if (it.key === 'tt_seat_v1' && obj.v != null) { var sm = seatMerge(J(local), J(obj.v)); if (sm) { LS.set(it.key, JSON.stringify(sm)); changed.push(it.key); } }   // v2.201 자리표는 통째로 덮지 않고 반마다 더 나중 것을 골라 합침
+        meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue;
+      }
       if (obj.v == null && local != null) await trash(it.key, local);   // v2.80.2 지우기 전 값은 이 기기 휴지통에
       if (obj.v == null) LS.del(it.key); else LS.set(it.key, obj.v);
       meta.keys[it.key] = { ver: it.ver, h: obj.v == null ? '' : await sha(obj.v) };
