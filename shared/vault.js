@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var DEV = 'ttv_device', CFG = 'ttv_vault', SES = 'ttv_session', META = 'ttv_meta', SRV = 'ttv_server';
-  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
+  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1', 'tt_trip_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
   var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1', 'tt_onepage_v1', 'tt_sitescls_v1', 'tt_ciroom_v1'];   // v2.196 한 장 수업 · 수업용 사이트(수업용만 따로 뽑은 목록) · 오늘 들어가는 반 학급 정보(번호만)도 교실 기기로   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
   var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/?#\s]+|macros)\/s\/[\w-]+\/exec$/;
   var ITER = 310000, IDLE_MS = 20 * 60 * 1000;

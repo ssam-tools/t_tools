@@ -1,0 +1,199 @@
+/* 쌤 노트 나이스 도우미 — 출장 신청 칸 채우기 (0.2.0 시험판)
+   나이스 [출장신청] 창(개인출장관리 → 신청)에서만 🦉 단추가 나타납니다.
+   채우는 것: 출장종류 · 기간(날짜·시·분) · 출장지 · 출장목적 · 이동사항 · 공용차량 · 여비지급하지않음.
+   하지 않는 것: [승인요청]·[상신]·결재선은 누르지도 읽지도 않습니다. 성명·연락처·사용자ID는 읽지 않습니다.
+   보낸 자료는 이 PC의 확장 저장 공간에 30분만 두고, 다 넣으면 지웁니다. 어디로도 전송하지 않습니다.
+   출결(neis.js)과는 완전히 따로 동작합니다. 나이스 화면이 바뀌면 아래 FIND 한 곳만 고칩니다. */
+(function () {
+  'use strict';
+  if (window.__ssamTrip) return; window.__ssamTrip = 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const txt = el => (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim();
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const cls = el => String(el && el.className && el.className.baseVal != null ? el.className.baseVal : (el && el.className) || '');
+  /* 같은 종류 부품 안쪽 조각(단추·아이콘·안쪽 칸)은 빼고 바깥 부품만 */
+  const tops = (sel, root) => all(sel, root).filter(e => !/button|spin|item|popup|icon/.test(cls(e)) && !(e.parentElement && e.parentElement.closest(sel)));
+  const clean = s => String(s == null ? '' : s).replace(/^[*\s]*(필수입력)?[*\s]*/, '').trim();
+
+  /* ── 사람처럼 누르고 넣기 (나이스가 '입력됐다'고 알도록 이벤트를 모두 보냄) ── */
+  function press(el) {
+    if (!el) return false; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const o = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
+    ['pointerover', 'pointerenter', 'mouseover', 'pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click'].forEach(t => {
+      if (t === 'focus') { try { el.focus && el.focus(); } catch (e) {} return; }
+      el.dispatchEvent(/^pointer/.test(t) && window.PointerEvent ? new PointerEvent(t, Object.assign({ pointerId: 1, isPrimary: true }, o)) : new MouseEvent(t, o));
+    });
+    return true;
+  }
+  function typeInto(inp, v) {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    inp.focus(); set.call(inp, v); ['input', 'change', 'keyup', 'blur'].forEach(t => inp.dispatchEvent(new Event(t, { bubbles: true })));
+  }
+  const key = (el, k, code) => ['keydown', 'keyup'].forEach(t => (el || document).dispatchEvent(new KeyboardEvent(t, { key: k, code: code || k, keyCode: k === 'Enter' ? 13 : k === 'ArrowDown' ? 40 : k === 'ArrowUp' ? 38 : 27, which: k === 'Enter' ? 13 : k === 'ArrowDown' ? 40 : k === 'ArrowUp' ? 38 : 27, bubbles: true, cancelable: true })));
+
+  /* ── 화면 찾기 규칙 (나이스 화면이 바뀌면 여기만 고침) ── */
+  const FIND = {
+    /* [출장신청] 창: 제목 '출장신청'과 '출장목적' 이름표가 함께 있는 창(또는 문서) */
+    dialog() {
+      const D = all('[class*="cl-dialog"]').filter(e => vis(e) && /출장신청/.test(txt(e)) && /출장목적/.test(txt(e)));
+      if (D.length) return D.sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0];
+      const t = document.body ? txt(document.body) : '';
+      return /출장신청/.test(t) && /출장목적/.test(t) && /출장종류/.test(t) && /승인요청/.test(t) ? document.body : null;
+    },
+    /* 이름표 글자(앞의 '*'·'필수입력' 뺌) → 그 글자 칸 */
+    label(lab, root) {
+      return all('label,span,div,th,td', root).filter(e => vis(e) && e.children.length <= 1 && clean(txt(e)) === lab && !e.closest('[role=gridcell],[class*="cl-grid"]'))
+        .sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0] || null;
+    },
+    /* 이름표 오른쪽 같은 줄에서 가장 가까운 입력 부품 */
+    ctl(lab, root, kinds) {
+      const L = FIND.label(lab, root); if (!L) return null; const r = L.getBoundingClientRect(), cy = r.top + r.height / 2;
+      const sel = kinds || '[class*="cl-combobox"],[class*="cl-dateinput"],[class*="cl-inputbox"],[class*="cl-checkbox"],input';
+      return tops(sel, root).filter(e => vis(e) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 18 && e.getBoundingClientRect().left >= r.right - 2)
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+    },
+    input(c) { return c ? (c.tagName === 'INPUT' ? c : c.querySelector('input')) : null; },
+    /* 기간 목록: '출장기본정보' 제목보다 위에 있는 날짜 칸 둘과 시·분 콤보 넷 */
+    period(root) {
+      const head = FIND.label('출장기본정보', root), lim = head ? head.getBoundingClientRect().top : Infinity;
+      const inUp = e => vis(e) && e.getBoundingClientRect().top < lim && !!e.closest('[role=row],[role=gridcell],[class*="cl-grid"]');
+      const dates = tops('[class*="cl-dateinput"]', root).filter(inUp).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      const combos = tops('[class*="cl-combobox"]', root).filter(e => inUp(e) && !e.closest('[class*="cl-dateinput"]')).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      return { dates, combos };
+    },
+    checked(c) { if (!c) return false; return /checked|selected/.test(cls(c)) || !!(c.querySelector && (c.querySelector('input:checked') || c.querySelector('[class*="cl-checked"]'))) || c.getAttribute('aria-checked') === 'true'; }
+  };
+
+  /* 콤보에서 글자로 고르기: 펼침 목록의 글자를 누르고, 안 되면 키보드 ↑↓Enter */
+  async function pickCombo(cb, want) {
+    const cur = () => { const i = FIND.input(cb); return ((i && i.value) || txt(Array.from(cb.querySelectorAll('[class*="cl-text"],[class*="cl-output"]')).filter(e => !/button/.test(cls(e)))[0] || null) || txt(cb)).trim(); };
+    const same = () => cur() === want || cur().replace(/^0/, '') === String(want).replace(/^0/, '');
+    if (same()) return true;
+    const btn = cb.querySelector('[class*="cl-combobox-button"]') || cb;
+    const items = () => all('*').filter(e => vis(e) && !cb.contains(e) && e.children.length <= 1 && txt(e) === want && !e.closest('[role=row],[role=grid],#ssnTBox,#ssnTBtn'));
+    press(btn); for (let w = 0; w < 8 && !items().length; w++) await sleep(150);
+    const it = items().sort((a, b) => (/item|option/.test(cls(b)) ? 1 : 0) - (/item|option/.test(cls(a)) ? 1 : 0))[0];
+    if (it) { press(it); await sleep(250); }
+    if (!same()) {   // 키보드: 맨 위로 올린 뒤 한 칸씩 내려가며 글자가 같아지면 Enter
+      const tg = FIND.input(cb) || cb; try { tg.focus(); } catch (e) {}
+      for (let k = 0; k < 10; k++) key(tg, 'ArrowUp'); await sleep(80);
+      for (let k = 0; k < 14 && !same(); k++) { key(tg, 'ArrowDown'); await sleep(80); }
+      key(tg, 'Enter'); await sleep(250);
+    }
+    key(document, 'Escape'); await sleep(150);
+    return same();
+  }
+
+  /* ── 🦉 단추와 확인 창 ── */
+  const css = `#ssnTBtn{position:fixed;left:22px;bottom:22px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#2a3a52;color:#fff;font:700 15px/1 "Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#ssnTBtn img{width:34px;height:34px;border-radius:50%;background:#ffd84d}
+#ssnTBox{position:fixed;left:22px;bottom:82px;z-index:2147483000;width:400px;max-height:70vh;overflow:auto;background:#fff;color:#18202b;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.3);font:14px/1.5 "Malgun Gothic",sans-serif;padding:14px 16px}
+#ssnTBox h3{margin:0 0 4px;font-size:16px}#ssnTBox .s{color:#5a6676;font-size:12.5px}#ssnTBox table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+#ssnTBox td,#ssnTBox th{border-bottom:1px solid #e3e8ee;padding:4px;text-align:left;vertical-align:top}#ssnTBox .w{color:#b3261e;font-weight:700}#ssnTBox .ok{color:#1d6b45;font-weight:700}
+#ssnTBox .r{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}#ssnTBox button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd7e1;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+#ssnTBox button.p{background:#2a3a52;border-color:#2a3a52;color:#fff}.ssnTHit{outline:3px solid #f0a93b!important;background:#fff6d6!important}`;
+  const icon = chrome.runtime.getURL('icons/icon48.png');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let box = null, btn = null;
+  function mount() {
+    const D = FIND.dialog();
+    if (!D) { if (btn) { btn.remove(); btn = null; } if (box) { box.remove(); box = null; } return; }   // 창이 닫히면 단추도 없앰
+    if (btn && document.contains(btn)) return;
+    if (!document.getElementById('ssnTStyle')) { const st = document.createElement('style'); st.id = 'ssnTStyle'; st.textContent = css; document.head.appendChild(st); }
+    btn = document.createElement('button'); btn.id = 'ssnTBtn'; btn.type = 'button'; btn.innerHTML = `<img src="${icon}" alt="">쌤 노트 출장 넣기`;
+    btn.onclick = () => {
+      if (box && !document.contains(box)) box = null;
+      if (box) { box.remove(); box = null; return; }
+      try { if (!chrome.runtime || !chrome.runtime.id) throw 0; open(); }
+      catch (e) { alert('쌤 노트 나이스 도우미가 새로 설치·새로고침됐어요. 이 나이스 탭을 F5로 새로고침한 뒤 다시 눌러 주세요.'); }
+    };
+    document.body.appendChild(btn);
+  }
+  const KIND_LABEL = { in: '국내출장(관내)', out: '국내출장(관외)', abroad: '국외출장', train: '출장(연수)' };
+  const hm = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  function open() {
+    chrome.storage.local.get('trip', o => {
+      const P = o.trip; box = document.createElement('div'); box.id = 'ssnTBox'; document.body.appendChild(box);
+      if (!P || !P.exp || P.exp < Date.now()) {
+        if (P) chrome.storage.local.remove('trip');   // 만료된 자료는 지움
+        box.innerHTML = '<h3>🦉 넣을 출장이 없어요</h3><p class="s">쌤 노트 → 출장 신청에서 [나이스로 보내기]를 먼저 눌러 주세요. (보낸 자료는 30분 뒤 저절로 지워져요)</p><div class="r"><button data-a="x">닫기</button></div>';
+        box.onclick = e => { if (e.target.dataset.a === 'x') { box.remove(); box = null; } }; return;
+      }
+      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>[승인요청]·상신은 선생님이 직접</b> 누릅니다. 연락처·결재선은 건드리지 않아요.</div>
+        <table><tr><th>출장종류</th><td>${esc(KIND_LABEL[P.kind])}</td></tr><tr><th>기간</th><td>${esc(P.from)} ${esc(P.t1)} ~ ${esc(P.to)} ${esc(P.t2)}</td></tr>
+        <tr><th>출장지</th><td>${esc(P.place)}</td></tr><tr><th>출장목적</th><td>${esc(P.purpose)}</td></tr>${P.move ? `<tr><th>이동사항</th><td>${esc(P.move)}</td></tr>` : ''}
+        ${P.car ? '<tr><th>공용차량</th><td>이용</td></tr>' : ''}${P.nofee ? '<tr><th>여비</th><td>지급하지 않음</td></tr>' : ''}</table><div id="ssnTLog"></div>
+        <div class="r"><button data-a="scan">화면 구조 점검</button><button data-a="x">닫기</button><button class="p" data-a="go">넣기</button></div>`;
+      box.onclick = async e => {
+        const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+        if (a === 'x') { box.remove(); box = null; }
+        if (a === 'scan') scan();
+        if (a === 'go') { e.target.disabled = true; await fill(P); }
+      };
+    });
+  }
+  const log = (m, good) => { const L = box && box.querySelector('#ssnTLog'); if (L) L.insertAdjacentHTML('beforeend', `<div class="${good ? 'ok' : 'w'}">${good ? '✓' : '⚠'} ${esc(m)}</div>`); };
+
+  /* ── 넣기 ── */
+  async function fill(P) {
+    const D = FIND.dialog(); if (!D) { log('출장신청 창을 찾지 못했어요'); return; }
+    let ok = 0, ng = 0; const rep = (m, good) => { good ? ok++ : ng++; log(m, good); };
+    try {
+      /* 1) 출장종류 */
+      const kc = FIND.ctl('출장종류', D, '[class*="cl-combobox"]');
+      if (!kc) rep('출장종류 칸을 찾지 못했어요 — 직접 골라 주세요', false);
+      else { const got = await pickCombo(kc, KIND_LABEL[P.kind]); rep(got ? '출장종류: ' + KIND_LABEL[P.kind] : '출장종류를 못 골랐어요 — 직접 골라 주세요', got); }
+      kc && kc.classList.add('ssnTHit');
+      /* 2) 기간 — 날짜 칸 둘 + 시·분 콤보 넷 (기본값은 오늘 08:30~16:30) */
+      const per = FIND.period(D);
+      if (per.dates.length >= 2 && per.combos.length >= 4) {
+        const set = [[per.dates[0], P.from], [per.dates[1], P.to]];
+        for (const [dc, v] of set) { const i = FIND.input(dc); if (i) { typeInto(i, v); await sleep(200); } }
+        const want = [P.t1.slice(0, 2), P.t1.slice(3), P.t2.slice(0, 2), P.t2.slice(3)];
+        let miss = [];
+        for (let k = 0; k < 4; k++) { if (!(await pickCombo(per.combos[k], want[k]))) miss.push(['시작 시', '시작 분', '종료 시', '종료 분'][k]); }
+        const got = per.dates.map(d => (FIND.input(d) || {}).value || txt(d));
+        const dateOk = got[0] && got[0].indexOf(P.from) >= 0 && got[1] && got[1].indexOf(P.to) >= 0;
+        rep(dateOk && !miss.length ? `기간: ${P.from} ${P.t1} ~ ${P.to} ${P.t2}` : `기간이 다 안 들어갔어요 (${[dateOk ? '' : '날짜', miss.join('·')].filter(Boolean).join(', ')}) — 직접 확인해 주세요`, dateOk && !miss.length);
+        per.dates.forEach(d => d.classList.add('ssnTHit'));
+      } else rep('기간 칸을 찾지 못했어요 — 직접 넣어 주세요', false);
+      /* 3) 글 칸: 이미 값이 있으면 덮어쓰지 않음 */
+      for (const [lab, v] of [['출장지', P.place], ['출장목적', P.purpose], ['이동사항', P.move]]) {
+        if (!v) continue;
+        const c = FIND.ctl(lab, D, '[class*="cl-inputbox"],input'), i = FIND.input(c);
+        if (!i) { rep(lab + ' 칸을 찾지 못했어요 — 직접 적어 주세요', false); continue; }
+        if (i.value && i.value.trim() && i.value.trim() !== v) { rep(lab + ': 이미 적혀 있어 그대로 뒀어요', false); continue; }
+        typeInto(i, v); await sleep(150);
+        if (i.value !== v) { typeInto(i, v); await sleep(150); }
+        (c.classList || i.classList).add('ssnTHit'); rep(i.value === v ? lab + ' 넣음' : lab + '이(가) 안 들어갔어요 — 직접 적어 주세요', i.value === v);
+      }
+      /* 4) 체크칸 */
+      for (const [lab, on] of [['공용차량 이용여부', P.car], ['여비지급하지않음', P.nofee]]) {
+        if (!on) continue;
+        const c = FIND.ctl(lab, D, '[class*="cl-checkbox"],input[type=checkbox]');
+        if (!c) { rep(lab + ' 칸을 찾지 못했어요 — 직접 체크해 주세요', false); continue; }
+        if (!FIND.checked(c)) { press(c.querySelector('[class*="cl-checkbox-icon"],[class*="cl-checkbox-button"]') || c); await sleep(250); }
+        rep(FIND.checked(c) ? lab + ' 체크함' : lab + ' 체크를 못 했어요 — 직접 눌러 주세요', FIND.checked(c));
+      }
+    } catch (e) { rep('중간에 멈췄어요: ' + e.message, false); }
+    log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고, 연락처를 적은 뒤 [승인요청]은 직접 누르세요.', !ng);
+    chrome.storage.local.remove('trip');   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
+  }
+
+  /* ── 화면 구조 점검 — 글자 값은 읽지 않고, 이름표·부품 모양·위치만 복사 ── */
+  function scan() {
+    const D = FIND.dialog() || document.body, out = [];
+    ['출장종류', '공용차량 이용여부', '여비지급하지않음', '여비지급기관', '출장지', '출장목적', '이동사항', '연락처', '출장기본정보'].forEach(lab => {
+      const L = FIND.label(lab, D); if (!L) { out.push(lab + ': 이름표 없음'); return; }
+      const c = FIND.ctl(lab, D); out.push(lab + ' → ' + (c ? cls(c).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 60) + ' <' + c.tagName.toLowerCase() + '>' : '옆 칸 없음'));
+    });
+    const per = FIND.period(D);
+    out.push('기간: 날짜칸 ' + per.dates.length + ' · 콤보 ' + per.combos.length);
+    out.push('창: ' + cls(D).slice(0, 60) + ' · 문서 ' + location.href.replace(/[?#].*/, '').replace(/^https?:\/\//, '').slice(0, 70) + (window.top !== window ? ' (iframe)' : ''));
+    const t = out.join('\n'); try { navigator.clipboard.writeText(t); } catch (e) {}
+    log('점검 결과를 복사했어요. 쌤 노트 대화창에 붙여 넣어 주세요 (이름·번호·연락처 같은 값은 들어 있지 않아요).', true);
+  }
+
+  mount(); new MutationObserver(() => { clearTimeout(mount.t); mount.t = setTimeout(mount, 400); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
