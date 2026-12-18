@@ -107,35 +107,55 @@
     return closed;
   }
   /* 달력에서 그날을 한 번에 누르기 — 하루씩 넘기면 지나가는 주말·공휴일마다 알림이 떠서 느리고 막힘 */
+  /* 달력 머리의 '년·월' 글자: '2027년 1월' · '2027. 01' · '2027.01' · '1월' 모두 */
+  const MON_RE = /^((\d{4})\s*(년|\.|-|\/)?\s*)?(\d{1,2})\s*(월|\.)?$/;
+  const ymOf = el => { const m = txt(el).match(/(\d{4})\s*(?:년|\.|-|\/|\s)\s*(\d{1,2})(?!\d)/); return m && +m[2] >= 1 && +m[2] <= 12 ? [+m[1], +m[2]] : null; };
   async function pickByCalendar(dc, inp, want) {
     const w = dayNo(want); if (w == null) return false;
     const btn = dc.querySelector('[class*="dateinput-button"]'); if (!btn) return false;
     const [wy, wm, wd] = [+want.slice(0, 4), +want.slice(5, 7), +want.slice(8, 10)];
     press(btn); await sleep(350);
-    const r0 = dc.getBoundingClientRect();
-    for (let step = 0; step < 14; step++) {
-      const mon = all('div,span,td,th,b,strong').filter(e => vis(e) && e.children.length <= 2 && /^(\d{4}\D{0,3})?\s*\d{1,2}\s*월$/.test(txt(e)) && Math.abs(e.getBoundingClientRect().left - r0.left) < 400 && e.getBoundingClientRect().top > r0.top - 300)[0];
-      if (!mon) return false;
+    const r0 = dc.getBoundingClientRect(), bad = new Set();
+    let calNote = '';
+    for (let step = 0; step < 16; step++) {
+      /* 달력 팝업: 숫자 칸이 28개 이상인 작은 상자 중 '년·월' 글자가 든 것 */
+      const heads = all('div,span,td,th,b,strong,a,button').filter(e => vis(e) && e.children.length <= 3 && (/\d{4}/.test(txt(e)) || /월$/.test(txt(e))) && MON_RE.test(txt(e).replace(/\s+/g, ' ').trim()) && Math.abs(e.getBoundingClientRect().left - r0.left) < 400 && e.getBoundingClientRect().top > r0.top - 300);
+      const mon = heads.find(e => !heads.some(o => o !== e && e.contains(o))) || heads[0];
+      if (!mon) { calNote = '달 이름 못 찾음'; break; }
       let pop = mon.parentElement; for (let n = 0; pop && n < 8; n++, pop = pop.parentElement) if (all('*', pop).filter(e => e.children.length === 0 && /^\d{1,2}$/.test(txt(e))).length >= 28) break;
-      if (!pop) return false;
-      { const pr = pop.getBoundingClientRect(); if (pop.contains(dc) || pr.width > 460 || pr.height > 460 || pr.width < 120) return false; }   // 달력 팝업만 (출결 표·학생 번호를 잘못 누르지 않게)
-      const ym = (txt(pop).match(/(\d{4})\D{0,3}\s*(\d{1,2})\s*월/) || []); if (!ym[1]) return false;
-      const diff = (wy * 12 + wm) - (+ym[1] * 12 + +ym[2]);
-      if (diff !== 0) {   // 달 넘기기: 달 이름과 같은 줄의 왼쪽(이전)·오른쪽(다음) 작은 단추
+      if (!pop) { calNote = '날짜 칸 못 찾음'; break; }
+      { const pr = pop.getBoundingClientRect(); if (pop.contains(dc) || pr.width > 460 || pr.height > 460 || pr.width < 120) { calNote = '달력 크기 이상'; break; } }   // 달력 팝업만 (출결 표·학생 번호를 잘못 누르지 않게)
+      const ym = ymOf(mon) || ymOf(pop); if (!ym) { calNote = '년·월 읽기 실패'; break; }
+      const diff = (wy * 12 + wm) - (ym[0] * 12 + ym[1]);
+      if (diff !== 0) {
+        /* 달 넘기기: 달 이름과 같은 줄의 작은 단추 중 '달 이름에 가장 가까운 것'(바깥쪽 «·»는 한 해씩 넘기는 단추일 수 있음).
+           누른 뒤 실제로 1달 움직였는지 보고, 12달(한 해)이나 엉뚱하게 움직이면 그 단추는 빼고 다른 것을 씀 */
         const mr = mon.getBoundingClientRect(), cy = mr.top + mr.height / 2;
-        const arrows = all('*', pop).filter(e => vis(e) && e !== mon && !mon.contains(e) && !e.contains(mon) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 12 && e.getBoundingClientRect().width < 40 && !/\d/.test(txt(e)))
+        const arrows = all('*', pop).filter(e => vis(e) && !bad.has(e) && e !== mon && !mon.contains(e) && !e.contains(mon) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 14 && e.getBoundingClientRect().width < 44 && !/\d/.test(txt(e)))
           .filter((e, i, a) => !a.some(o => o !== e && e.contains(o)));
-        const ar = diff < 0 ? arrows.filter(e => e.getBoundingClientRect().right <= mr.left).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[0]
-                            : arrows.filter(e => e.getBoundingClientRect().left >= mr.right).sort((x, y) => y.getBoundingClientRect().left - x.getBoundingClientRect().left)[0];
-        if (!ar) return false; press(ar); await sleep(300); continue;
+        const left = arrows.filter(e => e.getBoundingClientRect().right <= mr.left + 2).sort((x, y) => y.getBoundingClientRect().right - x.getBoundingClientRect().right);
+        const right = arrows.filter(e => e.getBoundingClientRect().left >= mr.right - 2).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+        /* 12달 이상 차이 나면 바깥쪽(한 해) 단추가 있으면 그것부터 */
+        const side = diff < 0 ? left : right, ar = Math.abs(diff) >= 12 && side.length >= 2 ? side[side.length - 1] : side[0];
+        if (!ar) { calNote = '달 넘기는 단추 못 찾음(왼' + left.length + '·오' + right.length + ')'; break; }
+        press(ar); await sleep(320);
+        const ym2 = ymOf(pop) || ymOf(mon), moved = ym2 ? (ym2[0] * 12 + ym2[1]) - (ym[0] * 12 + ym[1]) : 0;
+        if (!moved || Math.sign(moved) !== Math.sign(diff) || Math.abs(moved) > Math.abs(diff)) bad.add(ar);   // 안 움직였거나 지나쳤으면 다음엔 다른 단추
+        continue;
       }
-      const cells = all('*', pop).filter(e => e.children.length === 0 && vis(e) && /^\d{1,2}$/.test(txt(e)));
+      /* 그 달의 칸: 앞뒤 달의 흐린 칸이 섞여 있어도 '1'부터 순서대로 센 자리 */
+      const cells = all('*', pop).filter(e => e.children.length === 0 && vis(e) && /^\d{1,2}$/.test(txt(e)) && !mon.contains(e) && !(e.compareDocumentPosition(mon) & Node.DOCUMENT_POSITION_FOLLOWING));
       const i1 = cells.findIndex(e => txt(e) === '1'), cell = i1 >= 0 ? cells[i1 + wd - 1] : null;
-      if (!cell || +txt(cell) !== wd) return false;
+      if (!cell || +txt(cell) !== wd) { calNote = '날짜 칸 순서 이상'; break; }
       press(cell); await sleep(350);
       if (await closeTTNotice(700)) return 'holiday';   // 고른 그날에 '시간표를 확인' 알림 = 시간표 없는 날
-      return dayNo(inp.value) === w;
+      if (dayNo(inp.value) === w) return true;
+      calNote = '눌렀는데 일자 칸이 ' + (inp.value || '').replace(/\D/g, '').slice(0, 8) + '(으)로 남음'; break;
     }
+    /* 진단(달력 모양만 — 학생·교사 정보 없음): 멈춤 단추를 누르면 복사됨 */
+    try { const mon = all('div,span,td,th,b,strong,a,button').find(e => vis(e) && /\d{4}/.test(txt(e)) && e.children.length <= 3 && Math.abs(e.getBoundingClientRect().top - r0.top) < 400 && MON_RE.test(txt(e).replace(/\s+/g, ' ').trim()));
+      chrome.storage.local.set({ attDiag: '[쌤 노트 달력 진단] ' + (calNote || '16번 넘겨도 못 닿음') + ' · 원하는 날 ' + want + '\n머리: ' + oh(mon && mon.parentElement, 900) }); } catch (e) {}
+    key0(); await sleep(150);
     return false;
   }
   const dayNo = s => { const d = digits(s); if (d.length < 8) return null; return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 86400000; };
