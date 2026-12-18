@@ -61,6 +61,17 @@
   .pv ol{columns:2;column-gap:28px;padding-left:22px;font-size:15px;line-height:1.7}
   .pv ol.c1{columns:1}
   .pv li{break-inside:avoid;margin-bottom:14px}
+  .pgb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pgb select{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
+  .pgb .btn{padding:5px 12px;font-size:13.5px}
+  .pgb .pgn{font-size:13px;font-weight:800;color:var(--sub);min-width:70px;text-align:center}
+  .pv ol.pgv{columns:1;font-size:26px;line-height:1.9}
+  .pv ol.pgv li{margin-bottom:26px}
+  .pv ol.pgv .ans{font-size:22px}
+  .pv ol.pgv.p4,.pv ol.pgv.p6,.pv ol.pgv.p8{columns:2;font-size:20px;line-height:1.8}
+  .pv ol.pgv.p4 .ans,.pv ol.pgv.p6 .ans,.pv ol.pgv.p8 .ans{font-size:17px}
+  .right:fullscreen{background:#fff;padding:14px}
+  .right:fullscreen .pv{border:0}
   .pv .ans{color:var(--ok);font-weight:800;font-size:13.5px}
   .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .row .btn{padding:7px 12px;font-size:13.5px}
@@ -119,6 +130,12 @@
     <section class="types" id="types" aria-label="문항 유형"></section>
   </section>
   <section class="right">
+    <div class="pgb" id="pgb">
+      <label class="chk" for="pgsel">📺 화면에</label>
+      <select id="pgsel" aria-label="화면에 띄울 문항 수"><option value="0">전체</option><option value="1">1문제씩</option><option value="2">2문제씩</option><option value="4">4문제씩</option><option value="6">6문제씩</option><option value="8">8문제씩</option></select>
+      <button type="button" class="btn" id="pgp" aria-label="이전 문제">◀ 이전</button><span class="pgn" id="pgn"></span><button type="button" class="btn" id="pgx" aria-label="다음 문제">다음 ▶</button>
+      <button type="button" class="btn" id="pgf" title="전체 화면으로 — 교실 화면에 띄울 때 (←→ 키로 넘기기, Esc로 나가기)">⛶ 전체 화면</button>
+    </div>
     <div class="pv" id="pv"></div>
     <div class="row">
       <input id="title" maxlength="40" placeholder="학습지 제목 (예: 인수분해 연습)" style="font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;min-width:120px;flex:1;max-width:240px">
@@ -250,9 +267,9 @@
   $("title").value = S.title || ""; $("title").oninput = function(){ S.title = this.value; save(); };
   $("names").checked = !!S.names; $("names").onchange = function(){ S.names = this.checked; save(); };
 
-  function list(L, ans, tag){
+  function list(L, ans, tag, start, pgc){
     var bx = S.fmt === "bx" && !ans;
-    return '<ol class="' + (S.c1 ? "c1" : "") + (bx ? " bx" : "") + (ans ? " ak" : "") + '">' + L.map(function(o){
+    return '<ol' + (start > 1 ? ' start="' + start + '"' : "") + ' class="' + (pgc ? "pgv p" + pgc + " " : "") + (S.c1 ? "c1" : "") + (bx ? " bx" : "") + (ans ? " ak" : "") + '">' + L.map(function(o){
       var q = o.q + (tag && !S.lv ? '<span class="lvt l' + o.lv + '">' + ["", "기초", "보통", "심화"][o.lv] + "</span>" : "");
       return "<li>" + (bx ? '<div class="bxr"><span>' + q + '</span><span class="abox">답</span></div>' : q) + (ans ? '<div class="ans">답: ' + o.a + "</div>" : "") + "</li>";
     }).join("") + "</ol>";
@@ -263,9 +280,23 @@
     var u = new URL("ans.html", location.href).href.split("?")[0] + "?d=" + spec().map(function(x){ return x.id + "." + x.n; }).join(",") + "&l=" + S.lv + "&s=" + encodeURIComponent(S.seed) + (who ? "&w=" + who : "");
     return '<div class="qrc">' + TTQR.svg(u, {size: 116}) + "<span>다 풀면<br>찍어서<br>스스로 채점</span></div>";
   }
+  var pgI = 0;
+  function pgStep(d){ var n = +S.pg || 0; if(!n) return; var L = items(0), tot = Math.max(1, Math.ceil(L.length / n)); pgI = Math.max(0, Math.min(tot - 1, pgI + d)); draw(); }
+  $("pgsel").value = String(S.pg || 0);
+  $("pgsel").onchange = function(){ S.pg = +this.value; pgI = 0; save(); draw(); };
+  $("pgp").onclick = function(){ pgStep(-1); }; $("pgx").onclick = function(){ pgStep(1); };
+  $("pgf").onclick = function(){ var r = document.querySelector(".right"); if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen(); };
+  document.addEventListener("keydown", function(e){
+    if(!+S.pg || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || "")) && e.target.type !== "checkbox" || $("prt")) return;
+    if(e.key === "ArrowRight" || e.key === "PageDown"){ pgStep(1); e.preventDefault(); } else if(e.key === "ArrowLeft" || e.key === "PageUp"){ pgStep(-1); e.preventDefault(); }
+    else if(e.key === "a" || e.key === "A" || e.key === "ㅁ"){ $("showA").checked = !$("showA").checked; draw(); }
+  });
   function draw(){
-    var L = items(0);
-    $("pv").innerHTML = L.length ? list(L, $("showA").checked, true) : '<div class="muted">왼쪽에서 유형과 개수를 고르세요.</div>';
+    var L = items(0), n = +S.pg || 0, V = L, st = 1;
+    if(n && L.length){ var tot = Math.ceil(L.length / n); if(pgI > tot - 1) pgI = tot - 1; st = pgI * n + 1; V = L.slice(pgI * n, pgI * n + n); $("pgn").textContent = (pgI + 1) + " / " + tot + " 쪽"; }
+    else $("pgn").textContent = "";
+    $("pgp").hidden = $("pgx").hidden = !n;
+    $("pv").innerHTML = L.length ? list(V, $("showA").checked, true, st, n ? n : 0) : '<div class="muted">왼쪽에서 유형과 개수를 고르세요.</div>';
     $("info").textContent = "문항 " + L.length + "개 · " + ["단계 섞기", "기초", "보통", "심화"][S.lv] + " · 숫자 번호 " + S.seed + " (같은 번호면 언제 인쇄해도 같은 문제)";
   }
 
