@@ -232,7 +232,11 @@
       try {
         const H = FIND.columns(); let y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 찾지 못했어요');
         /* 나이스는 끝 칸 하나만 누르면 나머지가 저절로 채워짐: 결석=종례 · 지각=마지막 교시(조회만이면 조회) · 조퇴=첫 교시(종례만이면 종례) */
-        const range = x.cells === 'day' ? ['hr'].concat([1, 2, 3, 4, 5, 6, 7].filter(n => H[n]), ['end']) : x.cells;
+        /* 나이스 표가 기준: 그날 수업이 바뀌어 나이스에 없는 교시(예: 7교시→6교시)는 빼고 넣음 */
+        const want = x.cells === 'day' ? ['hr'].concat([1, 2, 3, 4, 5, 6, 7].filter(n => H[n]), ['end']) : x.cells;
+        const dropped = want === 'day' ? [] : want.filter(s => typeof s === 'number' && !H[s]);
+        const range = want.filter(s => !(typeof s === 'number' && !H[s]));
+        if (!range.length || (range.length === 1 && (range[0] === 'hr' || range[0] === 'end') && dropped.length)) throw new Error('나이스에 그 교시가 없어요 (' + dropped.join('·') + '교시) — 직접 확인해 주세요');
         const target = x.cells === 'day' ? 'end' : (range[0] === 'hr' ? range[range.length - 1] : range[0]);
         for (const s of range.concat([target])) if (!H[s]) throw new Error((s === 'hr' ? '조회' : s === 'end' ? '종례' : s + '교시') + ' 칸을 찾지 못했어요');
         const R0 = FIND.rowEl(x.no, H); const busy = range.filter(s => FIND.rowVal(R0, H, s));
@@ -280,7 +284,7 @@
           if (g && !FIND.rowVal(R1, H, 'rsn')) { press(g); await sleep(250); const inp = g.querySelector('input') || (document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null);
             if (inp) { typeInto(inp, x.reason); await sleep(200); } }
         }   // 누른 칸과 시작 칸만 확인 (요일마다 6·7교시 수가 달라 빈 칸이 있을 수 있음)   // 다시 읽어 확인
-        (got ? ok : fail).push(x.no); log.push([x.no, got ? (x.reason && H.rsn && !FIND.rowVal(FIND.rowEl(x.no, H), H, 'rsn') ? '넣음 (사유는 직접 적어 주세요)' : '넣음') : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
+        (got ? ok : fail).push(x.no); log.push([x.no, got && dropped.length ? '넣음 (나이스에 없는 ' + dropped.join('·') + '교시는 뺌)' : got ? (x.reason && H.rsn && !FIND.rowVal(FIND.rowEl(x.no, H), H, 'rsn') ? '넣음 (사유는 직접 적어 주세요)' : '넣음') : '확인 필요 (' + FIND.cellText(X, y).slice(0, 3) + '/' + stack0(H, [target], y) + ')']);
       } catch (err) { fail.push(x.no); log.push([x.no, err.message]); }
       paint(log); bar.textContent = '🦉 쌤 노트 출결 넣는 중… ' + log.length + '/' + P.list.length;
     }
@@ -290,6 +294,7 @@
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
     if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
     box.insertAdjacentHTML('beforeend', `<p class="${fail.length ? 'w' : 'ok'}">${ok.length}건 넣었어요${fail.length ? ` · ${fail.length}건은 직접 확인해 주세요` : ''}. 노란 칸을 확인하고 나이스 [저장]을 눌러 주세요.</p>`);
+    if (!fail.length) setTimeout(() => { if (box) close(); }, 2000);   // 모두 들어가면 🦉 창을 2초 뒤 닫음 (하나라도 안 됐으면 열어 둠)
   }
   function paint(log) { log.forEach(([no, m]) => { const tr = box && box.querySelector(`tr[data-no="${no}"]`); if (tr && !tr.querySelector('.st')) tr.insertAdjacentHTML('beforeend', `<td class="st ${/넣음/.test(m) ? 'ok' : 'w'}">${esc(m)}</td>`); }); }
   /* 자세한 점검 (0.1.1): 이름표 글자 옆 칸의 모양, 번호 칸·교시 칸의 모양. 학생 이름·번호·사유 글자는 넣지 않음 */
