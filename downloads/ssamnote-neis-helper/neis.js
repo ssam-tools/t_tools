@@ -114,7 +114,7 @@
     const b = FIND.kindBox(); if (!b) throw new Error('출결구분 칸을 찾지 못했어요');
     if (b.type === 'select') { const o = Array.from(b.el.options).find(x => x.text.trim() === name); if (!o) throw new Error('출결구분에 "' + name + '"이(가) 없어요'); b.el.value = o.value; ['input', 'change'].forEach(t => b.el.dispatchEvent(new Event(t, { bubbles: true }))); return; }
     const btn = b.el.querySelector('[class*="cl-combobox-button"]') || b.el;
-    const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴)$/;
+    const NAMES = /^(출석|질병결석|미인정결석|기타결석|출석인정결석|질병지각|미인정지각|기타지각|출석인정지각|질병조퇴|미인정조퇴|기타조퇴|출석인정조퇴|질병결과|미인정결과|기타결과|출석인정결과)$/;
     const items = () => { const c = b.el.getBoundingClientRect();   // 출결구분 칸 바로 아래·옆에 펼쳐진 목록만 (다른 곳의 같은 글자는 무시)
       return all('*').filter(e => { if (!vis(e) || b.el.contains(e) || e.children.length > 1 || !NAMES.test(txt(e)) || e.closest('[role=row],[role=grid],[class*="cl-grid"],#ssnBox')) return false;   /* 표 안 마감 칸 글자(예: 질병결석)는 목록이 아님 */ const r = e.getBoundingClientRect(); return r.left > c.left - 60 && r.left < c.right + 250 && ((r.top >= c.bottom - 6 && r.top < c.bottom + 500) || (r.bottom <= c.top + 6 && r.bottom > c.top - 500)); /* 화면 아래쪽이면 목록이 위로 열림 */ }); };
     const find = () => items().filter(e => txt(e) === name).sort((x, y) => (/item|option/.test(String(y.className)) ? 1 : 0) - (/item|option/.test(String(x.className)) ? 1 : 0))[0];
@@ -246,31 +246,35 @@
         await closeOverlay();
         await dlgClose();
         if (dlg()) throw new Error('나이스에 창이 떠 있어서 멈춤 (창을 닫고 새로고침 후 다시)');
-        const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
+        const mk = String(x.kind).match(/^(질병|미인정|기타|출석인정)(결석|지각|조퇴|결과)$/); if (!mk) throw new Error('"' + x.kind + '"은(는) 창으로 넣을 수 없는 구분이에요');
         /* 구분을 고르는 사이 표가 움직일 수 있으니 누르기 직전에 줄 위치를 다시 잡고, 누를 칸이 그 번호 줄인지 꼭 확인 */
-        const y0 = y; y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 다시 찾지 못해 멈춤');
-        const X = H[target].x, stack = document.elementsFromPoint(X, y).filter(e => !mine(e) && !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
-        const el = stack.find(e => e.closest('[class*="cl-inputbox"]')) || stack[0], gc = el && (el.closest('[role=gridcell]') || el);
-        if (gc && gc.closest('[role=row]') && FIND.rowNo(gc.closest('[role=row]'), H) !== +x.no) throw new Error('누를 칸이 ' + x.no + '번 줄이 아니라서 멈춤 (다른 학생 보호)');
-        if (!gc || !gc.closest('[role=row]')) throw new Error((target === 'end' ? '종례' : target === 'hr' ? '조회' : target + '교시') + ' 칸이 가려져 있어요 (나이스 창을 넓혀 주세요)');
-        let D = null;
-        const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
-        for (let t = 0; t < tries.length && !D; t++) { tries[t](); for (let w = 0; w < 8 && !D; w++) { await sleep(150); D = dlg(); if (!D && FIND.cellText(X, y)) break; } if (FIND.cellText(X, y)) break; }
-        if (gc) gc.classList.add('ssnHit');
-        if (D) {
-          try {
-            await dlgPick(D, mk[1]); await dlgPick(D, mk[2]);
-            const ri = Array.from(D.querySelectorAll('input')).filter(i => vis(i) && /text|^$/.test(i.type || ''))[0]; if (ri) typeInto(ri, x.reason || '');
-            await sleep(150);
-            const ap = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '적용')[0]; if (!ap) throw new Error('[적용] 단추를 찾지 못했어요');
-            press(ap); await sleep(500);
-          } catch (e2) { const cl = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw e2; }
-          if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw new Error('[적용] 뒤에도 창이 남아 있어요 — 구분·종류 선택이 안 된 듯해요'); }
-          await sleep(300);
+        /* '결과'는 끝 칸 하나가 아니라 선생님이 고른 교시 칸을 하나씩 누름 (누르면 그 교시에 질병결과 등이 들어가고 마감에 표시됨) */
+        const targets = mk[2] === '결과' ? range.filter(n => typeof n === 'number') : [target];
+        for (const tg of targets) {
+          y = FIND.rowY(x.no, H); if (y == null) throw new Error(x.no + '번 줄을 다시 찾지 못해 멈춤');
+          const X = H[tg].x, stack = document.elementsFromPoint(X, y).filter(e => !mine(e) && !/overlay/.test(String(e.className)) && e !== document.documentElement && e !== document.body).slice(0, 4);
+          const el = stack.find(e => e.closest('[class*="cl-inputbox"]')) || stack[0], gc = el && (el.closest('[role=gridcell]') || el);
+          if (gc && gc.closest('[role=row]') && FIND.rowNo(gc.closest('[role=row]'), H) !== +x.no) throw new Error('누를 칸이 ' + x.no + '번 줄이 아니라서 멈춤 (다른 학생 보호)');
+          if (!gc || !gc.closest('[role=row]')) throw new Error((tg === 'end' ? '종례' : tg === 'hr' ? '조회' : tg + '교시') + ' 칸이 가려져 있어요 (나이스 창을 넓혀 주세요)');
+          let D = null;
+          const tries = [() => press(el, X, y), () => stack.forEach(e => press(e, X, y)), () => press(gc, X, y)];
+          for (let t = 0; t < tries.length && !D; t++) { tries[t](); for (let w = 0; w < 8 && !D; w++) { await sleep(150); D = dlg(); if (!D && FIND.cellText(X, y)) break; } if (FIND.cellText(X, y)) break; }
+          if (gc) gc.classList.add('ssnHit');
+          if (D) {
+            try {
+              await dlgPick(D, mk[1]); await dlgPick(D, mk[2]);
+              const ri = Array.from(D.querySelectorAll('input')).filter(i => vis(i) && /text|^$/.test(i.type || ''))[0]; if (ri) typeInto(ri, x.reason || '');
+              await sleep(150);
+              const ap = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '적용')[0]; if (!ap) throw new Error('[적용] 단추를 찾지 못했어요');
+              press(ap); await sleep(500);
+            } catch (e2) { const cl = all('*', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw e2; }
+            if (dlg()) { const cl = all('*', dlg()).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '닫기')[0]; if (cl) press(cl); throw new Error('[적용] 뒤에도 창이 남아 있어요 — 구분·종류 선택이 안 된 듯해요'); }
+            await sleep(300);
+          }
         }
         { const am = await takeAlert(); if (am) throw new Error('나이스 알림: ' + am); }
         await sleep(200); const R1 = FIND.rowEl(x.no, H);
-        const got = !!(FIND.rowVal(R1, H, target) && FIND.rowVal(R1, H, range[0]));
+        const got = !!(targets.every(t2 => FIND.rowVal(R1, H, t2)) && FIND.rowVal(R1, H, range[0]));
         if (got && x.reason && H.rsn) {   // 그 줄의 사유 칸에 직접 적기 (위쪽 사유 칸만으로는 안 들어가는 날이 있음)
           const g = FIND.rowCell(R1, H, 'rsn');
           if (g && !FIND.rowVal(R1, H, 'rsn')) { press(g); await sleep(250); const inp = g.querySelector('input') || (document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null);

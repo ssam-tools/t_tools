@@ -775,13 +775,14 @@ function renderReports() {
 
 /* ---------- 나이스: 나이스 출결 입력 화면과 같은 모양으로 미리 보고, 확장 프로그램으로 넣기 (PLAN_나이스출결) ---------- */
 let EXT = null;   // 쌤 노트 나이스 도우미 (확장 프로그램) — 있으면 {v}
-/* 지각(교내 지도)(규칙 위반 지각)은 나이스 미인정지각으로 보내지 않음 — 설정 스위치로 넣을 수도 있음 · 결과는 자동 입력 없이 직접 입력 */
+/* 지각(교내 지도)(규칙 위반 지각)은 나이스 미인정지각으로 보내지 않음 — 설정 스위치로 넣을 수도 있음 · 결과는 교시를 골랐으면 확장 0.5.1+가 교시 칸을 하나씩 눌러 넣음 */
 const neisLuOn = () => !!S.settings.neisLu;
 function neisAll(d) {
   const day = S.att[d] || {};
   return students().filter(st => day[st.no]).map(st => {
     const r = day[st.no], k = kindOf(r), g = grpOf(r);
-    return { no: st.no, st, r, k, g, neis: AT.NEIS[k], cells: AT.cells(r, d), why: r.r || '', lu: g === 'U', man: g === 'X' };
+    const cl = AT.cells(r, d);   // 결과는 교시를 골랐으면 도우미(확장 0.5.1+)가 교시 칸을 하나씩 눌러 넣음, 안 골랐으면 직접
+    return { no: st.no, st, r, k, g, neis: AT.NEIS[k], cells: cl, why: r.r || '', lu: g === 'U', man: g === 'X' && !(cl && cl.length) };
   });
 }
 const neisRows = d => neisAll(d).filter(x => !x.lu || neisLuOn());          // 나이스 표에 보여 줄 것
@@ -826,7 +827,7 @@ function renderNeis() {
         <label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-chg="neisRsn" ${neisRsn() ? 'checked' : ''}> 사유도 나이스에 넣기</label>
         <label class="small" style="display:inline-flex;gap:6px;align-items:center" title="규칙 위반으로 수업 전 규칙 위반 지각(교내 지도)은 기본으로 나이스에 넣지 않아요. 켜면 나이스 미인정지각으로 들어가요."><input type="checkbox" data-chg="neisLu" ${neisLuOn() ? 'checked' : ''}> 지각(교내 지도)도 넣기 (미인정지각)</label>
         <button class="btn" data-act="neis-copy" ${rows.length ? '' : 'disabled'}>글로 복사 (직접 넣을 때)</button>
-        ${nMan ? `<p class="small" style="margin:0;color:var(--cX)">✍ 결과 ${nMan}명은 자동으로 넣지 않아요. 표를 보고 나이스에서 직접 입력해 주세요 ([글로 복사]에는 들어 있어요).</p>` : ''}
+        ${nMan ? `<p class="small" style="margin:0;color:var(--cX)">✍ 결과 ${nMan}명은 교시를 아직 안 골라서 자동으로 넣지 않아요. 교시를 고르거나 나이스에서 직접 입력해 주세요 ([글로 복사]에는 들어 있어요).</p>` : ''}
         ${how}</section>
       <section class="card small muted">저장·출결마감은 선생님이 나이스에서 직접 누릅니다. 보낸 자료(번호·구분·교시·사유)는 이 PC 안에만 있고, 넣은 뒤 지워집니다.</section></div></div></div>`;
 }
@@ -954,7 +955,7 @@ function recModal(no, d, quick) {
       h += `<label class="f">${isL ? '몇 교시까지 지각했나요?' : '몇 교시부터 조퇴했나요?'} <span class="muted small">${hint}</span></label>
       <div class="row" style="flex-wrap:nowrap">${ps.map(n => `<button class="seg t-${t}" data-act="rec-p" data-p="${n}" aria-pressed="${r.p != null && +r.p === n}">${pl(n)}</button>`).join('')}</div>`;
     }
-    if (t === 'X') {   /* 결과: 수업에 참여하지 못한 교시를 여러 개 (떨어져 있어도 됨) — 나이스에는 직접 입력 */
+    if (t === 'X') {   /* 결과: 수업에 참여하지 못한 교시를 여러 개 (떨어져 있어도 됨) — 나이스 도우미(0.5.1+)가 고른 교시 칸을 하나씩 눌러 넣음 */
       const ps = AT.xps(r, d);
       h += `<label class="f">수업에 참여하지 못한 교시 <span class="muted small">${ps.length ? '→ ' + esc(AT.cellText(r, d)) + ' (여러 개 고를 수 있어요 · 나이스에는 직접 입력)' : '(여러 개 고를 수 있어요 — 눌러서 켜고 끄기)'}</span></label>
       <div class="row" style="flex-wrap:nowrap">${Array.from({ length: nl }, (_, i) => i + 1).map(n => `<button class="seg t-X" data-act="rec-xp" data-p="${n}" aria-pressed="${ps.indexOf(n) >= 0}">${n}</button>`).join('')}</div>`;
