@@ -278,12 +278,16 @@
   async function approve() {
     const D = FIND.dialog(); if (!D) return log('출장신청 창을 찾지 못했어요');
     try {
+      { const ti = FIND.input(FIND.ctl('연락처', D, '[class*="cl-inputbox"],input')); if (ti && !/\d{7}/.test(String(ti.value).replace(/\D/g, ''))) return log('연락처 칸이 비어 있어요 — 연락처를 적은 뒤 다시 [승인요청 → 결재선]을 눌러 주세요'); }
       const b = btnIn(D, '승인요청'); if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       press(clickable(b));
       let A = null, note = '';
       for (let t = 0; t < 8000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
       if (note) return log('나이스 알림: ' + note + ' — 칸을 확인하고 다시 눌러 주세요');
-      if (!A) return log('상신 창이 안 열렸어요 — 직접 확인해 주세요');
+      if (!A) {   // 열린 창 머리글자만 알려 줌(값은 읽지 않음)
+        const heads = all('[class*="cl-dialog"]').filter(vis).map(e => txt(e).slice(0, 25)).filter(Boolean).slice(0, 4).join(' | ');
+        return log('상신 창이 안 열렸어요 — 지금 열린 창: ' + (heads || '없음') + ' · 나이스 안내가 떴는지 확인해 주세요');
+      }
       log('승인요청: 상신 창이 열렸어요', true);
       const pb = btnIn(A, '개인결재선'); if (!pb) return log('[개인결재선] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       safePress(pb);
