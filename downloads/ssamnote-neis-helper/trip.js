@@ -86,11 +86,13 @@
       return all('button,[role=button],[class*="cl-button"],div,span').filter(e => vis(e) && e.children.length <= 1 && txt(e) === '신청' && !e.closest('[class*="cl-dialog"]'))
         .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
     },
-    /* 왼쪽 메뉴 글자('복무'·'개인출장관리') — 화면 왼쪽(320px 안)에 있는 것만 */
+    /* 왼쪽 메뉴: 나이스 메뉴는 <a role="menuitem" title="복무">이고 글자 뒤에 안 보이는 ' 0단계 메뉴항목' 글자가 붙어 있어서
+       title이 이름과 같거나, 그 꼬리를 뗀 글자가 같은 것을 찾음 (화면 왼쪽 320px 안, 보이는 것만) */
     menuItem(name) {
-      return allDeep('a,li,span,div,button,img,input,i,em,b,strong,label,p,td').filter(e => vis(e) && e.children.length <= 1 && labelOf(e) === name && e.getBoundingClientRect().left < 320 && e.getBoundingClientRect().top > 60)
-        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0]
-        || FIND.menuByContent(name);
+      const strip = t => String(t || '').replace(/\s*\d+\s*단계\s*메뉴\s?항목\s*$/, '').trim();
+      const L = allDeep('[role=menuitem],a[class*="sidenavigation"],a,li,span,div,button,img,input,i,em,b,strong,label,p,td').filter(e => { const r = e.getBoundingClientRect(); return vis(e) && r.left < 320 && r.top > 60 && (e.getAttribute('title') === name || (e.children.length <= 4 && (strip(txt(e)) === name || strip(labelOf(e)) === name))); });
+      const mi = L.filter(e => e.getAttribute('role') === 'menuitem' || /sidenavigation/.test(cls(e)));
+      return (mi.length ? mi : L).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || FIND.menuByContent(name);
     },
     /* 보이는 글자(innerText)로 안 잡힐 때: 부품 안의 글자 전체(textContent)가 이름과 같은 가장 작은 부품 */
     menuByContent(name) {
@@ -228,7 +230,7 @@
       if (Date.now() - lastClick < 2500) return;
       if (FIND.listScreen()) { clickName('신청', FIND.newBtn()); return; }
       const mi = FIND.menuItem('개인출장관리'); if (mi) { clickName('개인출장관리', mi); return; }
-      const m = FIND.menuItem('복무'); if (m && Date.now() - (lastAt['복무'] || 0) > 5000) clickName('복무', m);   // 열린 메뉴를 다시 닫지 않게 5초 간격
+      const m = FIND.menuItem('복무'); if (m && m.getAttribute('aria-expanded') !== 'true' && Date.now() - (lastAt['복무'] || 0) > 5000) clickName('복무', m);   // 열린 메뉴를 다시 닫지 않게 5초 간격
     } finally { goBusy = false; }
   }
   const KIND_LABEL = { in: '국내출장(관내)', out: '국내출장(관외)', abroad: '국외출장', train: '출장(연수)' };
