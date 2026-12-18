@@ -141,3 +141,18 @@
   }
   window.TT_KEYS = {help: help, list: LIST};
 })();
+
+/* 검색창 지름길: 정해 둔 말을 적으면 그 화면으로 (말은 요약값으로만 둠 · 교실 기기에서는 쓰지 않음) */
+(function(){
+  "use strict";
+  if(window.TT_WAY || window.top !== window) return; window.TT_WAY = 1;
+  var BASE = (function(){ var s = document.currentScript && document.currentScript.src; try{ return new URL("../", s).href; }catch(e){ return "./"; } })();
+  var WAY = {"9.139971133": "sing/"};
+  function sum(t){ for(var h = 5381, i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return t.length + "." + h; }
+  document.addEventListener("input", function(e){
+    var el = e.target; if(!el || el.tagName !== "INPUT" || !/찾기|검색/.test((el.placeholder || "") + (el.getAttribute("aria-label") || ""))) return;
+    var go = WAY[sum(el.value.replace(/\s+/g, ""))];
+    if(!go || (window.TT && TT.classroom)) return;
+    e.stopImmediatePropagation(); el.value = ""; el.blur(); location.href = BASE + go;
+  }, true);
+})();
