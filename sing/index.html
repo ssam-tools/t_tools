@@ -78,7 +78,8 @@ p{margin:0}
 .chips button{border-radius:99px;background:var(--card);font-size:14.5px;padding:4px 13px}
 .chips button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
 #songs{display:flex;flex-direction:column;gap:8px;flex:none}
-.song{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 8px 8px 14px}
+.song{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:5px 6px 5px 14px}.song b{display:inline!important;margin-right:6px}.song small{margin-right:4px}.song a{min-height:42px}
+.hit{justify-content:flex-start;text-align:left;background:#34101e;padding:6px;gap:10px;line-height:1.3}.hit img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none}.hit span{flex:1}.hit b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:14.5px}.hit small{font-size:12.5px;color:var(--sub)}
 .song>div{flex:1}.song b{display:block;line-height:1.25}
 .fit{font-size:13px;font-weight:700}.fit.a{color:var(--ok)}.fit.b{color:var(--acc)}.fit.c{color:var(--bad)}
 .song a,.song button{font-size:14px;padding:4px 11px;white-space:nowrap}
@@ -177,9 +178,10 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
 
 <dialog id="dPick"><div>
  <header><h2>노래 고르기</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
- <div class="row"><input id="q" aria-label="노래 제목" placeholder="노래 제목, 가수" enterkeyhint="search" style="flex:2"></div>
+ <div class="row"><input id="q" aria-label="노래 제목" placeholder="노래 제목, 가수" enterkeyhint="search" style="flex:2"><button class="p" id="qFind" style="flex:none;padding:0 18px">찾기</button></div>
+ <div id="found" style="display:flex;flex-direction:column;gap:6px"></div>
  <div class="row"><a class="b p" id="qGo" target="_blank" rel="noopener">금영 반주 찾기</a><a class="b" id="qGo2" target="_blank" rel="noopener">가사 MR 찾기</a></div>
- <small>TJ노래방 영상은 다른 사이트에서 막혀 있어요. 금영이나 가사 MR 영상을 고르세요.</small>
+ <div id="pickTip"><small>TJ노래방 영상은 막혀 있어요. 금영이나 가사 MR 영상을 고르세요. 유튜브에 다녀오지 않고 여기서 바로 찾으려면 </small><button id="keyOpen" style="min-height:34px;padding:0 10px;font-size:14px">검색 연결</button></div>
  <small>영상에서 [공유] → [링크 복사]를 누르고 돌아와 붙여 넣으세요.</small>
  <div class="row"><input id="url" aria-label="유튜브 주소" placeholder="유튜브 주소" style="flex:2" inputmode="url"><button id="paste" class="p">붙여넣기</button></div>
  <div id="saved" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -202,6 +204,20 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
  <div class="row"><a class="b" id="rDown">파일로 저장</a><button id="rAgain">다시 부르기</button></div>
 </div></dialog>
 
+<dialog id="dKey"><div>
+ <header><h2>검색 연결 (한 번만)</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <p class="s">구글에서 무료 '유튜브 검색 키'를 받아 넣으면 노래를 여기서 바로 찾고, 막힌 영상은 저절로 건너뛰어요. 하루 100번쯤 찾을 수 있어요. PC에서 하면 편해요(5분).</p>
+ <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.55">
+  <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener" style="color:var(--acc)">구글 클라우드</a>에 로그인 → 프로젝트 이름 '노래연습실' → 만들기</li>
+  <li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener" style="color:var(--acc)">YouTube Data API v3</a> → [사용]</li>
+  <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--acc)">사용자 인증 정보</a> → [사용자 인증 정보 만들기] → API 키</li>
+  <li>키 수정: 애플리케이션 제한 '웹사이트'에 <b>ssam-tools.github.io/*</b>, API 제한은 'YouTube Data API v3'만 → 저장</li>
+  <li>키를 복사해 아래에 붙여 넣기</li>
+ </ol>
+ <div class="row"><input id="keyIn" aria-label="유튜브 검색 키" placeholder="API 키 붙여 넣기" autocomplete="off" spellcheck="false" style="flex:2"><button class="p" id="keySave">연결</button></div>
+ <div class="row" style="align-items:center"><small id="keyNow"></small><button id="keyDel" style="flex:none">연결 지우기</button></div>
+ <small>키는 이 기기에만 저장되고 사이트에는 올라가지 않아요. 휴대폰과 PC에 각각 한 번씩 넣어 주세요.</small>
+</div></dialog>
 <dialog id="dHelp"><div>
  <header><h2>사용법</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
  <p><b>이어폰</b>: 내 목소리만 녹음돼요. 음높이와 점수가 정확해요. 줄 이어폰이 가장 좋아요.</p>
@@ -209,6 +225,7 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
  <p><b>구간 반복</b>: 어려운 곳 앞에서 한 번, 끝에서 한 번 누르면 그곳만 되풀이해요. 한 번 더 누르면 풀려요.</p>
  <p><b>키 바꾸기</b>: 유튜브 영상은 키를 바꿀 수 없어요. 제목에 '-3키'를 붙여 찾으면 낮은 반주가 나오기도 해요.</p>
  <p><b>홈 화면에 추가</b>하면(안드로이드) 유튜브 [공유]에서 바로 '노래 연습실'로 보낼 수 있어요.</p>
+ <p><b>검색 연결</b>: 유튜브에 다녀오지 않고 여기서 바로 찾게 해요. <button id="keyOpen2" style="min-height:34px;padding:0 10px;font-size:14px">설정하기</button></p>
  <p><b>점수</b>: 유튜브 반주에서는 정답 멜로디를 알 수 없어서, 음이 또렷하고 안정적인지로 매긴 재미용 점수예요. 정확한 음정은 '발성 연습'에서 재요.</p>
  <a class="b" href="../">쌤 노트로 돌아가기</a>
  <small>jidangmath가 Claude와 함께 제작</small>

@@ -73,7 +73,7 @@ function loadYT(id){pend=id;if(yt){if(ready)yt.cueVideoById(id);return}
  yt={};const mk=()=>{yt=new YT.Player('yt',{videoId:pend,playerVars:{playsinline:1,rel:0},events:{
   onReady(){ready=true;if(pend!==id)yt.cueVideoById(pend);name()},
   onStateChange(e){state=e.data;if(e.data===1){name();if(rate!==1)yt.setPlaybackRate(rate)}paintPlay();if(e.data===0&&R.on&&R.v)stopRec()},
-  onError(e){const blk=[101,150,152].includes(e.data);$('title').textContent=blk?'이 영상은 막혀 있어요':EM[e.data]||'영상을 열지 못했어요.';if(blk&&cur){store.set('songs',songs().filter(x=>x.id!==cur.id));const b=store.get('blocked',[]);b.unshift(cur.id);store.set('blocked',b.slice(0,200))}
+  onError(e){const blk=[101,150,152].includes(e.data);if(blk&&cur){const b=store.get('blocked',[]);b.unshift(cur.id);store.set('blocked',b.slice(0,200));store.set('songs',songs().filter(x=>x.id!==cur.id));if(window.__next&&__next())return}$('title').textContent=blk?'이 영상은 막혀 있어요':EM[e.data]||'영상을 열지 못했어요.';if(blk&&cur){store.set('songs',songs().filter(x=>x.id!==cur.id));const b=store.get('blocked',[]);b.unshift(cur.id);store.set('blocked',b.slice(0,200))}
   if(blk){const q=(cur&&!/불러오는|막혀/.test(cur.t)?cur.t.replace(/[\[(【].*?[\])】]|TJ|노래방|Karaoke/gi,' ').trim():'')||store.get('lastQ','');$('blkQ').textContent=q?`'${q}'`:'이 노래';$('blk1').href=yq(q+' 금영노래방');$('blk2').href=yq(q+' 가사 MR');$('tvBlk').hidden=false;went=true}else toast($('title').textContent)}}})};
  if(window.YT?.Player)mk();else{window.onYouTubeIframeAPIReady=mk;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yt=null;s.remove();toast('유튜브에 연결하지 못했어요. 인터넷을 확인해 주세요.')};document.head.append(s)}}
 function name(){const d=yt.getVideoData?.();if(d?.title&&cur&&d.video_id===cur.id){cur.t=d.title;$('title').textContent=d.title;const s=songs(),i=s.findIndex(x=>x.id===cur.id);if(i>=0&&s[i].t!==d.title){s[i].t=d.title;store.set('songs',s)}}}
@@ -100,7 +100,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href*="youtube.com/
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(T.run)T.run=0;if(V.run)V.run=0}else if(went){went=false;openPick()}});
 $('url').onchange=e=>e.target.value.trim()&&addUrl(e.target.value);
 $('paste').onclick=async()=>{if($('url').value.trim())return addUrl($('url').value);try{addUrl(await navigator.clipboard.readText())}catch{$('url').focus();toast('주소 칸을 길게 눌러 붙여 넣어 주세요.')}};
-function openPick(){setQ();const s=songs();$('saved').innerHTML=s.length?'<b>불렀던 노래</b>'+s.map(x=>`<div class="li"><button data-id="${esc(x.id)}"><span>${esc(x.t)}</span></button><button class="ic" data-del="${esc(x.id)}" aria-label="목록에서 지우기">${svg('del')}</button></div>`).join(''):'';open('dPick')}
+function openPick(){setQ();if(!$('q').value)$('found').innerHTML='';const s=songs();$('saved').innerHTML=s.length?'<b>불렀던 노래</b>'+s.map(x=>`<div class="li"><button data-id="${esc(x.id)}"><span>${esc(x.t)}</span></button><button class="ic" data-del="${esc(x.id)}" aria-label="목록에서 지우기">${svg('del')}</button></div>`).join(''):'';open('dPick')}
 $('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=songs();if(b.dataset.del){store.set('songs',s.filter(x=>x.id!==b.dataset.del));openPick();toast('목록에서 지웠어요.',()=>{store.set('songs',s);openPick()})}else pickSong(b.dataset.id,s.find(x=>x.id===b.dataset.id)?.t)};
 $('pick').onclick=$('pick0').onclick=openPick;
 
@@ -328,19 +328,216 @@ All For You|서인국·정은지|d|2|love,fun
 썸|소유·정기고|d|1|love,fun
 우리 사랑 이대로|주영훈·이혜진|d|2|love,old
 시작되는 연인들을 위해|이원진·류금덕|d|1|love,old
-오르막길|윤종신·정인|d|2|up,calm`.split('\n').map(l=>{const[t,a,p,v,m]=l.split('|');return{t,a,p,v:+v,m:m.split(',')}});
-let mood=store.get('mood','calm'),part=sex,off=0;
+오르막길|윤종신·정인|d|2|up,calm
+너를 위해|임재범|m|3|bye,old
+사랑 Two|윤도현|m|2|love,old
+사랑했나봐|윤도현|m|2|bye
+나와 같다면|김장훈|m|2|bye,old
+사랑합니다|팀|m|2|love
+거리에서|김광석|m|2|bye,rain,old
+너무 아픈 사랑은 사랑이 아니었음을|김광석|m|2|bye,old
+일어나|김광석|m|1|up,old
+바람이 불어오는 곳|김광석|m|1|calm,up
+두 사람|성시경|m|1|love,calm
+너의 모든 순간|성시경|m|2|love
+내게 오는 길|성시경|m|2|love,old
+넌 감동이었어|성시경|m|2|love
+희재|성시경|m|2|bye
+야생화|박효신|m|3|up,bye
+눈의 꽃|박효신|m|3|love,calm
+좋은 사람|박효신|m|2|bye
+숨|박효신|m|2|up,calm
+너였다면|정승환|m|2|bye
+오래된 노래|스탠딩 에그|m|1|love,calm
+나에게로 떠나는 여행|버즈|m|2|fun,old
+겁쟁이|버즈|m|3|bye,old
+슬픈 언약식|김정민|m|3|bye,old
+말리꽃|이승철|m|3|bye,old
+소녀시대|이승철|m|1|fun,old
+그런 사람 또 없습니다|이승철|m|2|love
+아마추어|이승철|m|1|up,calm
+친구여|조용필|m|2|old,calm
+단발머리|조용필|m|2|fun,old
+그 겨울의 찻집|조용필|m|2|calm,bye,old
+바람의 노래|조용필|m|2|calm,old
+난 알아요|서태지와 아이들|m|2|fun,old
+하여가|서태지와 아이들|m|2|fun,old
+질풍가도|유정석|m|3|up,fun
+낭만에 대하여|최백호|m|1|old,calm,rain
+가로수 그늘 아래 서면|이문세|m|1|calm,old
+사랑이 지나가면|이문세|m|1|bye,old
+이젠 안녕|015B|m|1|bye,old
+아주 오래된 연인들|015B|m|2|old,bye
+세월이 가면|최호섭|m|2|old,bye
+넌 할 수 있어|강산에|m|1|up,old
+아파트|윤수일|m|1|fun,old
+챔피언|싸이|m|2|fun,up
+강남스타일|싸이|m|2|fun
+연예인|싸이|m|2|fun,love
+말달리자|크라잉넛|m|2|fun,old
+밤이 깊었네|크라잉넛|m|2|fun,old,calm
+허니|박진영|m|2|fun,old
+너의 뒤에서|박진영|m|2|love,old
+거짓말|빅뱅|m|2|fun
+하루하루|빅뱅|m|2|bye,fun
+봄여름가을겨울|빅뱅|m|1|calm
+죽어도 못 보내|2AM|m|3|bye
+내가 저지른 사랑|임창정|m|3|bye
+그때 또 다시|임창정|m|3|bye,old
+보고싶다|김범수|m|3|bye
+끝사랑|김범수|m|2|love,bye
+나타나|김범수|m|2|fun,love
+신호등|이무진|m|2|fun,up
+에피소드|이무진|m|2|love
+주저하는 연인들을 위해|잔나비|m|2|love,calm
+뜨거운 여름밤은 가고 남은 건 볼품없지만|잔나비|m|2|calm,bye
+사랑인가 봐|멜로망스|m|3|love
+선물|멜로망스|m|3|love
+너를 만나|폴킴|m|2|love
+봄날|방탄소년단|m|2|bye,calm
+Dynamite|방탄소년단|m|2|fun,up
+사랑을 했다|iKON|m|1|fun,bye
+아무노래|지코|m|1|fun
+술이 문제야|장덕철|m|2|bye
+그날처럼|장덕철|m|2|bye
+오늘도 빛나는 너에게|마크툽|m|2|love,up
+이별택시|김연우|m|3|bye,rain
+여전히 아름다운지|김연우|m|3|bye
+흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야|장범준|m|2|love,fun
+노래방에서|장범준|m|1|fun,love
+잠이 오질 않네요|장범준|m|2|love,calm
+처음엔 사랑이란게|버스커 버스커|m|2|love
+비의 랩소디|임재현|m|3|rain,bye
+사랑에 연습이 있었다면|임재현|m|3|bye
+사랑하기 때문에|유재하|m|2|love,old
+가리워진 길|유재하|m|2|calm,old
+그대 내 품에|유재하|m|2|love,old
+별빛 같은 나의 사랑아|임영웅|m|1|love
+모래 알갱이|임영웅|m|1|calm
+다시 만날 수 있을까|임영웅|m|2|bye,up
+막걸리 한잔|영탁|m|2|fun,old
+찐이야|영탁|m|2|fun
+무조건|박상철|m|1|fun,love
+내 나이가 어때서|오승근|m|1|fun
+땡벌|강진|m|1|fun,old
+샤방샤방|박현빈|m|1|fun
+곤드레 만드레|박현빈|m|1|fun
+동반자|태진아|m|1|love,old
+안동역에서|진성|m|1|old,bye
+보릿고개|진성|m|2|old
+홍시|나훈아|m|2|old,calm
+테스형!|나훈아|m|2|old,up
+아름다운 이별|김건모|m|2|bye,old
+핑계|김건모|m|2|fun,old
+잘못된 만남|김건모|m|3|fun,old
+첫인상|김건모|m|2|fun,old
+커플|젝스키스|m|1|love,fun,old
+같은 베개|테이|m|3|bye
+사랑과 우정 사이|피노키오|m|2|old,bye
+내가 너의 곁에 잠시 살았다는 걸|토이|m|2|bye,old
+좋은 사람|토이|m|2|bye
+바람기억|나얼|m|3|bye
+거짓말|god|m|2|bye,old
+어머님께|god|m|1|old,up
+아로하|쿨|m|2|love,old
+여름 이야기|DJ DOC|m|1|fun,old
+런투유|DJ DOC|m|2|fun,old
+캔디|H.O.T.|m|1|fun,old
+한 남자|김종국|m|3|love,old
+사랑스러워|김종국|m|2|love,fun
+제자리걸음|김종국|m|2|bye
+그대라는 사치|한동근|m|3|love,bye
+이 소설의 끝을 다시 써보려 해|한동근|m|3|bye
+내 사람|SG워너비|m|3|love
+라라라|SG워너비|m|2|love
+살다가|SG워너비|m|3|bye
+그대만 있다면|너드커넥션|m|2|love
+I Love You|포지션|m|2|love,old
+내 생에 봄날은|캔|m|3|bye,old
+여름 안에서|듀스|m|1|fun,old
+아름다운 구속|김종서|m|3|love,old
+너에게로 또 다시|변진섭|m|2|love,old
+희망사항|변진섭|m|1|fun,love,old
+홀로 된다는 것|변진섭|m|2|bye,old
+너를 사랑해|한동준|m|1|love,old
+사랑으로|해바라기|m|1|up,old
+사랑을 위하여|김종환|m|1|love,old
+존재의 이유|김종환|m|1|love,old
+비 오는 날의 수채화|강인원·권인하·김현식|m|2|rain,old
+모르시나요|조째즈|m|2|love,bye
+첫눈처럼 너에게 가겠다|에일리|f|3|love
+보여줄게|에일리|f|3|bye,up
+노래가 늘었어|에일리|f|2|bye
+좋은 날|아이유|f|3|love,fun
+Love wins all|아이유|f|2|love
+너랑 나|아이유|f|2|fun
+금요일에 만나요|아이유|f|1|love,fun
+strawberry moon|아이유|f|2|love,fun
+내 손을 잡아|아이유|f|1|love,fun
+아이와 나의 바다|아이유|f|3|up
+나의 사춘기에게|볼빨간사춘기|f|2|calm,up
+우주를 줄게|볼빨간사춘기|f|1|love,fun
+여행|볼빨간사춘기|f|1|fun
+나만 안되는 연애|볼빨간사춘기|f|1|bye,fun
+밤양갱|비비|f|1|fun,love
+시간을 거슬러|린|f|2|bye
+사랑했잖아|린|f|2|bye
+술 한잔해요|지아|f|2|bye
+헤어지는 중입니다|이은미|f|2|bye
+체념|빅마마|f|3|bye
+한숨|이하이|f|1|calm,up
+Rain|박혜경|f|1|rain,fun,old
+꿈에|박정현|f|3|bye,old
+편지할게요|박정현|f|2|love
+행복한 나를|에코|f|2|fun,old
+진달래꽃|마야|f|2|up,old
+화장을 고치고|왁스|f|2|bye,old
+Tell me|원더걸스|f|1|fun
+Nobody|원더걸스|f|1|fun
+Gee|소녀시대|f|1|fun
+다시 만난 세계|소녀시대|f|2|up,fun
+소원을 말해봐|소녀시대|f|1|fun
+Rollin'|브레이브걸스|f|2|fun
+Hype Boy|NewJeans|f|1|fun
+Ditto|NewJeans|f|1|calm
+LOVE DIVE|아이브|f|2|fun
+I AM|아이브|f|2|up,fun
+Next Level|aespa|f|2|fun
+오르트구름|윤하|f|2|up,fun
+혜성|윤하|f|2|love
+비도 오고 그래서|헤이즈|f|2|rain,bye
+저 별|헤이즈|f|2|calm
+시든 꽃에 물을 주듯|HYNN|f|3|bye
+스윗드림|장나라|f|1|love,fun,old
+빙글빙글|나미|f|1|fun,old
+개똥벌레|신형원|f|1|old,calm
+사랑의 미로|최진희|f|2|old,bye
+립스틱 짙게 바르고|임주리|f|2|old
+남행열차|김수희|f|2|fun,old
+짠짜라|장윤정|f|1|fun
+어머나|장윤정|f|1|fun,love
+사랑의 배터리|홍진영|f|1|fun,love
+아모르 파티|김연자|f|1|fun,up
+남이 될 수 있을까|볼빨간사춘기·스무살|d|1|bye
+봄 사랑 벚꽃 말고|HIGH4·아이유|d|1|love,fun
+대낮에 한 이별|박진영·선예|d|1|bye,fun
+애상|쿨|d|2|fun,old
+해변의 여인|쿨|d|1|fun,old
+슬퍼지려 하기 전에|쿨|d|1|fun,bye,old
+칵테일 사랑|마로니에|d|1|fun,love,old
+다정히 내 이름을 부르면|경서예지·전건호|d|1|love`.split('\n').map(l=>{const[t,a,p,v,m]=l.split('|');return{t,a,p,v:+v,m:m.split(',')}});
+let mood=store.get('mood','calm'),part=sex,off=0;const PER=()=>innerHeight<700?4:innerHeight<790?5:6;
 const NEED={m:[0,64,67,70],f:[0,69,72,75]};
 function fit(s){if(!range)return['b',['','편한 노래','보통 높이','높은 노래'][s.v]];if(s.p!=='d'&&s.p!==sex)return['b','내 목소리 키로'];const g=range.hi-NEED[sex][s.v];return g>=1?['a','내 목소리에 편해요']:g>=-2?['b','조금 도전']:['c','낮은 키로 부르기']}
 function drawRc(){$('moods').innerHTML=MOOD.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k===mood}">${n}</button>`).join('');
  $('parts').innerHTML=[['m','남자 노래'],['f','여자 노래'],['d','둘이 부르기']].map(([k,n])=>`<button data-p="${k}" aria-pressed="${k===part}">${n}</button>`).join('');
- const w={a:0,b:1,c:2};let l=DB.filter(s=>s.p===part&&s.m.includes(mood)).sort((x,y)=>w[fit(x)[0]]-w[fit(y)[0]]);const total=l.length,per=innerHeight<720?3:4;if(off>=total)off=0;
- l=l.slice(off,off+per);$('more').hidden=total<=per;
- $('songs').innerHTML=l.length?l.map(s=>{const[c,f]=fit(s),key=s.p!=='d'&&s.p!==sex?(sex==='m'?' 남자키':' 여자키'):c==='c'?' -3키':'';return`<div class="song"><div><b>${esc(s.t)}</b><small>${esc(s.a)}</small> <span class="fit ${c}">${f}</span></div><a class="b p" target="_blank" rel="noopener" href="${yq(`${s.t} ${s.a}${key} 금영노래방`)}">찾기</a></div>`}).join(''):'<p class="card">이 분위기에는 아직 노래가 없어요. 다른 기분을 골라 보세요.</p>';
+ const w={a:0,b:1,c:2};const sd=k=>{let h=new Date().getDate();for(const c of k)h=(h*31+c.charCodeAt(0))%9973;return h};let l=DB.filter(s=>s.p===part&&s.m.includes(mood)).sort((x,y)=>w[fit(x)[0]]-w[fit(y)[0]]||sd(x.t)-sd(y.t));const total=l.length,per=PER();if(off>=total)off=0;
+ l=l.slice(off,off+per);$('more').hidden=total<=per;$('more').textContent=`다른 노래 보기 (${Math.min(off+per,total)}/${total}곡)`;
+ $('songs').innerHTML=l.length?l.map(s=>{const[c,f]=fit(s),key=s.p!=='d'&&s.p!==sex?(sex==='m'?' 남자키':' 여자키'):c==='c'?' -3키':'';return`<div class="song"><div><b>${esc(s.t)}</b><small>${esc(s.a)}</small> <span class="fit ${c}">${f}</span></div><a class="b p" target="_blank" rel="noopener" data-q="${esc(`${s.t} ${s.a}${key}`)}" href="${yq(`${s.t} ${s.a}${key} 금영노래방`)}">찾기</a></div>`}).join(''):'<p class="card">이 분위기에는 아직 노래가 없어요. 다른 기분을 골라 보세요.</p>';
  $('rcNote').textContent=range?'높이는 어림값이에요. 한 번 녹음하면 내 키에 맞는지 알려 줘요.':"'내 목소리'에서 음역을 재면 나에게 편한 노래부터 나와요."}
 $('moods').onclick=e=>{const b=e.target.closest('button');if(b){mood=b.dataset.m;off=0;store.set('mood',mood);drawRc()}};
 $('parts').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.p;off=0;drawRc()}};
-$('more').onclick=()=>{off+=innerHeight<720?3:4;drawRc()};
+$('more').onclick=()=>{off+=PER();drawRc()};
 
 /* ---------- 잘하는 법 ---------- */
 const TIP=[
@@ -372,4 +569,31 @@ if(location.search)history.replaceState(null,'',location.pathname);
 tab('sing');if(sh)pickSong(sh);
 document.fonts?.ready.then(()=>{if(!T.run&&!$('train').hidden)idleEx()});
 window.__sing={detect,notes,analyze,E,DB,nm,base,A,R};
+
+/* ---------- 앱 안에서 찾기 (유튜브 검색 키 · 이 기기에만 저장) ---------- */
+{
+const key=()=>store.get('ytkey',''),dec=t=>new DOMParser().parseFromString(t,'text/html').body.textContent;
+let Q=[];
+async function ytSearch(q){
+ const box=$('found');keyUI();if(!q)return;store.set('lastQ',q);box.innerHTML='<p class="s">찾는 중…</p>';
+ try{const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&videoEmbeddable=true&videoSyndicated=true&regionCode=KR&relevanceLanguage=ko&q='+encodeURIComponent(q+' 노래방 반주')+'&key='+encodeURIComponent(key());
+  const r=await fetch(u),j=await r.json().catch(()=>({}));
+  if(!r.ok){const why=(j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'',msg=(j.error&&j.error.message)||'';box.innerHTML=`<p class="s">${/quota/i.test(why)?'오늘 찾기 횟수를 다 썼어요. 내일 다시 돼요. 지금은 아래 유튜브 단추로 찾아 주세요.':/key|forbidden|referer|blocked/i.test(why+msg)?'검색 키가 맞지 않아요. 검색 연결에서 키를 다시 넣어 주세요.':'지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.'}</p>`;$('qGo').parentNode.hidden=false;return}
+  const bl=store.get('blocked',[]);Q=(j.items||[]).filter(x=>x.id&&x.id.videoId&&!bl.includes(x.id.videoId)&&!/TJ|Ziller|티제이/i.test(x.snippet.channelTitle)).map(x=>({id:x.id.videoId,t:dec(x.snippet.title),c:dec(x.snippet.channelTitle),img:(x.snippet.thumbnails&&x.snippet.thumbnails.default&&x.snippet.thumbnails.default.url)||''}));
+  box.innerHTML=Q.length?Q.map((x,i)=>`<button class="hit" data-i="${i}">${/^https:\/\/i\.ytimg\.com\//.test(x.img)?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<span><b>${esc(x.t)}</b><small>${esc(x.c)}</small></span></button>`).join(''):'<p class="s">찾은 영상이 없어요. 제목을 조금 바꿔 보세요.</p>'}
+ catch{box.innerHTML='<p class="s">인터넷 연결을 확인해 주세요.</p>'}}
+window.__ytSearch=ytSearch;
+$('found').onclick=e=>{const b=e.target.closest('.hit');if(!b)return;const all=Q,i=+b.dataset.i,x=all[i];Q=all.slice(i+1).concat(all.slice(0,i));pickSong(x.id,x.t)};
+$('qFind').onclick=()=>key()?ytSearch($('q').value.trim()):open('dKey');
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&key()){e.preventDefault();e.stopImmediatePropagation();ytSearch($('q').value.trim())}},true);
+window.__next=()=>{const x=Q.shift();if(!x)return false;toast('막힌 영상이라 다음 반주로 바꿨어요.');setTimeout(()=>pickSong(x.id,x.t),50);return true};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href*="youtube.com/results"]');if(!a||!key())return;e.preventDefault();e.stopImmediatePropagation();
+ let q=a.dataset.q;if(!q){try{q=new URL(a.href).searchParams.get('search_query')||''}catch{q=''}q=q.replace(/금영노래방|가사 MR|노래방/g,'').trim()}$('q').value=q;openPick();ytSearch(q)},true);
+function keyUI(){const k=key();$('keyNow').textContent=k?`연결됨 (끝자리 ${k.slice(-4)})`:'아직 연결 안 됨';$('keyDel').hidden=!k;$('pickTip').hidden=!!k;$('qGo').parentNode.hidden=!!k}
+$('keySave').onclick=async()=>{const k=$('keyIn').value.trim();if(!/^[\w-]{30,60}$/.test(k))return toast('키 모양이 아니에요. 다시 복사해 주세요.');
+ try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=id&maxResults=1&type=video&q=test&key='+encodeURIComponent(k));if(r.ok){store.set('ytkey',k);$('keyIn').value='';keyUI();toast('연결됐어요. 이제 여기서 바로 찾아요.');$('dKey').close()}else toast('키가 아직 안 돼요. 웹사이트 제한을 확인하거나 몇 분 뒤 다시 넣어 주세요.')}catch{toast('인터넷 연결을 확인해 주세요.')}};
+$('keyDel').onclick=()=>{store.set('ytkey','');keyUI();toast('검색 연결을 지웠어요.')};
+$('keyOpen').onclick=$('keyOpen2').onclick=()=>{keyUI();open('dKey')};
+keyUI();
+}
 }
