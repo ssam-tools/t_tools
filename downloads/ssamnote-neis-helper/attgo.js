@@ -140,6 +140,27 @@
       if (left.length && o.attHand) chrome.storage.local.set({ attHand: 0 });
       if (left.length >= 2) { clickOnce('좌측출결관리', left[1], 4000); return; }
       if (left.length === 1) { clickOnce('출결관리펼침', left[0], 6000); return; }
+      /* ①-2 접혀 있거나 가려진 왼쪽 메뉴 나무(Cleopatra sidenavigation): 진단(2026-12-18)으로 확인한 구조
+         <a class="cl-folder cl-level-1 cl-sidenavigation-item" data-itemid="002001_AMMIS30062" title="출결관리"> 아래에 같은 이름의 항목(폴더 아님)이 있음.
+         학급담임(<li class="cl-navigationbar-item" data-itemid="002001">)의 번호로 시작하는 나무 안의 것만 씀 → 다른 메뉴의 같은 이름과 헷갈리지 않음.
+         왼쪽 메뉴는 가짜 클릭도 받으므로(이미 확인), 보이지 않아도 항목을 직접 누름 */
+      const navLi = all('li.cl-navigationbar-item').find(li => strip(txt(li)) === '학급담임' || strip(li.textContent) === '학급담임');
+      const pid = navLi && navLi.getAttribute('data-itemid');
+      const inTree = e => !pid || String(e.getAttribute('data-itemid') || '').indexOf(pid + '_') === 0;
+      const folders = all('a.cl-sidenavigation-item.cl-folder[title="출결관리"]').filter(inTree);
+      for (const f of folders) {
+        const box = f.closest('[role=listitem]');
+        let leaf = box && Array.from(box.querySelectorAll('a.cl-sidenavigation-item[title="출결관리"]')).find(e => e !== f && !/cl-folder/.test(cls(e)));
+        if (!leaf) {   // 하위 항목이 나란히(평평하게) 있는 경우: 폴더 바로 뒤부터 다음 같은 단계 폴더 전까지
+          const lv = (cls(f).match(/cl-level-(\d+)/) || [])[1], items = all('a.cl-sidenavigation-item'), i = items.indexOf(f);
+          for (let j = i + 1; j < items.length; j++) { const l2 = (cls(items[j]).match(/cl-level-(\d+)/) || [])[1]; if (lv && l2 && +l2 <= +lv) break; if (items[j].getAttribute('title') === '출결관리' && !/cl-folder/.test(cls(items[j]))) { leaf = items[j]; break; } }
+        }
+        if (leaf) { if (Date.now() - (lastAt['나무출결관리'] || 0) > 4000) { const k2 = nTry['나무출결관리'] = (nTry['나무출결관리'] || 0) + 1; lastAt['나무출결관리'] = Date.now(); lastClick = Date.now(); press(k2 % 2 ? (leaf.querySelector('.cl-text') || leaf) : leaf); dbg("왼쪽 '출결관리' 누름(" + k2 + '회)'); } if ((nTry['나무출결관리'] || 0) < 4) return; }
+        else if (f.getAttribute('aria-expanded') !== 'true') { if (Date.now() - (lastAt['나무펼침'] || 0) > 4000) { lastAt['나무펼침'] = Date.now(); lastClick = Date.now(); press(f.querySelector('.cl-text') || f); dbg("왼쪽 '출결관리' 펼침"); } return; }
+      }
+      /* ①-3 학급담임 메뉴판(navigationbar)의 펼침 목록: 같은 나무 번호를 가진 보이는 '출결관리' */
+      const pop = all('[data-itemid]').filter(e => vis(e) && inTree(e) && !/sidenavigation/.test(cls(e)) && (e.getAttribute('title') === '출결관리' || strip(txt(e)) === '출결관리'))[0];
+      if (pop) { clickOnce('메뉴판출결관리', pop.querySelector('.cl-text') || pop, 4000); return; }
       /* ② 메뉴판 → 학적 칸의 '출결관리' ('기본학적관리' 바로 뒤의 것 — 교육활동신청관리 아래 같은 이름과 헷갈리지 않게)
          한 번 시도 = 학급담임에 마우스 올리기 → 메뉴판이 열리면 출결관리에 올린 뒤 누르기 → 안 열리면 숨은 링크를 직접 누르기.
          4번 해도 안 넘어가면 더 누르지 않고 '출결관리만 직접 눌러 주세요'로 바꿈 (선생님이 누르면 그다음부터 다시 자동) */
