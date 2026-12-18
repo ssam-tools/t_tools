@@ -142,19 +142,24 @@
       if (left.length === 1) { clickOnce('출결관리펼침', left[0], 6000); return; }
       /* ② 메뉴판 → 학적 칸의 '출결관리' ('기본학적관리' 바로 뒤의 것 — 교육활동신청관리 아래 같은 이름과 헷갈리지 않게)
          한 번 시도 = 학급담임에 마우스 올리기 → 메뉴판이 열리면 출결관리에 올린 뒤 누르기 → 안 열리면 숨은 링크를 직접 누르기.
-         3번 해도 안 넘어가면 더 누르지 않고 '출결관리만 직접 눌러 주세요'로 바꿈 (선생님이 누르면 그다음부터 다시 자동) */
+         4번 해도 안 넘어가면 더 누르지 않고 '출결관리만 직접 눌러 주세요'로 바꿈 (선생님이 누르면 그다음부터 다시 자동) */
       const nav = byName('학급담임', r => r.top < 100)[0];
       const findHit = () => { for (const base of lf('기본학적관리').filter(inMega)) { let c = base.parentElement, h = null; for (let n = 0; c && n < 5 && !h; n++, c = c.parentElement) h = lf('출결관리').find(e => c.contains(e) && e !== base && (base.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(base)); if (h) return h; } return null; };
-      if ((nTry['출결관리'] || 0) >= 3) { const h = findHit(); if (h && !o.attDiag) chrome.storage.local.set({ attDiag: attDiag(h) }); chrome.storage.local.set({ attHand: 1 }); return; }
+      if ((nTry['출결관리'] || 0) >= 4) { const h = findHit(); if (h && !o.attDiag) chrome.storage.local.set({ attDiag: attDiag(h) }); chrome.storage.local.set({ attHand: 1 }); return; }
       if (Date.now() - (lastAt['출결관리'] || 0) < 5000) return;
       lastAt['출결관리'] = Date.now(); lastClick = Date.now(); const k = nTry['출결관리'] = (nTry['출결관리'] || 0) + 1;
       if (nav) { hover(nav); await sleep(700); }
       let hit = findHit();
       if (!hit && nav && k >= 2) { press(nav); await sleep(800); hit = findHit(); }   // 올리기로 안 열리면 학급담임을 한 번 눌러 봄
       if (!hit) { dbg('메뉴판에서 출결관리를 못 찾음(' + k + '회)'); return; }
-      if (vis(hit)) { hover(hit); await sleep(150); press(hit); dbg("'출결관리' 누름(" + k + '회 · 보이는 메뉴)'); }
-      else { clickHidden('출결관리', hit); nTry['출결관리'] = k; dbg("'출결관리' 누름(" + k + '회 · 숨은 링크)'); }
-      if (k >= 2) { const a2 = hit.closest('a'); if (a2) try { a2.click(); } catch (e) {} }
+      if (k === 1) {   // 1회: 이 공간에서 마우스처럼
+        if (vis(hit)) hover(hit); press(hit);   // 안쪽 글자 칸을 누르면 링크까지 올라감 (두 번 누르지 않게 한 곳만)
+        nTry['출결관리'] = k; dbg("'출결관리' 누름(1회)");
+      } else {   // 2회부터: 페이지 쪽(mainclick.js)에서 누름 — javascript: 링크·페이지 스크립트 메뉴용. 2·4회는 링크 누르기, 3회는 jQuery 방식
+        if (vis(hit)) hover(hit);
+        hit.setAttribute('data-ssn-go', '1'); window.postMessage({ src: 'ssn-main', act: 'click', mode: k === 3 ? 'jq' : 'a' }, '*');
+        dbg("'출결관리' 누름(" + k + '회 · 페이지 쪽)');
+      }
     } finally { busy = false; }
   }
 

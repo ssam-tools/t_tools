@@ -290,6 +290,7 @@
     chrome.storage.local.get('results', o => { const R = o.results || {}; R[P.date] = res; chrome.storage.local.set({ results: R }); });
     if (!fail.length) chrome.storage.local.remove('put');   // 다 넣으면 보낸 자료를 지움
     box.insertAdjacentHTML('beforeend', `<p class="${fail.length ? 'w' : 'ok'}">${ok.length}건 넣었어요${fail.length ? ` · ${fail.length}건은 직접 확인해 주세요` : ''}. 노란 칸을 확인하고 나이스 [저장]을 눌러 주세요.</p>`);
+    if (!fail.length) setTimeout(() => { if (box) close(); }, 2000);   // 모두 들어가면 🦉 창을 2초 뒤 닫음 (하나라도 안 됐으면 열어 둠)
   }
   function paint(log) { log.forEach(([no, m]) => { const tr = box && box.querySelector(`tr[data-no="${no}"]`); if (tr && !tr.querySelector('.st')) tr.insertAdjacentHTML('beforeend', `<td class="st ${/넣음/.test(m) ? 'ok' : 'w'}">${esc(m)}</td>`); }); }
   /* 자세한 점검 (0.1.1): 이름표 글자 옆 칸의 모양, 번호 칸·교시 칸의 모양. 학생 이름·번호·사유 글자는 넣지 않음 */
