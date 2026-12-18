@@ -12,6 +12,8 @@
   const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const cls = el => String(el && el.className && el.className.baseVal != null ? el.className.baseVal : (el && el.className) || '');
+  /* 열린 그림자 영역(shadow root) 안까지 찾기 — 왼쪽 메뉴가 그 안에 있을 수 있어서 */
+  const allDeep = (sel, root) => { const out = []; const walk = r => { out.push(...r.querySelectorAll(sel)); r.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); }); }; walk(root || document); return out; };
   /* 같은 종류 부품 안쪽 조각(단추·아이콘·안쪽 칸)은 빼고 바깥 부품만 */
   const tops = (sel, root) => all(sel, root).filter(e => !/button|spin|item|popup|icon/.test(cls(e)) && !(e.parentElement && e.parentElement.closest(sel)));
   const clean = s => String(s == null ? '' : s).replace(/^[*\s]*(필수입력)?[*\s]*/, '').trim();
@@ -79,7 +81,7 @@
     },
     /* 왼쪽 메뉴 글자('복무'·'개인출장관리') — 화면 왼쪽(320px 안)에 있는 것만 */
     menuItem(name) {
-      return all('a,li,span,div,button').filter(e => vis(e) && e.children.length <= 1 && txt(e) === name && e.getBoundingClientRect().left < 320 && e.getBoundingClientRect().top > 60)
+      return allDeep('a,li,span,div,button').filter(e => vis(e) && e.children.length <= 1 && txt(e) === name && e.getBoundingClientRect().left < 320 && e.getBoundingClientRect().top > 60)
         .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
     },
     checked(c) { if (!c) return false; return /checked|selected/.test(cls(c)) || !!(c.querySelector && (c.querySelector('input:checked') || c.querySelector('[class*="cl-checked"]'))) || c.getAttribute('aria-checked') === 'true'; }
@@ -162,8 +164,11 @@
   function diag() {
     const sh = e => { const r = e.getBoundingClientRect(); return e.tagName.toLowerCase() + '.' + cls(e).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 50) + ' ch' + e.children.length + ' ' + (vis(e) ? 'V' : 'h') + ' [' + [r.left, r.top, r.width, r.height].map(Math.round).join(',') + ']' + (e.getAttribute('aria-expanded') ? ' exp=' + e.getAttribute('aria-expanded') : '') + (e.getAttribute('role') ? ' role=' + e.getAttribute('role') : ''); };
     const out = ['프레임: ' + (window.top === window ? '최상위' : 'iframe') + ' ' + location.pathname.slice(0, 40)];
+    out.push('iframe들: ' + (Array.from(document.querySelectorAll('iframe,frame')).slice(0, 8).map(f => { let same = 'cross'; try { same = f.contentDocument ? 'same' : 'cross'; } catch (e) {} const r = f.getBoundingClientRect(); return (f.getAttribute('src') || '(src없음)').split('?')[0].slice(0, 50) + ' ' + same + ' [' + [r.left, r.top, r.width, r.height].map(Math.round).join(',') + ']'; }).join(' | ') || '없음'));
+    out.push('그림자영역 ' + all('*').filter(e => e.shadowRoot).length + '곳 · canvas ' + document.querySelectorAll('canvas').length + '개');
+    ['승인사항', '권한관리', '복무', '인사', '급여'].forEach(n => out.push('글자 ' + n + ': 보통 ' + all('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length + ' · 그림자 포함 ' + allDeep('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length));
     ['복무', '개인출장관리', '신청'].forEach(n => {
-      const L = all('*').filter(e => txt(e) === n).sort((x, y) => x.getBoundingClientRect().width * x.getBoundingClientRect().height - y.getBoundingClientRect().width * y.getBoundingClientRect().height).slice(0, 4);
+      const L = allDeep('*').filter(e => txt(e) === n).sort((x, y) => x.getBoundingClientRect().width * x.getBoundingClientRect().height - y.getBoundingClientRect().width * y.getBoundingClientRect().height).slice(0, 4);
       out.push(n + ': ' + (L.length ? L.map(e => sh(e) + ' ← ' + (e.parentElement ? sh(e.parentElement) : '')).join(' | ') : '없음') + ' · 포함 ' + all('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length + '곳');
     });
     return out.join('\n');
@@ -201,7 +206,7 @@
     goBusy = true;
     try {
       if (FIND.dialog()) { chrome.storage.local.remove('tripGo'); mount(); await new Promise(r => open(true, r)); return; }
-      if (g.t + 12000 < Date.now() && !diagSent && (FIND.menuItem('복무') || FIND.menuItem('개인출장관리') || FIND.listScreen())) { diagSent = 1; chrome.storage.local.set({ tripDiag: (o.tripDiag || '') + '\n' + diag() }); }
+      if (g.t + 12000 < Date.now() && !diagSent && (window.top === window || FIND.menuItem('복무') || FIND.menuItem('개인출장관리') || FIND.listScreen())) { diagSent = 1; chrome.storage.local.set({ tripDiag: (o.tripDiag || '') + '\n' + diag() }); }
       if (Date.now() - lastClick < 2500) return;
       if (FIND.listScreen()) { clickName('신청', FIND.newBtn()); return; }
       const mi = FIND.menuItem('개인출장관리'); if (mi) { clickName('개인출장관리', mi); return; }
