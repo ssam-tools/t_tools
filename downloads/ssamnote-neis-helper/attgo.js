@@ -32,8 +32,8 @@
     return all('[role=menuitem],a,li,span,div,button,td,p,em,b,strong').filter(e => {
       if (!vis(e)) return false; const r = e.getBoundingClientRect(); if (!where(r)) return false;
       return e.getAttribute('title') === name || (e.children.length <= 3 && strip(txt(e)) === name);
-    }).map(e => (e.getAttribute('role') === 'menuitem' || e.tagName === 'A') ? e : (e.closest('[role=menuitem],a') || e))
-      .filter((e, i, a) => a.indexOf(e) === i).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    }).filter((e, i, a) => a.indexOf(e) === i && !a.some(o => o !== e && e.contains(o) && (o.getAttribute('title') === name || strip(txt(o)) === name)))   // 같은 이름이 겹치면 가장 안쪽 것
+      .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
   }
   /* 출결 입력 화면 도착: '일일출결관리' 머리와 [출결마감] 단추가 보임 */
   const reached = () => { const t = document.body ? txt(document.body) : ''; return /일일출결관리/.test(t) && /출결마감/.test(t) && !!dateField(); };
@@ -72,9 +72,12 @@
     await typeKeys(i, digits(v)); return ok();
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
+  const nTry = {};
   function clickOnce(name, el, gap) {
     if (Date.now() - (lastAt[name] || 0) < gap) return false;
-    lastAt[name] = Date.now(); lastClick = Date.now(); press(clickable(el)); dbg("'" + name + "' 누름"); return true;
+    const chain = [el, el.closest('a,[role=menuitem],button'), el.parentElement, el.parentElement && el.parentElement.parentElement].filter((e, i, a) => e && a.indexOf(e) === i);
+    const k = nTry[name] = (nTry[name] || 0) + 1;   // 눌리는 칸이 어디인지 몰라서 눌러 볼 때마다 한 겹씩 바꿈
+    lastAt[name] = Date.now(); lastClick = Date.now(); press(chain[(k - 1) % chain.length]); dbg("'" + name + "' 누름(" + k + '회)'); return true;
   }
 
   async function tick() {
@@ -94,10 +97,13 @@
           return;
         }
         if (!st.inq) { const b = inquiryBtn(); if (b) { st.inq = Date.now(); lastClick = Date.now(); press(b); dbg('[조회] 누름'); } return; }
-        if (Date.now() - st.inq > 2200) {   // 조회 결과가 뜰 시간을 준 뒤 🦉 출결 넣기 창을 엶 (넣기는 선생님이 누름)
+        if (Date.now() - st.inq > 2200 && (all('[role=row]').length > 3 || Date.now() - st.inq > 9000)) {   // 조회 결과가 뜰 시간을 준 뒤 🦉 출결 넣기 창을 엶 (넣기는 선생님이 누름)
           const nb = document.getElementById('ssnBtn');
-          if (nb && !document.getElementById('ssnBox')) { nb.click(); }
-          chrome.storage.local.remove('attGo'); dbg('');
+          if (nb && !document.getElementById('ssnBox')) { nb.click(); await sleep(400); }
+          const go = document.querySelector('#ssnBox [data-a=go]');   // 🦉 창의 [넣기] — 선생님 대신 눌러 줌 (저장·출결마감은 누르지 않음)
+          if (go && !go.disabled) { go.click(); chrome.storage.local.remove('attGo'); dbg(''); }
+          else if (go) { dbg('넣기 창의 경고를 확인해 주세요'); chrome.storage.local.remove('attGo'); }
+          else if (Date.now() - st.inq > 15000) { chrome.storage.local.remove('attGo'); dbg(''); }
         }
         return;
       }
