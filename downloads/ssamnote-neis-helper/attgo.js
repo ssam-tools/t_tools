@@ -77,6 +77,7 @@
     await typeKeys(i, digits(v)); return ok();
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
+  const key0 = () => { const o = { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }; document.dispatchEvent(new KeyboardEvent('keydown', o)); document.dispatchEvent(new KeyboardEvent('keyup', o)); };   // 열린 달력 닫기
   /* 날짜 칸 오른쪽(120px 안, 같은 줄)의 단추 두 개 = [−][+] — 왼쪽 것이 하루 앞, 오른쪽 것이 하루 뒤 */
   function stepBtns(dc) {
     const r = dc.getBoundingClientRect(), cy = r.top + r.height / 2;
@@ -86,18 +87,54 @@
   }
   /* 주말·공휴일을 지나갈 때 뜨는 나이스 [알림] '…에 해당하는 시간표를 확인 하세요'만 [확인]으로 닫음 (다른 알림은 건드리지 않음) */
   async function closeTTNotice(wait) {
-    let closed = 0;
-    for (let t = 0; t <= (wait || 0); t += 150) {
-      const D = all('[class*="cl-dialog"]').filter(e => vis(e) && /알림/.test(txt(e)) && /시간표를\s*확인/.test(txt(e)))
-        .sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0];
-      if (D) {
-        const ok = all('button,[role=button],[class*="cl-button"],div,span,a', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '확인')[0];
-        if (!ok) return closed;
-        press(clickable(ok)); closed++; await sleep(300); if (closed >= 5) return closed; t = 0; continue;
+    /* 알림 창의 모양(class)과 상관없이: '시간표를 확인' 글이 보이는 곳에서 위로 올라가며 [확인] 단추를 찾아 누름 */
+    const find = () => {
+      const msg = all('div,span,p,td,li,pre').filter(e => vis(e) && e.children.length <= 3 && /시간표를\s*확인/.test(txt(e)) && txt(e).length < 200)[0];
+      if (!msg) return null;
+      for (let c = msg.parentElement, n = 0; c && n < 10; c = c.parentElement, n++) {
+        const ok = all('button,[role=button],[class*="cl-button"],a,div,span', c).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '확인')[0];
+        if (ok) return clickable(ok);
       }
+      return null;
+    };
+    let closed = 0;
+    for (let t = 0; t <= (wait || 0) && closed < 5; t += 150) {
+      const ok = find();
+      if (ok) { press(ok); closed++; await sleep(250); t = -150; continue; }
       if (t < (wait || 0)) await sleep(150);
     }
     return closed;
+  }
+  /* 달력에서 그날을 한 번에 누르기 — 하루씩 넘기면 지나가는 주말·공휴일마다 알림이 떠서 느리고 막힘 */
+  async function pickByCalendar(dc, inp, want) {
+    const w = dayNo(want); if (w == null) return false;
+    const btn = dc.querySelector('[class*="dateinput-button"]'); if (!btn) return false;
+    const [wy, wm, wd] = [+want.slice(0, 4), +want.slice(5, 7), +want.slice(8, 10)];
+    press(btn); await sleep(350);
+    const r0 = dc.getBoundingClientRect();
+    for (let step = 0; step < 14; step++) {
+      const mon = all('div,span,td,th,b,strong').filter(e => vis(e) && e.children.length <= 2 && /^(\d{4}\D{0,3})?\s*\d{1,2}\s*월$/.test(txt(e)) && Math.abs(e.getBoundingClientRect().left - r0.left) < 400 && e.getBoundingClientRect().top > r0.top - 300)[0];
+      if (!mon) return false;
+      let pop = mon.parentElement; for (let n = 0; pop && n < 8; n++, pop = pop.parentElement) if (all('*', pop).filter(e => e.children.length === 0 && /^\d{1,2}$/.test(txt(e))).length >= 28) break;
+      if (!pop) return false;
+      { const pr = pop.getBoundingClientRect(); if (pop.contains(dc) || pr.width > 460 || pr.height > 460 || pr.width < 120) return false; }   // 달력 팝업만 (출결 표·학생 번호를 잘못 누르지 않게)
+      const ym = (txt(pop).match(/(\d{4})\D{0,3}\s*(\d{1,2})\s*월/) || []); if (!ym[1]) return false;
+      const diff = (wy * 12 + wm) - (+ym[1] * 12 + +ym[2]);
+      if (diff !== 0) {   // 달 넘기기: 달 이름과 같은 줄의 왼쪽(이전)·오른쪽(다음) 작은 단추
+        const mr = mon.getBoundingClientRect(), cy = mr.top + mr.height / 2;
+        const arrows = all('*', pop).filter(e => vis(e) && e !== mon && !mon.contains(e) && !e.contains(mon) && Math.abs(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2 - cy) < 12 && e.getBoundingClientRect().width < 40 && !/\d/.test(txt(e)))
+          .filter((e, i, a) => !a.some(o => o !== e && e.contains(o)));
+        const ar = diff < 0 ? arrows.filter(e => e.getBoundingClientRect().right <= mr.left).sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left)[0]
+                            : arrows.filter(e => e.getBoundingClientRect().left >= mr.right).sort((x, y) => y.getBoundingClientRect().left - x.getBoundingClientRect().left)[0];
+        if (!ar) return false; press(ar); await sleep(300); continue;
+      }
+      const cells = all('*', pop).filter(e => e.children.length === 0 && vis(e) && /^\d{1,2}$/.test(txt(e)));
+      const i1 = cells.findIndex(e => txt(e) === '1'), cell = i1 >= 0 ? cells[i1 + wd - 1] : null;
+      if (!cell || +txt(cell) !== wd) return false;
+      press(cell); await sleep(350); await closeTTNotice(500);
+      return dayNo(inp.value) === w;
+    }
+    return false;
   }
   const dayNo = s => { const d = digits(s); if (d.length < 8) return null; return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 86400000; };
   async function stepDate(dc, inp, want) {
@@ -155,7 +192,8 @@
           if (st.dateTry < 3) {
             st.dateTry++; lastClick = Date.now();
             /* 1순위: 일자 칸 오른쪽의 [−][+] 단추로 하루씩 맞춤 (글자로 치면 나이스 날짜 칸이 숫자를 빠뜨리는 일이 있었음: 12-17 → 12.07) */
-            const stepped = await stepDate(dc, inp, P.date);
+            let stepped = await pickByCalendar(dc, inp, P.date);   // 1순위: 달력에서 한 번에
+            if (!stepped) { key0(); stepped = await stepDate(dc, inp, P.date); }   // 2순위: [−][+] 하루씩
             if (!stepped) await setDate(dc, P.date.replace(/-/g, '.'));
             dbg('일자 맞추는 중(' + st.dateTry + ')');
           }
