@@ -49,7 +49,7 @@ p{margin:0}
 #tv{position:relative;aspect-ratio:16/9;max-height:40dvh;background:#12040a;border-radius:16px;overflow:hidden;flex:none;width:100%}
 #tv iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
 #tvEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;background:#12040a}
-#tvEmpty h2{font-size:24px}
+#tvEmpty h2,#tvBlk h2{font-size:24px}#tvBlk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px;background:#12040a}
 #now{display:flex;align-items:center;gap:8px;flex:none}
 #now b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .remo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
@@ -125,7 +125,8 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
 </header>
 <main>
 <section id="sing">
- <div id="tv"><div id="yt"></div><div id="tvEmpty"><h2>무슨 노래 부를까요?</h2><button class="p" id="pick0">노래 고르기</button><small>노래 없이 녹음만 해도 돼요</small></div></div>
+ <div id="tv"><div id="yt"></div><div id="tvEmpty"><h2>무슨 노래 부를까요?</h2><button class="p" id="pick0">노래 고르기</button><small>노래 없이 녹음만 해도 돼요</small></div>
+  <div id="tvBlk" hidden><h2>이 영상은 여기서 못 틀어요</h2><small><span id="blkQ"></span> 다른 반주로 찾아볼까요?</small><div class="row" style="width:100%;max-width:420px"><a class="b p" id="blk1" target="_blank" rel="noopener">금영 반주</a><a class="b" id="blk2" target="_blank" rel="noopener">가사 MR</a></div></div></div>
  <div id="now"><b id="title">고른 노래가 없어요</b><button id="pick">노래 바꾸기</button></div>
  <div class="stage"><canvas id="live"></canvas><div class="msg"><b id="note">내 음높이</b><span id="noteSub">녹음을 누르면 여기에 보여요</span></div></div>
  <div class="remo">
@@ -176,7 +177,9 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
 
 <dialog id="dPick"><div>
  <header><h2>노래 고르기</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
- <div class="row"><input id="q" aria-label="노래 제목" placeholder="노래 제목, 가수" enterkeyhint="search" style="flex:2"><a class="b p" id="qGo" target="_blank" rel="noopener">유튜브에서 찾기</a></div>
+ <div class="row"><input id="q" aria-label="노래 제목" placeholder="노래 제목, 가수" enterkeyhint="search" style="flex:2"></div>
+ <div class="row"><a class="b p" id="qGo" target="_blank" rel="noopener">금영 반주 찾기</a><a class="b" id="qGo2" target="_blank" rel="noopener">가사 MR 찾기</a></div>
+ <small>TJ노래방 영상은 다른 사이트에서 막혀 있어요. 금영이나 가사 MR 영상을 고르세요.</small>
  <small>영상에서 [공유] → [링크 복사]를 누르고 돌아와 붙여 넣으세요.</small>
  <div class="row"><input id="url" aria-label="유튜브 주소" placeholder="유튜브 주소" style="flex:2" inputmode="url"><button id="paste" class="p">붙여넣기</button></div>
  <div id="saved" style="display:flex;flex-direction:column;gap:8px"></div>

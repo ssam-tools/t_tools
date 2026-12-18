@@ -73,12 +73,13 @@ function loadYT(id){pend=id;if(yt){if(ready)yt.cueVideoById(id);return}
  yt={};const mk=()=>{yt=new YT.Player('yt',{videoId:pend,playerVars:{playsinline:1,rel:0},events:{
   onReady(){ready=true;if(pend!==id)yt.cueVideoById(pend);name()},
   onStateChange(e){state=e.data;if(e.data===1){name();if(rate!==1)yt.setPlaybackRate(rate)}paintPlay();if(e.data===0&&R.on&&R.v)stopRec()},
-  onError(e){$('title').textContent=EM[e.data]||'영상을 열지 못했어요. 다른 영상을 골라 주세요.';toast($('title').textContent)}}})};
+  onError(e){const blk=[101,150,152].includes(e.data);$('title').textContent=blk?'이 영상은 막혀 있어요':EM[e.data]||'영상을 열지 못했어요.';if(blk&&cur){store.set('songs',songs().filter(x=>x.id!==cur.id));const b=store.get('blocked',[]);b.unshift(cur.id);store.set('blocked',b.slice(0,200))}
+  if(blk){const q=(cur&&!/불러오는|막혀/.test(cur.t)?cur.t.replace(/[\[(【].*?[\])】]|TJ|노래방|Karaoke/gi,' ').trim():'')||store.get('lastQ','');$('blkQ').textContent=q?`'${q}'`:'이 노래';$('blk1').href=yq(q+' 금영노래방');$('blk2').href=yq(q+' 가사 MR');$('tvBlk').hidden=false;went=true}else toast($('title').textContent)}}})};
  if(window.YT?.Player)mk();else{window.onYouTubeIframeAPIReady=mk;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{yt=null;s.remove();toast('유튜브에 연결하지 못했어요. 인터넷을 확인해 주세요.')};document.head.append(s)}}
 function name(){const d=yt.getVideoData?.();if(d?.title&&cur&&d.video_id===cur.id){cur.t=d.title;$('title').textContent=d.title;const s=songs(),i=s.findIndex(x=>x.id===cur.id);if(i>=0&&s[i].t!==d.title){s[i].t=d.title;store.set('songs',s)}}}
 function pickSong(id,t){if(R.on){toast('녹음을 먼저 마쳐 주세요.');return}
  cur={id,t:t||'노래를 불러오는 중'};const s=songs().filter(x=>x.id!==id);s.unshift({id,t:t||'이름 불러오는 중'});store.set('songs',s.slice(0,30));
- $('tvEmpty').hidden=true;$('title').textContent=cur.t;setLoop(0);loadYT(id);if($('dPick').open)$('dPick').close();tab('sing')}
+ $('tvEmpty').hidden=true;$('tvBlk').hidden=true;$('title').textContent=cur.t;setLoop(0);loadYT(id);if($('dPick').open)$('dPick').close();tab('sing')}
 function addUrl(s){const id=vid(s);if(!id){toast('유튜브 영상 주소가 아니에요.');return}$('url').value='';pickSong(id)}
 function setLoop(n){loop=n;const b=$('loop');b.classList.toggle('on',n>0);b.lastElementChild.textContent=['구간 시작','구간 끝','반복 풀기'][n]}
 const paintPlay=()=>{const p=state===1;$('play').innerHTML=svg(p?'pause':'play')+`<span>${p?'멈춤':'재생'}</span>`};
@@ -93,7 +94,7 @@ $('echo').onclick=()=>{echo=(echo+1)%3;store.set('echo',echo);setEcho()};
 /* ---------- 노래 고르기 ---------- */
 const yq=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 let went=false;
-function setQ(){const v=$('q').value.trim();$('qGo').href=yq((v||'인기곡')+' 노래방')}
+function setQ(){const v=$('q').value.trim()||'인기곡';store.set('lastQ',v);$('qGo').href=yq(v+' 금영노래방');$('qGo2').href=yq(v+' 가사 MR')}
 $('q').oninput=setQ;$('q').onkeydown=e=>{if(e.key==='Enter'){setQ();$('qGo').click()}};
 document.addEventListener('click',e=>{if(e.target.closest('a[href*="youtube.com/results"]'))went=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(T.run)T.run=0;if(V.run)V.run=0}else if(went){went=false;openPick()}});
@@ -142,7 +143,7 @@ function analyze(pts){const n=notes(pts);if(n.length<3)return null;const T0=n.re
  return{score:Math.round(clamp(40+clear*.28+steady*.22+breath*.1,0,100)),clear:Math.round(clear),steady:Math.round(steady),long,hi,lo,strain:low.length>2&&q(top)>q(low)+.18}}
 function advise(r){const a=r.an;if(r.mode==='spk'&&r.vid)return'스피커로 불러서 반주가 함께 녹음됐어요. 이어폰을 끼고 부르면 점수와 조언이 나와요.';if(!a)return'목소리가 거의 잡히지 않았어요. 휴대폰을 조금 더 가까이 두고 불러 보세요.';
  const s=[`가장 높은 음 ${nm(a.hi)}, 가장 낮은 음 ${nm(a.lo)}.`];
- if(range&&a.hi>range.hi-1||a.strain)s.push(`높은 곳에서 힘들었어요. <a href="${yq(r.title.replace(/[\[(【].*?[\])】]/g,' ').slice(0,60)+' -3키 노래방')}" target="_blank" rel="noopener" style="color:var(--acc)">낮은 키 반주 찾기</a>`);
+ if(range&&a.hi>range.hi-1||a.strain)s.push(`높은 곳에서 힘들었어요. <a href="${yq(r.title.replace(/[\[(【].*?[\])】]/g,' ').slice(0,60)+' -3키 금영노래방')}" target="_blank" rel="noopener" style="color:var(--acc)">낮은 키 반주 찾기</a>`);
  else if(range&&a.hi<range.hi-5)s.push('높은 음에 여유가 있어요. 조금 더 높은 노래도 해 볼 만해요.');
  if(a.clear<60)s.push("음이 음 사이에 걸쳐요. '한 음 길게'를 먼저 해 보세요.");else if(a.steady<60)s.push("긴 음이 흔들려요. '숨 길게'가 도움이 돼요.");else if(a.long<1.5)s.push('구절 끝을 조금 더 길게 끌어 보세요.');else if(s.length<2)s.push('음이 또렷하고 안정적이에요.');return s.join(' ')}
 
@@ -335,7 +336,7 @@ function drawRc(){$('moods').innerHTML=MOOD.map(([k,n])=>`<button data-m="${k}" 
  $('parts').innerHTML=[['m','남자 노래'],['f','여자 노래'],['d','둘이 부르기']].map(([k,n])=>`<button data-p="${k}" aria-pressed="${k===part}">${n}</button>`).join('');
  const w={a:0,b:1,c:2};let l=DB.filter(s=>s.p===part&&s.m.includes(mood)).sort((x,y)=>w[fit(x)[0]]-w[fit(y)[0]]);const total=l.length,per=innerHeight<720?3:4;if(off>=total)off=0;
  l=l.slice(off,off+per);$('more').hidden=total<=per;
- $('songs').innerHTML=l.length?l.map(s=>{const[c,f]=fit(s),key=s.p!=='d'&&s.p!==sex?(sex==='m'?' 남자키':' 여자키'):c==='c'?' -3키':'';return`<div class="song"><div><b>${esc(s.t)}</b><small>${esc(s.a)}</small> <span class="fit ${c}">${f}</span></div><a class="b p" target="_blank" rel="noopener" href="${yq(`${s.t} ${s.a}${key} 노래방`)}">찾기</a></div>`}).join(''):'<p class="card">이 분위기에는 아직 노래가 없어요. 다른 기분을 골라 보세요.</p>';
+ $('songs').innerHTML=l.length?l.map(s=>{const[c,f]=fit(s),key=s.p!=='d'&&s.p!==sex?(sex==='m'?' 남자키':' 여자키'):c==='c'?' -3키':'';return`<div class="song"><div><b>${esc(s.t)}</b><small>${esc(s.a)}</small> <span class="fit ${c}">${f}</span></div><a class="b p" target="_blank" rel="noopener" href="${yq(`${s.t} ${s.a}${key} 금영노래방`)}">찾기</a></div>`}).join(''):'<p class="card">이 분위기에는 아직 노래가 없어요. 다른 기분을 골라 보세요.</p>';
  $('rcNote').textContent=range?'높이는 어림값이에요. 한 번 녹음하면 내 키에 맞는지 알려 줘요.':"'내 목소리'에서 음역을 재면 나에게 편한 노래부터 나와요."}
 $('moods').onclick=e=>{const b=e.target.closest('button');if(b){mood=b.dataset.m;off=0;store.set('mood',mood);drawRc()}};
 $('parts').onclick=e=>{const b=e.target.closest('button');if(b){part=b.dataset.p;off=0;drawRc()}};
