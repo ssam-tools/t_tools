@@ -279,10 +279,17 @@
     const D = FIND.dialog(); if (!D) return log('출장신청 창을 찾지 못했어요');
     try {
       { const ti = FIND.input(FIND.ctl('연락처', D, '[class*="cl-inputbox"],input')); if (ti && !/\d{7}/.test(String(ti.value).replace(/\D/g, ''))) return log('연락처 칸이 비어 있어요 — 연락처를 적은 뒤 다시 [승인요청 → 결재선]을 눌러 주세요'); }
-      const b = btnIn(D, '승인요청'); if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
-      press(clickable(b));
+      const hit = e => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e.contains(t) || t.contains(e)); };
+      const cand = all('button,[role=button],[class*="cl-button"],div,span,a', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '승인요청' && hit(e));
+      const b = cand.length ? (cand[0].closest('[role=button],button,[class*="cl-button"]') || cand[0]) : btnIn(D, '승인요청');
+      if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       let A = null, note = '';
-      for (let t = 0; t < 8000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
+      /* 누르는 곳을 바꿔 가며 최대 3번: 단추 → 안쪽 글자 링크 → 글자 칸 (한 번 눌러 창이 뜨면 거기서 멈춤) */
+      const tries = [() => press(b), () => { const a = b.querySelector('a') || b; a.click(); }, () => press(b.querySelector('.cl-text') || b)];
+      for (let k = 0; k < tries.length && !A && !note; k++) {
+        tries[k]();
+        for (let t = 0; t < 5000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
+      }
       if (note) return log('나이스 알림: ' + note + ' — 칸을 확인하고 다시 눌러 주세요');
       if (!A) {   // 열린 창 머리글자만 알려 줌(값은 읽지 않음)
         const heads = all('[class*="cl-dialog"]').filter(vis).map(e => txt(e).slice(0, 25)).filter(Boolean).slice(0, 4).join(' | ');
