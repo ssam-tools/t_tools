@@ -104,7 +104,7 @@
   var KINDS = {in: "국내(관내)", out: "국내(관외)", train: "연수", abroad: "국외"};
   var S = TT.store.get(KEY, null) || {};
   var F = {kind: S.kind || "in", from: S.from || ymd(new Date()), to: S.to || S.from || ymd(new Date()), t1: S.t1 || "08:30", t2: S.t2 || "16:30",
-           place: S.place || "", purpose: S.purpose || "", move: S.move || "", tel: S.tel || "", car: !!S.car, nofee: !!S.nofee};
+           place: S.place || "", purpose: S.purpose || "", move: S.move || "", tel: S.tel || (function(){ try{ return localStorage.getItem("tt_mytel_v1") || ""; }catch(e){ return ""; } })(), car: !!S.car, nofee: !!S.nofee};
   var EXT = null;
 
   function opts(sel, from, to, step, val){ var h = ""; for(var i = from; i <= to; i += step) h += '<option value="' + pad(i) + '"' + (pad(i) === val ? " selected" : "") + ">" + pad(i) + "</option>"; sel.innerHTML = h; }
@@ -117,7 +117,7 @@
   function read(){
     F.from = $("from").value; F.to = $("to").value; if(F.to && F.from && F.to < F.from){ F.to = F.from; $("to").value = F.to; }
     F.t1 = $("h1").value + ":" + $("m1").value; F.t2 = $("h2").value + ":" + $("m2").value;
-    F.place = $("place").value.trim(); F.purpose = $("purpose").value.trim(); F.move = $("move").value.trim(); F.tel = $("tel").value.replace(/[^0-9-]/g, "").slice(0, 14); F.car = $("car").checked; F.nofee = $("nofee").checked; save();
+    F.place = $("place").value.trim(); F.purpose = $("purpose").value.trim(); F.move = $("move").value.trim(); F.tel = $("tel").value.replace(/[^0-9-]/g, "").slice(0, 14); F.car = $("car").checked; F.nofee = $("nofee").checked; try{ if(F.tel) localStorage.setItem("tt_mytel_v1", F.tel); }catch(e){} save();
   }
   document.addEventListener("input", read); document.addEventListener("change", read);
   $("kind").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; F.kind = b.dataset.k; save(); paint(); });

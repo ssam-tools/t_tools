@@ -94,6 +94,9 @@
   @media (max-width:760px){.sfl.ppl .sfc .dl{display:inline-flex}.sfl.ppl .sfc .r button{min-height:36px}}
   /* v2.138 📇 전체 한 목록 (PLAN_연락처정리 3단계) */
   .ua{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1 1 0}
+  .ua .sctMy{display:flex;gap:6px;align-items:center;flex:none;font-size:13px;color:var(--sub)}
+  .ua .sctMy input{flex:1 1 150px;min-width:0;font:inherit;font-size:16px;height:36px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink)}
+  .ua .sctMy button{font:inherit;font-size:13px;height:36px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);cursor:pointer}
   .ua .uh{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:none}
   .ua .uh input[type=search]{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink)}
   .ua .uf{display:flex;gap:6px;flex-wrap:wrap;flex:none}
@@ -376,8 +379,10 @@
   }
   function drawAll(P){
     var FT = [["", "전체"], ["star", "★ 자주"], ["rec", "최근"], ["class", "우리 반"], ["staff", "교직원"], ["ext", "내선"]];
-    P.innerHTML = '<div class="ua"><div class="uh"><input type="search" id="uaq" placeholder="이름·부서·뒷번호 4자리 찾기" aria-label="연락처 찾기" autocomplete="off" value="' + esc(AQ) + '"></div>'
+    var MT = ""; try{ MT = localStorage.getItem("tt_mytel_v1") || ""; }catch(e0){}
+    P.innerHTML = '<div class="ua"><div class="sctMy"><span>내 연락처</span><input type="tel" id="sctMyT" inputmode="tel" maxlength="14" placeholder="010-0000-0000" aria-label="내 연락처" autocomplete="off" value="' + esc(MT) + '"><button type="button" id="sctMyS">저장</button><span id="sctMyM"></span></div><div class="uh"><input type="search" id="uaq" placeholder="이름·부서·뒷번호 4자리 찾기" aria-label="연락처 찾기" autocomplete="off" value="' + esc(AQ) + '"></div>'
       + '<div class="uf" role="tablist">' + FT.map(function(f){ return '<button type="button" data-uf="' + f[0] + '"' + (f[0] === AF ? ' class="on"' : "") + ">" + f[1] + "</button>"; }).join("") + '<button type="button" data-ug' + (AG ? ' class="on"' : "") + ' aria-pressed="' + AG + '">부서별</button></div><div class="uk" id="uk"></div><div class="ul" id="ul"></div></div>';
+    $("sctMyS").onclick = function(){ var v = $("sctMyT").value.replace(/[^0-9-]/g, "").slice(0, 14); try{ if(v) localStorage.setItem("tt_mytel_v1", v); else localStorage.removeItem("tt_mytel_v1"); }catch(e1){} $("sctMyT").value = v; $("sctMyM").textContent = v ? "저장됨 · 이 기기에만, 출장 신청에 자동 사용" : "지웠어요"; };
     var qi = $("uaq"); qi.oninput = function(){ AQ = qi.value; paintAll(); };
     paintAll();
   }
