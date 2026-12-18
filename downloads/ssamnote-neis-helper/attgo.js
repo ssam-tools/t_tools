@@ -19,11 +19,16 @@
   function press(el) {
     if (!el) return false; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     const o = { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y, button: 0 };
-    ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click'].forEach(t => {
+    ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove', 'pointerdown', 'mousedown', 'focus', 'pointerup', 'mouseup', 'click'].forEach(t => {
       if (t === 'focus') { try { el.focus && el.focus(); } catch (e) {} return; }
       el.dispatchEvent(/^pointer/.test(t) && window.PointerEvent ? new PointerEvent(t, Object.assign({ pointerId: 1, isPrimary: true }, o)) : new MouseEvent(t, o));
     });
     return true;
+  }
+  /* 마우스를 올린 것처럼만 (누르지 않음) — 학급담임 메뉴판은 올려야 열림 */
+  function hover(el) {
+    if (!el) return; const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'pointermove', 'mousemove'].forEach(t => el.dispatchEvent(/^pointer/.test(t) && window.PointerEvent ? new PointerEvent(t, Object.assign({ pointerId: 1, isPrimary: true }, o)) : new MouseEvent(t, o)));
   }
   const clickable = e => e.closest('button,[role=button],[class*="cl-button"],a,[role=menuitem]') || e;
 
@@ -72,13 +77,25 @@
     await typeKeys(i, digits(v)); return ok();
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
+  /* 막혔을 때 진단: 메뉴 링크의 모양(태그·class·href·onclick 등 속성)만 — 학생·교사 정보는 없음 */
+  const oh = (e, n) => e ? e.outerHTML.replace(/\s+/g, ' ').slice(0, n) : '-';
+  function attDiag(hit) {
+    const out = ['[쌤 노트 출결 찾아가기 진단]', '문서 ' + location.host + location.pathname + ' · 프레임 ' + (window.top === window ? '최상위' : '안쪽') + ' · iframe ' + all('iframe').length + '개'];
+    const st = getComputedStyle(hit), r = hit.getBoundingClientRect();
+    out.push('보임: display=' + st.display + ' visibility=' + st.visibility + ' 크기=' + Math.round(r.width) + 'x' + Math.round(r.height) + ' 위치=' + Math.round(r.left) + ',' + Math.round(r.top));
+    out.push('글자 칸: ' + oh(hit, 300)); out.push('바깥1: ' + oh(hit.parentElement, 500)); out.push('바깥2: ' + oh(hit.parentElement && hit.parentElement.parentElement, 700));
+    const a = hit.closest('a'); if (a) out.push('링크 href=' + (a.getAttribute('href') || '') + ' onclick=' + (a.getAttribute('onclick') || '') + ' target=' + (a.getAttribute('target') || ''));
+    const nav = byName('학급담임', r2 => r2.top < 100)[0]; out.push('학급담임: ' + oh(nav && (nav.closest('li') || nav.parentElement), 500));
+    return out.join('\n');
+  }
   const nTry = {};
   /* 보이지 않는(마우스를 올려야 열리는) 메뉴 링크도 누를 수 있게: 링크 자체 click()과 안쪽 글자 이벤트를 함께 */
   function clickHidden(name, el) {
     const k = nTry[name] = (nTry[name] || 0) + 1; lastAt[name] = Date.now(); lastClick = Date.now();
     const a = el.closest('a,[role=menuitem],button') || el;
     try { press(el); } catch (e) {}
-    if (k % 2 === 0) { try { a.click(); } catch (e) {} } else { try { press(a); } catch (e) {} }
+    const li = el.closest('li');
+    if (k % 3 === 0 && li) { try { press(li); li.click(); } catch (e) {} } else if (k % 2 === 0) { try { a.click(); } catch (e) {} } else { try { press(a); } catch (e) {} }
     dbg("'" + name + "' 누름(" + k + '회)');
   }
   function clickOnce(name, el, gap) {
@@ -90,9 +107,9 @@
 
   async function tick() {
     if (busy || !chrome.runtime || !chrome.runtime.id) return;
-    const o = await new Promise(r => chrome.storage.local.get(['attGo', 'put'], r)), g = o.attGo, P = o.put;
+    const o = await new Promise(r => chrome.storage.local.get(['attGo', 'put', 'attDiag'], r)), g = o.attGo, P = o.put;
     if (!g) { st = { dateTry: 0, inq: 0, opened: 0 }; return; }
-    if (g.t + 90000 < Date.now() || !P || !P.date) { chrome.storage.local.remove('attGo'); return; }
+    if (g.t + 180000 < Date.now() || !P || !P.date) { chrome.storage.local.remove(['attGo', 'attHand']); return; }
     if (Date.now() - lastClick < 1500) return;
     busy = true;
     try {
@@ -101,7 +118,7 @@
         const dc = dateField(), inp = dc && (dc.querySelector('input') || dc);
         if (inp && digits(inp.value) !== digits(P.date)) {
           if (st.dateTry < 3) { st.dateTry++; lastClick = Date.now(); await setDate(dc, P.date.replace(/-/g, '.')); dbg('일자 ' + st.dateTry + '번째 입력'); }
-          else { dbg('일자 칸에 날짜가 안 들어가요 — 직접 골라 주세요'); chrome.storage.local.remove('attGo'); }
+          else { dbg('일자 칸에 날짜가 안 들어가요 — 직접 골라 주세요'); chrome.storage.local.remove(['attGo', 'attHand']); }
           return;
         }
         if (!st.inq) { const b = inquiryBtn(); if (b) { st.inq = Date.now(); lastClick = Date.now(); press(b); dbg('[조회] 누름'); } return; }
@@ -109,9 +126,9 @@
           const nb = document.getElementById('ssnBtn');
           if (nb && !document.getElementById('ssnBox')) { nb.click(); await sleep(400); }
           const go = document.querySelector('#ssnBox [data-a=go]');   // 🦉 창의 [넣기] — 선생님 대신 눌러 줌 (저장·출결마감은 누르지 않음)
-          if (go && !go.disabled) { go.click(); chrome.storage.local.remove('attGo'); dbg(''); }
-          else if (go) { dbg('넣기 창의 경고를 확인해 주세요'); chrome.storage.local.remove('attGo'); }
-          else if (Date.now() - st.inq > 15000) { chrome.storage.local.remove('attGo'); dbg(''); }
+          if (go && !go.disabled) { go.click(); chrome.storage.local.remove(['attGo', 'attHand', 'attDiag']); dbg(''); }
+          else if (go) { dbg('넣기 창의 경고를 확인해 주세요'); chrome.storage.local.remove(['attGo', 'attHand']); }
+          else if (Date.now() - st.inq > 15000) { chrome.storage.local.remove(['attGo', 'attHand']); dbg(''); }
         }
         return;
       }
@@ -120,34 +137,45 @@
       const mh = lf('경영지원'), inMega = e => { let c = e.parentElement; for (let n = 0; c && n < 5 && c !== document.body && c !== document.documentElement; n++, c = c.parentElement) if (mh.some(x => c.contains(x))) return true; return false; };
       /* ① 학적 화면에 들어온 뒤: 왼쪽 사이드 메뉴의 출결관리(머리) → 그 아래 출결관리(항목) */
       const left = byName('출결관리', r => r.left < 270 && r.top > 100);
+      if (left.length && o.attHand) chrome.storage.local.set({ attHand: 0 });
       if (left.length >= 2) { clickOnce('좌측출결관리', left[1], 4000); return; }
       if (left.length === 1) { clickOnce('출결관리펼침', left[0], 6000); return; }
-      const nav = byName('학급담임', r => r.top < 100);
-      if ((nTry['출결관리'] || 0) >= 2 && (nTry['학급담임'] || 0) < 2 && nav.length) { clickOnce('학급담임', nav[0], 5000); return; }   // 직접 눌러도 안 넘어가면 메뉴판을 먼저 열어 봄
-      /* ② 메뉴판: 마우스를 올려야만 열리는 방식이면 가짜 클릭으로는 안 열릴 수 있어서, 보이지 않아도 '기본학적관리' 바로 뒤의 '출결관리' 링크를 직접 누름
-         (교육활동신청관리 아래 같은 이름과 헷갈리지 않게 학적 칸의 것만) */
-      for (const base of lf('기본학적관리').filter(inMega)) {
-        let c = base.parentElement, hit = null;
-        for (let n = 0; c && n < 5 && !hit; n++, c = c.parentElement) hit = lf('출결관리').find(e => c.contains(e) && e !== base && (base.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(base));
-        if (hit) { if (Date.now() - (lastAt['출결관리'] || 0) > 6000) clickHidden('출결관리', hit); return; }
-      }
-      if (nav.length) clickOnce('학급담임', nav[0], 5000);
+      /* ② 메뉴판 → 학적 칸의 '출결관리' ('기본학적관리' 바로 뒤의 것 — 교육활동신청관리 아래 같은 이름과 헷갈리지 않게)
+         한 번 시도 = 학급담임에 마우스 올리기 → 메뉴판이 열리면 출결관리에 올린 뒤 누르기 → 안 열리면 숨은 링크를 직접 누르기.
+         3번 해도 안 넘어가면 더 누르지 않고 '출결관리만 직접 눌러 주세요'로 바꿈 (선생님이 누르면 그다음부터 다시 자동) */
+      const nav = byName('학급담임', r => r.top < 100)[0];
+      const findHit = () => { for (const base of lf('기본학적관리').filter(inMega)) { let c = base.parentElement, h = null; for (let n = 0; c && n < 5 && !h; n++, c = c.parentElement) h = lf('출결관리').find(e => c.contains(e) && e !== base && (base.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(base)); if (h) return h; } return null; };
+      if ((nTry['출결관리'] || 0) >= 3) { const h = findHit(); if (h && !o.attDiag) chrome.storage.local.set({ attDiag: attDiag(h) }); chrome.storage.local.set({ attHand: 1 }); return; }
+      if (Date.now() - (lastAt['출결관리'] || 0) < 5000) return;
+      lastAt['출결관리'] = Date.now(); lastClick = Date.now(); const k = nTry['출결관리'] = (nTry['출결관리'] || 0) + 1;
+      if (nav) { hover(nav); await sleep(700); }
+      let hit = findHit();
+      if (!hit && nav && k >= 2) { press(nav); await sleep(800); hit = findHit(); }   // 올리기로 안 열리면 학급담임을 한 번 눌러 봄
+      if (!hit) { dbg('메뉴판에서 출결관리를 못 찾음(' + k + '회)'); return; }
+      if (vis(hit)) { hover(hit); await sleep(150); press(hit); dbg("'출결관리' 누름(" + k + '회 · 보이는 메뉴)'); }
+      else { clickHidden('출결관리', hit); nTry['출결관리'] = k; dbg("'출결관리' 누름(" + k + '회 · 숨은 링크)'); }
+      if (k >= 2) { const a2 = hit.closest('a'); if (a2) try { a2.click(); } catch (e) {} }
     } finally { busy = false; }
   }
 
   function launcher() {
     if (window.top !== window || !chrome.runtime || !chrome.runtime.id) return;
-    chrome.storage.local.get(['put', 'attGo', 'attDbg'], o => {
+    chrome.storage.local.get(['put', 'attGo', 'attDbg', 'attDiag', 'attHand'], o => {
       const ok = o.put && o.put.list && o.put.list.length && o.put.date && !document.getElementById('ssnBox');
       if (!ok) { if (goBtn) { goBtn.remove(); goBtn = null; } return; }
-      const going = !!(o.attGo && o.attGo.t + 90000 > Date.now());
+      const going = !!(o.attGo && o.attGo.t + 180000 > Date.now());
       if (!goBtn || !document.contains(goBtn)) {
         goBtn = document.createElement('button'); goBtn.id = 'ssnAGo'; goBtn.type = 'button';
         goBtn.style.cssText = 'position:fixed;left:22px;bottom:134px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border-radius:24px;border:0;background:#2a3a52;color:#fff;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer';
-        goBtn.onclick = () => chrome.storage.local.set({ attGo: { t: Date.now() }, attDbg: '' }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+        goBtn.onclick = () => chrome.storage.local.get(['attGo', 'attDiag'], x => {
+          if (x.attGo && x.attDiag) {   // 기다리는 중에 누르면 진단을 복사 (찾아가기는 계속 — 선생님이 출결관리를 누르면 이어서)
+            try { navigator.clipboard.writeText(x.attDiag); } catch (e) {}
+            goBtn.lastChild.textContent = '진단을 복사했어요 — 출결관리를 직접 눌러 주세요';
+          } else chrome.storage.local.set({ attGo: { t: Date.now() }, attDbg: '', attDiag: '', attHand: 0 }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+        });
         document.body.appendChild(goBtn);
       }
-      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going ? '찾아가는 중… ' + (o.attDbg || '') : '쌤 노트 출결 열기 · ' + String(o.put.date).slice(5)}`;
+      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going && o.attHand ? '학급담임 → 학적 → 출결관리만 직접 눌러 주세요 · 나머지는 이어서 해요' : going ? '찾아가는 중… ' + (o.attDbg || '') : '쌤 노트 출결 열기 · ' + String(o.put.date).slice(5)}`;
     });
   }
   setInterval(() => { try { launcher(); tick(); } catch (e) {} }, 800);
