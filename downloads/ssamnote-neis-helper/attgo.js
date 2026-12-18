@@ -108,10 +108,15 @@
         return;
       }
       if (!top) return;
+      /* 열린 메뉴판: '학적' 제목 줄 아래, 같은 칸(가로 위치가 비슷한)의 '출결관리'. 화면 너비에 따라 위치가 달라 가로 위치로 메뉴판/왼쪽 메뉴를 가르지 않음 */
+      const hd = byName('학적', r => r.top > 60 && r.top < 700).filter(e => strip(txt(e)) === '학적')[0];
+      if (hd) {
+        const hr = hd.getBoundingClientRect();
+        const it = byName('출결관리', r => r.top > hr.top + 8 && Math.abs(r.left - hr.left) < 90)[0];
+        if (it) { clickOnce('출결관리', it, 3000); return; }
+      }
       const left = byName('출결관리', r => r.left < 270 && r.top > 100);
       if (left.length >= 2) { clickOnce('좌측출결관리', left[1], 4000); return; }
-      const mega = byName('출결관리', r => r.left >= 270 && r.top > 60 && r.top < 700);
-      if (mega.length) { clickOnce('출결관리', mega[0], 4000); return; }
       if (left.length === 1) { clickOnce('출결관리펼침', left[0], 6000); return; }
       const nav = byName('학급담임', r => r.top < 100);
       if (nav.length) clickOnce('학급담임', nav[0], 5000);
