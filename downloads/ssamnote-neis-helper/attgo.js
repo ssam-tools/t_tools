@@ -84,6 +84,21 @@
       .filter((b, i, a) => !a.some(o => o !== b && o.contains(b))).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     return B.length >= 2 ? { minus: B[0], plus: B[1] } : null;
   }
+  /* 주말·공휴일을 지나갈 때 뜨는 나이스 [알림] '…에 해당하는 시간표를 확인 하세요'만 [확인]으로 닫음 (다른 알림은 건드리지 않음) */
+  async function closeTTNotice(wait) {
+    let closed = 0;
+    for (let t = 0; t <= (wait || 0); t += 150) {
+      const D = all('[class*="cl-dialog"]').filter(e => vis(e) && /알림/.test(txt(e)) && /시간표를\s*확인/.test(txt(e)))
+        .sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0];
+      if (D) {
+        const ok = all('button,[role=button],[class*="cl-button"],div,span,a', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '확인')[0];
+        if (!ok) return closed;
+        press(clickable(ok)); closed++; await sleep(300); if (closed >= 5) return closed; t = 0; continue;
+      }
+      if (t < (wait || 0)) await sleep(150);
+    }
+    return closed;
+  }
   const dayNo = s => { const d = digits(s); if (d.length < 8) return null; return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 86400000; };
   async function stepDate(dc, inp, want) {
     const sb = stepBtns(dc), w = dayNo(want); if (!sb || w == null) return false;
@@ -92,6 +107,7 @@
       if (c === w) return true;
       if (Math.abs(c - w) > 40) return false;   // 너무 멀면 글자 입력으로
       press(c > w ? sb.minus : sb.plus); await sleep(280);
+      await closeTTNotice(600);   // 토·일·공휴일을 지나면 '시간표를 확인' 알림이 뜸 → 닫고 계속
       if (dayNo(inp.value) === c) { await sleep(400); if (dayNo(inp.value) === c) return false; }   // 눌러도 날짜가 안 바뀌면 그 단추가 아님 → 멈추고 글자 입력으로
     }
     return dayNo(inp.value) === w;
@@ -146,6 +162,7 @@
           else { dbg('일자 칸에 날짜가 안 들어가요 — 직접 골라 주세요'); chrome.storage.local.remove(['attGo', 'attHand']); }
           return;
         }
+        if (await closeTTNotice(0)) return;   // 남아 있는 '시간표 확인' 알림부터 닫기
         if (!st.inq) { const b = inquiryBtn(); if (b) { st.inq = Date.now(); lastClick = Date.now(); press(b); dbg('[조회] 누름'); } return; }
         if (Date.now() - st.inq > 2200 && (all('[role=row]').length > 3 || Date.now() - st.inq > 9000)) {   // 조회 결과가 뜰 시간을 준 뒤 🦉 출결 넣기 창을 엶 (넣기는 선생님이 누름)
           const nb = document.getElementById('ssnBtn');
