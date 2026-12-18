@@ -21,7 +21,9 @@ function setMode(m){mode=m;store.set('mode',m);$('mEar').setAttribute('aria-pres
 
 /* ---------- 마이크·소리 ---------- */
 const A={};let echo=store.get('echo',0);
-const EN=['에코 없음','에코 조금','에코 많이'],EV=[0,.35,.7];
+const FX=[{n:'맨목소리',d:1,r:0,e:0},{n:'노래방 에코',d:1,r:.35,rl:1.6,e:.45,dt:.16,fb:.35},{n:'공연장',d:.9,r:.6,rl:2.8,e:.15,dt:.28,fb:.25},{n:'울림 가득',d:.85,r:.5,rl:2.2,e:.7,dt:.2,fb:.45}];
+let vox=store.get('vox',.8),bk=store.get('bk',100);
+function ir(c,sec){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}return b}
 function ac(){if(!A.c){A.c=new(window.AudioContext||window.webkitAudioContext)()}if(A.c.state!=='running')A.c.resume();return A.c}
 async function mic(){
  const c=ac();
@@ -30,12 +32,21 @@ async function mic(){
  try{A.s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
  catch(e){toast(e.name==='NotFoundError'?'마이크를 찾지 못했어요.':'마이크를 허용해 주세요. 주소창 왼쪽 단추에서 바꿀 수 있어요.');return false}
  const src=c.createMediaStreamSource(A.s);A.an=c.createAnalyser();A.an.fftSize=2048;src.connect(A.an);
- const dl=c.createDelay(1),fb=c.createGain(),lp=c.createBiquadFilter();dl.delayTime.value=.17;fb.gain.value=.34;lp.type='lowpass';lp.frequency.value=3200;
- A.wet=c.createGain();A.mon=c.createGain();src.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(A.wet);
- A.out=c.createMediaStreamDestination();src.connect(A.out);A.wet.connect(A.out);A.wet.connect(A.mon);A.mon.connect(c.destination);setEcho();
+ /* 노래방처럼: 저음 정리 → 또렷하게 → 크기 고르게 → 맨목소리 + 잔향 + 메아리 */
+ const hp=c.createBiquadFilter(),pk=c.createBiquadFilter(),air=c.createBiquadFilter(),cp=c.createDynamicsCompressor();
+ hp.type='highpass';hp.frequency.value=95;pk.type='peaking';pk.frequency.value=3000;pk.Q.value=.9;pk.gain.value=3;air.type='highshelf';air.frequency.value=9000;air.gain.value=2;
+ cp.threshold.value=-26;cp.ratio.value=3.5;cp.attack.value=.005;cp.release.value=.2;cp.knee.value=8;
+ src.connect(hp);hp.connect(pk);pk.connect(air);air.connect(cp);
+ A.dry=c.createGain();A.rev=c.createGain();A.ech=c.createGain();A.cv=c.createConvolver();A.dl=c.createDelay(1);A.fb=c.createGain();
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;
+ cp.connect(A.dry);cp.connect(A.cv);A.cv.connect(A.rev);cp.connect(A.dl);A.dl.connect(lp);lp.connect(A.fb);A.fb.connect(A.dl);lp.connect(A.ech);
+ A.bus=c.createGain();A.bus.gain.value=1.25;[A.dry,A.rev,A.ech].forEach(g=>g.connect(A.bus));
+ A.out=c.createMediaStreamDestination();A.bus.connect(A.out);A.mon=c.createGain();A.bus.connect(A.mon);A.mon.connect(c.destination);A.rl=0;setEcho();
  return true}
-function micOff(){if(A.s&&!R.on&&!T.run&&!V.run){A.s.getTracks().forEach(t=>t.stop());A.s=null;A.mon?.disconnect()}}
-function setEcho(){$('echo').lastElementChild.textContent=EN[echo];$('echo').classList.toggle('on',echo>0);if(A.wet){A.wet.gain.value=EV[echo];A.mon.gain.value=mode==='ear'?1:0}}
+function micOff(){if(A.s&&!R.on&&!T.run&&!V.run&&!A.tryOn){A.s.getTracks().forEach(t=>t.stop());A.s=null;A.mon?.disconnect()}}
+function setEcho(){echo=Math.min(echo,FX.length-1);const p=FX[echo];$('echo').lastElementChild.textContent=p.n;$('echo').classList.toggle('on',echo>0);
+ if(A.dry){const t=A.c.currentTime;A.dry.gain.setTargetAtTime(p.d,t,.03);A.rev.gain.setTargetAtTime(p.r,t,.03);A.ech.gain.setTargetAtTime(p.e,t,.03);if(p.dt){A.dl.delayTime.value=p.dt;A.fb.gain.value=p.fb}if(p.rl&&A.rl!==p.rl){A.cv.buffer=ir(A.c,p.rl);A.rl=p.rl}A.mon.gain.setTargetAtTime(mode==='ear'?vox:0,t,.03)}
+ if(yt&&ready&&yt.setVolume&&!(P&&P.duet))yt.setVolume(bk)}
 
 /* 음높이 찾기 (NSDF 방식) → 미디 번호 또는 null */
 const buf=new Float32Array(2048),ns=new Float32Array(900);let level=0;
@@ -89,7 +100,13 @@ $('play').onclick=()=>need()&&(state===1?yt.pauseVideo():yt.playVideo());
 $('back').onclick=()=>{if(R.on)return toast('녹음 중에는 뒤로 갈 수 없어요.');need()&&yt.seekTo(Math.max(0,tOf()-5),true)};
 $('loop').onclick=()=>{if(R.on)return toast('녹음 중에는 쓸 수 없어요.');if(!need())return;if(loop===0){LA=tOf();setLoop(1)}else if(loop===1){LB=tOf();if(LB-LA<1)return toast('조금 더 부른 뒤 눌러 주세요.');setLoop(2);yt.seekTo(LA,true);yt.playVideo()}else setLoop(0)};
 $('rate').onclick=()=>{if(R.on)return toast('녹음 중에는 바꿀 수 없어요.');rate=rate===1?.75:rate===.75?.5:1;$('rate').lastElementChild.textContent=rate===1?'보통 빠르기':rate===.75?'조금 느리게':'아주 느리게';$('rate').classList.toggle('on',rate!==1);if(ready&&cur)yt.setPlaybackRate(rate)};
-$('echo').onclick=()=>{echo=(echo+1)%3;store.set('echo',echo);setEcho()};
+function drawSnd(){$('fxs').innerHTML=FX.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===echo}">${p.n}</button>`).join('');$('vox').value=Math.round(vox*100);$('bk').value=bk;$('voxV').textContent=$('vox').value+'%';$('bkV').textContent=bk+'%';$('sndEar').hidden=mode==='ear'}
+$('echo').onclick=()=>{drawSnd();open('dSnd')};
+$('fxs').onclick=e=>{const b=e.target.closest('button');if(!b)return;echo=+b.dataset.i;store.set('echo',echo);setEcho();drawSnd()};
+$('vox').oninput=()=>{vox=$('vox').value/100;store.set('vox',vox);setEcho();drawSnd()};
+$('bk').oninput=()=>{bk=+$('bk').value;store.set('bk',bk);setEcho();drawSnd()};
+$('sndTry').onclick=async()=>{if(A.tryOn){A.tryOn=0;$('sndTry').textContent='마이크로 들어 보기';micOff();return}if(mode!=='ear')return toast('이어폰으로 바꾼 뒤 들어 보세요.');if(await mic()){A.tryOn=1;$('sndTry').textContent='그만 듣기';setEcho()}};
+$('dSnd').addEventListener('close',()=>{if(A.tryOn){A.tryOn=0;$('sndTry').textContent='마이크로 들어 보기';micOff()}});
 
 /* ---------- 노래 고르기 ---------- */
 const yq=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
@@ -118,7 +135,7 @@ async function startRec(){
  const mr=new MediaRecorder(A.out.stream,{...(ty&&{mimeType:ty}),audioBitsPerSecond:128000}),ch=[];
  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.onstop=()=>doneRec(new Blob(ch,{type:mr.mimeType}));
  Object.assign(R,{on:true,mr,pts:[],sync:[],v:!!(cur&&ready),t0:performance.now(),mode,ls:0});mr.start(1000);
- if(R.v){yt.setVolume(100);yt.playVideo()}
+ if(R.v){yt.setVolume(bk);yt.playVideo()}
  $('rec').classList.add('on');mid=null;tick()}
 function tick(){if(!R.on)return;const t=(performance.now()-R.t0)/1000,m=pitch();R.pts.push({t,m});
  if(R.v&&state===1&&t-R.ls>.5){const v=tOf(),l=R.sync[R.sync.length-1];if(!l||v!==l[1]){R.sync.push([t,v]);R.ls=t}}
@@ -167,7 +184,7 @@ async function playRec(duet){try{await getBuf()}catch{return toast('녹음을 �
 function prog(){if(!P)return;if(P.duet&&S.r.sync.length&&ready&&state===1){const v=tOf(),s=S.r.sync,p=s.reduce((b,x)=>Math.abs(x[1]-v)<Math.abs(b[1]-v)?x:b,s[0]),want=p[0]+(v-p[1])/S.r.rate+S.r.adj;
   if(P.wait){if(v!==P.lv&&P.lv!=null){P.wait=false;src(want)}P.lv=v}else if(v!==P.lv){P.lv=v;if(Math.abs(ac().currentTime-P.at-want)>.18&&performance.now()-(P.fix||0)>1500){P.fix=performance.now();src(want)}}}
  if(P?.at!=null)$('seek').value=ac().currentTime-P.at;requestAnimationFrame(prog)}
-function stopPlay(){if(!P)return;const d=P.duet;if(P.n){P.n.onended=null;try{P.n.stop()}catch{}}P=null;if(d&&ready){yt.pauseVideo();yt.setVolume(100);yt.setPlaybackRate(rate)}$('rPlay').textContent='녹음 듣기';$('rDuet').textContent='반주랑 듣기'}
+function stopPlay(){if(!P)return;const d=P.duet;if(P.n){P.n.onended=null;try{P.n.stop()}catch{}}P=null;if(d&&ready){yt.pauseVideo();yt.setVolume(bk);yt.setPlaybackRate(rate)}$('rPlay').textContent='녹음 듣기';$('rDuet').textContent='반주랑 듣기'}
 $('rPlay').onclick=()=>{const w=P&&!P.duet;stopPlay();if(!w)playRec(false)};
 $('rDuet').onclick=()=>{const w=P&&P.duet;stopPlay();if(!w)playRec(true)};
 $('seek').oninput=()=>{if(P){const d=P.duet,v=$('seek').value;stopPlay();$('seek').value=v;playRec(d)}};

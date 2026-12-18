@@ -134,7 +134,7 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
   <button id="back"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13"/></svg>5초 뒤로</button>
   <button id="loop"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg><span>구간 시작</span></button>
   <button id="rate"><svg viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg><span>보통 빠르기</span></button>
-  <button id="echo"><svg viewBox="0 0 24 24"><path d="M6 10v4M10 7v10M14 9v6M18 11v2"/></svg><span>에코 없음</span></button>
+  <button id="echo"><svg viewBox="0 0 24 24"><path d="M6 10v4M10 7v10M14 9v6M18 11v2"/></svg><span>맨목소리</span></button>
  </div>
  <div class="big">
   <button id="play"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>재생</span></button>
@@ -217,6 +217,15 @@ dialog .li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--li
  <div class="row"><input id="keyIn" aria-label="유튜브 검색 키" placeholder="API 키 붙여 넣기" autocomplete="off" spellcheck="false" style="flex:2"><button class="p" id="keySave">연결</button></div>
  <div class="row" style="align-items:center"><small id="keyNow"></small><button id="keyDel" style="flex:none">연결 지우기</button></div>
  <small>키는 이 기기에만 저장되고 사이트에는 올라가지 않아요. 휴대폰과 PC에 각각 한 번씩 넣어 주세요.</small>
+</div></dialog>
+<dialog id="dSnd"><div>
+ <header><h2>소리</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+ <div class="chips" id="fxs"></div>
+ <label class="bar" style="grid-template-columns:92px 1fr 48px">내 목소리<input type="range" id="vox" min="0" max="150" step="5" aria-label="이어폰으로 듣는 내 목소리 크기" style="accent-color:var(--acc);height:32px;padding:0;border:0;background:none"><b id="voxV"></b></label>
+ <label class="bar" style="grid-template-columns:92px 1fr 48px">반주<input type="range" id="bk" min="10" max="100" step="5" aria-label="반주 크기" style="accent-color:var(--acc);height:32px;padding:0;border:0;background:none"><b id="bkV"></b></label>
+ <button class="p" id="sndTry">마이크로 들어 보기</button>
+ <p class="s" id="sndEar">지금은 스피커 모드라 내 목소리는 녹음에만 들어가요. 이어폰으로 바꾸면 부르는 동안 들려요.</p>
+ <small>줄 이어폰이 가장 좋아요. 블루투스는 목소리가 늦게 들려요. 반주는 최대가 원래 크기라, 내 목소리를 키우려면 반주를 조금 줄이세요.</small>
 </div></dialog>
 <dialog id="dHelp"><div>
  <header><h2>사용법</h2><button class="ic" data-x aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
