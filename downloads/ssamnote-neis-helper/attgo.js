@@ -77,6 +77,7 @@
     await typeKeys(i, digits(v)); return ok();
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
+  function stopWith(m) { chrome.storage.local.remove(['attGo', 'attHand', 'attDiag']); chrome.storage.local.set({ attMsg: { t: Date.now(), m } }); dbg(''); }
   const key0 = () => { const o = { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true }; document.dispatchEvent(new KeyboardEvent('keydown', o)); document.dispatchEvent(new KeyboardEvent('keyup', o)); };   // 열린 달력 닫기
   /* 날짜 칸 오른쪽(120px 안, 같은 줄)의 단추 두 개 = [−][+] — 왼쪽 것이 하루 앞, 오른쪽 것이 하루 뒤 */
   function stepBtns(dc) {
@@ -131,7 +132,8 @@
       const cells = all('*', pop).filter(e => e.children.length === 0 && vis(e) && /^\d{1,2}$/.test(txt(e)));
       const i1 = cells.findIndex(e => txt(e) === '1'), cell = i1 >= 0 ? cells[i1 + wd - 1] : null;
       if (!cell || +txt(cell) !== wd) return false;
-      press(cell); await sleep(350); await closeTTNotice(500);
+      press(cell); await sleep(350);
+      if (await closeTTNotice(700)) return 'holiday';   // 고른 그날에 '시간표를 확인' 알림 = 시간표 없는 날
       return dayNo(inp.value) === w;
     }
     return false;
@@ -144,7 +146,8 @@
       if (c === w) return true;
       if (Math.abs(c - w) > 40) return false;   // 너무 멀면 글자 입력으로
       press(c > w ? sb.minus : sb.plus); await sleep(280);
-      await closeTTNotice(600);   // 토·일·공휴일을 지나면 '시간표를 확인' 알림이 뜸 → 닫고 계속
+      const nt = await closeTTNotice(600);   // 토·일·공휴일을 지나면 '시간표를 확인' 알림이 뜸 → 닫고 계속
+      if (nt && dayNo(inp.value) === w) return 'holiday';
       if (dayNo(inp.value) === c) { await sleep(400); if (dayNo(inp.value) === c) return false; }   // 눌러도 날짜가 안 바뀌면 그 단추가 아님 → 멈추고 글자 입력으로
     }
     return dayNo(inp.value) === w;
@@ -188,18 +191,19 @@
       const top = window.top === window;
       if (reached()) {
         const dc = dateField(), inp = dc && (dc.querySelector('input') || dc);
-        if (inp && digits(inp.value) !== digits(P.date)) {
-          if (st.dateTry < 3) {
-            st.dateTry++; lastClick = Date.now();
-            /* 1순위: 일자 칸 오른쪽의 [−][+] 단추로 하루씩 맞춤 (글자로 치면 나이스 날짜 칸이 숫자를 빠뜨리는 일이 있었음: 12-17 → 12.07) */
-            let stepped = await pickByCalendar(dc, inp, P.date);   // 1순위: 달력에서 한 번에
-            if (!stepped) { key0(); stepped = await stepDate(dc, inp, P.date); }   // 2순위: [−][+] 하루씩
-            if (!stepped) await setDate(dc, P.date.replace(/-/g, '.'));
-            dbg('일자 맞추는 중(' + st.dateTry + ')');
-          }
-          else { dbg('일자 칸에 날짜가 안 들어가요 — 직접 골라 주세요'); chrome.storage.local.remove(['attGo', 'attHand']); }
+        const wd = new Date(P.date + 'T00:00:00Z').getUTCDay();
+        if (wd === 0 || wd === 6) { stopWith('보낸 날짜(' + P.date.slice(5) + ')가 ' + (wd ? '토' : '일') + '요일이에요 — 쌤 노트 날짜를 확인해 주세요'); return; }
+        if (inp && dayNo(inp.value) !== dayNo(P.date)) {
+          if (st.dateFail) return;   // 선생님이 날짜를 고르면 다음 차례에 [조회]부터 이어서 함
+          st.dateTry++; lastClick = Date.now(); dbg('일자 맞추는 중');
+          /* 1순위 달력에서 한 번에, 2순위 [−][+] 하루씩. 칸에 글자를 직접 넣는 방식은 화면 글자만 바뀌고 나이스 안쪽 값은 안 바뀔 수 있어 쓰지 않음 */
+          let r = await pickByCalendar(dc, inp, P.date);
+          if (!r) { key0(); await sleep(200); r = await stepDate(dc, inp, P.date); }
+          if (r === 'holiday') { stopWith(P.date.slice(5) + '은(는) 나이스에 시간표가 없는 날(공휴일·휴업일)이에요 — 날짜를 확인해 주세요'); return; }
+          if (!r && st.dateTry >= 2) { st.dateFail = true; chrome.storage.local.set({ attHand: 2 }); }
           return;
         }
+        if (o.attHand === 2) chrome.storage.local.set({ attHand: 0 });
         if (await closeTTNotice(0)) return;   // 남아 있는 '시간표 확인' 알림부터 닫기
         if (!st.inq) { const b = inquiryBtn(); if (b) { st.inq = Date.now(); lastClick = Date.now(); press(b); dbg('[조회] 누름'); } return; }
         if (Date.now() - st.inq > 2200 && (all('[role=row]').length > 3 || Date.now() - st.inq > 9000)) {   // 조회 결과가 뜰 시간을 준 뒤 🦉 출결 넣기 창을 엶 (넣기는 선생님이 누름)
@@ -266,7 +270,7 @@
 
   function launcher() {
     if (window.top !== window || !chrome.runtime || !chrome.runtime.id) return;
-    chrome.storage.local.get(['put', 'attGo', 'attDbg', 'attDiag', 'attHand'], o => {
+    chrome.storage.local.get(['put', 'attGo', 'attDbg', 'attDiag', 'attHand', 'attMsg'], o => {
       const ok = o.put && o.put.list && o.put.list.length && o.put.date && !document.getElementById('ssnBox');
       if (!ok) { if (goBtn) { goBtn.remove(); goBtn = null; } return; }
       const going = !!(o.attGo && o.attGo.t + 180000 > Date.now());
@@ -274,14 +278,14 @@
         goBtn = document.createElement('button'); goBtn.id = 'ssnAGo'; goBtn.type = 'button';
         goBtn.style.cssText = 'position:fixed;left:22px;bottom:134px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 8px;border-radius:24px;border:0;background:#2a3a52;color:#fff;font:700 14px/1 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer';
         goBtn.onclick = () => chrome.storage.local.get(['attGo', 'attDiag'], x => {
-          if (x.attGo && x.attDiag) {   // 기다리는 중에 누르면 진단을 복사 (찾아가기는 계속 — 선생님이 출결관리를 누르면 이어서)
-            try { navigator.clipboard.writeText(x.attDiag); } catch (e) {}
-            goBtn.lastChild.textContent = '진단을 복사했어요 — 출결관리를 직접 눌러 주세요';
-          } else chrome.storage.local.set({ attGo: { t: Date.now() }, attDbg: '', attDiag: '', attHand: 0 }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
+          if (x.attGo && x.attGo.t + 180000 > Date.now()) {   // 진행 중에 누르면 = 멈추기 (막혀 있었으면 진단도 복사)
+            if (x.attDiag) try { navigator.clipboard.writeText(x.attDiag); } catch (e) {}
+            stopWith(x.attDiag ? '멈췄어요 · 진단을 복사했어요' : '멈췄어요');
+          } else chrome.storage.local.set({ attGo: { t: Date.now() }, attDbg: '', attDiag: '', attHand: 0, attMsg: null }, () => { goBtn.lastChild.textContent = '찾아가는 중…'; });
         });
         document.body.appendChild(goBtn);
       }
-      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going && o.attHand ? '학급담임 → 학적 → 출결관리만 직접 눌러 주세요 · 나머지는 이어서 해요' : going ? '찾아가는 중… ' + (o.attDbg || '') : '쌤 노트 출결 열기 · ' + String(o.put.date).slice(5)}`;
+      goBtn.innerHTML = `<img src="${icon}" alt="" style="width:34px;height:34px;border-radius:50%;background:#ffd84d">${going && o.attHand === 2 ? '일자를 직접 골라 주세요 · [조회]부터 이어서 해요 (누르면 멈춤)' : going && o.attHand ? '출결관리만 직접 눌러 주세요 · 나머지는 이어서 해요 (누르면 멈춤)' : going ? '찾아가는 중… ' + (o.attDbg || '') + ' · 누르면 멈춤' : o.attMsg && o.attMsg.t + 20000 > Date.now() ? '⚠ ' + o.attMsg.m : '쌤 노트 출결 열기 · ' + String(o.put.date).slice(5)}`;
     });
   }
   setInterval(() => { try { launcher(); tick(); } catch (e) {} }, 800);
