@@ -73,6 +73,14 @@
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
   const nTry = {};
+  /* 보이지 않는(마우스를 올려야 열리는) 메뉴 링크도 누를 수 있게: 링크 자체 click()과 안쪽 글자 이벤트를 함께 */
+  function clickHidden(name, el) {
+    const k = nTry[name] = (nTry[name] || 0) + 1; lastAt[name] = Date.now(); lastClick = Date.now();
+    const a = el.closest('a,[role=menuitem],button') || el;
+    try { press(el); } catch (e) {}
+    if (k % 2 === 0) { try { a.click(); } catch (e) {} } else { try { press(a); } catch (e) {} }
+    dbg("'" + name + "' 누름(" + k + '회)');
+  }
   function clickOnce(name, el, gap) {
     if (Date.now() - (lastAt[name] || 0) < gap) return false;
     const chain = [el, el.closest('a,[role=menuitem],button'), el.parentElement, el.parentElement && el.parentElement.parentElement].filter((e, i, a) => e && a.indexOf(e) === i);
@@ -108,17 +116,21 @@
         return;
       }
       if (!top) return;
-      /* 열린 메뉴판: '학적' 제목 줄 아래, 같은 칸(가로 위치가 비슷한)의 '출결관리'. 화면 너비에 따라 위치가 달라 가로 위치로 메뉴판/왼쪽 메뉴를 가르지 않음 */
-      const hd = byName('학적', r => r.top > 60 && r.top < 700).filter(e => strip(txt(e)) === '학적')[0];
-      if (hd) {
-        const hr = hd.getBoundingClientRect();
-        const it = byName('출결관리', r => r.top > hr.top + 8 && Math.abs(r.left - hr.left) < 90)[0];
-        if (it) { clickOnce('출결관리', it, 3000); return; }
-      }
+      const lf = name => { const L = all('a,li,span,div,button,strong,em,b,p,td').filter(e => e.children.length <= 1 && strip(txt(e)) === name); return L.filter(e => !L.some(o => o !== e && e.contains(o))); };   // 같은 이름이 겹쳐 있으면 가장 안쪽 글자 칸만
+      const mh = lf('경영지원'), inMega = e => { let c = e.parentElement; for (let n = 0; c && n < 5 && c !== document.body && c !== document.documentElement; n++, c = c.parentElement) if (mh.some(x => c.contains(x))) return true; return false; };
+      /* ① 학적 화면에 들어온 뒤: 왼쪽 사이드 메뉴의 출결관리(머리) → 그 아래 출결관리(항목) */
       const left = byName('출결관리', r => r.left < 270 && r.top > 100);
       if (left.length >= 2) { clickOnce('좌측출결관리', left[1], 4000); return; }
       if (left.length === 1) { clickOnce('출결관리펼침', left[0], 6000); return; }
       const nav = byName('학급담임', r => r.top < 100);
+      if ((nTry['출결관리'] || 0) >= 2 && (nTry['학급담임'] || 0) < 2 && nav.length) { clickOnce('학급담임', nav[0], 5000); return; }   // 직접 눌러도 안 넘어가면 메뉴판을 먼저 열어 봄
+      /* ② 메뉴판: 마우스를 올려야만 열리는 방식이면 가짜 클릭으로는 안 열릴 수 있어서, 보이지 않아도 '기본학적관리' 바로 뒤의 '출결관리' 링크를 직접 누름
+         (교육활동신청관리 아래 같은 이름과 헷갈리지 않게 학적 칸의 것만) */
+      for (const base of lf('기본학적관리').filter(inMega)) {
+        let c = base.parentElement, hit = null;
+        for (let n = 0; c && n < 5 && !hit; n++, c = c.parentElement) hit = lf('출결관리').find(e => c.contains(e) && e !== base && (base.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) && !e.contains(base));
+        if (hit) { if (Date.now() - (lastAt['출결관리'] || 0) > 6000) clickHidden('출결관리', hit); return; }
+      }
       if (nav.length) clickOnce('학급담임', nav[0], 5000);
     } finally { busy = false; }
   }
