@@ -247,7 +247,7 @@
         box.innerHTML = '<h3>🦉 넣을 출장이 없어요</h3><p class="s">쌤 노트 → 출장 신청에서 [나이스로 보내기]를 먼저 눌러 주세요. (보낸 자료는 30분 뒤 저절로 지워져요)</p><div class="r"><button data-a="x">닫기</button></div>';
         box.onclick = e => { if (e.target.dataset.a === 'x') { box.remove(); box = null; } }; if (done) done(); return;
       }
-      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>[승인요청]·상신은 선생님이 직접</b> 누릅니다. 결재선은 건드리지 않아요.</div>
+      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>최종 [상신]은 선생님이 직접</b> 누릅니다. 결재선은 건드리지 않아요.</div>
         <table><tr><th>출장종류</th><td>${esc(KIND_LABEL[P.kind])}</td></tr><tr><th>기간</th><td>${esc(P.from)} ${esc(P.t1)} ~ ${esc(P.to)} ${esc(P.t2)}</td></tr>
         <tr><th>출장지</th><td>${esc(P.place)}</td></tr><tr><th>출장목적</th><td>${esc(P.purpose)}</td></tr>${P.move ? `<tr><th>이동사항</th><td>${esc(P.move)}</td></tr>` : ''}
         ${P.tel ? `<tr><th>연락처</th><td>${esc(P.tel.replace(/(\d+)-?(\d{2})(\d{2})-?(\d{4})$/, '$1-**$3-$4'))}</td></tr>` : ''}${P.car ? '<tr><th>공용차량</th><td>이용</td></tr>' : ''}${P.nofee ? '<tr><th>여비</th><td>지급하지 않음</td></tr>' : ''}</table><div id="ssnTLog"></div>
@@ -259,7 +259,8 @@
         if (a === 'go') { e.target.disabled = true; await fill(P); }
         if (a === 'appr') { e.target.disabled = true; await approve(); }
       };
-      if (auto) fill(P).then(() => done && done()); else if (done) done();
+      if (auto) fill(P).then(async ng => { if (!ng && box) { const b = box.querySelector('[data-a=appr]'); if (b) b.disabled = true; await approve(); } if (done) done(); });   // 열기 단추로 온 경우: 칸이 모두 들어갔으면 승인요청→결재선 '출장'→[지정]까지 이어서 (상신은 막혀 있음)
+      else if (done) done();
     });
   }
   const log = (m, good) => { const L = box && box.querySelector('#ssnTLog'); if (L) L.insertAdjacentHTML('beforeend', `<div class="${good ? 'ok' : 'w'}">${good ? '✓' : '⚠'} ${esc(m)}</div>`); };
@@ -368,6 +369,7 @@
     log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고 ' + (P.tel ? '' : '연락처를 적은 뒤 ') + '아래 [승인요청 → 결재선 출장]을 눌러 주세요.', !ng);
     if (box && box.querySelector('.r') && !box.querySelector('[data-a=appr]')) box.querySelector('.r').insertAdjacentHTML('afterbegin', '<button class="p" data-a="appr">승인요청 → 결재선 \'출장\'</button>');   // 칸을 확인한 뒤 선생님이 누름
     chrome.storage.local.remove(['trip', 'tripGo']);   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
+    return ng;
   }
 
   /* ── 화면 구조 점검 — 글자 값은 읽지 않고, 이름표·부품 모양·위치만 복사 ── */
