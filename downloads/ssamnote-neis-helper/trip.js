@@ -268,7 +268,7 @@
      여기서 멈춥니다: 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누릅니다. [상신]·결재·삭제·회수 단추는 코드에서 누르지 못하게 막아 둡니다. ── */
   const BLOCK = /^(상신|재상신|결재|결재요청|삭제|회수|기결취소|행삭제|기간삭제)$/;
   function safePress(el) { const t = txt(el); if (BLOCK.test(t)) throw new Error('"' + t + '" 단추는 누르지 않아요'); return press(clickable(el)); }
-  const dlgBy = re => all('[class*="cl-dialog"]').filter(e => vis(e) && re.test(txt(e))).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
+  const dlgBy = (re, need) => all('[class*="cl-dialog"]').filter(e => vis(e) && re.test(txt(e)) && (!need || btnIn(e, need))).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
   const btnIn = (root, name) => all('button,[role=button],[class*="cl-button"],div,span', root).filter(e => vis(e) && e.children.length <= 1 && txt(e) === name)[0] || null;
   async function waitFor(fn, ms) { for (let t = 0; t < ms; t += 250) { const v = fn(); if (v) return v; await sleep(250); } return null; }
   async function takeNotice() {   // 나이스 [알림] 창이 뜨면 글을 읽고 [확인]으로 닫음
@@ -288,7 +288,7 @@
       const tries = [() => press(b), () => { const a = b.querySelector('a') || b; a.click(); }, () => press(b.querySelector('.cl-text') || b)];
       for (let k = 0; k < tries.length && !A && !note; k++) {
         tries[k]();
-        for (let t = 0; t < 5000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
+        for (let t = 0; t < 5000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/, '개인결재선'); if (!A) note = await takeNotice(); }
       }
       if (note) return log('나이스 알림: ' + note + ' — 칸을 확인하고 다시 눌러 주세요');
       if (!A) {   // 열린 창 머리글자만 알려 줌(값은 읽지 않음)
@@ -298,7 +298,7 @@
       log('승인요청: 상신 창이 열렸어요', true);
       const pb = btnIn(A, '개인결재선'); if (!pb) return log('[개인결재선] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       safePress(pb);
-      const S = await waitFor(() => dlgBy(/개인\s?결재선\s?지정/), 5000); if (!S) return log('개인결재선 창이 안 열렸어요 — 직접 눌러 주세요');
+      const S = await waitFor(() => dlgBy(/개인\s?결재선\s?지정/, '지정'), 5000); if (!S) return log('개인결재선 창이 안 열렸어요 — 직접 눌러 주세요');
       const row = await waitFor(() => all('*', S).filter(e => vis(e) && e.children.length === 0 && txt(e) === '출장')[0], 4000);
       if (!row) return log("개인결재선 목록에서 '출장'을 찾지 못했어요 — 직접 골라 주세요");
       press(row); await sleep(700);
