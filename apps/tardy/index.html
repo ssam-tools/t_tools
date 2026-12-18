@@ -808,7 +808,7 @@ function renderNeis() {
     <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석) 질과(질병결과 · 나이스에서 직접)</p>` : `<div class="empty">${skip.length ? '이날은 나이스에 넣을 출결이 없어요.' : '이날은 출결 기록이 없어요 (모두 출석).'}</div>`;
   const skipNote = skip.length && info.ok ? `<p class="small muted" style="margin:6px 0 0">지각(교내 지도) <b>${skip.length}</b>명(${esc(skip.map(x => x.no + '번').join(' '))})은 나이스에 넣지 않아요 · 오른쪽에서 바꿀 수 있어요</p>` : '';
   const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>
-      <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 학급담임 → 출결 입력 화면 (학년·반·<b>${esc(mdk(d))}</b>) [조회]</li><li>왼쪽 아래 <b>🦉 쌤 노트 출결 넣기</b> → [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
+      <ol class="nzhow"><li>[나이스로 보내기]</li><li>나이스 로그인 → 왼쪽 아래 <b>🦉 쌤 노트 출결 열기</b> (학급담임 → 출결관리 → <b>${esc(mdk(d))}</b> 조회까지 자동. 확장 0.5 이상)</li><li>열린 창에서 [넣기]</li><li>노란 칸 확인 → 나이스 [저장]</li></ol>`
     : `<p class="small" style="margin:0"><b>나이스에 자동으로 넣으려면</b> 엣지에 '쌤 노트 나이스 도우미'를 한 번 설치해요.</p>
       <p style="margin:6px 0"><a class="btn primary" href="https://microsoftedge.microsoft.com/addons/detail/ldjmpkkciclbngnimejahggeohamilhi" target="_blank" rel="noopener">엣지에 설치하기 (무료)</a> <span class="small muted">설치한 뒤 이 화면을 새로 고침하세요</span></p>
       <details class="small" style="margin:4px 0 0"><summary class="muted" style="cursor:pointer">크롬을 쓰시나요?</summary>
@@ -838,7 +838,7 @@ window.addEventListener('message', e => {
   if (e.source !== window || !e.data || e.data.src !== 'ssamnote-ext') return;
   const m = e.data;
   if (m.type === 'pong') { const was = !!EXT; EXT = { v: m.v || '?' }; if (!was && view.tab === 'neis') render(); }
-  if (m.type === 'put-ok') { toast('나이스로 보냈어요 · 나이스 출결 화면에서 🦉 [쌤 노트 출결 넣기]를 눌러 주세요'); }
+  if (m.type === 'put-ok') { toast('나이스로 보냈어요 · 나이스에서 🦉 [쌤 노트 출결 열기]를 눌러 주세요'); }
   if (m.type === 'result' && m.res && m.res.date) {   // 나이스에 넣은 결과 (도우미가 나이스 화면을 다시 읽어 확인)
     const r = m.res, o = S.neis[r.date] = S.neis[r.date] || {};
     o.ok = (r.ok || []).map(Number); o.fail = (r.fail || []).map(Number); o.done = r.at || Date.now(); persist();
