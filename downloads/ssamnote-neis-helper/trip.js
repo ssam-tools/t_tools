@@ -247,7 +247,7 @@
         box.innerHTML = '<h3>🦉 넣을 출장이 없어요</h3><p class="s">쌤 노트 → 출장 신청에서 [나이스로 보내기]를 먼저 눌러 주세요. (보낸 자료는 30분 뒤 저절로 지워져요)</p><div class="r"><button data-a="x">닫기</button></div>';
         box.onclick = e => { if (e.target.dataset.a === 'x') { box.remove(); box = null; } }; if (done) done(); return;
       }
-      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>[승인요청]·상신은 선생님이 직접</b> 누릅니다. 결재선은 건드리지 않아요.</div>
+      box.innerHTML = `<h3>🦉 출장 ${esc(P.from)}${P.to !== P.from ? ' ~ ' + esc(P.to) : ''}</h3><div class="s">넣은 뒤 칸을 눈으로 확인하세요. <b>최종 [상신]은 선생님이 직접</b> 누릅니다. 결재선은 건드리지 않아요.</div>
         <table><tr><th>출장종류</th><td>${esc(KIND_LABEL[P.kind])}</td></tr><tr><th>기간</th><td>${esc(P.from)} ${esc(P.t1)} ~ ${esc(P.to)} ${esc(P.t2)}</td></tr>
         <tr><th>출장지</th><td>${esc(P.place)}</td></tr><tr><th>출장목적</th><td>${esc(P.purpose)}</td></tr>${P.move ? `<tr><th>이동사항</th><td>${esc(P.move)}</td></tr>` : ''}
         ${P.tel ? `<tr><th>연락처</th><td>${esc(P.tel.replace(/(\d+)-?(\d{2})(\d{2})-?(\d{4})$/, '$1-**$3-$4'))}</td></tr>` : ''}${P.car ? '<tr><th>공용차량</th><td>이용</td></tr>' : ''}${P.nofee ? '<tr><th>여비</th><td>지급하지 않음</td></tr>' : ''}</table><div id="ssnTLog"></div>
@@ -259,7 +259,8 @@
         if (a === 'go') { e.target.disabled = true; await fill(P); }
         if (a === 'appr') { e.target.disabled = true; await approve(); }
       };
-      if (auto) fill(P).then(() => done && done()); else if (done) done();
+      if (auto) fill(P).then(async ng => { if (!ng && box) { const b = box.querySelector('[data-a=appr]'); if (b) b.disabled = true; await approve(); } if (done) done(); });   // 열기 단추로 온 경우: 칸이 모두 들어갔으면 승인요청→결재선 '출장'→[지정]까지 이어서 (상신은 막혀 있음)
+      else if (done) done();
     });
   }
   const log = (m, good) => { const L = box && box.querySelector('#ssnTLog'); if (L) L.insertAdjacentHTML('beforeend', `<div class="${good ? 'ok' : 'w'}">${good ? '✓' : '⚠'} ${esc(m)}</div>`); };
@@ -268,7 +269,7 @@
      여기서 멈춥니다: 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누릅니다. [상신]·결재·삭제·회수 단추는 코드에서 누르지 못하게 막아 둡니다. ── */
   const BLOCK = /^(상신|재상신|결재|결재요청|삭제|회수|기결취소|행삭제|기간삭제)$/;
   function safePress(el) { const t = txt(el); if (BLOCK.test(t)) throw new Error('"' + t + '" 단추는 누르지 않아요'); return press(clickable(el)); }
-  const dlgBy = re => all('[class*="cl-dialog"]').filter(e => vis(e) && re.test(txt(e))).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
+  const dlgBy = (re, need) => all('[class*="cl-dialog"]').filter(e => vis(e) && re.test(txt(e)) && (!need || btnIn(e, need))).sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
   const btnIn = (root, name) => all('button,[role=button],[class*="cl-button"],div,span', root).filter(e => vis(e) && e.children.length <= 1 && txt(e) === name)[0] || null;
   async function waitFor(fn, ms) { for (let t = 0; t < ms; t += 250) { const v = fn(); if (v) return v; await sleep(250); } return null; }
   async function takeNotice() {   // 나이스 [알림] 창이 뜨면 글을 읽고 [확인]으로 닫음
@@ -279,10 +280,17 @@
     const D = FIND.dialog(); if (!D) return log('출장신청 창을 찾지 못했어요');
     try {
       { const ti = FIND.input(FIND.ctl('연락처', D, '[class*="cl-inputbox"],input')); if (ti && !/\d{7}/.test(String(ti.value).replace(/\D/g, ''))) return log('연락처 칸이 비어 있어요 — 연락처를 적은 뒤 다시 [승인요청 → 결재선]을 눌러 주세요'); }
-      const b = btnIn(D, '승인요청'); if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
-      press(clickable(b));
+      const hit = e => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e.contains(t) || t.contains(e)); };
+      const cand = all('button,[role=button],[class*="cl-button"],div,span,a', D).filter(e => vis(e) && e.children.length <= 1 && txt(e) === '승인요청' && hit(e));
+      const b = cand.length ? (cand[0].closest('[role=button],button,[class*="cl-button"]') || cand[0]) : btnIn(D, '승인요청');
+      if (!b) return log('[승인요청] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       let A = null, note = '';
-      for (let t = 0; t < 8000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/); if (!A) note = await takeNotice(); }
+      /* 누르는 곳을 바꿔 가며 최대 3번: 단추 → 안쪽 글자 링크 → 글자 칸 (한 번 눌러 창이 뜨면 거기서 멈춤) */
+      const tries = [() => press(b), () => { const a = b.querySelector('a') || b; a.click(); }, () => press(b.querySelector('.cl-text') || b)];
+      for (let k = 0; k < tries.length && !A && !note; k++) {
+        tries[k]();
+        for (let t = 0; t < 5000 && !A && !note; t += 300) { await sleep(300); A = dlgBy(/기안문서상신/, '개인결재선'); if (!A) note = await takeNotice(); }
+      }
       if (note) return log('나이스 알림: ' + note + ' — 칸을 확인하고 다시 눌러 주세요');
       if (!A) {   // 열린 창 머리글자만 알려 줌(값은 읽지 않음)
         const heads = all('[class*="cl-dialog"]').filter(vis).map(e => txt(e).slice(0, 25)).filter(Boolean).slice(0, 4).join(' | ');
@@ -291,7 +299,7 @@
       log('승인요청: 상신 창이 열렸어요', true);
       const pb = btnIn(A, '개인결재선'); if (!pb) return log('[개인결재선] 단추를 찾지 못했어요 — 직접 눌러 주세요');
       safePress(pb);
-      const S = await waitFor(() => dlgBy(/개인\s?결재선\s?지정/), 5000); if (!S) return log('개인결재선 창이 안 열렸어요 — 직접 눌러 주세요');
+      const S = await waitFor(() => dlgBy(/개인\s?결재선\s?지정/, '지정'), 5000); if (!S) return log('개인결재선 창이 안 열렸어요 — 직접 눌러 주세요');
       const row = await waitFor(() => all('*', S).filter(e => vis(e) && e.children.length === 0 && txt(e) === '출장')[0], 4000);
       if (!row) return log("개인결재선 목록에서 '출장'을 찾지 못했어요 — 직접 골라 주세요");
       press(row); await sleep(700);
@@ -299,9 +307,16 @@
       if (/데이터를\s?조회/.test(txt(S))) return log("'출장' 행을 눌렀지만 결재선 내용이 안 떴어요 — 직접 '출장'을 눌러 내용을 확인하고 [지정]을 눌러 주세요");
       const ap = ['지정', '적용', '선택'].map(n => btnIn(S, n)).filter(Boolean)[0];
       if (!ap) return log("'출장' 결재선을 골랐어요. [지정] 단추를 직접 눌러 주세요 (단추를 못 찾음)");
-      safePress(ap); await sleep(700);
-      { const nt = await takeNotice(); if (nt) return log('나이스 알림: ' + nt + ' — 결재선을 직접 확인해 주세요'); }
-      if (dlgBy(/개인\s?결재선\s?지정/)) return log("'출장' 결재선을 골랐지만 창이 닫히지 않았어요 — 직접 확인해 주세요");
+      const open2 = () => dlgBy(/개인\s?결재선\s?지정/, '지정');
+      const apBtn = clickable(ap), apTry = [() => safePress(ap), () => { const a = apBtn.querySelector('a') || apBtn; a.click(); }, () => press(apBtn.querySelector('.cl-text') || apBtn)];
+      for (let k = 0; k < apTry.length; k++) {
+        apTry[k]();
+        /* [지정] 뒤에 '위임결재자지정' 창이 뜨는 경우(결재자가 위임 중): 누구를 결재자로 할지는 선생님이 고름 — 내용은 읽지 않고 멈춤 */
+        { const dg = await waitFor(() => dlgBy(/위임\s?결재자\s?지정/, '취소'), 2000); if (dg) return log('위임결재자지정 창이 떴어요 — [원결재자로 지정] 또는 [결재자 지정]은 선생님이 직접 골라 주세요. 그 뒤 상신 창에서 결재선을 확인하고 [상신]을 눌러 주세요', true); }
+        { const nt = await takeNotice(); if (nt) return log('나이스 알림: ' + nt + ' — 결재선을 직접 확인해 주세요'); }
+        if (!open2()) break;
+      }
+      if (open2()) { const heads = all('[class*="cl-dialog"]').filter(vis).map(e => txt(e).slice(0, 14)).filter(Boolean).slice(0, 4).join(' | '); return log("'출장' 결재선을 골랐지만 [지정]이 먹지 않았어요 (열린 창: " + heads + ") — 직접 [지정]을 눌러 주세요"); }
       log("결재선 '출장'을 불러왔어요. 결재선이 맞는지 확인하고 최종 [상신]은 선생님이 직접 누르세요.", true);
     } catch (e) { log('멈췄어요: ' + e.message); }
   }
@@ -358,6 +373,7 @@
     log(ok + '칸 넣었어요' + (ng ? ' · ' + ng + '건은 직접 확인해 주세요' : '') + '. 노란 칸을 확인하고 ' + (P.tel ? '' : '연락처를 적은 뒤 ') + '아래 [승인요청 → 결재선 출장]을 눌러 주세요.', !ng);
     if (box && box.querySelector('.r') && !box.querySelector('[data-a=appr]')) box.querySelector('.r').insertAdjacentHTML('afterbegin', '<button class="p" data-a="appr">승인요청 → 결재선 \'출장\'</button>');   // 칸을 확인한 뒤 선생님이 누름
     chrome.storage.local.remove(['trip', 'tripGo']);   // 한 번 넣으면 보낸 자료를 지움 (다시 하려면 쌤 노트에서 다시 보내기)
+    return ng;
   }
 
   /* ── 화면 구조 점검 — 글자 값은 읽지 않고, 이름표·부품 모양·위치만 복사 ── */
