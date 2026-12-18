@@ -45,7 +45,19 @@
   .tpWarn{color:var(--danger);font-weight:700;font-size:13px}
   .tpOk{color:var(--ok);font-weight:700;font-size:13px}
   .tpNote{font-size:12.5px;color:var(--sub);line-height:1.6}
-  @media(max-width:860px){main.trp{grid-template-columns:1fr}.tpRow{grid-template-columns:64px 1fr}}
+  /* v2.208.3 여비 정산 신청서 (접두 tpS) */
+  main.trp:has(>section.tpS:not([hidden])){grid-auto-rows:max-content}
+  main.trp>section.tpS{grid-column:1/-1;overflow:visible}
+  .tpS .tpSw{grid-column:span 2}
+  .tpS .tpSg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+  .tpS input[type=text],.tpS input[type=number],.tpS select{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card);color:var(--ink);min-width:0;width:100%}
+  .tpS input:focus,.tpS select:focus{outline:0;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .tpS label.tpSl{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;font-size:13px;color:var(--sub);font-weight:700}
+  .tpS table{border-collapse:collapse;width:100%;font-size:13px}
+  .tpS th{color:var(--sub);font-weight:700;text-align:left;padding:2px 4px}
+  .tpS td{padding:2px 3px}
+  .tpS .tpSb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  @media(max-width:860px){.tpS .tpSw{grid-column:auto}.tpS .tpSg{grid-template-columns:minmax(0,1fr)}.tpS .tpSt{overflow-x:auto}.tpS table{min-width:560px}main.trp{grid-template-columns:minmax(0,1fr)}.tpRow{grid-template-columns:64px 1fr}}
 </style>
 </head>
 <body>
@@ -85,6 +97,22 @@
     <p class="tpNote">결재선은 나이스 상신 창의 <b>[개인결재선]</b>에 '출장'으로 미리 만들어 두면 한 번에 불러올 수 있어요.</p>
     <div class="tpNote" id="inst"></div>
   </section>
+  <section class="tpS" hidden aria-label="여비 정산 신청서">
+    <h2>국내여비 정산 신청서 <span class="tpNote" style="font-weight:400">· 관외 출장을 다녀온 뒤 · 위 출장 내용(날짜·목적·출장지)을 그대로 써요</span></h2>
+    <div class="tpSg">
+      <label class="tpSl">소속<input type="text" id="sSch" readonly aria-label="소속(설정의 학교 이름)"></label>
+      <label class="tpSl">직급(직위)<input type="text" id="sRank" maxlength="12" placeholder="예: 교사" autocomplete="off"></label>
+      <label class="tpSl">성명<span class="tpChk"><label><input type="checkbox" id="sNm"> 설정의 내 이름 넣기</label></span></label>
+      <label class="tpSl">첨부<input type="text" id="sAtt" maxlength="40" placeholder="예: 출장 공문 1부" autocomplete="off"></label>
+      <label class="tpSl">숙박 선금<input type="text" id="sAdv" maxlength="20" inputmode="numeric" placeholder="상한액 또는 지급받은 선금" autocomplete="off"></label>
+      <label class="tpSl">숙박 실제<input type="text" id="sReal" maxlength="20" inputmode="numeric" placeholder="실제 소요액" autocomplete="off"></label>
+      <label class="tpSl">초과 사유<input type="text" id="sWhy" maxlength="40" placeholder="숙박비를 올려 쓴 경우만" autocomplete="off"></label>
+      <label class="tpSl tpSw">제공받은 것<span class="tpSb"><input type="number" id="sMeal" min="0" max="20" style="width:62px" aria-label="제공된 식비(식)">식 · 숙박 <input type="number" id="sNight" min="0" max="20" style="width:62px" aria-label="제공된 숙박(박)">박 <select id="sBus" style="width:auto;min-width:180px" aria-label="운임(버스 제공)"><option value="">운임(버스 제공) —</option><option value="o">운임(버스 제공) ○</option><option value="x">운임(버스 제공) ×</option></select></span></label>
+    </div>
+    <div class="tpSt"><table aria-label="운임"><thead><tr><th style="width:70px">일자</th><th>교통편</th><th>출발지</th><th>도착지</th><th style="width:70px">등급</th><th style="width:100px">금액</th></tr></thead><tbody id="sRows"></tbody></table></div>
+    <div class="tpSb"><button type="button" class="btn" id="sAuto">출장 내용으로 운임 줄 채우기</button><button type="button" class="btn primary" id="sSave">⬇ 정산 신청서(.hwpx) 저장</button><a class="btn" href="settle-form.hwpx" download="travel-settlement-blank.hwpx">빈 양식</a><span id="sMsg" role="status" class="tpNote"></span></div>
+    <p class="tpNote">한글 파일은 이 기기에서만 만들어요(서버로 보내지 않음). 서명·도장과 금액은 한글에서 확인하고 고쳐 주세요. 학교 이름은 설정에 적힌 이름을 넣어요.</p>
+  </section>
 </main>
 <footer>
   <span>최종 [상신]은 나이스에서 선생님이 직접 누릅니다</span>
@@ -120,7 +148,7 @@
     F.place = $("place").value.trim(); F.purpose = $("purpose").value.trim(); F.move = $("move").value.trim(); F.tel = $("tel").value.replace(/[^0-9-]/g, "").slice(0, 14); F.car = $("car").checked; F.nofee = $("nofee").checked; try{ if(F.tel) localStorage.setItem("tt_mytel_v1", F.tel); }catch(e){} save();
   }
   document.addEventListener("input", read); document.addEventListener("change", read);
-  $("kind").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; F.kind = b.dataset.k; save(); paint(); });
+  $("kind").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return; F.kind = b.dataset.k; save(); paint(); sPaint(); });
 
   /* 불러오기 후보: 내 일정(할 일 중 날짜 있는 것) + 업무판 캐시에서 '출장·연수' 글만 (읽기만) */
   function cands(){
@@ -175,7 +203,93 @@
   });
 
   document.title = "출장 신청 · 쌤 노트";
-  paint(); paintCand(); extUi(); ping(); setTimeout(ping, 1200);
+  /* ---------- 국내여비 정산 신청서 (v2.208.3): settle-form.hwpx 칸 채우기 — 학교 이름은 양식에 없고 설정(TT.school)에서 가져옴 ---------- */
+  var ST = F.st = Object.assign({rank: "", nm: false, att: "출장 공문 1부", adv: "", real: "", why: "", meal: "", night: "", bus: "", rows: []}, S.st || {});
+  while(ST.rows.length < 4) ST.rows.push(["", "", "", "", "", ""]);
+  var SCH = (function(){ try{ return TT.school.load(); }catch(e){ return {name: "", teacher: ""}; } })();
+  function sPaint(){
+    $("m").querySelector(".tpS").hidden = F.kind !== "out";
+    $("sSch").value = SCH.name || ""; $("sSch").placeholder = SCH.name ? "" : "설정에서 학교 이름을 넣어 주세요";
+    $("sRank").value = ST.rank; $("sNm").checked = ST.nm; $("sNm").disabled = !SCH.teacher; $("sAtt").value = ST.att; $("sAdv").value = ST.adv; $("sReal").value = ST.real; $("sWhy").value = ST.why;
+    $("sMeal").value = ST.meal; $("sNight").value = ST.night; $("sBus").value = ST.bus;
+    var L = ["일자", "교통편", "출발지", "도착지", "등급", "금액"];
+    $("sRows").innerHTML = ST.rows.map(function(r, i){ return "<tr>" + r.map(function(v, j){ return '<td><input type="text" data-tsr="' + i + '" data-tsc="' + j + '" maxlength="20" value="' + esc(v) + '" aria-label="운임 ' + (i + 1) + "줄 " + L[j] + '"' + (j === 5 ? ' inputmode="numeric"' : "") + "></td>"; }).join("") + "</tr>"; }).join("");
+  }
+  function sRead(){
+    ST.rank = $("sRank").value.trim(); ST.nm = $("sNm").checked; ST.att = $("sAtt").value.trim(); ST.adv = $("sAdv").value.trim(); ST.real = $("sReal").value.trim(); ST.why = $("sWhy").value.trim();
+    ST.meal = $("sMeal").value; ST.night = $("sNight").value; ST.bus = $("sBus").value;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tsr]"), function(el){ ST.rows[+el.dataset.tsr][+el.dataset.tsc] = el.value.trim(); });
+    save();
+  }
+  $("m").querySelector(".tpS").addEventListener("input", function(e){ e.stopPropagation(); sRead(); }, true);
+  $("m").querySelector(".tpS").addEventListener("change", function(e){ e.stopPropagation(); sRead(); }, true);
+  function md(d){ return d ? +d.slice(5, 7) + "." + +d.slice(8, 10) + "." : ""; }
+  $("sAuto").addEventListener("click", function(){
+    read(); var from = SCH.name || "학교", mv = F.move || "";
+    ST.rows[0] = [md(F.from), mv, from, F.place, ST.rows[0][4], ST.rows[0][5]];
+    ST.rows[1] = [md(F.to), mv, F.place, from, ST.rows[1][4], ST.rows[1][5]];
+    save(); sPaint(); $("sMsg").textContent = "가는 길·오는 길을 채웠어요. 금액은 직접 적어 주세요.";
+  });
+  function won(v){ var d = String(v || "").replace(/[,\s원]/g, ""); return /^\d+$/.test(d) ? Number(d).toLocaleString("ko-KR") + "원" : String(v || ""); }
+  function ymdK(d){ return d ? d.slice(0, 4) + "년 " + +d.slice(5, 7) + "월 " + +d.slice(8, 10) + "일" : "      년     월     일"; }
+  function xe(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  /* 표 칸 하나에 글 넣기: 빈 칸(<hp:run …/>)이면 글을 넣고, 글이 있으면 바꿈. 고친 문단의 줄 배치 캐시(linesegarray)는 지워 한글이 다시 계산하게 함 */
+  function setCell(tc, v){
+    var done = false;
+    return tc.replace(/<hp:p\b[^>]*>[\s\S]*?<\/hp:p>/, function(p){
+      p = p.replace(/<hp:linesegarray>[\s\S]*?<\/hp:linesegarray>/, "");
+      if(/<hp:t>[^<]*<\/hp:t>/.test(p)) return p.replace(/<hp:t>[^<]*<\/hp:t>/, function(){ done = true; return "<hp:t>" + xe(v) + "</hp:t>"; });
+      return p.replace(/<hp:run charPrIDRef="(\d+)"\/>/, function(m, id){ done = true; return '<hp:run charPrIDRef="' + id + '"><hp:t>' + xe(v) + "</hp:t></hp:run>"; });
+    });
+  }
+  function fillXml(xml, T){
+    var bad = [], seen = {};
+    xml = xml.replace(/<hp:tc\b[\s\S]*?<\/hp:tc>/g, function(tc, off){
+      var ti = xml.slice(0, off).split("</hp:tbl>").length - 1, a = /<hp:cellAddr colAddr="(\d+)" rowAddr="(\d+)"/.exec(tc); if(!a) return tc;
+      var k = ti + ":" + a[2] + "," + a[1]; if(!(k in T)) return tc; seen[k] = 1;
+      return T[k] === "" ? tc : setCell(tc, T[k]);
+    });
+    Object.keys(T).forEach(function(k){ if(!seen[k]) bad.push(k); });
+    return {xml: xml, bad: bad};
+  }
+  function swapT(xml, from, to){ return xml.split("<hp:t>" + from + "</hp:t>").join("<hp:t>" + xe(to) + "</hp:t>"); }
+  async function makeSettle(){
+    read(); sRead();
+    var res = await fetch("settle-form.hwpx", {cache: "no-cache"}); if(!res.ok) throw new Error("정산 신청서 양식 파일을 찾지 못했어요.");
+    var files = await TT.file.unzip(await res.arrayBuffer());
+    var T = {"0:1,1": SCH.name || "", "0:1,5": ST.rank, "0:1,9": ST.nm ? SCH.teacher : "",
+      "0:3,2": ymdK(F.from) + "   ∼   " + ymdK(F.to), "0:4,2": F.purpose, "0:5,2": F.place,
+      "0:7,2": won(ST.adv), "0:7,6": won(ST.real), "0:7,10": ST.why,
+      "1:1,1": ST.meal === "" ? "" : "(  " + ST.meal + "  ) 식", "1:1,2": ST.night === "" ? "" : "(  " + ST.night + "  ) 박", "1:1,3": ST.bus === "o" ? "(  ○  ,      )" : ST.bus === "x" ? "(      ,  ×  )" : ""};
+    ST.rows.forEach(function(r, i){ [1, 2, 4, 6, 8, 10].forEach(function(c, j){ T["0:" + (10 + i) + "," + c] = j === 5 ? won(r[j]) : r[j]; }); });
+    var td = new Date();
+    for(var i = 0; i < files.length; i++){
+      if(files[i].name !== "Contents/section0.xml") continue;
+      var r = fillXml(new TextDecoder("utf-8").decode(files[i].data), T);
+      if(r.bad.length) throw new Error("양식이 예상과 달라 채우지 못했어요 (칸 " + r.bad.join(", ") + ")");
+      var x = r.xml;
+      x = swapT(x, " 첨 부:   ", " 첨 부:   " + (ST.att || ""));
+      x = x.replace(/<hp:t>( +)년     월     일<\/hp:t>/, function(m, sp){ return "<hp:t>" + sp.slice(0, Math.max(0, sp.length - 6)) + ymdK(ymd(td)) + "</hp:t>"; });
+      if(ST.nm && SCH.teacher) x = swapT(x, "신 청 인   성 명                    ", "신 청 인   성 명   " + SCH.teacher + "   ");
+      if(SCH.name) x = swapT(x, "학교장 ", SCH.name + "장 ");
+      files[i].data = new TextEncoder().encode(x);
+    }
+    files.sort(function(a, b){ return a.name === "mimetype" ? -1 : b.name === "mimetype" ? 1 : 0; });
+    return TT.file.zip(files);
+  }
+  $("sSave").addEventListener("click", async function(){
+    try{
+      if(!F.from || !F.purpose || !F.place){ $("sMsg").textContent = "위 출장 내용(날짜·출장지·목적)을 먼저 적어 주세요."; return; }
+      try{ var mk = TTMask.mask([F.place, F.purpose, ST.why, ST.att].concat(ST.rows.map(function(r){ return r.join(" "); })).join(" \n "), ""); if(mk.cnt && (mk.cnt.phone || mk.cnt.etc)){ $("sMsg").textContent = "전화번호·주민번호 같은 글이 있어요 — 지우고 다시 눌러 주세요."; return; } }catch(e){}
+      var blob = await makeSettle(), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "travel-settlement_" + (F.from || "").replace(/-/g, "") + ".hwpx"; document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      $("sMsg").textContent = "✓ 한글 파일로 저장했어요. 금액·서명을 확인해 주세요.";
+    }catch(e){ $("sMsg").textContent = e.message || String(e); }
+  });
+  window.__ttSettle = makeSettle;   // 점검용
+
+  sPaint(); paint(); paintCand(); extUi(); ping(); setTimeout(ping, 1200);
 })();
 </script>
 </body>
