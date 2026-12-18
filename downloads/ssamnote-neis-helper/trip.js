@@ -89,7 +89,14 @@
     /* 왼쪽 메뉴 글자('복무'·'개인출장관리') — 화면 왼쪽(320px 안)에 있는 것만 */
     menuItem(name) {
       return allDeep('a,li,span,div,button,img,input,i,em,b,strong,label,p,td').filter(e => vis(e) && e.children.length <= 1 && labelOf(e) === name && e.getBoundingClientRect().left < 320 && e.getBoundingClientRect().top > 60)
-        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0] || null;
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)[0]
+        || FIND.menuByContent(name);
+    },
+    /* 보이는 글자(innerText)로 안 잡힐 때: 부품 안의 글자 전체(textContent)가 이름과 같은 가장 작은 부품 */
+    menuByContent(name) {
+      const n = x => String(x || '').replace(/[\s\u200b]+/g, '');
+      return allDeep('*').filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left < 320 && r.top > 60 && e.children.length <= 3 && n(e.textContent) === n(name); })
+        .sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0] || null;
     },
     checked(c) { if (!c) return false; return /checked|selected/.test(cls(c)) || !!(c.querySelector && (c.querySelector('input:checked') || c.querySelector('[class*="cl-checked"]'))) || c.getAttribute('aria-checked') === 'true'; }
   };
@@ -176,6 +183,8 @@
     ['승인사항', '권한관리', '복무', '인사', '급여'].forEach(n => out.push('글자 ' + n + ': 보통 ' + all('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length + ' · 그림자 포함 ' + allDeep('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length));
     const leaves = allDeep('*').filter(e => vis(e) && e.children.length === 0 && e.getBoundingClientRect().left < 330 && e.getBoundingClientRect().top > 330 && e.getBoundingClientRect().top < 900).slice(0, 40);
     out.push('왼쪽 아래 부품 ' + leaves.length + '개: ' + leaves.map(e => { const r = e.getBoundingClientRect(); return e.tagName.toLowerCase() + '.' + cls(e).replace(/cl-unselectable|cl-writingmode-horizontal-tb/g, '').trim().slice(0, 28) + '「' + (txt(e) || '-').slice(0, 8) + '」' + (labelOf(e) && !txt(e) ? '라벨「' + labelOf(e).slice(0, 8) + '」' : '') + '@' + Math.round(r.top); }).join(' · '));
+    const ics = all('[class*="cl-expand-icon"]').filter(vis).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
+    if (ics[1]) { const h = e => e ? e.outerHTML.replace(/\s+/g, ' ').replace(/style="[^"]*"/g, '').slice(0, 420) : '-'; out.push('둘째 펼침 아이콘 줄: ' + h(ics[1].parentElement)); out.push('그 바깥: ' + h(ics[1].parentElement && ics[1].parentElement.parentElement)); out.push('줄 글자(textContent) 12개: ' + ics.slice(0, 12).map(i => ((i.parentElement && i.parentElement.textContent) || '-').replace(/\s+/g, ' ').trim().slice(0, 10)).join(' / ')); }
     ['복무', '개인출장관리', '신청'].forEach(n => {
       const L = allDeep('*').filter(e => txt(e) === n).sort((x, y) => x.getBoundingClientRect().width * x.getBoundingClientRect().height - y.getBoundingClientRect().width * y.getBoundingClientRect().height).slice(0, 4);
       out.push(n + ': ' + (L.length ? L.map(e => sh(e) + ' ← ' + (e.parentElement ? sh(e.parentElement) : '')).join(' | ') : '없음') + ' · 포함 ' + all('*').filter(e => e.children.length === 0 && txt(e).indexOf(n) >= 0).length + '곳');
