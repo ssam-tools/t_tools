@@ -83,8 +83,12 @@
     },
     /* 목록의 [신청] 단추 — 글자가 정확히 '신청'인 것만 ([변경신청]·[대리신청]·[승인요청]은 아님) */
     newBtn() {
-      return all('button,[role=button],[class*="cl-button"],div,span').filter(e => vis(e) && e.children.length <= 1 && txt(e) === '신청' && !e.closest('[class*="cl-dialog"]'))
-        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
+      /* 글자 '신청'이 있는 칸 → 실제 눌리는 단추(role=button / cl-button)로 올라감. 가려진 탭의 같은 이름은 화면 한가운데 점검으로 거름 */
+      const hit = e => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e.contains(t) || t.contains(e)); };
+      const c = all('button,[role=button],[class*="cl-button"],div,span,a').filter(e => vis(e) && e.children.length <= 1 && txt(e) === '신청' && !e.closest('[class*="cl-dialog"]') && hit(e))
+        .map(e => e.closest('[role=button],button,[class*="cl-button"]') || e);
+      const bar = c.filter(b => { const p = b.parentElement && b.parentElement.closest('[class*="cl-layout"]'); return p && /변경신청/.test(txt(p)); });
+      return (bar.length ? bar : c).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
     },
     /* 왼쪽 메뉴: 나이스 메뉴는 <a role="menuitem" title="복무">이고 글자 뒤에 안 보이는 ' 0단계 메뉴항목' 글자가 붙어 있어서
        title이 이름과 같거나, 그 꼬리를 뗀 글자가 같은 것을 찾음 (화면 왼쪽 320px 안, 보이는 것만) */
@@ -216,7 +220,7 @@
   /* 메뉴 글자를 누를 때: 글자 → 바깥 칸 → 그 바깥 칸 순서로 눌러 봄 (어느 쪽이 눌리는 칸인지 몰라서) */
   function clickName(name, el) {
     const chain = [el, el.parentElement, el.parentElement && el.parentElement.parentElement].filter(Boolean), tgt = chain[att[name] % chain.length];
-    att[name]++; lastAt[name] = Date.now(); lastClick = Date.now(); press(tgt); dbg("'" + name + "' 누름(" + att[name] + '회)');
+    att[name]++; lastAt[name] = Date.now(); lastClick = Date.now(); press(tgt); if (name === '신청' && att[name] > 1) { try { (el.querySelector('a') || el).click(); } catch (e) {} } dbg("'" + name + "' 누름(" + att[name] + '회)');
   }
   async function driveTick() {
     if (goBusy || !chrome.runtime || !chrome.runtime.id) return;
