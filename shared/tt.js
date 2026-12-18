@@ -629,16 +629,21 @@ var TT = (function(){
     })();
     /* v2.8.1 새 버전 알림: version.json 의 번호가 지금과 다르면 "새로고침" 단추 (처음 열 때 + 30분마다, 다른 화면 안에서는 안 함) */
     if(window.top === window){
+      var verTouched = false; ["pointerdown", "keydown"].forEach(function(ev){ document.addEventListener(ev, function(){ verTouched = true; }, true); });
       var verNum = function(v){ return String(v || "").split(".").map(function(x){ return ("000" + (parseInt(x, 10) || 0)).slice(-3); }).join("."); }, verTold = "";
       var verCheck = function(){
         if(navigator.onLine === false) return;
         fetch(BASE + "version.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
           if(!j || !j.v || verNum(j.v) <= verNum(VERSION) || verTold === j.v) return; verTold = j.v;
           var go = function(){ try{ navigator.serviceWorker && navigator.serviceWorker.getRegistration && navigator.serviceWorker.getRegistration().then(function(g){ if(g) g.update(); }); }catch(e){} setTimeout(function(){ location.reload(); }, 300); };
+          var idle = !verTouched && !document.querySelector("dialog[open]") && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)), last = 0;
+          try{ last = +sessionStorage.getItem("tt_autoreload") || 0; }catch(e){}
+          if(idle && Date.now() - last > 120000){ try{ sessionStorage.setItem("tt_autoreload", String(Date.now())); }catch(e){} go(); return; }   /* v2.203.3 앞서 저장해 둔 옛 화면으로 열렸으면 아무것도 안 만진 동안 바로 새 화면으로 (무한 반복 막기 2분) */
           setTimeout(function(){ ui.toast("🦉 쌤 노트 새 버전(" + j.v + ")이 나왔어요" + (j.note ? " · " + j.note : ""), go, "새로고침", 60000); }, 2500);
         }).catch(function(){});
       };
-      window.addEventListener("load", function(){ setTimeout(verCheck, 4000); setInterval(verCheck, 30 * 60 * 1000); });
+      window.addEventListener("load", function(){ setTimeout(verCheck, 2000); setInterval(verCheck, 30 * 60 * 1000); });
+      window.addEventListener("online", function(){ setTimeout(verCheck, 800); });   /* v2.203.3 와이파이가 늦게 붙어도 연결되는 순간 확인 */
     }
   }
   if(!canStore){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ui.warnStore); else ui.warnStore(); }
