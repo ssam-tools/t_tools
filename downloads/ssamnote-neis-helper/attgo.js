@@ -77,6 +77,25 @@
     await typeKeys(i, digits(v)); return ok();
   }
   const dbg = m => chrome.storage.local.set({ attDbg: m });
+  /* 날짜 칸 오른쪽(120px 안, 같은 줄)의 단추 두 개 = [−][+] — 왼쪽 것이 하루 앞, 오른쪽 것이 하루 뒤 */
+  function stepBtns(dc) {
+    const r = dc.getBoundingClientRect(), cy = r.top + r.height / 2;
+    const B = all('[class*="cl-button"],button,[role=button]').filter(b => { if (!vis(b) || dc.contains(b) || /dateinput/.test(cls(b))) return false; const q = b.getBoundingClientRect(); return q.left >= r.right - 2 && q.left - r.right < 120 && Math.abs(q.top + q.height / 2 - cy) < 16 && q.width < 60 && /^[\s\-−－+＋]*$/.test(txt(b)); })   // 글자가 없거나 −/+ 인 작은 단추만
+      .filter((b, i, a) => !a.some(o => o !== b && o.contains(b))).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    return B.length >= 2 ? { minus: B[0], plus: B[1] } : null;
+  }
+  const dayNo = s => { const d = digits(s); if (d.length < 8) return null; return Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 86400000; };
+  async function stepDate(dc, inp, want) {
+    const sb = stepBtns(dc), w = dayNo(want); if (!sb || w == null) return false;
+    for (let n = 0; n < 45; n++) {
+      const c = dayNo(inp.value); if (c == null) return false;
+      if (c === w) return true;
+      if (Math.abs(c - w) > 40) return false;   // 너무 멀면 글자 입력으로
+      press(c > w ? sb.minus : sb.plus); await sleep(280);
+      if (dayNo(inp.value) === c) { await sleep(400); if (dayNo(inp.value) === c) return false; }   // 눌러도 날짜가 안 바뀌면 그 단추가 아님 → 멈추고 글자 입력으로
+    }
+    return dayNo(inp.value) === w;
+  }
   /* 막혔을 때 진단: 메뉴 링크의 모양(태그·class·href·onclick 등 속성)만 — 학생·교사 정보는 없음 */
   const oh = (e, n) => e ? e.outerHTML.replace(/\s+/g, ' ').slice(0, n) : '-';
   function attDiag(hit) {
@@ -117,7 +136,13 @@
       if (reached()) {
         const dc = dateField(), inp = dc && (dc.querySelector('input') || dc);
         if (inp && digits(inp.value) !== digits(P.date)) {
-          if (st.dateTry < 3) { st.dateTry++; lastClick = Date.now(); await setDate(dc, P.date.replace(/-/g, '.')); dbg('일자 ' + st.dateTry + '번째 입력'); }
+          if (st.dateTry < 3) {
+            st.dateTry++; lastClick = Date.now();
+            /* 1순위: 일자 칸 오른쪽의 [−][+] 단추로 하루씩 맞춤 (글자로 치면 나이스 날짜 칸이 숫자를 빠뜨리는 일이 있었음: 12-17 → 12.07) */
+            const stepped = await stepDate(dc, inp, P.date);
+            if (!stepped) await setDate(dc, P.date.replace(/-/g, '.'));
+            dbg('일자 맞추는 중(' + st.dateTry + ')');
+          }
           else { dbg('일자 칸에 날짜가 안 들어가요 — 직접 골라 주세요'); chrome.storage.local.remove(['attGo', 'attHand']); }
           return;
         }
