@@ -1,10 +1,21 @@
 [
 {
+"v": "2.210.4",
+"date": "2026-12-21T02:55",
+"end": "2026-12-21T02:55",
+"msgs": [
+"교실 칠판 오늘 알림이 많아도 잘리지 않게 자동 맞춤, main 합침 (v2.210.4)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-uhgsdd"
+]
+},
+{
 "v": "2.210.3",
-"date": "2026-12-21T02:54",
+"date": "2026-12-21T02:53",
 "end": "2026-12-21T02:54",
 "msgs": [
-"마무리 문제: 큰 [← 돌아가기] 단추, 문제 번호 표시 고침 (v2.210.3)"
+"교실 칠판 오늘 알림이 많아도 잘리지 않게 자동 맞춤 (v2.210.3)",
+"마무리 문제: 큰 [← 돌아가기] 단추, 문제 번호 표시 고침 (v2.210.3)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-uhgsdd"
 ]
 },
 {
