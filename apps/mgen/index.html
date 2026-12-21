@@ -79,6 +79,8 @@
   .pv ol.pgv.p2 li,.pv ol.pgv.p4 li,.pv ol.pgv.p6 li{border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.15em .5em;box-sizing:border-box}
   .right:fullscreen{background:#fff;padding:14px}
   .right:fullscreen .pv{border:0}
+  .right:fullscreen .pgb .btn,.right:fullscreen .pgb select{padding:10px 18px;font-size:17px}
+  .right:fullscreen #pgf{background:#c2432a;color:#fff;border-color:#c2432a}
   .pv .ans{color:var(--ok);font-weight:800;font-size:13.5px}
   .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .row .btn{padding:7px 12px;font-size:13.5px}
@@ -294,6 +296,7 @@
   $("pgsel").value = String(S.pg || 0);
   $("pgsel").onchange = function(){ S.pg = +this.value; pgI = 0; save(); draw(); };
   $("pgp").onclick = function(){ pgStep(-1); }; $("pgx").onclick = function(){ pgStep(1); };
+  document.addEventListener("fullscreenchange", function(){ $("pgf").textContent = document.fullscreenElement ? "✕ 전체 화면 끄기" : "⛶ 전체 화면"; });
   $("pgf").onclick = function(){ var r = document.querySelector(".right"); if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen(); };
   document.addEventListener("keydown", function(e){
     if(!+S.pg || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || "")) && e.target.type !== "checkbox" || $("prt")) return;
