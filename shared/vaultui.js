@@ -289,7 +289,7 @@
     box.innerHTML = '<div class="ttv-pub"><div class="ttv-clk"></div><div class="ttv-dt"></div><div class="ttv-sc">' + esc(P.school || "") + '</div><div class="ttv-meal" hidden></div></div>'
       + '<div class="ttv-card"></div>';
     document.body.appendChild(box);
-    var card = box.querySelector(".ttv-card"), list = null, cur = null, pin = "", waitT = null, busy = false;
+    var forceHere = false, card = box.querySelector(".ttv-card"), list = null, cur = null, pin = "", waitT = null, busy = false;
     function tick(){ var d = new Date(); box.querySelector(".ttv-clk").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
       box.querySelector(".ttv-dt").textContent = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + "일월화수목금토"[d.getDay()] + "요일"; }
     tick(); setInterval(tick, 10000); mealLine(box.querySelector(".ttv-meal"));
@@ -304,9 +304,10 @@
     }
     function names(){
       clearTimeout(waitT); cur = null; pin = "";
-      if(Date.now() - +(LS("ttv_live") || 0) < 45000){                               // v2.80.2 다른 창(탭)에서 수업 중이면 여기서 열지 않음 — 두 선생님 자료가 섞이지 않게
-        card.innerHTML = '<h1>🏫 다른 창에서 수업 중</h1><p class="sub">이 기기의 다른 창(탭)에 쌤 노트가 열려 있어요.<br>그 창에서 수업을 이어 가거나, <b>수업 끝 · 잠그기</b>를 누른 뒤 여기서 다시 여세요.</p><button class="ttv-btn p" type="button" data-a="re">다시 확인</button>';
-        card.querySelector("[data-a=re]").onclick = names; return;
+      if(!forceHere && Date.now() - +(LS("ttv_live") || 0) < 45000){                  // v2.80.2 다른 창(탭)에서 수업 중이면 여기서 열지 않음 — 두 선생님 자료가 섞이지 않게
+        card.innerHTML = '<h1>🏫 다른 창에서 수업 중</h1><p class="sub">이 기기의 다른 창(탭)에 쌤 노트가 열려 있어요.<br>그 창에서 수업을 이어 가거나, <b>수업 끝 · 잠그기</b>를 누른 뒤 여기서 다시 여세요.</p><button class="ttv-btn p" type="button" data-a="re">다시 확인</button><p class="sub" style="margin-top:14px">방금 닫은 창 때문이라면 아래를 누르세요.<br><a data-a="here" href="#">이 창에서 이어서 하기</a></p>';   // v2.213 닫은 창이 남긴 표시 때문에 막히면 직접 풀기
+        card.querySelector("[data-a=re]").onclick = names;
+        card.querySelector("[data-a=here]").onclick = function(e){ e.preventDefault(); forceHere = true; try{ localStorage.removeItem("ttv_live"); }catch(x){} names(); }; return;
       }
       card.innerHTML = '<h1>🏫 수업 시작</h1><p class="sub">내 이름을 누르세요.</p><div class="ttv-names"><p class="sub">불러오는 중…</p></div><div class="ttv-err"></div>' + foot(false);
       wire();
@@ -439,7 +440,7 @@
     function check(){
       var s = null; try{ s = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
       if(!s){ lockNow(true); return; }
-      try{ localStorage.setItem("ttv_live", String(Date.now())); }catch(e){}   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
+      liveOn();   // v2.80.2 이 탭에서 수업 중 표시(새 탭이 자료를 비우지 않게)
       var now = Date.now(), act = Math.max(s.last || 0, +(localStorage.getItem("ttv_act") || 0)), end = s.until ? s.until - now : Infinity, idle = document.documentElement.classList.contains("tt-lesson") && s.until && end > 0 ? Infinity : 20 * 60000 - (now - act);   // v2.81 수업 모드에서는 교시가 끝날 때까지 '쓰지 않음' 잠금 없음 (설명하는 동안 칠판을 안 만져도)
       var L = band.querySelector(".left"), M = band.querySelector(".ttvMore");
       if(end <= 0 || idle <= 0){ lockNow(true); return; }
@@ -447,6 +448,12 @@
       if(end < 2 * 60000){ L.innerHTML = '<span class="warn">⏰ 수업 끝 · ' + Math.ceil(end / 60000) + '분 뒤 잠겨요</span>'; M.hidden = false; }
       else { M.hidden = true; L.textContent = idle < 3 * 60000 ? "· " + Math.ceil(idle / 60000) + "분 뒤 잠김" : (s.until ? "· " + new Date(s.until).toTimeString().slice(0, 5) + "까지" : ""); }
     }
+    var myTab = String(Math.random()).slice(2);
+    function liveOff(){ try{ if(localStorage.getItem("ttv_live_tab") === myTab) localStorage.removeItem("ttv_live"); }catch(e){} }   // v2.213 창을 닫으면 '수업 중' 표시를 바로 지움(45초 기다리지 않게)
+    function liveOn(){ try{ localStorage.setItem("ttv_live_tab", myTab); localStorage.setItem("ttv_live", String(Date.now())); }catch(e){} }
+    window.addEventListener("pagehide", liveOff);
+    window.addEventListener("pageshow", function(e){ if(e.persisted) liveOn(); });
+    liveOn();
     check(); setInterval(check, 10000);
     window.TTV_ROOM = {lock: function(){ lockNow(); }, name: CR.name || CR.id};   // v2.81 교과서 수업 모드의 🔒 · 수업 끝 화면에서 잠그기
   }
