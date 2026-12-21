@@ -134,11 +134,11 @@
         for(var i = -10; i <= 10; i += 2) s += '<line x1="' + i + '" y1="-10" x2="' + i + '" y2="10" stroke="#eee" stroke-width=".05"/><line x1="-10" y1="' + i + '" x2="10" y2="' + i + '" stroke="#eee" stroke-width=".05"/>';
         s += '<line x1="-10" y1="0" x2="10" y2="0" stroke="#333" stroke-width=".08"/><line x1="0" y1="-10" x2="0" y2="10" stroke="#333" stroke-width=".08"/>';
         s += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#c2432a" stroke-width=".18"/>';
-        var roots = D > 0 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)] : D === 0 ? [-b / (2 * a)] : [];
+        var roots = D > 0 ? [(-b - Math.sqrt(D)) / (2 * a), (-b + Math.sqrt(D)) / (2 * a)].sort(function(u, v){ return u - v; }) : D === 0 ? [-b / (2 * a)] : [];
         roots.forEach(function(r){ s += '<circle cx="' + r + '" cy="0" r=".3" fill="#2f6fb5"/>'; });
         B.querySelector("#lgS").innerHTML = s;
         var R = function(v){ return fmt(Math.round(v * 100) / 100); };
-        B.querySelector("#lgSay").innerHTML = "y = " + fmt(a) + "x² " + (b < 0 ? "− " + -b : "+ " + b) + "x " + (c < 0 ? "− " + -c : "+ " + c) + " · 판별식 b² − 4ac = <b>" + R(D) + "</b> → "
+        B.querySelector("#lgSay").innerHTML = "y = " + (a === 1 ? "" : a === -1 ? "−" : fmt(a)) + "x² " + (b < 0 ? "− " + -b : "+ " + b) + "x " + (c < 0 ? "− " + -c : "+ " + c) + " · 판별식 b² − 4ac = <b>" + R(D) + "</b> → "
           + (D > 0 ? "x축과 <b>두 점</b>에서 만나요 (x = " + roots.map(R).join(", ") + ")" : D === 0 ? "x축에 <b>접해요</b> (x = " + R(roots[0]) + ")" : "x축과 <b>만나지 않아요</b>");
       }
       B.oninput = d; d();
@@ -197,15 +197,16 @@
       + '<div class="tb"><button class="b" data-z="0.5">＋ 확대</button><button class="b" data-z="2">－ 축소</button><span class="say" id="lgSay" style="font-size:14px"></span></div><svg id="lgP" viewBox="-10 -10 20 20" preserveAspectRatio="xMidYMid meet"></svg>'));
     var R = 10, COL = ["#c2432a", "#2f6fb5", "#2d8a5b"];
     function comp(s){                      /* 작은 수식 해석기 (eval 없이) → x를 넣으면 값이 나오는 함수 */
-      s = String(s || "").replace(/\s+/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi").toLowerCase();
+      s = String(s || "").replace(/\s+/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/π/g, "pi").replace(/²/g, "^2").replace(/³/g, "^3").toLowerCase();
       if(!s) return null;
       if(!/^([0-9x.+\-*/^()]|sqrt|abs|sin|cos|tan|pi)+$/.test(s)) throw new Error("x와 숫자, + − × ÷ ^ ( ), sqrt abs sin cos tan pi만 쓸 수 있어요");
       s = s.replace(/(\d|x|\)|pi)(?=(x|\(|sqrt|abs|sin|cos|tan|pi|\d))/g, function(m0, a1, a2, off, str){ return /\d/.test(a1) && /\d/.test(str.charAt(off + a1.length)) ? a1 : a1 + "*"; });
       var i = 0;
       function peek(){ return s.charAt(i); }
       function eat(c){ if(s.charAt(i) === c){ i++; return true; } return false; }
-      function expr(){ var f = term(); for(;;){ if(eat("+")){ var a = f, b = term(); f = function(x){ return a(x) + b(x); }; } else if(eat("-")){ var a2 = f, b2 = term(); f = function(x){ return a2(x) - b2(x); }; } else return f; } }
-      function term(){ var f = unary(); for(;;){ if(eat("*")){ var a = f, b = unary(); f = function(x){ return a(x) * b(x); }; } else if(eat("/")){ var a2 = f, b2 = unary(); f = function(x){ return a2(x) / b2(x); }; } else return f; } }
+      function bin(op, a, b){ return function(x){ var u = a(x), v = b(x); return op === "+" ? u + v : op === "-" ? u - v : op === "*" ? u * v : u / v; }; }   // 연산마다 새 함수(앞 식을 덮어쓰지 않게)
+      function expr(){ var f = term(); for(;;){ if(eat("+")) f = bin("+", f, term()); else if(eat("-")) f = bin("-", f, term()); else return f; } }
+      function term(){ var f = unary(); for(;;){ if(eat("*")) f = bin("*", f, unary()); else if(eat("/")) f = bin("/", f, unary()); else return f; } }
       function unary(){ if(eat("-")){ var f = unary(); return function(x){ return -f(x); }; } if(eat("+")) return unary(); return power(); }
       function power(){ var f = atom(); if(eat("^")){ var g = unary(); return function(x){ return Math.pow(f(x), g(x)); }; } return f; }
       function atom(){
@@ -226,8 +227,10 @@
       for(var k = 0; k < 3; k++){
         var f; try{ f = comp(root.querySelector("#lg" + k).value); }catch(e){ msg.push(e.message); continue; }
         if(!f) continue;
-        var seg = [], pts = [];
-        for(var x = -R; x <= R + 1e-9; x += R / 200){ var y; try{ y = f(x); }catch(e2){ y = NaN; } if(isFinite(y) && Math.abs(y) < R * 4){ pts.push(x.toFixed(3) + "," + (-y).toFixed(3)); } else if(pts.length){ seg.push(pts); pts = []; } }
+        var seg = [], pts = [], py = null;
+        for(var x = -R; x <= R + 1e-9; x += R / 200){ var y; try{ y = f(x); }catch(e2){ y = NaN; }
+          if(isFinite(y) && Math.abs(y) < R * 4){ if(pts.length && (py > 0) !== (y > 0) && Math.abs(y - py) > R * 1.5){ seg.push(pts); pts = []; } pts.push(x.toFixed(3) + "," + (-y).toFixed(3)); py = y; }   // 부호가 바뀌며 크게 뛰면 점근선: 선을 잇지 않음
+          else if(pts.length){ seg.push(pts); pts = []; } }
         if(pts.length) seg.push(pts);
         seg.forEach(function(p){ if(p.length > 1) s += '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + COL[k] + '" stroke-width="' + R / 60 + '"/>'; });
       }
@@ -246,7 +249,7 @@
   function sv(root, id){ var e = root.querySelector("#" + id), v = +e.value; root.querySelector("#" + id + "v").textContent = fmt(v); return v; }
   function grid(R, step){ var s = "", g = step || 1; for(var i = -R; i <= R + 1e-9; i += g) s += '<line x1="' + i + '" y1="' + -R + '" x2="' + i + '" y2="' + R + '" stroke="#eee" stroke-width="' + R / 220 + '"/><line x1="' + -R + '" y1="' + i + '" x2="' + R + '" y2="' + i + '" stroke="#eee" stroke-width="' + R / 220 + '"/>';
     return s + '<line x1="' + -R + '" y1="0" x2="' + R + '" y2="0" stroke="#333" stroke-width="' + R / 130 + '"/><line x1="0" y1="' + -R + '" x2="0" y2="' + R + '" stroke="#333" stroke-width="' + R / 130 + '"/>'; }
-  function curve(f, R, col, w, dash){ var seg = [], pts = []; for(var x = -R; x <= R + 1e-9; x += R / 240){ var y = f(x); if(isFinite(y) && Math.abs(y) < R * 3) pts.push(x.toFixed(3) + "," + (-y).toFixed(3)); else if(pts.length){ seg.push(pts); pts = []; } } if(pts.length) seg.push(pts);
+  function curve(f, R, col, w, dash){ var seg = [], pts = [], py = null; for(var x = -R; x <= R + 1e-9; x += R / 240){ var y = f(x); if(isFinite(y) && Math.abs(y) < R * 3){ if(pts.length && (py > 0) !== (y > 0) && Math.abs(y - py) > R * 1.5){ seg.push(pts); pts = []; } pts.push(x.toFixed(3) + "," + (-y).toFixed(3)); py = y; } else if(pts.length){ seg.push(pts); pts = []; } } if(pts.length) seg.push(pts);
     return seg.map(function(p){ return p.length > 1 ? '<polyline points="' + p.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="' + (w || R / 70) + '"' + (dash ? ' stroke-dasharray="' + R / 30 + " " + R / 40 + '"' : "") + "/>" : ""; }).join(""); }
   /* 끌기: svg 안 [data-dr] 점을 손가락·마우스로 옮김 → onMove(이름, x, y) */
   function drag(svg, onMove){
@@ -327,7 +330,7 @@
     root.appendChild(el('<div class="tb"><button class="b on" data-k="dir">정비례 y = ax</button><button class="b" data-k="inv">반비례 y = a/x</button>' + slider("lia", "a", -6, 6, 1, 2) + slider("lix", "점의 x", -8, 8, 0.5, 2) + '</div><svg id="liS" viewBox="-10 -10 20 20"></svg><div class="say" id="liSay"></div>'));
     function draw(){
       var a = sv(root, "lia") || 1, x = sv(root, "lix") || 0.5, R = 10, s = grid(R, 1);
-      if(+root.querySelector("#lia").value === 0) a = 1;
+      root.querySelector("#liav").textContent = fmt(a); root.querySelector("#lixv").textContent = fmt(x);   // 0은 쓸 수 없어 바꾼 값을 그대로 보여 줌
       var f = kind === "dir" ? function(t){ return a * t; } : function(t){ return Math.abs(t) < 0.05 ? NaN : a / t; }, y = f(x);
       if(kind === "inv" && isFinite(y)) s += '<rect x="' + Math.min(0, x) + '" y="' + Math.min(0, -y) + '" width="' + Math.abs(x) + '" height="' + Math.abs(y) + '" fill="' + C4 + '" fill-opacity=".35" stroke="' + C4 + '" stroke-width=".08"/>';
       if(kind === "dir" && isFinite(y)) s += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + -y + '" stroke="' + C3 + '" stroke-width=".12" stroke-dasharray=".4 .3"/><line x1="0" y1="0" x2="' + x + '" y2="0" stroke="' + C3 + '" stroke-width=".12"/>';
@@ -412,7 +415,7 @@
   /* ✖️ 연립방정식 = 두 직선 (중2) */
   function sysLines(root){
     root.appendChild(el('<div class="tb">' + slider("ls1", "①기울기", -4, 4, .5, 1) + slider("lk1", "①y절편", -8, 8, 1, 1) + slider("ls2", "②기울기", -4, 4, .5, -1) + slider("lk2", "②y절편", -8, 8, 1, 5) + '</div><svg id="lsS" viewBox="-10 -10 20 20"></svg><div class="say" id="lsSay2"></div>'));
-    function eqs(m, k){ return "y = " + (m ? (m === 1 ? "" : m === -1 ? "−" : fmt(m)) + "x" : "") + (k ? (k > 0 ? (m ? " + " : "") + k : " − " + -k) : (m ? "" : "0")); }
+    function eqs(m, k){ return "y = " + (m ? (m === 1 ? "" : m === -1 ? "−" : fmt(m)) + "x" : "") + (k ? (m ? (k > 0 ? " + " + k : " − " + -k) : fmt(k)) : (m ? "" : "0")); }
     function draw(){
       var m1 = sv(root, "ls1"), k1 = sv(root, "lk1"), m2 = sv(root, "ls2"), k2 = sv(root, "lk2"), R = 10, s = grid(R, 1);
       s += curve(function(x){ return m1 * x + k1; }, R, C1, .16) + curve(function(x){ return m2 * x + k2; }, R, C2, .16, m1 === m2 && k1 === k2);
@@ -507,12 +510,12 @@
     root.appendChild(el('<div class="tb">' + slider("lva", "a", -3, 3, .5, 1) + slider("lvp", "p", -6, 6, 1, 2) + slider("lvq", "q", -6, 6, 1, -3) + '</div><svg id="lvS" viewBox="-10 -10 20 20"></svg><div class="say" id="lvSay"></div>'));
     function draw(){
       var a = sv(root, "lva") || .5, p = sv(root, "lvp"), q = sv(root, "lvq"), R = 10, s = grid(R, 1);
-      if(+root.querySelector("#lva").value === 0) a = .5;
+      root.querySelector("#lvav").textContent = fmt(a);   // a=0은 포물선이 아니라 0.5로 그리므로 표시도 맞춤
       s += curve(function(x){ return a * x * x; }, R, "#999", .1, true) + curve(function(x){ return a * (x - p) * (x - p) + q; }, R, C2, .17);
       s += '<line x1="' + p + '" y1="-10" x2="' + p + '" y2="10" stroke="' + C1 + '" stroke-width=".08" stroke-dasharray=".4 .3"/><circle cx="' + p + '" cy="' + -q + '" r=".35" fill="' + C1 + '"/>';
       s += '<line x1="0" y1="0" x2="' + p + '" y2="' + -q + '" stroke="' + C3 + '" stroke-width=".12" marker-end=""/>';
       root.querySelector("#lvS").innerHTML = s;
-      root.querySelector("#lvSay").innerHTML = "y = " + fmt(a) + "(x " + (p < 0 ? "+ " + -p : "− " + p) + ")² " + (q < 0 ? "− " + -q : "+ " + q) + " · 회색 y = " + fmt(a) + "x²을 x축으로 <b>" + fmt(p) + "</b>, y축으로 <b>" + fmt(q) + "</b>만큼 옮긴 것 · 꼭짓점 <b>(" + fmt(p) + ", " + fmt(q) + ")</b> · 축 x = " + fmt(p) + " · " + (a > 0 ? "아래로 볼록 → 최솟값 " + fmt(q) : "위로 볼록 → 최댓값 " + fmt(q));
+      root.querySelector("#lvSay").innerHTML = "y = " + (a === 1 ? "" : a === -1 ? "−" : fmt(a)) + (p ? "(x " + (p < 0 ? "+ " + -p : "− " + p) + ")²" : "x²") + (q ? (q < 0 ? " − " + -q : " + " + q) : "") + " · 회색 y = " + fmt(a) + "x²을 x축으로 <b>" + fmt(p) + "</b>, y축으로 <b>" + fmt(q) + "</b>만큼 옮긴 것 · 꼭짓점 <b>(" + fmt(p) + ", " + fmt(q) + ")</b> · 축 x = " + fmt(p) + " · " + (a > 0 ? "아래로 볼록 → 최솟값 " + fmt(q) : "위로 볼록 → 최댓값 " + fmt(q));
     }
     root.addEventListener("input", draw); draw();
   }
