@@ -133,6 +133,16 @@ def s_prop(q, t):
     return eq(sp.Rational(v.numerator, v.denominator), t)
 
 def s_polyang(q, t):
+    N = lambda k: int(re.search(k, q).group(1))
+    if '한 꼭짓점에서' in q: return eq(N(r'^(\d+)각형') - 3, t)
+    if '대각선의 개수를 구하' in q: n = N(r'^(\d+)각형'); return eq(n * (n - 3) // 2, t)
+    if '한 외각의 크기가' in q and '정몇각형' in q:
+        e = N(r'외각의 크기가 (\d+)'); return None if 360 % e == 0 and t == '정%d각형' % (360 // e) else '정다각형 변의 수 %s ≠ %s' % (360 / e, t)
+    if '합이' in q and '몇 각형' in q:
+        S = N(r'합이 (\d+)'); return None if S % 180 == 0 and t == '%d각형' % (S // 180 + 2) else '합 %d → %d각형 ≠ %s' % (S, S // 180 + 2, t)
+    if '합이' in q and '정다각형' in q:
+        S = N(r'합이 (\d+)'); n = S // 180 + 2
+        return eq(sp.Rational(S, n), t) if S % 180 == 0 and S % n == 0 else '한 내각이 정수가 아님'
     if '내각의 크기의 합' in q:
         n = int(re.match(r'(\d+)각형', q).group(1)); return eq(180 * (n - 2), t)
     if '대각선' in q:
@@ -273,12 +283,20 @@ def s_simil(q, t):
     return eq(v * r ** k, t)
 
 def s_pyth(q, t):
+    if '직사각형' in q: w, h = [int(v) for v in re.findall(r'(\d+) cm', q)]; return eq(sp.sqrt(w * w + h * h), t)
+    if '정사각형' in q: return eq(int(re.search(r'(\d+) cm', q).group(1)) * sp.sqrt(2), t)
     n = [int(v) for v in re.findall(r'(\d+) cm', q)]
     if '빗변의 길이가' in q.split('일 때')[0]: v = sp.sqrt(n[0] ** 2 - n[1] ** 2)
     else: v = sp.sqrt(n[0] ** 2 + n[1] ** 2)
     return eq(v, t) or (None if re.fullmatch(r'\d+|(\d+)?√\d+', t) else '꼴 이상: ' + t)
 
 def s_case(q, t):
+    N = lambda k: int(re.search(k, q).group(1))
+    if '티셔츠' in q: return eq(N(r'티셔츠 (\d+)벌') * N(r'바지 (\d+)벌'), t)
+    if '이웃하게' in q: n = N(r'^(\d+)명'); return eq(2 * math.factorial(n - 1), t)
+    if '한 줄로 세우는' in q and '뽑아' in q: n = N(r'^(\d+)명'); return eq(n * (n - 1) * (n - 2), t)
+    if '한 줄로 세우는' in q: return eq(math.factorial(N(r'^(\d+)명')), t)
+    if '대표 3명' in q: return eq(math.comb(N(r'^(\d+)명'), 3), t)
     if '회장' in q: n = int(q.split('명')[0]); return eq(n * (n - 1), t)
     if '대표' in q: n = int(q.split('명')[0]); return eq(n * (n - 1) // 2, t)
     m = re.search(r'(\d+)부터 (\d+)까지.*?(\d+)장 중 (\d+)장', q)
@@ -287,13 +305,21 @@ def s_case(q, t):
     return eq(cnt, t)
 
 def s_prob(q, t):
-    if '주사위 두 개' in q:
+    if '주사위 두 개' in q and ('차가' in q or '같을' in q or '곱이' in q):
+        P = [(i, j) for i in range(1, 7) for j in range(1, 7)]
+        if '차가' in q: d = int(re.search(r'차가 (\d+)', q).group(1)); c = sum(1 for i, j in P if abs(i - j) == d)
+        elif '같을' in q: c = sum(1 for i, j in P if i == j)
+        else: c = sum(1 for i, j in P if (i * j) % 2 == (1 if '홀수' in q else 0))
+        v = sp.Rational(c, 36)
+    elif '주사위 두 개' in q:
         s = int(re.search(r'합이 (\d+)', q).group(1)); c = sum(1 for i in range(1, 7) for j in range(1, 7) if i + j == s); v = sp.Rational(c, 36)
     elif re.search(r'동전 \d개', q):
         k = re.search(r'앞면이 (\d)개', q)
         nc = int(re.search(r'동전 (\d)개', q).group(1))
-        v = sp.Rational(math.comb(nc, int(k.group(1))), 2 ** nc) if k else 1 - sp.Rational(1, 2 ** nc)
-        if not k and '적어도 한 개' not in q: return '유형을 읽지 못함'
+        if '모두 같은 면' in q: v = sp.Rational(2, 2 ** nc)
+        else:
+            v = sp.Rational(math.comb(nc, int(k.group(1))), 2 ** nc) if k else 1 - sp.Rational(1, 2 ** nc)
+            if not k and '적어도 한 개' not in q: return '유형을 읽지 못함'
     elif '주사위 한 개' in q:
         if '이상' in q: n = int(re.search(r'(\d) 이상', q).group(1)); c = len([d for d in range(1, 7) if d >= n])
         elif '짝수' in q: c = 3
@@ -409,14 +435,22 @@ def s_qarea(q, t):
     return eq(d * h / 2, t)
 
 def s_trig(q, t):
-    if '0° < A' in q:
+    if False:
         sn = sp.Rational(*[int(v) for v in re.search(r'sin A = (\d+)/(\d+)', q).groups()]); cs = sp.sqrt(1 - sn ** 2); tn = sn / cs
         return eq(cs * tn, t) if 'cos A × tan A' in q else '유형을 읽지 못함'
+    mg = re.search(r'(sin|cos|tan) A = (\d+)/(\d+) 일 때, (.*?) 의 값', q)
+    if mg:
+        f0, p_, q_ = mg.group(1), int(mg.group(2)), int(mg.group(3))
+        sn, cs = sp.symbols('sn cs', positive=True)
+        sol = sp.solve([{'sin': sn, 'cos': cs, 'tan': sn / cs}[f0] - sp.Rational(p_, q_), sn ** 2 + cs ** 2 - 1], [sn, cs], dict=True)
+        if len(sol) != 1: return '삼각비 값이 하나로 정해지지 않음 %s' % sol
+        tg = mg.group(4).replace('×', '*').replace('sin A', 'sn').replace('cos A', 'cs').replace('tan A', '(sn/cs)')
+        return eq(sp.simplify(parse_expr(tg, local_dict={'sn': sn, 'cs': cs}, transformations=TR).subs(sol[0])), t)
     BC, AC = [int(re.search(k + r' = (\d+)', q).group(1)) for k in ('BC', 'AC')]
     mAB = re.search(r'AB = (\d+)', q); AB = sp.sqrt(BC ** 2 + AC ** 2)
     if mAB and AB != int(mAB.group(1)): return '주어진 AB 가 피타고라스와 어긋남'
-    fn = re.search(r'(sin|cos|tan) A 의', q).group(1)
-    v = {'sin': BC / AB, 'cos': AC / AB, 'tan': sp.Rational(BC, AC)}[fn]
+    fn, ang = re.search(r'(sin|cos|tan) ([AB]) 의', q).groups()
+    v = {'sin': BC / AB, 'cos': AC / AB, 'tan': sp.Rational(BC, AC)}[fn] if ang == 'A' else {'sin': AC / AB, 'cos': BC / AB, 'tan': sp.Rational(AC, BC)}[fn]
     return eq(v, t)
 
 def s_trigsp(q, t):
