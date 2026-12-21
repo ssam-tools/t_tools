@@ -214,8 +214,12 @@
   .lpane .gl input{flex:1;min-width:240px;font:inherit;font-weight:700;border:2px solid #222;border-radius:12px;padding:8px 12px}
   .lpane .gl .btn,.lpane .go2 .btn{font-size:clamp(16px,1.6vw,22px);padding:10px 20px}
   .lpane .go2{margin-top:auto;justify-content:flex-end}
-  #goalBn{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:7;display:none;max-width:86%;background:#fff8d6;border:3px solid #c99a00;border-radius:16px;padding:8px 22px;font-size:clamp(22px,2.8vw,44px);font-weight:900;color:#3a2a00;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;text-align:center;word-break:keep-all}
+  #goalBn{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:7;display:none;max-width:86%;background:#fff8d6;border:3px solid #c99a00;border-radius:16px;padding:8px 22px;font-size:clamp(22px,2.8vw,44px);font-weight:900;color:#3a2a00;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:grab;text-align:center;word-break:keep-all;touch-action:none;user-select:none;-webkit-user-select:none}
   #goalBn.on{display:block}
+  #goalBn .gbT{display:block}
+  #goalBn .gbR{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#c99a00;color:#fff;font-size:18px;line-height:34px;cursor:nwse-resize;box-shadow:0 2px 6px rgba(0,0,0,.3);touch-action:none}
+  #goalBn .gbX{position:absolute;left:-8px;top:-8px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#3a2a00;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);display:none}
+  #goalBn.moved .gbX{display:block}
   .sw{position:relative}
   .ltop .rmc{font-size:20px;opacity:.25;filter:grayscale(1)}.ltop .rmc[data-s="on"]{opacity:1;filter:none}.ltop .rmc[data-s="err"]{opacity:.6}.ltop .rmc[data-s="rtc"]{opacity:1;filter:none;text-shadow:0 0 8px #2d8a5b}
   .ltop #lres.has,.ltop #ltool.has{background:#e9f2fc;border-color:#2f6fb5;color:#2f6fb5}
@@ -1175,10 +1179,47 @@
     $("gShow").onclick = function(){ keep(); if(goalOf(c)){ st.goalOn = true; setMode(1); goalBn(); } };
     $("scGo").onclick = function(){ keep(); setMode(1); };
   }
+  /* v2.212.1 오늘 목표 칠판 글: 끌어서 옮기기 · 모서리로 크기 · ↺ 처음 자리 (이 기기에만 기억) */
+  var GP = (function(){ try{ return JSON.parse(localStorage.getItem("tt_goalpos_v1")) || null; }catch(e){ return null; } })();
+  function gpSave(){ try{ if(GP) localStorage.setItem("tt_goalpos_v1", JSON.stringify(GP)); else localStorage.removeItem("tt_goalpos_v1"); }catch(e){} }
+  function gpApply(b){
+    var P = b.parentNode;
+    b.classList.toggle("moved", !!GP);
+    b.style.fontSize = GP && GP.s ? "calc(clamp(22px,2.8vw,44px) * " + GP.s + ")" : "";
+    if(GP && GP.x != null){ b.style.transform = "none"; b.style.left = Math.min(Math.max(0, GP.x * P.clientWidth), Math.max(0, P.clientWidth - 80)) + "px"; b.style.top = Math.min(Math.max(0, GP.y * P.clientHeight), Math.max(0, P.clientHeight - 40)) + "px"; }
+    else { b.style.transform = ""; b.style.left = ""; b.style.top = ""; }
+  }
   function goalBn(){
     var b = $("goalBn"), t = st.c ? goalOf(st.c) : "";
-    if(!b){ b = document.createElement("div"); b.id = "goalBn"; b.className = "lx"; b.title = "누르면 숨김"; b.onclick = function(){ st.goalOn = false; goalBn(); }; $("stage").parentNode.appendChild(b); }
-    b.textContent = "🎯 " + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t));
+    if(!b){
+      b = document.createElement("div"); b.id = "goalBn"; b.className = "lx"; b.title = "누르면 숨김 · 끌면 옮겨요";
+      b.innerHTML = '<span class="gbT"></span><button class="gbX" title="처음 자리·크기로" aria-label="처음 자리로">↺</button><span class="gbR" title="끌어서 크기 조절">⤡</span>';
+      $("stage").parentNode.appendChild(b);
+      var P = b.parentNode, drag = null;
+      b.addEventListener("pointerdown", function(e){
+        var R = b.getBoundingClientRect(), PR = P.getBoundingClientRect();
+        if(e.target.closest(".gbX")) return;
+        drag = {k: e.target.closest(".gbR") ? "r" : "m", x: e.clientX, y: e.clientY, l: R.left - PR.left, t: R.top - PR.top, w: R.width, s: (GP && GP.s) || 1, moved: false};
+        try{ b.setPointerCapture(e.pointerId); }catch(_){}
+        e.preventDefault();
+      });
+      b.addEventListener("pointermove", function(e){
+        if(!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return; drag.moved = true;
+        GP = GP || {};
+        if(drag.k === "m"){ GP.x = Math.min(Math.max(0, drag.l + dx), P.clientWidth - 80) / P.clientWidth; GP.y = Math.min(Math.max(0, drag.t + dy), P.clientHeight - 40) / P.clientHeight; if(GP.s == null) GP.s = 1; }
+        else { if(GP.x == null){ GP.x = drag.l / P.clientWidth; GP.y = drag.t / P.clientHeight; } GP.s = Math.min(4, Math.max(0.5, drag.s * (drag.w + dx) / drag.w)); }
+        gpApply(b);
+      });
+      b.addEventListener("pointerup", function(e){
+        if(!drag) return; var d = drag; drag = null;
+        if(d.moved) gpSave(); else if(!e.target.closest(".gbR")){ st.goalOn = false; goalBn(); }
+      });
+      b.addEventListener("pointercancel", function(){ drag = null; });
+      b.querySelector(".gbX").onclick = function(e){ e.stopPropagation(); GP = null; gpSave(); gpApply(b); };
+      window.addEventListener("resize", function(){ gpApply(b); });
+    }
+    b.querySelector(".gbT").textContent = "🎯 " + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t)); gpApply(b);
     $("lgoal").classList.toggle("on", !!st.goalOn); $("lgoal").disabled = !t;
   }
 
