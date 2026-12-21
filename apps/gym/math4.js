@@ -91,6 +91,11 @@
     },
     "상관관계 판단 · 그래프": function(){
       var k = rnd(0, 2), pts = [], i; for(i = 0; i < 7; i++){ var x = 2 + i * 2; pts.push([x, k === 0 ? x * 3 + rnd(-2, 2) : k === 1 ? 40 - x * 2 + rnd(-2, 2) : rnd(5, 35)]); }
+      if(k === 2){   // v2.212.4 '상관관계가 없다'인데 점이 한쪽으로 기울어 보이는 문제 방지: 상관계수 |r| < 0.25 가 될 때까지 다시 뽑음
+        var mx = 8, my = pts.reduce(function(s, p){ return s + p[1]; }, 0) / 7, sxy = 0, sxx = 0, syy = 0;
+        pts.forEach(function(p){ sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); syy += (p[1] - my) * (p[1] - my); });
+        if(syy === 0 || Math.abs(sxy / Math.sqrt(sxx * syy)) >= 0.25) return G["상관관계 판단 · 그래프"]();
+      }
       var nm = [["공부 시간(시간)", "점수 향상(점)"], ["운동 시간(시간)", "체지방률(%)"], ["키 끝자리", "통학 시간(분)"]][k];
       return {q: nm[0] + ", " + nm[1] + "\n" + shuffle(pts).map(function(p){ return "(" + p[0] + ", " + p[1] + ")"; }).join("  "), bx: true, ask: "두 변량 사이의 상관관계는?", c: [CR[k]].concat(CR.filter(function(_, j){ return j !== k; })), a: 0,
         e: ["x가 커질수록 y도 커져요", "x가 커질수록 y는 작아져요", "x와 y가 늘고 주는 모양이 일정하지 않아요"][k]};

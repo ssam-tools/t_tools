@@ -96,6 +96,7 @@
       if(k === 0){ var s = v.reduce(function(a, b){ return a + b; }, 0), r = s % n; v[n - 1] += r ? n - r : 0; if(v[n - 1] > 25) v[n - 1] -= n; s = v.reduce(function(a, b){ return a + b; }, 0); return {q: v.join(", "), ask: "평균은?", n: s / n, e: "합 " + s + " ÷ " + n}; }
       if(k === 1){ var so = v.slice().sort(function(a, b){ return a - b; }); return {q: v.join(", "), ask: "중앙값은?", n: so[(n - 1) / 2], e: "크기순: " + so.join(", ")}; }
       v[rnd(0, n - 1)] = v[0]; v[n - 1] = v[0]; var cnt = {}; v.forEach(function(x){ cnt[x] = (cnt[x] || 0) + 1; }); var mo = +Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; })[0];
+      if(Object.keys(cnt).filter(function(x){ return cnt[x] === cnt[mo]; }).length > 1) return G["대푯값"]();   // v2.212.4 최빈값이 둘 이상이면 답이 하나로 정해지지 않으므로 다시 만듦
       return {q: v.join(", "), ask: "최빈값은?", n: mo, e: "가장 많이 나온 값 " + mo + " (" + cnt[mo] + "번)"};
     },
     "분산·표준편차": function(){
