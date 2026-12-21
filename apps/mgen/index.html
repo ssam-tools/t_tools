@@ -71,13 +71,12 @@
   .pv ol.pgv li{margin:0;min-width:0;overflow-wrap:anywhere}
   .pv ol.pgv .ans{font-size:.8em;line-height:1.4}
   .pv ol.pgv .lvt{font-size:.4em}
-  .pv ol.pgv.p1{--fs:min(14cqh,8cqw);grid-template-rows:1fr}
-  .pv ol.pgv.p2{--fs:min(10cqh,5.6cqw);grid-template-rows:repeat(2,1fr)}
-  .pv ol.pgv.p4{--fs:min(8.5cqh,4.2cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p1{--fs:min(7cqh,3cqw);grid-template-rows:1fr}
+  .pv ol.pgv.p2{--fs:min(7cqh,3cqw);grid-template-rows:repeat(2,1fr)}
+  .pv ol.pgv.p4{--fs:min(7cqh,3cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);grid-auto-flow:row;padding-left:9cqw}
   .pv ol.pgv.p6{--fs:min(7cqh,3cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:row;padding-left:9cqw}
-  .pv ol.pgv.p8{--fs:min(6.2cqh,2.9cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);grid-auto-flow:row;padding-left:9cqw}
   .pv ol.pgv li::marker{font-weight:800;color:var(--accent)}
-  .pv ol.pgv.p2 li,.pv ol.pgv.p4 li,.pv ol.pgv.p6 li,.pv ol.pgv.p8 li{border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.15em .5em;box-sizing:border-box}
+  .pv ol.pgv.p2 li,.pv ol.pgv.p4 li,.pv ol.pgv.p6 li{border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.15em .5em;box-sizing:border-box}
   .right:fullscreen{background:#fff;padding:14px}
   .right:fullscreen .pv{border:0}
   .pv .ans{color:var(--ok);font-weight:800;font-size:13.5px}
@@ -141,7 +140,7 @@
   <section class="right">
     <div class="pgb" id="pgb">
       <label class="chk" for="pgsel">📺 화면에</label>
-      <select id="pgsel" aria-label="화면에 띄울 문항 수"><option value="0">전체</option><option value="1">1문제씩</option><option value="2">2문제씩</option><option value="4">4문제씩</option><option value="6">6문제씩</option><option value="8">8문제씩</option></select>
+      <select id="pgsel" aria-label="화면에 띄울 문항 수"><option value="0">전체</option><option value="1">1문제씩</option><option value="2">2문제씩</option><option value="4">4문제씩</option><option value="6">6문제씩</option></select>
       <button type="button" class="btn" id="pgp" aria-label="이전 문제">◀ 이전</button><span class="pgn" id="pgn"></span><button type="button" class="btn" id="pgx" aria-label="다음 문제">다음 ▶</button>
       <button type="button" class="btn" id="pgf" title="전체 화면으로 — 교실 화면에 띄울 때 (←→ 키로 넘기기, Esc로 나가기)">⛶ 전체 화면</button>
     </div>
@@ -291,6 +290,7 @@
   }
   var pgI = 0;
   function pgStep(d){ var n = +S.pg || 0; if(!n) return; var L = items(0), tot = Math.max(1, Math.ceil(L.length / n)); pgI = Math.max(0, Math.min(tot - 1, pgI + d)); draw(); }
+  if(+S.pg === 8) S.pg = 6;
   $("pgsel").value = String(S.pg || 0);
   $("pgsel").onchange = function(){ S.pg = +this.value; pgI = 0; save(); draw(); };
   $("pgp").onclick = function(){ pgStep(-1); }; $("pgx").onclick = function(){ pgStep(1); };
