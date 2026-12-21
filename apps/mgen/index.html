@@ -67,15 +67,15 @@
   .pgb .pgn{font-size:13px;font-weight:800;color:var(--sub);min-width:70px;text-align:center}
   /* 화면에 띄우기: 칸 크기(cq)에 맞춰 글자를 키워 칠판·TV에서 뒤에서도 보이게 */
   .pv:has(ol.pgv){container-type:size;padding:0;overflow:hidden}
-  .pv ol.pgv{--fs:min(9cqh,6cqw);display:grid;margin:0;height:100%;box-sizing:border-box;columns:auto;padding:2.5cqh 3cqw 2.5cqh 10cqw;gap:2cqh 6cqw;align-content:stretch;align-items:center;font-size:var(--fs);line-height:1.5}
+  .pv ol.pgv{--fs:min(9cqh,6cqw);display:grid;margin:0;height:100%;box-sizing:border-box;columns:auto;padding:2.5cqh 3cqw 2.5cqh 10cqw;gap:2cqh 2.2em;align-content:stretch;align-items:center;font-size:var(--fs);line-height:1.5}
   .pv ol.pgv li{margin:0;min-width:0;overflow-wrap:anywhere}
   .pv ol.pgv .ans{font-size:.8em;line-height:1.4}
   .pv ol.pgv .lvt{font-size:.4em}
-  .pv ol.pgv.p1{--fs:min(14cqh,8cqw);grid-template-rows:1fr}
-  .pv ol.pgv.p2{--fs:min(10cqh,5.6cqw);grid-template-rows:repeat(2,1fr)}
-  .pv ol.pgv.p4{--fs:min(8.5cqh,4.2cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);grid-auto-flow:row;padding-left:9cqw}
-  .pv ol.pgv.p6{--fs:min(7cqh,3cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:row;padding-left:9cqw}
-  .pv ol.pgv.p8{--fs:min(6.2cqh,2.9cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p1{--fs:min(28cqh,16cqw);grid-template-rows:1fr}
+  .pv ol.pgv.p2{--fs:min(20cqh,11cqw);grid-template-rows:repeat(2,1fr)}
+  .pv ol.pgv.p4{--fs:min(17cqh,8.4cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(min-content,1fr));grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p6{--fs:min(14cqh,6cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p8{--fs:min(12.4cqh,5.8cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);grid-auto-flow:row;padding-left:9cqw}
   .pv ol.pgv li::marker{font-weight:800;color:var(--accent)}
   .right:fullscreen{background:#fff;padding:14px}
   .right:fullscreen .pv{border:0}
@@ -118,7 +118,7 @@
     <button type="button" class="btn" id="reseed" title="숫자를 모두 새로 뽑습니다">🎲 새 숫자</button>
     <label class="chk" title="학습지 머리에 QR — 학생이 휴대폰으로 찍어 스스로 채점 (이름 등 개인정보는 담기지 않음)"><input type="checkbox" id="qr"> QR 정답</label>
     <label class="chk"><input type="checkbox" id="c1"> 한 줄로</label>
-    <label class="chk"><input type="checkbox" id="showA" checked> 정답 보기</label>
+    <label class="chk"><input type="checkbox" id="showA"> 정답 보기</label>
   </div>
 </header>
 <main class="panel" id="m">
@@ -298,12 +298,28 @@
     if(e.key === "ArrowRight" || e.key === "PageDown"){ pgStep(1); e.preventDefault(); } else if(e.key === "ArrowLeft" || e.key === "PageUp"){ pgStep(-1); e.preventDefault(); }
     else if(e.key === "a" || e.key === "A" || e.key === "ㅁ"){ $("showA").checked = !$("showA").checked; draw(); }
   });
+  /* 화면 띄우기: 칸에 넘치지 않는 가장 큰 글자로 맞춤(위 CSS 값이 상한) */
+  function fitPg(){
+    var ol = document.querySelector("#pv ol.pgv"); if(!ol) return;
+    ol.style.removeProperty("--fs");
+    var hi = parseFloat(getComputedStyle(ol).fontSize), lo = 14;
+    function ok(){
+      var pr = ol.parentNode.getBoundingClientRect(), r = ol.getBoundingClientRect();
+      if(ol.scrollHeight > ol.clientHeight + 1 || ol.scrollWidth > ol.clientWidth + 1) return false;
+      return [].every.call(ol.children, function(li){ var b = li.getBoundingClientRect(); return b.bottom <= pr.bottom - 4 && b.top >= pr.top && b.right <= pr.right - 4; });
+    }
+    ol.style.setProperty("--fs", hi + "px"); if(ok()) return;
+    for(var i = 0; i < 12; i++){ var m = (lo + hi) / 2; ol.style.setProperty("--fs", m + "px"); if(ok()) lo = m; else hi = m; }
+    ol.style.setProperty("--fs", lo + "px");
+  }
+  window.addEventListener("resize", fitPg); document.addEventListener("fullscreenchange", function(){ setTimeout(fitPg, 60); });
   function draw(){
     var L = items(0), n = +S.pg || 0, V = L, st = 1;
     if(n && L.length){ var tot = Math.ceil(L.length / n); if(pgI > tot - 1) pgI = tot - 1; st = pgI * n + 1; V = L.slice(pgI * n, pgI * n + n); $("pgn").textContent = (pgI + 1) + " / " + tot + " 쪽"; }
     else $("pgn").textContent = "";
     $("pgp").hidden = $("pgx").hidden = !n;
     $("pv").innerHTML = L.length ? list(V, $("showA").checked, true, st, n ? n : 0) : '<div class="muted">왼쪽에서 유형과 개수를 고르세요.</div>';
+    fitPg();
     $("info").textContent = "문항 " + L.length + "개 · " + ["단계 섞기", "기초", "보통", "심화"][S.lv] + " · 숫자 번호 " + S.seed + " (같은 번호면 언제 인쇄해도 같은 문제)";
   }
 
