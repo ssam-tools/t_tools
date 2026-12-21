@@ -35,13 +35,15 @@
   .lvh{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;border:2px solid var(--c);background:var(--cs);border-radius:14px;cursor:pointer;color:var(--ink,#1d2733);padding:4px;min-width:0}
   .lvh .em{font-size:min(5cqh,3.2cqw)}.lvh b{font-size:min(3.6cqh,2.3cqw)}.lvh small{font-size:min(2.1cqh,1.3cqw);color:var(--sub);font-weight:700;text-align:center;line-height:1.25}
   .lvh .dn{font-size:min(4cqh,2.4cqw);min-height:1.2em}
-  ol.fq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw;margin:0;padding:0 0 0 2.2em;list-style:decimal;font-size:var(--fs,32px);line-height:1.45;min-height:0}
-  ol.fq li{min-width:0;min-height:0;overflow:hidden;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.1em .45em;box-sizing:border-box;display:grid;align-content:center}
+  ol.fq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw;margin:0;padding:0;list-style:decimal;font-size:var(--fs,32px);line-height:1.45;min-height:0}
+  ol.fq li{margin-left:2.1em;min-width:0;min-height:0;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.1em .45em;box-sizing:border-box;display:list-item}
+  ol.fq .qw{height:100%;display:flex;flex-direction:column;justify-content:center}
   ol.fq li::marker{font-weight:800;color:var(--c)}
   ol.fq .ans{color:var(--ok);font-weight:800;font-size:.8em;line-height:1.35}
   .fend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .fend .muted{font-size:12.5px;color:var(--sub)}
   .fwrap:fullscreen{background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px}
+  #fback{background:#fff;color:#2f6fb5;border:2px solid #2f6fb5;padding:10px 18px;font-size:17px;font-weight:800}
   #fexit{display:none;background:#c2432a;color:#fff;border-color:#c2432a;padding:10px 18px;font-size:17px}
   .fwrap:fullscreen #fexit{display:inline-flex}
   .fwrap{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
@@ -69,7 +71,7 @@
   </div>
   <div class="fwrap" id="fwrap">
     <div class="fstage" id="fstage"></div>
-    <div class="fend"><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><span class="muted">단계 칸을 누르거나 1·2·3 키로 ✔ 표시(도전은 ⭐) · A 키로 정답 · F 전체 화면</span></div>
+    <div class="fend"><a class="btn" id="fback" href="index.html" style="text-decoration:none" title="문항 생성기 화면으로 돌아가기">← 돌아가기</a><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><span class="muted">단계 칸을 누르거나 1·2·3 키로 ✔ 표시(도전은 ⭐) · A 키로 정답 · F 전체 화면</span></div>
   </div>
 </main>
 <footer><span id="info"></span><span class="priv">🔒 학생 이름·점수는 저장하지 않아요</span></footer>
@@ -126,7 +128,7 @@
     st.innerHTML = [1, 2, 3].map(function(L){
       var d = LV[L], Ls = Q[L] || []; if(Ls.length) any = true;
       return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em">' + d.e + "</span><b>" + d.n + "</b><small>" + d.d + '</small><span class="dn">' + (done[L] ? (L === 3 ? "⭐" : "✔") : "") + "</span></button><ol class=\"fq\" start=\"" + ((L - 1) * S.n + 1) + "\">" +
-        Ls.map(function(o){ return '<li><div class="qt">' + o.q + "</div>" + (a ? '<div class="ans">답: ' + o.a + "</div>" : "") + "</li>"; }).join("") + "</ol></div>";
+        Ls.map(function(o){ return '<li><div class="qw"><div class="qt">' + o.q + "</div>" + (a ? '<div class="ans">답: ' + o.a + "</div>" : "") + "</div></li>"; }).join("") + "</ol></div>";
     }).join("");
     if(!any) st.innerHTML = '<div class="muted" style="padding:20px">이 단원은 만들 수 있는 문제 유형이 아직 없어요. 다른 단원을 골라 주세요.</div>';
     var u = MG.units(S.g)[S.u];
@@ -150,6 +152,7 @@
   $("fu").onchange = function(){ S.u = +this.value; save(); build(); };
   $("fauto").onclick = function(){ fromJournal(false); };
   $("ffull").onclick = function(){ var r = $("fwrap"); if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen(); };
+  $("fback").onclick = function(e){ var same = false; try{ same = document.referrer && new URL(document.referrer).origin === location.origin; }catch(_){} if(same && history.length > 1){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); history.back(); } };
   $("fexit").hidden = false; $("fexit").onclick = function(){ if(document.fullscreenElement) document.exitFullscreen(); };
   document.addEventListener("fullscreenchange", function(){ setTimeout(fit, 80); });
   window.addEventListener("resize", fit);
