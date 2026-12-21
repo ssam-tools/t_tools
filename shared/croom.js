@@ -67,7 +67,13 @@
     /* 오늘 알림장 */
     + ".crm .k-ab{flex:0 0 auto}.crm .k-ab .k-abc{color:#7a5a00;background:#FFF6D6;border-radius:10px;padding:2px 12px;font-size:24px}.crm .k-ab .k-abn{display:flex;gap:12px;flex-wrap:wrap}.crm .k-ab{gap:10px}.crm .k-ab .k-abn b{min-width:56px;height:56px;border-radius:14px;background:#FFF6D6;border:2px solid #f0d98a;color:#7a5a00;display:grid;place-items:center;font-size:30px;font-weight:900;padding:0 8px}.crm .k-ab .k-abs{font-size:17px;color:var(--t-sub,#5B6370)}"
     + ".crm .k-sg{flex:1;min-height:0;display:grid;gap:8px}.crm .k-sg div{border:2px solid var(--t-line,#E6E3DC);border-radius:12px;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;position:relative}.crm .k-sg div.k-sx{background:#F7F5F0;border-style:dashed;color:#b9bec6;text-decoration:line-through}.crm .k-sg div.k-se{border-style:dashed;border-color:#eceae4;background:transparent}.crm .k-sf{background:#2e4a3f;color:#fff;border-radius:10px;text-align:center;font-size:17px;font-weight:700;padding:6px;letter-spacing:6px;flex:0 0 auto}"
-    + ".crm .k-nt{flex:0 1 auto}.crm .k-nt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}"
+    + ".crm .k-nt{flex:0 0 auto}.crm .k-nt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-height:0}"
+    /* v2.210.3 알림이 많아도 다 보이게: 1단계 글·간격 줄임 → 2단계 두 줄(열) → 3단계 더 촘촘히+아래 칸 낮춤 → 그래도 넘치면 쪽으로 나눠 12초마다 자동 넘김 (글자 하한 18px) */
+    + ".crm .k-nl1 .k-nt ul{gap:7px}.crm .k-nl1 .k-nt li{font-size:20px;padding:9px 14px}"
+    + ".crm .k-nl2 .k-nt ul,.crm .k-nl3 .k-nt ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px}.crm .k-nl2 .k-nt li,.crm .k-nl3 .k-nt li{font-size:19px;padding:8px 12px;gap:10px;align-items:flex-start}"
+    + ".crm .k-nl2 .k-nt li .k-t,.crm .k-nl3 .k-nt li .k-t{overflow-wrap:anywhere}.crm .k-nl2 .k-nt li .k-cs,.crm .k-nl3 .k-nt li .k-cs{flex-wrap:wrap;justify-content:flex-end;max-width:45%}"
+    + ".crm .k-nl3 .k-nt li{font-size:18px;padding:6px 10px;line-height:1.25}.crm .k-nl3 .k-nt ul{gap:5px 8px}.crm .k-nl3 .k-r2{flex-basis:180px;min-height:180px}"
+    + ".crm .k-nt h3 .k-npg{margin-left:auto;font-size:16px;font-weight:700;color:#7a5a00;background:#FFF6D6;border-radius:10px;padding:3px 12px}"
     + ".crm .k-nt li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:#FDFCFA;border:1px solid var(--t-line,#E6E3DC);font-size:22px;font-weight:700;line-height:1.3;flex:0 0 auto}"
     + ".crm .k-nt li .k-ic{flex:0 0 auto;width:26px;text-align:center;font-size:20px}.crm .k-nt li .k-t{min-width:0;flex:1}"
     + ".crm .k-nt li .k-cs{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}.crm .k-nt li .k-c{font-size:15px;font-weight:700;padding:4px 10px;border-radius:9px;background:var(--t-accent-soft,#E8F0F9);color:var(--t-accent,#2F6FB5)}"
@@ -376,10 +382,29 @@
       + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
     root.innerHTML = '<div class="k-stg">' + top + '<div class="k-bd"><div class="k-col">' + board(B, S, N) + "</div>"
       + '<div class="k-col">' + bubble(S, N, m) + absCard(S, N) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
-    fit(); paintQR();
+    fit(); fitNotes(); paintQR();
     if(B.all.length) paintA4();
     root.classList.toggle("k-dim", d.getDay() > 0 && d.getDay() < 6 ? m >= 17 * 60 + 30 || m < 7 * 60 || !!(N.after && m >= N.lastE + 90) : true);
     root.style.transform = root.classList.contains("k-dim") ? "translate(" + ((d.getMinutes() % 5) - 2) + "px," + ((d.getMinutes() % 3) - 1) + "px)" : "";   // 번인 방지: 쉬는 동안 살짝 옮김
+  }
+  /* v2.210.3 오늘 알림 자동 맞춤: 줄여 보고(1~3단계) 그래도 안 되면 쪽으로 나눔 */
+  var nPg = 0, nPgs = 1;
+  function fitNotes(){
+    var card = root && root.querySelector(".k-nt"), ul = card && card.querySelector("ul"); nPgs = 1; if(!ul) return;
+    var col = card.parentNode, li = [].slice.call(ul.children);
+    function fits(){ return col.scrollHeight <= col.clientHeight + 1; }
+    function lv(n){ col.className = col.className.replace(/\s*k-nl\d/g, "") + (n ? " k-nl" + n : ""); }
+    for(var n = 0; n <= 3; n++){ lv(n); if(fits()) return; }
+    var pages = [], i = 0;                                                  // 3단계로도 넘침: 들어가는 만큼씩 쪽으로
+    while(i < li.length){
+      li.forEach(function(x, k){ x.style.display = k < i ? "none" : ""; });
+      var j = i; li.forEach(function(x, k){ if(k > i) x.style.display = "none"; });
+      for(j = i; j < li.length; j++){ li[j].style.display = ""; if(!fits() && j > i){ li[j].style.display = "none"; break; } }
+      pages.push([i, j]); i = j;
+    }
+    nPgs = pages.length; if(nPg >= nPgs) nPg = 0; var pg = pages[nPg];
+    li.forEach(function(x, k){ x.style.display = k >= pg[0] && k < pg[1] ? "" : "none"; });
+    var h = card.querySelector("h3"); if(h){ var b = document.createElement("span"); b.className = "k-npg"; b.textContent = (nPg + 1) + "/" + nPgs + "쪽 · 저절로 넘어가요"; h.appendChild(b); }
   }
   var soonBeep = "";
   function bubble(S, N, m){
@@ -840,6 +865,7 @@
   function start(){
     dqCodeMake(); bigNext(); mdPaint();
     pullSnap().then(pullFast); report();
+    loops.push(setInterval(function(){ if(nPgs > 1 && !document.hidden){ nPg = (nPg + 1) % nPgs; render(); } }, 12000));   // v2.210.3 알림이 많아 쪽으로 나뉜 때만 12초마다 넘김
     loops.push(setInterval(qPaint, 1000));
     loops.push(setInterval(lgPaint, 1000));                      // 급식 큰 알림(v2.180)                       // QR 안내: 남은 시간·저절로 내림
     loops.push(setInterval(pullFast, 15000));                    // 긴급 전달·새로 받기 신호: 15초
