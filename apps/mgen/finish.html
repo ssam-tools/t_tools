@@ -39,6 +39,8 @@
   ol.fq li{margin-left:2.1em;min-width:0;min-height:0;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.1em .45em;box-sizing:border-box;display:list-item}
   ol.fq .qw{height:100%;display:flex;flex-direction:column;justify-content:center}
   ol.fq li::marker{font-weight:800;color:var(--c)}
+  .warm ol.fq{grid-template-columns:minmax(0,1fr)}
+  .warm .lvrow{--c:#7a5cc2;--cs:#f0ecfa}
   ol.fq .ans{color:var(--ok);font-weight:800;font-size:.8em;line-height:1.35}
   .fend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .fend .muted{font-size:12.5px;color:var(--sub)}
@@ -110,6 +112,7 @@
     return false;
   }
   function build(){
+    if(WARM){ buildWarm(); draw(); return; }
     var u = MG.units(S.g)[S.u], ids = (u ? u.ids : []).filter(function(id){ return MG.type(id); });
     Q = {};
     [1, 2, 3].forEach(function(L){
@@ -123,7 +126,26 @@
     });
     draw();
   }
+  var Q0 = new URLSearchParams(location.search), WARM = Q0.get("warm") === "1", W = [];
+  function buildWarm(){
+    var list = (Q0.get("p") || "").split("|").map(function(x){ var m = x.split("~"); return {g: +m[0] || 3, n: m[1] || "", lab: m[2] || ""}; }).filter(function(x){ return x.n; });
+    if(!list.length) list = [{g: S.g, n: (MG.units(S.g)[S.u] || {}).k || ""}];
+    W = [0, 1, 2].map(function(i){
+      var e = list[i % list.length], ui = MG.unitIndex(e.g, e.n), u = MG.units(e.g)[ui < 0 ? 0 : ui], ids = u ? u.ids.filter(function(id){ return MG.type(id); }) : [], o = null;
+      if(ids.length) o = MG.make(ids[(Math.floor(i / list.length)) % ids.length], 2, S.seed + "|warm|" + i);
+      return {lb: u ? u.k : e.n, sub: e.lab || "복습", o: o};
+    });
+  }
+  function drawWarm(){
+    var a = $("showA").checked, st = $("fstage"); st.classList.add("warm");
+    st.innerHTML = W.map(function(w, i){ var L = i + 1;
+      return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em">🔁</span><b>' + esc(w.lb) + "</b><small>" + w.sub + '</small><span class="dn">' + (done[L] ? "✔" : "") + "</span></button><ol class=\"fq\" start=\"" + L + "\">" +
+        (w.o ? '<li><div class="qw"><div class="qt">' + w.o.q + "</div>" + (a ? '<div class="ans">답: ' + w.o.a + "</div>" : "") + "</div></li>" : "") + "</ol></div>"; }).join("");
+    $("info").textContent = "워밍업 3문제 · 숫자 번호 " + S.seed;
+    fit();
+  }
   function draw(){
+    if(WARM) return drawWarm();
     var a = $("showA").checked, st = $("fstage"), any = false;
     st.innerHTML = [1, 2, 3].map(function(L){
       var d = LV[L], Ls = Q[L] || []; if(Ls.length) any = true;
@@ -164,10 +186,16 @@
     else if(k === "f" || k === "F" || k === "ㄹ") $("ffull").click();
   });
   /* 문항 생성기·수업 모드에서 ?g=3&u=2 로 열면 그 단원으로 */
-  var q = new URLSearchParams(location.search);
-  if(q.get("g")){ S.g = Math.max(1, Math.min(3, +q.get("g") || 3)); S.u = +q.get("u") || 0; }
+  var q = Q0;
+  if(q.get("g")){
+    S.g = Math.max(1, Math.min(3, +q.get("g") || 3));
+    if(q.get("n")){ var ui = MG.unitIndex(S.g, q.get("n")); S.u = ui < 0 ? 0 : ui; if(ui < 0) setTimeout(function(){ TT.ui.toast("‘" + q.get("n") + "’에 맞는 문제 유형을 찾지 못했어요. 단원을 골라 주세요."); }, 600); }
+    else S.u = +q.get("u") || 0;
+  }
   $("fg").value = S.g; drawUnits();
-  if(!q.get("g")) fromJournal(true);
+  if(!q.get("g") && !WARM) fromJournal(true);
+  if(WARM){ document.querySelector(".fset").style.display = "none"; document.querySelector("h1").textContent = "🔁 워밍업 3문제"; document.title = "워밍업 3문제 · 쌤 노트"; }
+  if(q.get("r") === "1"){ $("fback").textContent = "✕ 닫고 수업으로"; $("fback").onclick = function(e){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function(){ location.href = "index.html"; }, 300); }; }
   build();
 })();
 </script>

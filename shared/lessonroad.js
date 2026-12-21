@@ -88,6 +88,16 @@
       return best ? {lb: "📉 형성평가 다시 · 정답률 " + Math.round(best.p * 100) + "%", q: esc(best.it.q), a: esc(best.it.a || "다 함께 풀이를 확인해요")} : null;
     }catch(e){ return null; }
   }
+  /* 문항 생성기 큰 화면(마무리·워밍업)을 새 창으로: 단원 이름·학년만 주소에 (개인정보 없음) */
+  function mgLink(kind, c){
+    try{
+      var u = uinfo(c.code); if(!u || !u.g || !u.name) return "";
+      if(kind === "fin") return '<a class="go y" href="../mgen/finish.html?r=1&g=' + u.g + "&n=" + encodeURIComponent(u.name) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">🏁 마무리 문제 — 기본·보통·도전 (칠판에 크게)</a>';
+      var ps = (c.past || []).map(function(p){ var i = uinfo(p.code); return i && i.g && i.name ? i.g + "~" + i.name + "~" + (p.label || "") : null; }).filter(Boolean);
+      if(!ps.length) ps = [u.g + "~" + u.name + "~오늘 단원"];
+      return '<a class="go y" href="../mgen/finish.html?r=1&warm=1&p=' + encodeURIComponent(ps.slice(0, 3).join("|")) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start;margin-top:6px">🔁 워밍업 3문제 크게 띄우기</a>';
+    }catch(e){ return ""; }
+  }
   function s1(c){
     var s = st(c.code), items = (c.past || []).map(function(p){ var q = quiz(p.code, today()); return {lb: p.label + " · " + uname(p.code), q: q.q, a: q.a}; }), k = K.units[c.code], wk = weak(c.cls);
     if(wk) items.unshift(wk);
@@ -95,7 +105,7 @@
     if(!items.length) items.push({lb: "오늘 준비", q: "지난 시간에 배운 것 한 가지를 짝에게 말해 보세요.", a: "정답은 없어요. 떠올리는 것 자체가 연습이에요."});
     items = items.slice(0, 4);
     return '<div class="pane" style="grid-template-columns:repeat(' + items.length + ',minmax(0,1fr))">' + items.map(function(it, i){ return '<div class="box"><span class="lbl">' + esc(it.lb) + '</span><div class="big" style="font-size:clamp(18px,2vw,30px)">' + it.q + "</div>" + reveal(s, "q" + i, "정답 보기", it.a) + "</div>"; }).join("") + "</div>"
-      + '<div class="none">🔁 공책 덮고 머릿속으로만 30초 · 하루·일주일·한 달 전 단원은 이 반 진도 기록에서, 📉는 이 반 형성평가에서 많이 틀린 문항을 자동으로 골라요 · 틀려도 떠올리려 애쓴 순간 기억이 단단해져요</div>';
+      + '<div class="none">🔁 공책 덮고 머릿속으로만 30초 · 하루·일주일·한 달 전 단원은 이 반 진도 기록에서, 📉는 이 반 형성평가에서 많이 틀린 문항을 자동으로 골라요 · 틀려도 떠올리려 애쓴 순간 기억이 단단해져요</div>' + mgLink("warm", c);
   }
   function s2(c){
     var k = K.units[c.code];
@@ -147,6 +157,7 @@
     var nCan = can.filter(function(x, i){ return s.can[i]; }).length;
     return '<div class="pane" style="grid-template-columns:1fr 1.1fr"><div class="box"><h3>✏️ 확인 <small>교과서 문제 → 도전 문제 → 출구 질문</small></h3>'
       + (c.onMode ? '<div class="rows"><button class="go y" data-rd-mode="3">③ 교과서 문제 (타이머)</button><button class="go y" data-rd-mode="4">④ 도전 문제</button></div>' : "")
+      + mgLink("fin", c)
       + '<span class="lbl" style="background:#c2432a">출구 질문</span><div class="big">' + ex.q + "</div>" + reveal(s, "x", "정답 보기", ex.a)
       + '<a class="go" href="../mcheck/" style="text-decoration:none;align-self:flex-start">✅ 형성평가 QR로 정답률 보기</a>'
       + (k ? '<h3>📌 오늘의 한 줄</h3><div class="line">' + esc(k.s6.line) + "</div>" : "") + "</div>"
