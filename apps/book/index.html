@@ -1148,7 +1148,12 @@
     return d === 0 ? "다른 반과 같은 진도" : d > 0 ? "다른 반보다 " + d + "쪽 앞섬" : "다른 반보다 " + (-d) + "쪽 늦음";
   }
   function rosterOf(c){ try{ return TT.roster.classes().filter(function(x){ return x.grade * 100 + x.cls === c; })[0] || null; }catch(e){ return null; } }
-  function goalOf(c){ var o = S.goal[c]; return o && o.d === today() && !/^\d{13}$/.test(o.t) ? o.t : ""; }   // v2.89.1 예전 오류로 저장된 시각 숫자는 목표로 보지 않음
+  function defGoal(){   // v2.175.1 오늘 차시의 단원으로 기본 목표를 채움 (선생님이 고치면 그 글이 우선, 비우면 빈 칸)
+    var u = curUnit(); if(!u) return "";
+    var n = u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "");
+    return (window.ttJosa ? ttJosa(n, "을") : n + "을(를)") + " 이해하고 문제를 풀 수 있다";
+  }
+  function goalOf(c){ var o = S.goal[c]; if(o && o.d === today() && !/^\d{13}$/.test(o.t)) return o.t; return c === st.c ? defGoal() : ""; }   // v2.89.1 예전 오류로 저장된 시각 숫자는 목표로 보지 않음
   function startCard(){
     var P = $("lpane"), c = st.c, g = gOf(c), l = S.last[c], u = curUnit(), O = others(c), lines = [];
     P.style.setProperty("--c", "#2f6fb5"); P.classList.add("on"); setPen(false); st.sc = true;
@@ -1163,9 +1168,9 @@
       var home = TT.roster.home(); if(home && home.id === R.id){ var GD = TT.store.get("tt_guide_v1", null), A = GD && GD.att ? GD.att[today()] || {} : {}, nos = Object.keys(A).filter(function(n){ return A[n]; }); if(nos.length) lines.push("🧭 오늘 결석·지각: " + nos.join("·") + "번"); }
     }
     P.innerHTML = '<div class="sc"><div class="tag">수업 시작</div><h1>' + cname(c) + " 수업</h1><ul>" + lines.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"
-      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="' + esc(u ? (window.ttJosa ? ttJosa(u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, ""), "을") : u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "") + "을(를)") + " 이해하고 문제를 풀 수 있다" : "오늘 배울 것을 한 줄로") + '" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
+      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="오늘 배울 것을 한 줄로" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
       + '<div class="row go2"><button class="btn primary" id="scGo">▶ 수업 시작 (① 교과서)</button></div></div>';
-    function keep(){ var v = $("gIn").value.trim(); if(v) S.goal[c] = {d: today(), t: v}; else delete S.goal[c]; save(); goalBn(); }
+    function keep(){ var v = $("gIn").value.trim(); if(v === defGoal() && !(S.goal[c] && S.goal[c].d === today())) { goalBn(); return; } S.goal[c] = {d: today(), t: v}; save(); goalBn(); }
     $("gIn").onchange = keep;
     $("gShow").onclick = function(){ keep(); if(goalOf(c)){ st.goalOn = true; setMode(1); goalBn(); } };
     $("scGo").onclick = function(){ keep(); setMode(1); };
