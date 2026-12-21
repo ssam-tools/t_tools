@@ -305,9 +305,9 @@
     function names(){
       clearTimeout(waitT); cur = null; pin = "";
       if(!forceHere && Date.now() - +(LS("ttv_live") || 0) < 45000){                  // v2.80.2 다른 창(탭)에서 수업 중이면 여기서 열지 않음 — 두 선생님 자료가 섞이지 않게
-        card.innerHTML = '<h1>🏫 다른 창에서 수업 중</h1><p class="sub">이 기기의 다른 창(탭)에 쌤 노트가 열려 있어요.<br>그 창에서 수업을 이어 가거나, <b>수업 끝 · 잠그기</b>를 누른 뒤 여기서 다시 여세요.</p><button class="ttv-btn p" type="button" data-a="re">다시 확인</button><p class="sub" style="margin-top:14px">방금 닫은 창 때문이라면 아래를 누르세요.<br><a data-a="here" href="#">이 창에서 이어서 하기</a></p>';   // v2.213 닫은 창이 남긴 표시 때문에 막히면 직접 풀기
+        card.innerHTML = '<h1>🏫 다른 창에서 수업 중</h1><p class="sub">이 기기의 다른 창(탭)에 쌤 노트가 열려 있어요.<br>그 창에서 수업을 이어 가거나, <b>수업 끝 · 잠그기</b>를 누른 뒤 여기서 다시 여세요.</p><button class="ttv-btn p" type="button" data-a="re">다시 확인</button><p class="sub" style="margin-top:14px">' + (Date.now() - +(LS("ttv_live") || 0) > 15000 ? '방금 닫은 창 때문이라면 아래를 누르세요. (다른 창에서 정말 수업 중이면 누르지 마세요 — 자료가 섞일 수 있어요)<br><a data-a="here" href="#">이 창에서 이어서 하기</a>' : '다른 창이 지금도 쓰이고 있는 것 같아요. 그 창을 닫았다면 15초쯤 뒤에 [다시 확인]을 눌러 주세요.') + '</p>';   // v2.213 닫은 창이 남긴 표시 때문에 막히면 직접 풀기
         card.querySelector("[data-a=re]").onclick = names;
-        card.querySelector("[data-a=here]").onclick = function(e){ e.preventDefault(); forceHere = true; try{ localStorage.removeItem("ttv_live"); }catch(x){} names(); }; return;
+        var hb = card.querySelector("[data-a=here]"); if(hb) hb.onclick = function(e){ e.preventDefault(); forceHere = true; names(); }; return;
       }
       card.innerHTML = '<h1>🏫 수업 시작</h1><p class="sub">내 이름을 누르세요.</p><div class="ttv-names"><p class="sub">불러오는 중…</p></div><div class="ttv-err"></div>' + foot(false);
       wire();
@@ -449,8 +449,10 @@
       else { M.hidden = true; L.textContent = idle < 3 * 60000 ? "· " + Math.ceil(idle / 60000) + "분 뒤 잠김" : (s.until ? "· " + new Date(s.until).toTimeString().slice(0, 5) + "까지" : ""); }
     }
     var myTab = String(Math.random()).slice(2);
-    function liveOff(){ try{ if(localStorage.getItem("ttv_live_tab") === myTab) localStorage.removeItem("ttv_live"); }catch(e){} }   // v2.213 창을 닫으면 '수업 중' 표시를 바로 지움(45초 기다리지 않게)
-    function liveOn(){ try{ localStorage.setItem("ttv_live_tab", myTab); localStorage.setItem("ttv_live", String(Date.now())); }catch(e){} }
+    /* v2.212.2 창마다 따로 표시("ttv_tabs") → 창을 닫으면 자기 것만 지우고, 다른 창이 살아 있으면 ttv_live(가장 최근 시각)는 그대로 둠 */
+    function tabsGet(){ var o = J(LS("ttv_tabs")) || {}, now = Date.now(), r = {}; Object.keys(o).forEach(function(k){ if(now - o[k] < 45000) r[k] = o[k]; }); return r; }
+    function liveOn(){ try{ var t = tabsGet(); t[myTab] = Date.now(); localStorage.setItem("ttv_tabs", JSON.stringify(t)); localStorage.setItem("ttv_live", String(t[myTab])); }catch(e){} }
+    function liveOff(){ try{ var t = tabsGet(); delete t[myTab]; var m = 0; Object.keys(t).forEach(function(k){ m = Math.max(m, t[k]); }); localStorage.setItem("ttv_tabs", JSON.stringify(t)); if(m) localStorage.setItem("ttv_live", String(m)); else localStorage.removeItem("ttv_live"); }catch(e){} }
     window.addEventListener("pagehide", liveOff);
     window.addEventListener("pageshow", function(e){ if(e.persisted) liveOn(); });
     liveOn();
