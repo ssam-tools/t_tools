@@ -65,11 +65,18 @@
   .pgb select{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
   .pgb .btn{padding:5px 12px;font-size:13.5px}
   .pgb .pgn{font-size:13px;font-weight:800;color:var(--sub);min-width:70px;text-align:center}
-  .pv ol.pgv{columns:1;font-size:26px;line-height:1.9}
-  .pv ol.pgv li{margin-bottom:26px}
-  .pv ol.pgv .ans{font-size:22px}
-  .pv ol.pgv.p4,.pv ol.pgv.p6,.pv ol.pgv.p8{columns:2;font-size:20px;line-height:1.8}
-  .pv ol.pgv.p4 .ans,.pv ol.pgv.p6 .ans,.pv ol.pgv.p8 .ans{font-size:17px}
+  /* 화면에 띄우기: 칸 크기(cq)에 맞춰 글자를 키워 칠판·TV에서 뒤에서도 보이게 */
+  .pv:has(ol.pgv){container-type:size;padding:0;overflow:hidden}
+  .pv ol.pgv{--fs:min(9cqh,6cqw);display:grid;margin:0;height:100%;box-sizing:border-box;columns:auto;padding:2.5cqh 3cqw 2.5cqh 10cqw;gap:2cqh 6cqw;align-content:stretch;align-items:center;font-size:var(--fs);line-height:1.5}
+  .pv ol.pgv li{margin:0;min-width:0;overflow-wrap:anywhere}
+  .pv ol.pgv .ans{font-size:.8em;line-height:1.4}
+  .pv ol.pgv .lvt{font-size:.4em}
+  .pv ol.pgv.p1{--fs:min(14cqh,8cqw);grid-template-rows:1fr}
+  .pv ol.pgv.p2{--fs:min(10cqh,5.6cqw);grid-template-rows:repeat(2,1fr)}
+  .pv ol.pgv.p4{--fs:min(8.5cqh,4.2cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p6{--fs:min(7cqh,3cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv.p8{--fs:min(6.2cqh,2.9cqw);grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);grid-auto-flow:row;padding-left:9cqw}
+  .pv ol.pgv li::marker{font-weight:800;color:var(--accent)}
   .right:fullscreen{background:#fff;padding:14px}
   .right:fullscreen .pv{border:0}
   .pv .ans{color:var(--ok);font-weight:800;font-size:13.5px}
