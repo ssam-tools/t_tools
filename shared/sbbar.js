@@ -331,6 +331,7 @@
   }
   function railHTML(){
     var cur = curMenu(), me = hereTool();
+    useCount(me);
     return '<nav class="ml" aria-label="메뉴">' + MENUS.filter(function(m){ return shown(m[0]); }).map(function(m){
           var on = m[0] === cur, L = on ? tools(m[0]) : [];
           return '<a class="mi' + (on ? " on" : "") + '" href="' + esc(href(m[0])) + '" data-m="' + m[0] + '" title="' + m[1] + (KEYS[m[0]] ? " (" + KEYS[m[0]] + ")" : "") + '">' + icon(m[0], 20) + "<span>" + m[1] + "</span>" + (m[0] === "homeroom" ? treeTag() : "") + "</a>"
@@ -354,9 +355,21 @@
     return t.group === "eval" ? "eval" : "act";
   }
   function cgOpenNow(me){ var meG = me ? cgOf(me) : "", sv = cgSaved(); return cgPick != null ? cgPick : meG ? meG : (sv != null ? sv : "prep"); }
+  /* v2.213 수업 메뉴 '자주 쓰는' 3개: 묶음이 접혀 있어도 1클릭. 이 기기에서 연 횟수(sb_use_v1, 도구 id별 숫자만)로 뽑고, 처음엔 교과서·문항 생성·내 시간표 */
+  var UK = "sb_use_v1", UDEF = ["book", "mgen", "timetable"];
+  function useGet(){ try{ return JSON.parse(localStorage.getItem(UK) || "{}") || {}; }catch(e){ return {}; } }
+  var useDone = false;
+  function useCount(me){ if(useDone || !me || !me.id) return; useDone = true; try{ var u = useGet(), k = me.railAs || me.id; if(CG.some(function(g){ return g[3].indexOf(k) >= 0; })){ u[k] = (u[k] || 0) + 1; localStorage.setItem(UK, JSON.stringify(u)); } }catch(e){} }
+  function quickRow(L, me){
+    var u = useGet(), ids = Object.keys(u).filter(function(k){ return u[k] >= 2; }).sort(function(a, b){ return u[b] - u[a]; });
+    UDEF.forEach(function(k){ if(ids.indexOf(k) < 0) ids.push(k); });
+    var Q = []; ids.forEach(function(k){ var t = L.filter(function(x){ return x.id === k; })[0]; if(t && Q.length < 3) Q.push(t); });
+    if(!Q.length) return "";
+    return '<div class="sbQk" role="group" aria-label="자주 쓰는 수업 도구"><b class="sbQh">⭐ 자주 쓰는</b>' + Q.map(function(t){ return tiHTML(t, null); }).join("") + "</div>";
+  }
   function clsGroups(L, me){
     var meG = me ? cgOf(me) : "", openG = cgOpenNow(me), just = cgJust; cgJust = "";
-    return CG.map(function(g){
+    return quickRow(L, me) + CG.map(function(g){
       var T = L.filter(function(t){ return cgOf(t) === g[0]; });
       if(!T.length) return "";
       T.sort(function(a, b){ var ia = g[3].indexOf(a.id), ib = g[3].indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });

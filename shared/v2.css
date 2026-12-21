@@ -2552,3 +2552,6 @@ body.crhOn #sbHero{margin-bottom:6px;gap:0}
 .sbWrap.crhWrap{container-type:inline-size}
 @container (max-width:1180px){.crhBody{grid-template-columns:minmax(0,1fr)}.crhNow .go{width:clamp(180px,26cqw,230px)}}
 @container (max-width:700px){.crhNow{flex-wrap:wrap}.crhNow > svg{display:none}.crhNow .go{width:100%}.crhMat .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crhTools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#sbRail .sbQk{display:flex;flex-direction:column;gap:1px;padding-bottom:3px;border-bottom:1px dashed var(--t-line,#d8e1ec);margin-bottom:2px}
+#sbRail .sbQh{font-size:11.5px;font-weight:800;color:var(--t-faint);padding:2px 8px 0}
