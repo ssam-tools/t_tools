@@ -84,6 +84,7 @@
     <span class="chk">학년</span><select id="fg" aria-label="학년"><option value="1">중1</option><option value="2">중2</option><option value="3">중3</option></select>
     <span class="chk">오늘 단원</span><select id="fu" aria-label="오늘 단원"></select>
     <button type="button" class="btn" id="fauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다">📚 진도표에서</button>
+    <a class="btn" id="fcxw" href="combo.html" style="text-decoration:none" title="여러 개념을 엮은 기초 1면 + 심화 1면 학습지(A4 한 장)">🧩 종합 학습지</a>
     <a class="btn" id="fwrong" href="finish.html?warm=1&wrong=1" style="text-decoration:none" title="가장 최근 형성평가에서 많이 틀린 유형으로 워밍업 3문제">📉 틀린 유형 워밍업</a>
     <span style="flex:1"></span>
     <button type="button" class="btn" id="ffull">⛶ 전체 화면</button>
@@ -281,6 +282,7 @@
     else S.u = +q.get("u") || 0;
   }
   $("fg").value = S.g; drawUnits();
+  function cxwHref(){ $("fcxw").href = "combo.html?g=" + S.g + "&n=" + encodeURIComponent((MG.units(S.g)[S.u] || {}).k || ""); } cxwHref(); $("fcxw").onclick = cxwHref;
   if(!q.get("g") && !WARM) fromJournal(true);
   if(WARM){ document.querySelector(".fset").style.display = "none"; if(Q0.get("wrong") === "1") document.querySelector("h1").dataset.w = 1; document.querySelector("h1").textContent = "🔁 워밍업 3문제"; document.title = "워밍업 3문제 · 쌤 노트"; }
   if(q.get("r") === "1"){ $("fback").textContent = "✕ 닫고 수업으로"; $("fback").onclick = function(e){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function(){ location.href = "index.html"; }, 300); }; }
