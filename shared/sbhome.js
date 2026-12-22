@@ -373,8 +373,9 @@
   function ybDayBlock(ds){
     var L = []; try{ L = window.TT_SBSIDE && TT_SBSIDE.dayItems ? TT_SBSIDE.dayItems(ds) : []; }catch(e){}
     var lab = {me: "내", gg: "구글", bd: "업무", sch: "학사", off: "휴"};
+    function sp(t){ return window.TT && TT.cal && TT.cal.dsplit ? TT.cal.dsplit(t) : {dp: "", t: String(t || "").replace(/^\[[^\]]{1,12}\]\s*/, "")}; }   // v2.214.2 부서는 뒤 칩, 앞의 -·: 정리 (주간 일정과 같게)
     return '<div class="sbFull ybCards"><section class="fc ybEv" aria-label="고른 날 일정"><h4>' + ic(I.check, 16) + " " + mdw0(ds) + " 일정</h4>"
-      + (L.length ? '<div class="fev">' + L.slice(0, 8).map(function(x){ return '<div class="r ev"><span class="ybEk k-' + x.k + '">' + (lab[x.k] || "") + "</span><span class=\"tx\">" + esc(String(x.t || "").replace(/^\[[^\]]{1,12}\]\s*/, "")) + "</span></div>"; }).join("") + (L.length > 8 ? '<div class="r ev"><span class="tx">… ' + (L.length - 8) + "개 더</span></div>" : "") + "</div>" : '<p class="no">이 날은 일정이 없어요.</p>') + "</section></div>";
+      + (L.length ? '<div class="fev">' + L.slice(0, 8).map(function(x){ return '<div class="r ev"><span class="ybEk k-' + x.k + '">' + (lab[x.k] || "") + "</span><span class=\"tx\">" + esc(sp(x.t).t) + (sp(x.t).dp ? '<em class="dpc">' + esc(sp(x.t).dp) + "</em>" : "") + "</span></div>"; }).join("") + (L.length > 8 ? '<div class="r ev"><span class="tx">… ' + (L.length - 8) + "개 더</span></div>" : "") + "</div>" : '<p class="no">이 날은 일정이 없어요.</p>') + "</section></div>";
   }
   function quickRow(){ try{ return window.TT_SHORT ? TT_SHORT.html() : ""; }catch(e){ console.warn("바로가기:", e); return ""; } }
   /* ── 그리기: 쌤비·말풍선·검색창·메뉴는 shared/sbbar.js(머리), 여기는 홈 = 지금 · 오늘 할 일 / 중메뉴 = 도구 ── */
