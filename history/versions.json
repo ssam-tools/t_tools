@@ -1,5 +1,14 @@
 [
 {
+"v": "2.214.3",
+"date": "2026-12-22T06:35",
+"end": "2026-12-22T06:39",
+"msgs": [
+"일 카드 제목·줄 간격·이름표 정렬 다듬기 (v2.214.3)",
+"Merge remote-tracking branch 'origin/main' into claude/project-thread-seb6xa"
+]
+},
+{
 "v": "2.214.2",
 "date": "2026-12-22T06:29",
 "end": "2026-12-22T06:29",
