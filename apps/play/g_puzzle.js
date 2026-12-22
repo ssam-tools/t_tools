@@ -73,6 +73,20 @@
     var map = [0].concat(K.shuffle(Array.from({length: n}, function(_, i){ return i + 1; })));
     return rows.map(function(r){ return cols.map(function(c){ return map[g[r][c]]; }); });
   }
+  /* v2.215 일반 판: 빈 판을 무작위로 채운다. latin()은 기본 판 하나를 섞어서 줄 속 숫자 묶음이 늘 함께 움직이고(규칙 판), 여기서는 묶음이 흩어진다 */
+  function freeBoard(n, br, bc){
+    var g = Array.from({length: n}, function(){ return new Array(n).fill(0); }), R = new Array(n).fill(0), C = R.slice(), B = R.slice(), per = n / bc;
+    function bx(r, c){ return Math.floor(r / br) * per + Math.floor(c / bc); }
+    function rec(){
+      var best = null, r, c, v, a;
+      for(r = 0; r < n; r++) for(c = 0; c < n; c++) if(!g[r][c]){ var m = R[r] | C[c] | B[bx(r, c)]; a = []; for(v = 1; v <= n; v++) if(!(m >> v & 1)) a.push(v); if(!a.length) return false; if(!best || a.length < best[2].length) best = [r, c, a]; }
+      if(!best) return true;
+      var L = K.shuffle(best[2]), y = best[0], x = best[1], k = bx(y, x);
+      for(var i = 0; i < L.length; i++){ var b = 1 << L[i]; g[y][x] = L[i]; R[y] |= b; C[x] |= b; B[k] |= b; if(rec()) return true; g[y][x] = 0; R[y] ^= b; C[x] ^= b; B[k] ^= b; }
+      return false;
+    }
+    rec(); return g;
+  }
   function countSol(grid, n, br, bc, cages, limit, A){
     var g = grid.map(function(r){ return r.slice(); }), cnt = 0, cell2cage = {};
     if(cages) cages.forEach(function(cg, k){ cg.cells.forEach(function(x){ cell2cage[x[0] * n + x[1]] = k; }); });
@@ -142,14 +156,14 @@
     2: {4: ["−1", "−1/2", "1/2", "1"], 6: ["−3/2", "−1", "−1/2", "1/2", "1", "3/2"], 9: ["−2", "−3/2", "−1", "−1/2", "0", "1/2", "1", "3/2", "2"]},
     3: {4: ["1", "√2", "√3", "2"], 6: ["1", "√2", "√3", "2", "√5", "√6"], 9: ["1", "√2", "√3", "2", "√5", "√6", "√7", "2√2", "3"]}
   };
-  function makeSudoku(n, lv, g){
-    var b = BOX[n], sol = latin(n, b[0], b[1]), puz = sol.map(function(r){ return r.slice(); });
+  function makeSudoku(n, lv, g, free){
+    var b = BOX[n], sol = free ? freeBoard(n, b[0], b[1]) : latin(n, b[0], b[1]), puz = sol.map(function(r){ return r.slice(); });
     var cells = K.shuffle(Array.from({length: n * n}, function(_, i){ return i; })), keep = {4: [9, 6, 4], 6: [22, 16, 11], 9: [44, 33, 24]}[n][lv - 1], filled = n * n;
     for(var k = 0; k < cells.length && filled > keep; k++){
       var r = Math.floor(cells[k] / n), c = cells[k] % n, v = puz[r][c]; puz[r][c] = 0;
       if(countSol(puz, n, b[0], b[1], null, 2) !== 1) puz[r][c] = v; else filled--;
     }
-    return {n: n, sol: sol, puz: puz, box: b, cages: null, g: g || 0, syms: g && SYMS[g] ? [null].concat(SYMS[g][n]) : null};
+    return {n: n, sol: sol, puz: puz, box: b, cages: null, free: !!free, g: g || 0, syms: g && SYMS[g] ? [null].concat(SYMS[g][n]) : null};
   }
   function makeKen(n, g){
     var A = g ? algebra(n, g) : null;
@@ -184,11 +198,13 @@
     var ms = seg([["plain", "스도쿠"], ["ken", "계산 스도쿠"]], st.mode, function(v){ st.mode = v; if(v === "ken" && st.n === 9) st.n = 4; save(); fresh(); });
     var ns = h("select"); [[4, "4×4"], [6, "6×6"], [9, "9×9"]].forEach(function(o){ var x = h("option", "", o[1]); x.value = o[0]; ns.appendChild(x); }); ns.value = st.n; ns.onchange = function(){ st.n = +ns.value; if(st.n === 9 && st.mode === "ken"){ st.n = 6; ns.value = 6; } save(); fresh(); };
     var ls = h("select"); [[1, "기초"], [2, "보통"], [3, "심화"]].forEach(function(o){ var x = h("option", "", o[1]); x.value = o[0]; ls.appendChild(x); }); ls.value = st.lv; ls.onchange = function(){ st.lv = +ls.value; save(); fresh(); };
-    ctl.appendChild(ms); ctl.appendChild(ns); ctl.appendChild(ls); ctl.appendChild(btn("🖨 출력물", "", function(){ var kd = st.mode === "ken" ? "ken" : "sudoku"; var lv = st.mode === "ken" ? (st.n >= 6 ? 5 : 2) : st.n === 4 ? 1 : st.n === 6 ? 2 : st.lv + 2; K.PRINT.open(kd, lv, SU && {kind: SU.cages ? "ken" : "sudoku", P: SU}); })); ctl.appendChild(btn("🔄 새 문제", "primary", fresh));
-    function save(){ K.pref("sd", st); }
+    var fs = h("select"); fs.setAttribute("aria-label", "판 종류"); fs.title = "규칙 판: 한 줄의 숫자 묶음이 옆 상자에서도 늘 함께 움직여요 · 일반 판: 묶음이 흩어질 수 있어요"; [[0, "규칙 판"], [1, "일반 판"]].forEach(function(o){ var x = h("option", "", o[1]); x.value = o[0]; fs.appendChild(x); }); fs.value = st.free ? 1 : 0; fs.onchange = function(){ st.free = +fs.value; save(); fresh(); };
+    function showFs(){ fs.hidden = st.mode === "ken" || st.n === 4; }   // 4×4는 어떤 판이든 묶음 규칙이 성립하고, 계산 스도쿠는 상자가 없다
+    ctl.appendChild(ms); ctl.appendChild(ns); ctl.appendChild(ls); ctl.appendChild(fs); showFs(); ctl.appendChild(btn("🖨 출력물", "", function(){ var kd = st.mode === "ken" ? "ken" : "sudoku"; var lv = st.mode === "ken" ? (st.n >= 6 ? 5 : 2) : st.n === 4 ? 1 : st.n === 6 ? 2 : st.lv + 2; K.PRINT.open(kd, lv, SU && {kind: SU.cages ? "ken" : "sudoku", P: SU}, st.mode === "ken" ? undefined : !!st.free); })); ctl.appendChild(btn("🔄 새 문제", "primary", fresh));
+    function save(){ K.pref("sd", st); showFs(); }
     var wrap = h("div", "pz"), board = h("div", "sd"), side = h("div", "pzside"), pad = h("div", "pad"), msg = h("div", "hint"); side.appendChild(pad); side.appendChild(msg); wrap.appendChild(board); wrap.appendChild(side); el.appendChild(wrap);
     var sel = -1;
-    function fresh(){ msg.textContent = "만드는 중…"; setTimeout(function(){ var P = st.mode === "ken" ? makeKen(st.n) : makeSudoku(st.n, st.lv); if(!P){ P = makeSudoku(st.n, st.lv); } P.cur = P.puz.map(function(r){ return r.slice(); }); P.done = false; SU = P; sel = -1; K.S.whoosh(); draw(); }, 20); }
+    function fresh(){ msg.textContent = "만드는 중…"; setTimeout(function(){ var P = st.mode === "ken" ? makeKen(st.n) : makeSudoku(st.n, st.lv, 0, st.free && st.n !== 4); if(!P){ P = makeSudoku(st.n, st.lv); } P.cur = P.puz.map(function(r){ return r.slice(); }); P.done = false; SU = P; sel = -1; K.S.whoosh(); draw(); }, 20); }
     function draw(){
       var P = SU, n = P.n; board.innerHTML = ""; board.style.gridTemplateColumns = "repeat(" + n + ",1fr)"; board.style.fontSize = "clamp(16px," + (n === 9 ? 3.4 : n === 6 ? 5 : 7) + "vh,60px)";
       var selV = sel >= 0 ? P.cur[Math.floor(sel / n)][sel % n] : 0;
