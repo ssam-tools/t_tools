@@ -11,6 +11,7 @@
 <link rel="preload" as="script" href="../../shared/tt.js">
 <link rel="preload" as="script" href="../../shared/mathgen.js">
 <link rel="preload" as="script" href="../../shared/mathgen_combo.js">
+<link rel="preload" as="script" href="../../shared/qr.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -60,14 +61,19 @@
   @media (max-width:760px){ body{height:auto;min-height:100dvh;overflow:auto} .cxwview{min-height:70vh} }
   @media print{
     html,body{height:auto!important;overflow:visible!important;background:#fff!important}
-    header,footer,.cxwset,.cxwnote{display:none!important}
-    main{display:block!important;padding:0!important;height:auto!important;overflow:visible!important}
-    .cxwview{background:#fff;border:0;padding:0;overflow:visible}
-    .cxwpg{zoom:1!important;margin:0;box-shadow:none;width:auto;height:273mm;padding:0;page-break-after:always;break-after:page}
+    body > *:not(main){display:none!important}
+    main.panel{display:block!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:none!important;height:auto!important;overflow:visible!important}
+    .cxwset,.cxwnote{display:none!important}
+    .cxwview{background:#fff;border:0;padding:0;overflow:visible;display:block}
+    .cxwpg{zoom:1!important;margin:0;box-shadow:none;width:auto;height:270mm;padding:0;break-inside:avoid}
+    .cxwpg + .cxwpg{break-before:page}
     .cxwpg.cxwak{height:auto;min-height:0}
-    body.cxwps .cxwak{display:none!important} body.cxwpa .cxwst{display:none!important}
+    body.cxwps .cxwak{display:none!important} body.cxwpa .cxwst{display:none!important} body.cxwpa .cxwak{break-before:auto}
     @page{size:A4;margin:12mm}
   }
+  .cxwck{display:flex;gap:8px;align-items:center}
+  .cxwck .qc{display:flex;gap:6px;align-items:center;font-size:11.5px;font-weight:700;color:#333;line-height:1.35;flex:none}
+  .cxwck .qc svg{width:24mm;height:24mm}
 </style>
 </head>
 <body>
@@ -77,9 +83,11 @@
     <h1>🧩 종합·심화 학습지</h1>
   </div>
   <div class="bar">
+    <a class="btn" id="cxwback" href="index.html" style="text-decoration:none" title="이전 화면으로 돌아가기">← 이전</a>
     <button type="button" class="btn" id="cxwseed" title="숫자를 모두 새로 뽑습니다">🎲 새 숫자</button>
     <button type="button" class="btn primary" id="cxwps" title="앞면 기초 + 뒷면 심화 (A4 한 장, 양면)">🖨 학습지 인쇄</button>
     <button type="button" class="btn" id="cxwpa" title="교사용 정답·풀이">🖨 정답지 인쇄</button>
+    <button type="button" class="btn" id="cxwclose" title="이 화면 닫기">✕ 닫기</button>
   </div>
 </header>
 <main class="panel">
@@ -88,6 +96,7 @@
     <span class="chk">단원</span><select id="cxwu" aria-label="단원"></select>
     <span class="chk">기초</span><select id="cxwnb" aria-label="기초 문제 수"><option value="6">6문제</option><option value="8">8문제</option><option value="10">10문제</option></select>
     <span class="chk">심화</span><select id="cxwnd" aria-label="심화 문제 수"><option value="1">1문제</option><option value="2">2문제</option><option value="3">3문제</option></select>
+    <label class="chk" title="뒷면 아래에 QR — 학생이 다 풀고 휴대폰으로 찍어 스스로 채점 (이름 등 개인정보는 담기지 않음)"><input type="checkbox" id="cxwqr"> QR 정답</label>
     <span class="chk">개념 칩</span><select id="cxwch" aria-label="개념 칩"><option value="b">기초만</option><option value="a">모두</option><option value="n">없음</option></select>
     <button type="button" class="btn" id="cxwauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다">📚 진도표에서</button>
   </div>
@@ -98,6 +107,7 @@
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/mathgen.js"></script>
 <script src="../../shared/mathgen_combo.js"></script>
+<script src="../../shared/qr.js"></script>
 <script>
 (function(){
   "use strict";
@@ -124,7 +134,7 @@
     var p2 = '<div class="cxwpg cxwst"><div class="cxwhd"><div><h2>' + esc(ttl) + ' · 심화</h2><small>식과 풀이 과정을 빠짐없이 써 보자 · (1)의 결과를 다음 물음에 이용해요</small></div>' + nm + "</div>" +
       sh.deep.map(function(o, i){ return '<div class="cxwd"><div class="dq"><span class="no">' + CIR[i] + "</span> " + (S.ch === "a" ? chips(o).replace('<div class="chp">', '<span class="chp">').replace("</div>", "</span> ") : "") + o.q + "</div><ol>" +
         o.parts.map(function(p, j){ return "<li>" + PAR[j] + " " + p.q + "</li>"; }).join("") + '</ol><div class="sp">풀이</div></div>'; }).join("") +
-      '<div class="cxwck">풀고 나서 체크 ✔ ' + uniq(sh.deep.reduce(function(a, o){ return a.concat(o.c || []); }, [])).map(function(c){ return "☐ " + esc(c); }).join("　") + "</div></div>";
+      '<div class="cxwck"><div style="flex:1">풀고 나서 체크 ✔ ' + uniq(sh.deep.reduce(function(a, o){ return a.concat(o.c || []); }, [])).map(function(c){ return "☐ " + esc(c); }).join("　") + "</div>" + qrBox() + "</div></div>";
     var ak = '<div class="cxwpg cxwak"><div class="cxwhd"><div><h2>' + esc(ttl) + ' · 정답·풀이 (교사용)</h2><small>숫자 번호 ' + esc(S.seed) + " · 같은 번호면 같은 문제</small></div></div><h3>기초</h3><div class=\"ac\">" +
       sh.basic.map(function(o, i){ return '<div class="ai"><b>' + (i + 1) + ".</b> <b class=\"a\">" + o.a + "</b> <span class=\"chp\" style=\"font-size:11px;color:#2f6fb5\">" + esc((o.c || []).join("+")) + '</span><div class="s">' + o.s + "</div></div>"; }).join("") + "</div>" +
       sh.deep.map(function(o, i){ return "<h3>심화 " + CIR[i] + ' <span style="font-weight:500;font-size:12px;color:#2f6fb5">' + esc((o.c || []).join(" + ")) + "</span></h3>" + o.parts.map(function(p, j){ return '<div class="ai"><b>' + PAR[j] + '</b> <b class="a">' + p.a + '</b><div class="s">' + p.s + "</div></div>"; }).join(""); }).join("") + "</div>";
@@ -132,6 +142,12 @@
     $("cxwnote").textContent = sh.basic.length < S.nb || sh.deep.length < S.nd ? "이 단원에 맞는 종합 틀이 모자라 " + sh.basic.length + "+" + sh.deep.length + "문제만 만들었어요. 학년 전체로 바꾸면 더 채워져요." : "앞면 기초 " + sh.basic.length + "문제 + 뒷면 심화 " + sh.deep.length + "문제 · 인쇄는 양면 인쇄로 A4 한 장";
     $("info").textContent = ttl + " · 숫자 번호 " + S.seed;
     zoom();
+  }
+  /* QR 정답: 종류·학년·단원·문제 수·숫자 번호만 주소에 (이름 없음) — 같은 문제를 다시 만들어 정답을 보여 줌 */
+  function qrBox(){
+    if(!S.qr || !window.TTQR) return "";
+    var u = new URL("ans.html", location.href).href.split("?")[0] + "?c=1&g=" + S.g + "&u=" + S.u + "&nb=" + S.nb + "&nd=" + S.nd + "&s=" + encodeURIComponent(S.seed);
+    return '<div class="qc">' + TTQR.svg(u, {size: 96}) + "<span>다 풀면<br>찍어서<br>스스로 채점</span></div>";
   }
   function uniq(a){ var o = {}; return a.filter(function(x){ return o[x] ? false : (o[x] = 1); }); }
   /* 좁은 화면(휴대폰)에서는 A4 미리보기를 줄여서 보여 줌 */
@@ -160,8 +176,12 @@
   $("cxwu").onchange = function(){ S.u = +this.value; save(); build(); };
   $("cxwnb").onchange = function(){ S.nb = +this.value; save(); build(); };
   $("cxwnd").onchange = function(){ S.nd = +this.value; save(); build(); };
+  $("cxwqr").checked = S.qr !== false; S.qr = $("cxwqr").checked; $("cxwqr").onchange = function(){ S.qr = this.checked; save(); build(); };
   $("cxwch").onchange = function(){ S.ch = this.value; save(); build(); };
   $("cxwauto").onclick = function(){ fromJournal(false); };
+  function goBack(e){ var same = false; try{ same = document.referrer && new URL(document.referrer).origin === location.origin; }catch(_){} if(same && history.length > 1){ e.preventDefault(); history.back(); } }
+  $("cxwback").onclick = goBack;
+  $("cxwclose").onclick = function(){ window.close(); setTimeout(function(){ location.href = "index.html"; }, 300); };
   window.addEventListener("resize", zoom);
   /* 마무리 문제·수업 길에서 ?g=3&n=단원이름 으로 열면 그 단원으로 */
   var Q = new URLSearchParams(location.search);
