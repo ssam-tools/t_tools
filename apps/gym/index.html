@@ -1777,7 +1777,7 @@
   }
   var FONT = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   function rr(x, c, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); x.fillStyle = c; x.fill(); }
-  function txt(x, s, X, Y, sz, col, w, al){ x.font = (w || 700) + " " + sz + "px " + FONT; x.fillStyle = col || "#2B2111"; x.textAlign = al || "left"; x.fillText(s, X, Y); }
+  function txt(x, s, X, Y, sz, col, w, al){ x.font = (w || 700) + " " + sz + "px " + FONT; x.fillStyle = col || "#1d2733"; x.textAlign = al || "left"; x.fillText(s, X, Y); }
   function showPic(cv, fname, title){
     var url = cv.toDataURL("image/png");
     dlg('<h3>' + title + '</h3><img src="' + url + '" alt="' + esc(title) + '" style="width:100%;border-radius:14px;border:1px solid var(--line)"><div class="row"><button class="btn sub" data-x="1">닫기</button><a class="btn" style="text-align:center;text-decoration:none" href="' + url + '" download="' + fname + '">💾 저장</a></div><p class="muted" style="text-align:center">🔒 이름은 들어가지 않아요' + (fname.indexOf("인증서") >= 0 ? " · 인쇄 후 이름 칸에 직접 적어요" : "") + "</p>");
@@ -1786,24 +1786,24 @@
     var g = grade(); if(!g) return;
     sbImg(260, {item: "stamp"}).then(function(im){
       var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1500; var x = cv.getContext("2d"), t = tests();
-      x.fillStyle = "#FFF3C4"; x.fillRect(0, 0, 1080, 1500);
+      x.fillStyle = "#e6f0fa"; x.fillRect(0, 0, 1080, 1500);
       x.strokeStyle = "#E8A200"; x.lineWidth = 14; x.strokeRect(36, 36, 1008, 1428); x.lineWidth = 3; x.strokeRect(62, 62, 956, 1376);
-      txt(x, "입학 준비 인증서", 540, 190, 72, "#2B2111", 900, "center");
-      txt(x, "공부 Gym · 쌤비 PT · 중학교 마스터 12주", 540, 245, 30, "#7A6A45", 700, "center");
+      txt(x, "입학 준비 인증서", 540, 190, 72, "#1d2733", 900, "center");
+      txt(x, "공부 Gym · 쌤비 PT · 중학교 마스터 12주", 540, 245, 30, "#5b6773", 700, "center");
       if(im) x.drawImage(im, 410, 270, 260, 260);
-      rr(x, "#FF8A00", 290, 560, 500, 110, 55); txt(x, g[1] + " " + g[0], 540, 635, 54, "#fff", 900, "center");
-      txt(x, g[2], 540, 715, 26, "#7A6A45", 700, "center");
-      txt(x, "별명  " + (S.nick || "-"), 150, 800, 34, "#2B2111", 800);
-      txt(x, "이름  ______________________", 150, 860, 34, "#2B2111", 800);
+      rr(x, "#2f6fb5", 290, 560, 500, 110, 55); txt(x, g[1] + " " + g[0], 540, 635, 54, "#fff", 900, "center");
+      txt(x, g[2], 540, 715, 26, "#5b6773", 700, "center");
+      txt(x, "별명  " + (S.nick || "-"), 150, 800, 34, "#1d2733", 800);
+      txt(x, "이름  ______________________", 150, 860, 34, "#1d2733", 800);
       txt(x, "기간  " + S.start + " ~ " + (t.fin && t.fin.d ? t.fin.d : TODAY) + "   ·   훈련일 " + trainDays() + "일", 150, 920, 28, "#5a4a25", 700);
       SUBJ.forEach(function(k, i){
         var Y = 990 + i * 74, mp = masterPct(k), ip = intakePct(k), fp = t.fin && t.fin.r[k] ? pctOf(t.fin.r[k]) : null;
-        txt(x, R[k].name, 150, Y + 30, 30, "#2B2111", 800);
+        txt(x, R[k].name, 150, Y + 30, 30, "#1d2733", 800);
         rr(x, "#F2E3B0", 330, Y + 6, 380, 32, 16); if(mp) rr(x, R[k].col, 330, Y + 6, Math.max(32, 380 * mp / 100), 32, 16);
         txt(x, "마스터 " + mp + "%", 728, Y + 32, 25, R[k].col, 900);
-        txt(x, (ip == null ? "" : "입소 " + ip + "→") + (fp == null ? "" : fp + "%"), 935, Y + 32, 22, "#7A6A45", 700, "right");
+        txt(x, (ip == null ? "" : "입소 " + ip + "→") + (fp == null ? "" : fp + "%"), 935, Y + 32, 22, "#5b6773", 700, "right");
       });
-      txt(x, "위 학생은 공부 Gym 12주 과정을 성실히 마쳤으므로 이 증서를 드립니다.", 540, 1390, 28, "#2B2111", 700, "center");
+      txt(x, "위 학생은 공부 Gym 12주 과정을 성실히 마쳤으므로 이 증서를 드립니다.", 540, 1390, 28, "#1d2733", 700, "center");
       txt(x, "jidangmath가 Claude와 함께 제작", 540, 1430, 20, "#A8966A", 600, "center");
       showPic(cv, "공부Gym_인증서.png", "🎖️ " + g[0] + " 인증서");
     });
@@ -1811,22 +1811,22 @@
   handlers.wcard = function(){
     sbImg(220).then(function(im){
       var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1080; var x = cv.getContext("2d"), mon = monday(TODAY), tot = 0, att = 0, xp = 0;
-      x.fillStyle = "#FFF3C4"; x.fillRect(0, 0, 1080, 1080);
+      x.fillStyle = "#e6f0fa"; x.fillRect(0, 0, 1080, 1080);
       rr(x, "#fff", 50, 50, 980, 980, 48);
-      txt(x, "💪 이번 주 공부 Gym", 100, 150, 56, "#2B2111", 900);
-      txt(x, mon.replace(/-/g, ".") + " ~ " + add(mon, 6).slice(5).replace("-", "."), 100, 205, 30, "#7A6A45", 700);
+      txt(x, "💪 이번 주 공부 Gym", 100, 150, 56, "#1d2733", 900);
+      txt(x, mon.replace(/-/g, ".") + " ~ " + add(mon, 6).slice(5).replace("-", "."), 100, 205, 30, "#5b6773", 700);
       if(im) x.drawImage(im, 800, 70, 200, 200);
       ["월", "화", "수", "목", "금", "토", "일"].forEach(function(w, i){
         var s = add(mon, i), mn = totalMin(s), d = S.days[s], X = 100 + i * 128;
         tot += mn; if(trained(s)) att++; if(d) xp += d.xp || 0;
-        rr(x, s > TODAY ? "#F7F1DD" : d && d.rest && !trained(s) ? "#D9E6FF" : mn >= 60 ? "#FF8A00" : mn >= 20 ? "#FFB547" : mn > 0 ? "#FFD98A" : "#F2EAD3", X, 270, 108, 108, 26);
-        txt(x, w, X + 54, 310, 30, "#2B2111", 800, "center"); txt(x, s > TODAY ? "" : d && d.rest && !trained(s) ? "🎟" : mn + "분", X + 54, 355, 26, "#2B2111", 800, "center");
+        rr(x, s > TODAY ? "#f3f6f9" : d && d.rest && !trained(s) ? "#D9E6FF" : mn >= 60 ? "#2f6fb5" : mn >= 20 ? "#8fb3dc" : mn > 0 ? "#c5d9ee" : "#eceff3", X, 270, 108, 108, 26);
+        txt(x, w, X + 54, 310, 30, "#1d2733", 800, "center"); txt(x, s > TODAY ? "" : d && d.rest && !trained(s) ? "🎟" : mn + "분", X + 54, 355, 26, "#1d2733", 800, "center");
       });
       var stat = [["출석", att + "일"], ["공부 시간", tot + "분"], ["XP", "+" + xp], ["연속", "🔥" + streak()]];
-      stat.forEach(function(s2, i){ var X = 100 + i * 225; rr(x, "#FFF3C4", X, 420, 205, 130, 26); txt(x, s2[1], X + 102, 490, 44, "#B14E00", 900, "center"); txt(x, s2[0], X + 102, 530, 24, "#7A6A45", 700, "center"); });
-      txt(x, "과목별 근육 (마스터 %)", 100, 610, 30, "#2B2111", 800);
+      stat.forEach(function(s2, i){ var X = 100 + i * 225; rr(x, "#e6f0fa", X, 420, 205, 130, 26); txt(x, s2[1], X + 102, 490, 44, "#2f6fb5", 900, "center"); txt(x, s2[0], X + 102, 530, 24, "#5b6773", 700, "center"); });
+      txt(x, "과목별 근육 (마스터 %)", 100, 610, 30, "#1d2733", 800);
       IDS.forEach(function(k, i){ var Y = 640 + i * 58, v = k === "warm" ? Math.min(100, Math.round(stageBar(S.xp.warm || 0) * 100)) : masterPct(k);
-        txt(x, R[k].name, 100, Y + 36, 28, "#2B2111", 800); rr(x, "#F2E3B0", 300, Y + 12, 560, 30, 15); if(v) rr(x, R[k].col, 300, Y + 12, Math.max(30, 560 * v / 100), 30, 15);
+        txt(x, R[k].name, 100, Y + 36, 28, "#1d2733", 800); rr(x, "#F2E3B0", 300, Y + 12, 560, 30, 15); if(v) rr(x, R[k].col, 300, Y + 12, Math.max(30, 560 * v / 100), 30, 15);
         txt(x, k === "warm" ? "Lv." + lv(k) : v + "% · Lv." + lv(k), 880, Y + 36, 26, R[k].col, 900); });
       txt(x, "공부 Gym · 쌤비 PT", 540, 1000, 24, "#A8966A", 700, "center");
       showPic(cv, "공부Gym_주간카드_" + mon + ".png", "📸 이번 주 카드");
