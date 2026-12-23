@@ -92,7 +92,7 @@
   function mgLink(kind, c){
     try{
       var u = uinfo(c.code); if(!u || !u.g || !u.name) return "";
-      if(kind === "fin") return '<a class="go y" href="../mgen/finish.html?r=1&g=' + u.g + "&n=" + encodeURIComponent(u.name) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">🏁 마무리 문제 — 기본·보통·도전 (칠판에 크게)</a><a class="go y" href="../mgen/combo.html?g=' + u.g + "&n=" + encodeURIComponent(u.name) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start;margin-top:6px">🧩 종합·심화 학습지 — 기초 1면 + 심화 1면 (A4)</a>';
+      if(kind === "fin") return '<a class="go y" href="../mgen/finish.html?r=1&g=' + u.g + "&n=" + encodeURIComponent(u.name) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">🏁 마무리 문제 — 기본·보통·도전 (칠판에 크게)</a><a class="go y" href="../mgen/combo.html?g=' + u.g + "&n=" + encodeURIComponent(u.name) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start;margin-top:6px">🧩 종합·심화 학습지 — 기초·기본·심화 골라 앞뒤로 (A4)</a>';
       var ps = (c.past || []).map(function(p){ var i = uinfo(p.code); return i && i.g && i.name ? i.g + "~" + i.name + "~" + (p.label || "") : null; }).filter(Boolean);
       if(!ps.length) ps = [u.g + "~" + u.name + "~오늘 단원"];
       return '<a class="go y" href="../mgen/finish.html?r=1&warm=1&p=' + encodeURIComponent(ps.slice(0, 3).join("|")) + '" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start;margin-top:6px">🔁 워밍업 3문제 크게 띄우기</a>';

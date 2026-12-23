@@ -10,7 +10,7 @@ const items = [], errs = [];
 MC.T.forEach(t => { for (let s = 1; s <= N; s++) {
   try { const o = MC.make(t.id, "chk" + s), o2 = MC.make(t.id, "chk" + s);
     if (JSON.stringify(o) !== JSON.stringify(o2)) errs.push({id: t.id, seed: s, err: "같은 씨앗인데 다른 문제"});
-    items.push({id: t.id, g: t.g, lv: t.lv, un: t.un, seed: "chk" + s, q: o.q, a: o.a || "", t: o.t || "", s: o.s || "", parts: (o.parts || []).map(p => ({q: p.q, a: p.a, t: p.t, s: p.s}))}); }
+    items.push({id: t.id, g: t.g, lv: t.lv, un: t.un, seed: "chk" + s, q: o.q, a: o.a || "", t: o.t || "", s: o.s || "", h: o.h || [], w: o.w || "", wa: o.wa || "", parts: (o.parts || []).map(p => ({q: p.q, a: p.a, t: p.t, s: p.s}))}); }
   catch (e) { errs.push({id: t.id, seed: s, err: String(e)}); } } });
 const units = {}; [1, 2, 3].forEach(g => units[g] = ctx.MG.units(g).map(u => u.k));
 fs.writeFileSync(OUT, JSON.stringify({items, errs, units}));

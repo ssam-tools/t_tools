@@ -1,8 +1,8 @@
 /* 종합형 문항 틀 (MC) — 중학교 개념 여러 개를 엮은 '기초 + 심화' 문제를 숫자만 바꿔 만들고 정답·풀이를 함께 냅니다.
    · 같은 씨앗(seed)이면 언제 만들어도 같은 문제 → 학습지를 다시 인쇄해도 정답지가 맞음
    · 답을 먼저 정하고 거꾸로 숫자를 만든 뒤, 정수·간단한 값이 나오게 합니다(안 맞으면 숫자를 다시 뽑음)
-   · 기초(b): 개념 2개를 엮은 한 문제 / 심화(d): 개념 3개 이상, (1)(2)(3)(4) 소문항이 이어짐
-   · 문항: {q, a, s, c(엮은 개념), parts:[{q, a, s}](심화만), t(정답 글자)}   ※ 정답 검사: tools/verify/{dump,check}_combo.* */
+   · 기초(b): 개념 2개를 엮은 한 문제 / 기본(d): 개념 3개 이상, (1)(2)(3)(4) 소문항이 길을 안내 / 심화(x): 안내 없이 한 질문, 힌트 2개와 '한 걸음 더'
+   · 문항: {q, a, s, c(엮은 개념), parts:[{q, a, s}](기본만), h·w·wa(심화만: 힌트 2개·한 걸음 더·예시 답), nt(교사 안내), t(정답 글자)}   ※ 정답 검사: tools/verify/{dump,check}_combo.* */
 var MC = (function(){
   "use strict";
   var rng = MG.rng;
@@ -31,7 +31,7 @@ var MC = (function(){
   var TRI = [[3, 4, 5], [5, 12, 13], [8, 15, 17]];
 
   var T = [];
-  /* add(id, 학년, 'b'|'d', 단원(MG.U 이름), 엮은 개념 글자, 만드는 함수) */
+  /* add(id, 학년, 'b' 기초|'d' 기본|'x' 심화, 단원(MG.U 이름), 엮은 개념 글자, 만드는 함수) */
   function add(id, g, lv, un, c, f){ T.push({id: id, g: g, lv: lv, un: un, c: c, f: f}); }
 
   /* ───────── 중3 기초 ───────── */
@@ -133,7 +133,7 @@ var MC = (function(){
           {q: "세로의 길이와 직사각형의 넓이 S 를 x 에 대한 식으로 나타내시오.", a: "세로 " + (h) + " − x, S = −" + sup("x", 2) + " + " + h + "x", s: "둘레가 " + L + " 이므로 가로 + 세로 = " + h},
           {q: "S 의 최댓값과 그때의 x 의 값을 구하시오.", a: "x = " + M + " 일 때 최댓값 " + M * M, s: "S = −" + sup(xm(M), 2) + " + " + M * M + " 이므로 꼭짓점 " + pt(M, M * M)},
           {q: "넓이가 " + A + " cm² 가 되는 x 의 값을 모두 구하시오.", a: x0 + ", " + (h - x0), s: "−" + sup("x", 2) + " + " + h + "x = " + A + " → (x − " + x0 + ")(x − " + (h - x0) + ") = 0"},
-          {q: "넓이가 최대일 때의 직사각형은 어떤 도형인지 쓰고, 한 변의 길이를 구하시오.", a: "정사각형, 한 변 " + M + " cm", s: "x = " + M + " 이면 세로도 " + (h - M)}]}; });
+          {q: "넓이가 최대일 때의 직사각형은 어떤 도형인지 쓰고, 한 변의 길이를 구하시오.", a: "정사각형, 한 변 " + M + " cm", s: "x = " + M + " 이면 세로도 " + (h - M)}], nt: "이차함수의 최댓값은 2015 개정(2026학년도 중3까지)에서는 고1 내용입니다. ‘꼭짓점에서 y의 값이 가장 크다’로 안내해 주세요."}; });
   });
   add("d3f", 3, "d", ["이차함수", "이차방정식", "제곱근"], ["이차함수", "일차함수", "이차방정식", "피타고라스 정리", "제곱근"], function(R){
     return tr(function(){ var b = pick(R, [-4, -2, 0, 2, 4]), c = ri(R, -5, 5), r = ri(R, -3, 3), s = ri(R, r + 1, 4), m = b + r + s, n = c - r * s; if(!m) return null;
@@ -362,39 +362,196 @@ var MC = (function(){
           {q: "아버지와 아들의 나이의 차는 해가 지나도 변하지 않음을 위의 값을 이용하여 확인하고, 그 값을 구하시오.", a: (a - b) + " 세", s: a + " − " + b + " = " + (a + x0) + " − " + (b + x0)}]}; });
   });
 
+  /* ═════════ 심화(x): 안내 소문항 없이 한 질문 — 풀이 전략을 스스로 찾기 ═════════
+     h = [힌트1, 힌트2] (QR에서 차례로 열림), w = 한 걸음 더(까닭·조건 바꾸기), wa = 그 예시 답
+     계산은 가볍게, 생각할 거리는 많게. 정답은 check_combo.py 가 '모두 찾아 보기'로 다시 확인합니다. */
+  var DV = function(n){ var o = []; for(var i = 1; i <= n; i++) if(n % i === 0) o.push(i); return o; };
+
+  /* ───────── 중3 심화 ───────── */
+  add("x3a", 3, "x", ["인수분해", "이차방정식"], ["이차방정식", "인수분해", "약수"], function(R){
+    var K = pick(R, [18, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 60, 72]), P = DV(K).filter(function(a){ return a * a <= K; }).map(function(a){ return [a, K / a]; }).reverse(), ns = P.map(function(p){ return p[0] + p[1]; });
+    return {q: "x 에 대한 이차방정식 " + sup("x", 2) + " − nx + " + K + " = 0 의 두 근이 모두 자연수일 때, 가능한 n 의 값을 모두 구하시오. (단, 중근도 두 근으로 본다.)", a: ns.join(", "),
+      h: ["두 근을 a, b 라 하면 이차방정식의 왼쪽은 (x − a)(x − b) 로 인수분해돼요. 전개해서 비교해 보세요.", "ab = " + K + " 인 자연수 a, b 의 짝을 빠짐없이 찾고, 그때마다 n = a + b 를 구해요."],
+      s: "(x − a)(x − b) = " + sup("x", 2) + " − (a + b)x + ab 이므로 ab = " + K + ", n = a + b. 짝 " + P.map(function(p){ return "(" + p.join(", ") + ")"; }).join(", ") + " → n = " + ns.join(", "),
+      w: "n 의 값이 가장 작을 때의 두 근을 구하고, 곱이 일정한 두 수의 합은 언제 작아지는지 설명해 보자.", wa: "두 근 " + P[0].join(", ") + ". 곱이 일정하면 두 수의 차가 작을수록 합이 작다."};
+  });
+  add("x3b", 3, "x", ["이차함수", "이차방정식"], ["이차함수", "일차함수", "이차방정식", "삼각형의 넓이"], function(R){
+    return tr(function(){ var r = ri(R, -4, 2), s = r + ri(R, 2, 6), m = r + s, n = -r * s; if(!m || s > 5) return null; var w = s - r;
+      return {q: "이차함수 y = " + sup("x", 2) + " 의 그래프와 직선 y = " + poly([m, n], "x") + " 의 두 교점을 A, B 라 하자. 점 P 가 이 포물선 위에서 A 와 B 사이를 움직일 때, △ABP 의 넓이가 가장 클 때의 점 P 의 좌표와 그때의 넓이를 구하시오.",
+        a: "P(" + frac(m, 2) + ", " + frac(m * m, 4) + "), 넓이 " + frac(w * w * w, 8), nt: "이차함수의 최댓값은 2015 개정(2026학년도 중3까지)에서는 고1 내용입니다. ‘꼭짓점에서 y의 값이 가장 크다’로 안내해 주세요.",
+        h: ["점 P 를 지나고 y축에 평행한 직선이 직선 AB 와 만나는 점을 Q 라 해 보세요. △ABP 는 선분 PQ 를 밑변으로 하는 두 삼각형으로 나뉘어요.", "넓이 = ½ × PQ × (A 와 B 의 x좌표의 차) 이므로 PQ 가 가장 길 때를 찾으면 돼요. PQ 의 길이를 완전제곱식으로 고쳐 보세요."],
+        s: "교점의 x좌표는 " + sg(r) + ", " + sg(s) + ". P 의 x좌표를 t 라 하면 PQ = " + poly([m, n], "t") + " − " + sup("t", 2) + " = −" + (m > 0 ? "(t − " + frac(m, 2) + ")" : "(t + " + frac(-m, 2) + ")") + "<sup>2</sup> + " + frac(w * w, 4) + ". t = " + frac(m, 2) + " 일 때 PQ = " + frac(w * w, 4) + ", 넓이 = ½ × " + frac(w * w, 4) + " × " + w + " = " + frac(w * w * w, 8),
+        w: "넓이가 가장 클 때 점 P 의 x좌표는 두 점 A, B 의 x좌표와 어떤 관계인지 써 보자.", wa: "두 점 A, B 의 x좌표의 평균(한가운데)이다."}; });
+  });
+  add("x3c", 3, "x", ["제곱근", "다항식의 곱셈", "인수분해"], ["제곱근", "인수분해", "약수", "연립방정식"], function(R){
+    var K = pick(R, [21, 24, 32, 33, 35, 39, 40, 45, 48, 51, 55, 56, 57, 60, 63, 72, 75, 80]), P = DV(K).filter(function(a){ return a * a < K && (K / a - a) % 2 === 0; }).map(function(a){ return [a, K / a]; }).reverse(), ns = P.map(function(p){ return (p[1] - p[0]) / 2; });
+    return {q: '√<span style="display:inline-block;border-top:1px solid;line-height:1.25">' + sup("n", 2) + " + " + K + "</span>" + josa(K + " 이").replace(/^\d+/, "") + " 자연수가 되도록 하는 자연수 n 의 값을 모두 구하시오.", a: ns.join(", "),
+      h: ["근호 전체를 자연수 m 으로 놓고 양변을 제곱해 보세요. " + sup("m", 2) + " − " + sup("n", 2) + " 은 어떻게 인수분해될까요?", "(m + n)(m − n) = " + K + " 이에요. 곱이 " + K + " 인 두 자연수의 짝마다 연립방정식을 풀고, n 이 자연수인 것만 골라요."],
+      s: "(m − n)(m + n) = " + K + " 에서 두 수는 모두 홀수이거나 모두 짝수. (m − n, m + n) = " + P.map(function(p){ return "(" + p.join(", ") + ")"; }).join(", ") + " → n = " + ns.join(", "),
+      w: K + " 대신 홀수인 소수 p 를 넣으면 n 의 값은 몇 개일까? 까닭도 써 보자.", wa: "1개. p 의 약수는 1과 p 뿐이라 m − n = 1, m + n = p 만 가능하고 n = (p − 1)/2 이다."};
+  });
+  add("x3d", 3, "x", ["삼각비"], ["접은 도형의 합동", "피타고라스 정리", "일차방정식", "삼각비"], function(R){
+    var t = pick(R, [[8, 6, 10], [4, 3, 5], [3, 4, 5], [6, 8, 10], [12, 5, 13], [5, 12, 13], [15, 8, 17], [12, 9, 15], [9, 12, 15], [12, 16, 20], [16, 12, 20]]), a = t[0], b = t[1], h = t[2], c = h - b, xn = a * a + c * c, xd = 2 * a;
+    return {q: "AB = " + a + " cm, AD = " + h + " cm 인 직사각형 ABCD 모양의 종이를, 변 CD 위의 점 E 에 대하여 선분 AE 를 접는 선으로 하여 접었더니 꼭짓점 D 가 변 BC 위의 점 F 에 놓였다. 선분 DE 의 길이와 tan∠DAE 의 값을 구하시오.",
+      a: "DE = " + frac(xn, xd) + " cm, tan∠DAE = " + frac(xn, xd * h),
+      h: ["그림을 그리고 접어서 겹치는 변에 같은 표시를 해 보세요. AF = AD, FE = DE 예요.", "직각삼각형 ABF 에서 BF 를, 이어서 FC 를 구해요. DE = x 라 하면 직각삼각형 ECF 의 세 변을 모두 x 로 나타낼 수 있어요."],
+      s: "AF = " + h + " 이므로 BF = " + b + ", FC = " + c + ". DE = FE = x, EC = " + a + " − x 에서 " + sup("x", 2) + " = " + sup("(" + a + " − x)", 2) + " + " + sup(c, 2) + " → x = " + frac(xn, xd) + ". ∠D = 90° 이므로 tan∠DAE = DE/AD = " + frac(xn, xd * h),
+      w: "∠BAF 와 ∠CFE 의 크기가 같은 까닭을 설명해 보자.", wa: "∠AFE = 90° 이므로 ∠AFB + ∠CFE = 90°, 직각삼각형 ABF 에서 ∠AFB + ∠BAF = 90° 이다."};
+  });
+  add("x3e", 3, "x", ["다항식의 곱셈", "이차방정식"], ["이차방정식의 근", "곱셈공식의 변형"], function(R){
+    var pl = R() < .5, k = pl ? ri(R, 3, 6) : ri(R, 1, 5), s2 = pl ? k * k - 2 : k * k + 2, s4 = s2 * s2 - 2, op = pl ? " + " : " − ";
+    return {q: "이차방정식 " + sup("x", 2) + " − " + (k === 1 ? "" : k) + "x " + (pl ? "+" : "−") + " 1 = 0 의 한 근을 α 라 할 때, " + sup("α", 4) + " + 1/" + sup("α", 4) + " 의 값을 구하시오.", a: String(s4),
+      h: ["α 를 직접 구하지 않아도 돼요. x = α 를 대입하고 양변을 α 로 나누어 보세요. (α 는 0이 아니에요.)", "α" + op + "1/α = " + k + " 의 양변을 제곱하면 " + sup("α", 2) + " + 1/" + sup("α", 2) + " 의 값이 나와요. 한 번 더 제곱해 보세요."],
+      s: "α" + op + "1/α = " + k + ". 제곱하면 " + sup("α", 2) + " + 1/" + sup("α", 2) + " = " + k * k + (pl ? " − " : " + ") + "2 = " + s2 + ". 다시 제곱하면 " + sup("α", 4) + " + 1/" + sup("α", 4) + " = " + s2 * s2 + " − 2 = " + s4,
+      w: "이차방정식의 다른 한 근을 α 로 놓아도 답이 같은 까닭을 설명해 보자.", wa: "α 가 어느 근이든 α" + op + "1/α = " + k + " 가 성립하고, 답은 이 식만으로 구해지기 때문이다."};
+  });
+  add("x3f", 3, "x", ["이차방정식"], ["이차방정식 활용", "움직이는 점", "해의 조건"], function(R){
+    return tr(function(){ var t1 = ri(R, 2, 6), t2 = ri(R, t1 + 2, 12), a = t1 + t2, S0 = t1 * t2, b = ri(R, 2 * t1 + 1, 2 * t2 - 1); if(b === a) return null;
+      return {q: "AB = " + a + " cm, BC = " + b + " cm 인 직사각형 ABCD 에서 점 P 는 A 를 출발하여 변 AB 를 따라 B 쪽으로 매초 1 cm 의 속력으로, 점 Q 는 B 를 출발하여 변 BC 를 따라 C 쪽으로 매초 2 cm 의 속력으로 동시에 움직인다. 어느 한 점이 변의 끝에 도착하면 두 점은 모두 멈춘다. △PBQ 의 넓이가 " + S0 + " cm² 가 되는 것은 출발한 지 몇 초 후인지 구하시오.", a: t1 + "초 후",
+        h: ["t 초 후의 선분 PB 와 BQ 의 길이를 각각 t 로 나타내 보세요. P 는 B 에 가까워지고, Q 는 B 에서 멀어져요.", "이차방정식의 해가 두 개 나와도 모두 답인 것은 아니에요. 두 점이 언제 멈추는지 확인해 보세요."],
+        s: "PB = " + a + " − t, BQ = 2t 이므로 ½ × 2t(" + a + " − t) = " + S0 + " → " + poly([1, -a, S0], "t") + " = 0 → (t − " + t1 + ")(t − " + t2 + ") = 0. Q 가 C 에 도착하는 때가 " + frac(b, 2) + "초 후이므로 t = " + t1,
+        w: "이차방정식의 다른 한 근은 왜 답이 될 수 없는지 설명해 보자.", wa: "t = " + t2 + " 이면 BQ = " + 2 * t2 + " cm 로 BC = " + b + " cm 보다 길다. 두 점은 그 전에 이미 멈췄다."}; });
+  });
+
+  /* ───────── 중2 심화 ───────── */
+  add("x2a", 2, "x", ["일차함수", "피타고라스"], ["대칭이동한 점", "일차함수의 식", "피타고라스 정리"], function(R){
+    return tr(function(){ var t = pick(R, [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]]), y1 = ri(R, 1, t[1] - 1), y2 = t[1] - y1, x1 = ri(R, -3, 3), x2 = x1 + t[0]; if(y1 === y2) return null; var pn = x1 * t[1] + t[0] * y1;
+      return {q: "두 점 A" + pt(x1, y1) + ", B" + pt(x2, y2) + " 와 x축 위를 움직이는 점 P 가 있다. AP + PB 의 값이 가장 작을 때의 점 P 의 좌표와 그때의 AP + PB 의 값을 구하시오.", a: "P(" + frac(pn, t[1]) + ", 0), 최솟값 " + t[2],
+        h: ["A 와 B 가 x축을 사이에 두고 서로 반대쪽에 있다면 가장 짧은 길은 무엇일까요? A 를 x축 아래로 옮겨도 AP 의 길이가 그대로인 점을 찾아보세요.", "x축에 대하여 A 와 대칭인 점 A'" + pt(x1, -y1) + " 을 잡으면 AP = A'P 예요. A', P, B 가 한 직선 위에 있을 때가 가장 짧아요."],
+        s: "A'" + pt(x1, -y1) + " 이라 하면 AP + PB = A'P + PB ≥ A'B. 가로 " + t[0] + ", 세로 " + t[1] + " 이므로 A'B = " + t[2] + ". 직선 A'B 의 기울기는 " + frac(t[1], t[0]) + " 이고 y = 0 일 때 x = " + frac(pn, t[1]),
+        w: "점 P 가 다른 곳에 있으면 AP + PB 가 더 길어지는 까닭을 삼각형을 이용해 설명해 보자.", wa: "A', P, B 가 삼각형을 이루고, 삼각형의 두 변의 길이의 합은 나머지 한 변 A'B 보다 길다."}; });
+  });
+  add("x2b", 2, "x", ["연립방정식"], ["연립방정식", "약수", "해의 조건"], function(R){
+    return tr(function(){ var D = pick(R, [12, 16, 18, 20, 24, 28, 30, 36]), B = ri(R, 4, 13), xs = DV(D).filter(function(v){ return v < B; }).reverse(); if(xs.length < 3 || xs.length > 6) return null; var ks = xs.map(function(v){ return D / v + 1; });
+      return {q: "연립방정식 { kx + y = " + (D + B) + ", x + y = " + B + " } 의 해 x, y 가 모두 자연수가 되도록 하는 자연수 k 의 값을 모두 구하시오.", a: ks.join(", "),
+        h: ["두 식을 변끼리 빼서 y 를 없애 보세요. x 와 k 사이에 어떤 관계가 생기나요?", "(k − 1)x = " + D + " 이므로 x 는 " + D + " 의 약수예요. y 도 자연수가 되려면 x 는 얼마보다 작아야 할까요?"],
+        s: "빼면 (k − 1)x = " + D + ", y = " + B + " − x ≥ 1 이므로 x 는 " + B + " 보다 작은 " + D + " 의 약수. x = " + xs.join(", ") + " → k = " + ks.join(", "),
+        w: "k = 1 이면 이 연립방정식의 해는 어떻게 될까? 두 직선의 위치 관계로 설명해 보자.", wa: "두 직선의 기울기가 같고 y절편이 달라 서로 평행하므로 만나지 않는다. 해가 없다."}; });
+  });
+  add("x2c", 2, "x", ["부등식"], ["일차부등식", "해의 개수", "미지수의 범위"], function(R){
+    var q0 = ri(R, 1, 3), d = ri(R, 2, 4), c = ri(R, 1, 9), m = ri(R, 3, 7), lo = d * m - c, hi = d * (m + 1) - c;
+    return {q: "일차부등식 " + (q0 + d) + "x − " + c + " ≤ " + (q0 === 1 ? "" : q0) + "x + a 를 만족하는 자연수 x 가 정확히 " + m + "개일 때, 상수 a 의 값의 범위를 구하시오.", a: sg(lo) + " ≤ a < " + sg(hi),
+      h: ["먼저 a 를 숫자처럼 생각하고 x 에 대하여 풀어 보세요.", "자연수 해가 1부터 " + m + "까지예요. 수직선에 그려 보면 경계는 " + m + " 과 " + (m + 1) + " 사이 어디에 있어야 할까요? 양 끝은 직접 넣어서 확인해요."],
+      s: d + "x ≤ a + " + c + " → x ≤ (a + " + c + ")/" + d + ". 자연수 해가 1, …, " + m + " 뿐이려면 " + m + " ≤ (a + " + c + ")/" + d + " < " + (m + 1) + " → " + sg(lo) + " ≤ a < " + sg(hi),
+      w: "a 의 범위의 양 끝 중 한쪽에만 등호가 붙는 까닭을 설명해 보자.", wa: "a = " + sg(lo) + " 이면 x ≤ " + m + " 이라 " + m + "개로 맞지만, a = " + sg(hi) + " 이면 x ≤ " + (m + 1) + " 이라 " + (m + 1) + "개가 된다."};
+  });
+  add("x2d", 2, "x", ["삼각형·사각형", "닮음"], ["평행사변형의 성질", "도형의 닮음", "높이가 같은 삼각형의 넓이"], function(R){
+    return tr(function(){ var m = ri(R, 1, 4), n = ri(R, 1, 4); if(gcd(m, n) !== 1) return null; var u = m + n, k = ri(R, 1, 3), S0 = 2 * (m + u) * u * k, abf = m * u * k, bef = m * m * k, ans = S0 / 2 - bef; if(S0 > 200) return null;
+      return {q: "평행사변형 ABCD 의 변 BC 위에 BE : EC = " + m + " : " + n + " 인 점 E 를 잡고, 선분 AE 와 대각선 BD 의 교점을 F 라 하자. 평행사변형 ABCD 의 넓이가 " + S0 + " cm² 일 때, 사각형 FECD 의 넓이를 구하시오.", a: ans + " cm²",
+        h: ["AD 와 BC 는 평행해요. 닮은 두 삼각형을 찾고 닮음비를 구해 보세요.", "△BEF ∽ △DAF 이고 닮음비는 " + m + " : " + u + " 예요. 사각형 FECD = △BCD − △BEF 로 생각해 보세요."],
+        s: "AD = BC 이므로 BE : DA = " + m + " : " + u + " = BF : DF = EF : AF. △ABD = " + S0 / 2 + " 이므로 △ABF = " + S0 / 2 + " × " + frac(m, m + u) + " = " + abf + ", △BEF = " + abf + " × " + frac(m, u) + " = " + bef + ". △BCD − △BEF = " + S0 / 2 + " − " + bef + " = " + ans,
+        w: "점 E 가 변 BC 를 따라 점 C 에 가까워지면 점 F 는 대각선 BD 의 어느 점에 가까워질까? 까닭도 써 보자.", wa: "BD 의 중점. E 가 C 에 오면 AE 는 대각선 AC 가 되고, 평행사변형의 두 대각선은 서로를 이등분한다."}; });
+  });
+  add("x2e", 2, "x", ["일차함수", "확률"], ["일차함수의 그래프", "삼각형의 넓이", "약수", "확률"], function(R){
+    var N = pick(R, [4, 6, 8, 10, 12, 18]), K = N * N / 2, c = 0, L = []; for(var a = 1; a <= 6; a++) for(var b = 1; b <= 6; b++) if(K % (a * b) === 0) c++;
+    DV(K).forEach(function(d){ for(var a = 1; a <= 6; a++) if(d % a === 0 && d / a <= 6){ L.push(d); break; } });
+    return {q: "한 개의 주사위를 두 번 던져 첫 번째에 나온 눈의 수를 a, 두 번째에 나온 눈의 수를 b 라 하자. 직선 ax + by = " + N + " 와 x축, y축으로 둘러싸인 삼각형의 넓이가 자연수가 될 확률을 구하시오.", a: frac(c, 36),
+      h: ["직선이 x축, y축과 만나는 점을 a, b 로 나타내고 넓이를 식으로 써 보세요.", "넓이 = " + K + "/(ab) 예요. ab 가 " + K + " 의 약수가 되는 (a, b) 를 표로 빠짐없이 세어 보세요."],
+      s: "x절편 " + N + "/a, y절편 " + N + "/b 이므로 넓이 = ½ × " + N + "/a × " + N + "/b = " + K + "/(ab). ab 가 " + K + " 의 약수(주사위로 만들 수 있는 것은 " + L.join(", ") + ")인 경우는 " + c + "가지 → " + frac(c, 36),
+      w: "a 와 b 의 값을 서로 바꾸어도 삼각형의 넓이가 같은 까닭을 설명해 보자.", wa: "넓이 " + K + "/(ab) 는 두 수의 곱에만 달려 있다. 그래프로 보면 x절편과 y절편이 서로 바뀐 합동인 삼각형이다."};
+  });
+  add("x2f", 2, "x", ["순환소수"], ["순환소수", "규칙 찾기", "나눗셈의 나머지"], function(R){
+    var D = pick(R, [7, 13, 27, 37, 41]), k = ri(R, 1, D - 1), N = ri(R, 50, 100), g = gcd(k, D); if(g > 1){ k = 1; }
+    var ds = "", r = k; do{ r *= 10; ds += Math.floor(r / D); r %= D; } while(r !== k); var p = ds.length, sum = function(s){ return s.split("").reduce(function(a, c){ return a + +c; }, 0); }, full = Math.floor(N / p), re = N % p, one = sum(ds), dg = ds[(N - 1) % p], tot = full * one + sum(ds.slice(0, re));
+    return {q: "분수 " + k + "/" + D + " 를 소수로 나타낼 때, 소수점 아래 " + N + "번째 자리의 숫자와 소수점 아래 첫째 자리부터 " + N + "번째 자리까지의 모든 숫자의 합을 구하시오.", a: N + "번째 자리의 숫자 " + dg + ", 합 " + tot,
+      h: ["직접 나누어 순환마디를 찾아보세요. 숫자가 몇 개씩 되풀이되나요?", "순환마디의 숫자가 " + p + "개예요. " + N + " 을 " + p + " 로 나눈 몫은 순환마디가 몇 번 되풀이되는지를, 나머지는 그다음 몇 개가 더 있는지를 알려 줘요."],
+      s: "순환마디 " + ds + " (숫자 " + p + "개, 합 " + one + "). " + N + " = " + p + " × " + full + (re ? " + " + re : "") + " 이므로 " + N + "번째 숫자는 순환마디의 앞에서 " + (re || p) + "번째 숫자 " + dg + ". 합 = " + one + " × " + full + (re ? " + " + (re > 1 ? "(" + ds.slice(0, re).split("").join(" + ") + ")" : dg) : "") + " = " + tot,
+      w: D + " 로 나눌 때 나누어떨어지지 않으면 반드시 숫자가 되풀이되는 까닭을 ‘나머지’를 이용해 설명해 보자.", wa: "나머지는 1부터 " + (D - 1) + "까지의 수뿐이라 언젠가 같은 나머지가 다시 나오고, 그때부터 같은 나눗셈이 되풀이된다."};
+  });
+
+  /* ───────── 중1 심화 ───────── */
+  add("x1a", 1, "x", ["소인수분해"], ["소인수분해", "약수의 개수", "경우 나누기"], function(R){
+    var t = pick(R, [[6, 50], [6, 60], [6, 70], [6, 80], [6, 100], [8, 60], [8, 70], [8, 80], [8, 100]]), m = t[0], N = t[1], L = []; for(var i = 1; i <= N; i++) if(DV(i).length === m) L.push(i);
+    return {q: N + " 이하의 자연수 중에서 약수의 개수가 " + m + "개인 수를 모두 구하고, 모두 몇 개인지 쓰시오.", a: L.join(", ") + " → " + L.length + "개",
+      h: ["약수의 개수는 소인수의 지수에 1을 더한 수들의 곱이에요. 곱해서 " + m + " 이 되는 경우를 모두 나누어 보세요.", m === 6 ? "6 = 6 × 1 = 3 × 2 이므로 " + sup("p", 5) + " 꼴이거나 " + sup("p", 2) + " × q 꼴이에요. (p, q 는 서로 다른 소수)" : "8 = 8 × 1 = 4 × 2 = 2 × 2 × 2 이므로 " + sup("p", 7) + ", " + sup("p", 3) + " × q, p × q × r 꼴이에요. (p, q, r 는 서로 다른 소수)"],
+      s: (m === 6 ? sup("p", 5) + " 꼴과 " + sup("p", 2) + " × q 꼴" : sup("p", 7) + " 꼴(" + N + " 이하에는 없음), " + sup("p", 3) + " × q 꼴, p × q × r 꼴") + "을 차례로 찾는다: " + L.map(function(n){ return n + " = " + fact(n); }).join(", "),
+      w: "약수의 개수가 홀수인 자연수는 어떤 특징이 있을까? 까닭도 써 보자.", wa: "어떤 자연수의 제곱인 수이다. 약수는 곱해서 그 수가 되는 것끼리 둘씩 짝을 짓는데, 제곱인 수만 자기 자신과 짝이 되는 약수가 하나 있다."};
+  });
+  add("x1b", 1, "x", ["소인수분해", "문자와 식"], ["문자와 식", "약수", "규칙 찾기"], function(R){
+    var N = pick(R, [15, 18, 21, 27, 30, 33, 35, 39, 42, 45, 50, 54, 60, 63, 70, 75, 81, 90]), W = [];
+    for(var k = 2; k * (k + 1) / 2 <= N; k++){ var a2 = N - k * (k - 1) / 2; if(a2 % k === 0) W.push([a2 / k, a2 / k + k - 1, k]); }
+    return {q: N + " 을 연속하는 두 개 이상의 자연수의 합으로 나타내는 방법을 모두 찾으시오. (예: 9 = 4 + 5 = 2 + 3 + 4)", a: W.map(function(w){ return w[2] === 2 ? w[0] + " + " + w[1] : w[2] === 3 ? w[0] + " + " + (w[0] + 1) + " + " + w[1] : w[0] + " + " + (w[0] + 1) + " + … + " + w[1]; }).join(", ") + " → " + W.length + "가지",
+      h: ["연속하는 자연수의 개수를 2개, 3개, 4개, …로 나누어 생각해 보세요. 가장 작은 수를 a 라 하면 합은 어떤 식이 되나요?", "k개이면 합은 k × (가장 작은 수 + 가장 큰 수) ÷ 2 예요. 그래서 k 와 (가장 작은 수 + 가장 큰 수)는 곱해서 " + 2 * N + " 이 되는 두 수예요."],
+      s: "가장 작은 수를 a 라 하고 개수를 늘려 가며 확인한다. " + W.map(function(w){ return w[2] + "개일 때 " + w[2] + "a + " + w[2] * (w[2] - 1) / 2 + " = " + N + " → a = " + w[0]; }).join(", ") + ". 다른 개수일 때는 a 가 자연수가 되지 않는다.",
+      w: "16 은 연속하는 두 개 이상의 자연수의 합으로 나타낼 수 있을까? 까닭도 써 보자.", wa: "나타낼 수 없다. 개수와 (가장 작은 수 + 가장 큰 수)는 하나가 짝수이면 다른 하나는 홀수인데, 곱이 32 이고 둘 다 1보다 큰 짝 중에는 홀수가 없다."};
+  });
+  add("x1c", 1, "x", ["일차방정식"], ["일차방정식 활용", "각의 크기", "시계"], function(R){
+    var op = R() < .4, h = op ? pick(R, [1, 2, 3, 4, 7, 8, 9, 10]) : ri(R, 1, 10), up = op ? (h < 6 ? 180 : -180) : 0, num = 60 * h + 2 * up;
+    return {q: h + "시와 " + (h + 1) + "시 사이에 시계의 시침과 분침이 " + (op ? "서로 반대 방향으로 일직선을 이루는" : "완전히 겹치는") + " 시각은 " + h + "시 몇 분인지 구하시오. (분은 분수로 나타낸다.)", a: h + "시 " + frac(num, 11) + "분",
+      h: ["1분 동안 시침과 분침은 각각 몇 도씩 움직일까요? 시침도 조금씩 움직인다는 점을 잊지 마세요.", h + "시 x 분에 12시 방향에서 잰 각은 시침이 " + 30 * h + " + 0.5x (도), 분침이 6x (도)예요." + (op ? " 두 각의 차가 180도가 되어야 해요." : " 두 각이 같아야 해요.")],
+      s: (op ? (h < 6 ? "6x = " + 30 * h + " + 0.5x + 180" : "6x + 180 = " + 30 * h + " + 0.5x") : "6x = " + 30 * h + " + 0.5x") + " → 5.5x = " + (30 * h + up) + " → x = " + frac(num, 11),
+      w: "낮 12시부터 밤 12시가 되기 바로 전까지 시침과 분침은 모두 몇 번 겹칠까? (낮 12시도 센다.)", wa: "11번. 12시간 동안 분침은 12바퀴, 시침은 1바퀴를 돌아 분침이 시침을 11번 따라잡는다. (11시와 12시 사이에는 겹치지 않는다.)"};
+  });
+  add("x1d", 1, "x", ["소인수분해", "좌표·그래프"], ["반비례", "약수", "좌표평면"], function(R){
+    var K = pick(R, [12, 15, 18, 20, 24, 28, 30, 32, 40, 42, 45, 48, 54, 56, 60]), D = DV(K), b = D.filter(function(a){ return a * a <= K; }).pop();
+    return {q: "반비례 관계 y = " + K + "/x 의 그래프 위의 점 중에서 x좌표와 y좌표가 모두 정수인 점은 몇 개인지 구하시오. 또, 이 중 제1사분면 위의 점 P 에서 x축, y축에 내린 수선의 발을 각각 A, B 라 할 때, 직사각형 OAPB 의 둘레의 길이가 가장 작은 값을 구하시오. (O 는 원점)", a: 2 * D.length + "개, 둘레 " + 2 * (b + K / b),
+      h: ["x × y = " + K + " 이에요. 양의 정수뿐 아니라 음의 정수도 생각해 보세요.", "제1사분면에서 직사각형의 가로와 세로는 곱이 " + K + " 인 두 자연수예요. 짝을 모두 써 놓고 둘레를 비교해 보세요."],
+      s: K + " 의 약수가 " + D.length + "개이므로 제1사분면에 " + D.length + "개, 제3사분면에 " + D.length + "개로 모두 " + 2 * D.length + "개. 둘레는 가로와 세로의 차가 가장 작은 " + b + " 과 " + K / b + " 일 때 2 × (" + b + " + " + K / b + ") = " + 2 * (b + K / b),
+      w: "점 P 가 그래프를 따라 움직여도 직사각형 OAPB 의 넓이가 변하지 않는 까닭을 써 보자.", wa: "넓이 = (x좌표) × (y좌표) 이고, 그래프 위의 점은 언제나 xy = " + K + " 이다."};
+  });
+  add("x1e", 1, "x", ["평면도형"], ["정다각형의 내각", "한 점에 모인 각", "이등변삼각형"], function(R){
+    var t = pick(R, [[4, 5], [4, 6], [4, 8], [4, 9], [4, 10], [4, 12], [5, 6], [5, 9], [5, 10], [6, 9], [6, 10], [6, 12]]), a = t[0], b = t[1], ia = 180 - 360 / a, ib = 180 - 360 / b, th = 360 - ia - ib, z = (180 - th) / 2, n = 360 / (180 - th), ok = n === Math.floor(n), nm = function(k){ return k === 4 ? "정사각형" : ({5: "정오각형", 6: "정육각형", 8: "정팔각형", 9: "정구각형", 10: "정십각형", 12: "정십이각형"})[k]; };
+    return {q: "한 변의 길이가 같은 " + nm(a) + "과 " + nm(b) + "이 변 AB 를 함께 쓰며 서로 바깥쪽에 붙어 있다. 꼭짓점 A 에서 만나는 다른 변을 " + nm(a) + "에서는 AC, " + nm(b) + "에서는 AD 라 할 때, ∠ACD 의 크기를 구하시오.", a: z + "°",
+      h: ["그림을 그려 보세요. 점 A 에는 두 정다각형의 내각과 ∠CAD 가 모여 360°를 이뤄요.", "두 정다각형의 한 변의 길이가 같으니 AC = AD 예요. △ACD 는 어떤 삼각형일까요?"],
+      s: "내각은 각각 " + ia + "°, " + ib + "° 이므로 ∠CAD = 360° − " + ia + "° − " + ib + "° = " + th + "°. AC = AD 이므로 ∠ACD = (180° − " + th + "°) ÷ 2 = " + z + "°",
+      w: "∠CAD 자리에 다른 정다각형 하나를 끼워 점 A 둘레를 빈틈없이 채울 수 있을까? 있다면 어떤 정다각형인지, 없다면 까닭을 써 보자.", wa: ok ? "있다. 한 내각이 " + th + "° 이면 한 외각이 " + (180 - th) + "° 이고 360 ÷ " + (180 - th) + " = " + n + " 이므로 정" + n + "각형이다." : "없다. 한 내각이 " + th + "° 이면 한 외각이 " + (180 - th) + "° 인데 360 은 " + (180 - th) + " 로 나누어떨어지지 않는다."};
+  });
+  add("x1f", 1, "x", ["원·부채꼴"], ["부채꼴의 넓이", "움직이는 범위", "나누어 생각하기"], function(R){
+    return tr(function(){ var a = ri(R, 2, 6), b = ri(R, a + 1, 10), L = ri(R, b + 1, a + b), q4 = 3 * L * L + (L - a) * (L - a) + (L - b) * (L - b); if(q4 % 4) return null;
+      return {q: "가로의 길이가 " + b + " m, 세로의 길이가 " + a + " m 인 직사각형 모양의 창고가 넓은 풀밭 한가운데에 있다. 창고의 한 꼭짓점의 바깥쪽에 길이가 " + L + " m 인 끈으로 양 한 마리를 묶어 놓았다. 양이 움직일 수 있는 풀밭의 최대 넓이를 구하시오. (단, 끈의 매듭과 양의 크기는 생각하지 않고, 양은 창고 안으로 들어갈 수 없다.)", a: q4 / 4 + "π m²",
+        h: ["위에서 내려다본 그림을 그려 보세요. 끈이 창고 벽에 걸리지 않는 동안 양은 원의 몇 분의 몇만큼 돌 수 있나요?", "끈이 창고의 모퉁이에 걸리면 그 꼭짓점이 새 중심이 되고, 반지름은 벽의 길이만큼 짧아져요. 모두 세 부채꼴이에요."],
+        s: "반지름 " + L + " m, 중심각 270° 인 부채꼴과 반지름이 각각 " + (L - b) + " m, " + (L - a) + " m 이고 중심각이 90° 인 두 부채꼴의 넓이의 합: π × " + L * L + " × ¾ + π × " + (L - b) * (L - b) + " × ¼ + π × " + (L - a) * (L - a) + " × ¼ = " + q4 / 4 + "π",
+        w: "끈의 길이가 " + (a + b) + " m 보다 길어지면 같은 방법으로 구할 수 없는 까닭을 써 보자.", wa: "작은 두 부채꼴이 창고 뒤쪽에서 겹치므로, 그냥 더하면 겹친 부분을 두 번 세게 된다."}; });
+  });
+
   var BY = {}; T.forEach(function(t){ BY[t.id] = t; });
   function type(id){ return BY[id] || null; }
+  /* 숫자 뒤 조사 바로잡기: 읽는 소리의 끝 받침으로 고름 ("48 를" → "48 을") */
+  var JP = {"을": "을를", "를": "을를", "이": "이가", "가": "이가", "은": "은는", "는": "은는", "과": "과와", "와": "과와"};
+  function josa(h){
+    if(!h) return h;
+    return String(h).replace(/(\d)(\)?)( ?)(을|를|이|가|은|는|과|와|으로|로)(?=[ ,.)]|$)/g, function(all, d, c, sp, j){
+      var b = "013678".indexOf(d) >= 0;
+      if(j === "으로" || j === "로") return d + c + sp + (b && d !== "1" && d !== "7" && d !== "8" ? "으로" : "로");
+      return d + c + sp + JP[j].charAt(b ? 0 : 1);
+    });
+  }
   /* 문항 하나: 틀 id + 씨앗 */
   function make(id, seed){
     var t = BY[id]; if(!t) return null; var o = t.f(rng("mc|" + id + "|" + seed));
-    o.id = id; o.g = t.g; o.lv = t.lv; o.c = t.c; o.un = t.un; o.t = tx(o.a || ""); if(o.parts) o.parts.forEach(function(p){ p.t = tx(p.a); });
+    ["q", "s", "w", "wa", "nt"].forEach(function(k){ if(o[k]) o[k] = josa(o[k]); });
+    if(o.h) o.h = o.h.map(josa);
+    if(o.parts) o.parts.forEach(function(p){ p.q = josa(p.q); p.s = josa(p.s); p.t = tx(p.a); });
+    o.id = id; o.g = t.g; o.lv = t.lv; o.c = t.c; o.un = t.un; o.t = tx(o.a || "");
     return o;
   }
-  /* 학습지: g 학년, ui 단원 번호(-1 = 학년 전체), nb 기초 수, nd 심화 수, seed → {basic:[…], deep:[…]} */
-  function sheet(g, ui, nb, nd, seed){
-    var R = rng("mcs|" + g + "|" + ui + "|" + seed), U = MG.units(g), un = ui >= 0 && U[ui] ? U[ui].k : null, idx = {};
+  /* 학습지: g 학년, ui 단원 번호(-1 = 학년 전체), nb 기초 수, nd 기본 수, seed, nx 심화 수 → {basic, deep(기본), top(심화), low(앞 학년·되풀이 틀로 채운 수)}
+     old = true: v2.215 까지 인쇄한 학습지의 QR (모자라면 같은 학년 아무 틀로 채우던 방식 그대로 — 고치지 말 것) */
+  function sheet(g, ui, nb, nd, seed, nx, old){
+    var R = rng("mcs|" + g + "|" + ui + "|" + seed), U = MG.units(g), un = ui >= 0 && U[ui] ? U[ui].k : null, idx = {}, low = 0;
     U.forEach(function(u, i){ idx[u.k] = i; });
-    function pool(lv){
-      var all = T.filter(function(t){ return t.g === g && t.lv === lv; });
-      if(un == null) return all;
-      var near = all.filter(function(t){ return t.un.indexOf(un) >= 0 && t.un.every(function(k){ return idx[k] <= ui; }); });
-      if(near.length) { var rest = all.filter(function(t){ return near.indexOf(t) < 0 && t.un.every(function(k){ return idx[k] <= ui; }); }); return near.concat(rest); }
-      var le = all.filter(function(t){ return t.un.every(function(k){ return idx[k] <= ui; }); }); return le.length ? le : all;
-    }
-    function draw(lv, n){
-      var P = pool(lv).slice(), out = [];
-      /* 단원 중심 틀을 먼저, 모자라면 앞 단원 틀 → 그래도 모자라면 같은 학년 틀로 채움 */
+    function shuf(R, a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(R() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+    function draw(R, lv, n){
+      var all = T.filter(function(t){ return t.g === g && t.lv === lv; }), can = un == null ? all : all.filter(function(t){ return t.un.every(function(k){ return idx[k] <= ui; }); });
+      var P = old && !can.length ? all : can;
+      /* 단원 중심 틀을 먼저 → 앞 단원 틀 */
       var head = P.filter(function(t){ return un != null && t.un.indexOf(un) >= 0; }), tail = P.filter(function(t){ return head.indexOf(t) < 0; });
-      function shuf(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(R() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-      var order = shuf(head).concat(shuf(tail));
-      if(order.length < n) order = order.concat(shuf(T.filter(function(t){ return t.g === g && t.lv === lv && order.indexOf(t) < 0; })));
-      var seen = {};
+      var order = shuf(R, head.slice()).concat(shuf(R, tail)), own = order.length;
+      if(old){ if(order.length < n) order = order.concat(shuf(R, all.filter(function(t){ return order.indexOf(t) < 0; }))); own = 99; }
+      else if(own < n){   /* 아직 안 배운 단원은 넣지 않음: 앞 학년 틀 → 그래도 모자라면 같은 틀을 다른 숫자로 */
+        for(var pg = g - 1; pg >= 1; pg--) order = order.concat(shuf(R, T.filter(function(t){ return t.g === pg && t.lv === lv; })));
+        if(own) for(var k = 0; k < 12; k++) order = order.concat(order.slice(0, own));
+      }
+      var seen = {}, out = [];
       for(var i = 0; i < order.length && out.length < n; i++){
-        var o = make(order[i].id, seed + "|" + i); if(o && !seen[o.q]){ seen[o.q] = 1; out.push(o); }
+        var o = make(order[i].id, seed + "|" + i), key = o.q + (o.parts || []).map(function(p){ return p.q; }).join("");
+        if(!seen[key]){ seen[key] = 1; if(i >= own) low++; out.push(o); }
       }
       return out;
     }
-    return {basic: draw("b", nb), deep: draw("d", nd)};
+    /* 단계마다 난수를 따로 → 같은 숫자 번호면 구성을 바꿔도(기초+기본 ↔ 기본+심화) 기본 문제가 그대로 */
+    function rs(lv){ return old ? R : rng("mc" + lv + "|" + g + "|" + ui + "|" + seed); }
+    return {basic: draw(rs("b"), "b", nb), deep: draw(rs("d"), "d", nd), top: nx ? draw(rs("x"), "x", nx) : [], low: low};
   }
-  return {T: T, type: type, make: make, sheet: sheet, tx: tx};
+  return {T: T, type: type, make: make, sheet: sheet, tx: tx, josa: josa};
 })();

@@ -19,6 +19,11 @@ def norm(s):
     s = s.replace('−', '-').replace('×', '*').replace('÷', '/').replace('²', '^2').replace('³', '^3')
     return s
 
+def j1(s):
+    """숫자 뒤 조사를 한 꼴로(을·이·은·과) — 앱이 읽는 소리에 맞춰 바꾸므로"""
+    M = {'를': '을', '가': '이', '는': '은', '와': '과', '로': '으로'}
+    return re.sub(r'(\d\)?)( ?)(를|가|는|와|로)(?=[ ,.)]|$)', lambda m: m[1] + m[2] + M[m[3]], norm(s))
+
 def pe(s):
     s = norm(s).replace('^', '**').replace('π', 'pi')
     s = re.sub(r'√\s*\(', 'sqrt(', s)
@@ -167,7 +172,7 @@ def _(q, parts):
 
 @solver('d3f')
 def _(q, parts):
-    m = re.match(r'이차함수 y = (.+?) 의 그래프와 직선 y = (.+?) 가 만나는', norm(q)); f, g = pe(m[1]), pe(m[2]); r1, r2 = sorted(sp.solve(sp.Eq(f, g), x)); A = (r1, g.subs(x, r1)); B = (r2, g.subs(x, r2))
+    m = re.match(r'이차함수 y = (.+?) 의 그래프와 직선 y = (.+?) [이가] 만나는', norm(q)); f, g = pe(m[1]), pe(m[2]); r1, r2 = sorted(sp.solve(sp.Eq(f, g), x)); A = (r1, g.subs(x, r1)); B = (r2, g.subs(x, r2))
     c = sp.Poly(f).all_coeffs(); vx = sp.Rational(-c[1], 2); V = (vx, f.subs(x, vx))
     return [[A[0], A[1], B[0], B[1]], [sp.sqrt((B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2)], [V[0], V[1]], [tri(A, B, V)]]
 
@@ -217,13 +222,13 @@ def _(q, parts):
 
 @solver('d2a')
 def _(q, parts):
-    f = pe(re.search(r'y = (.+?) 가 x축', norm(q))[1]); c = sp.Poly(f).all_coeffs(); a, b = -c[0], c[1]; u = b / a
+    f = pe(re.search(r'y = (.+?) [이가] x축', norm(q))[1]); c = sp.Poly(f).all_coeffs(); a, b = -c[0], c[1]; u = b / a
     S0 = pe(re.search(r'넓이가 (.+?) 일 때', norm(parts[2]['q']))[1]); h = 2 * S0 / u; px = (b - h) / a; assert px > 0 and h > 0
     return [[u, 0, 0, b], [u * b / 2], [px, h], [px ** 2 + h ** 2]]
 
 @solver('d2b')
 def _(q, parts):
-    m = re.match(r'두 직선 l : y = (.+?), m : y = (.+?) 가', norm(q)); f1, f2 = pe(m[1]), pe(m[2]); s = sp.solve([y - f1, y - f2], [x, y]); X, Y = s[x], s[y]
+    m = re.match(r'두 직선 l : y = (.+?), m : y = (.+?) [이가] ', norm(q)); f1, f2 = pe(m[1]), pe(m[2]); s = sp.solve([y - f1, y - f2], [x, y]); X, Y = s[x], s[y]
     A = sp.solve(f1, x)[0]; B = sp.solve(f2, x)[0]; n1, n2 = f1.subs(x, 0), f2.subs(x, 0)
     return [[X, Y], [A, 0, B, 0], [abs(A - B) * abs(Y) / 2], [abs(n1 - n2) * abs(X) / 2]]
 
@@ -248,7 +253,7 @@ def _(q, parts):
 
 @solver('d2f')
 def _(q, parts):
-    n = norm(q); f = pe(re.search(r'직선 y = (.+?) 가 x축', n)[1]); p = int(re.search(r'P\((\d+), 0\)', n)[1]); c = sp.Poly(f).all_coeffs(); m_, nn = -c[0], c[1]; u = nn / m_; Q = (p, f.subs(x, p))
+    n = norm(q); f = pe(re.search(r'직선 y = (.+?) [이가] x축', n)[1]); p = int(re.search(r'P\((\d+), 0\)', n)[1]); c = sp.Poly(f).all_coeffs(); m_, nn = -c[0], c[1]; u = nn / m_; Q = (p, f.subs(x, p))
     OA, PA = u, u - p; g = math.gcd(int(OA), int(PA)); return [[u, 0, 0, nn], [Q[0], Q[1]], [OA / g, PA / g, (OA / g) ** 2, (PA / g) ** 2], [PA * Q[1] / 2]]
 
 # ───── 중1 ─────
@@ -286,7 +291,7 @@ def parts_a(parts, q): return ''
 
 @solver('b1h')
 def _(q, parts):
-    m = re.search(r'점 \((-?\d+), (-?\d+)\) 를 지날 때.*x = (-?\d+) 일', norm(q)); a = int(m[1]) * int(m[2]); return [[a, R(a, int(m[3]))]]
+    m = re.search(r'점 \((-?\d+), (-?\d+)\) 을 지날 때.*x = (-?\d+) 일', norm(q)); a = int(m[1]) * int(m[2]); return [[a, R(a, int(m[3]))]]
 
 @solver('b1i')
 def _(q, parts):
@@ -326,6 +331,145 @@ def _(q, parts):
     a, b = map(int, re.search(r'아버지의 나이는 (\d+) 세, 아들의 나이는 (\d+) 세', norm(q)).groups()); k = int(re.search(r'아들의 나이의 (\d+) 배', norm(parts[0]['q']))[1]); X = sp.solve(a + x - k * (b + x), x)[0]
     L = int(re.search(r'합이 (\d+) 세', norm(parts[2]['q']))[1]); X2 = sp.solve(a + b + 2 * x - L, x)[0]; return [[X], [a + X, b + X], [X2], [a - b]]
 
+# ───── 심화(x): '모두 찾아 보기'로 푸는 다른 방법 ─────
+def divs(n): return [i for i in range(1, n + 1) if n % i == 0]
+
+@solver('x3a')
+def _(q, parts):
+    K = int(re.search(r'- nx \+ (\d+) = 0', q)[1]); out = []
+    for n in range(1, K + 5):
+        D = n * n - 4 * K
+        if D < 0 or math.isqrt(D) ** 2 != D: continue
+        r = math.isqrt(D)
+        if (n - r) % 2 == 0 and n - r > 0: out.append(n)
+    return [out]
+
+@solver('x3b')
+def _(q, parts):
+    g = pe(re.search(r'직선 y = (.+?) 의 두 교점', q)[1]); r, s = sorted(sp.solve(x ** 2 - g, x)); A = (r, r * r); B = (s, s * s); best = None
+    for i in range(1, 240):
+        t = r + (s - r) * R(i, 240); v = tri(A, B, (t, t * t))
+        if best is None or v > best[0]: best = (v, t)
+    return [[best[1], best[1] ** 2, best[0]]]
+
+@solver('x3c')
+def _(q, parts):
+    K = int(re.search(r'n\^2 \+ (\d+)', q)[1]); return [[n for n in range(1, K + 1) if math.isqrt(n * n + K) ** 2 == n * n + K]]
+
+@solver('x3d')
+def _(q, parts):
+    a, h = map(int, re.search(r'AB = (\d+) cm, AD = (\d+) cm', q).groups())
+    # A(0,a) B(0,0) C(h,0) D(h,a): F(f,0) 는 AE 에 대한 D 의 대칭점 → E(h,e) 를 좌표로 구함
+    f = sp.sqrt(h * h - a * a); e = sp.symbols('e'); E = sp.solve((a - e) ** 2 - ((h - f) ** 2 + e ** 2), e)[0]; assert 0 < E < a
+    return [[a - E, (a - E) / h]]
+
+@solver('x3e')
+def _(q, parts):
+    f = pe(re.search(r'이차방정식 (.+?) = 0', q)[1]); vs = [sp.nsimplify(sp.radsimp(sp.expand(z ** 4) + sp.radsimp(1 / sp.expand(z ** 4)))) for z in sp.solve(f, x)]
+    vs = [sp.simplify(sp.expand(v)) for v in vs]; assert len(vs) == 2 and vs[0] == vs[1]; return [[vs[0]]]
+
+@solver('x3f')
+def _(q, parts):
+    a, b = map(int, re.search(r'AB = (\d+) cm, BC = (\d+) cm', q).groups()); S0 = int(re.search(r'넓이가 (\d+) cm', q)[1]); stop = min(R(a), R(b, 2))
+    sol = [t for t in sp.solve((a - x) * 2 * x / 2 - S0, x) if 0 < t <= stop]; assert len(sol) == 1; return [sol]
+
+@solver('x2a')
+def _(q, parts):
+    A, B = pts_in(q)[:2]; f = lambda p: math.hypot(p - A[0], A[1]) + math.hypot(p - B[0], B[1]); lo, hi = float(A[0]), float(B[0])
+    for _i in range(200):
+        u, v = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if f(u) < f(v): hi = v
+        else: lo = u
+    p = R(Fr(lo).limit_denominator(60).numerator, Fr(lo).limit_denominator(60).denominator); assert abs(float(p) - lo) < 1e-5
+    return [[p, 0, sp.sqrt((p - A[0]) ** 2 + A[1] ** 2) + sp.sqrt((p - B[0]) ** 2 + B[1] ** 2)]]
+
+@solver('x2b')
+def _(q, parts):
+    A, B = map(int, re.search(r'kx \+ y = (\d+), x \+ y = (\d+)', q).groups()); return [[k for k in range(1, A + 2) if any(k * i + (B - i) == A for i in range(1, B))]]
+
+@solver('x2c')
+def _(q, parts):
+    m = re.search(r'일차부등식 (\d+)x - (\d+) ≤ (\d*)x \+ a .*정확히 (\d+) ?개', q); p, c, r, n = int(m[1]), int(m[2]), int(m[3] or 1), int(m[4])
+    ok = [R(t, 4) for t in range(-200, 400) if sum(1 for k in range(1, 300) if p * k - c <= r * k + R(t, 4)) == n]; return [[ok[0], ok[-1] + R(1, 4)]]
+
+@solver('x2d')
+def _(q, parts):
+    m, n, S0 = map(int, re.search(r'BE : EC = (\d+) : (\d+) .*넓이가 (\d+) cm', q).groups())
+    # 좌표: B(0,0) C(1,0) A(1/3,S) D(4/3,S)
+    B, C, A, D = (R(0), R(0)), (R(1), R(0)), (R(1, 3), R(S0)), (R(4, 3), R(S0)); E = (R(m, m + n), R(0)); s, t = sp.symbols('s t')
+    z = sp.solve([A[0] + s * (E[0] - A[0]) - t * D[0], A[1] + s * (E[1] - A[1]) - t * D[1]], [s, t]); F = (z[t] * D[0], z[t] * D[1]); P = [F, E, C, D]
+    return [[abs(sum(P[i][0] * P[(i + 1) % 4][1] - P[(i + 1) % 4][0] * P[i][1] for i in range(4))) / 2]]
+
+@solver('x2e')
+def _(q, parts):
+    N = int(re.search(r'ax \+ by = (\d+)', q)[1]); c = sum(1 for a in range(1, 7) for b in range(1, 7) if (Fr(N, a) * Fr(N, b) / 2).denominator == 1); return [[R(c, 36)]]
+
+@solver('x2f')
+def _(q, parts):
+    k, D = map(int, re.search(r'분수 (\d+)/(\d+)', q).groups()); N = int(re.search(r'소수점 아래 (\d+) ?번째', q)[1]); ds = str(10 ** N * k // D).zfill(N); return [[N, int(ds[N - 1]), sum(map(int, ds))]]
+
+@solver('x1a')
+def _(q, parts):
+    N = int(re.match(r'(\d+) 이하', q)[1]); m = int(re.search(r'개수가 (\d+) ?개인', q)[1]); L = [i for i in range(1, N + 1) if len(divs(i)) == m]; return [L + [len(L)]]
+
+@solver('x1b')
+def _(q, parts):
+    N = int(re.match(r'(\d+) ', q)[1]); W = []
+    for k in range(2, N):
+        for a in range(1, N):
+            if sum(range(a, a + k)) == N: W.append((k, a))
+    out = []
+    for k, a in W: out += [a, a + 1] if k == 2 else [a, a + 1, a + 2] if k == 3 else [a, a + 1, a + k - 1]
+    return [out + [len(W)]]
+
+@solver('x1c')
+def _(q, parts):
+    h = int(re.match(r'(\d+)시', q)[1]); want = 180 if '반대' in q else 0
+    sol = [R(i, 11) for i in range(1, 660) if (R(6 * i, 11) - 30 * h - R(i, 22)) % 360 == want]; assert len(sol) == 1; return [[h, sol[0]]]
+
+@solver('x1d')
+def _(q, parts):
+    K = int(re.search(r'y = (\d+)/x', q)[1]); P = [(i, j) for i in range(-K, K + 1) if i for j in [Fr(K, i)] if j.denominator == 1]; return [[len(P), min(2 * (i + int(j)) for i, j in P if i > 0)]]
+
+@solver('x1e')
+def _(q, parts):
+    nm = {'정사각형': 4, '정오각형': 5, '정육각형': 6, '정팔각형': 8, '정구각형': 9, '정십각형': 10, '정십이각형': 12}; a, b = [nm[z] for z in re.findall(r'정[사오육팔구십이]+각형', q)[:2]]
+    # 좌표로: A(0,0) B(1,0), 정a각형은 위쪽, 정b각형은 아래쪽
+    ia, ib = math.pi * (a - 2) / a, math.pi * (b - 2) / b; C = (math.cos(ia), math.sin(ia)); D = (math.cos(ib), -math.sin(ib)); u = (-C[0], -C[1]); v = (D[0] - C[0], D[1] - C[1])
+    ang = math.degrees(math.acos((u[0] * v[0] + u[1] * v[1]) / math.hypot(*v))); z = R(round(ang * 2), 2); assert abs(float(z) - ang) < 1e-6; return [[z]]
+
+GOAT = {}
+@solver('x1f')
+def _(q, parts):
+    b, a, L = map(int, re.search(r'가로의 길이가 (\d+) m, 세로의 길이가 (\d+) m .*길이가 (\d+) m 인 끈', q).groups())
+    v = R(3, 4) * L ** 2 + R(1, 4) * (L - a) ** 2 + R(1, 4) * (L - b) ** 2
+    if (a, b, L) not in GOAT:   # 격자로 직접 재기: 창고를 피해 가는 가장 짧은 길 ≤ 끈
+        n = 0; st = L / 150
+        for i in range(-150, 150):
+            for j in range(-150, 150):
+                X, Y = (i + .5) * st, (j + .5) * st
+                if 0 < X < b and 0 < Y < a: continue
+                if X <= 0 or Y <= 0: d = math.hypot(X, Y)
+                else: d = min([a + math.hypot(X, Y - a)] if Y >= a else [9e9]) if X < b else min(b + math.hypot(X - b, Y), a + math.hypot(X, Y - a) if Y >= a else 9e9)
+                n += d <= L
+        GOAT[(a, b, L)] = n * st * st / math.pi
+    assert abs(GOAT[(a, b, L)] - float(v)) < .01 * float(v), '격자 넓이 %s' % GOAT[(a, b, L)]
+    return [[v]]
+
+def check_top(it, errs):
+    """힌트·한 걸음 더가 모두 있는지, 숫자에 따라 달라지는 '한 걸음 더' 답이 맞는지"""
+    if len(it['h']) != 2 or not all(it['h']) or not it['w'] or not it['wa'] or not it['s']: errs.append('힌트·한 걸음 더 빠짐')
+    wa = norm(it['wa'])
+    if it['id'] == 'x3a':
+        K = int(re.search(r'\+ (\d+) = 0', norm(it['q']))[1]); a, b = map(int, re.match(r'두 근 (\d+), (\d+)', wa).groups())
+        if a * b != K or a + b != min(d + K // d for d in divs(K)): errs.append('한 걸음 더')
+    if it['id'] == 'x1e':
+        z = avals(it['t'])[0]; th = 180 - 2 * z; fit = [n for n in range(3, 400) if R(180 * (n - 2), n) == th]
+        if bool(fit) != wa.startswith('있다') or (fit and '정%d각형' % fit[0] not in wa): errs.append('한 걸음 더')
+    if it['id'] == 'x2c':
+        lo, hi = avals(it['t']); w = [int(z) for z in re.findall(r'a = (-?\d+)', wa)]
+        if w != [lo, hi]: errs.append('한 걸음 더')
+
 def check_special(it, errs):
     """식 글자로 답이 나오는 부분(소인수분해 등)"""
     i, ps = it['id'], it['parts']
@@ -349,18 +493,19 @@ def main():
     for it in items:
         n += 1; seen[it['id']].add(it['q'] + '|'.join(p['q'] for p in it['parts']))
         if it['id'] not in S: unreg.add(it['id']); continue
-        txt = norm(it['q'] + ' ' + it['a'] + ' ' + ' '.join(p['q'] + ' ' + p['a'] + ' ' + p['s'] for p in it['parts']) + ' ' + it['s'])
+        txt = norm(it['q'] + ' ' + it['a'] + ' ' + ' '.join(p['q'] + ' ' + p['a'] + ' ' + p['s'] for p in it['parts']) + ' ' + it['s'] + ' ' + ' '.join(it['h']) + ' ' + it['w'] + ' ' + it['wa'])
         if re.search(r'NaN|undefined|Infinity|-0(?![\d.])|(?<![\d.\w])1[xyab](?![a-zA-Z가-힣])|[+-] [+-] ', txt): fail(it, '글자 깨짐'); continue
         if any(u not in units[str(it['g'])] for u in it['un']): fail(it, '단원 이름이 그 학년에 없음'); continue
         if it['lv'] == 'd' and not (3 <= len(it['parts']) <= 4): fail(it, '소문항 수'); continue
-        if it['lv'] == 'b' and (it['parts'] or not it['a']): fail(it, '기초 형식'); continue
+        if it['lv'] in 'bx' and (it['parts'] or not it['a']): fail(it, '기초 형식'); continue
         try:
-            exp = S[it['id']](it['q'], it['parts'])
-            if it['lv'] == 'b':
+            exp = S[it['id']](j1(it['q']), [dict(p, q=j1(p['q'])) for p in it['parts']])
+            if it['lv'] in 'bx':
                 got = [avals(it['t'])]
             else:
                 got = [avals(p['t']) for p in it['parts']]
             errs = []
+            if it['lv'] == 'x': check_top(it, errs)
             if it['id'] == 'b1g' or it['id'] == 'd1b': check_special(it, errs)
             if it['id'] == 'b1g': got = [[sp.nsimplify(int(re.search(r'k = (\d+)', norm(it['t']))[1]))]]
             if it['id'] == 'd1b': got = [None] + got[1:]
@@ -370,7 +515,7 @@ def main():
                     if g_ is None or e_ is None: continue
                     if it['id'] == 'd3c' and gi == 3: g_ = g_[:1]
                     if not same(g_, e_): errs.append('답 달라요 (소문항 %d): 앱 %s ≠ 다시 푼 %s' % (gi + 1, g_, e_))
-            for p in ([{'t': it['t']}] if it['lv'] == 'b' else it['parts']):
+            for p in ([{'t': it['t']}] if it['lv'] in 'bx' else it['parts']):
                 if not squarefree_ok(p['t']): errs.append('근호 간단히 안 됨')
             if errs: fail(it, '; '.join(errs))
         except Exception as ex:
