@@ -1,0 +1,31 @@
+/* 쌤 노트 · 학생 프로그램 공통 모양 (v2.217.0)
+   공부 Gym · 지당 노트 · 중학 개념지도 · 국어 근육이 쌤 노트와 같은 글꼴·둥글기·납작한 단추를 쓰고, 색은 학생용 노랑·주황으로 통일합니다(지당 결정 2026-12-23).
+   --t-… 값을 이 화면 안에서만 노랑·주황으로 덮어씁니다.
+   각 화면 <html data-stu="이름"> 에서만 적용 — 다른 화면에는 영향 없음. */
+html[data-stu]{
+  /* 학생 프로그램 색: 노랑·주황 (쌤 노트의 구조·글꼴·둥글기는 그대로 쓰고 색만 학생용으로) */
+  --t-bg:#FFF6D6;--t-card:#fff;--t-field:#FFFBEB;--t-ink:#2B2111;--t-sub:#7A6A45;--t-faint:#A8966A;--t-line:#F0DC9A;
+  --t-chip:#F2EAD3;--t-chip-ink:#5b4a25;--t-on:#fff;--t-focus:#FFB000;
+  --t-accent:#E07000;--t-accent-soft:#FFF0D6;
+  --t-ok:#1F9D55;--t-ok-soft:#E3F6EA;--t-danger:#D63B32;--t-danger-soft:#FDE9E7;--t-star:#E0A526;
+  --stu-bg:var(--t-bg);--stu-card:var(--t-card);--stu-ink:var(--t-ink);--stu-sub:var(--t-sub);
+  --stu-line:var(--t-line);--stu-ac:var(--t-accent);--stu-ac2:var(--t-accent-soft);
+  --stu-ok:var(--t-ok);--stu-okb:var(--t-ok-soft);--stu-ng:var(--t-danger);--stu-ngb:var(--t-danger-soft);
+  --stu-chip:var(--t-chip);--stu-star:var(--t-star);--stu-font:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light}
+/* 공부 Gym */
+html[data-stu="gym"]{--bg:var(--stu-bg);--bg2:var(--stu-chip);--card:var(--stu-card);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);
+  --ac:var(--stu-ac);--ac2:var(--stu-ac2);--ok:var(--stu-ok);--okb:var(--stu-okb);--ng:var(--stu-ng);--ngb:var(--stu-ngb)}
+html[data-stu="gym"] body{font-family:var(--stu-font)}
+/* 지당 노트 */
+html[data-stu="jidang"]{--bg:var(--stu-bg);--surface:var(--stu-card);--ink:var(--stu-ink);--muted:var(--stu-sub);--line:var(--stu-line);
+  --water:var(--stu-ac);--water-soft:var(--stu-ac2);--lamp:var(--stu-star);--display:var(--stu-font);--body:var(--stu-font)}
+/* 중학 개념지도(수학) */
+html[data-stu="mstudy"]{--bg:var(--stu-bg);--card:var(--stu-card);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);--c1:var(--stu-ac)}
+html[data-stu="mstudy"] body{font-family:var(--stu-font)}
+html[data-stu="mstudy"] .card{border-radius:16px}
+html[data-stu="mstudy"] .tab.on{background:var(--stu-ac);border-color:var(--stu-ac);color:var(--t-on,#fff)}
+/* 국어 근육 */
+html[data-stu="kread"]{--bg:var(--stu-bg);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);--ac:var(--stu-ac);--ac2:var(--stu-ac2);
+  --ok:var(--stu-ok);--okb:var(--stu-okb);--ng:var(--stu-ng);--ngb:var(--stu-ngb)}
+html[data-stu="kread"] body{font-family:var(--stu-font)}
