@@ -44,10 +44,10 @@
   .stl.gridv{display:grid;grid-template-columns:repeat(var(--sc,3),minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:4px;align-content:stretch}
   .stl.gridv li{min-height:0;display:flex}
   .stl.gridv button{position:relative;flex-direction:column;justify-content:center;align-items:center;height:100%;border:1px solid var(--line);background:var(--card,#fff);padding:12px 3px 4px}
-  .stl.gridv .no{position:absolute;top:2px;left:5px;width:auto;text-align:left;font-size:10.5px}
-  .stl.gridv .cnt{position:absolute;top:2px;right:4px;font-size:10.5px;padding:0 5px}
+  .stl.gridv .no{position:absolute;top:2px;left:5px;width:auto;text-align:left;font-size:11px}
+  .stl.gridv .cnt{position:absolute;top:2px;right:4px;font-size:11px;padding:0 5px}
   .stl.gridv button{padding:13px 3px 2px;line-height:1.2}
-  .stl.gridv .mk{position:absolute;top:2px;left:22px;font-size:10.5px;color:var(--ok);font-weight:800}
+  .stl.gridv .mk{position:absolute;top:2px;left:22px;font-size:11px;color:var(--ok);font-weight:800}
   .stl.gridv button[aria-current=true] .mk{color:#fff}
   .stl.gridv .lts{display:flex;gap:3px;margin-top:2px}
   .stl.gridv .lts .cur{outline:1.5px solid #52606d;outline-offset:1px}
@@ -234,7 +234,7 @@
     main .col{display:none}
     main[data-t=gather] #treeCol,main[data-t=due] #dueCol{display:flex}
     #tabs{display:none}body:not([data-t=write]) #views{display:none}
-    .tiles b{font-size:18px}.tiles div{font-size:11px;padding:4px 2px}.dgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:4px}.dgrid button{font-size:12px}.dgrid small{font-size:10.5px}
+    .tiles b{font-size:18px}.tiles div{font-size:11px;padding:4px 2px}.dgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(34px,1fr);gap:4px}.dgrid button{font-size:12px}.dgrid small{font-size:11px}
     .leaf{width:34px;height:32px}.dueacts .muted{display:none}
     main[data-t=write][data-v=stu] .col:nth-of-type(1),main[data-t=write][data-v=rec] .col:nth-of-type(2),main[data-t=write][data-v=draft] .col:nth-of-type(3){display:flex}
     #draft{min-height:90px}
@@ -257,7 +257,7 @@
   .nxdTx{font-size:12px;color:var(--sub);white-space:nowrap}.nxdTx b{color:var(--ink)}.nxdChip{display:inline-block;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-left:4px}
   .nxdChip.ok{background:#e1f3e8;color:#1d6b45}.nxdChip.sent{background:#e3edf8;color:#245a99}.nxdChip.diff{background:#fff0d6;color:#9a5b00}
   .nxdRow .btn{padding:4px 10px;font-size:12.5px}
-  .dgrid .nxdm{font-style:normal;font-weight:700;font-size:10.5px;margin-left:3px}.dgrid .nxdm.ok{color:#1d6b45}.dgrid .nxdm.diff{color:#b66a00}.dgrid .nxdm.sent{color:#245a99}
+  .dgrid .nxdm{font-style:normal;font-weight:700;font-size:11px;margin-left:3px}.dgrid .nxdm.ok{color:#1d6b45}.dgrid .nxdm.diff{color:#b66a00}.dgrid .nxdm.sent{color:#245a99}
   @media (max-width:700px){.nxdRow{grid-template-columns:62px minmax(0,1fr) auto;gap:6px}.nxdBar{display:none}.nxdTx{white-space:normal;line-height:1.5}.nxdRow .btn{padding:4px 8px;font-size:12px;white-space:nowrap}.nxdW .how{grid-template-columns:1fr}}
   .nxdW h3{margin:12px 0 4px;font-size:14px}.nxdW .nxdSum{font-size:13.5px;margin:2px 0}.nxdW .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.nxdW .ex .btn{padding:3px 9px;font-size:12px}
   .nxdW .how{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.nxdW .how .btn{padding:10px 12px;text-align:left;line-height:1.4;height:auto}.nxdW .how small{display:block;font-weight:400;color:var(--sub)}.nxdW .how .primary small{color:#dbe8f7}
