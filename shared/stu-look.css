@@ -1,0 +1,26 @@
+/* 쌤 노트 · 학생 프로그램 공통 모양 (v2.217.0)
+   공부 Gym · 지당 노트 · 중학 개념지도 · 국어 근육이 쌤 노트와 같은 색·글꼴·둥글기를 쓰게 합니다.
+   색·글꼴은 shared/look.css 의 --t-… 값을 가져다 쓰므로 화면 꾸미기(봄·여름·가을·겨울)도 따라갑니다.
+   각 화면 <html data-stu="이름"> 에서만 적용 — 다른 화면에는 영향 없음. */
+html[data-stu]{
+  --stu-bg:var(--t-bg,#f3f6f9);--stu-card:var(--t-card,#fff);--stu-ink:var(--t-ink,#1d2733);--stu-sub:var(--t-sub,#5b6773);
+  --stu-line:var(--t-line,#dde3ea);--stu-ac:var(--t-accent,#2f6fb5);--stu-ac2:var(--t-accent-soft,#e6f0fa);
+  --stu-ok:var(--t-ok,#2e7d4f);--stu-okb:var(--t-ok-soft,#e3f3ea);--stu-ng:var(--t-danger,#b3261e);--stu-ngb:var(--t-danger-soft,#fdeceb);
+  --stu-chip:var(--t-chip,#eceff3);--stu-star:var(--t-star,#e0a526);--stu-font:var(--t-font,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif);
+  color-scheme:light}
+/* 공부 Gym */
+html[data-stu="gym"]{--bg:var(--stu-bg);--bg2:var(--stu-chip);--card:var(--stu-card);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);
+  --ac:var(--stu-ac);--ac2:var(--stu-ac2);--ok:var(--stu-ok);--okb:var(--stu-okb);--ng:var(--stu-ng);--ngb:var(--stu-ngb)}
+html[data-stu="gym"] body{font-family:var(--stu-font)}
+/* 지당 노트 */
+html[data-stu="jidang"]{--bg:var(--stu-bg);--surface:var(--stu-card);--ink:var(--stu-ink);--muted:var(--stu-sub);--line:var(--stu-line);
+  --water:var(--stu-ac);--water-soft:var(--stu-ac2);--lamp:var(--stu-star);--display:var(--stu-font);--body:var(--stu-font)}
+/* 중학 개념지도(수학) */
+html[data-stu="mstudy"]{--bg:var(--stu-bg);--card:var(--stu-card);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);--c1:var(--stu-ac)}
+html[data-stu="mstudy"] body{font-family:var(--stu-font)}
+html[data-stu="mstudy"] .card{border-radius:16px}
+html[data-stu="mstudy"] .tab.on{background:var(--stu-ac);border-color:var(--stu-ac);color:var(--t-on,#fff)}
+/* 국어 근육 */
+html[data-stu="kread"]{--bg:var(--stu-bg);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);--ac:var(--stu-ac);--ac2:var(--stu-ac2);
+  --ok:var(--stu-ok);--okb:var(--stu-okb);--ng:var(--stu-ng);--ngb:var(--stu-ngb)}
+html[data-stu="kread"] body{font-family:var(--stu-font)}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-stu="jidang">
 <head>
 <meta charset="utf-8">
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
@@ -11,7 +11,28 @@
 <link rel="preload" as="script" href="../../shared/jdgym.js">
 <link rel="preload" as="script" href="subjects.js">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFD84D">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<link rel="apple-touch-icon" href="../../assets/ssambi3-180.png">
+<title>지당 노트 · 지금 당장, 변화의 시작!</title>
+<!--
+  📝 지당 노트 — 지당 프로젝트(지금 당장 시작하는 것이 변화의 시작: 목표 → 실천 → 한 줄 기록 → 100일)의 학생용 휴대폰 앱.
+  쌤 노트 가족: 쌤 노트(교사) · 공부 Gym(학생 실력, 쌤비 트레이너) · 지당 노트(학생 습관·마음, 쌤비 코치). PLAN_지당연계.md
+  · 공부 Gym과 같은 주소 → shared/jdgym.js로 서로의 기록을 읽기만 함 (Gym 10분 → 오늘의 지당 채우기, 끈기 심장)
+  · AI 없음(계정 없이 쓰므로) — 규칙 피드백: 사실 하나 짚기 + 질문 하나
+  · 기록은 이 기기에만(localStorage "jidang.v1"). 별명만. 선생님께는 학생이 원할 때 보고 코드(JD1., 글 내용 없음)
+  jidangmath가 Claude와 함께 제작
+-->
+</style>
+<!-- 학생용 · 외부로 자료를 보내는 통로를 막습니다(이 사이트 안의 파일만). 기록은 이 기기 브라우저에만 저장(jidang.v1). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
+<link rel="preload" as="script" href="../../shared/sbart.js">
+<link rel="preload" as="script" href="../../shared/jdgym.js">
+<link rel="preload" as="script" href="subjects.js">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <link rel="apple-touch-icon" href="../../assets/ssambi3-180.png">
@@ -27,18 +48,17 @@
 <style>
 /* 레이아웃: 한 칸짜리 모바일 앱. 쌤 노트 학생용 노랑 바탕(공부 Gym과 같은 색)에 흰 카드. 강조는 주황. */
 :root{
-  --bg:#FFF3C4; --surface:#FFFFFF; --ink:#2B2111; --muted:#7A6A45;
-  --water:#FF8A00; --water-soft:#FFF0D6; --lamp:#FFD84D; --pop:#FF5C39; --line:#F0DC9A;
-  --e1:#E9DFC4; --e2:#FFD98A; --e3:#FFB238; --e4:#FF8A00;
+  --bg:var(--t-accent-soft,#e6f0fa); --surface:#FFFFFF; --ink:#2B2111; --muted:#7A6A45;
+  --water:#FF8A00; --water-soft:var(--t-accent-soft,#e6f0fa); --lamp:#FFD84D; --pop:#FF5C39; --line:#F0DC9A;
+  --e1:#E9DFC4; --e2:#FFD98A; --e3:var(--t-accent,#2f6fb5); --e4:#FF8A00;
   --c0:#FF7A59; --c1:#FFD84D; --c2:#FF8A00; --c3:#8E7CFF;
   --display:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   --body:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  --t-accent:#FF8A00;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background-color:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
-body{min-height:100%;background-image:linear-gradient(180deg,#FFE58A,#FFF3C4 260px);background-repeat:no-repeat}
+body{min-height:100%;background-image:none;background-repeat:no-repeat}
 button,input,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.4px;margin:0;line-height:1.35;text-wrap:balance}
 p{margin:0}
@@ -50,7 +70,7 @@ p{margin:0}
 .brand .sbm{width:40px;flex:none}
 .brand small{font-family:var(--body);font-size:12px;color:var(--muted);letter-spacing:0;font-weight:700}
 .stack{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(201,106,0,.08)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:none}
 .card h3{font-size:19px;margin-bottom:8px}
 .muted{color:var(--muted);font-size:14px}
 .tiny{font-size:13px;color:var(--muted)}
@@ -62,20 +82,20 @@ p{margin:0}
 .today-form{gap:12px!important}
 .hero .sub{color:var(--muted);margin-top:6px}
 label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-input[type=text],input[type=number],textarea{width:100%;background:#FFFBEB;border:2px solid var(--line);border-radius:14px;padding:11px 12px;outline:none}
+input[type=text],input[type=number],textarea{width:100%;background:var(--t-field,#fbfcfd);border:2px solid var(--line);border-radius:14px;padding:11px 12px;outline:none}
 textarea{resize:vertical;min-height:84px}
 input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer;background:var(--water);color:#fff;min-height:48px;box-shadow:0 4px 0 rgba(150,80,0,.18)}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(150,80,0,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 22px;font-weight:600;cursor:pointer;background:var(--water);color:#fff;min-height:48px;box-shadow:none}
+.btn:active{transform:translateY(2px);box-shadow:none}
 .btn.block{width:100%}
 .btn.ghost{background:#fff;color:var(--water);border:2px solid var(--water);box-shadow:none}
-.btn.lamp{background:var(--lamp);color:#2a1d02;box-shadow:0 4px 0 #E0B400}
+.btn.lamp{background:var(--lamp);color:var(--t-on,#fff);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:default}
 .link{background:none;border:0;color:var(--water);text-decoration:underline;cursor:pointer;padding:6px 0;font-weight:500}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
-.chip.on{background:var(--lamp);border-color:var(--lamp);color:#2a1d02;font-weight:600}
+.chip.on{background:var(--lamp);border-color:var(--lamp);color:var(--t-on,#fff);font-weight:600}
 .choice{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;width:100%;box-shadow:0 6px 18px rgba(201,106,0,.08)}
 .choice b{font-family:var(--display);font-weight:900;font-size:21px}
 .choice span{color:var(--muted);font-size:14px}
@@ -90,7 +110,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-vi
 .energy label{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);border-radius:16px;padding:10px 4px;cursor:pointer;background:#fff;font-size:14px;font-weight:500}
 .energy label i{display:block;width:34px;height:24px;border-radius:50%}
 .energy .l1 i{background:var(--e1)}.energy .l2 i{background:var(--e2)}.energy .l3 i{background:var(--e3)}.energy .l4 i{background:var(--e4)}
-.energy input:checked+label{border-color:var(--ink);font-weight:600;background:#FFFBEB}
+.energy input:checked+label{border-color:var(--ink);font-weight:600;background:var(--t-field,#fbfcfd)}
 .energy input:focus-visible+label{outline:3px solid var(--lamp);outline-offset:2px}
 .stepper{display:flex;gap:8px;align-items:center}
 .stepper button{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:22px;cursor:pointer}
@@ -126,7 +146,7 @@ svg{display:block;width:100%;height:auto}
 .lbl{font-size:10.5px;fill:var(--ink);font-family:var(--body);font-variant-numeric:tabular-nums}
 .lbl2{font-size:10.5px;fill:var(--muted);font-family:var(--body)}
 .cmp{display:grid;gap:10px}
-.cmp .card{padding:12px 14px;box-shadow:none;background:#FFFBEB}
+.cmp .card{padding:12px 14px;box-shadow:none;background:var(--t-field,#fbfcfd)}
 .cmp small{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
 .cmp p{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -136,18 +156,18 @@ svg{display:block;width:100%;height:auto}
 .bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--e3);border-radius:4px}
 .badge .bar2{margin-top:8px;height:6px}
-.badge.got{border-color:var(--lamp);background:linear-gradient(180deg,#fff,#FFF6D6)}
+.badge.got{border-color:var(--lamp);background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa))}
 .badge.got .bar2 i{background:var(--lamp)}
 .pill{background:var(--water-soft);color:var(--water);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600}
 .ms{margin:0}
-.ms.got{border-color:var(--lamp);background:linear-gradient(180deg,#fff,#FFF8DD)}
-.ms.got .pill{background:var(--lamp);color:#2a1d02}
+.ms.got{border-color:var(--lamp);background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa))}
+.ms.got .pill{background:var(--lamp);color:var(--t-on,#fff)}
 .ms.got .bar2 i{background:var(--lamp)}
 .lvl h2{font-size:30px}
 .lvl .bar2{margin-top:8px}
-.proof{margin-top:12px;border:2px dashed var(--pop);border-radius:18px;padding:14px;text-align:center;background:#FFF8F5}
+.proof{margin-top:12px;border:2px dashed var(--pop);border-radius:18px;padding:14px;text-align:center;background:var(--t-danger-soft,#fdeceb)}
 .proof h2{font-size:32px;color:var(--pop)}
-.mile{position:relative;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fff,#FFF3C4)}
+.mile{position:relative;overflow:hidden;text-align:center;background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa))}
 .mile h2{font-size:24px}
 .confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:fall 2.4s ease-in both}
 @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(280px) rotate(540deg);opacity:0}}
@@ -161,9 +181,9 @@ svg{display:block;width:100%;height:auto}
 .skeleton{height:14px;border-radius:7px;background:var(--line);margin:8px 0;width:80%}
 .q{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.5}
 .check{display:grid;gap:8px;margin:10px 0}
-.check div{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#FFFBEB;font-size:15px}
+.check div{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--t-field,#fbfcfd);font-size:15px}
 .check .ok b{color:var(--water)}.check .no b{color:var(--muted);font-weight:500}
-.hint{background:#FFF3C4;border-radius:14px;padding:10px 12px;font-size:14px}
+.hint{background:var(--t-accent-soft,#e6f0fa);border-radius:14px;padding:10px 12px;font-size:14px}
 .steps{display:flex;gap:6px;margin:6px 0 4px}
 .steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--water)}
@@ -171,7 +191,7 @@ svg{display:block;width:100%;height:auto}
 details summary{cursor:pointer;font-weight:600}
 .pre-wrap{white-space:pre-wrap}
 
-.petcard{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:linear-gradient(180deg,#fff,#FFF6D6)}
+.petcard{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa))}
 .pet{width:76px;flex:none}
 .petcard .heart{flex-basis:100%;margin-top:2px}
 .petcard .pet svg{animation:bob 2.8s ease-in-out infinite}
@@ -195,38 +215,39 @@ details summary{cursor:pointer;font-weight:600}
 .opt.right{border-color:#2FA866;background:#E7F8EE;font-weight:600}
 .opt.wrong{border-color:#D6362B;background:#FDECEA;opacity:.85}
 .qtag{display:inline-block;background:var(--water-soft);color:var(--water);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600}
-.learn{background:#FFF8DD;border-radius:14px;padding:12px 14px;margin-top:10px}
+.learn{background:var(--t-accent-soft,#e6f0fa);border-radius:14px;padding:12px 14px;margin-top:10px}
 .job{text-align:center}.job h2{font-size:30px}
 .btn3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn3 .btn{padding:12px 6px}
 
-.coupon{margin-top:12px;border:2px dashed var(--pop);border-radius:18px;padding:14px;text-align:center;background:#FFF8F5}
+.coupon{margin-top:12px;border:2px dashed var(--pop);border-radius:18px;padding:14px;text-align:center;background:var(--t-danger-soft,#fdeceb)}
 .coupon h2{font-size:28px;color:var(--pop)}
 .coupon.used{opacity:.75;border-color:var(--muted);background:#F1F5F6}
 .coupon.used h2{color:var(--muted);text-decoration:line-through}
 .stamp{display:inline-block;margin-top:10px;border:3px solid var(--pop);color:var(--pop);border-radius:12px;padding:4px 14px;font-weight:700;transform:rotate(-4deg)}
 .coupon.used .stamp{border-color:var(--muted);color:var(--muted)}
 .heart{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted);font-weight:700}
-.heart .hb{flex:1;height:8px;border-radius:4px;background:#F2E3B0;overflow:hidden}.heart .hb i{display:block;height:100%;background:linear-gradient(90deg,#FF7A9A,#FF3D6E)}
+.heart .hb{flex:1;height:8px;border-radius:4px;background:var(--t-chip,#eceff3);overflow:hidden}.heart .hb i{display:block;height:100%;background:linear-gradient(90deg,#FF7A9A,#FF3D6E)}
 .heart .hi{font-size:18px;line-height:1}
 .hi.l0{filter:grayscale(.6);opacity:.7}.hi.l3,.hi.l4{animation:beat 1.2s ease-in-out infinite}
 @keyframes beat{50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion: reduce){.hi{animation:none!important}}
-.gymc{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fff,#FFF0D6);border-color:#FFC47A}
+.gymc{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa));border-color:var(--t-line,#dde3ea)}
 .gymc .gi{font-size:30px;line-height:1}.gymc p{font-weight:700}.gymc small{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
 .gymc .btn{min-height:40px;padding:8px 14px;font-size:14px;white-space:nowrap}
 .dday{display:inline-block;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:800;color:var(--ink);margin-left:4px}
-.gift{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gift span{background:#FFF6D6;border:1.5px solid var(--lamp);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.gift{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gift span{background:var(--t-accent-soft,#e6f0fa);border:1.5px solid var(--lamp);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
 .sj .chips{margin-top:6px}.sj .chip{font-size:13.5px;padding:5px 11px}
-.chip.core{border-color:#FFB238}.chip.core:before{content:"★ ";color:#E07A00}
+.chip.core{border-color:var(--t-accent,#2f6fb5)}.chip.core:before{content:"★ ";color:var(--t-star,#e0a526)}
 .chip.plus:before{content:"+ ";color:var(--muted)}
 .chip.fixed{background:#F7F1DE;border-style:dashed;cursor:default}
 .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .fgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;cursor:pointer;font-weight:800}
 .fgrid button small{font-weight:500;color:var(--muted);font-size:12.5px}
 .fgrid button.rec{border-color:var(--water);background:var(--water-soft)}
-.capsule{background:linear-gradient(180deg,#fff,#FFF6D6)}.capsule .lock{font-size:30px;text-align:center}
+.capsule{background:linear-gradient(180deg,#fff,var(--t-accent-soft,#e6f0fa))}.capsule .lock{font-size:30px;text-align:center}
 </style>
+<link rel="stylesheet" href="../../shared/look.css"><link rel="stylesheet" href="../../shared/stu-look.css"><!-- 쌤 노트와 같은 색·글꼴 (v2.217.0) -->
 </head>
 <body>
 <div class="wrap" id="app"></div>
