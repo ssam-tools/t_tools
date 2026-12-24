@@ -131,7 +131,7 @@
   function shown(c){ return !chip.topic || !S.use || (c.use || []).indexOf(S.use) >= 0; }
   function drawList(){
     var html = chip.topic ? '<div class="mgdUse" role="group" aria-label="쓰는 곳">' + USES.map(function(u){ return '<button type="button" data-mgd-use="' + u[0] + '" aria-pressed="' + ((S.use || "") === u[0]) + '">' + u[1] + "</button>"; }).join("") + "</div>" : "";
-    html += chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>' + (chip.topic ? "난이도·설계 틀" : "고르는 순서") + "</small></button>" : "";
+    html += chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>' + (chip.topic ? "난이도·설계 틀" : chip.kit ? "쓰는 법" : "고르는 순서") + "</small></button>" : "";
     html += chip.cards.filter(shown).map(function(c){ return '<button type="button" data-mgd-card="' + c.id + '" aria-current="' + (c.id === cid) + '"><b>' + (c.lvl ? esc(c.lvl) + " " : "") + esc(c.t) + "</b><small>" + esc(c.sum) + "</small></button>"; }).join("");
     $("mgdList").innerHTML = html;
   }
@@ -140,12 +140,12 @@
     var v = $("mgdView");
     if(cid === ""){ v.innerHTML = '<div class="mgdTop"><h1>📌 먼저 알아 둘 것</h1></div><div class="mgdBox mgdIntro">' + esc(chip.intro) + '</div><div class="mgdAsk">왼쪽에서 학생이 하는 말과 가장 비슷한 카드를 골라 보세요.</div>'; return; }
     var c = cardOf(chip, cid);
-    var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">' + (c.lvl ? "탐구 질문: " : "학생 말: ") + esc(c.say) + "</span></div>";
+    var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">' + (c.lvl ? "탐구 질문: " : chip.kit ? "이럴 때: " : "학생 말: ") + esc(c.say) + "</span></div>";
     if(c.lvl) html += '<div class="mgdMeta"><span class="lv">' + esc(c.lvl) + "</span><span>" + esc(c.field) + "</span>" + (c.use || []).map(function(u){ return "<span>" + esc(useLabel(u)) + "</span>"; }).join("") + "</div>";
     html += '<div class="mgdSum">' + esc(c.sum) + "</div><div class=\"mgdGrid\">";
-    if(c.core) html += '<div class="mgdBox wide"><h3>🔎 핵심 아이디어 <small style="font-weight:600;color:var(--sub)">교사가 알아 둘 정확한 수학</small></h3>' + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
+    if(c.core) html += '<div class="mgdBox wide"><h3>' + (chip.kit ? "📋 개요" : "🔎 핵심 아이디어 <small style=\"font-weight:600;color:var(--sub)\">교사가 알아 둘 정확한 수학</small>") + "</h3>" + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
     if(c.words && c.words.length) html += '<div class="mgdBox say"><h3>💬 이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
-    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>🪜 학생에게 보여 줄 단계<button type="button" class="mgdBig" id="mgdBigGo">🖥️ 칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
+    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>' + (chip.kit ? "📅 회차·구성" : "🪜 학생에게 보여 줄 단계") + '<button type="button" class="mgdBig" id="mgdBigGo">🖥️ 칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
     if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3>🎯 해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
     if(c.more) html += '<div class="mgdBox"><h3>🚀 더 나아가기</h3>' + esc(c.more) + "</div>";
     if(c.out) html += '<div class="mgdBox"><h3>📄 산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
