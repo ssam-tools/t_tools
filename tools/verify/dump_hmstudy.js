@@ -2,6 +2,6 @@
 const fs = require("fs"), path = require("path");
 global.window = {};
 const dir = path.join(__dirname, "../../apps/hmath");
-fs.readdirSync(dir).filter(f => /^study\d*\.js$/.test(f)).sort().forEach(f => require(path.join(dir, f)));
+fs.readdirSync(dir).filter(f => /^study\d*\.js$/.test(f)).sort().forEach(f => { require(path.join(dir, f)); if(window.HMT) global.HMT = window.HMT; });
 fs.writeFileSync(process.argv[2] || "/tmp/hmstudy.json", JSON.stringify(window.HMSTUDY));
 console.log("소단원", Object.keys(window.HMSTUDY).length, "→", process.argv[2] || "/tmp/hmstudy.json");
