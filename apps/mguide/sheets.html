@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<title>학생 활동지 · 수학 지도 길잡이</title>
+<!--
+  🖨 학생 활동지 (A4 한 장) — 수학 지도 길잡이의 프로젝트 수업 4가지 + 탐구 보고서 양식. PLAN_수학지도길잡이.md
+  · 주소: sheets.html?s=allowance | lunch | graph | vote | report [&t=심화주제카드id] [&ans=1 교사용 답]
+  · 이름·번호는 종이에 쓰는 빈칸뿐입니다(화면에 입력하지 않음). 저장·전송 없음.
+  · 이름 겹침 방지: 클래스는 mgs 접두
+-->
+<style>
+  :root{--ink:#1d2733;--sub:#5b6773;--line:#cfd6de;--accent:#2f6fb5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:#eef1f5;line-height:1.55}
+  .mgsBar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line)}
+  .mgsBar a,.mgsBar button{font:inherit;font-weight:800;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;color:var(--ink);text-decoration:none}
+  .mgsBar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mgsBar select{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px}
+  .mgsPage{width:min(210mm,100%);margin:12px auto;background:#fff;padding:12mm 13mm;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+  .mgsPage h1{margin:0 0 2px;font-size:22px}
+  .mgsTop{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-bottom:6px}
+  .mgsTop span{border-bottom:1.5px solid var(--ink);min-width:110px;display:inline-block;height:20px}
+  .mgsGoal{background:#eef4fb;border:1px solid #cfe0f3;border-radius:8px;padding:6px 10px;font-size:14px;margin:6px 0 10px}
+  .mgsPage h2{font-size:15.5px;margin:12px 0 4px}
+  .mgsPage p,.mgsPage li{font-size:14px;margin:2px 0}
+  .mgsPage ol,.mgsPage ul{margin:2px 0;padding-left:1.3em}
+  table{border-collapse:collapse;width:100%;margin:4px 0}
+  th,td{border:1.2px solid #444;padding:4px 6px;font-size:13.5px;height:26px;text-align:center}
+  th{background:#f2f4f7}
+  .mgsLine{border-bottom:1.2px solid #666;height:26px}
+  .mgsBox{border:1.4px solid #444;border-radius:6px;min-height:var(--h,80px);padding:4px 8px;font-size:12.5px;color:var(--sub)}
+  .mgsGrid{background-image:linear-gradient(#cfd6de 1px,transparent 1px),linear-gradient(90deg,#cfd6de 1px,transparent 1px);background-size:6mm 6mm;border:1.4px solid #444;min-height:var(--h,170px)}
+  .mgsTwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mgsAns{margin-top:10px;border:1.5px dashed #b3261e;border-radius:8px;padding:6px 10px;font-size:13px;color:#7a1d17;background:#fff6f3}
+  .mgsFoot{margin-top:8px;font-size:12px;color:var(--sub)}
+  @media print{
+    @page{size:A4;margin:0}
+    body{background:#fff}.mgsBar{display:none}
+    .mgsPage{margin:0;box-shadow:none;width:210mm;min-height:297mm;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="mgsBar">
+  <a href="./">← 수학 지도 길잡이</a>
+  <select id="mgsSel" aria-label="활동지"></select>
+  <button type="button" id="mgsAns">교사용 답 보기</button>
+  <button type="button" class="pri" id="mgsPrint">🖨 인쇄 (A4)</button>
+</div>
+<div id="mgsMount"></div>
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var Q = new URLSearchParams(location.search), $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function lines(n){ var h = ""; for(var i = 0; i < n; i++) h += '<div class="mgsLine"></div>'; return h; }
+  function tbl(head, rows, cols){ return "<table><tr>" + head.map(function(x){ return "<th>" + esc(x) + "</th>"; }).join("") + "</tr>" + (function(){ var h = ""; for(var i = 0; i < rows; i++){ h += "<tr>" + head.map(function(){ return "<td></td>"; }).join("") + "</tr>"; } return h; })() + "</table>"; }
+  function top(title, goal){ return '<h1>' + title + '</h1><div class="mgsTop"><div>학년 반 번호 <span></span></div><div>이름 <span></span></div></div><div class="mgsGoal">🎯 ' + goal + "</div>"; }
+  var SH = {
+    allowance: {name: "나의 한 달 용돈 설계", f: function(ans){ return top("💰 나의 한 달 용돈 설계", "수입과 지출을 표와 그래프로 정리하고, 계획과 실제의 차이를 비율(%)로 말할 수 있어요.")
+      + "<p>※ 실제 용돈이 아니라 <b>가상의 금액</b>으로 해도 돼요. 친구의 금액을 묻지 않아요.</p>"
+      + "<h2>① 이번 달 수입</h2><p>용돈·세뱃돈 등을 모두 합쳐 <b>□□□□□□원</b></p>"
+      + "<h2>② 지출 계획 표 <small>(비율 = 금액 ÷ 수입 × 100)</small></h2>" + tbl(["항목", "계획 금액", "계획 비율(%)", "실제 금액", "실제−계획"], 6)
+      + '<p style="font-size:12.5px;color:#5b6773">항목 예: 간식 · 교통 · 취미·문구 · 선물 · 저금 · 기타. 계획 비율의 합은 100%가 돼야 해요.</p>'
+      + "<h2>③ 비율 그래프 <small>(띠그래프 또는 원그래프)</small></h2>" + '<div class="mgsGrid" style="--h:120px"></div>'
+      + "<h2>④ 하루에 쓸 수 있는 돈 식 세우기</h2><p>(수입 − 저금) ÷ 30 = ( □ − □ ) ÷ 30 = <b>□□□□원</b></p>"
+      + "<h2>⑤ 되돌아보기</h2><ol><li>계획과 가장 많이 달랐던 항목은? 왜 그랬을까요?</li><li>다음 달에 바꿀 것 한 가지는?</li></ol>" + lines(3)
+      + '<div class="mgsFoot">쌤 노트 수학 지도 길잡이 · 활동은 중학교 수학의 비율·그래프·문자와 식과 이어져요.</div>'; }},
+    lunch: {name: "우리 학교 급식 잔반 통계", f: function(ans){ return top("🍚 우리 학교 급식 잔반 통계", "직접 모은 자료를 도수분포표와 히스토그램으로 나타내고, 대푯값으로 설명할 수 있어요.")
+      + "<p>※ 이름·번호는 쓰지 않고 <b>익명으로</b> 모아요. 학급 전체를 합쳐서 봐요.</p>"
+      + "<h2>① 무엇을 조사할까요?</h2><p>예) 오늘 남긴 밥·반찬의 양을 0(다 먹음)~5(많이 남김)단계로 자기 평가</p>" + lines(1)
+      + "<h2>② 자료 20개 이상 적기</h2>" + '<div class="mgsBox" style="--h:50px">자료:</div>'
+      + "<h2>③ 도수분포표</h2>" + tbl(["계급(단계)", "도수(명)", "상대도수", "누적도수"], 6)
+      + "<h2>④ 히스토그램</h2>" + '<div class="mgsGrid" style="--h:130px"></div>'
+      + "<h2>⑤ 대푯값</h2><p>평균 □ · 중앙값 □ · 최빈값 □ → 이 자료를 가장 잘 설명하는 대푯값은? 이유는?</p>" + lines(2)
+      + "<h2>⑥ 줄이기 제안 2가지와 그 근거(숫자)</h2>" + lines(3)
+      + '<div class="mgsFoot">쌤 노트 수학 지도 길잡이 · 통계(도수분포표·히스토그램·대푯값)와 이어져요.</div>'; }},
+    graph: {name: "그래프 속임수 찾기", f: function(ans){ return top("📊 그래프 속임수 찾기", "같은 자료도 그래프를 그리는 방법에 따라 달라 보인다는 것을 알고, 속임수를 찾아 고칠 수 있어요.")
+      + "<h2>① 같은 자료, 두 가지 그래프</h2>" + tbl(["월", "1월", "2월", "3월", "4월"], 1).replace("<td></td><td></td><td></td><td></td><td></td>", "<td>판매량(개)</td><td>100</td><td>102</td><td>104</td><td>103</td>")
+      + '<div class="mgsTwo"><div><b>가) 세로축을 0부터</b><div class="mgsGrid" style="--h:120px"></div></div><div><b>나) 세로축을 98부터</b><div class="mgsGrid" style="--h:120px"></div></div></div>'
+      + "<p>두 그래프를 보고 1월과 3월의 판매량 차이가 <b>어떻게 달라 보이나요?</b></p>" + lines(2)
+      + "<h2>② 속임수 점검표 <small>(해당하면 ✓)</small></h2><ul><li>□ 세로축이 0이 아닌 값에서 시작한다</li><li>□ 막대를 그림(넓이·부피)으로 그려서 실제 비보다 커 보인다</li><li>□ 알맞은 기간·자료만 골라서 보여 준다</li><li>□ 출처나 조사 방법이 적혀 있지 않다</li></ul>"
+      + "<h2>③ 내가 찾은 그래프</h2><p>출처(신문·뉴스·광고 이름, 날짜): ____________________________</p>" + '<div class="mgsBox" style="--h:70px">어디가 속임수인가요?</div>'
+      + "<h2>④ 정직하게 고쳐 그리기</h2>" + '<div class="mgsGrid" style="--h:110px"></div>'
+      + (ans ? '<div class="mgsAns"><b>교사용:</b> 가)에서 1월 100과 3월 104는 거의 같은 높이, 나)에서는 막대 높이가 2와 6이 되어 <b>3배</b>처럼 보여요 ((104−98)÷(100−98)=3). 실제 비는 104÷100=1.04배.</div>' : "")
+      + '<div class="mgsFoot">쌤 노트 수학 지도 길잡이 · 통계(그래프 읽기)와 이어져요.</div>'; }},
+    vote: {name: "투표 방식이 결과를 바꾼다", f: function(ans){ return top("🗳️ 투표 방식이 결과를 바꾼다", "같은 투표 결과도 세는 방법에 따라 1등이 달라질 수 있음을 계산으로 확인해요.")
+      + "<p>후보 A, B, C에 대해 학생 21명이 순위를 매겼어요.</p>" + "<table><tr><th>학생 수</th><th>1순위</th><th>2순위</th><th>3순위</th></tr><tr><td>8명</td><td>A</td><td>B</td><td>C</td></tr><tr><td>7명</td><td>B</td><td>C</td><td>A</td></tr><tr><td>6명</td><td>C</td><td>B</td><td>A</td></tr></table>"
+      + "<h2>① 다수결 (1순위만 세기)</h2><p>A □표 · B □표 · C □표 → 1등: □</p>"
+      + "<h2>② 순위 점수 합산 (1순위 2점 · 2순위 1점 · 3순위 0점)</h2>" + tbl(["후보", "계산식", "합계 점수"], 3)
+      + "<p>1등: □</p>"
+      + "<h2>③ 생각해 보기</h2><ol><li>두 방식의 1등이 같은가요? 다르다면 왜 그럴까요?</li><li>우리 반에서 쓰면 좋은 투표 방식은? 이유는?</li></ol>" + lines(3)
+      + "<h2>④ 도전! 내가 만든 투표 결과</h2><p>후보 3명, 학생 수는 마음대로. <b>다수결 1등과 점수 합산 1등이 다르게</b> 표를 만들어 보세요.</p>" + tbl(["학생 수", "1순위", "2순위", "3순위"], 3)
+      + (ans ? '<div class="mgsAns"><b>교사용:</b> 다수결 A 8표 · B 7표 · C 6표 → A. 점수 합산 A = 8×2 = 16점, B = 8×1 + 7×2 + 6×1 = 28점, C = 7×1 + 6×2 = 19점 → B. (두 방식의 1등이 달라요. 도전 문제는 학생마다 답이 달라요.)</div>' : "")
+      + '<div class="mgsFoot">쌤 노트 수학 지도 길잡이 · 경우의 수·통계와 이어져요. 학교 선거 방식 제안으로 확장해도 좋아요.</div>'; }},
+    report: {name: "탐구 보고서 양식", f: function(ans){
+      var t = null; if(window.MGUIDE){ window.MGUIDE.chips.forEach(function(ch){ ch.cards.forEach(function(c){ if(c.id === Q.get("t")) t = c; }); }); }
+      return top("🔎 수학 탐구 보고서", "질문을 만들고, 직접 해 보고, 발견한 것을 이유와 함께 설명할 수 있어요.")
+      + "<h2>① 탐구 주제</h2><p>" + (t ? "<b>" + esc(t.t) + "</b>" : "") + "</p>" + lines(t ? 0 : 1)
+      + "<h2>② 탐구 질문</h2>" + (t ? "<p>" + esc(t.say) + "</p>" : "") + '<p>내가 새로 만든 질문: </p>' + lines(2)
+      + "<h2>③ 예상(가설) — 해 보기 전에 먼저 적어요</h2>" + lines(2)
+      + "<h2>④ 해 본 것 <small>(방법과 기록, 표나 그림도 좋아요)</small></h2>" + '<div class="mgsGrid" style="--h:170px"></div>'
+      + "<h2>⑤ 발견한 것</h2>" + lines(3)
+      + "<h2>⑥ 왜 그럴까? <small>(이유·증명 시도)</small> 그리고 <small>예외·한계(반례)는 없을까?</small></h2>" + lines(4)
+      + "<h2>⑦ 더 알고 싶은 것</h2>" + lines(2)
+      + "<h2>⑧ 참고한 자료·도움 받은 사람</h2>" + lines(1)
+      + '<div class="mgsTwo" style="margin-top:8px"><div class="mgsBox" style="--h:50px">짝(동료)의 평가 — 좋았던 점 1가지</div><div class="mgsBox" style="--h:50px">짝(동료)의 평가 — 궁금한 점 1가지</div></div>'
+      + '<div class="mgsFoot">쌤 노트 수학 지도 길잡이 · 생기부에는 학생이 실제로 한 탐구만 적어요.</div>'; }}
+  };
+  var cur = SH[Q.get("s")] ? Q.get("s") : "allowance", ans = Q.get("ans") === "1";
+  $("mgsSel").innerHTML = Object.keys(SH).map(function(k){ return '<option value="' + k + '"' + (k === cur ? " selected" : "") + ">" + esc(SH[k].name) + "</option>"; }).join("");
+  function draw(){ $("mgsMount").innerHTML = '<div class="mgsPage">' + SH[cur].f(ans) + "</div>"; $("mgsAns").textContent = ans ? "답 가리기" : "교사용 답 보기"; document.title = SH[cur].name + " · 학생 활동지"; }
+  $("mgsSel").addEventListener("change", function(){ cur = this.value; try{ history.replaceState(null, "", "?s=" + cur); }catch(e){} draw(); });
+  $("mgsAns").addEventListener("click", function(){ ans = !ans; draw(); });
+  $("mgsPrint").addEventListener("click", function(){ window.print(); });
+  draw();
+})();
+</script>
+</body>
+</html>

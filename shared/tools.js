@@ -63,7 +63,7 @@ try{ if(localStorage.getItem("ttv_device") === "classroom"){ TT_MENUS.forEach(fu
    왼쪽 메뉴(shared/sbbar.js)와 쌤 노트 안내서의 메뉴 지도(apps/guide/man.js)가 이 목록 하나를 함께 씁니다.
    여기에 없는 수업 도구(다른 교과 팩 도구 등)는 group 으로 알맞은 묶음에 붙습니다: eval → 평가, 나머지 → 수업 활동 */
 var TT_CLASS_FLOW = [
-  {id:"prep", icon:"📋", name:"수업 준비",   sum:"수업 전에", tools:["timetable", "ci", "group", "concept", "hmath"]},
+  {id:"prep", icon:"📋", name:"수업 준비",   sum:"수업 전에", tools:["timetable", "ci", "group", "concept", "hmath", "mguide"]},
   {id:"act",  icon:"🎬", name:"수업 활동",   sum:"수업 중에", tools:["book", "onepage", "class", "mlab", "play"]},
   {id:"eval", icon:"📝", name:"평가",        sum:"확인하고", tools:["mgen", "mcheck", "assess", "mblue"]},
   {id:"back", icon:"🔁", name:"피드백·기록", sum:"수업 뒤에", tools:["journal", "hw", "stuprog"]}

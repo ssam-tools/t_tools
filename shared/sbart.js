@@ -182,7 +182,7 @@
     roster: "rolls", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "desks", ci: "school",
     stucard: "idcard", voice: "mic", gquick: "bolt", counsel: "chat", record: "doc", advisor: "cap", bonus: "medal", council: "clipcheck",
     year: "calendar", schoolhub: "dash", lib: "search", ai: "robot", train: "cert", inbox: "inbox", ask: "wrench", lunch: "meal", merge: "files", pdf: "pagefold", vote: "ballot", room: "board", guide: "open", short: "link", sites: "link", setup: "suitcase", admin: "shield",
-    concept: "map", hmath: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};
+    concept: "map", hmath: "open", mguide: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};
   var EMO = {"🗣️": "chat", "🔁": "refresh", "⚡": "bolt", "📄": "doc", "📦": "box", "📝": "pencil", "✅": "check", "⏳": "hourglass", "📆": "calendar", "🏖️": "sun", "👀": "eye", "🧭": "compass", "✏️": "pencil", "⏰": "alarm", "📣": "megaphone", "🎓": "cap", "📋": "list", "📞": "phone", "🗂️": "lib", "🙋": "doc", "📅": "calendar", "🔗": "link", "📞": "phone", "🏫": "school", "🎨": "palette", "✨": "sparkle", "☁️": "cloud", "💾": "save", "📂": "lib", "❓": "help", "🌱": "sprout", "🧳": "suitcase"};
   Object.keys(T).forEach(function(k){ if(!ICONS[k]) ICONS[k] = T[k]; });
   if(!ICONS.keyboard) ICONS.keyboard = '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/>';
