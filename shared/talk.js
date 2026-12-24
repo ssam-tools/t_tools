@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.13.0 · 쌤비 이야기 (말풍선 한마디)
    쌤비가 한가할 때(수업 중·급한 일·퇴근 도장 안내가 없을 때) 하루 흐름에 맞춰 이야기를 하나씩 전합니다.
-   - 출근: 힘이 되는 말 · 작은 실천 · 오늘은 무슨 날      - 조회 전·종례 전: 아이들에게 해 줄 이야기 [📣 종례 때 전하기]
+   - 출근: 힘이 되는 말 · 작은 실천 · 오늘은 무슨 날      - 조회 전·종례 전: 아이들에게 해 줄 이야기 [📣 조회·종례 때 전하기]
    - 낮: 이달의 학교 일 · 알아 두면 좋은 것 · 쌤 노트 꿀팁 · 교육 소식 · 우리 반·나 기록
    - 퇴근 뒤·주말: 쉬어 가는 말          - 학교 소식(업무판에서 담당 선생님이 보낸 글)은 기간 동안 먼저
    말풍선을 누르면 다음 이야기. 같은 이야기는 3주 안에 되풀이하지 않습니다. 설정 → 쌤비 이야기에서 종류별로 끄고 켭니다.
@@ -221,9 +221,10 @@
   function pool(sl){
     var d = new Date(), mo = d.getMonth() + 1, w = d.getDay(), P = [];
     function add(cat, arr, mk){ if(!isOn(cat)) return; arr.forEach(function(x){ P.push(mk ? mk(x) : it(cat, x)); }); }
-    var kidsMk = function(x){ return it("kids", x, null, {acts: [["bag", "📣 종례 때 전하기"]]}); };
-    var qMk = function(x){ return it("kids", "오늘의 질문: " + x, "q:" + (hash(x) % 1e6), {acts: [["bag", "📣 종례 때 전하기"]]}); };
-    var sMk = function(x){ return it("kids", x, "st:" + (hash(x) % 1e6), {tag: "1분 이야기", acts: [["bag", "📣 종례 때 전하기"]]}); };
+    var BA = sl === "jo" ? [["baghr", "📣 조회 때 전하기"]] : [["bag", "📣 종례 때 전하기"]];   // v2.227.0 조회 전에는 '조회 때 전하기'
+    var kidsMk = function(x){ return it("kids", x, null, {acts: BA}); };
+    var qMk = function(x){ return it("kids", "오늘의 질문: " + x, "q:" + (hash(x) % 1e6), {acts: BA}); };
+    var sMk = function(x){ return it("kids", x, "st:" + (hash(x) % 1e6), {tag: "1분 이야기", acts: BA}); };
     var exam = TT.joy && TT.joy.examNear && TT.joy.examNear();
     if(sl === "rest"){ add("cheer", REST); return P; }
     if(sl === "wkend"){ add("cheer", WKEND); return P; }
@@ -290,6 +291,9 @@
     if(k === "bag"){
       var txt = x.text.replace(/^오늘의 질문:\s*/, "오늘의 질문 — ");
       if(window.TT_TODAY && TT_TODAY.bag) TT_TODAY.bag(txt); else TT.ui.toast("종례 바구니를 쓸 수 없어요.");
+    }else if(k === "baghr"){
+      var tx2 = x.text.replace(/^오늘의 질문:\s*/, "오늘의 질문 — ");
+      if(window.TT_TODAY && TT_TODAY.addBag) TT_TODAY.addBag(tx2, TT_TODAY.hrDay(), "hr"); else TT.ui.toast("조회 전달사항을 쓸 수 없어요.");
     }else if(k === "open" && x.link){ window.open(x.link, "_blank", "noopener"); }
   }
   /* 말풍선 모양: line(굵은 글) · tag(작은 꼬리표) · acts(작은 단추) */

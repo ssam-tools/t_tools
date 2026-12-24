@@ -513,13 +513,28 @@
     var bag = bagIn(H.tasks, false);
     var V1 = view(), h = head("alarm", wdl(V1) + " 종례", V1.rel === "today" ? "학생에게 전할 것" : "");
     h += bagBlock(bag, false);
+    if(V1.rel === "today") h += prepSuggestHTML(bag);
     if(V1.rel === "today") h += cleanHTML();
     h += gdHTML();
     return h;
   }
+  function prepSuggestHTML(bag){                                         // v2.227.0 종례: 다음 수업일 수업별 '챙길 것'을 한 줄 준비물로 묶어 전달사항에 넣기 제안
+    var tf = tmrFirst(), day = ymd(tf.d), my = myData(), items = [];
+    Object.keys(my.pl || {}).sort().forEach(function(k){ if(k.indexOf(day + "|") === 0) (my.pl[k] || []).forEach(function(x){ if(x && !x.d && x.t && items.indexOf(x.t) < 0) items.push(x.t); }); });
+    if(!items.length) return "";
+    var tx = (day === ymd(addDays(dateOf(V0d() || ymd(new Date())), 1)) ? "내일" : mdw(day)) + " 준비물: " + items.join(", ");
+    if(bag.some(function(x){ return x.t === tx; })) return "";
+    return '<div class="stgGrp stgPrepG"><h4>준비물 제안 <small>' + items.length + '</small></h4><p class="stgHint">' + esc(tx) + '</p><div class="stgInl"><button type="button" class="stgBtn p" data-stg="prepbag" data-t="' + esc(tx) + '">종례 전달사항에 넣기</button></div></div>';
+  }
+  function lateHTML(){                                                   // v2.227.0 조회: 어제까지 종례에 못 전한 것을 오늘 조회에도 이어서 전하기
+    var V = view(); if(V.rel !== "today" || !window.TT_TODAY || !TT_TODAY.bagLate) return "";
+    var L = TT_TODAY.bagLate(); if(!L.length) return "";
+    return '<div class="stgGrp stgHrTop stgLateG"><h4>어제 못 전한 것 <small>' + L.length + '</small></h4><ul class="stgList">' + L.slice(0, 3).map(function(x){ return '<li class="stgRow"><span class="tx"><b>' + esc(x.text) + "</b></span></li>"; }).join("") + "</ul>" + (L.length > 3 ? '<p class="stgMore">외 ' + (L.length - 3) + "개</p>" : "")
+      + '<div class="stgInl"><button type="button" class="stgBtn p" data-stg="bglate" title="종례에 못 전한 것을 오늘 조회에도 전하도록 해요">오늘 조회에도 전하기</button></div></div>';
+  }
   function hrTopHTML(H){                                                 // v2.167 조회: 출결 위에 전달사항·걷을 제출물 (작게 · 없으면 한 줄)
     var bag = bagIn(H.tasks, true), due = inboxDue(), h = "";
-    h += '<div class="stgHrTop">' + bagBlock(bag, true, {max: 3}) + "</div>";
+    h += '<div class="stgHrTop">' + bagBlock(bag, true, {max: 3}) + "</div>" + lateHTML();
     h += '<div class="stgGrp stgHrTop' + (due.length ? "" : " one") + '"><h4>걷을 제출물 <small>' + due.length + "</small></h4>" + (due.length ? '<ul class="stgList">' + due.slice(0, 3).map(function(x){ return '<li class="stgRow hot"><a class="tx" href="apps/inbox/"><b>' + esc(x.title) + "</b></a></li>"; }).join("") + "</ul>" + (due.length > 3 ? '<p class="stgMore">외 ' + (due.length - 3) + "개</p>" : "") : '<p class="stgNone">걷을 제출물은 없어요</p>') + "</div>";
     return h;
   }
@@ -933,6 +948,8 @@
     if(k === "bagadd"){ var bhr = (el.getAttribute("data-w") || (curState().b && curState().b.k === "hr" ? "hr" : "end")) === "hr", bw = bhr ? "조회" : "종례";
       if(phoneWanted() && TT.ui && TT.ui.prompt){ TT.ui.prompt(bw + " 때 전할 말", "", bhr ? "예: 체육복 입고 오기" : "예: 내일 준비물 도시락", function(v){ v = String(v || "").trim(); if(v && window.TT_TODAY) TT_TODAY.addBag(v, V0.rel === "today" ? (bhr ? TT_TODAY.hrDay() : TT_TODAY.closeDay()) : td, bhr ? "hr" : "end"); }); return; }
       if(window.TT_FIND) TT_FIND.open(bw + ": " + (V0.rel === "today" ? "" : md(td) + " ")); return; }
+    if(k === "prepbag"){ if(window.TT_TODAY) TT_TODAY.addBag(el.getAttribute("data-t"), TT_TODAY.closeDay(), "end"); return; }
+    if(k === "bglate"){ if(window.TT_TODAY && TT_TODAY.bagLate) TT_TODAY.bagLate().forEach(function(x){ TT_TODAY.bagWhen(x.id, "both"); }); return; }
     if(k === "bgw"){ var bx = S.rows[+el.getAttribute("data-i")]; if(bx && window.TT_TODAY) TT_TODAY.bagWhen(bx.id, el.getAttribute("data-w")); return; }
     if(k === "bgb"){ var by = S.rows[+el.getAttribute("data-i")]; if(by) toBoard([by]); return; }
     if(k === "bgall"){ var bh = el.getAttribute("data-w") === "hr", bl = bagIn(S.rows, bh); if(bl.length) toBoard(bl); return; }

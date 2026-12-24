@@ -251,6 +251,7 @@
     b.style.cssText = "position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;white-space:nowrap;border-radius:999px;background:#2b2b33;color:#fff;font:600 12.5px/1.2 system-ui,'Malgun Gothic',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92;pointer-events:auto";
     if(nar){ b.style.left = "auto"; b.style.right = "96px"; b.style.transform = "none"; b.style.fontSize = "11.5px"; }
     var btn = b.querySelector("button"); btn.style.cssText = "border:0;border-radius:999px;padding:4px 10px;background:#ffd84d;color:#2b2b33;font:inherit;cursor:pointer";
+    if(nar){ btn.style.minHeight = "36px"; btn.style.minWidth = "56px"; btn.style.padding = "6px 14px"; b.style.paddingTop = b.style.paddingBottom = "4px"; }   // v2.227.0 폰에서 손가락으로 누르기 쉽게(22→36px)
     btn.addEventListener("click", end);
     document.body.appendChild(b);
   }

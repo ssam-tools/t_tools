@@ -1052,7 +1052,7 @@
   }
   function bagWhen(id, w){ var d = bagLoad(), it = d.items.filter(function(y){ return y.id === id; })[0]; if(!it) return; if(w === "hr" || w === "both") it.when = w; else delete it.when;
     if(w === "hr") it.date = hrDay(); else if(it.date < closeDay() && !it.done) it.date = closeDay(); bagSave(d); window.dispatchEvent(new Event("tt-home-change")); }
-  window.TT_TODAY = {bagDay: function(d){ return bagLoad().items.filter(function(x){ return !x.done && x.date === d; }).map(function(x){ var w = x.when || "end"; return {kind: "bag", id: x.id, when: w, date: x.date, t: x.text, n: ""}; }); }, bagWhen: bagWhen, hrDay: hrDay, closeDay: closeDay, addBag: addBag, bag: function(t){ addBag(t, closeDay()); }, render: render, menuNow: menuNow, status: status, openStudent: openStudent, brief: brief, home: homeData, act: homeAct, done: homeDone, add: homeAdd};
+  window.TT_TODAY = {bagDay: function(d){ return bagLoad().items.filter(function(x){ return !x.done && x.date === d; }).map(function(x){ var w = x.when || "end"; return {kind: "bag", id: x.id, when: w, date: x.date, t: x.text, n: ""}; }); }, bagWhen: bagWhen, bagLate: function(){ var h = hrDay(); return bagLoad().items.filter(function(x){ return !x.done && x.date < h && x.when !== "hr" && x.when !== "both"; }); }, hrDay: hrDay, closeDay: closeDay, addBag: addBag, bag: function(t){ addBag(t, closeDay()); }, render: render, menuNow: menuNow, status: status, openStudent: openStudent, brief: brief, home: homeData, act: homeAct, done: homeDone, add: homeAdd};
   window.addEventListener("pageshow", render);
   window.addEventListener("tt-mytodo-change", render);
   window.addEventListener("tt-auto-change", render);

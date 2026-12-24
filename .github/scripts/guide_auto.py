@@ -40,8 +40,10 @@ def check():
 PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/", "journal": "apps/journal/", "group": "apps/group/", "mlab": "apps/mlab/#center", "mguide": "apps/mguide/#push.ladder",
       "tardy": "apps/tardy/", "report": "apps/tardy/?tab=report", "stucard": "apps/stucard/", "counsel": "apps/tardy/?tab=counsel",
       "voice": "apps/voice/", "record": "apps/record/", "school": "apps/school/", "lib": "apps/lib/", "settings": "index.html#settings",
+      "lunch": "apps/lunch/", "vote": "apps/short/?tab=assign", "mgen": "apps/mgen/",
       "a-admin": "apps/admin/", "a-setup": "apps/setup/?make"}
-ACT = {"group": "document.getElementById('make').click(); setTimeout(function(){ document.getElementById('save').click(); }, 300)"}   # 그림 찍기 전에 누를 것
+ACT = {"mgen": "(function(){var t=document.querySelector('#types input,#types button,#types label');if(t)t.click();var s=document.getElementById('pgsel');s.value='6';s.dispatchEvent(new Event('change'));})()",
+       "group": "document.getElementById('make').click(); setTimeout(function(){ document.getElementById('save').click(); }, 300)"}   # 그림 찍기 전에 누를 것
 PHONE = {"m-home": "index.html", "m-tardy": "apps/tardy/"}
 
 import datetime
