@@ -117,6 +117,8 @@
   .hmsOpt:not(:disabled):hover{border-color:var(--accent);background:var(--accent-soft)}
   .hmsOpt.ok{background:var(--ok-soft);border-color:var(--ok)}
   .hmsOpt.ng{background:var(--danger-soft);border-color:var(--danger)}
+  .hmsLad{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6;background:#fff}.hmsLad ol{margin:4px 0;padding-left:1.3em}.hmsLad small{display:block;color:var(--sub);font-size:13.5px}
+  .hmsGrit{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.5}
   .hmsHint{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6}
   .hmsSol{background:var(--t-field);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15.5px;line-height:1.75}
   .hmsSol ol{margin:0;padding-left:1.25em}
@@ -452,13 +454,16 @@
       + (c.tr ? '<div class="hmsTry"><span class="k">✏️ 따라 풀기</span>' + c.tr.p + more("t" + i, "풀이 보기", ol(c.tr.s) + '<div class="hmsAns">답: ' + c.tr.ans + "</div>") + "</div>" : "")
       + (c.v && c.v.length ? '<div class="hmsText"><h2>🎬 영상으로 보기</h2>' + vlist(c.v) + "</div>" : "");
   }
+  function gritN(){ var n = 0; Object.keys(S.r || {}).forEach(function(k){ var x = S.r[k]; Object.keys(x.lad || {}).forEach(function(j){ if((x.dr || {})[j] === 1) n++; }); }); return n; }
   function drill(q, i, n){
     var r = rec(cur), g = r.dr[i], oh = open[cur + "h" + i], os = open[cur + "s" + i];
     return '<div class="hmsRow">' + kick("문제 " + (i + 1) + " / " + n) + '<span class="hmsLv">' + ["", "확인", "기본", "응용"][q.lv] + '</span></div><p class="hmsP">' + q.p + "</p>"
       + '<input type="text" data-hms-my="' + i + '" value="' + esc((r.my || {})[i] || "") + '" placeholder="종이에 풀고 답을 적어 두세요" maxlength="120" aria-label="내 답">'
-      + '<div class="hmsRow"><button class="hmsB" data-hms-d="h,' + i + '" aria-pressed="' + !!oh + '">💡 힌트</button><button class="hmsB" data-hms-d="s,' + i + '" aria-pressed="' + !!os + '">답 맞춰 보기</button></div>'
+      + '<div class="hmsRow"><button class="hmsB" data-hms-d="h,' + i + '" aria-pressed="' + !!oh + '">💡 힌트</button><button class="hmsB" data-hms-d="l,' + i + '" aria-pressed="' + !!open[cur + "l" + i] + '">🪜 막혔어요</button><button class="hmsB" data-hms-d="s,' + i + '" aria-pressed="' + !!os + '">답 맞춰 보기</button></div>'
       + (open[cur + "n" + i] && !os ? '<div class="hmsFix"><b>한 줄이라도 먼저 적어 보면 훨씬 오래 남아요.</b><div class="hmsRow">' + (oh ? "" : '<button class="hmsB" data-hms-d="h,' + i + '">💡 힌트부터 볼래요</button>') + '<button class="hmsB" data-hms-d="s,' + i + ',1">종이에 풀었어요, 답 볼래요</button></div></div>' : "")
+      + (open[cur + "l" + i] && !os ? '<div class="hmsLad"><b>🪜 막혔을 때는 한 칸씩 올라가 봐요</b><ol><li>문제를 내 말로 소리 내어 다시 말해 보기</li><li>아는 것과 구하는 것을 적기</li><li>그림이나 표로 옮겨 보기</li><li>더 쉬운 숫자로 먼저 해 보기</li><li>답에서 거꾸로 생각해 보기</li><li>그래도 막히면 💡 힌트를 한 칸만 보기</li></ol><small>막혀서 멈춘 건 틀린 게 아니에요. 그래도 안 풀리면 아래 🙋 질문을 남겨요.</small></div>' : "")
       + (oh ? '<div class="hmsHint">' + q.h + "</div>" : "")
+      + (g === 1 && (r.lad || {})[i] ? '<div class="hmsGrit">🌱 <b>막혔지만 끝까지 풀었어요!</b> 이런 문제가 지금까지 ' + gritN() + "개예요.</div>" : "")
       + (os ? '<div class="hmsSol">' + ol(q.s) + '<div class="hmsAns">답: ' + q.ans + '</div></div><div class="hmsRow"><b>내 답은?</b><button class="hmsB" data-hms-d="g1,' + i + '" aria-pressed="' + (g === 1) + '">⭕ 맞았어요</button><button class="hmsB" data-hms-d="g2,' + i + '" aria-pressed="' + (g === 2) + '">🔁 다시 풀래요</button></div>' + (g === 2 ? fixBox("dr", i) : "") : "");
   }
   function ask(t){
@@ -474,6 +479,7 @@
     return kick("마침") + "<h1>" + (ok ? "✅ ‘" + esc(x.t.name) + "’ 완성!" : "거의 다 왔어요") + "</h1>"
       + bub(ok ? "이 단원의 기본을 익혔어요. 3일, 7일, 21일 뒤에 첫 장에서 ‘다시 보기’로 알려 줄게요." : c.chkOk === d.check.length && !c.card ? "확인을 다 맞혔어요! 이미 아는 내용이니 개념은 건너뛰고 문제 6개만 풀면 완성이에요." : "문제 6개 이상 ⭕, 확인 2개 이상 맞히면 완성이에요. 번호를 누르면 그 문제로 가요.")
       + (fk.length > 7 && c.dr + c.chkOk > f1 ? '<div class="hmsDue"><p>📈 처음 풀었을 때는 <b>' + f1 + "개</b>, 지금은 <b>" + (c.dr + c.chkOk) + "개</b>를 풀 수 있어요. 다시 푼 만큼 늘었어요.</p></div>" : "")
+      + (gritN() ? '<div class="hmsGrit">🌱 막혔다가 끝까지 풀어낸 문제 <b>' + gritN() + "개</b> — 포기하지 않은 만큼 실력이 늘어요.</div>" : "")
       + "<b>문제 ⭕ " + c.dr + " / " + d.drill.length + "</b>" + dots("dr", d.drill, function(i){ return r.dr[i] === 1 ? "ok" : r.dr[i] === 2 ? "ng" : ""; })
       + "<b>확인 " + c.chkOk + " / " + d.check.length + "</b>" + dots("chk", d.check, function(i){ return r.chk[i] == null ? "" : r.chk[i] === d.check[i].ok ? "ok" : "ng"; })
       + (weak.length ? '<div class="hmsFix"><b>🔧 한 번 더 보면 좋은 개념</b><div class="hmsRow">' + weak.sort().map(function(v){ return '<button class="hmsB" data-hms-x="' + v + '">📖 ' + d.learn[v].t + "</button>"; }).join("") + "</div></div>" : "")
@@ -560,6 +566,7 @@
     if(D.hmsD){
       var q = D.hmsD.split(","), n = q[1], rr = rec(cur);
       if(q[0] === "s" && !q[2] && !open[cur + "s" + n] && !(rr.my || {})[n] && rr.dr[n] == null) open[cur + "n" + n] = true;   /* 아무것도 안 적었으면 한 번 권하고, 그래도 원하면 보여 줌 */
+      else if(q[0] === "l"){ open[cur + "l" + n] = !open[cur + "l" + n]; if(open[cur + "l" + n]){ rr.lad = rr.lad || {}; rr.lad[n] = 1; save(); } }
       else if(q[0] === "h" || q[0] === "s") open[cur + q[0] + n] = !open[cur + q[0] + n];
       else { var was = rr.dr[n]; rr.dr[n] = +q[0].charAt(1); setWrong(cur, "dr", +n, rr.dr[n] === 1); first("dr", n, rr.dr[n] === 1); if(was == null) tick("new"); save(); }
       draw();
