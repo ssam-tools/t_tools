@@ -63,6 +63,10 @@
   .mgdUse{display:flex;gap:4px;flex-wrap:wrap;padding:2px 2px 6px}
   .mgdUse button{font:inherit;font-size:12.5px;font-weight:800;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink)}
   .mgdUse button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .mgdTools{display:flex;gap:6px;flex-wrap:wrap}
+  .mgdTools a,.mgdTools button{font:inherit;font-size:13.5px;font-weight:800;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink);text-decoration:none}
+  #mgdPrint{display:none}
+  @media print{ body>*:not(#mgdPrint){display:none!important} #mgdPrint{display:block!important;color:#000;padding:10mm;font-family:inherit} #mgdPrint h1{font-size:34px;margin:0 0 8mm} #mgdPrint ol{font-size:28px;line-height:1.7;font-weight:700;padding-left:1.3em} #mgdPrint h2{font-size:18px;margin:8mm 0 2mm} #mgdPrint ul{font-size:16px;line-height:1.7} #mgdPrint .src{font-size:11px;color:#555;margin-top:8mm} }
   .mgdIntro{font-size:14.5px;line-height:1.7}
   /* 칠판에 크게 */
   #mgdBigV{position:fixed;inset:0;z-index:400;background:#fff;display:none;flex-direction:column;padding:2.4vh 4vw;gap:1.6vh}
@@ -151,13 +155,28 @@
     if(c.out) html += '<div class="mgdBox"><h3>📄 산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
     if(c.note) html += '<div class="mgdBox warn wide"><h3>⚠️ 조심할 점</h3>' + esc(c.note) + "</div>";
     if(c.why) html += '<div class="mgdBox why wide"><h3>📚 근거</h3>' + esc(c.why) + "</div>";
-    v.innerHTML = html + "</div>";
+    var tools = '<button type="button" id="mgdPrintGo">🖨 이 카드 인쇄</button>';
+    if(c.sheets) tools += c.sheets.map(function(x){ return '<a href="sheets.html?s=' + x[0] + '" target="_blank" rel="noopener">🖨 학생 활동지 · ' + esc(x[1]) + "</a>"; }).join("");
+    if(c.lvl) tools += '<a href="sheets.html?s=report&t=' + c.id + '" target="_blank" rel="noopener">🖨 탐구 보고서 양식</a>';
+    v.innerHTML = html + '</div><div class="mgdTools">' + tools + "</div>";
     v.scrollTop = 0;
+    $("mgdPrintGo").addEventListener("click", function(){ printCard(c); });
     var b = $("mgdBigGo"); if(b) b.addEventListener("click", function(){ openBig(c); });
   }
   function openBig(c){
     $("mgdBigV").innerHTML = '<div class="top"><h1>' + esc(c.t) + '</h1><button type="button" class="x" id="mgdBigX">닫기 (Esc)</button></div>' + ul("ol", c.steps);
     $("mgdBigV").className = "on"; $("mgdBigX").addEventListener("click", closeBig);
+  }
+  function printCard(c){
+    var h = "<h1>" + esc(c.t) + "</h1>";
+    if(c.steps && c.steps.length) h += ul("ol", c.steps);
+    if(c.words && c.words.length) h += "<h2>이렇게 말해 보세요</h2>" + ul("ul", c.words);
+    if(!(c.steps && c.steps.length) && c.core) h += "<h2>핵심 아이디어</h2><p>" + esc(c.core) + "</p>";
+    if(c.acts && c.acts.length) h += "<h2>해 볼 활동</h2>" + ul("ul", c.acts);
+    h += '<div class="src">쌤 노트 · 수학 지도 길잡이</div>';
+    var d = document.createElement("div"); d.id = "mgdPrint"; d.innerHTML = h; document.body.appendChild(d);
+    var done = function(){ if(d.parentNode) d.parentNode.removeChild(d); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done); window.print(); setTimeout(done, 1500);
   }
   function closeBig(){ $("mgdBigV").className = ""; }
   function go(){
