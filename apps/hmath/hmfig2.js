@@ -283,5 +283,6 @@
 
   var add = {idn: idn, remf: remf, facp: facp, syn: syn, flow: flow, cdiff: cdiff, ispin: ispin, para: para, lineq: lineq, rng: rng, qineq: qineq, numl: numl, absd: absd, pair: pair, dice: dice, divs: divs, lineup: lineup, combo: combo, mxpos: mxpos, mxmul: mxmul};
   Object.keys(add).forEach(function(k){ F[k] = add[k]; });
+  F.kit = {on: on, msg: msg, again: again, row: row, chip: chip, sup: sup, mi: mi, sg: sg, par: par, C: {INK: INK, OR: OR, GR: GR, RD: RD, BL: BL, YE: YE}};   /* hmfig3.js 에서 함께 씀 */
   F.hook = {cube: function(){ return F.cubeSvg(26, ""); }, remf: function(){ return remfSvg(2); }, cdiff: function(){ return cdiffSvg(16, true); }, ispin: function(){ return ispinSvg(1); }, para: function(){ return paraSvg(0); }, qineq: function(){ return qiSvg(0, "<"); }, pair: function(){ return pairSvg(); }, lineup: peopleSvg, mx: mxHook};
 })();
