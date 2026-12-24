@@ -24,7 +24,11 @@
   html[data-stu="hmath"] body{font-family:var(--stu-font)}
   body{height:auto!important;min-height:100dvh;overflow:auto!important}
   main{padding:12px!important;overflow:visible!important}
-  .hmsWrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  html{scrollbar-gutter:stable}
+  .hmsExit{display:flex;gap:8px}.hmsExit[hidden]{display:none}
+  .hmsExit a{font-size:14.5px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;white-space:nowrap}
+  .hmsExit a:hover{border-color:var(--accent)}
+  .hmsWrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
   .hmsTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--sub);font-weight:700}
   .hmsPrev{display:inline-block;font-size:12px;font-weight:800;background:#fff3e0;color:#a34f00;border:1px solid #ffd59e;border-radius:999px;padding:2px 10px}
   .hmsTree{border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -36,9 +40,10 @@
   .hmsTree button[aria-current=true]{background:var(--accent);color:#fff;font-weight:800}
   .hmsTree button:disabled{color:var(--t-faint);cursor:default}
   /* 네 칸 길 */
-  .hmsBar{display:grid;grid-template-columns:2fr 5fr 8fr 3fr;gap:6px}
-  .hmsBar button{font:inherit;font-size:12.5px;font-weight:800;border:0;background:none;padding:0;cursor:pointer;color:var(--sub);text-align:left;min-width:44px;white-space:nowrap}
+  .hmsBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .hmsBar button{font:inherit;font-size:12.5px;font-weight:800;border:0;background:none;padding:0;cursor:pointer;color:var(--sub);text-align:left;min-width:0;white-space:nowrap}
   .hmsBar .tr{display:block;height:10px;border-radius:9px;background:var(--t-chip);overflow:hidden;margin-bottom:4px}
+  .hmsBar small{font-size:12px;font-weight:700;margin-left:5px}
   .hmsBar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .35s}
   .hmsBar button[aria-current=true]{color:var(--accent)}
   /* 한 장 */
@@ -131,7 +136,7 @@
   @media (max-width:600px){
     .hmsHero{grid-template-columns:1fr;gap:6px;text-align:center}.hmsHero svg{max-width:210px;order:-1}
     .hmsStops{grid-template-columns:1fr 1fr}.hmsPage{padding:14px 13px 8px}
-    .hmsBar{grid-template-columns:repeat(4,1fr)}
+    .hmsBar small{display:block;margin:0}
     header .lead{display:none!important}
   }
 </style>
@@ -139,9 +144,10 @@
 <body>
 <header>
   <div>
-    <a class="back" id="back" href="./" hidden>← 고1 수학 노트</a>
     <h1>📐 고1 수학 미리 보기 <span class="lead" style="display:inline">공통수학1·2 · 기본 개념과 기본 문제 · 스스로 공부</span></h1>
   </div>
+  <!-- 이름을 back 으로 쓰지 않음: 새 화면(v2.css)이 a.back 을 숨겨서 나가는 길이 사라졌던 일(v2.219.0) -->
+  <div class="hmsExit" id="exit" hidden><a href="../../">🏠 쌤 노트</a><a href="./">✕ 닫기</a></div>
 </header>
 <main class="panel">
   <div class="hmsWrap" id="view"></div>
@@ -204,8 +210,8 @@
         return '<button data-hms-k="' + k + '"' + (x.ok ? "" : " disabled") + ' aria-current="' + (k === cur) + '">' + esc(t.name) + (x.ok ? (mastered(k) ? " ✅" : "") : " · 준비 중") + "</button>"; }).join("") + "</div>"; }).join(""); }).join("") + "</div></details>";
   }
   function bar(d, c, sec){
-    return '<div class="hmsBar">' + [["pre", "워밍업", c.pre, d.pre.length], ["card", "개념", c.card, d.learn.length], ["dr", "문제", c.dr, d.drill.length], ["chk", "확인", c.chkOk, d.check.length]].map(function(b){
-      return '<button data-hms-go="' + b[0] + '" aria-current="' + (sec === b[0] || (sec === "ask" && b[0] === "card")) + '"><span class="tr"><i style="width:' + Math.round(b[2] / b[3] * 100) + '%"></i></span>' + b[1] + " " + b[2] + "/" + b[3] + "</button>"; }).join("") + "</div>";
+    return '<div class="hmsBar">' + [["home", "시작", 1, 1], ["pre", "워밍업", c.pre, d.pre.length], ["card", "개념", c.card, d.learn.length], ["dr", "문제", c.dr, d.drill.length], ["chk", "확인", c.chkOk, d.check.length]].map(function(b){
+      return '<button data-hms-go="' + b[0] + '" aria-current="' + (sec === b[0] || (sec === "ask" && b[0] === "card")) + '"><span class="tr"><i style="width:' + Math.round(b[2] / b[3] * 100) + '%"></i></span>' + b[1] + "<small>" + (b[0] === "home" ? "&nbsp;" : b[2] + "/" + b[3]) + "</small></button>"; }).join("") + "</div>";
   }
   function home(x, d, c){
     var st = [["pre", "👟", "워밍업", c.pre, d.pre.length], ["card", "🧩", "개념", c.card, d.learn.length], ["dr", "✏️", "문제", c.dr, d.drill.length], ["chk", "🏁", "확인", c.chkOk, d.check.length]], begun = c.pre + c.card + c.dr + c.chk > 0;
@@ -228,7 +234,7 @@
       + (c.key ? '<ul class="hmsKey">' + c.key.map(function(k){ return "<li>" + k + "</li>"; }).join("") + "</ul>" : "")
       + '<div class="hmsText"><h2>📖 개념 읽기</h2><ul>' + c.b.map(function(b){ return "<li>" + b + "</li>"; }).join("") + "</ul></div>"
       + (c.tr ? '<div class="hmsTry"><span class="k">✏️ 따라 풀기</span>' + c.tr.p + more("t" + i, "풀이 보기", ol(c.tr.s) + '<div class="hmsAns">답: ' + c.tr.ans + "</div>") + "</div>" : "")
-      + (c.v && c.v.length ? more("v" + i, "🎬 영상으로 보기 " + c.v.length + "개", vlist(c.v)) : "");
+      + (c.v && c.v.length ? '<div class="hmsText"><h2>🎬 영상으로 보기</h2>' + vlist(c.v) + "</div>" : "");
   }
   function drill(q, i, n){
     var r = rec(cur), g = r.dr[i], oh = open[cur + "h" + i], os = open[cur + "s" + i];
@@ -250,8 +256,8 @@
       + bub(ok ? "고등학교 첫 단원의 기본을 익혔어요. 며칠 뒤에 확인 문제를 다시 풀어 보면 더 오래 남아요." : "문제 6개 이상 ⭕, 확인 2개 이상 맞히면 완성이에요. 번호를 누르면 그 문제로 가요.")
       + "<b>문제 ⭕ " + c.dr + " / " + d.drill.length + "</b>" + dots("dr", d.drill, function(i){ return r.dr[i] === 1 ? "ok" : r.dr[i] === 2 ? "ng" : ""; })
       + "<b>확인 " + c.chkOk + " / " + d.check.length + "</b>" + dots("chk", d.check, function(i){ return r.chk[i] == null ? "" : r.chk[i] === d.check[i].ok ? "ok" : "ng"; })
-      + more("ve", "🎬 길게 듣고 싶다면", vlist(d.vid) + (d.find ? '<div class="hmsVid"><a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(d.find) + '" target="_blank" rel="noopener noreferrer"><span>유튜브에서 더 찾기</span><small>검색어: ' + esc(d.find) + "</small></a></div>" : "")
-        + '<p class="hmsNote" style="margin-top:8px">영상은 EBS 공식 유튜브 채널(EBSi · EBSMath · EBS Learning)의 공개 영상이에요. 예전 교육과정 때 만든 영상도 있어서 단원 이름이 교과서와 다를 수 있어요.</p>');
+      + '<div class="hmsText"><h2>🎬 길게 듣고 싶다면</h2>' + (vlist(d.vid) + (d.find ? '<div class="hmsVid"><a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(d.find) + '" target="_blank" rel="noopener noreferrer"><span>유튜브에서 더 찾기</span><small>검색어: ' + esc(d.find) + "</small></a></div>" : "")
+        + '<p class="hmsNote" style="margin-top:8px">영상은 EBS 공식 유튜브 채널(EBSi · EBSMath · EBS Learning)의 공개 영상이에요. 예전 교육과정 때 만든 영상도 있어서 단원 이름이 교과서와 다를 수 있어요.</p>') + "</div>";
   }
   function draw(top){
     var x = item(cur), el = $("view");
@@ -261,7 +267,7 @@
     r.at = at; S.last = cur; save();
     if(location.hash.slice(1) !== cur) history.replaceState(null, "", location.search + "#" + cur);
     var c = cnt(d, r), body = sec === "home" ? home(x, d, c) : sec === "card" ? card(d.learn[i], i, d.learn.length) : sec === "ask" ? ask(x.t) : sec === "dr" ? drill(d.drill[i], i, d.drill.length) : sec === "end" ? end(x, d, c) : mc(sec, i, (sec === "pre" ? d.pre : d.check)[i]);
-    el.innerHTML = (d.open ? "" : '<div><span class="hmsPrev">선생님 미리 보기 · 학생에겐 아직 닫힘</span></div>') + (sec === "home" ? "" : bar(d, c, sec))
+    el.innerHTML = (d.open ? "" : '<div><span class="hmsPrev">선생님 미리 보기 · 학생에겐 아직 닫힘</span></div>') + bar(d, c, sec)
       + '<section class="hmsPage">' + body + (sec === "home" ? "" : '<div class="hmsNav" style="margin-top:auto"><button class="hmsB" data-hms-n="-1">이전</button>' + (sec === "end" ? '<button class="hmsGo" data-hms-n="home">처음으로</button>' : '<button class="hmsGo" data-hms-n="1">다음</button>') + "</div>") + "</section>" + (sec === "home" || sec === "end" ? tree() : "");
     el.querySelectorAll("[data-hms-f]").forEach(function(f){ HMFIG[f.dataset.hmsF](f); });
     if(top) window.scrollTo(0, 0);
@@ -290,7 +296,7 @@
   document.addEventListener("input", function(e){
     if(e.target.dataset && e.target.dataset.hmsMy != null){ var r = rec(cur), k = e.target.dataset.hmsMy; r.my = r.my || {}; var v = e.target.value.trim(); if(v) r.my[k] = v.slice(0, 120); else delete r.my[k]; save(); }
   });
-  if(PREVIEW) $("back").hidden = false;   /* 교사용 노트로 가는 길은 선생님 미리 보기에서만 */
+  if(PREVIEW) $("exit").hidden = false;   /* 쌤 노트·교사용 노트로 나가는 길은 선생님 미리 보기에서만 */
   draw();
 })();
 </script>
