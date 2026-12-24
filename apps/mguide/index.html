@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com">
+<!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
+<link rel="preload" as="script" href="../../shared/early.js">
+<link rel="preload" as="script" href="../../shared/tt.js">
+<link rel="preload" as="script" href="data.js">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>수학 지도 길잡이 · 쌤 노트</title>
+<!--
+  📖 수학 지도 길잡이 (교사용) — 상황을 고르면 바로 쓸 말·활동·근거가 한 화면에 나옵니다. PLAN_수학지도길잡이.md
+  · 자료: apps/mguide/data.js (1단계: 🔥 끝까지 풀게 하고 싶어요 8장 · 🤷 수학 왜 해요? 6장)
+  · 사다리·3-2-1처럼 학생에게 보여 줄 단계(steps)는 🖥️ 칠판에 크게 띄움
+  · 저장 "tt_mguide_v1" = 마지막으로 본 카드만(이 기기에만). 학생 정보·상담 내용은 저장하지 않습니다.
+  · 이름 겹침 방지: 이 화면의 클래스·id 는 mgd 접두
+  jidangmath가 Claude와 함께 제작
+-->
+<style>
+  header{align-items:center}
+  .bar{flex-wrap:wrap;gap:6px;align-items:center}
+  main{display:flex;flex-direction:column;gap:8px;padding:10px!important;min-height:0}
+  .mgdChips{display:flex;gap:6px;flex-wrap:wrap}
+  .mgdChips button{font:inherit;font-size:15px;font-weight:800;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;cursor:pointer;color:var(--ink)}
+  .mgdChips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mgdAsk{font-size:13.5px;color:var(--sub)}
+  .mgdBody{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr);gap:10px}
+  .mgdList{display:flex;flex-direction:column;gap:5px;min-height:0;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+  .mgdList button{font:inherit;text-align:left;border:1.5px solid transparent;background:none;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--ink);line-height:1.35}
+  .mgdList button b{display:block;font-size:14.5px}
+  .mgdList button small{display:block;font-size:12.5px;color:var(--sub);margin-top:1px}
+  .mgdList button:hover{background:var(--accent-soft)}
+  .mgdList button[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
+  .mgdView{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+  .mgdTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mgdTop h1{margin:0;font-size:clamp(20px,2.2vw,28px)}
+  .mgdTop .sp{flex:1}
+  .mgdSay{font-size:14px;font-weight:700;color:#7a5200;background:#fff6d6;border:1px solid #f0dc9a;border-radius:999px;padding:3px 12px}
+  .mgdSum{font-size:clamp(15px,1.4vw,18px);font-weight:700;line-height:1.5;background:linear-gradient(90deg,#eef4fb,#fff);border:1px solid #cfe0f3;border-radius:12px;padding:9px 13px}
+  .mgdGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mgdBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;display:flex;flex-direction:column;gap:6px}
+  .mgdBox h3{margin:0;font-size:14.5px;display:flex;align-items:center;gap:6px}
+  .mgdBox ul,.mgdBox ol{margin:0;padding-left:1.15em;font-size:14.5px;line-height:1.6}
+  .mgdBox li{margin:0 0 .3em}
+  .mgdBox.say{background:#fffbea;border-color:#f0dc9a}
+  .mgdBox.say li{font-weight:700}
+  .mgdBox.why{background:#f2f8f3;border-color:#cfe6d6;font-size:13.5px;line-height:1.55}
+  .mgdBox.warn{background:#fff6f3;border-color:#f1cbc0;font-size:13.5px;line-height:1.55;color:#7a2a1e}
+  .mgdBox.wide{grid-column:1 / -1}
+  .mgdBig{font:inherit;font-size:13.5px;font-weight:800;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer;margin-left:auto}
+  .mgdIntro{font-size:14.5px;line-height:1.7}
+  /* 칠판에 크게 */
+  #mgdBigV{position:fixed;inset:0;z-index:400;background:#fff;display:none;flex-direction:column;padding:2.4vh 4vw;gap:1.6vh}
+  #mgdBigV.on{display:flex}
+  #mgdBigV .top{display:flex;align-items:center;gap:12px}
+  #mgdBigV h1{margin:0;font-size:clamp(30px,4vw,58px);color:var(--accent)}
+  #mgdBigV .x{margin-left:auto;font:inherit;font-size:18px;font-weight:800;border:2px solid #222;border-radius:12px;background:#fff;padding:5px 14px;cursor:pointer}
+  #mgdBigV ol{flex:1;min-height:0;overflow:auto;margin:0;padding-left:1.3em;font-size:clamp(22px,3vw,46px);line-height:1.6;font-weight:700}
+  #mgdBigV ol li{margin:0 0 .35em}
+  #mgdBigV ol li::marker{color:var(--accent);font-weight:800}
+  @media (max-width:900px){
+    body{height:auto!important;min-height:100dvh;overflow:auto!important}
+    .mgdBody{grid-template-columns:1fr}
+    .mgdList{max-height:none;flex-direction:row;flex-wrap:wrap}
+    .mgdList button small{display:none}
+    .mgdList button{border-color:var(--line);padding:6px 11px}
+    .mgdGrid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../../">← 쌤 노트</a>
+    <h1>📖 수학 지도 길잡이 <span class="lead" style="display:inline">교사용 · 상황을 고르면 쓸 말과 활동이 바로 나와요</span></h1>
+  </div>
+  <div class="bar">
+    <a class="btn" href="../concept/">🗺️ 개념지도</a>
+    <a class="btn" href="../play/">🎮 수학 놀이터</a>
+    <a class="btn" href="../mlab/">🧪 수학 실험실</a>
+  </div>
+</header>
+<main class="panel">
+  <div class="mgdChips" id="mgdChips" role="group" aria-label="상황"></div>
+  <div class="mgdAsk" id="mgdAsk"></div>
+  <div class="mgdBody">
+    <nav class="mgdList" id="mgdList" aria-label="카드"></nav>
+    <section class="mgdView" id="mgdView"></section>
+  </div>
+</main>
+<footer>
+  <span>카드를 고르면 → 💬 쓸 말 · 🎯 해 볼 활동 · 📚 근거 (학생에게 보여 줄 단계는 🖥️ 칠판에 크게)</span>
+  <span class="priv">🔒 학생 정보·상담 내용은 저장하지 않아요 · 근거는 연구 이름과 연도까지만 적은 초안이에요</span>
+</footer>
+<div id="mgdBigV" aria-label="칠판에 크게"></div>
+<script src="../../shared/tt.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var KEY = "tt_mguide_v1", G = window.MGUIDE, $ = function(id){ return document.getElementById(id); };
+  var S = (function(){ try{ return JSON.parse(localStorage.getItem(KEY) || "null") || {}; }catch(e){ return {}; } })();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  function chipOf(id){ for(var i = 0; i < G.chips.length; i++) if(G.chips[i].id === id) return G.chips[i]; return null; }
+  function cardOf(ch, id){ for(var i = 0; i < ch.cards.length; i++) if(ch.cards[i].id === id) return ch.cards[i]; return null; }
+  var h = location.hash.slice(1).split("."), chip = chipOf(h[0]) || chipOf(S.chip) || G.chips[0];
+  var cid = (h[1] && cardOf(chip, h[1])) ? h[1] : ((S.card && S.chip === chip.id && cardOf(chip, S.card)) ? S.card : (chip.intro ? "" : chip.cards[0].id));
+
+  function drawChips(){
+    $("mgdChips").innerHTML = G.chips.map(function(c){ return '<button type="button" data-mgd-chip="' + c.id + '" aria-pressed="' + (c.id === chip.id) + '">' + c.icon + " " + esc(c.name) + "</button>"; }).join("");
+    $("mgdAsk").textContent = chip.ask;
+  }
+  function drawList(){
+    var html = chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>고르는 순서</small></button>' : "";
+    html += chip.cards.map(function(c){ return '<button type="button" data-mgd-card="' + c.id + '" aria-current="' + (c.id === cid) + '"><b>' + esc(c.t) + "</b><small>" + esc(c.sum) + "</small></button>"; }).join("");
+    $("mgdList").innerHTML = html;
+  }
+  function ul(tag, a){ return "<" + tag + ">" + a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</" + tag + ">"; }
+  function drawView(){
+    var v = $("mgdView");
+    if(cid === ""){ v.innerHTML = '<div class="mgdTop"><h1>📌 먼저 알아 둘 것</h1></div><div class="mgdBox mgdIntro">' + esc(chip.intro) + '</div><div class="mgdAsk">왼쪽에서 학생이 하는 말과 가장 비슷한 카드를 골라 보세요.</div>'; return; }
+    var c = cardOf(chip, cid);
+    var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">학생 말: ' + esc(c.say) + "</span></div>";
+    html += '<div class="mgdSum">' + esc(c.sum) + "</div><div class=\"mgdGrid\">";
+    if(c.words && c.words.length) html += '<div class="mgdBox say"><h3>💬 이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
+    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>🪜 학생에게 보여 줄 단계<button type="button" class="mgdBig" id="mgdBigGo">🖥️ 칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
+    if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3>🎯 해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
+    if(c.note) html += '<div class="mgdBox warn wide"><h3>⚠️ 조심할 점</h3>' + esc(c.note) + "</div>";
+    if(c.why) html += '<div class="mgdBox why wide"><h3>📚 근거</h3>' + esc(c.why) + "</div>";
+    v.innerHTML = html + "</div>";
+    v.scrollTop = 0;
+    var b = $("mgdBigGo"); if(b) b.addEventListener("click", function(){ openBig(c); });
+  }
+  function openBig(c){
+    $("mgdBigV").innerHTML = '<div class="top"><h1>' + esc(c.t) + '</h1><button type="button" class="x" id="mgdBigX">닫기 (Esc)</button></div>' + ul("ol", c.steps);
+    $("mgdBigV").className = "on"; $("mgdBigX").addEventListener("click", closeBig);
+  }
+  function closeBig(){ $("mgdBigV").className = ""; }
+  function go(){
+    S.chip = chip.id; S.card = cid; save();
+    try{ history.replaceState(null, "", "#" + chip.id + (cid ? "." + cid : "")); }catch(e){}
+    drawChips(); drawList(); drawView();
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("[data-mgd-chip],[data-mgd-card]") : null; if(!t) return;
+    if(t.hasAttribute("data-mgd-chip")){ chip = chipOf(t.getAttribute("data-mgd-chip")); cid = chip.intro ? "" : chip.cards[0].id; }
+    else cid = t.getAttribute("data-mgd-card");
+    go();
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeBig(); });
+  go();
+})();
+</script>
+</body>
+</html>
