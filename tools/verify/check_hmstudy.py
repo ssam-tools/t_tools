@@ -35,9 +35,30 @@ def mxtrue():                         # 행렬 성질 네 가지를 작은 행�
     T = [lambda A, B: A*B == B*A, lambda A, B: (A+B)**2 == A**2+2*A*B+B**2, lambda A, B: A*B != O or A == O or B == O, lambda A, B: A+B == B+A]
     return pick([all(t(A, B) for A in M for B in M) for t in T])
 _r = sp.Symbol('r', real=True)
+# ── 공통수학2: 도형의 방정식 · 집합과 명제 · 함수 ──
+def eq(e):                            # 방정식 e = 0 (상수배는 같은 것으로)
+    e = sp.numer(sp.together(sp.sympify(e))); return sp.Tuple(sp.Symbol('EQ'), sp.Poly(sp.expand(e), x, y).monic().as_expr())
+def dist(p, q): return sp.sqrt(sp.expand((p[0]-q[0])**2 + (p[1]-q[1])**2))
+def inr(p, q, m, n): return tuple(sp.sympify(u) + (sp.sympify(v)-u)*sp.Rational(m, m+n) for u, v in zip(p, q))   # p에서 전체의 m/(m+n)만큼 간 점
+def thru(p, m):                       # 점 p, 기울기 m → y = (x의 식)
+    return sp.solve(y - p[1] - m*(x - p[0]), y)[0]
+def foot(p, e):                       # 수선의 발: 직선 e = 0 위에서 p와 가장 가까운 점
+    A, B = sp.diff(e, x), sp.diff(e, y); s = sp.solve([e, B*(x-p[0]) - A*(y-p[1])], [x, y]); return s[x], s[y]
+def pl(p, e): return dist(p, foot(p, e))
+def circ(e):                          # 원 e = 0 → (중심, 반지름)
+    g = sp.solve([sp.diff(e, x), sp.diff(e, y)], [x, y]); return (g[x], g[y]), sp.sqrt(-e.subs(g))
+def tan(e, p):                        # 곡선 e = 0 위의 점 p에서의 접선
+    assert e.subs({x: p[0], y: p[1]}) == 0; return eq(sum(sp.diff(e, v).subs({x: p[0], y: p[1]})*(v-q) for v, q in zip((x, y), p)))
+def mv(e, m, n): return eq(sp.sympify(e).subs({x: x-m, y: y-n}, simultaneous=True))
+def rf(e, u, v): return eq(sp.sympify(e).subs({x: u, y: v}, simultaneous=True))
+def inv(f): return sp.solve(sp.sympify(f).subs(x, y) - x, y)[0]
+def pset(S): L = list(S); return [frozenset(c) for n in range(len(L)+1) for c in itertools.combinations(L, n)]
+def tf(v): return '#참' if v else '#거짓'
+def nz(f):                            # 값이 없는 x (분모가 0)
+    return sp.solve(sp.denom(sp.together(f)), x)[0]
 NS = {'x': x, 'y': y, 'a': a, 'b': b, 'c': c, 'k': k, 'i': sp.I, 'nPr': sp.ff}
-for _n in 'expand cancel quo rem factor Rational sqrt I simplify solve diff discriminant interpolate factorint divisors factorial binomial Matrix zeros Abs'.split(): NS[_n] = getattr(sp, _n)
-for _f in (und, root, rroot, ineq, mnx, sysol, pick, mxtrue, itertools.product, itertools.permutations, itertools.combinations): NS[_f.__name__] = _f
+for _n in 'expand cancel quo rem factor Rational sqrt I simplify solve diff discriminant interpolate factorint divisors factorial binomial Matrix zeros Abs Interval FiniteSet limit oo'.split(): NS[_n] = getattr(sp, _n)
+for _f in (eq, dist, inr, thru, foot, pl, circ, tan, mv, rf, inv, pset, tf, nz, und, root, rroot, ineq, mnx, sysol, pick, mxtrue, itertools.product, itertools.permutations, itertools.combinations): NS[_f.__name__] = _f
 PY = dict(NS)                         # z·ck 를 계산할 때의 이름
 
 def txt(h):
@@ -54,6 +75,9 @@ def val(s): return parse_expr(txt(s), local_dict=NS, transformations=TR)
 
 def rng(s):                           # "-1 < x <= 3 or x > 5" → 집합
     out = sp.S.EmptySet
+    if s.strip() == '모든 실수': return sp.S.Reals
+    m = re.fullmatch(r'\s*[xy]\s*≠\s*(.+?)(?:\s*인 모든 실수)?\s*', s)
+    if m: return sp.S.Reals - sp.FiniteSet(val(m[1]))
     for part in re.split(r'\s*(?:또는|or)\s*', s):
         q = re.split(r'(<=|>=|<|>)', part); t = sp.S.Reals
         for u, op, v in zip(q[0::2], q[1::2], q[2::2]):
@@ -67,25 +91,29 @@ def rng(s):                           # "-1 < x <= 3 or x > 5" → 집합
 
 def shown(s):                         # 화면 글 → 값 여러 개
     s = txt(s)
-    if re.search('[<>]', s): return [rng(s)]
     s = re.sub(r'^.*일 때\s*', '', s)
-    s = re.sub(r'(최댓값|최솟값|몫|나머지)\s+', '', s)
+    s = re.sub(r'(최댓값|최솟값|몫|나머지|중심|반지름|기울기|y절편|정의역|치역|점근선)\s+', '', s)
+    if re.search('[<>≠]|모든 실수', s): return [rng(q) for q in s.split(',')]
+    s = re.sub(r'(?:\([^()]*∘[^()]*\)|[fgh](?:\*\*\(-1\))?)\(x\)\s*=\s*', '', s)
     s = re.sub(r'(?<=\d)\s*(가지|개|명|경기)$', '', s)
     parts, dep, cur = [], 0, ''
     for ch in re.sub(r'\s*또는\s*', ', ', s) + ',':
-        dep += ch in '(['; dep -= ch in ')]'
+        dep += ch in '([{'; dep -= ch in ')]}'
         if ch == ',' and not dep: parts.append(cur.strip()); cur = ''
         else: cur += ch
     out = []
     for q in parts:
-        q = re.sub(r'^[a-z]\s*=\s*', '', q)
+        q = re.sub(r'^[a-zA-Z]\s*=\s*', '', q)
+        if q == '∅': out.append(sp.S.EmptySet); continue
+        if q[:1] == '{': out.append(sp.FiniteSet(*[val(u) for u in q.strip('{}').split(',')])); continue
+        if '=' in q: u, v = q.split('='); out.append(eq(val(u) - val(v))); continue
         for t in ([q.replace('±', '+'), q.replace('±', '-')] if '±' in q else [q]):
             out.append(sp.Tuple(*[val(u) for u in t[1:-1].split(',')]) if re.fullmatch(r'\([^()]*,[^()]*\)', t) else val(t))
     return out
 
 def atv(u):                           # 자료의 at 칸
     if u.startswith('#'): return u
-    if re.search('[<>]', u): return rng(u)
+    if re.search('[<>≠]|모든 실수', u): return rng(u)
     return sp.sympify(eval(u, PY))
 
 bad = []
@@ -131,6 +159,9 @@ def check_prob(k, i, p, kind):
     if p.get('fz') and cnt_fac(ats[0]) != sum(m for _, m in sp.factor_list(sp.expand(ats[0]))[1]): err(k, i, '끝까지 인수분해되지 않음')
     # 화면에 보이는 답 글 읽기
     if kind == 'drill':
+        if isinstance(ats[0], str):                                   # '참'·'거짓'처럼 글로 답하는 문제
+            if ats[0][1:] not in txt(p['ans']): err(k, i, f'화면 답 "{txt(p["ans"])}" 에 {ats[0]} 없음')
+            return
         try:
             if not same_all(shown(p['ans']), ats, free): err(k, i, f'화면 답 "{txt(p["ans"])}" ≠ {p["at"]}')
         except Exception as e: err(k, i, f'화면 답 읽기 실패 "{txt(p["ans"])}": {e}')

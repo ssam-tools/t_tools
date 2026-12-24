@@ -991,7 +991,7 @@
   }
 
   /* 📐 고1 수학 미리 보기(apps/hmath/study.html)로 가는 길 — 같은 기기에 남은 기록(tt_hmstu_v1)에서 다시 볼 것만 세어 보여 줌 */
-  var HMF = {"m.prime": "c1.cnt.rule", "m.letter": "c1.poly.op", "m.expr": "c1.poly.op", "m.mul": "c1.poly.op", "m.fact": "c1.poly.fac", "m.root": "c1.eq.cx", "m.quad": "c1.eq.cx", "m.f2": "c1.eq.qf", "m.lin": "c1.poly.rem", "m.ineq": "c1.eq.etc", "m.sys": "c1.eq.etc", "m.prob": "c1.cnt.rule"};
+  var HMF = {"m.prime": "c1.cnt.rule", "m.letter": "c1.poly.op", "m.expr": "c1.poly.op", "m.mul": "c1.poly.op", "m.fact": "c1.poly.fac", "m.root": "c1.eq.cx", "m.quad": "c1.eq.cx", "m.f2": "c1.eq.qf", "m.lin": "c1.poly.rem", "m.ineq": "c1.eq.etc", "m.sys": "c1.eq.etc", "m.prob": "c1.cnt.rule", "m.coord": "c2.fn.rat", "m.f1": "c2.geo.line", "m.pyth": "c2.geo.pt", "m.sim": "c2.geo.pt", "m.circ": "c2.geo.circ", "m.tri": "c2.set.prop"};
   function hmUrl(k){ return "../hmath/study.html?from=gym" + (k ? "#" + k : ""); }
   function hmCard(){
     var n = 0; try{ var h = JSON.parse(localStorage.getItem("tt_hmstu_v1") || "{}") || {}; Object.keys(h.w || {}).forEach(function(k){ if(h.w[k].due <= TODAY) n++; }); Object.keys(h.r || {}).forEach(function(k){ var r = h.r[k]; if(r.done && (r.rv || 0) < 3 && r.next <= TODAY) n++; }); }catch(e){}
