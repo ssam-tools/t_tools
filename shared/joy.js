@@ -31,6 +31,7 @@
     + ".joyAcc2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.joyAcc2 button{font:inherit;font-size:11.5px;border:2px solid var(--t-line,#dde3ea);background:var(--t-card,#fff);border-radius:12px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--t-ink,#1d2733)}"
     + ".joyAcc2 button i{font-style:normal;font-size:20px}.joyAcc2 button.on{border-color:var(--t-accent,#2f6fb5)}.joyAcc2 button:disabled{opacity:.5;cursor:default}"
     + "#joyBub.lt{border-radius:16px 16px 16px 4px}"
+    + "#joyBub.cn{border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16)}"
     + "#joyBub small{display:block;color:var(--t-sub,#5b6773);font-weight:500;font-size:11.5px;margin-top:2px}"
     + "#joyPill{position:fixed;z-index:71;background:#1D9E75;color:#fff;border-radius:999px;padding:5px 11px;font:800 13px/1 var(--t-font,'Malgun Gothic',system-ui,sans-serif);pointer-events:none;animation:joyUp 2.4s ease-out forwards}"
     + "@keyframes joyIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}"
@@ -89,7 +90,7 @@
   var ACC = {spring: ["🌸", "봄 꽃 핀"], summer: ["🕶️", "여름 선글라스"], autumn: ["🍂", "가을 낙엽"], winter: ["🧣", "겨울 목도리"]};
 
   /* ---------- ③ 아껴 준 시간 ---------- */
-  var MIN = {tardy: 10, bonus: 30, advisor: 15, merge: 15, photo: 10, ai: 8, voice: 10, journal: 10, stucard: 5, parent: 5, setup: 10, record: 10, submit: 5, seat: 5, group: 5, mgen: 15, assess: 10, mcheck: 10, duty: 5, year: 5, train: 5, home: 0};   // 첫 화면 내려받기(백업 등)는 셈하지 않음
+  var MIN = {tardy: 10, bonus: 30, council: 30, advisor: 15, merge: 15, photo: 10, ai: 8, voice: 10, journal: 10, stucard: 5, parent: 5, setup: 10, record: 10, submit: 5, seat: 5, group: 5, mgen: 15, assess: 10, mcheck: 10, duty: 5, year: 5, train: 5, home: 0};   // 첫 화면 내려받기(백업 등)는 셈하지 않음
   var PMIN = {tardy: 5, advisor: 10, seat: 5, group: 5, record: 5, mgen: 10, home: 0};
   var lastSave = {};
   function saved(kind, m){
@@ -118,10 +119,11 @@
     if(r){ el.style.right = Math.max(8, innerWidth - r.left + (gap || 8)) + "px"; el.style.bottom = Math.max(8, innerHeight - r.top - r.height * .55) + "px"; } else { el.style.right = "20px"; el.style.bottom = "20px"; } }
   function pill(t){ var o = document.getElementById("joyPill"); if(o) o.remove(); var p = document.createElement("div"); p.id = "joyPill"; p.textContent = t; document.body.appendChild(p); place(p, -60); p.style.bottom = (parseFloat(p.style.bottom) + 70) + "px"; setTimeout(function(){ p.remove(); }, 2500); }
   var bubT = 0;
-  function bubble(html, ms){
+  function bubble(html, ms, corner){                                    // v2.193 corner: 오른쪽 아래 작은 알림(배지) — 화면 제목을 가리지 않게
     var o = document.getElementById("joyBub"); if(o) o.remove();
     var b = document.createElement("div"); b.id = "joyBub"; b.setAttribute("role", "status"); b.innerHTML = html; b.title = "누르면 닫힘";
-    b.onclick = function(){ b.remove(); }; document.body.appendChild(b); place(b, 10);
+    b.onclick = function(){ b.remove(); }; document.body.appendChild(b);
+    if(corner){ b.classList.add("cn"); b.style.right = "20px"; b.style.bottom = "20px"; b.style.left = "auto"; b.style.top = "auto"; } else place(b, 10);
     clearTimeout(bubT); bubT = setTimeout(function(){ if(b.parentNode) b.remove(); }, ms || 9000);
   }
 
@@ -265,7 +267,7 @@
     BADGES.forEach(function(b){ if(!J.badges[b[0]]){ var ok = false; try{ ok = b[3](J); }catch(e){} if(ok){ J.badges[b[0]] = Date.now(); got.push(b); } } });
     if(!got.length) return; save(J);
     var nb = Object.keys(J.badges).length, nu = ACCS.filter(function(a){ return a[3] && a[3] <= nb && a[3] > nb - got.length; })[0];
-    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("🏅 새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 '" + nu[2] + "'이(가) 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 9000); }, 600);
+    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("🏅 새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 " + (window.ttJosa ? ttJosa("'" + nu[2] + "'", "이") : "'" + nu[2] + "'" + "이(가)") + " 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 7000, true); }, 600);
   }
   function count(k){ J = load(); J.cnt[k] = (J.cnt[k] || 0) + 1; save(J); if(k === "keys" && J.cnt.keys === 30) badges(); }
   (function(){   // 하루에 쓴 도구 가짓수

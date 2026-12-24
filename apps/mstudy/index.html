@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-stu="mstudy">
 <head>
 <meta charset="utf-8">
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
@@ -291,6 +291,7 @@ details.dc>summary.dt{cursor:pointer;margin:0}
 body.teach #psearch{display:none}
 body.teach .pop,body.teach .pop[hidden]{padding-top:20px}
 </style>
+<link rel="stylesheet" href="../../shared/look.css"><link rel="stylesheet" href="../../shared/stu-look.css"><!-- 학생 프로그램 공통 모양 (v2.217.0) -->
 </head>
 <body>
 <div class="wrap">
@@ -775,7 +776,9 @@ function renderCon(){
   D.forEach(d=>{const ids=Object.keys(CON).filter(k=>CON[k].d===d.id);h+=`<details class="card acc" style="border-left:5px solid var(${d.color})"><summary><span class="ai" style="color:var(${d.color})">${icon(d.id,30)}</span><b>${d.name}</b> <span class="note">개념 ${ids.length}개</span></summary>${ids.map(conCard).join('')}</details>`})}
  document.getElementById('v-con').innerHTML=h}
 /* 고1 연계: 영역별 접기 + 그림 */
-function edgeCard(i){const e=SITE.E[i];const gc=SITE.GR[e.r]==='공통수학1'?'var(--c1)':'var(--c2)';return `<div class="ec"><div class="eh"><span class="ei" style="color:${gc}">${icon('e'+i,46)}</span><div class="ep"><span class="pill">${esc(SITE.NL[e.l])}</span><span class="ar">→</span><span class="pill" style="border-color:${gc};color:${gc}">${SITE.GR[e.r]} · ${esc(SITE.NR[e.r])}</span></div></div><p class="et"><b>중학교에서</b> ${esc(e.mid)}</p><p class="et"><b>고1에서</b> ${esc(e.hs)}</p><details class="subd"><summary>다리 문제 ${e.br.length}개 풀어 보기</summary>${plInit('br'+i,e.br.map(b=>b.id))}</details></div>`}
+/* 📐 고1 수학 미리 보기(apps/hmath/study.html) 단원으로 — SITE.NR 차례: 다항식·복소수·이차함수·여러 방정식·경우의 수·행렬·평면좌표와 직선·원·집합과 명제 */
+function hmLink(r){const k=['c1.poly.op','c1.eq.cx','c1.eq.qf','c1.eq.etc','c1.cnt.rule','c1.mat.mx','c2.geo.pt','c2.geo.circ','c2.set.st'][r];return k?`<p class="et"><a class="nb" style="display:inline-block;text-decoration:none" href="../hmath/study.html?from=mstudy#${k}">📐 고1 수학 미리 보기로 공부하기</a></p>`:''}
+function edgeCard(i){const e=SITE.E[i];const gc=SITE.GR[e.r]==='공통수학1'?'var(--c1)':'var(--c2)';return `<div class="ec"><div class="eh"><span class="ei" style="color:${gc}">${icon('e'+i,46)}</span><div class="ep"><span class="pill">${esc(SITE.NL[e.l])}</span><span class="ar">→</span><span class="pill" style="border-color:${gc};color:${gc}">${SITE.GR[e.r]} · ${esc(SITE.NR[e.r])}</span></div></div><p class="et"><b>중학교에서</b> ${esc(e.mid)}</p><p class="et"><b>고1에서</b> ${esc(e.hs)}</p>${hmLink(e.r)}<details class="subd"><summary>다리 문제 ${e.br.length}개 풀어 보기</summary>${plInit('br'+i,e.br.map(b=>b.id))}</details></div>`}
 function renderBridge(){
  let h=`<div class="card"><h3 style="margin:0 0 4px">중학교 개념 → 고1 공통수학</h3><div class="note">영역을 눌러 펼치면 중학교 개념이 고1의 어느 단원으로 이어지는지, 그리고 다리 문제를 볼 수 있습니다. <span style="color:var(--c1)">■</span> 공통수학1 <span style="color:var(--c2)">■</span> 공통수학2 (2022 개정 편제 기준)</div><div class="chips" style="margin-top:6px"><button class="nb" onclick="accAll('#bridge',true)">모두 펼치기</button><button class="nb" onclick="accAll('#bridge',false)">모두 접기</button></div></div>`;
  D.forEach((d,di)=>{h+=`<details class="card acc"${di===0?' open':''} style="border-left:5px solid var(${d.color})"><summary><span class="ai" style="color:var(${d.color})">${icon(d.id,30)}</span><b>${d.name}</b> <span class="note">연결 ${DE[d.id].length}개</span></summary>${DE[d.id].map(edgeCard).join('')}</details>`});
@@ -827,7 +830,7 @@ function renderFlow(){
 function showBridge(i){const e=SITE.E[i];const p=document.getElementById('pop');
  p.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>다리 문제</b><button class="nb" onclick="closePop()">닫기</button></div><div class="hub"><b>${esc(e.title)}</b><p class="et">${esc(e.hs)}</p>${plInit('brp'+i,e.br.map(b=>b.id))}</div>`;p.hidden=false;p.scrollTop=0}
 function edgeCard(i){const e=SITE.E[i];const gc=SITE.GR[e.r]==='공통수학1'?'var(--c1)':'var(--c2)';
- return `<div class="ec"><div class="eh"><span class="ei" style="color:${gc}">${icon('e'+i,46)}</span><div class="ep"><span class="pill">${esc(SITE.NL[e.l])}</span><span class="ar">→</span><span class="pill" style="border-color:${gc};color:${gc}">${SITE.GR[e.r]} · ${esc(SITE.NR[e.r])}</span></div></div><p class="et"><b>중학교에서</b> ${esc(e.mid)}</p><p class="et"><b>고1에서</b> ${esc(e.hs)}</p><button class="nb hi" onclick="showBridge(${i})">다리 문제 ${e.br.length}개 풀어 보기</button></div>`}
+ return `<div class="ec"><div class="eh"><span class="ei" style="color:${gc}">${icon('e'+i,46)}</span><div class="ep"><span class="pill">${esc(SITE.NL[e.l])}</span><span class="ar">→</span><span class="pill" style="border-color:${gc};color:${gc}">${SITE.GR[e.r]} · ${esc(SITE.NR[e.r])}</span></div></div><p class="et"><b>중학교에서</b> ${esc(e.mid)}</p><p class="et"><b>고1에서</b> ${esc(e.hs)}</p><button class="nb hi" onclick="showBridge(${i})">다리 문제 ${e.br.length}개 풀어 보기</button>${hmLink(e.r)}</div>`}
 function renderBridge(){
  let h=`<div class="card"><h3 style="margin:0 0 4px">중학교 개념 → 고1 공통수학</h3><div class="note">영역을 눌러 펼치면 연결 단원, 설명, 다리 문제, 함께 알아 둘 연결 고리가 한 곳에 나옵니다. <span style="color:var(--c1)">■</span> 공통수학1 <span style="color:var(--c2)">■</span> 공통수학2 (2022 개정 편제 기준)</div><div class="chips" style="margin-top:6px"><button class="nb" onclick="accAll('#bridge',true)">모두 펼치기</button><button class="nb" onclick="accAll('#bridge',false)">모두 접기</button></div></div>`;
  D.forEach((d,di)=>{h+=`<details class="card acc"${di===0?' open':''} style="border-left:5px solid var(${d.color})"><summary><span class="ai" style="color:var(${d.color})">${icon(d.id,30)}</span><b>${d.name}</b> <span class="note">연결 ${DE[d.id].length}개</span></summary>${DE[d.id].map(edgeCard).join('')}<div class="hsx"><b>함께 알아 둘 연결 고리</b>${HS[d.id].map(x=>`<div class="hsi"><span class="hsf">${esc(x.f)}</span> → <span>${esc(x.t)}</span><div class="note">${esc(x.w)}</div></div>`).join('')}</div></details>`});
@@ -1737,6 +1740,8 @@ window.renderDay=function(){css();const g=LS('grade',3),C=CURR[g],lp=LS('lp',{})
  C.units.forEach(u=>{const done=u.ls.filter(l=>lp[l.id]).length;h+=`<div class="card"><h4 style="margin:0">${u.u} <span class="note">(${done}/${u.ls.length})</span></h4><div class="dbar"><i style="width:${done/u.ls.length*100}%"></i></div><div class="dl">${u.ls.map(l=>{const r=lp[l.id];return `<button class="${r?'dn':''}" onclick="startLesson('${l.id}')">${l.id} ${l.t}<small>${r?'최고 '+r.best+'/6 · 수준 '+r.lvl:'아직 안 풀었어요'}</small></button>`}).join('')}</div></div>`});
  h+=errPanel();document.getElementById('v-day').innerHTML=h};
 window.dayGrade=x=>{SV('grade',x);renderDay()};
+/* 주소 ?l=차시번호 로 열면 그 차시 문제가 바로 시작돼요(고1 수학 미리 보기에서 연결) */
+if(findLesson(new URLSearchParams(location.search).get('l')))window.addEventListener('load',()=>goTab('v-day'));
 window.dayCode=()=>{const v=document.getElementById('daycode').value.trim();if(findLesson(v))startLesson(v);else alert&&0,document.getElementById('daycode').placeholder='없는 번호예요'};
 function errPanel(){const e=LS('errs',{});const k=Object.keys(e).sort((a,b)=>e[b]-e[a]).slice(0,5);if(!k.length)return '';return `<div class="card"><h4 style="margin:0 0 4px">내가 자주 하는 실수</h4>${k.map(x=>`<div>· ${esc(x)} <b>${e[x]}회</b></div>`).join('')}<div class="note" style="margin-top:6px">차시를 다시 풀 때 이 실수가 나오는 문제를 더 많이 만나게 됩니다.</div></div>`}
 window.startLesson=function(id){css();sess=buildSession(id);nav('prac','v-day');showQ()};

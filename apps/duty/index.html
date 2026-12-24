@@ -42,7 +42,7 @@
   .rl input{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;min-width:0}
   .rl input.n{width:52px;text-align:center}
   .rl input.t{flex:1}
-  .x{border:0;background:none;color:#a0a9b3;font-size:16px;cursor:pointer}
+  .x{border:0;background:none;color:#a0a9b3;font-size:16px;cursor:pointer;min-width:34px;min-height:34px}
   .side input[type=date],.side select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:4px 7px}
   .sk{display:flex;flex-wrap:wrap;gap:3px}
   .sk button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 7px;cursor:pointer}
@@ -74,7 +74,7 @@
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
-    <a class="btn" href="../seat/" title="자리 배치">🪑 자리 바꾸기</a>
+    <a class="btn" href="../seat/" title="자리 배치 화면으로">🪑 자리 배치</a>
     <button type="button" class="btn" id="setBtn" aria-pressed="true">⚙ 역할 정하기</button>
   </div>
 </header>
@@ -186,11 +186,16 @@
     $("roles").innerHTML = c.roles.map(function(r, j){ return '<div class="role"><div class="rn">' + esc(r.name) + '</div><div class="who' + ((A[j] || []).length >= 3 ? " m" : (A[j] || []).length === 2 ? " m2" : "") + '">' + (A[j] || []).map(function(s){ return esc(s.name || s.no + "번"); }).join(", ") + "</div></div>"; }).join("");
     var slots = c.roles.reduce(function(a, r){ return a + (+r.n || 0); }, 0), n = cls.students.length - Object.keys(c.skip).length;
     $("info").textContent = "역할 " + c.roles.length + "개 · " + slots + "자리 / 학생 " + n + "명 · " + (slots < n ? "당번처럼 다음 학생들로 넘어갑니다" : "1인 1역처럼 한 칸씩 돌아갑니다") + " (" + (c.per === "week" ? "매주" : "수업일마다") + ")";
+    if(slots < n){                                                       // v2.193 이번 차례에 역할이 없는 학생을 번호로 알려 주기 (다음 차례에 돌아감)
+      var got = {}; A.forEach(function(L){ (L || []).forEach(function(s){ got[s.no] = 1; }); });
+      var free = cls.students.filter(function(s){ return !c.skip[s.no] && !got[s.no]; }).map(function(s){ return s.no; }).sort(function(a, b){ return a - b; });
+      if(free.length) $("info").textContent += " · " + (c.per === "week" ? "이번 주" : "오늘") + " 역할 없는 학생 " + free.length + "명: " + free.join(", ") + "번";
+    }
     drawSide(c);
   }
   function drawSide(c){
     var sd = $("side");
-    sd.innerHTML = "<h3>⚙ 역할 정하기</h3><div class=\"muted\">역할 이름과 인원. 바꾸면 바로 반영됩니다.</div><ul class=\"rl\">" + c.roles.map(function(r, i){ return '<li><input class="t" data-i="' + i + '" value="' + esc(r.name) + '" maxlength="20"><input class="n" type="number" min="0" max="20" data-n="' + i + '" value="' + (+r.n || 0) + '"><button type="button" class="x" data-del="' + i + '" aria-label="지우기">×</button></li>'; }).join("") + "</ul>"
+    sd.innerHTML = "<h3>⚙ 역할 정하기</h3><div class=\"muted\">역할 이름과 인원. 바꾸면 바로 반영됩니다.</div><ul class=\"rl\">" + c.roles.map(function(r, i){ return '<li><input class="t" data-i="' + i + '" value="' + esc(r.name) + '" maxlength="20" aria-label="역할 이름 ' + (i + 1) + '"><input class="n" type="number" min="0" max="20" data-n="' + i + '" value="' + (+r.n || 0) + '" aria-label="역할 인원 ' + (i + 1) + '"><button type="button" class="x" data-del="' + i + '" aria-label="지우기">×</button></li>'; }).join("") + "</ul>"
       + '<button type="button" class="btn" id="addR" style="padding:5px 10px;font-size:13px">＋ 역할 더하기</button>'
       + '<label class="f">돌아가는 단위</label><select id="per"><option value="week"' + (c.per === "week" ? " selected" : "") + '>매주 (월요일마다)</option><option value="day"' + (c.per === "day" ? " selected" : "") + ">수업일마다</option></select>"
       + '<label class="f">시작일 (이날이 첫 차례)</label><input type="date" id="start" value="' + c.start + '">'

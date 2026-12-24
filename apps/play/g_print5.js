@@ -97,52 +97,13 @@
   }
 
   /* ---------- 수학 방탈출: 퍼즐 5개를 풀어 얻은 열쇠 숫자 5개 = 자물쇠 번호 ---------- */
-  var ESC = [["magic", 1], ["sudoku", 1], ["crypt", 1], ["ken", 1], ["pyramid", 1]];   // [퍼즐, 쉬움일 때 ★]
-  function lvOf(kind, ev){ var l = ev.lv + 1; if(kind === "sudoku") return Math.min(l, 2); return l; }
-  function ord(r, c){ return "위에서 " + (r + 1) + "째 줄, 왼쪽에서 " + (c + 1) + "째 칸"; }
-  /* 열쇠 숫자: {d: 0~9, ask: 문장}. 풀이가 하나뿐인 퍼즐의 정답에서 정해진 칸을 읽습니다. */
-  function keyOf(kind, P){
-    var cells = [], r, c;
-    if(kind === "sudoku" || kind === "ken"){
-      for(r = 0; r < P.n; r++) for(c = 0; c < P.n; c++) if(!P.puz[r][c]) cells.push([r, c]);
-      var x = pick(cells); return {d: P.sol[x[0]][x[1]], ask: "다 채운 뒤 " + ord(x[0], x[1]) + "의 수"};
-    }
-    if(kind === "magic"){
-      for(r = 0; r < 3; r++) for(c = 0; c < 3; c++) if(!P.given[r * 3 + c]) cells.push([r, c]);
-      var m = pick(cells), v = parseInt(P.ans(P.sq[m[0]][m[1]]), 10); return {d: v % 10, ask: "다 채운 뒤 " + ord(m[0], m[1]) + "의 수(두 자리면 일의 자리)"};
-    }
-    if(kind === "crypt"){
-      var ls = Object.keys(P.map).filter(function(L){ return P.hints.indexOf(L) < 0; }).sort(), L = pick(ls); return {d: P.map[L], ask: "글자 " + L + " 가 나타내는 수"};
-    }
-    for(r = 0; r < P.n; r++) for(c = 0; c <= r; c++) if(!P.given[r + "-" + c]) cells.push([r, c]);
-    var p = pick(cells), pv = P.val[p[0]][p[1]][0]; return {d: pv % 10, ask: "다 채운 뒤 위에서 " + (p[0] + 1) + "층 왼쪽에서 " + (p[1] + 1) + "째 칸의 수(두 자리면 일의 자리)"};
-  }
-  function lockSVG(code){
-    var W = 120, H = 44, s = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" font-family="sans-serif" font-weight="700">';
-    for(var i = 0; i < 5; i++){ var x = 6 + i * 22; s += '<rect x="' + x + '" y="18" width="18" height="20" fill="#fff" stroke="#000" stroke-width="1.2"/><text x="' + (x + 9) + '" y="13" font-size="6.5" text-anchor="middle">' + "①②③④⑤"[i] + "</text>"; if(code) s += '<text x="' + (x + 9) + '" y="33" font-size="14" text-anchor="middle">' + code[i] + "</text>"; }
-    return s + "</svg>";
-  }
   function escape(ev, base){
-    var G = K.mkrng(base * 1009 + 4242), items = [], answers = [], code = "";
-    K.setSeed(G);
-    try {
-      ESC.forEach(function(e, i){
-        var kind = e[0], kd = KINDS[kind], lv = lvOf(kind, ev), P = null;
-        for(var t = 0; t < 12 && !P; t++) P = kd.make(lv, {}, 0, true);
-        if(!P) throw new Error("방탈출 퍼즐 만들기 실패 " + kind);
-        var key = keyOf(kind, P); code += key.d;
-        var f = {cap: "열쇠 " + "①②③④⑤"[i] + " · " + kd.name + " ★" + lv, svg: kd.svg(P, false), foot: "열쇠 " + "①②③④⑤"[i] + " = " + key.ask};
-        if(kind === "crypt" && kd.foot) f.foot = kd.foot(P) + " · " + f.foot;
-        items.push(f); answers.push({cap: "열쇠 " + "①②③④⑤"[i] + " = " + key.d + " · " + kd.name, svg: kd.svg(P, true), foot: key.ask, meta: {kind: kind, lv: lv, key: key, P: P, vals: kind === "magic" ? [1, 2, 3, 4, 5, 6, 7, 8, 9].map(P.ans) : null}});
-      });
-    } finally { K.setSeed(null); }
-    items.push({cap: "🔐 자물쇠 번호", svg: lockSVG(null), foot: "열쇠 숫자 5개를 ①~⑤ 순서로 적어 선생님께 말해요!"});
-    var how = "수학 도서관에 갇혔어요! 퍼즐 5개를 풀고 열쇠 숫자를 하나씩 얻어, 자물쇠 번호(5자리)로 문을 열고 탈출하세요. 모둠 친구들과 나눠 풀어도 좋아요.";
-    return {html: P0.sheet("🔐 수학 방탈출", how, items, 6, false, ["회차 " + base + "-E", ev.credit ? P0.credit : ""]), code: code, answers: answers};
+    var r = P0.escape.make({grade: ev.grade, ramp: ev.lv, groups: 1, ans: true, credit: ev.credit, seed: base});   // v2.186 g_escape.js 의 생성기(난이도 계단·학년·풀이 재확인)를 같이 씀
+    return {html: r.html, code: r.code, ansHtml: r.ansHtml};
   }
   function answerPages(ev, ansBooths, esc5){
     var html = "";
-    if(ev.parts.escape) html += P0.sheet("🔐 방탈출 정답 · 자물쇠 번호 " + esc5.code, "", esc5.answers.concat([{cap: "🔐 자물쇠 번호 " + esc5.code, svg: lockSVG(esc5.code), foot: ""}]), 6, true, ["회차 " + ev.seed + "-E 정답", ev.credit ? P0.credit : ""]);
+    if(ev.parts.escape) html += esc5.ansHtml;
     return html + ansBooths.join("");
   }
 
@@ -164,7 +125,7 @@
     if(ev.parts.booth || ev.parts.ans) booths(ev, step, finish); else finish([], []);
   }
   function pageCount(ev){
-    var n = 0; if(ev.parts.guide) n++; if(ev.parts.booth) n += ev.booths; if(ev.parts.stamp) n += Math.ceil(ev.people / 8); if(ev.parts.escape) n++;
+    var n = 0; if(ev.parts.guide) n++; if(ev.parts.booth) n += ev.booths; if(ev.parts.stamp) n += Math.ceil(ev.people / 8); if(ev.parts.escape) n += P0.escape ? P0.escape.pageCount({ramp: ev.lv, groups: 1, ans: false}) : 1;
     if(ev.parts.award) n += (awardCount(ev) + 6) / 2; if(ev.parts.ans) n += (ev.parts.escape ? 1 : 0) + (ev.parts.booth ? ev.booths : 0); return n;
   }
 
@@ -234,5 +195,5 @@
     "}"
   ].join("\n"));
   P0.event = openEvent;
-  K.PRINT5 = {build: build, BOOTHS: BOOTHS, boothOpt: boothOpt, escape: escape, keyOf: keyOf, pageCount: pageCount, awardCount: awardCount};
+  K.PRINT5 = {build: build, BOOTHS: BOOTHS, boothOpt: boothOpt, escape: escape, pageCount: pageCount, awardCount: awardCount};
 })();

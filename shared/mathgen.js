@@ -33,6 +33,21 @@ var MG = (function(){
   function rtk(s){ return s[1] === 1 ? String(s[0]) : (s[0] === 1 ? "" : s[0]) + rt(s[1]); }
   function rtkT(s){ return s[1] === 1 ? String(s[0]) : (s[0] === 1 ? "" : s[0]) + "√" + s[1]; }
   function frac(n, d){ if(d < 0){ n = -n; d = -d; } var g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? sg(n) : (n < 0 ? "−" : "") + Math.abs(n) + "/" + d; }
+  /* 수식 뒤 조사: 읽는 소리의 끝 받침으로 을/를·이/가·은/는·과/와를 고릅니다 (x²→제곱, 3/4→4분의 3, 7→칠) */
+  function hasB(before){
+    var h = String(before).replace(/\s+$/, "");
+    if(/<\/sup>$/.test(h) || /\^\d+$/.test(h) || /[²³]$/.test(h)) return true;   /* ~제곱 */
+    var s = h.replace(/<[^>]+>/g, "").replace(/[\s·]+$/, "");
+    s = s.replace(/[\s)\]}·]+$/, "");
+    var m = s.match(/\/\d+$/); if(m) s = s.slice(0, -m[0].length);   /* a/b → 'b분의 a' : 끝소리는 a */
+    s = s.replace(/[\s)\]}·]+$/, "");
+    var c = s.slice(-1), k = c.charCodeAt(0);
+    if(/\d/.test(c)) return "013678".indexOf(c) >= 0;   /* 영·일·삼·육·칠·팔 / 십·백·천 */
+    if(k >= 0xAC00 && k <= 0xD7A3) return (k - 0xAC00) % 28 > 0;
+    return /[lmnr]/i.test(c);   /* 엘·엠·엔·알 */
+  }
+  var JO = {"을(를)": ["을", "를"], "이(가)": ["이", "가"], "은(는)": ["은", "는"], "와(과)": ["과", "와"], "과(와)": ["과", "와"]};
+  function fixJo(q){ return String(q).replace(/(을\(를\)|이\(가\)|은\(는\)|와\(과\)|과\(와\))/g, function(t, _, at, all){ return JO[t][hasB(all.slice(0, at)) ? 0 : 1]; }); }
 
   var T = [
     {id: "prime", g: 1, unit: "소인수분해", n: "소인수분해", f: function(R, lv){
@@ -58,7 +73,7 @@ var MG = (function(){
       var d1 = ri(R, 2, lv === 1 ? 6 : 9), d2 = ri(R, 2, lv === 1 ? 6 : 9), n1 = lv === 1 ? ri(R, 1, 5) : nz(R, -8, 8), n2 = lv === 1 ? ri(R, 1, 5) : nz(R, -8, 8), o = pick(R, ["+", "−"]), g1 = 0;
       while((n1 % d1 === 0 || n2 % d2 === 0) && g1++ < 40){ n1 = nz(R, 1, 8); n2 = nz(R, 1, 8); }      // 정수가 되는 분수는 피함
       var n = o === "+" ? n1 * d2 + n2 * d1 : n1 * d2 - n2 * d1, d = d1 * d2;
-      if(lv === 3){ var d3 = ri(R, 2, 9), n3 = nz(R, -8, 8), o2 = pick(R, ["+", "−"]), N = o2 === "+" ? n * d3 + n3 * d : n * d3 - n3 * d, D = d * d3; return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") " + o2 + " (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)}; }
+      if(lv === 3){ var d3 = ri(R, 2, 9), n3 = nz(R, -8, 8), g3 = 0; while(n3 % d3 === 0 && g3++ < 40) n3 = nz(R, -8, 8); var o2 = pick(R, ["+", "−"]), N = o2 === "+" ? n * d3 + n3 * d : n * d3 - n3 * d, D = d * d3; return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") " + o2 + " (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)}; }
       return {q: "(" + frac(n1, d1) + ") " + o + " (" + frac(n2, d2) + ") 을(를) 계산하시오.", a: frac(n, d), t: frac(n, d)};
     }},
     {id: "lin", g: 1, unit: "일차방정식", n: "일차방정식", f: function(R, lv){
@@ -112,7 +127,7 @@ var MG = (function(){
     }},
     {id: "vertex", g: 3, unit: "이차함수", n: "이차함수의 꼭짓점", f: function(R, lv){
       var a = lv === 1 ? pick(R, [1, -1]) : nz(R, -3, 3), p = nz(R, -5, 5), q = ri(R, -9, 9);
-      if(lv === 1) return {q: "이차함수 y = " + (a < 0 ? "−" : "") + "(x " + (p < 0 ? "+ " + (-p) : "− " + p) + ")<sup>2</sup> " + (q < 0 ? "− " + (-q) : "+ " + q) + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
+      if(lv === 1) return {q: "이차함수 y = " + (a < 0 ? "−" : "") + "(x " + (p < 0 ? "+ " + (-p) : "− " + p) + ")<sup>2</sup>" + (q < 0 ? " − " + (-q) : q > 0 ? " + " + q : "") + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
       if(lv === 2) return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p) + ", " + sg(q) + ")", t: "(" + sg(p) + "," + sg(q) + ")"};
       var m = nz(R, -4, 4), n = nz(R, -4, 4);
       return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 그래프를 x축 방향으로 " + sg(m) + "만큼, y축 방향으로 " + sg(n) + "만큼 평행이동한 그래프의 꼭짓점의 좌표를 구하시오.", a: "(" + sg(p + m) + ", " + sg(q + n) + ")", t: "(" + sg(p + m) + "," + sg(q + n) + ")"};
@@ -132,17 +147,19 @@ var MG = (function(){
       var v = (x - y) * k / d - k; return {q: "{" + par(x) + " − " + par(y) + "} × " + k + " ÷ " + par(d) + " − " + k + " 을(를) 계산하시오.", a: sg(v), t: sg(v)};
     }},
     {id: "fracmd", g: 1, unit: "정수와 유리수의 계산", n: "분수 곱셈·나눗셈", f: function(R, lv){
-      var n1 = ri(R, 1, 9), d1 = ri(R, 2, 9), n2 = ri(R, 1, 9), d2 = ri(R, 2, 9);
+      var n1 = ri(R, 1, 9), d1 = ri(R, 2, 9), n2 = ri(R, 1, 9), d2 = ri(R, 2, 9), g2 = 0;
+      while((n1 % d1 === 0 || n2 % d2 === 0) && g2++ < 40){ n1 = ri(R, 1, 9); n2 = ri(R, 1, 9); }   // v2.194.0 (1)·(2) 같은 정수 분수는 피함
       if(lv === 1) return {q: "(" + frac(n1, d1) + ") × (" + frac(n2, d2) + ") 을(를) 계산하시오.", a: frac(n1 * n2, d1 * d2), t: frac(n1 * n2, d1 * d2)};
       var s1 = pick(R, [1, -1]), s2 = pick(R, [1, -1]);
       if(lv === 2) return {q: "(" + frac(s1 * n1, d1) + ") ÷ (" + frac(s2 * n2, d2) + ") 을(를) 계산하시오.", a: frac(s1 * s2 * n1 * d2, d1 * n2), t: frac(s1 * s2 * n1 * d2, d1 * n2)};
-      var n3 = ri(R, 1, 9), d3 = ri(R, 2, 9), N = s1 * n1 * d2 * n3, D = d1 * s2 * n2 * d3;
+      var n3 = ri(R, 1, 9), d3 = ri(R, 2, 9), g3 = 0; while(n3 % d3 === 0 && g3++ < 40) n3 = ri(R, 1, 9);
+      var N = s1 * n1 * d2 * n3, D = d1 * s2 * n2 * d3;
       return {q: "(" + frac(s1 * n1, d1) + ") ÷ (" + frac(s2 * n2, d2) + ") × (" + frac(n3, d3) + ") 을(를) 계산하시오.", a: frac(N, D), t: frac(N, D)};
     }},
     {id: "subst", g: 1, unit: "문자와 식", n: "식의 값", f: function(R, lv){
       var a = nz(R, lv === 1 ? 1 : -5, 5), b = nz(R, -5, 5), p = nz(R, 2, 5), q = nz(R, 1, 6);
       if(lv === 1) return {q: "a = " + sg(a) + " 일 때, " + p + "a − " + q + " 의 값을 구하시오.", a: sg(p * a - q), t: sg(p * a - q)};
-      if(lv === 2) return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + p + "a − " + q + "b 의 값을 구하시오.", a: sg(p * a - q * b), t: sg(p * a - q * b)};
+      if(lv === 2) return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + p + "a − " + (q === 1 ? "" : q) + "b 의 값을 구하시오.", a: sg(p * a - q * b), t: sg(p * a - q * b)};
       var v = a * a - 2 * a * b + b; return {q: "a = " + sg(a) + ", b = " + sg(b) + " 일 때, " + sup("a", 2) + " − 2ab + b 의 값을 구하시오.", a: sg(v), t: sg(v)};
     }},
     {id: "linsimp", g: 1, unit: "문자와 식", n: "일차식의 계산", f: function(R, lv){
@@ -172,14 +189,19 @@ var MG = (function(){
       return {q: "y가 x에 반비례하고 x = " + sg(x2) + " 일 때 y = " + sg(k / x2) + " 이다. x = " + sg(x3) + " 일 때 y의 값을 구하시오.", a: "y = " + sg(k / x3), t: sg(k / x3)};
     }},
     {id: "polyang", g: 1, unit: "평면도형", n: "다각형의 각·대각선", f: function(R, lv){
-      var n = ri(R, 5, lv === 1 ? 15 : 20);
+      var n = ri(R, 5, lv === 1 ? 15 : 20), v = R();   /* v: 문제 틀 고르기(v2.213: 틀 추가 — 아래 새 틀은 v 로만 고름) */
+      if(lv === 1 && v < .2) return {q: n + "각형의 대각선의 개수를 구하시오.", a: n * (n - 3) / 2 + "개", t: String(n * (n - 3) / 2)};
+      if(lv === 1 && v < .35) return {q: n + "각형에서 한 꼭짓점에서 그을 수 있는 대각선의 개수를 구하시오.", a: (n - 3) + "개", t: String(n - 3)};
+      if(lv === 2 && v < .2){ var e0 = pick(R, [30, 36, 40, 45, 60, 72, 90]); return {q: "한 외각의 크기가 " + e0 + "°인 정다각형은 정몇각형인지 쓰시오.", a: "정" + 360 / e0 + "각형", t: "정" + 360 / e0 + "각형"}; }
+      if(lv === 2 && v < .35) return {q: "내각의 크기의 합이 " + 180 * (n - 2) + "°인 다각형은 몇 각형인지 쓰시오.", a: n + "각형", t: n + "각형"};
+      if(lv === 3 && v < .3){ var m4 = pick(R, [5, 6, 8, 9, 10, 12, 15, 18, 20, 24]); return {q: "내각의 크기의 합이 " + 180 * (m4 - 2) + "°인 정다각형의 한 내각의 크기를 구하시오.", a: 180 * (m4 - 2) / m4 + "°", t: String(180 * (m4 - 2) / m4)}; }
       if(lv === 1) return {q: n + "각형의 내각의 크기의 합을 구하시오.", a: 180 * (n - 2) + "°", t: String(180 * (n - 2))};
       if(lv === 2){ var m = pick(R, [5, 6, 8, 9, 10, 12]); return R() < .5 ? {q: "정" + m + "각형의 한 내각의 크기를 구하시오.", a: 180 * (m - 2) / m + "°", t: String(180 * (m - 2) / m)} : {q: "정" + m + "각형의 한 외각의 크기를 구하시오.", a: 360 / m + "°", t: String(360 / m)}; }
       return {q: "대각선의 개수가 " + n * (n - 3) / 2 + "개인 다각형의 이름을 쓰시오.", a: n + "각형", t: n + "각형"};
     }},
     {id: "sector", g: 1, unit: "원과 부채꼴", n: "부채꼴의 호·넓이", f: function(R, lv){
       var r = ri(R, 2, 12), th = pick(R, lv === 1 ? [90, 180, 60, 120] : [30, 45, 60, 72, 120, 135, 150]);
-      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (d === 1 ? (n === 1 ? "" : n) : n + "/" + d) + "π"; }
+      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (n === 1 ? "" : n) + "π" + (d === 1 ? "" : "/" + d); }   // v2.193.0 9π/2 (π가 분모로 읽히지 않게)
       if(lv === 1) return {q: "반지름 " + r + " cm, 중심각 " + th + "°인 부채꼴의 호의 길이를 구하시오.", a: pi(r * th, 180) + " cm", t: pi(r * th, 180)};
       if(lv === 2) return {q: "반지름 " + r + " cm, 중심각 " + th + "°인 부채꼴의 넓이를 구하시오.", a: pi(r * r * th, 360) + " cm²", t: pi(r * r * th, 360)};
       var l = ri(R, 2, 9); return {q: "반지름 " + r + " cm, 호의 길이 " + l + "π cm인 부채꼴의 넓이를 구하시오.", a: pi(r * l, 2) + " cm²", t: pi(r * l, 2)};
@@ -209,10 +231,11 @@ var MG = (function(){
     {id: "mono", g: 2, unit: "식의 계산", n: "단항식의 곱셈·나눗셈", f: function(R, lv){
       var a = nz(R, -6, 6), b = nz(R, -6, 6);
       function c1(n){ return n === 1 ? "" : n === -1 ? "−" : sg(n); }
-      if(lv === 1) return {q: c1(a) + "x × " + par(b) + "y 을(를) 간단히 하시오.", a: c1(a * b) + "xy", t: c1(a * b) + "xy"};
-      if(lv === 2){ var k = nz(R, -3, 3); return {q: "(" + c1(k) + "a)<sup>2</sup> × " + par(b) + "ab 을(를) 간단히 하시오.", a: c1(k * k * b) + sup("a", 3) + "b", t: c1(k * k * b) + "a^3b"}; }
+      function pv(n, v){ return n === 1 ? v : n === -1 ? "(−" + v + ")" : par(n) + v; }   // v2.194.0 1y → y, (−1)y → (−y)
+      if(lv === 1) return {q: c1(a) + "x × " + pv(b, "y") + " 을(를) 간단히 하시오.", a: c1(a * b) + "xy", t: c1(a * b) + "xy"};
+      if(lv === 2){ var k = nz(R, -3, 3); return {q: "(" + c1(k) + "a)<sup>2</sup> × " + pv(b, "ab") + " 을(를) 간단히 하시오.", a: c1(k * k * b) + sup("a", 3) + "b", t: c1(k * k * b) + "a^3b"}; }
       var p = nz(R, -4, 4), q = ri(R, 2, 4), r = nz(R, -3, 3), top = p * q * 3;
-      return {q: top + sup("a", 3) + sup("b", 2) + " ÷ (" + c1(3 * p) + "ab) × " + par(r) + "b 을(를) 간단히 하시오.", a: c1(q * r) + sup("a", 2) + sup("b", 2), t: c1(q * r) + "a^2b^2"};
+      return {q: sg(top) + sup("a", 3) + sup("b", 2) + " ÷ (" + c1(3 * p) + "ab) × " + pv(r, "b") + " 을(를) 간단히 하시오.", a: c1(q * r) + sup("a", 2) + sup("b", 2), t: c1(q * r) + "a^2b^2"};
     }},
     {id: "polyadd", g: 2, unit: "식의 계산", n: "다항식의 덧셈·뺄셈", f: function(R, lv){
       function xy(a, b){ var s = poly([a, 0], "x").replace(/ [+−] 0$/, ""); if(!a) s = ""; var t = b === 0 ? "" : (b < 0 ? (s ? " − " : "−") : (s ? " + " : "")) + (Math.abs(b) === 1 ? "" : Math.abs(b)) + "y"; return (s + t) || "0"; }
@@ -238,20 +261,35 @@ var MG = (function(){
       return {q: "두 일차함수 y = " + poly([m1, y - m1 * x], "x") + ", y = " + poly([m2, y - m2 * x], "x") + " 의 그래프의 교점의 좌표를 구하시오.", a: "(" + sg(x) + ", " + sg(y) + ")", t: "(" + sg(x) + "," + sg(y) + ")"};
     }},
     {id: "case", g: 2, unit: "경우의 수", n: "경우의 수", f: function(R, lv){
-      var n = ri(R, 4, 12);
+      var n = ri(R, 4, 12), v = R();   /* v: 문제 틀 고르기(v2.213: 틀 추가) */
+      if(lv === 1 && v < .25){ var a1 = ri(R, 2, 6), b1 = ri(R, 2, 6); return {q: "서로 다른 티셔츠 " + a1 + "벌과 서로 다른 바지 " + b1 + "벌이 있을 때, 티셔츠 한 벌과 바지 한 벌을 짝지어 입는 경우의 수를 구하시오.", a: String(a1 * b1), t: String(a1 * b1)}; }
+      if(lv === 1 && v < .4){ var w1 = ri(R, 3, 5), f1 = 1; for(var i1 = 2; i1 <= w1; i1++) f1 *= i1; return {q: w1 + "명을 한 줄로 세우는 경우의 수를 구하시오.", a: String(f1), t: String(f1)}; }
+      if(lv === 2 && v < .25){ var n3 = ri(R, 4, 9); return {q: n3 + "명 중에서 대표 3명을 뽑는 경우의 수를 구하시오.", a: String(n3 * (n3 - 1) * (n3 - 2) / 6), t: String(n3 * (n3 - 1) * (n3 - 2) / 6)}; }
+      if(lv === 2 && v < .4){ var n4 = ri(R, 4, 8); return {q: n4 + "명 중에서 3명을 뽑아 한 줄로 세우는 경우의 수를 구하시오.", a: String(n4 * (n4 - 1) * (n4 - 2)), t: String(n4 * (n4 - 1) * (n4 - 2))}; }
+      if(lv === 3 && v < .25){ var w2 = ri(R, 3, 5), f2 = 1; for(var i2 = 2; i2 < w2; i2++) f2 *= i2; return {q: w2 + "명을 한 줄로 세울 때, 특정한 2명이 이웃하게 서는 경우의 수를 구하시오.", a: String(2 * f2), t: String(2 * f2)}; }
       if(lv === 1) return {q: n + "명 중에서 회장 1명, 부회장 1명을 뽑는 경우의 수를 구하시오.", a: String(n * (n - 1)), t: String(n * (n - 1))};
       if(lv === 2) return {q: n + "명 중에서 대표 2명을 뽑는 경우의 수를 구하시오.", a: String(n * (n - 1) / 2), t: String(n * (n - 1) / 2)};
       var k = ri(R, 3, 9); if(R() < .4){ var m3 = ri(R, 4, 9); return {q: "1부터 " + m3 + "까지의 숫자가 하나씩 적힌 카드 " + m3 + "장 중 3장을 뽑아 만들 수 있는 세 자리 정수의 개수를 구하시오.", a: String(m3 * (m3 - 1) * (m3 - 2)), t: String(m3 * (m3 - 1) * (m3 - 2))}; } return {q: "0부터 " + k + "까지의 숫자가 하나씩 적힌 카드 " + (k + 1) + "장 중 2장을 뽑아 만들 수 있는 두 자리 정수의 개수를 구하시오.", a: String(k * k), t: String(k * k)};
     }},
     {id: "prob", g: 2, unit: "확률", n: "확률", f: function(R, lv){
-      if(lv === 1){ var E = pick(R, [["짝수", 3], ["홀수", 3], ["소수", 3], ["3의 배수", 2], ["4 이상", 3], ["5 이상", 2], ["6의 약수", 4], ["2 이하", 2]]); return {q: "주사위 한 개를 던질 때, " + E[0] + "의 눈이 나올 확률을 구하시오.", a: frac(E[1], 6), t: frac(E[1], 6)}; }
-      if(lv === 2){ var s = ri(R, 3, 11), c2 = 6 - Math.abs(7 - s); return {q: "서로 다른 주사위 두 개를 던질 때, 나오는 눈의 수의 합이 " + s + "일 확률을 구하시오.", a: frac(c2, 36), t: frac(c2, 36)}; }
-      var n = ri(R, 3, 4), C = [1, n, n * (n - 1) / 2]; return R() < .5 ? {q: "동전 " + n + "개를 동시에 던질 때, 적어도 한 개는 앞면이 나올 확률을 구하시오.", a: frac(Math.pow(2, n) - 1, Math.pow(2, n)), t: frac(Math.pow(2, n) - 1, Math.pow(2, n))}
+      if(lv === 1){ var E = pick(R, [["짝수", 3], ["홀수", 3], ["소수", 3], ["3의 배수", 2], ["4 이상", 3], ["5 이상", 2], ["6의 약수", 4], ["2 이하", 2], ["2 이상", 5], ["3 이하", 3], ["5의 약수", 2], ["4의 배수", 1], ["3 이상", 4]]); return {q: "주사위 한 개를 던질 때, " + E[0] + "의 눈이 나올 확률을 구하시오.", a: frac(E[1], 6), t: frac(E[1], 6)}; }
+      if(lv === 2){ var s = ri(R, 3, 11), c2 = 6 - Math.abs(7 - s), w3 = R();
+        if(w3 < .3){ var d3 = ri(R, 1, 3); return {q: "서로 다른 주사위 두 개를 던질 때, 나오는 눈의 수의 차가 " + d3 + "일 확률을 구하시오.", a: frac(2 * (6 - d3), 36), t: frac(2 * (6 - d3), 36)}; }
+        if(w3 < .5) return {q: "서로 다른 주사위 두 개를 던질 때, 나오는 두 눈의 수가 같을 확률을 구하시오.", a: frac(6, 36), t: frac(6, 36)};
+        if(w3 < .65) return {q: "서로 다른 주사위 두 개를 던질 때, 나오는 눈의 수의 곱이 홀수일 확률을 구하시오.", a: frac(9, 36), t: frac(9, 36)}; return {q: "서로 다른 주사위 두 개를 던질 때, 나오는 눈의 수의 합이 " + s + "일 확률을 구하시오.", a: frac(c2, 36), t: frac(c2, 36)}; }
+      var n = ri(R, 3, 4), C = [1, n, n * (n - 1) / 2], w4 = R();
+      if(w4 < .25) return {q: "동전 " + n + "개를 동시에 던질 때, 앞면이 1개 나올 확률을 구하시오.", a: frac(n, Math.pow(2, n)), t: frac(n, Math.pow(2, n))};
+      if(w4 < .4) return {q: "동전 " + n + "개를 동시에 던질 때, 모두 같은 면이 나올 확률을 구하시오.", a: frac(2, Math.pow(2, n)), t: frac(2, Math.pow(2, n))};
+      return R() < .5 ? {q: "동전 " + n + "개를 동시에 던질 때, 적어도 한 개는 앞면이 나올 확률을 구하시오.", a: frac(Math.pow(2, n) - 1, Math.pow(2, n)), t: frac(Math.pow(2, n) - 1, Math.pow(2, n))}
         : {q: "동전 " + n + "개를 동시에 던질 때, 앞면이 2개 나올 확률을 구하시오.", a: frac(C[2], Math.pow(2, n)), t: frac(C[2], Math.pow(2, n))};
     }},
     {id: "pyth", g: 2, unit: "피타고라스 정리", n: "피타고라스 정리", f: function(R, lv){
-      var TR = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15]], t = pick(R, lv === 1 ? TR.slice(0, 1).concat([[6, 8, 10], [9, 12, 15]]) : TR), k = lv === 1 ? ri(R, 1, 3) : 1;
+      var TR = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15], [20, 21, 29], [15, 20, 25], [12, 16, 20], [10, 24, 26]], t = pick(R, lv === 1 ? TR.slice(0, 1).concat([[6, 8, 10], [9, 12, 15]]) : TR), k = lv === 1 ? ri(R, 1, 3) : 1;
       if(lv === 1) return {q: "직각삼각형에서 직각을 낀 두 변의 길이가 " + t[0] * k + " cm, " + t[1] * k + " cm일 때, 빗변의 길이를 구하시오.", a: t[2] * k + " cm", t: String(t[2] * k)};
+      var w6 = lv === 2 ? R() : 1;   /* v2.213: 틀 추가 — 직사각형 대각선·정사각형 대각선·어느 변이 주어지는지 바꾸기 */
+      if(lv === 2 && w6 < .25) return {q: "가로 " + t[0] + " cm, 세로 " + t[1] + " cm인 직사각형의 대각선의 길이를 구하시오.", a: t[2] + " cm", t: String(t[2])};
+      if(lv === 2 && w6 < .4){ var sq = ri(R, 2, 9); return {q: "한 변의 길이가 " + sq + " cm인 정사각형의 대각선의 길이를 구하시오.", a: sq + rt(2) + " cm", t: sq + "√2"}; }
+      if(lv === 2 && w6 < .65) return {q: "직각삼각형에서 빗변의 길이가 " + t[2] + " cm, 다른 한 변의 길이가 " + t[1] + " cm일 때, 나머지 한 변의 길이를 구하시오.", a: t[0] + " cm", t: String(t[0])};
       if(lv === 2) return {q: "직각삼각형에서 빗변의 길이가 " + t[2] + " cm, 다른 한 변의 길이가 " + t[0] + " cm일 때, 나머지 한 변의 길이를 구하시오.", a: t[1] + " cm", t: String(t[1])};
       var a = ri(R, 2, 7), b = ri(R, 2, 7), s = simp(a * a + b * b); return {q: "직각을 낀 두 변의 길이가 " + a + " cm, " + b + " cm인 직각삼각형의 빗변의 길이를 구하시오.", a: rtk(s) + " cm", t: rtkT(s)};
     }},
@@ -271,8 +309,8 @@ var MG = (function(){
     }},
     {id: "fact2", g: 3, unit: "인수분해", n: "인수분해 (완전제곱·ac형)", f: function(R, lv){
       if(lv === 1){ var k = ri(R, 2, 6), m = nz(R, -7, 7); return {q: poly([k, k * m, 0], "x") + " 을(를) 인수분해하시오.", a: k + "x(" + poly([1, m], "x") + ")", t: k + "x(" + poly([1, m], "x", true) + ")"}; }
-      if(lv === 2){ var a = ri(R, 1, 3), p = nz(R, -7, 7); return {q: poly([a * a, 2 * a * p, p * p], "x") + " 을(를) 인수분해하시오.", a: "(" + poly([a, p], "x") + ")<sup>2</sup>", t: "(" + poly([a, p], "x", true) + ")^2"}; }
-      var P = ri(R, 2, 3), Q = nz(R, -6, 6), S2 = ri(R, 1, 3), T2 = nz(R, -6, 6), g0 = 0; while(gcd(P, Q) > 1 && g0++ < 20) Q = nz(R, -6, 6);
+      if(lv === 2){ var a = ri(R, 1, 3), p = nz(R, -7, 7), g2 = 0; while(gcd(a, p) > 1 && g2++ < 30) p = nz(R, -7, 7); if(gcd(a, p) > 1) a = 1; return {q: poly([a * a, 2 * a * p, p * p], "x") + " 을(를) 인수분해하시오.", a: "(" + poly([a, p], "x") + ")<sup>2</sup>", t: "(" + poly([a, p], "x", true) + ")^2"}; }
+      var P = ri(R, 2, 3), Q = nz(R, -6, 6), S2 = ri(R, 1, 3), T2 = nz(R, -6, 6), g0 = 0; while(gcd(P, Q) > 1 && g0++ < 20) Q = nz(R, -6, 6); var g3 = 0; while(gcd(S2, T2) > 1 && g3++ < 30) T2 = nz(R, -6, 6); if(gcd(S2, T2) > 1) S2 = 1;   /* 공통인수가 남지 않게 (끝까지 인수분해) */
       var cs = [P * S2, P * T2 + Q * S2, Q * T2];
       return {q: poly(cs, "x") + " 을(를) 인수분해하시오.", a: "(" + poly([P, Q], "x") + ")(" + poly([S2, T2], "x") + ")", t: "(" + poly([P, Q], "x", true) + ")(" + poly([S2, T2], "x", true) + ")"};
     }},
@@ -286,20 +324,26 @@ var MG = (function(){
     }},
     {id: "qmax", g: 3, unit: "이차함수", n: "최댓값·최솟값", f: function(R, lv){
       var a = lv === 1 ? 1 : lv === 2 ? pick(R, [-1, 2, -2]) : pick(R, [3, -3, 2, -2]), p = nz(R, -5, 5), q = ri(R, -9, 9);
-      if(lv === 3){ return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 " + (a > 0 ? "최솟값" : "최댓값") + "과 그때의 x의 값을 구하시오.", a: "x = " + sg(p) + " 일 때 " + (a > 0 ? "최솟값 " : "최댓값 ") + sg(q), t: sg(p) + "," + sg(q)}; }
+      if(lv === 3){ return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 은 x = □ 일 때 " + (a > 0 ? "최솟값" : "최댓값") + " □ 를 갖는다. □에 알맞은 수를 차례로 구하시오.", a: "x = " + sg(p) + " 일 때 " + (a > 0 ? "최솟값 " : "최댓값 ") + sg(q), t: sg(p) + "," + sg(q)}; }
       return {q: "이차함수 y = " + poly([a, -2 * a * p, a * p * p + q], "x") + " 의 " + (a > 0 ? "최솟값" : "최댓값") + "을 구하시오.", a: sg(q), t: sg(q)};
     }},
     {id: "trig", g: 3, unit: "삼각비", n: "삼각비의 값", f: function(R, lv){
       var t = pick(R, [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), f3 = pick(R, ["sin", "cos", "tan"]);
       var v = {sin: frac(t[0], t[2]), cos: frac(t[1], t[2]), tan: frac(t[0], t[1])};
+      var t2 = pick(R, [[20, 21, 29], [9, 40, 41], [12, 35, 37], [6, 8, 10], [9, 12, 15]]), w5 = R();   /* v2.213: 틀 추가 — 각 B 묻기·더 큰 직각삼각형·값에서 다른 값 구하기 */
+      if(w5 < .2 && lv < 3){ var v2 = {sin: frac(t2[0], t2[2]), cos: frac(t2[1], t2[2]), tan: frac(t2[0], t2[1])}; return {q: "∠C = 90°인 직각삼각형 ABC에서 BC = " + t2[0] + ", AC = " + t2[1] + ", AB = " + t2[2] + " 일 때, " + f3 + " A 의 값을 구하시오.", a: v2[f3], t: v2[f3]}; }
+      if(w5 < .4 && lv < 3){ var vb = {sin: frac(t[1], t[2]), cos: frac(t[0], t[2]), tan: frac(t[1], t[0])}; return {q: "∠C = 90°인 직각삼각형 ABC에서 BC = " + t[0] + ", AC = " + t[1] + ", AB = " + t[2] + " 일 때, " + f3 + " B 의 값을 구하시오.", a: vb[f3], t: vb[f3]}; }
+      if(w5 < .35 && lv === 3){ if(w5 < .12) return {q: "0° < A < 90° 이고 sin A = " + v.sin + " 일 때, cos A + tan A 의 값을 구하시오.", a: frac(t[1] * t[1] + t[0] * t[2], t[1] * t[2]), t: frac(t[1] * t[1] + t[0] * t[2], t[1] * t[2])};
+        if(w5 < .24) return {q: "0° < A < 90° 이고 cos A = " + v.cos + " 일 때, sin A × tan A 의 값을 구하시오.", a: frac(t[0] * t[0], t[1] * t[2]), t: frac(t[0] * t[0], t[1] * t[2])};
+        return {q: "0° < A < 90° 이고 tan A = " + v.tan + " 일 때, sin A + cos A 의 값을 구하시오.", a: frac(t[0] + t[1], t[2]), t: frac(t[0] + t[1], t[2])}; }
       if(lv === 1) return {q: "∠C = 90°인 직각삼각형 ABC에서 BC = " + t[0] + ", AC = " + t[1] + ", AB = " + t[2] + " 일 때, " + f3 + " A 의 값을 구하시오.", a: v[f3], t: v[f3]};
       if(lv === 2) return {q: "∠C = 90°인 직각삼각형 ABC에서 BC = " + t[0] + ", AC = " + t[1] + " 일 때, " + f3 + " A 의 값을 구하시오.", a: v[f3], t: v[f3]};
       return {q: "0° < A < 90° 이고 sin A = " + v.sin + " 일 때, cos A × tan A 의 값을 구하시오.", a: v.sin, t: v.sin};
     }},
     {id: "trigsp", g: 3, unit: "삼각비", n: "특수각의 삼각비 계산", f: function(R, lv){
-      var L = {1: [["sin 30° + cos 60°", "1"], ["tan 45° + sin 90°", "2"], ["2 sin 30°", "1"], ["cos 0° + tan 45°", "2"], ["sin 30° × cos 60°", "1/4"]],
-               2: [["sin 45° × cos 45°", "1/2"], ["tan 60° × tan 30°", "1"], ["sin 60° ÷ cos 30°", "1"], ["(sin 45°)² + (cos 45°)²", "1"], ["2 cos 60° − tan 45°", "0"], ["sin 30° + cos 60° × tan 45°", "1"]],
-               3: [["tan 60° × cos 30° − sin 30°", "1"], ["(sin 60° + cos 30°)²", "3"], ["sin 60° × tan 60° − cos 60°", "1"], ["(tan 30°)² + (sin 45°)²", "5/6"], ["4 sin 30° × cos 60° − tan² 45°", "0"], ["√2 sin 45° + √3 tan 30°", "2"]]};
+      var L = {1: [["sin 30° + cos 60°", "1"], ["tan 45° + sin 90°", "2"], ["2 sin 30°", "1"], ["cos 0° + tan 45°", "2"], ["sin 30° × cos 60°", "1/4"], ["sin 90° − cos 60°", "1/2"], ["tan 45° × sin 30°", "1/2"], ["2 cos 60° + tan 45°", "2"], ["sin 0° + cos 0°", "1"], ["sin 30° + sin 90°", "3/2"]],
+               2: [["sin 45° × cos 45°", "1/2"], ["tan 60° × tan 30°", "1"], ["sin 60° ÷ cos 30°", "1"], ["(sin 45°)² + (cos 45°)²", "1"], ["2 cos 60° − tan 45°", "0"], ["sin 30° + cos 60° × tan 45°", "1"], ["cos 30° × tan 60°", "3/2"], ["sin 60° × tan 30°", "1/2"], ["(cos 60°)² + (sin 60°)²", "1"], ["tan 60° ÷ sin 60°", "2"], ["sin 45° ÷ cos 45°", "1"]],
+               3: [["tan 60° × cos 30° − sin 30°", "1"], ["(sin 60° + cos 30°)²", "3"], ["sin 60° × tan 60° − cos 60°", "1"], ["(tan 30°)² + (sin 45°)²", "5/6"], ["4 sin 30° × cos 60° − tan² 45°", "0"], ["√2 sin 45° + √3 tan 30°", "2"], ["(sin 30° + cos 60°)² + tan 45°", "2"], ["(cos 30°)² − (sin 30°)²", "1/2"], ["tan 60° × sin 60° − cos 60°", "1"], ["(tan 60°)² − 2 sin 30°", "2"], ["sin 45° × cos 45° + sin 30° × cos 60°", "3/4"]]};
       var x = pick(R, L[lv]); return {q: x[0] + " 의 값을 구하시오.", a: x[1], t: x[1]};
     }},
     {id: "inscr", g: 3, unit: "원의 성질", n: "원주각과 중심각", f: function(R, lv){
@@ -313,12 +357,12 @@ var MG = (function(){
       if(lv === 1){ for(var i = 0; i < 4; i++) d.push(nz(R, -4, 4)); var last = -d.reduce(function(a, b){ return a + b; }, 0); return {q: "5개의 변량의 편차가 " + d.map(sg).join(", ") + ", x 일 때, x의 값을 구하시오.", a: sg(last), t: sg(last)}; }
       var g0 = 0; do{ d = []; for(var j = 0; j < 4; j++) d.push(ri(R, -4, 4)); d.push(-d.reduce(function(a, b){ return a + b; }, 0)); g0++; } while((Math.abs(d[4]) > 6 || d.reduce(function(a, b){ return a + b * b; }, 0) % 5) && g0 < 200);
       var vals = d.map(function(x){ return m + x; }), V = d.reduce(function(a, b){ return a + b * b; }, 0) / 5;
-      if(lv === 2) return {q: "자료 " + vals.join(", ") + " 의 분산을 구하시오.", a: String(V), t: String(V)};
-      var s = simp(V); return {q: "자료 " + vals.join(", ") + " 의 표준편차를 구하시오.", a: rtk(s), t: rtkT(s)};
+      if(lv === 2) return {q: "자료 " + vals.map(sg).join(", ") + " 의 분산을 구하시오.", a: String(V), t: String(V)};
+      var s = simp(V); return {q: "자료 " + vals.map(sg).join(", ") + " 의 표준편차를 구하시오.", a: rtk(s), t: rtkT(s)};
     }},
     /* ════ v2.6.1: 고1 3월 기출에 자주 나오는 개념 (개념지도 세부 개념과 연결) ════ */
     {id: "solid", g: 1, unit: "입체도형", n: "기둥·뿔·구의 부피", f: function(R, lv){
-      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (d === 1 ? (n === 1 ? "" : n) : n + "/" + d) + "π"; }
+      function pi(n, d){ var g2 = gcd(n, d); n /= g2; d /= g2; return (n === 1 ? "" : n) + "π" + (d === 1 ? "" : "/" + d); }   // v2.193.0 9π/2 (π가 분모로 읽히지 않게)
       var r = ri(R, 2, 6), h = ri(R, 3, 10);
       if(lv === 1) return R() < .5 ? {q: "밑면의 반지름이 " + r + " cm, 높이가 " + h + " cm인 원기둥의 부피를 구하시오.", a: pi(r * r * h, 1) + " cm³", t: pi(r * r * h, 1)}
         : {q: "가로 " + r + " cm, 세로 " + (r + 1) + " cm, 높이 " + h + " cm인 직육면체의 부피를 구하시오.", a: r * (r + 1) * h + " cm³", t: String(r * (r + 1) * h)};
@@ -362,9 +406,13 @@ var MG = (function(){
       return {q: c + " − " + rt(a) + " 의 소수 부분을 구하시오.", a: (k + 1) + " − " + rt(a), t: (k + 1) + "−√" + a};
     }},
     {id: "multvar", g: 3, unit: "다항식의 곱셈", n: "곱셈공식의 변형", f: function(R, lv){
-      var a = nz(R, -7, 7), b = nz(R, -9, 9);
+      var a = nz(R, -7, 7), b = nz(R, -9, 9), md = R() < .5, gm = 0;
+      /* 실수 x, y가 있는 숫자만: (x − y)² = (x + y)² − 4xy ≥ 0 */
+      function okv(){ return lv === 2 && md ? a * a + 4 * b > 0 : a * a - 4 * b > 0; }
+      while(lv < 3 && !okv() && gm++ < 60){ a = nz(R, -7, 7); b = nz(R, -9, 9); }
+      if(lv < 3 && !okv()) b = lv === 2 && md ? Math.abs(b) : -Math.abs(b);
       if(lv === 1) return {q: "x + y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a - 2 * b), t: sg(a * a - 2 * b)};
-      if(lv === 2) return R() < .5 ? {q: "x − y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a + 2 * b), t: sg(a * a + 2 * b)}
+      if(lv === 2) return md ? {q: "x − y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("x", 2) + " + " + sup("y", 2) + " 의 값을 구하시오.", a: sg(a * a + 2 * b), t: sg(a * a + 2 * b)}
         : {q: "x + y = " + sg(a) + ", xy = " + sg(b) + " 일 때, " + sup("(x − y)", 2) + " 의 값을 구하시오.", a: sg(a * a - 4 * b), t: sg(a * a - 4 * b)};
       var c = ri(R, 2, 6); return R() < .5 ? {q: "x + 1/x = " + c + " 일 때, " + sup("x", 2) + " + 1/" + sup("x", 2) + " 의 값을 구하시오.", a: String(c * c - 2), t: String(c * c - 2)}
         : {q: "x + 1/x = " + c + " 일 때, " + sup("(x − 1/x)", 2) + " 의 값을 구하시오.", a: String(c * c - 4), t: String(c * c - 4)};
@@ -422,7 +470,7 @@ var MG = (function(){
   function unitIndex(g, name){ var L = units(g), r = -1; L.forEach(function(u, i){ if(u.kw.test(name || "")) r = i; }); return r; }
   function type(id){ return T.filter(function(t){ return t.id === id; })[0] || null; }
   /* 문항 하나: 유형·난이도·씨앗(+번호) */
-  function make(id, lv, seed){ var t = type(id); if(!t) return null; var o = t.f(rng(seed), lv || 2); o.type = id; o.lv = lv || 2; return o; }
+  function make(id, lv, seed){ var t = type(id); if(!t) return null; var o = t.f(rng(seed), lv || 2); o.q = fixJo(o.q); o.type = id; o.lv = lv || 2; return o; }
   /* 학습지: spec = [{id, n}], lv, seed, who(학생 번호 또는 0=공통) → 문항 목록 */
   function sheet(spec, lv, seed, who){
     var out = [];

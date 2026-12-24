@@ -5,6 +5,7 @@
    ─ 교실 기기 목록(rdev·rdevs): 교실 화면이 10분마다 반·마지막 접속·버전·확인한 알림만 알림(반 열쇠로 인증) → 관리자가 목록으로 봄.
        기기 표시는 반 칠판 칸 ID의 해시 앞 16자 — 칸 ID·열쇠는 남기지 않아요. 학생 정보 없음.
    ─ 원격 해제(rdevoff): 관리자가 [해제]를 누르면 그 기기는 다음 확인(15초 안) 때 스스로 반 칠판 칸을 지우고 연결 화면으로 돌아감.
+   ─ v2.180: 요청에 lg(받은 급식 판 번호)가 오면 급식 지도 판(LunchGate.gs lgCur_)도 함께 돌려줌(없으면 무시).
    ─ 보내기 기록: RC_LOG(최근 40개: 언제·누가·무엇 요약) + 관리자 변경 기록(admLog_)
    ─ 쓰는 법: Apps Script에 새 파일 RoomCast 를 만들어 붙여 넣고, Code.gs의 doPost 표에서
        vpull: () => vFast_(req) || vPull_(req)   →   vpull: () => rcFast_(req) || vPull_(req)
@@ -33,6 +34,9 @@ function rcFast_(req) {
   const c = rcCur_();
   r.cast = Number(c.ver || 0) > Number(req.cast || 0) ? c : { ver: Number(c.ver || 0) };
   r.castOk = true;
+  if (req.lg != null && typeof lgCur_ === 'function') {   // v2.180 급식 지도(LunchGate.gs): 급식소 상황도 같은 15초 길에 실어 보냄
+    try { const g = lgCur_(); r.lg = Number(g.ver || 0) > Number(req.lg || 0) ? g : { ver: Number(g.ver || 0) }; r.lgOk = true; } catch (e) {}
+  }
   return r;
 }
 /* 관리자: 띄우기(data = 잠긴 글자) · 내리기(data = '') */

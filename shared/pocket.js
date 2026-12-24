@@ -9,6 +9,7 @@
   if(!window.TT || window.TT_POCKET) return;
   var BASE = TT.BASE || "./", CRM = !!TT.classroom, DOW = "일월화수목금토";
   if(!CRM && !window.TT_MEMO && !document.querySelector('script[src*="shared/memo.js"]')){ var mms = document.createElement("script"); mms.src = BASE + "shared/memo.js?v=" + (TT.VERSION || ""); mms.onload = function(){ redraw(); }; document.head.appendChild(mms); }   // v2.80 📝 내 메모
+  if(!CRM && !window.TT_RAILCT && !document.querySelector('script[src*="shared/railct.js"]')){ var rcs = document.createElement("script"); rcs.src = BASE + "shared/railct.js?v=" + (TT.VERSION || ""); document.head.appendChild(rcs); }   // v2.191 왼쪽 메뉴 연락처 찾기
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -25,6 +26,7 @@
     var id = hereId(), m = new Date().getMonth() + 1;
     if(id === "advisor"){ var A = TT.store.get("tt_advisor_v1", null); if(!A || !(A.students || []).length) return {ic: "📥", t: "성적일람표 여기로", s: "나이스 → 성적 → 학급별일람표 엑셀", drop: 1}; }
     if(id === "bonus") return {ic: "📥", t: "파일 3개 여기로", s: "수상경력 · 창체 · 가산점 양식", drop: 1};
+    if(id === "council") return {ic: "📥", t: "파일 2개 여기로", s: "나이스 출결상황 · 졸업·진급 양식", drop: 1};
     if(id === "photo") return {ic: "📥", t: "반 사진 여기로", s: "명렬표 순서대로 이름이 붙어요", drop: 1};
     if(!hasRoster() && id !== "roster" && tool("roster")) return {ic: "👥", t: "명렬표부터 넣기", s: "나이스 학생 명단 파일을 여기로 끌어와도 돼요", href: BASE + tool("roster").href};
     if((id === "book" || id === "journal" || id === "timetable") && TT.timetable && TT.timetable.has && !TT.timetable.has() && tool("timetable") && id !== "timetable") return {ic: "🕘", t: "내 시간표 넣기", s: "컴시간 화면을 붙여 넣기", href: BASE + tool("timetable").href};
@@ -113,7 +115,7 @@
     if(aq && aq.desk) L.push({ic: "🧰", t: "나에게 온 부탁 " + aq.desk.n + "개", s: aq.desk.part + (aq.desk.urg ? " · 🔥 급함 " + aq.desk.urg : aq.desk.newN ? " · 새로 " + aq.desk.newN : ""), href: BASE + "apps/ask/desk.html", k: aq.desk.urg ? "late" : "todo"});
     if(aq && aq.done.length) L.push({ic: "✔", t: (aq.done[0].place ? aq.done[0].place + " " : "") + aq.done[0].text + " 끝났어요", s: "부탁함" + (aq.done.length > 1 ? " · 그 밖에 " + (aq.done.length - 1) + "개" : ""), href: BASE + tool("ask").href, k: "todo"});
     var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;   // 📅 생기부 마감: 일주일 안이면 앞쪽에
-    if(du){ var di = {ic: "📑", t: "기록 적은 학생 " + du.few + "명 · " + du.dday, s: "생기부 " + du.cls.name + " " + TT.notes.area(du.area) + " · 확정까지 " + du.left + "명 (마감일: " + du.date + ")", href: BASE + "apps/record/#tab=due", k: du.days <= 7 ? "late" : "todo"}; if(du.days <= 7) L.splice(s ? 1 : 0, 0, di); else L.push(di); }
+    if(du){ var di = {ic: "📑", t: "기록 적은 학생 " + du.few + "명 · " + du.dday, s: "생기부 " + du.cls.name + " " + TT.notes.area(du.area) + " · 확정까지 " + du.left + "명" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : "") + " (마감일: " + du.date + ")", href: BASE + "apps/record/#tab=due", k: du.days <= 7 ? "late" : "todo"}; if(du.days <= 7) L.splice(s ? 1 : 0, 0, di); else L.push(di); }
     var mo = memoItem(); if(mo) L.push(mo);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
     return L;
@@ -141,8 +143,9 @@
     if(document.documentElement.hasAttribute("data-stage")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음) · v2.151 PC 넓은 화면은 홈·수업·우리 반·학생·학교·자료실·설정 모두 같게
       last = []; var A = window.TT_SBART, nm0 = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0;
       return '<div class="sbNote sbPk stgPk" data-pkdrop aria-label="쌤비 주머니">'
-        + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 26) : "") + '</span><b>파일 던지기</b><small>끌어다 놓거나 눌러 고르세요<br>쌤비가 알맞은 도구에 넣어요</small></button>'
-        + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "") + "</div>";
+        + '<button type="button" class="pkd pkd1" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 20) : "") + '</span><b>파일 던지기</b><small>끌어다 놓기</small></button>'   // v2.191 한 줄로 (끌어 올 때만 크게) — 아래 연락처 찾기 자리
+        + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "")
+        + '<div class="sbCtfSlot" data-ctslot></div>' + "</div>";
     }
     last = items(tips, opt).slice(0, 6);
     var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip" && x.k !== "memo"; }).length, fz = fat();
@@ -153,9 +156,11 @@
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
       }).join("")
       + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
+      + '<div class="sbCtfSlot" data-ctslot data-pri="8"></div>'
       + "</div>";
   }
   function fit(){
+    if(window.TT_RAILCT) try{ TT_RAILCT.mount(); }catch(e){}   // v2.191 다시 그린 자리에 연락처 찾기 칸 끼우기
     Array.prototype.forEach.call(document.querySelectorAll("#sbRail .sbPk.full"), function(p){
       var box = p.parentNode; if(!box || !box.offsetParent) return;
       var E = Array.prototype.slice.call(p.querySelectorAll("[data-pri]")).sort(function(a, b){ return b.getAttribute("data-pri") - a.getAttribute("data-pri"); });
@@ -283,8 +288,8 @@
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
     if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
-    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 우리 반 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
-    if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
+    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 교실 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
+    if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
     if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return cb;
     var ak = askRow(t); if(ak && /^부탁\s*[:：]/.test(t)) return [ak];               // v2.88 '부탁:'으로 쓰면 부탁만
     var a = attRow(t); if(a) return [a];
@@ -297,7 +302,7 @@
     var o = TT_FIND.rows;
     TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
       var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : r.ic === "🛠️"; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
-      if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 우리 반 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
+      if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 교실 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
       return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };
     TT_FIND.__pk = 1;
   }
@@ -307,7 +312,7 @@
     var row = M.rowFor(t), H = M.hits(t), i = -1;
     R = R.slice();
     for(var k = 0; k < R.length; k++){ if(R[k] && R[k].h === "입력"){ i = k; break; } }
-    if(row && /^(할\s*일|todo|종례|소식)\s*[:：]/i.test(t)) row = null;   // v2.132 "할 일:"·"종례:"을 직접 쓰면 메모 칸을 끼우지 않음 (전엔 메모가 맨 앞에 와서 "할 일:"이 글에 붙은 채 메모로 저장됨)
+    if(row && /^(할\s*일|todo|종례|조회|소식)\s*[:：]/i.test(t)) row = null;   // v2.132 "할 일:"·"종례:"을 직접 쓰면 메모 칸을 끼우지 않음 (전엔 메모가 맨 앞에 와서 "할 일:"이 글에 붙은 채 메모로 저장됨)
     if(row){
       var clear = /까지|마감|제출|챙기|보내기|올리기|해야|회의|연락/.test(t) || (window.TT_FIND && TT_FIND.parseDate && (TT_FIND.parseDate(t) || {}).date);
       if(i < 0) R.push({h: "입력"}, row);
@@ -323,10 +328,11 @@
     {id: "advisor", re: /일람표|성적\s*일람/, nm: "진학 추천 · 성적 넣기"},
     {id: "group", nm: "모둠 편성 · 성적"},                                // v2.77 모둠 편성 화면에서 던진 일람표는 그 화면으로
     {id: "bonus", re: /수상\s*경력|창의적\s*체험|창체|가산점/, nm: "가산점 계산"},
+    {id: "council", re: /출결\s*상황|심의회/, nm: "졸업·진급 자료"},   // v2.190 출결상황 파일 + 졸업·진급 양식 (v2.191.4 이름 바꿈, 파일 감지는 양식 제목의 '심의회' 그대로)
     {id: "roster", re: /명렬|학적|학생\s*명단|명단/, nm: "명렬표"},
     {id: "train", re: /이수증|연수/, nm: "의무연수 이수증"},
     {id: "inbox", nm: "제출함에 내기"},
-    {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "우리 반 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
+    {id: "room", re: /게시물|생활\s*규칙|일과\s*운영|급식\s*표|칠판|안내문|공지/, nm: "교실 칠판 게시판"},   // v2.83 PDF·그림 → 칠판 게시판 (PLAN_교실화면 3단계)
     {id: "ask", re: /고장|수리|부탁|파손|누수/, nm: "부탁함 사진"},   // v2.88 고장 사진 → 부탁함 새 부탁에 (PLAN_부탁함 5단계)
     {id: "photo", img: 1, nm: "사진 파일명"},
     {id: "merge", any: 1, nm: "파일 합치기"}
@@ -341,6 +347,7 @@
       var txt = (rows || []).slice(0, 25).map(function(r){ return (r || []).join(" "); }).join(" ");
       if(/일람표/.test(txt)) return RT("advisor");
       if(/수상\s*경력|수상명|창의적\s*체험|가산점/.test(txt)) return RT("bonus");
+      if(/수업\s*일수/.test(txt) && /결석/.test(txt)) return RT("council");
       if(/성\s*명/.test(txt) && /(성별|생년월일|번호)/.test(txt) && !/점수|원점수|평균/.test(txt)) return RT("roster");
     }catch(e){}
     return null;
@@ -353,6 +360,7 @@
     if(hereId() === "group") R = R.map(function(r){ return r && r.id === "advisor" ? RT("group") : r; });   // v2.77
     var ids = R.map(function(r){ return r ? r.id : ""; }), one = ids.every(function(x){ return x && x === ids[0]; }) ? R[0] : null;
     if(!one && ids.every(function(x){ return x === "bonus" || x === "" ; }) && ids.indexOf("bonus") >= 0 && L.length <= 3) one = RT("bonus");   // 가산점 양식은 이름이 제각각
+    if(!one && ids.indexOf("council") >= 0 && L.length <= 2 && L.every(function(f, i){ return ids[i] === "council" || /\.hwpx$/i.test(f.name || ""); })) one = RT("council");   // 심의회 양식(.hwpx)은 이름이 제각각
     if(!one && L.length > 1 && L.every(function(f){ return /\.(pdf|hwpx|xlsx)$/i.test(f.name || ""); }) && ids.every(function(x){ return !x; })) one = RT("merge");   // 모르는 문서 여러 개 → 합치기
     var ibF = L.length === 1 && okRoute(RT("inbox")) && ibox().some(function(x){ return x.kind === "file"; });
     if(hereId() === "ask" && L.length === 1 && /^image\//.test(L[0].type || "")) return send(L, RT("ask"));   // v2.88 부탁함 화면에서 던진 사진은 바로 새 부탁에
@@ -360,7 +368,8 @@
     if(one && okRoute(one) && !askQ && !(ibF && (one.id === "photo" || one.id === "merge"))) return send(L, one);   // 사진·모르는 문서 하나 + 안 낸 파일 취합 → 고르기(제출함 먼저)
     var xl = L.some(function(f){ return /\.(xlsx|xls|csv|html?)$/i.test(f.name || ""); }), pdf = L.some(function(f){ return /\.pdf$/i.test(f.name || ""); }), img = L.some(function(f){ return /^image\//.test(f.type || ""); });
     var cbOk = !!(window.TT_CBOARD && TT_CBOARD.room && TT_CBOARD.room());
-    var fit = {advisor: xl, bonus: xl, roster: xl, train: pdf || img, photo: img, ask: img && L.length === 1, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
+    var hwpx = L.some(function(f){ return /\.hwpx$/i.test(f.name || ""); });
+    var fit = {advisor: xl, bonus: xl, council: xl || hwpx, roster: xl, train: pdf || img, photo: img, ask: img && L.length === 1, merge: 1, room: cbOk && L.length === 1 && (pdf || img), inbox: L.length === 1 && ibox().some(function(x){ return x.kind === "file"; })};
     var O = ROUTES.filter(function(r){ return okRoute(r) && r.id !== "merge" && (ids.indexOf(r.id) >= 0 || fit[r.id]); }).sort(function(a, b){ return (b.id === "inbox") - (a.id === "inbox"); }).slice(0, 3);   // 안 낸 파일 취합이 있으면 '제출함에 내기'를 맨 앞에 (한 번 눌러 확인)
     if(okRoute(RT("merge"))) O.push(RT("merge"));
     pend = {files: L, opts: O};

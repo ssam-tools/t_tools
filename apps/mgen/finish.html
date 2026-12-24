@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
+<link rel="preload" as="script" href="../../shared/early.js">
+<link rel="preload" as="script" href="../../shared/tt.js">
+<link rel="preload" as="script" href="../../shared/mathgen.js">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>오늘의 마무리 문제 · 쌤 노트</title>
+<!--
+  🏁 오늘의 마무리 문제: 수업 끝에 '오늘 이 문제는 풀 수 있어야 한다'를 기본·보통·도전 3단계로 전자칠판에 띄웁니다.
+  · 문제는 문항 생성기(shared/mathgen.js)와 같은 생성기 · 숫자 번호가 같으면 같은 문제
+  · 설정 "tt_mgfin_v1" {g, u, n, seed} — 학생 이름·점수는 저장하지 않음
+-->
+<style>
+  header{align-items:center}
+  .bar{flex-wrap:wrap}
+  main{display:flex!important;flex-direction:column;gap:8px;padding:10px!important;min-height:0}
+  .fset{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fset select{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;background:#fff}
+  .fset .btn{padding:5px 12px;font-size:13.5px}
+  .fstage{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;container-type:size;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:1.2cqh;padding:1.2cqh 1.2cqw;box-sizing:border-box}
+  .lvrow{--c:#2e8b57;--cs:#eaf6ef;display:grid;grid-template-columns:11cqw minmax(0,1fr);gap:1cqw;min-height:0}
+  .lvrow[data-l="2"]{--c:#2f6fb5;--cs:#e8f0fa}.lvrow[data-l="3"]{--c:#d9702a;--cs:#fdf0e5}
+  .lvh{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;border:2px solid var(--c);background:var(--cs);border-radius:14px;cursor:pointer;color:var(--ink,#1d2733);padding:4px;min-width:0}
+  .lvh .em{font-size:min(5cqh,3.2cqw)}.lvh b{font-size:min(3.6cqh,2.3cqw)}.lvh small{font-size:min(2.1cqh,1.3cqw);color:var(--sub);font-weight:700;text-align:center;line-height:1.25}
+  .lvh .dn{font-size:min(4cqh,2.4cqw);min-height:1.2em}
+  ol.fq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw;margin:0;padding:0;list-style:decimal;font-size:var(--fs,32px);line-height:1.45;min-height:0}
+  ol.fq li{margin-left:2.1em;min-width:0;min-height:0;overflow-wrap:anywhere;border:2px solid var(--line);border-radius:14px;background:#f8fafc;padding:.1em .45em;box-sizing:border-box;display:list-item}
+  ol.fq .qw{height:100%;display:flex;flex-direction:column;justify-content:center}
+  ol.fq li::marker{font-weight:800;color:var(--c)}
+  .warm ol.fq{grid-template-columns:minmax(0,1fr)}
+  .warm .lvrow{--c:#7a5cc2;--cs:#f0ecfa}
+  ol.fq li{cursor:pointer}
+  ol.fq li.pick{outline:5px solid #f2b40a;outline-offset:2px;background:#fff8dc}
+  .fq.dim li:not(.pick){opacity:.35}
+  #fpn{font-weight:800;font-size:20px;color:#8a5a00;background:#fff3c4;border-radius:10px;padding:4px 12px}
+  #ftm{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;min-width:3.4em;text-align:center}
+  #ftm.low{color:#c2432a}#ftm.end{color:#fff;background:#c2432a;border-radius:10px;padding:0 8px}
+  .fend .btn,.fend select{font-size:15px;padding:7px 14px}
+  .fend select{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:8px;background:#fff}
+  #prt{position:fixed;inset:0;background:#e9edf2;z-index:9999;overflow:auto;padding:12px}
+  #prt .pb{display:flex;gap:8px;margin:0 auto 10px;max-width:190mm}
+  #prt .page{width:190mm;min-height:270mm;margin:0 auto 14px;background:#fff;padding:12mm;box-sizing:border-box;color:#111;font-size:15px}
+  #prt .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:12px;font-size:13px}
+  #prt h2{font-size:19px;margin:0}#prt h3{font-size:16px;margin:14px 0 4px}
+  #prt ol{padding-left:24px;line-height:1.7;margin:0}#prt li{min-height:30mm;margin-bottom:6px;break-inside:avoid}
+  #prt.ak li{min-height:0}
+  @media print{ body > *:not(#prt){display:none!important} #prt{position:static;background:#fff;padding:0} #prt .pb{display:none} #prt .page{margin:0;width:auto;min-height:0;padding:0;page-break-after:always} @page{size:A4;margin:12mm} }
+  ol.fq .ans{color:var(--ok);font-weight:800;font-size:.8em;line-height:1.35}
+  .fend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fend .muted{font-size:12.5px;color:var(--sub)}
+  .fwrap:fullscreen{background:#fff;padding:12px;display:flex;flex-direction:column;gap:8px}
+  #fback{background:#fff;color:#2f6fb5;border:2px solid #2f6fb5;padding:10px 18px;font-size:17px;font-weight:800}
+  #fexit{display:none;background:#c2432a;color:#fff;border-color:#c2432a;padding:10px 18px;font-size:17px}
+  .fwrap:fullscreen #fexit{display:inline-flex}
+  .fwrap{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+  @media (max-width:760px){ body{height:auto;min-height:100dvh;overflow:auto} .fstage{min-height:80vh} }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="index.html">← 문항 생성기</a>
+    <h1>🏁 오늘의 마무리 문제</h1>
+  </div>
+  <div class="bar">
+    <label class="chk"><input type="checkbox" id="showA"> 정답 보기</label>
+    <button type="button" class="btn" id="reseed" title="숫자를 모두 새로 뽑습니다">🎲 새 숫자</button>
+  </div>
+</header>
+<main class="panel">
+  <div class="fset">
+    <span class="chk">학년</span><select id="fg" aria-label="학년"><option value="1">중1</option><option value="2">중2</option><option value="3">중3</option></select>
+    <span class="chk">오늘 단원</span><select id="fu" aria-label="오늘 단원"></select>
+    <button type="button" class="btn" id="fauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다">📚 진도표에서</button>
+    <a class="btn" id="fcxw" href="combo.html" style="text-decoration:none" title="여러 개념을 엮은 기초·기본·심화 학습지 — 두 단계를 골라 앞뒤로 A4 한 장">🧩 종합 학습지</a>
+    <a class="btn" id="fwrong" href="finish.html?warm=1&wrong=1" style="text-decoration:none" title="가장 최근 형성평가에서 많이 틀린 유형으로 워밍업 3문제">📉 틀린 유형 워밍업</a>
+    <span style="flex:1"></span>
+    <button type="button" class="btn" id="ffull">⛶ 전체 화면</button>
+  </div>
+  <div class="fwrap" id="fwrap">
+    <div class="fstage" id="fstage"></div>
+    <div class="fend"><a class="btn" id="fback" href="index.html" style="text-decoration:none" title="문항 생성기 화면으로 돌아가기">← 돌아가기</a><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><button type="button" class="btn" id="fpick" title="문제 번호를 무작위로 뽑아 칠판에서 풀게 해요 (P 키)">🎯 번호 뽑기</button><span id="fpn" hidden></span>
+      <select id="ftmsel" aria-label="타이머 시간"><option value="60">1분</option><option value="180">3분</option><option value="300" selected>5분</option><option value="600">10분</option></select><button type="button" class="btn" id="ftmb" title="타이머 시작·멈춤 (T 키)">⏱ 시작</button><span id="ftm"></span>
+      <button type="button" class="btn" id="fprint" title="오늘 단원 숙제 학습지(단계마다 3문제, 새 숫자) 인쇄">🖨 학습지</button>
+      <span class="muted">문제 칸을 누르면 그 정답이 나와요 · 단계 칸 ✔ · 1·2·3 · A 정답 · F 전체 화면</span></div>
+  </div>
+</main>
+<footer><span id="info"></span><span class="priv">🔒 학생 이름·점수는 저장하지 않아요</span></footer>
+<script src="../../shared/tt.js"></script>
+<script src="../../shared/mathgen.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "tt_mgfin_v1", S = TT.store.get(KEY, null) || {};
+  S.g = S.g || 3; S.n = 2; S.seed = S.seed || Math.random().toString(36).slice(2, 8);
+  function save(){ TT.store.set(KEY, S); }
+  var LV = [null, {e: "🌱", n: "기본", d: "오늘 배운 것 그대로"}, {e: "🌿", n: "보통", d: "숫자를 바꿔 한 번 더"}, {e: "🔥", n: "도전", d: "한 걸음 더 나간 문제"}];
+  var done = {}, Q = {}, shown = {}, picked = {}, pickNo = 0, PU = [];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function drawUnits(){
+    $("fu").innerHTML = MG.units(S.g).map(function(u, i){ return '<option value="' + i + '">' + esc(u.k) + "</option>"; }).join("");
+    if(S.u == null || S.u >= MG.units(S.g).length) S.u = 0;
+    $("fu").value = S.u;
+  }
+  /* 수업 기록장 진도표에서 지난 차시 단원 (문항 생성기 '진도까지'와 같은 방식) */
+  function fromJournal(quiet){
+    var J = TT.store.get("tt_journal_v1", null), best = null;
+    if(J && J.cur && J.prog){
+      [1, 2, 3].forEach(function(g){
+        var raw = String(J.cur[g] || ""), L = [], unit = "", n = 0;
+        raw.split("\n").forEach(function(l){ l = l.trim(); if(!l) return; if(l[0] === "#"){ unit = l.replace(/^#+\s*/, ""); return; } L.push(unit + " " + l); });
+        Object.keys(J.prog).forEach(function(c){ if(Math.floor(+c / 100) === g && J.prog[c]) n = Math.max(n, +J.prog[c].n || 0); });
+        if(!L.length || !n) return;
+        var i = MG.unitIndex(g, L[Math.min(n, L.length) - 1]);
+        if(i >= 0 && (!best || n > best.n)) best = {g: g, u: i, n: n};
+      });
+    }
+    if(best){ S.g = best.g; S.u = best.u; $("fg").value = S.g; drawUnits(); save(); build(); if(!quiet) TT.ui.toast("진도표의 지난 차시 단원으로 맞췄어요: " + MG.units(S.g)[S.u].k); return true; }
+    if(!quiet) TT.ui.toast("수업 기록장 진도표에서 단원을 찾지 못했어요. 단원을 직접 골라 주세요.");
+    return false;
+  }
+  function build(){
+    if(WARM){ buildWarm(); draw(); return; }
+    var u = MG.units(S.g)[S.u], ids = (u ? u.ids : []).filter(function(id){ return MG.type(id); });
+    Q = {};
+    [1, 2, 3].forEach(function(L){
+      var out = [], seen = {};
+      for(var i = 0; i < S.n && ids.length; i++){
+        var o = null;
+        for(var k = 0; k < 12; k++){ o = MG.make(ids[(i + L - 1 + k % 1) % ids.length], L, S.seed + "|fin|" + L + "|" + i + "|" + k); if(!o || !seen[o.q]) break; }
+        if(o){ seen[o.q] = 1; out.push(o); }
+      }
+      Q[L] = out;
+    });
+    draw();
+  }
+  var Q0 = new URLSearchParams(location.search), WARM = Q0.get("warm") === "1", W = [];
+  function buildWarm(){
+    if(Q0.get("wrong") === "1"){
+      var wt = wrongTypes();
+      if(wt && wt.length){
+        PU = wt.map(function(x){ return x.id; });
+        W = [0, 1, 2].map(function(i){ var e = wt[i % wt.length], o = MG.make(e.id, 2, S.seed + "|wr|" + i); return {lb: MG.type(e.id).n, sub: "📉 " + e.pct + "% 틀림", o: o}; });
+        return;
+      }
+      setTimeout(function(){ TT.ui.toast(wt ? "최근 형성평가에서 틀린 문항이 없어요! 👏 오늘 단원 문제로 보여 줄게요." : "채점된 형성평가가 아직 없어요. 오늘 단원 문제로 보여 줄게요."); }, 600);
+    }
+    var list = (Q0.get("p") || "").split("|").map(function(x){ var m = x.split("~"); return {g: +m[0] || 3, n: m[1] || "", lab: m[2] || ""}; }).filter(function(x){ return x.n; });
+    if(!list.length) list = [{g: S.g, n: (MG.units(S.g)[S.u] || {}).k || ""}];
+    W = [0, 1, 2].map(function(i){
+      var e = list[i % list.length], ui = MG.unitIndex(e.g, e.n), u = MG.units(e.g)[ui < 0 ? 0 : ui], ids = u ? u.ids.filter(function(id){ return MG.type(id); }) : [], o = null;
+      if(ids.length) o = MG.make(ids[(Math.floor(i / list.length)) % ids.length], 2, S.seed + "|warm|" + i);
+      if(ids.length && PU.indexOf(ids[0]) < 0) PU = PU.concat(ids);
+      return {lb: u ? u.k : e.n, sub: e.lab || "복습", o: o};
+    });
+  }
+  function drawWarm(){
+    var a = $("showA").checked, st = $("fstage"); st.classList.add("warm");
+    st.innerHTML = W.map(function(w, i){ var L = i + 1;
+      return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em">🔁</span><b>' + esc(w.lb) + "</b><small>" + w.sub + '</small><span class="dn">' + (done[L] ? "✔" : "") + "</span></button><ol class=\"fq\" start=\"" + L + "\">" +
+        (w.o ? '<li data-k="' + L + '-0" data-no="' + L + '"><div class="qw"><div class="qt">' + w.o.q + "</div>" + (a || shown[L + "-0"] ? '<div class="ans">답: ' + w.o.a + "</div>" : "") + "</div></li>" : "") + "</ol></div>"; }).join("");
+    $("info").textContent = "워밍업 3문제 · 숫자 번호 " + S.seed;
+    fit();
+  }
+  function draw(){
+    if(WARM) return drawWarm();
+    var a = $("showA").checked, st = $("fstage"), any = false;
+    st.innerHTML = [1, 2, 3].map(function(L){
+      var d = LV[L], Ls = Q[L] || []; if(Ls.length) any = true;
+      return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em">' + d.e + "</span><b>" + d.n + "</b><small>" + d.d + '</small><span class="dn">' + (done[L] ? (L === 3 ? "⭐" : "✔") : "") + "</span></button><ol class=\"fq\" start=\"" + ((L - 1) * S.n + 1) + "\">" +
+        Ls.map(function(o, j){ var k = L + "-" + j; return '<li data-k="' + k + '" data-no="' + ((L - 1) * S.n + j + 1) + '"><div class="qw"><div class="qt">' + o.q + "</div>" + (a || shown[k] ? '<div class="ans">답: ' + o.a + "</div>" : "") + "</div></li>"; }).join("") + "</ol></div>";
+    }).join("");
+    if(!any) st.innerHTML = '<div class="muted" style="padding:20px">이 단원은 만들 수 있는 문제 유형이 아직 없어요. 다른 단원을 골라 주세요.</div>';
+    var u = MG.units(S.g)[S.u];
+    $("info").textContent = "중" + S.g + " · " + (u ? u.k : "") + " · 단계마다 " + S.n + "문제 · 숫자 번호 " + S.seed;
+    fit();
+  }
+  /* 6문제가 한 화면에 모두 들어가는 가장 큰 글자 (전자칠판에서 뒷자리까지) */
+  function fit0(){
+    var st = $("fstage"), ols = [].slice.call(st.querySelectorAll("ol.fq")); if(!ols.length) return;
+    var hi = Math.min(st.clientHeight / 3 * .36, st.clientWidth * .045), lo = 14;
+    function set(v){ ols.forEach(function(o){ o.style.setProperty("--fs", v + "px"); }); }
+    function ok(){ return ols.every(function(o){ return [].every.call(o.children, function(li){ return li.scrollHeight <= li.clientHeight + 1 && li.scrollWidth <= li.clientWidth + 1; }); }); }
+    set(hi); if(ok()) return;
+    for(var i = 0; i < 12; i++){ var m = (lo + hi) / 2; set(m); if(ok()) lo = m; else hi = m; }
+    set(lo);
+  }
+  function fit(){ fit0(); showPick(); }
+  function showPick(){
+    var st = $("fstage"); [].forEach.call(st.querySelectorAll("ol.fq"), function(o){ o.classList.toggle("dim", !!pickNo); });
+    [].forEach.call(st.querySelectorAll("li"), function(li){ li.classList.toggle("pick", pickNo > 0 && +li.dataset.no === pickNo); });
+    $("fpn").hidden = !pickNo; $("fpn").textContent = pickNo ? "🎯 " + pickNo + "번 나와서 풀어 보세요" : "";
+  }
+  $("fpick").onclick = function(){
+    var all = [].map.call($("fstage").querySelectorAll("li"), function(li){ return +li.dataset.no; }); if(!all.length) return;
+    var left = all.filter(function(n){ return !picked[n]; }); if(!left.length){ picked = {}; left = all; }
+    pickNo = left[Math.floor(Math.random() * left.length)]; picked[pickNo] = 1; showPick();
+  };
+  $("fpn").onclick = function(){ pickNo = 0; showPick(); }; $("fpn").style.cursor = "pointer"; $("fpn").title = "누르면 지워요";
+  /* ⏱ 타이머 */
+  var tmEnd = 0, tmT = null;
+  function tmDraw(){
+    var el = $("ftm"), r = Math.max(0, Math.round((tmEnd - Date.now()) / 1000));
+    el.textContent = ("0" + Math.floor(r / 60)).slice(-2) + ":" + ("0" + r % 60).slice(-2); el.className = r <= 30 ? "low" : "";
+    if(r <= 0){ clearInterval(tmT); tmT = null; el.textContent = "⏰ 시간 끝!"; el.className = "end"; $("ftmb").textContent = "⏱ 시작"; }
+  }
+  function tmToggle(){
+    if(tmT){ clearInterval(tmT); tmT = null; $("ftm").textContent = ""; $("ftmb").textContent = "⏱ 시작"; return; }
+    tmEnd = Date.now() + (+$("ftmsel").value) * 1000; tmDraw(); tmT = setInterval(tmDraw, 500); $("ftmb").textContent = "⏹ 멈춤";
+  }
+  $("ftmb").onclick = tmToggle;
+  /* 오답 복습: 가장 최근 채점된 형성평가에서 많이 틀린 유형 (문항 생성기 '오답 복습'과 같은 방식) */
+  function wrongTypes(){
+    var Qm = TT.store.get("tt_mcheck_v1", null); if(!Qm || !Qm.list) return null;
+    for(var k = Qm.list.length - 1; k >= 0; k--){
+      var q = Qm.list[k], R0 = (Qm.res || {})[q.id], st = {}; if(!R0) continue;
+      Object.keys(R0).forEach(function(c){ Object.keys(R0[c]).forEach(function(no){ var r = R0[c][no]; if(!r || r.ab || !r.r) return;
+        Object.keys(r.r).forEach(function(i){ var it = q.items[+i]; if(!it || !it.type || !MG.type(it.type)) return; var x = st[it.type] = st[it.type] || {w: 0, t: 0}; x.t++; if(r.r[i] === 0) x.w++; }); }); });
+      if(!Object.keys(st).length) continue;
+      var L = Object.keys(st).filter(function(id){ return st[id].w > 0; }).sort(function(a, b){ return st[b].w / st[b].t - st[a].w / st[a].t; }).slice(0, 3).map(function(id){ return {id: id, pct: Math.round(st[id].w / st[id].t * 100), name: q.name}; });
+      return L.length ? L : [];
+    }
+    return null;
+  }
+  /* 🖨 숙제 학습지: 오늘 단원, 단계마다 3문제(칠판과 다른 새 숫자) + 정답 쪽 */
+  $("fprint").onclick = function(){
+    var u = MG.units(S.g)[S.u]; if(!u && !WARM) return;
+    var ids = (WARM ? PU : u.ids).filter(function(id){ return MG.type(id); }); if(!ids.length){ TT.ui.toast("이 단원은 만들 수 있는 문제 유형이 아직 없어요."); return; }
+    var sc = {}; try{ sc = TT.school.load() || {}; }catch(e){}
+    var secs = [1, 2, 3].map(function(L){ var seen = {}, out = [];
+      for(var i = 0; i < 3; i++){ var o = null; for(var k = 0; k < 12; k++){ o = MG.make(ids[(i + L - 1) % ids.length], L, S.seed + "|hw|" + L + "|" + i + "|" + k); if(!o || !seen[o.q]) break; } if(o){ seen[o.q] = 1; out.push(o); } }
+      return {L: L, out: out}; });
+    function pageH(t){ return '<div class="hd"><div><h2>' + esc(WARM ? "워밍업 복습 학습지" : "오늘의 마무리 문제 · " + (u ? u.k : "")) + "</h2>" + esc(sc.name || "") + "</div><div>" + t + "</div></div>"; }
+    var qs = secs.map(function(x){ return "<h3>" + LV[x.L].e + " " + LV[x.L].n + " <small>" + LV[x.L].d + "</small></h3><ol start=\"" + ((x.L - 1) * 3 + 1) + "\">" + x.out.map(function(o){ return "<li>" + o.q + "</li>"; }).join("") + "</ol>"; }).join("");
+    var ak = secs.map(function(x){ return "<h3>" + LV[x.L].e + " " + LV[x.L].n + "</h3><ol start=\"" + ((x.L - 1) * 3 + 1) + "\">" + x.out.map(function(o){ return "<li>" + o.a + "</li>"; }).join("") + "</ol>"; }).join("");
+    var old = $("prt"); if(old) old.remove();
+    var d = document.createElement("div"); d.id = "prt";
+    d.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="ppp">🖨 인쇄</button><button type="button" class="btn" id="ppc">닫기</button></div><div class="page">' + pageH("____학년 ____반 ____번 이름 ________") + qs + '</div><div class="page ak">' + pageH("정답") + ak + "</div>";
+    document.body.appendChild(d); $("ppc").onclick = function(){ d.remove(); }; $("ppp").onclick = function(){ window.print(); };
+  };
+  $("fstage").onclick = function(e){
+    var li = e.target.closest("li");
+    if(li && !e.target.closest(".lvh")){ var k = li.dataset.k; shown[k] = !shown[k]; draw(); return; }
+    var b = e.target.closest(".lvh"); if(!b) return; done[+b.dataset.l] = !done[+b.dataset.l]; draw(); };
+  $("showA").onchange = draw;
+  $("reseed").onclick = function(){ S.seed = Math.random().toString(36).slice(2, 8); done = {}; save(); build(); };
+  $("fg").onchange = function(){ S.g = +this.value; S.u = 0; drawUnits(); save(); build(); };
+  $("fu").onchange = function(){ S.u = +this.value; save(); build(); };
+  $("fauto").onclick = function(){ fromJournal(false); };
+  $("ffull").onclick = function(){ var r = $("fwrap"); if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen(); };
+  $("fback").onclick = function(e){ var same = false; try{ same = document.referrer && new URL(document.referrer).origin === location.origin; }catch(_){} if(same && history.length > 1){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); history.back(); } };
+  $("fexit").hidden = false; $("fexit").onclick = function(){ if(document.fullscreenElement) document.exitFullscreen(); };
+  document.addEventListener("fullscreenchange", function(){ setTimeout(fit, 80); });
+  window.addEventListener("resize", fit);
+  document.addEventListener("keydown", function(e){
+    if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName || "") && e.target.type !== "checkbox") return;
+    var k = e.key;
+    if(k === "1" || k === "2" || k === "3"){ done[+k] = !done[+k]; draw(); }
+    else if(k === "p" || k === "P" || k === "ㅔ") $("fpick").click();
+    else if(k === "t" || k === "T" || k === "ㅅ") tmToggle();
+    else if(k === "a" || k === "A" || k === "ㅁ"){ $("showA").checked = !$("showA").checked; draw(); }
+    else if(k === "f" || k === "F" || k === "ㄹ") $("ffull").click();
+  });
+  /* 문항 생성기·수업 모드에서 ?g=3&u=2 로 열면 그 단원으로 */
+  var q = Q0;
+  if(q.get("g")){
+    S.g = Math.max(1, Math.min(3, +q.get("g") || 3));
+    if(q.get("n")){ var ui = MG.unitIndex(S.g, q.get("n")); S.u = ui < 0 ? 0 : ui; if(ui < 0) setTimeout(function(){ TT.ui.toast("‘" + q.get("n") + "’에 맞는 문제 유형을 찾지 못했어요. 단원을 골라 주세요."); }, 600); }
+    else S.u = +q.get("u") || 0;
+  }
+  $("fg").value = S.g; drawUnits();
+  function cxwHref(){ $("fcxw").href = "combo.html?g=" + S.g + "&n=" + encodeURIComponent((MG.units(S.g)[S.u] || {}).k || ""); } cxwHref(); $("fcxw").onclick = cxwHref;
+  if(!q.get("g") && !WARM) fromJournal(true);
+  if(WARM){ document.querySelector(".fset").style.display = "none"; if(Q0.get("wrong") === "1") document.querySelector("h1").dataset.w = 1; document.querySelector("h1").textContent = "🔁 워밍업 3문제"; document.title = "워밍업 3문제 · 쌤 노트"; }
+  if(q.get("r") === "1"){ $("fback").textContent = "✕ 닫고 수업으로"; $("fback").onclick = function(e){ e.preventDefault(); if(document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function(){ location.href = "index.html"; }, 300); }; }
+  build();
+})();
+</script>
+</body>
+</html>

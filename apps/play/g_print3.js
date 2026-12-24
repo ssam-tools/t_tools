@@ -61,6 +61,11 @@
   var HARD24 = ["1-3-4-6", "1-4-5-6", "1-5-5-5", "1-6-6-8", "1-8-12-12", "2-2-11-11", "2-2-13-13", "2-3-5-12", "2-4-10-10", "2-5-5-10", "2-7-7-10", "3-3-7-7", "3-3-8-8", "4-4-7-7", "5-5-7-11", "5-7-7-11"];
   function deal24(g, lv){
     if(g === 0 && lv === 5){ var hd = shuffle(pick(HARD24).split("-").map(Number)); return {R: 1, c: hd.map(nat), lab: hd.map(String)}; }
+    if(g === 1 && lv === 5){   // ★5: 분수를 거쳐야 하는 카드(위 16가지)에 음수 표시를 1~2장 붙임 (만들 때 다시 확인)
+      var hn = shuffle(pick(HARD24).split("-").map(Number)).map(function(v){ return rnd(3) === 0 ? -v : v; });
+      if(hn.every(function(v){ return v > 0; })) hn[rnd(4)] *= -1;
+      return {R: 1, c: hn.map(nat), lab: hn.map(ms)};
+    }
     if(g === 1){ var a = []; for(var i = 0; i < 4; i++){ var n = ri(1, 9) * (i < 2 || rnd(3) === 0 ? -1 : 1); a.push(n); } return {R: 1, c: shuffle(a).map(nat), lab: shuffle(a).map(ms)}; }
     if(g === 2){ var F = pick([[1, 2], [1, 3], [2, 3], [3, 2], [1, 4], [3, 4], [5, 2]]), cs = [card(E(F), "(" + fs(F) + ")")], lab = [fs(F)];
       var k = lv >= 4 ? 2 : 1; if(k === 2){ var F2 = pick([[1, 2], [1, 3], [3, 2], [2, 3]]); cs.push(card(E(F2), "(" + fs(F2) + ")")); lab.push(fs(F2)); }
@@ -71,22 +76,24 @@
     var b = []; for(var j = 0; j < 4; j++) b.push(ri(1, lv >= 4 ? 13 : 9)); return {R: 1, c: b.map(nat), lab: b.map(String)};
   }
   /* ★: 풀이 식이 많을수록 쉬움. ★5(기본·중1)는 중간에 분수가 꼭 나오는 카드 */
-  function fits24(lv, S, g){
-    if(!S.n) return false;
-    if(lv === 5 && g !== 3) return g <= 1 ? !S.easy : S.n <= 4;
-    if(lv === 5 && g === 3) return S.n === 1;
+  /* 단계 조건에서 얼마나 벗어났는지(0 = 딱 맞음). 300번 안에 딱 맞는 카드를 못 찾으면 가장 가까운 카드를 씀 */
+  function miss24(lv, S, g){
+    if(!S.n) return 1e9;
+    if(lv === 5 && g !== 3) return g <= 1 ? (S.easy ? 1000 : 0) : Math.max(0, S.n - 4);
+    if(lv === 5 && g === 3) return Math.abs(S.n - 1);
     var band = (g === 3 ? [[20, 1e9], [10, 19], [5, 9], [2, 4]] : [[40, 1e9], [16, 39], [6, 15], [1, 5]])[lv - 1];
-    return (g >= 2 || S.easy) && S.n >= band[0] && S.n <= band[1];   // 중2·3은 카드에 분수·√가 있어 '분수 없이'는 따지지 않음
+    return ((g >= 2 || S.easy) ? 0 : 1000) + (S.n < band[0] ? band[0] - S.n : S.n > band[1] ? S.n - band[1] : 0);   // 중2·3은 카드에 분수·√가 있어 '분수 없이'는 따지지 않음
   }
+  function fits24(lv, S, g){ return miss24(lv, S, g) === 0; }
   var C24 = {};   // 같은 카드는 다시 계산하지 않음
   function make24(lv, used, g){
     var best = null;
     for(var t = 0; t < 300; t++){
       var D = deal24(g, lv), k = "24|" + D.lab.slice().sort().join(","); if(used[k]) continue;
       var ck = D.R + "|" + D.c.map(function(c){ return c.s; }).sort().join(","), S = C24[ck] || (C24[ck] = solve24(D.c, D.R, 24)); if(!S.n) continue;
-      if(!best) best = {D: D, S: S, k: k};
-      if(!fits24(lv, S, g)) continue;
-      best = {D: D, S: S, k: k}; break;
+      var miss = miss24(lv, S, g);
+      if(!best || miss < best.miss) best = {D: D, S: S, k: k, miss: miss};
+      if(miss === 0) break;
     }
     if(!best) return null; used[best.k] = 1;
     return {kind: "make24", lab: best.D.lab, sol: best.S.list[0], nsol: best.S.n};

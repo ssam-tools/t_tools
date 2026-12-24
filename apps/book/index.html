@@ -214,8 +214,12 @@
   .lpane .gl input{flex:1;min-width:240px;font:inherit;font-weight:700;border:2px solid #222;border-radius:12px;padding:8px 12px}
   .lpane .gl .btn,.lpane .go2 .btn{font-size:clamp(16px,1.6vw,22px);padding:10px 20px}
   .lpane .go2{margin-top:auto;justify-content:flex-end}
-  #goalBn{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:7;display:none;max-width:86%;background:#fff8d6;border:3px solid #c99a00;border-radius:16px;padding:8px 22px;font-size:clamp(22px,2.8vw,44px);font-weight:900;color:#3a2a00;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;text-align:center;word-break:keep-all}
+  #goalBn{position:absolute;left:50%;transform:translateX(-50%);top:10px;z-index:7;display:none;max-width:86%;background:#fff8d6;border:3px solid #c99a00;border-radius:16px;padding:8px 22px;font-size:clamp(22px,2.8vw,44px);font-weight:900;color:#3a2a00;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:grab;text-align:center;word-break:keep-all;touch-action:none;user-select:none;-webkit-user-select:none}
   #goalBn.on{display:block}
+  #goalBn .gbT{display:block}
+  #goalBn .gbR{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#c99a00;color:#fff;font-size:18px;line-height:34px;cursor:nwse-resize;box-shadow:0 2px 6px rgba(0,0,0,.3);touch-action:none}
+  #goalBn .gbX{position:absolute;left:-8px;top:-8px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:#3a2a00;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);display:none}
+  #goalBn.moved .gbX{display:block}
   .sw{position:relative}
   .ltop .rmc{font-size:20px;opacity:.25;filter:grayscale(1)}.ltop .rmc[data-s="on"]{opacity:1;filter:none}.ltop .rmc[data-s="err"]{opacity:.6}.ltop .rmc[data-s="rtc"]{opacity:1;filter:none;text-shadow:0 0 8px #2d8a5b}
   .ltop #lres.has,.ltop #ltool.has{background:#e9f2fc;border-color:#2f6fb5;color:#2f6fb5}
@@ -632,6 +636,14 @@
     return {p: p, u: u, ch: ch};
   }
 
+  /* v2.196 교실 기기에서 띠의 [수업 끝 · 잠그기]·교시 끝 자동 잠금 때도, 수업 모드였으면 지금 쪽을 진도로 저장한 뒤 잠금 */
+  window.TTV_BEFORE_LOCK = function(){
+    if(!st.c || !st.lesson || st.ended) return;
+    var r = done(); if(!r) return; st.ended = true;
+    try{ journalSync(r); }catch(e){}
+    try{ inkClear(); }catch(e){}
+  };
+
   /* ── 수업 기록장 연동 (6단계) ──
      [오늘 수업 끝]·[오늘 여기까지] → 그 반의 오늘 교시를 수업 기록장에 '진행 완료'(다음 차시 1개) + 📖 쪽·🔥 도전 문제
      ✍️ 기록 → 학생 활동 한 줄(번호·꼬리표·메모)을 수업 기록장 학생 기록으로 → 학생 카드·생기부 도우미에 모임
@@ -707,7 +719,7 @@
   /* ── 수업 모드 (5단계) ── */
   function setLesson(on){
     st.lesson = on; document.body.classList.toggle("lesson", on); document.documentElement.classList.toggle("tt-lesson", on); setPen(false); st.zoom = 1;
-    if(on){ lockBtn(); st.t0 = Date.now(); st.used = []; setMode(1); startCard(); rStart(); clearInterval(st.rIv); st.rIv = setInterval(roadDraw, 30000); } else { $("lpane").classList.remove("on", "road", "tool"); timer(0); st.goalOn = false; clearInterval(st.rIv); barOpen(false); menuOpen(false); var nk = inkClear(); if(nk && TT.ui && TT.ui.toast) TT.ui.toast("✏️ 수업 판서 " + nk + "쪽을 지웠어요", inkUndo, "↩ 되살리기", 8000); }   // v2.81
+    if(on){ lockBtn(); st.ended = false; st.t0 = Date.now(); st.used = []; setMode(1); startCard(); rStart(); clearInterval(st.rIv); st.rIv = setInterval(roadDraw, 30000); } else { $("lpane").classList.remove("on", "road", "tool"); timer(0); st.goalOn = false; clearInterval(st.rIv); barOpen(false); menuOpen(false); var nk = inkClear(); if(nk && TT.ui && TT.ui.toast) TT.ui.toast("✏️ 수업 판서 " + nk + "쪽을 지웠어요", inkUndo, "↩ 되살리기", 8000); }   // v2.81
     goalBn();
     try{ history.replaceState(null, "", on ? "?lesson=1&c=" + st.c : "?c=" + st.c); }catch(e){}
     show();
@@ -768,6 +780,7 @@
   function endLesson(info){
     if(!info || info.code === undefined) info = null;
     var r = done(); if(!r) return;
+    st.ended = true;   // v2.196 잠글 때 한 번 더 저장하지 않게
     timer(0); setPen(false);
     var nInk = inkClear(); inkKey = ""; show();   // v2.81 수업 판서 지우기
     var js = journalSync(r), nrec = todayRecs(st.c).length;
@@ -782,7 +795,7 @@
       + (function(){ var m = window.TT_ROAD ? TT_ROAD.summary(st.c) : null; return m && m.lessons ? '<br><small style="color:#777">이번 학기 이 반: 수업 길 ' + m.lessons + "시간 · 만난 수학자 " + m.people.length + "명 · 해 보기 " + m.labs + "번</small>" : ""; })()
       + (nInk ? '<br>✏️ 수업 판서 <b>' + nInk + '쪽</b> 지웠어요 <button class="btn" id="sumInk" style="padding:2px 10px">↩ 되살리기</button>' : "")
       + '<br><small style="color:#777">다음 시간에는 이 쪽에서 이어서 열립니다</small><div class="row">' + (window.TTV_ROOM ? '<button class="btn primary" id="sumLock" style="font-size:20px;padding:10px 22px">🔒 잠그고 끝내기</button>' : "") + '<a class="btn" href="../../">🍎 쌤 노트로</a><button class="btn" id="sumBack">계속 보기</button></div></div>';
-    $("sumBack").onclick = function(){ st.shown = []; setMode(1); };
+    $("sumBack").onclick = function(){ st.shown = []; st.ended = false; setMode(1); };
     if($("sumInk")) $("sumInk").onclick = function(){ inkUndo(); this.remove(); };
     if($("sumLock")) $("sumLock").onclick = function(){ inkClear(); window.TTV_ROOM.lock(); };
     st.shown = [];
@@ -1139,7 +1152,12 @@
     return d === 0 ? "다른 반과 같은 진도" : d > 0 ? "다른 반보다 " + d + "쪽 앞섬" : "다른 반보다 " + (-d) + "쪽 늦음";
   }
   function rosterOf(c){ try{ return TT.roster.classes().filter(function(x){ return x.grade * 100 + x.cls === c; })[0] || null; }catch(e){ return null; } }
-  function goalOf(c){ var o = S.goal[c]; return o && o.d === today() && !/^\d{13}$/.test(o.t) ? o.t : ""; }   // v2.89.1 예전 오류로 저장된 시각 숫자는 목표로 보지 않음
+  function defGoal(){   // v2.175.1 오늘 차시의 단원으로 기본 목표를 채움 (선생님이 고치면 그 글이 우선, 비우면 빈 칸)
+    var u = curUnit(); if(!u) return "";
+    var n = u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "");
+    return (window.ttJosa ? ttJosa(n, "을") : n + "을(를)") + " 이해하고 문제를 풀 수 있다";
+  }
+  function goalOf(c){ var o = S.goal[c]; if(o && o.d === today() && !/^\d{13}$/.test(o.t)) return o.t; return c === st.c ? defGoal() : ""; }   // v2.89.1 예전 오류로 저장된 시각 숫자는 목표로 보지 않음
   function startCard(){
     var P = $("lpane"), c = st.c, g = gOf(c), l = S.last[c], u = curUnit(), O = others(c), lines = [];
     P.style.setProperty("--c", "#2f6fb5"); P.classList.add("on"); setPen(false); st.sc = true;
@@ -1154,17 +1172,54 @@
       var home = TT.roster.home(); if(home && home.id === R.id){ var GD = TT.store.get("tt_guide_v1", null), A = GD && GD.att ? GD.att[today()] || {} : {}, nos = Object.keys(A).filter(function(n){ return A[n]; }); if(nos.length) lines.push("🧭 오늘 결석·지각: " + nos.join("·") + "번"); }
     }
     P.innerHTML = '<div class="sc"><div class="tag">수업 시작</div><h1>' + cname(c) + " 수업</h1><ul>" + lines.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"
-      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="' + esc(u ? u.name.replace(/^[\dⅠ-Ⅻ]+[.)]\s*/, "") + "을(를) 이해하고 문제를 풀 수 있다" : "오늘 배울 것을 한 줄로") + '" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
+      + '<div class="gl"><label>🎯 오늘 목표</label><input id="gIn" maxlength="80" placeholder="오늘 배울 것을 한 줄로" value="' + esc(goalOf(c)) + '"><button class="btn" id="gShow">칠판에 크게</button></div>'
       + '<div class="row go2"><button class="btn primary" id="scGo">▶ 수업 시작 (① 교과서)</button></div></div>';
-    function keep(){ var v = $("gIn").value.trim(); if(v) S.goal[c] = {d: today(), t: v}; else delete S.goal[c]; save(); goalBn(); }
+    function keep(){ var v = $("gIn").value.trim(); if(v === defGoal() && !(S.goal[c] && S.goal[c].d === today())) { goalBn(); return; } S.goal[c] = {d: today(), t: v}; save(); goalBn(); }
     $("gIn").onchange = keep;
     $("gShow").onclick = function(){ keep(); if(goalOf(c)){ st.goalOn = true; setMode(1); goalBn(); } };
     $("scGo").onclick = function(){ keep(); setMode(1); };
   }
+  /* v2.212.1 오늘 목표 칠판 글: 끌어서 옮기기 · 모서리로 크기 · ↺ 처음 자리 (이 기기에만 기억) */
+  var GP = (function(){ try{ return JSON.parse(localStorage.getItem("tt_goalpos_v1")) || null; }catch(e){ return null; } })();
+  function gpSave(){ try{ if(GP) localStorage.setItem("tt_goalpos_v1", JSON.stringify(GP)); else localStorage.removeItem("tt_goalpos_v1"); }catch(e){} }
+  function gpApply(b){
+    var P = b.parentNode;
+    b.classList.toggle("moved", !!GP);
+    b.style.fontSize = GP && GP.s ? "calc(clamp(22px,2.8vw,44px) * " + GP.s + ")" : "";
+    if(GP && GP.x != null){ b.style.transform = "none"; b.style.left = Math.min(Math.max(0, GP.x * P.clientWidth), Math.max(0, P.clientWidth - 80)) + "px"; b.style.top = Math.min(Math.max(0, GP.y * P.clientHeight), Math.max(0, P.clientHeight - 40)) + "px"; }
+    else { b.style.transform = ""; b.style.left = ""; b.style.top = ""; }
+  }
   function goalBn(){
     var b = $("goalBn"), t = st.c ? goalOf(st.c) : "";
-    if(!b){ b = document.createElement("div"); b.id = "goalBn"; b.className = "lx"; b.title = "누르면 숨김"; b.onclick = function(){ st.goalOn = false; goalBn(); }; $("stage").parentNode.appendChild(b); }
-    b.textContent = "🎯 " + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t));
+    if(!b){
+      b = document.createElement("div"); b.id = "goalBn"; b.className = "lx"; b.title = "누르면 숨김 · 끌면 옮겨요";
+      b.innerHTML = '<span class="gbT"></span><button class="gbX" title="처음 자리·크기로" aria-label="처음 자리로">↺</button><span class="gbR" title="끌어서 크기 조절">⤡</span>';
+      $("stage").parentNode.appendChild(b);
+      var P = b.parentNode, drag = null;
+      b.addEventListener("pointerdown", function(e){
+        var R = b.getBoundingClientRect(), PR = P.getBoundingClientRect();
+        if(e.target.closest(".gbX")) return;
+        drag = {k: e.target.closest(".gbR") ? "r" : "m", x: e.clientX, y: e.clientY, l: R.left - PR.left, t: R.top - PR.top, w: R.width, s: (GP && GP.s) || 1, moved: false};
+        try{ b.setPointerCapture(e.pointerId); }catch(_){}
+        e.preventDefault();
+      });
+      b.addEventListener("pointermove", function(e){
+        if(!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if(!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return; drag.moved = true;
+        GP = GP || {};
+        if(drag.k === "m"){ GP.x = Math.min(Math.max(0, drag.l + dx), P.clientWidth - 80) / P.clientWidth; GP.y = Math.min(Math.max(0, drag.t + dy), P.clientHeight - 40) / P.clientHeight; if(GP.s == null) GP.s = 1; }
+        else { if(GP.x == null){ GP.x = drag.l / P.clientWidth; GP.y = drag.t / P.clientHeight; } GP.s = Math.min(4, Math.max(0.5, drag.s * (drag.w + dx) / drag.w)); }
+        gpApply(b);
+      });
+      b.addEventListener("pointerup", function(e){
+        if(!drag) return; var d = drag; drag = null;
+        if(d.moved) gpSave(); else if(!e.target.closest(".gbR")){ st.goalOn = false; goalBn(); }
+      });
+      b.addEventListener("pointercancel", function(){ drag = null; });
+      b.querySelector(".gbX").onclick = function(e){ e.stopPropagation(); GP = null; gpSave(); gpApply(b); };
+      window.addEventListener("resize", function(){ gpApply(b); });
+    }
+    b.querySelector(".gbT").textContent = "🎯 " + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t)); gpApply(b);
     $("lgoal").classList.toggle("on", !!st.goalOn); $("lgoal").disabled = !t;
   }
 

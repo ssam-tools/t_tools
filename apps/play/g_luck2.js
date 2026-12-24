@@ -1,4 +1,4 @@
-/* 🍀 운으로 (더하기) — 윷놀이 · 사다리 타기 · 블랙잭 21 · 슬롯머신 · 동전 연속 맞히기 */
+/* 🍀 운으로 (더하기) — 윷놀이 · 사다리 타기 · 카드로 21 만들기 · 숫자 세 개 돌리기 · 동전 연속 맞히기 */
 (function(){
   "use strict";
   var h = K.h, btn = K.btn;
@@ -214,8 +214,8 @@
     return function(){ K.off(lis); };
   }});
 
-  /* =============== 🂡 블랙잭 21 =============== */
-  K.game({id: "bj", icon: "🂡", cat: "luck", name: "블랙잭 21", desc: "카드를 한 장씩 받아 합을 21에 가깝게! A는 1 또는 11, J·Q·K는 10. 넘으면 탈락. 순서를 정하고 시작해요. 넘을 확률도 계산해 봐요.", mount: function(el, ctl){
+  /* =============== 🂡 카드로 21 만들기 (옛 이름 블랙잭) =============== */
+  K.game({id: "bj", icon: "🂡", cat: "luck", name: "카드로 21 만들기", desc: "카드를 한 장씩 받아 합을 21에 가깝게! A는 1 또는 11, J·Q·K는 10. 넘으면 탈락. 순서를 정하고 시작해요. 넘을 확률도 계산해 봐요.", mount: function(el, ctl){
     /* 카드: 1~13 × 4벌. A(1)=1 또는 11(21을 넘지 않으면 11로), J·Q·K=10 */
     var deck, hands, order = null, pos, cur, over, phase = "order", pickO = [], showP = false;
     var w = h("div", "bj"), list = h("div"), bot = h("div", "bot"); list.style.cssText = "flex:1;display:flex;flex-direction:column;gap:5px;min-height:0"; w.appendChild(list); w.appendChild(bot); el.appendChild(w);
@@ -286,16 +286,16 @@
     return function(){ K.off(lis); };
   }});
 
-  /* =============== 🎰 슬롯머신 =============== */
+  /* =============== 🔢 숫자 세 개 돌리기 (옛 이름 슬롯머신) =============== */
   var SLOT_R = [["jack", "🎉 셋 다 같은 수", 5], ["run", "🔢 연속하는 세 수 (순서 상관없이)", 3], ["prime", "✨ 셋 다 소수", 2], ["pair", "👯 두 개가 같은 수", 1], ["none", "😝 그 밖은 꽝", 0]];
   function slotKind(v){
     var s = v.slice().sort(function(a, b){ return a - b; }), P = function(x){ return [2, 3, 5, 7].indexOf(x) >= 0; };
     if(s[0] === s[2]) return "jack"; if(s[1] === s[0] + 1 && s[2] === s[1] + 1) return "run"; if(v.every(P)) return "prime"; if(s[0] === s[1] || s[1] === s[2]) return "pair"; return "none";
   }
   var SLOT_P = (function(){ var c = {}; for(var a = 0; a < 10; a++) for(var b = 0; b < 10; b++) for(var d = 0; d < 10; d++){ var k = slotKind([a, b, d]); c[k] = (c[k] || 0) + 1; } return c; })();
-  K.game({id: "slot", icon: "🎰", cat: "luck", name: "슬롯머신", desc: "0~9 숫자 세 개가 돌아가요. 셋 다 같으면 잭팟, 연속하는 수, 셋 다 소수… 어떤 게 더 잘 나올까?", mount: function(el, ctl){
+  K.game({id: "slot", icon: "🔢", cat: "luck", name: "숫자 세 개 돌리기", desc: "0~9 숫자 세 개가 돌아가요. 셋 다 같은 수, 연속하는 수, 셋 다 소수… 어떤 게 더 잘 나올까?", mount: function(el, ctl){
     var showP = false, busy = false;
-    var w = h("div", "slot"), m = h("div", "mach"), reels = h("div", "reels"), rs = [h("div", "reel", "7"), h("div", "reel", "7"), h("div", "reel", "7")], go = h("button", "bigbtn y", "🎰 당기기"), rules = h("div", "rules");
+    var w = h("div", "slot"), m = h("div", "mach"), reels = h("div", "reels"), rs = [h("div", "reel", "7"), h("div", "reel", "7"), h("div", "reel", "7")], go = h("button", "bigbtn y", "🔢 돌리기"), rules = h("div", "rules");
     go.type = "button"; rs.forEach(function(r){ reels.appendChild(r); }); m.appendChild(h("div", "top", "★ LUCKY ★")); m.appendChild(reels); m.appendChild(go);
     var side = h("div", "hlside"), tr = K.turnRow(); side.appendChild(tr); side.appendChild(rules); w.appendChild(m); w.appendChild(side); el.appendChild(w);
     var pb = btn("🔢 확률 보기", "", function(){ showP = !showP; pb.classList.toggle("primary", showP); drawRules(); }); ctl.appendChild(pb);

@@ -1,4 +1,4 @@
-/* 쌤 노트 · 우리 반 칠판 — 선생님 기기 쪽 (PLAN_교실화면 1~4단계, v2.82~2.83)
+/* 쌤 노트 · 교실 칠판 — 선생님 기기 쪽 (PLAN_교실화면 1~4단계, v2.82~2.83)
    교실 전자칠판의 '우리 반 화면'에 보낼 것을 만들고 보냅니다. 화면은 shared/croom.js(칠판 쪽)가 그립니다.
    · 반 열쇠: 담임 기기가 만드는 작은 보관함(반 칠판 칸). 칠판 기기는 이 열쇠만 가짐 → 선생님 보관함(기록·상담·금고)은 칠판에서 열 수 없음.
    · 보내는 것은 '표시 허용 목록'뿐: 반 이름·학교 이름·교시 시각·반 시간표(과목·담당 교사)·학사일정(2주)·급식 학교 코드·알림장·긴급 전달.
@@ -9,7 +9,7 @@
               stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)
         v2.84 mode:{"301":{k:"off"|"exam",t,at,until}}(화면 끄기·시험 모드, 빠른 길로) · dq:{"301":{off,skip,own:{d,q,ask,c,a,e},rv}}(오늘의 한 문제) · duty:{"301":true}(주번 한 줄)
               알림장 낼 것: notes[].col = {n: 전체, got:[번호]} → 칠판에는 "18/25 냄" 숫자만}
-   · 화면: apps/room/ (우리 반 칠판) · 검색창 칩 [🏫 우리 반 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
+   · 화면: apps/room/ (교실 칠판) · 검색창 칩 [🏫 교실 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
 (function(){
   "use strict";
   if(window.TT_CBOARD || !window.TT || TT.classroom) return;
@@ -29,7 +29,7 @@
   function personal(){ try{ return !!J(localStorage.getItem("ttv_vault")) && localStorage.getItem("ttv_device") !== "classroom"; }catch(e){ return false; } }
 
   /* ── 저장 ── */
-  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
+  function load(){ var o = TT.store.get(KEY, null); o = o && typeof o === "object" ? o : {}; o.v = 1; ["rooms", "notes", "urg", "dev", "posts", "old", "stay", "stayRule", "move", "bell", "mode", "dq", "duty", "q", "absOff", "ci", "cia"].forEach(function(k){ if(!o[k] || typeof o[k] !== "object") o[k] = {}; }); if(!Array.isArray(o.phr)) o.phr = PHR.slice(); return o; }
   function save(o){ o.at = Date.now(); TT.store.set(KEY, o); try{ window.dispatchEvent(new Event("tt-cboard")); }catch(e){} }
 
   /* ── 우리 반 ── */
@@ -68,7 +68,7 @@
       neis: S.neisA && S.neisS ? {a: S.neisA, s: S.neisS, key: S.neisKey || ""} : null,
       periods: P, wk: wk, ev: ev,
       notes: notesOf(cls).map(function(n){ var x = {id: n.id, t: n.t, pin: !!n.pin, until: n.until}; if(n.col) x.col = {n: +n.col.n || 0, k: (n.col.got || []).length}; return x; }),
-      dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null,
+      dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null, seat: seatNos(cls), abs: o.absOff[cls] ? null : absNos(cls),
       posts: postsOf(cls).map(function(p){ return {id: p.id, t: p.t, n: p.n, pin: pinned(p), until: p.until, slot: p.slot || "always"}; }),
       stay: (function(L){ return L.length ? {d: today(), nos: L} : null; })(stayList(cls)),
       move: moveOf(cls), bell: !!o.bell[cls],
@@ -196,6 +196,133 @@
   function dqSnap(cls){ var d = dqOf(cls); if(d.off) return {off: true}; return {skip: d.skip, rv: d.rv ? today() : "", own: d.own ? {d: d.own.d, q: d.own.q, ask: d.own.ask || "", c: d.own.c || [], a: d.own.a, e: d.own.e || ""} : null}; }
   function dqSet(ch, cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; Object.keys(ch || {}).forEach(function(k){ d[k] = ch[k]; }); save(o); return publish(cls, true); }
   function reveal(cls){ cls = cls || myCls(); var o = load(), d = o.dq[cls] = o.dq[cls] || {}; d.rv = today(); save(o); return fast(cls); }
+  /* ── v2.182 학급 정보 칠판 (PLAN_학급정보칠판 2단계): 번호 자리표 + 지금 자리에 없는 번호. 이름·출결 종류·사유는 보내지 않음 ──
+     seat {r,c,s:[번호|0]} · abs {d:날짜, l:[{n, all:1} | {n, p:[0=조회,1~7교시,8=종례]}]} (결석·지각·조퇴 구분 없이 '언제 자리에 없는지'만) */
+  function seatNos(cls){
+    try{
+      var h = home(); if(!h || +cls !== myCls()) return null;
+      var o = JSON.parse(localStorage.getItem("snseat_v1") || "null"), s = o && o.c && o.c[h.id]; if(!s || !s.seats || !s.seats.length) return null;
+      var have = {}; (h.students || []).forEach(function(x){ have[x.no] = 1; });
+      return {r: +s.r || 1, c: +s.c || 1, s: s.seats.slice(0, s.r * s.c).map(function(x){ return have[+x] ? +x : 0; })};
+    }catch(e){ return null; }
+  }
+  function absNos(cls){
+    try{
+      var h = home(); if(!h || +cls !== myCls() || !window.TT_ATT) return null;
+      var G = TT.store.get("tt_guide_v1", null), T = (G && G.att && G.att[today()]) || {}, l = [];
+      (h.students || []).forEach(function(s){
+        var r = T[s.no]; if(!r) return; var c = TT_ATT.cells(r, today()); if(!c || (c !== "day" && !c.length)) return;
+        if(c === "day") l.push({n: +s.no, all: 1});
+        else l.push({n: +s.no, p: c.map(function(x){ return x === "hr" ? 0 : x === "end" ? 8 : +x; })});
+      });
+      return {d: today(), n: (h.students || []).length, l: l.sort(function(a, b){ return a.n - b.n; })};
+    }catch(e){ return null; }
+  }
+  function setAbs(on, cls){ cls = cls || myCls(); var o = load(); if(on) delete o.absOff[cls]; else o.absOff[cls] = true; save(o); return publish(cls, true); }
+  /* ── v2.183 👩‍🏫 교과 선생님용 학급 정보 (PLAN_학급정보칠판 3단계) ──
+     이름·자리·출결 종류·비고를 이 기기에서 AES-GCM으로 잠가 업무판(board/ClassInfo.gs)에 올립니다. 열쇠는 링크의 # 뒤에만 있고 서버·칠판 기기는 모릅니다.
+     사유(질병·체험학습 등)·증빙은 묶음에 넣지 않습니다. 저장 o.ci[cls] = {id, ok(관리 열쇠), k(암호 열쇠), until, mins} (이 기기 보관함, 칠판 기기로 가지 않음) */
+  var CI_K = {Lu: "L", lun: "L", ano: "A", aet: "A", ls: "L", le: "L", late: "L", es: "E", ee: "E", eu: "E", early: "E", sick: "A", ok: "A"};
+  function b64u(u8){ var t = ""; for(var i = 0; i < u8.length; i++) t += String.fromCharCode(u8[i]); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(s){ s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var t = atob(s), u = new Uint8Array(t.length); for(var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+  function rnd(n, chars){ var a = crypto.getRandomValues(new Uint8Array(n)), r = ""; for(var i = 0; i < n; i++) r += chars.charAt(a[i] % chars.length); return r; }
+  function ciOf(cls){ return load().ci[cls || myCls()] || null; }
+  function ciOpen(cls){ var c = ciOf(cls); return !!(c && c.until > Date.now()); }
+  function ciBoard(){ var B = TT.store.get("tt_board_v1", null) || {}; return B.url && B.pw && !/^rk_/.test(B.pw) ? B : null; }   // v2.195.0 교실 기기(교실 열쇠)에서는 학급 정보 열쇠를 만들 수 없음
+  function ciPost(o){
+    var B = ciBoard(); if(!B) return Promise.reject(new Error("업무판 연결이 필요해요 (설정에서 업무판 주소·비밀번호)"));
+    return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw, action: "ci"}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function ciLink(cls){
+    var c = ciOf(cls), B = ciBoard(); if(!c || !B) return "";
+    var b = (/\/s\/([A-Za-z0-9_-]+)\/exec/.exec(B.url) || [])[1] || "";
+    return TT.BASE + "apps/ci/?b=" + b + "#" + c.id + "." + c.k;
+  }
+  function ciBundle(cls){
+    var h = home(); if(!h || +cls !== myCls()) return null;
+    var seatO = null; try{ seatO = JSON.parse(localStorage.getItem("snseat_v1") || "null"); }catch(e){}
+    var roles = (seatO && seatO.n && seatO.n[h.id]) || {}, G = TT.store.get("tt_guide_v1", null), T = (G && G.att && G.att[today()]) || {}, T0 = TT.timetable.load(), A = TT.store.get("tt_alltt_v1", null);
+    var P = (T0 && T0.periods && T0.periods.length ? T0.periods : (A && A.periods) || []).map(function(p){ return {n: +p.n, t: String(p.t || "").slice(0, 5)}; }).filter(function(p){ return p.n && /^\d{1,2}:\d{2}$/.test(p.t); });
+    var abs = [];
+    if(window.TT_ATT) (h.students || []).forEach(function(st){
+      var r = T[st.no]; if(!r) return; var k = CI_K[TT_ATT.kind(r)], c = TT_ATT.cells(r, today()); if(!k || !c || (c !== "day" && !c.length)) return;
+      var x = {n: +st.no, k: k}; if(c === "day") x.all = 1; else x.p = c.map(function(v){ return v === "hr" ? 0 : v === "end" ? 8 : +v; }); abs.push(x);
+    });
+    return {v: 1, d: today(), at: Date.now(), label: label(cls), per: P, ain: Object.keys(T).length > 0,
+      st: (h.students || []).slice().sort(function(a, b){ return a.no - b.no; }).map(function(x){ return {n: +x.no, nm: String(x.name || "").slice(0, 12), r: String(roles[x.no] || "").slice(0, 8)}; }), seat: seatNos(cls), abs: abs};
+  }
+  function ciSeal(k, obj){
+    return crypto.subtle.importKey("raw", unb64u(k), "AES-GCM", false, ["encrypt"]).then(function(key){
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, key, new TextEncoder().encode(JSON.stringify(obj))).then(function(ct){ var out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return b64u(out); });
+    });
+  }
+  function ciPush(cls, force){
+    cls = cls || myCls(); var c = ciOf(cls); if(!c) return Promise.resolve({skip: true});
+    if(c.until <= Date.now()) return ciStop(cls);
+    var b = ciBundle(cls); if(!b) return Promise.resolve({skip: true});
+    var txt = JSON.stringify(b), HK = "ttci_pub_" + cls, h = hashOf(txt.replace(/"at":\d+,/, ""));
+    if(!force && localStorage.getItem(HK) === h) return Promise.resolve({same: true});
+    return ciSeal(c.k, Object.assign(b, {until: c.until})).then(function(blob){ return ciPost({op: "put", id: c.id, ok: c.ok, blob: blob, until: c.until}); })
+      .then(function(){ try{ localStorage.setItem(HK, h); }catch(e){} return {ok: true}; }).catch(function(e){ return {error: e.message}; });
+  }
+  /* mins: "30" | "class"(오늘 수업 끝까지) | "day"(오늘 하루) — 이미 열려 있으면 같은 링크로 시간만 바꿈 */
+  function ciStart(mins, cls){
+    cls = cls || myCls(); if(!personal() || !window.crypto || !crypto.subtle) return Promise.resolve({error: "이 기기에서는 암호를 만들 수 없어요"});
+    var now = Date.now(), d = new Date(), until;
+    if(mins === "30") until = now + 30 * 60000;
+    else if(mins === "day") until = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59).getTime();
+    else { var S = (window.TT_ATT && TT_ATT.starts) ? TT_ATT.starts() : [], lp = window.TT_ATT ? TT_ATT.lastP(today()) : 6, ls = S[Math.min(lp, S.length) - 1], m = ls ? ls.split(":") : null;
+      until = m ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[0], +m[1] + 50).getTime() : now + 8 * 3600000; if(until < now + 30 * 60000) until = now + 30 * 60000; }
+    var o = load(), c = o.ci[cls];
+    if(!c || !c.id){ c = o.ci[cls] = {id: rnd(12, "abcdefghijklmnopqrstuvwxyz0123456789"), ok: rnd(24, "abcdefghijklmnopqrstuvwxyz0123456789"), k: b64u(crypto.getRandomValues(new Uint8Array(32)))}; }
+    c.until = until; c.mins = mins; save(o);
+    return ciPush(cls, true).then(function(r){ if(r && r.error){ var o2 = load(); delete o2.ci[cls]; save(o2); } return r; });
+  }
+  function ciStop(cls){
+    cls = cls || myCls(); var o = load(), c = o.ci[cls]; if(!c) return Promise.resolve({});
+    delete o.ci[cls]; save(o); try{ localStorage.removeItem("ttci_pub_" + cls); }catch(e){}
+    return ciPost({op: "del", id: c.id, ok: c.ok}).catch(function(e){ return {error: e.message}; });
+  }
+
+  /* ── v2.184 링크 없는 자동 연동: 담임이 [수업 선생님께 자동으로 보이기]를 켠 반만. id·열쇠를 '학교 공용 비밀번호+반+오늘 날짜'에서 만들어서
+     교과 선생님 쌤 노트([학급 정보] 메뉴)가 링크 없이 같은 id·열쇠를 만들어 읽음. 하루마다 바뀌고 그날 수업 끝까지만 열림.
+     ★ shared/ciview.js 의 derive 와 같은 식. 저장 o.cia[cls] = {ok(관리 열쇠)} */
+  function ciDerive(pw, cls, date){
+    var enc = new TextEncoder();
+    return Promise.all([crypto.subtle.digest("SHA-256", enc.encode("ttci-auto|" + pw + "|" + cls + "|" + date)), crypto.subtle.digest("SHA-256", enc.encode("ttci-key|" + pw + "|" + cls + "|" + date))])
+      .then(function(r){ var h = Array.prototype.map.call(new Uint8Array(r[0]), function(b){ return ("0" + b.toString(16)).slice(-2); }).join(""); return {id: h.slice(0, 12), k: b64u(new Uint8Array(r[1]))}; });
+  }
+  function ciUntil(){
+    var d = new Date(), S = (window.TT_ATT && TT_ATT.starts) ? TT_ATT.starts() : [], lp = window.TT_ATT ? TT_ATT.lastP(today()) : 6, ls = S[Math.min(lp, S.length) - 1], m = ls ? ls.split(":") : null;
+    var u = m ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), +m[0], +m[1] + 50).getTime() : Date.now() + 8 * 3600000; return Math.max(u, Date.now() + 30 * 60000);
+  }
+  function ciAutoOn(cls){ return !!load().cia[cls || myCls()]; }
+  function ciAutoPush(cls, force){
+    cls = cls || myCls(); var a = load().cia[cls], B = ciBoard(); if(!a || !B || !personal() || !window.crypto || !crypto.subtle) return Promise.resolve({skip: true});
+    var b = ciBundle(cls); if(!b) return Promise.resolve({skip: true});
+    var txt = JSON.stringify(b), HK = "ttci_pa_" + cls + "_" + today(), h = hashOf(txt.replace(/"at":\d+,/, ""));
+    if(!force && localStorage.getItem(HK) === h) return Promise.resolve({same: true});
+    var until = ciUntil();
+    return ciDerive(B.pw, cls, today()).then(function(x){ return ciSeal(x.k, Object.assign(b, {until: until})).then(function(blob){ return ciPost({op: "put", id: x.id, ok: a.ok, blob: blob, until: until}); }); })
+      .then(function(){ try{ localStorage.setItem(HK, h); }catch(e){} return {ok: true}; }).catch(function(e){ return {error: e.message}; });
+  }
+  function ciAuto(on, cls){
+    cls = cls || myCls(); var o = load();
+    if(on){
+      if(!ciBoard()) return Promise.resolve({error: "업무판 연결이 필요해요 (설정에서 업무판 주소·비밀번호)"});
+      o.cia[cls] = o.cia[cls] || {ok: rnd(24, "abcdefghijklmnopqrstuvwxyz0123456789")}; save(o); return ciAutoPush(cls, true);
+    }
+    var a = o.cia[cls]; delete o.cia[cls]; save(o); var B = ciBoard();
+    if(!a || !B) return Promise.resolve({});
+    return ciDerive(B.pw, cls, today()).then(function(x){ return ciPost({op: "del", id: x.id, ok: a.ok}); }).catch(function(e){ return {error: e.message}; });
+  }
+  function ciAutoStat(cls){
+    cls = cls || myCls(); var a = load().cia[cls], B = ciBoard(); if(!a || !B) return Promise.resolve(null);
+    return ciDerive(B.pw, cls, today()).then(function(x){ return ciPost({op: "st", id: x.id, ok: a.ok}); });
+  }
+
   /* ── v2.84 주번 (1인 1역·당번 tt_duty_v1과 같은 계산, 번호만) ── */
   function dutyNos(cls){
     try{
@@ -236,7 +363,7 @@
     cls = cls || myCls(); var r = room(cls); if(!r || !personal()) return Promise.resolve({skip: true});
     if(busy[cls]) return busy[cls];
     sweep(cls);
-    var snap = snapshot(cls), txt = JSON.stringify(snap), h = hashOf(txt), HK = "ttcb_pub_" + cls;
+    var snap = snapshot(cls), txt = JSON.stringify(snap), h = hashOf(r.id + "|" + txt), HK = "ttcb_pub_" + cls;   // v2.195.2 반 열쇠가 바뀌면(다른 기기에서 연결) 같은 내용이어도 새 칸에 다시 보냄
     if(!force && localStorage.getItem(HK) === h) return Promise.resolve({same: true});
     busy[cls] = V().then(function(Vt){
       return Vt.cbPush(r, "tt_cb_v1", snap).then(function(x){
@@ -357,7 +484,7 @@
       var getKey = r ? Promise.resolve({cred: r}) : Vt.cbCreate().then(function(x){ if(x.error) return x; var o = load(); o.rooms[cls] = Object.assign({at: Date.now()}, x.cred); save(o); return x; });
       return getKey.then(function(x){
         if(x.error) return x;
-        return Vt.pairOk({code: code, cred: x.cred, cls: cls, label: label(cls), by: TT.school.load().teacher}).then(function(y){ if(y.error) return y; try{ localStorage.removeItem("ttcb_pub_" + cls); }catch(e){} return publish(cls, true).then(function(){ return {ok: true}; }); });
+        return Vt.pairOk({code: code, cred: x.cred, cls: cls, label: label(cls), by: TT.school.load().teacher}).then(function(y){ if(y.error) return y; try{ localStorage.removeItem("ttcb_pub_" + cls); }catch(e){} return publish(cls, true).then(function(p){ return p && p.error ? {ok: true, warn: p.error} : {ok: true}; }, function(e){ return {ok: true, warn: (e && e.message) || "보내지 못했어요"}; }); });
       });
     }).catch(function(e){ return {error: e.message}; });
   }
@@ -365,7 +492,14 @@
   /* 원격 해제: 반 열쇠를 없앰 → 그 반 칠판은 다음 확인 때 '연결이 해제됐어요' */
   function unlink(cls){
     cls = cls || myCls(); var r = room(cls); if(!r) return Promise.resolve({ok: true});
-    return V().then(function(Vt){ return Vt.cbWipe(r); }).then(function(x){ gone(cls); var o = load(); delete o.dev[cls]; delete o.urg[cls]; save(o); return x; });
+    /* 서버에서 지우기가 실패(인터넷 끊김 등)했는데 이 기기 열쇠만 지우면, 칠판은 연결된 채 남고 담임은 내용을 못 보냄 → 실패하면 열쇠를 남기고 오류로 알림 */
+    function local(x){ gone(cls); var o = load(); delete o.dev[cls]; delete o.urg[cls]; save(o); return x; }
+    return V().then(function(Vt){
+      return Vt.cbWipe(r).then(function(x){
+        if(!x || !x.error) return local(x);
+        return Vt.cbPull(r, "tt_rstate_v1", 0).then(function(y){ return y && y.gone ? local({ok: true}) : {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; }, function(){ return {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; });
+      });
+    }).catch(function(){ return {error: "인터넷이 불안정해 칠판 연결을 아직 끊지 못했어요. 잠시 뒤 다시 눌러 주세요."}; });
   }
 
   /* ── 검색창 칩 (shared/pocket.js 가 부름) ── */
@@ -383,19 +517,19 @@
     if(!body || (!urg && !pre && !CUE.test(t))) return [];
     var sc = short(cls), out = [];
     function nb(){ return '<b>' + esc(body.slice(0, 50)) + '</b>'; }
-    var nRow = {ic: "🏫", tx: "우리 반 칠판에 · " + nb(), sub: sc + " 알림장 · " + (function(u){ return u === today() ? "오늘까지" : u.slice(5).replace("-", "/") + "까지"; })(untilOf(body)) + " · 누르면 칠판에 떠요", rec: 1, go: function(){ guard(body, function(x){ addNote(x).then(done("🏫 " + sc + " 칠판 알림장에 올렸어요")); }); }};
+    var nRow = {ic: "🏫", tx: "교실 칠판에 · " + nb(), sub: sc + " 알림장 · " + (function(u){ return u === today() ? "오늘까지" : u.slice(5).replace("-", "/") + "까지"; })(untilOf(body)) + " · 누르면 칠판에 떠요", rec: 1, go: function(){ guard(body, function(x){ addNote(x).then(done("🏫 " + sc + " 칠판 알림장에 올렸어요")); }); }};
     var uRow = {ic: "📢", tx: "칠판 긴급 · " + nb(), sub: sc + " 칠판 전체 화면으로 바로 · 학생이 [확인했어요]를 누르면 알려 드려요", rec: 1, go: function(){ guard(body, function(x){ urgent(x).then(done("📢 " + sc + " 칠판에 띄웠어요 — 확인하면 알려 드릴게요")); }); }};
     out = urg ? [uRow, nRow] : [nRow, uRow];
     return out;
   }
-  function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "우리 반 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
+  function done(msg){ return function(x){ if(x && x.error) TT.ui.toast(x.error === "nodev" ? "교실 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + x.error); else TT.ui.toast(msg); try{ if(window.TT_SBAR && TT_SBAR.clearSearch) TT_SBAR.clearSearch(); }catch(e){} }; }
 
-  window.TT_CBOARD = {load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
+  window.TT_CBOARD = {ci: {auto: ciAutoOn, setAuto: ciAuto, autoStat: ciAutoStat, stat: function(cls){ var c = ciOf(cls); return c ? ciPost({op: "st", id: c.id, ok: c.ok}) : Promise.resolve(null); }, open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
     addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
     posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
     stay: stayParts, setStay: setStay, addStay: addStay, move: moveOf, setMove: setMove, setBell: setBell, classWeek: classWeek,
-    dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
+    dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setAbs: setAbs, absOn: function(cls){ return !load().absOff[cls || myCls()]; }, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
     colToggle: colToggle, setMode: setMode, mode: modeOf,
     setMute: function(on, cls){ cls = cls || myCls(); var o = load(); o.mute = o.mute || {}; o.mute[cls] = !!on; save(o); return publish(cls, true); },
     savePhr: function(L){ var o = load(); o.phr = (L || []).map(function(x){ return String(x).trim().slice(0, 40); }).filter(Boolean).slice(0, 10); save(o); }};
@@ -405,7 +539,9 @@
     var pT = null;
     var kick = function(){ clearTimeout(pT); pT = setTimeout(function(){ if(room()) publish(); }, 4000); };
     kick(); watch();
-    window.addEventListener("storage", function(e){ if(/^tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1$/.test(e.key || "")) kick(); });
+    var ciT = null, ciKick = function(){ clearTimeout(ciT); ciT = setTimeout(function(){ if(ciOf()) ciPush(); ciAutoPush(); }, 3000); };
+    ciKick(); setInterval(function(){ if(!document.hidden){ if(ciOf()) ciPush(); ciAutoPush(); } }, 5 * 60000);
+    window.addEventListener("storage", function(e){ if(/^(tt_(alltt|timetable|calendar|school|cboard|roster|guide)_v1|snseat_v1)$/.test(e.key || "")){ kick(); ciKick(); } });
     document.addEventListener("visibilitychange", function(){ if(!document.hidden){ kick(); watch(); } });
   }
 })();

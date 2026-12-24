@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다. 업무판(의견판)·영상·수학 앱·드라이브 미리보기만 허용 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: https://www.youtube-nocookie.com https://drive.google.com https://www.geogebra.org https://www.desmos.com https://www.algeomath.kr; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<!-- 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
+<link rel="preload" as="script" href="../../shared/early.js">
+<link rel="preload" as="script" href="../../shared/tt.js">
+<link rel="preload" as="script" href="../../shared/ink.js">
+<link rel="preload" as="script" href="../../shared/mathlab.js">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<script src="../../shared/early.js"></script>
+<link rel="stylesheet" href="../../shared/tt.css">
+<title>한 장 수업 · 쌤 노트</title>
+<!--
+  📄 한 장 수업 (PLAN_한장수업 1~4단계, v2.192.0)
+  · 교과서 없이 한 시간 수업을 한 장에: 위쪽 작은 흐름 띠 + 넓은 내용 칸 + 필요할 때 💬 학생 의견 칸 (v2.192.1 흐름은 위쪽 띠 하나로)
+  · 흐름은 형식 없이 자유롭게 넣고 빼고 옮기기(✥ 누르고 자리 누르기 · 끌어서 옮기기)
+  · 이 기기에 저장(tt_onepage_v1 · 금고 켜면 다른 기기와 맞춤). PDF 파일은 이 기기 안(IndexedDB)에만
+  · 의견판은 업무판의 간단 설문(한 줄 글)을 그대로 써요. 이름은 받지 않아요
+  jidangmath가 Claude와 함께 제작
+-->
+<style>
+  main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px;padding:10px!important;min-height:0}
+  main.op1dock{grid-template-columns:minmax(0,1fr) 320px}
+  .op1flow{grid-column:1 / -1}
+  .op1dockp[hidden]{display:none!important}
+  .op1flow,.op1stage,.op1dockp{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0}
+
+  /* ── 흐름(위쪽 띠) ── */
+  /* v2.192.3 칸이 몇 개든 띠 안에 다 들어가게: 칸 폭을 나눠 쓰고, 모자라면 두 줄로 (가로 스크롤 없음) */
+  .op1flow{display:flex;align-items:center;padding:6px 8px;gap:8px}
+  .op1cnt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:52px;font-weight:800;font-size:14px;color:var(--sub)}
+  .op1bar{width:100%;height:5px;border-radius:5px;background:#e4eaf0;overflow:hidden}
+  .op1bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+  .op1list{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:5px;overflow:hidden}
+  /* 한 줄에 몇 칸 놓을지는 fitFlow()가 띠 폭으로 정함: 칸 폭 120px 이상, 모자라면 줄을 늘려 고르게 */
+  .op1row{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;flex:0 0 calc((100% - (var(--op1per,8) - 1) * 5px) / var(--op1per,8));min-width:0;max-width:240px;box-sizing:border-box;height:50px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:#f6f8fb;cursor:pointer}
+  .op1row:hover{background:#eef2f6}
+  .op1row[aria-current=true]{background:var(--accent-soft);border-color:var(--accent)}
+  .op1row .top{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--sub);line-height:1.2}
+  .op1row .top b{font-weight:800}
+  .op1row.done .top b{color:var(--ok)}
+  .op1t{font-size:14px;font-weight:700;line-height:1.3;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .op1row.done .op1t{color:var(--sub)}
+  /* ✥·✕는 마우스를 올리거나 지금 칸일 때만 (제목 자리를 넓게) */
+  .op1ctl{position:absolute;top:2px;right:3px;display:flex;gap:1px;visibility:hidden}
+  .op1row:hover .op1ctl,.op1row[aria-current=true] .op1ctl,.op1row:focus-within .op1ctl,.op1picking .op1row .op1ctl{visibility:visible}
+  .op1x{border:0;background:rgba(255,255,255,.85);cursor:pointer;color:var(--sub);font-size:12px;width:22px;height:20px;border-radius:6px;flex:none;padding:0}
+  .op1x:hover{background:#dde4ec;color:var(--ink)}
+  .op1x.del:hover{color:var(--danger)}
+  .op1picking .op1row{border-style:dashed;border-color:#b8c6d6}
+  .op1picking .op1row.op1src{border-color:var(--star);background:var(--star-soft);border-style:solid}
+  .op1drop{box-shadow:inset 3px 0 0 var(--accent)}
+  .op1side{flex:none;align-self:center;padding:5px 9px;font-size:13px}
+  /* 넣기 칸: 검색창처럼 테두리 상자 하나(안의 입력칸은 테두리 없음) + 넣을 자리 칩 + [넣기] — 한 줄 */
+  .op1add{flex:none;width:310px;display:flex;align-items:center;gap:6px}
+  .op1q{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:38px;box-sizing:border-box;border:1px solid var(--t-line,var(--line));border-radius:9px;background:var(--card);padding:0 4px 0 10px;cursor:text}
+  .op1q:hover{border-color:var(--t-accent,var(--accent))}
+  .op1q:focus-within{border-color:var(--t-accent,var(--accent));box-shadow:0 0 0 3px var(--t-accent-soft,var(--accent-soft))}
+  .op1q input{flex:1;min-width:0;height:100%;border:0;outline:none!important;background:transparent;font:inherit;font-size:14px;color:inherit;padding:0}
+  .op1at{flex:none;border:0;border-radius:999px;background:var(--t-chip,#eef2f6);color:var(--t-sub,var(--sub));font:inherit;font-size:12px;font-weight:700;padding:4px 9px;cursor:pointer;white-space:nowrap}
+  .op1at:hover{color:var(--t-accent,var(--accent))}
+  .op1add .btn{height:38px;box-sizing:border-box;padding:0 14px;flex:none}
+  .op1hint{font-size:12px;color:var(--sub)}
+
+  /* ── 가운데 내용 ── */
+  .op1stage{display:flex;flex-direction:column;padding:12px 14px;gap:10px;min-width:0}
+  .op1sh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .op1kind{font-size:13px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:3px 10px;flex:none}
+  .op1title{font-size:clamp(18px,2.6vh,24px);font-weight:800;flex:1;min-width:0}
+  .op1next{font-size:13px;color:var(--sub);flex:none;max-width:30%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .op1body{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+  .op1big{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:10px}
+  .op1big .q{font-size:clamp(26px,6vh,60px);font-weight:800;line-height:1.35;white-space:pre-wrap}
+  .op1big .a{font-size:clamp(20px,4vh,40px);font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:14px;padding:8px 20px;white-space:pre-wrap}
+  .op1frame{flex:1;min-height:0;border:0;border-radius:12px;background:#000;width:100%}
+  .op1frame.white{background:#fff;border:1px solid var(--line)}
+  .op1empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);text-align:center;font-size:15px}
+  .op1empty .ic{font-size:44px}
+  .op1timer{font-size:clamp(70px,22vh,220px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:2px}
+  .op1timer.end{color:var(--danger);animation:op1blink 1s infinite}
+  @keyframes op1blink{50%{opacity:.35}}
+  .op1pick{font-size:clamp(80px,24vh,240px);font-weight:900;color:var(--accent);line-height:1}
+  .op1got{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:80%}
+  .op1got span{font-size:13px;background:#eef2f6;border-radius:8px;padding:2px 7px;color:var(--sub)}
+  .op1qr{background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line);line-height:0}
+  .op1qr svg{width:100%;height:100%}
+  .op1url{font-size:clamp(16px,2.6vh,26px);font-weight:800;word-break:break-all}
+  .op1foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .op1foot .sp{flex:1}
+  .op1foot small{color:var(--sub);font-size:12.5px}
+  .op1bwrap{flex:1;min-height:0;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);touch-action:none}
+  .op1bwrap>canvas:first-child{position:absolute;inset:0;width:100%;height:100%}
+  .op1btools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .op1labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;overflow:auto}
+  .op1labs button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 9px;cursor:pointer}
+  .op1labs button small{display:block;color:var(--sub);font-size:12px}
+
+  /* ── 의견판 ── */
+  .op1opv{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px}
+  .op1opl{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+  .op1opl .op1qr{width:180px;height:180px}
+  .op1opl b{font-size:16px;word-break:break-all}
+  .op1notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-auto-rows:min-content;gap:8px;overflow:auto;align-content:start}
+  .op1note{background:#fff7d6;border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.45;box-shadow:0 1px 3px rgba(0,0,0,.08);white-space:pre-wrap;word-break:break-word}
+  .op1note:nth-child(4n+2){background:#e4f3ff}.op1note:nth-child(4n+3){background:#e7f7ea}.op1note:nth-child(4n){background:#fde9ef}
+  .op1note.new{animation:op1in .5s}
+  @keyframes op1in{from{transform:scale(.85);opacity:0}}
+
+  /* ── 오른쪽 학생 의견 칸 ── */
+  .op1dockp{display:flex;flex-direction:column;padding:10px;gap:8px}
+  .op1dh{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
+  .op1dh .sp{flex:1}
+  .op1dq{background:#f6f8fb;border-radius:10px;padding:8px;display:flex;gap:8px;align-items:center}
+  .op1dq .op1qr{width:74px;height:74px;padding:3px;flex:none}
+  .op1dq div{font-size:13.5px;font-weight:700;min-width:0;word-break:break-all}
+  .op1dq small{display:block;color:var(--sub);font-weight:600;font-size:12px}
+  .op1dockp .op1notes{flex:1;grid-template-columns:1fr}
+  .op1dockp .op1note{font-size:14px;padding:8px 10px}
+  #op1dockBtn[aria-pressed=true]{background:#fff0dd;border-color:#f0a040;color:#a35a00}
+  #op1dockBtn .n{background:#f08a24;color:#fff;border-radius:10px;padding:0 6px;font-size:12px;margin-left:3px}
+  .op1clock{font-weight:800;font-variant-numeric:tabular-nums;color:var(--sub);font-size:15px;align-self:center}
+  #op1board{max-width:240px;font:inherit;font-size:14px;padding:6px 8px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+
+  dialog.op1dlg label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-top:8px}
+  dialog.op1dlg input,dialog.op1dlg select,dialog.op1dlg textarea{width:100%;font:inherit;font-size:14.5px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;margin-top:3px}
+  dialog.op1dlg textarea{height:80px;resize:vertical}
+  dialog.op1dlg .btns{display:flex;gap:6px;justify-content:flex-end;margin-top:14px}
+
+  @media (max-width:800px){
+    body{height:auto!important;overflow:auto!important}
+    main,main.op1dock{grid-template-columns:1fr;grid-template-rows:none}
+    .op1flow{flex-wrap:wrap}
+    .op1list{flex-basis:100%;order:2}
+    .op1add{width:auto;flex:1 1 100%;order:3}
+    .op1q input{font-size:16px}
+    .op1stage{min-height:70vh}
+    .op1opv{grid-template-columns:1fr}
+    .op1dockp{min-height:50vh}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div><a class="back" href="../../">← 쌤 노트</a><h1>📄 한 장 수업 <span class="lead" style="display:inline">한 시간 수업을 한 장에 · 넣고 빼고 옮기기 자유롭게</span></h1></div>
+  <div class="bar">
+    <select id="op1board" aria-label="차시 고르기" title="차시 고르기"></select>
+    <button class="btn" type="button" id="op1boardMenu" title="차시 새로 만들기·복사·이름 바꾸기·빼기">차시 ▾</button>
+    <button class="btn" type="button" id="op1dockBtn" aria-pressed="false" title="학생 의견 칸 열기·닫기">💬 학생 의견<span class="n" id="op1dockN" hidden>0</span></button>
+    <span class="op1clock" id="op1clock"></span>
+  </div>
+</header>
+<main class="panel" id="op1main">
+  <section class="op1flow" id="op1flow"></section>
+  <section class="op1stage" id="op1stage"></section>
+  <aside class="op1dockp" id="op1dock" hidden></aside>
+</main>
+<footer><span>← → 또는 발표용 리모컨으로 다음 활동 · ✥ 누르고 다른 칸을 누르면 그 자리로 옮겨요</span><span class="priv">🔒 이 기기에 저장 · 의견판은 이름을 받지 않아요</span></footer>
+<dialog class="op1dlg" id="op1dlg"></dialog>
+<script src="../../shared/tt.js"></script>
+<script src="../../shared/qr.js"></script>
+<script src="../../shared/mathlab.js"></script>
+<script src="../../shared/mathtools.js"></script>
+<script src="../../shared/ink.js"></script>
+<script src="../../g/schools.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "tt_onepage_v1", ROOT = new URL("../../", location.href).href;
+  var KIND = {
+    ask: ["❓", "발문"], video: ["🎬", "영상"], pdf: ["📄", "PDF"], board: ["✏️", "칠판"], link: ["🔗", "링크"], lab: ["🧪", "실험실"],
+    app: ["📈", "수학 앱"], timer: ["⏱️", "타이머"], pick: ["🎲", "뽑기"], qr: ["📱", "QR"], op: ["💬", "의견판"], memo: ["📝", "메모"]
+  };
+  var KORDER = ["ask", "memo", "video", "pdf", "board", "lab", "app", "link", "qr", "timer", "pick", "op"];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function http(u){ return /^https?:\/\//i.test(String(u || "").trim()); }
+
+  /* ── 저장 ── */
+  function sample(){
+    return {id: uid(), title: "3학년 · 이차방정식 · 완전제곱식으로 풀기", cur: 0, blocks: [
+      {id: uid(), k: "ask", t: "지난 시간 떠올리기", big: "x² = 9 의 해는?", ans: "x = ±3 (제곱근을 이용)"},
+      {id: uid(), k: "video", t: "완전제곱식 소개 영상", url: ""},
+      {id: uid(), k: "lab", t: "x² + 6x 를 정사각형으로", lab: "qe"},
+      {id: uid(), k: "board", t: "x² + 6x + 5 = 0 풀어 보기", objs: []},
+      {id: uid(), k: "timer", t: "짝과 문제 풀기", min: 5},
+      {id: uid(), k: "pick", t: "발표할 번호 뽑기", n: 30},
+      {id: uid(), k: "op", t: "오늘 가장 헷갈린 단계는?"},
+      {id: uid(), k: "memo", t: "정리", big: "(x + p)² = q 꼴로 바꾸면\nx = −p ± √q"}
+    ]};
+  }
+  var S = TT.store.get(KEY, null);
+  if(!S || !Array.isArray(S.boards) || !S.boards.length) S = {boards: [sample()], b: 0, dock: false};
+  (function(){ var m = /[?&]b=([\w-]+)/.exec(location.search); if(!m) return; for(var i = 0; i < S.boards.length; i++) if(String(S.boards[i].id) === m[1]) { S.b = i; break; } })();   // v2.196 교실 기기 홈 '한 장 수업' 타일에서 그 판으로 바로
+  S.b = Math.max(0, Math.min(S.b || 0, S.boards.length - 1)); delete S.side;   // v2.192.1 흐름은 위쪽 띠 하나
+  var saveT = null;
+  function save(){ clearTimeout(saveT); saveT = setTimeout(function(){ if(!TT.store.set(KEY, S)) TT.ui.toast("저장하지 못했어요(저장 공간). 칠판 판서를 줄여 주세요."); }, 300); }
+  function bd(){ return S.boards[S.b]; }
+  function blocks(){ return bd().blocks; }
+  function curB(){ var L = blocks(); bd().cur = Math.max(0, Math.min(bd().cur || 0, L.length - 1)); return L[bd().cur] || null; }
+
+  /* ── 글을 보고 종류 짐작 ── */
+  function guess(t){
+    var s = t.trim();
+    if(/의견/.test(s) && !http(s)) return "op";
+    if(/youtu\.?be/i.test(s)) return "video";
+    if(/\.pdf(\?|#|$)/i.test(s) || /drive\.google\.com\/file/i.test(s)) return "pdf";
+    if(/geogebra|desmos|algeomath/i.test(s)) return "app";
+    if(http(s)) return "link";
+    if(/^\d{1,2}\s*분/.test(s) && s.length <= 12) return "timer";
+    if(/뽑기|발표할/.test(s) && s.length <= 14) return "pick";
+    if(/판서|칠판/.test(s) && s.length <= 20) return "board";
+    if(/[?？]$/.test(s)) return "ask";
+    return "memo";
+  }
+  function makeBlock(t){
+    var k = guess(t), b = {id: uid(), k: k, t: t.trim()};
+    if(k === "video" || k === "pdf" || k === "app" || k === "link"){ b.url = t.trim(); b.t = KIND[k][1]; }
+    if(k === "timer"){ b.min = parseInt(t, 10) || 5; }
+    if(k === "pick") b.n = 30;
+    if(k === "board") b.objs = [];
+    if(k === "ask" || k === "memo"){ b.big = t.trim(); }
+    return b;
+  }
+
+  /* ── 흐름 ── */
+  var pick = null, addAt = "next", lastDel = null, dragI = -1;
+  function renderFlow(){
+    var L = blocks(), c = bd().cur || 0, f = $("op1flow");
+    var rows = L.map(function(b, i){
+      var K = KIND[b.k] || KIND.memo, cls = "op1row" + (i < c ? " done" : "") + (pick === i ? " op1src" : "");
+      return '<div class="' + cls + '" draggable="true" data-i="' + i + '" aria-current="' + (i === c) + '" title="' + esc((i + 1) + ". " + (b.t || K[1])) + '"><div class="top"><b>' + (i + 1) + "</b>" + K[0] + "</div>"
+        + '<span class="op1ctl"><button type="button" class="op1x" data-mv="' + i + '" title="옮기기: 누른 뒤 갈 자리의 칸을 누르세요">✥</button><button type="button" class="op1x del" data-del="' + i + '" title="빼기">✕</button></span><div class="op1t">' + esc(b.t || K[1]) + "</div></div>";
+    }).join("");
+    if(!L.length) rows = '<div class="op1hint" style="align-self:center;padding:0 8px">오른쪽에 첫 활동을 적고 Enter를 눌러 보세요 →</div>';
+    f.className = "op1flow" + (pick !== null ? " op1picking" : "");
+    f.innerHTML = '<div class="op1cnt" title="수업 흐름">' + (L.length ? (c + 1) + " / " + L.length : "0") + '<div class="op1bar"><i style="width:' + (L.length ? Math.round((c + 1) / L.length * 100) : 0) + '%"></i></div></div>'
+      + '<div class="op1list" id="op1list">' + rows + "</div>"
+      + (pick !== null ? '<button type="button" class="btn op1side" id="op1pc">옮기기 취소</button>' : "")
+      + (lastDel ? '<button type="button" class="btn op1side" id="op1undo">↶ 되돌리기</button>' : "")
+      + '<div class="op1add"><label class="op1q"><input id="op1in" maxlength="300" placeholder="활동·발문·주소 적고 Enter" aria-label="넣을 활동" autocomplete="off" title="주소를 넣으면 영상·PDF·앱을 알아서 골라요 · 5분은 타이머 · ?로 끝나면 발문">'
+      + '<button type="button" class="op1at" data-at="' + (addAt === "next" ? "end" : "next") + '" title="넣을 자리 바꾸기 (누를 때마다 지금 바로 다음에 ↔ 맨 끝에)">' + (addAt === "next" ? "바로 다음에" : "맨 끝에") + '</button></label><button type="button" class="btn primary" id="op1put">넣기</button></div>';
+    fitFlow();
+  }
+  /* 칸이 몇 개든 가로 스크롤 없이: 띠 폭에 120px 칸이 몇 개 들어가는지 보고, 줄 수를 정한 뒤 줄마다 칸 수를 고르게 */
+  var fitRO = null;
+  function fitFlow(){
+    var l = $("op1list"), n = blocks().length; if(!l || !n) return;
+    var W = l.clientWidth || 900, k = Math.max(1, Math.floor((W + 5) / 125)), rows = Math.ceil(n / k), per = Math.ceil(n / rows);
+    l.style.setProperty("--op1per", per);
+    if(!fitRO && window.ResizeObserver){ fitRO = new ResizeObserver(function(){ fitFlow(); }); }
+    if(fitRO){ fitRO.disconnect(); fitRO.observe(l); }
+  }
+  function go(i){
+    var L = blocks(); if(!L.length) return;
+    i = Math.max(0, Math.min(i, L.length - 1)); if(i === bd().cur && $("op1stage").childElementCount) { renderFlow(); return; }
+    bd().cur = i; save(); render();
+  }
+  function moveBlock(from, to){
+    var L = blocks(); if(from === to || from < 0 || to < 0 || from >= L.length) return;
+    var curId = (curB() || {}).id, x = L.splice(from, 1)[0]; L.splice(Math.min(to, L.length), 0, x);
+    bd().cur = Math.max(0, L.findIndex(function(b){ return b.id === curId; })); save(); render();
+  }
+  function delBlock(i){
+    var L = blocks(), curId = (curB() || {}).id, x = L.splice(i, 1)[0]; if(!x) return;
+    lastDel = {b: x, i: i, board: bd().id}; clearTimeout(delBlock.t); delBlock.t = setTimeout(function(){ lastDel = null; renderFlow(); }, 10000);
+    var ni = L.findIndex(function(b){ return b.id === curId; }); bd().cur = ni >= 0 ? ni : Math.min(i, L.length - 1);
+    if(x.k === "pdf") idb("delete", x.id); pick = null; save(); render();
+  }
+  function addBlock(){
+    var inp = $("op1in"), t = inp.value.trim(); if(!t) { inp.focus(); return; }
+    var b = makeBlock(t), L = blocks(), at = addAt === "end" || !L.length ? L.length : (bd().cur || 0) + 1;
+    L.splice(at, 0, b); save(); if(L.length === 1) render(); else { renderFlow(); var nx = L[(bd().cur || 0) + 1], ne = document.querySelector(".op1next"); if(ne) ne.textContent = nx ? "다음: " + (KIND[nx.k] || KIND.memo)[0] + " " + (nx.t || "") : "마지막 활동"; var nb = $("op1nextB"); if(nb) nb.disabled = !nx; }
+    var n = $("op1in"); n.value = ""; n.focus(); TT.ui.toast((at + 1) + "번째에 " + KIND[b.k][0] + " " + (window.ttJosa ? ttJosa(KIND[b.k][1], "으로") : KIND[b.k][1] + "(으)로") + " 넣었어요", function(){ edit(at); }, "✎ 고치기", 5000);
+  }
+  $("op1flow").addEventListener("click", function(e){
+    var t = e.target;
+    if(t.id === "op1put"){ addBlock(); return; }
+    if(t.id === "op1pc"){ pick = null; renderFlow(); return; }
+    if(t.id === "op1undo" && lastDel){ var D = lastDel; lastDel = null; var B = S.boards.filter(function(x){ return x.id === D.board; })[0]; if(B){ B.blocks.splice(Math.min(D.i, B.blocks.length), 0, D.b); } save(); render(); return; }
+    var at = t.closest("[data-at]"); if(at){ var keep = $("op1in").value; addAt = at.dataset.at; renderFlow(); $("op1in").value = keep; $("op1in").focus(); return; }
+    var mv = t.closest("[data-mv]"); if(mv){ var mi = +mv.dataset.mv; pick = pick === mi ? null : mi; renderFlow(); return; }
+    var dl = t.closest("[data-del]"); if(dl){ delBlock(+dl.dataset.del); return; }
+    var r = t.closest(".op1row"); if(!r) return;
+    var i = +r.dataset.i;
+    if(pick !== null){ var from = pick; pick = null; moveBlock(from, i); TT.ui.toast((i + 1) + "번 자리로 옮겼어요"); return; }
+    go(i);
+  });
+  $("op1flow").addEventListener("keydown", function(e){ if(e.target.id === "op1in" && e.key === "Enter" && !e.isComposing){ e.preventDefault(); addBlock(); } });
+  $("op1flow").addEventListener("dragstart", function(e){ var r = e.target.closest && e.target.closest(".op1row"); if(!r) return; dragI = +r.dataset.i; try{ e.dataTransfer.setData("text/plain", String(dragI)); e.dataTransfer.effectAllowed = "move"; }catch(x){} });
+  $("op1flow").addEventListener("dragover", function(e){ if(dragI < 0) return; var r = e.target.closest(".op1row"); if(!r) return; e.preventDefault(); [].forEach.call(document.querySelectorAll(".op1drop"), function(x){ x.classList.remove("op1drop"); }); r.classList.add("op1drop"); });
+  $("op1flow").addEventListener("drop", function(e){ if(dragI < 0) return; var r = e.target.closest(".op1row"); e.preventDefault(); var f = dragI; dragI = -1; if(r) moveBlock(f, +r.dataset.i); else renderFlow(); });
+  $("op1flow").addEventListener("dragend", function(){ dragI = -1; [].forEach.call(document.querySelectorAll(".op1drop"), function(x){ x.classList.remove("op1drop"); }); });
+
+  /* ── 가운데 내용 ── */
+  var INK = null, inkRO = null, timer = {id: null, left: 0, run: false, iv: null}, picks = {}, blobURL = null;
+  function cleanup(){
+    if(inkRO){ inkRO.disconnect(); inkRO = null; } if(INK){ try{ INK.setActive(false); INK.hideOverlays(); }catch(e){} }
+    if(blobURL){ URL.revokeObjectURL(blobURL); blobURL = null; }
+  }
+  function renderStage(){
+    cleanup();
+    var st = $("op1stage"), b = curB(), L = blocks();
+    if(!b){ st.innerHTML = '<div class="op1empty"><div class="ic">📄</div><div>흐름에 활동을 넣으면 여기 크게 떠요.<br><small>예: "x²=9의 해는?", 유튜브 주소, "5분", "의견판"</small></div></div>'; return; }
+    var K = KIND[b.k] || KIND.memo, i = bd().cur, nx = L[i + 1];
+    st.innerHTML = '<div class="op1sh"><span class="op1kind">' + K[0] + " " + K[1] + '</span><span class="op1title">' + esc(b.t || K[1]) + "</span>"
+      + '<span class="op1next">' + (nx ? "다음: " + (KIND[nx.k] || KIND.memo)[0] + " " + esc(nx.t || "") : "마지막 활동") + "</span>"
+      + '<button type="button" class="btn" id="op1edit">✎ 고치기</button><button type="button" class="btn" id="op1prev"' + (i ? "" : " disabled") + '>◀ 이전</button><button type="button" class="btn primary" id="op1nextB"' + (nx ? "" : " disabled") + ">다음 ▶</button></div>"
+      + '<div class="op1body" id="op1body"></div>';
+    var body = $("op1body");
+    (VIEW[b.k] || VIEW.memo)(body, b);
+  }
+  $("op1stage").addEventListener("click", function(e){
+    if(e.target.id === "op1prev") go(bd().cur - 1);
+    else if(e.target.id === "op1nextB") go(bd().cur + 1);
+    else if(e.target.id === "op1edit") edit(bd().cur);
+  });
+  function empty(host, ic, msg, btns){
+    host.innerHTML = '<div class="op1empty"><div class="ic">' + ic + "</div><div>" + msg + '</div><div class="op1foot" style="justify-content:center">' + (btns || "") + "</div></div>";
+  }
+  function qrBox(u, size){ return '<div class="op1qr" style="width:' + size + "px;height:" + size + 'px">' + TTQR.svg(u) + "</div>"; }
+  function ytId(u){ var m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; }
+  function ytStart(u){ var m = /[?&#](?:t|start)=(\d+)(s?)/.exec(u || ""); return m ? +m[1] : 0; }
+  function driveId(u){ var m = /drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{10,})/.exec(u || ""); return m ? m[1] : ""; }
+  function openWin(u){ if(http(u)) window.open(u, "_blank", "noopener"); }
+  var VIEW = {
+    ask: function(host, b){
+      host.innerHTML = '<div class="op1big"><div class="q">' + esc(b.big || b.t) + "</div>" + (b.ans ? '<button type="button" class="btn" id="op1ans">답 보기</button><div class="a" id="op1a" hidden>' + esc(b.ans) + "</div>" : "") + "</div>";
+      var a = $("op1ans"); if(a) a.onclick = function(){ var x = $("op1a"); x.hidden = !x.hidden; a.textContent = x.hidden ? "답 보기" : "답 숨기기"; };
+    },
+    memo: function(host, b){ host.innerHTML = '<div class="op1big"><div class="q" style="font-size:clamp(22px,5vh,48px)">' + esc(b.big || b.t) + "</div></div>"; },
+    video: function(host, b){
+      var id = ytId(b.url);
+      if(id){ host.innerHTML = '<iframe class="op1frame" src="https://www.youtube-nocookie.com/embed/' + id + "?rel=0" + (ytStart(b.url) ? "&start=" + ytStart(b.url) : "") + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="영상"></iframe>'; return; }
+      if(http(b.url)){ empty(host, "🎬", "유튜브가 아닌 영상은 새 창에서 열어요.", '<button type="button" class="btn primary" id="op1ow">새 창으로 열기</button>'); $("op1ow").onclick = function(){ openWin(b.url); }; return; }
+      empty(host, "🎬", "유튜브 주소를 넣으면 여기서 바로 재생돼요.", '<button type="button" class="btn primary" id="op1fx">✎ 주소 넣기</button>'); $("op1fx").onclick = function(){ edit(bd().cur); };
+    },
+    pdf: function(host, b){
+      var d = driveId(b.url);
+      if(d){ host.innerHTML = '<iframe class="op1frame white" src="https://drive.google.com/file/d/' + d + '/preview" title="PDF" allow="fullscreen"></iframe>'; return; }
+      idb("get", b.id).then(function(f){
+        if(curB() !== b || !host.isConnected) return;
+        if(f){
+          blobURL = URL.createObjectURL(f);
+          host.innerHTML = '<iframe class="op1frame white" src="' + blobURL + '" title="PDF"></iframe><div class="op1foot" style="margin-top:6px"><small>📂 ' + esc(b.file || "PDF") + " · 이 기기에만 있어요</small><span class=\"sp\"></span><button type=\"button\" class=\"btn\" id=\"op1pf\">다른 파일로</button></div>";
+          $("op1pf").onclick = function(){ choosePdf(b); };
+          return;
+        }
+        if(http(b.url)){ empty(host, "📄", "이 주소의 PDF는 새 창에서 열어요.<br><small>구글 드라이브 주소나 파일을 고르면 여기 바로 떠요</small>", '<button type="button" class="btn primary" id="op1ow">새 창으로 열기</button><button type="button" class="btn" id="op1pf">📂 파일 고르기</button>'); $("op1ow").onclick = function(){ openWin(b.url); }; }
+        else empty(host, "📄", "PDF 파일을 고르거나 구글 드라이브 주소를 넣어 주세요.<br><small>한글·PPT 파일은 PDF로 저장해서 넣어 주세요 · 고른 파일은 이 기기에만 저장돼요</small>", '<button type="button" class="btn primary" id="op1pf">📂 파일 고르기</button><button type="button" class="btn" id="op1fx">✎ 주소 넣기</button>');
+        var pf = $("op1pf"); if(pf) pf.onclick = function(){ choosePdf(b); };
+        var fx = $("op1fx"); if(fx) fx.onclick = function(){ edit(bd().cur); };
+      });
+    },
+    link: function(host, b){
+      if(!http(b.url)){ empty(host, "🔗", "열 주소를 넣어 주세요.", '<button type="button" class="btn primary" id="op1fx">✎ 주소 넣기</button>'); $("op1fx").onclick = function(){ edit(bd().cur); }; return; }
+      host.innerHTML = '<div class="op1big">' + qrBox(b.url, 260) + '<div class="op1url">' + esc(b.url.replace(/^https?:\/\//, "")) + '</div><button type="button" class="btn primary" id="op1ow">🔗 새 창으로 열기</button></div>';
+      $("op1ow").onclick = function(){ openWin(b.url); };
+    },
+    qr: function(host, b){
+      if(!http(b.url)){ empty(host, "📱", "학생에게 보여 줄 주소를 넣어 주세요.", '<button type="button" class="btn primary" id="op1fx">✎ 주소 넣기</button>'); $("op1fx").onclick = function(){ edit(bd().cur); }; return; }
+      var s = Math.max(200, Math.min(host.clientHeight - 80, 520));
+      host.innerHTML = '<div class="op1big">' + qrBox(b.url, s) + '<div class="op1url">' + esc(b.url.replace(/^https?:\/\//, "")) + "</div></div>";
+    },
+    app: function(host, b){
+      if(!http(b.url)){ empty(host, "📈", "지오지브라·데스모스·알지오매스 주소를 넣으면 여기서 바로 열려요.", '<button type="button" class="btn primary" id="op1fx">✎ 주소 넣기</button>'); $("op1fx").onclick = function(){ edit(bd().cur); }; return; }
+      if(window.TT_MTOOLS && TT_MTOOLS.embeddable(b.url)){ host.innerHTML = '<iframe class="op1frame white" src="' + esc(b.url) + '" title="수학 앱" allow="fullscreen" allowfullscreen></iframe><div class="op1foot" style="margin-top:6px"><span class="sp"></span><button type="button" class="btn" id="op1ow">새 창으로</button></div>'; }
+      else empty(host, "📈", "이 프로그램은 새 창에서 열어요.<br><small>컴퓨터에 깔린 프로그램은 브라우저에서 바로 켤 수 없어요 · 웹 버전 주소를 넣어 주세요</small>", '<button type="button" class="btn primary" id="op1ow">새 창으로 열기</button>');
+      $("op1ow").onclick = function(){ openWin(b.url); };
+    },
+    lab: function(host, b){
+      var L = (window.TT_LAB && TT_LAB.list) || [];
+      if(!b.lab || !L.some(function(x){ return x.id === b.lab; })){
+        host.innerHTML = '<div class="op1hint" style="margin-bottom:6px">띄울 실험을 골라 주세요 (인터넷 없이 동작)</div><div class="op1labs">' + L.map(function(x){ return '<button type="button" data-lab="' + x.id + '"><b>' + x.ic + " " + esc(x.n) + "</b><small>중" + (x.g || "") + " · " + esc(x.d) + "</small></button>"; }).join("") + "</div>";
+        host.querySelector(".op1labs").onclick = function(e){ var t = e.target.closest("[data-lab]"); if(!t) return; b.lab = t.dataset.lab; var x = L.filter(function(z){ return z.id === b.lab; })[0]; if(x && (!b.t || b.t === "실험실")) b.t = x.n; save(); render(); };
+        return;
+      }
+      var w = document.createElement("div"); w.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column"; host.appendChild(w); TT_LAB.mount(w, b.lab);
+    },
+    timer: function(host, b){
+      if(timer.id !== b.id){ stopTimer(); timer.id = b.id; timer.left = Math.round((b.min || 5) * 60); }
+      host.innerHTML = '<div class="op1big"><div class="op1timer" id="op1tm"></div><div class="op1foot" style="justify-content:center">'
+        + '<button type="button" class="btn" data-tadd="-60">−1분</button><button type="button" class="btn primary" id="op1ts" style="min-width:110px"></button><button type="button" class="btn" data-tadd="60">＋1분</button><button type="button" class="btn" id="op1tr">처음부터</button></div></div>';
+      paintTimer();
+      host.onclick = function(e){
+        if(e.target.id === "op1ts"){ if(timer.run) stopTimer(); else startTimer(); paintTimer(); }
+        else if(e.target.id === "op1tr"){ stopTimer(); timer.left = Math.round((b.min || 5) * 60); paintTimer(); }
+        else if(e.target.dataset.tadd){ timer.left = Math.max(0, timer.left + (+e.target.dataset.tadd)); paintTimer(); }
+      };
+    },
+    pick: function(host, b){
+      var P = picks[b.id] || (picks[b.id] = {got: [], last: null}), n = Math.max(2, Math.min(99, b.n || 30));
+      host.innerHTML = '<div class="op1big"><div class="op1pick" id="op1pk">' + (P.last == null ? "?" : P.last) + '</div><div class="op1foot" style="justify-content:center"><button type="button" class="btn primary" id="op1pg" style="min-width:120px;font-size:17px">🎲 뽑기</button><button type="button" class="btn" id="op1pr">처음부터</button><small>1 ~ ' + n + "번 · 한 번 나온 번호는 다시 안 나와요</small></div>"
+        + '<div class="op1got">' + P.got.map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div></div>";
+      $("op1pg").onclick = function(){
+        var left = []; for(var k = 1; k <= n; k++) if(P.got.indexOf(k) < 0) left.push(k);
+        if(!left.length){ TT.ui.toast("모든 번호가 나왔어요 · [처음부터]를 눌러 주세요"); return; }
+        var el = $("op1pk"), spins = 12, s = 0;
+        (function spin(){ el.textContent = left[Math.floor(Math.random() * left.length)]; if(++s < spins) setTimeout(spin, 45 + s * 8); else { var v = left[Math.floor(Math.random() * left.length)]; P.last = v; P.got.push(v); VIEW.pick(host, b); } })();
+      };
+      $("op1pr").onclick = function(){ picks[b.id] = {got: [], last: null}; VIEW.pick(host, b); };
+    },
+    board: function(host, b){
+      if(!Array.isArray(b.objs)) b.objs = [];
+      if(b.dark == null) b.dark = true;
+      if(!window.TTInk){ host.textContent = "칠판 도구를 불러오지 못했어요"; return; }
+      if(!INK) INK = TTInk.create({dark: function(){ var c = curB(); return !c || c.dark !== false; }, menuDown: true, onChange: save, frame: function(W, H){ var c = curB(); if(!c || c.bg === "none") return null; return {ox: W / 2, oy: H / 2, u: 40, grid: true}; }});
+      INK.setActive(true);
+      var tools = document.createElement("div"); tools.className = "op1btools";
+      var dk = document.createElement("button"); dk.type = "button"; dk.className = "btn"; dk.textContent = b.dark ? "⬜" : "🟩"; dk.title = b.dark ? "흰 칠판으로" : "초록 칠판으로";
+      dk.onclick = function(){ b.dark = !b.dark; save(); render(); };
+      var gr = document.createElement("button"); gr.type = "button"; gr.className = "btn"; gr.textContent = b.bg === "none" ? "▦ 모눈" : "□ 모눈 끄기";
+      gr.onclick = function(){ b.bg = b.bg === "none" ? "" : "none"; save(); render(); };
+      var sp = document.createElement("span"); sp.style.flex = "1";
+      INK.renderBar(tools, [sp, gr, dk]);
+      var wrap = document.createElement("div"); wrap.className = "op1bwrap"; var cbg = document.createElement("canvas"); wrap.appendChild(cbg);
+      host.appendChild(tools); host.appendChild(wrap);
+      INK.setPage(b.objs);
+      function paint(W, H){
+        var d = window.devicePixelRatio || 1; cbg.width = Math.round(W * d); cbg.height = Math.round(H * d);
+        var g = cbg.getContext("2d"), dark = b.dark !== false; g.fillStyle = dark ? "#1f3d33" : "#ffffff"; g.fillRect(0, 0, cbg.width, cbg.height);
+        if(b.bg === "none") return;
+        var u = Math.round(40 * d), cw = cbg.width, ch = cbg.height; g.lineWidth = d; g.strokeStyle = dark ? "rgba(255,255,255,.14)" : "rgba(30,60,100,.13)"; g.beginPath();
+        for(var x = (cw / 2) % u; x < cw; x += u){ g.moveTo(x, 0); g.lineTo(x, ch); } for(var y = (ch / 2) % u; y < ch; y += u){ g.moveTo(0, y); g.lineTo(cw, y); } g.stroke();
+      }
+      function size(){ var r = wrap.getBoundingClientRect(); if(!r.width || !r.height) return; paint(r.width, r.height); INK.mount(wrap, r.width, r.height); }
+      inkRO = new ResizeObserver(size); inkRO.observe(wrap);
+    },
+    op: function(host, b){
+      if(!b.pid){
+        var ok = !!(BRD.url && BRD.pw);
+        empty(host, "💬", ok ? "학생들이 휴대폰으로 QR을 찍고 한 줄씩 의견을 적어요. 이름은 받지 않아요.<br><b>" + esc(b.t || "") + "</b>" : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.<br><small>설정 → 학교 업무판 연결</small>",
+          ok ? '<button type="button" class="btn primary" id="op1mk">💬 의견판 열기</button><button type="button" class="btn" id="op1fx">✎ 질문 고치기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>');
+        var mk = $("op1mk"); if(mk) mk.onclick = function(){ mk.disabled = true; mk.textContent = "여는 중…"; opCreate(b).then(function(){ render(); }, function(x){ mk.disabled = false; mk.textContent = "💬 의견판 열기"; TT.ui.toast(opErr(x)); }); };
+        var fx = $("op1fx"); if(fx) fx.onclick = function(){ edit(bd().cur); };
+        return;
+      }
+      var u = opLink(b), R = OPR[b.pid];
+      host.innerHTML = '<div class="op1opv"><div class="op1opl">' + qrBox(u, 180) + "<b>" + esc(u.replace(/^https:\/\//, "")) + '</b><small style="color:var(--sub)">QR을 찍고 한 줄로 적어요 · 이름은 받지 않아요</small>'
+        + '<div class="op1foot" style="justify-content:center"><button type="button" class="btn" id="op1ps">' + (b.closed ? "▶ 다시 받기" : "⏸ 잠시 멈춤") + '</button><button type="button" class="btn" id="op1cp">주소 복사</button></div>'
+        + '<small id="op1st" style="color:var(--sub)"></small></div><div class="op1notes" id="op1nt"></div></div>';
+      paintNotes($("op1nt"), R, 0); paintOpState(b);
+      $("op1ps").onclick = function(){ opPause(b); };
+      $("op1cp").onclick = function(){ try{ navigator.clipboard.writeText(u).then(function(){ TT.ui.toast("주소를 복사했어요"); }); }catch(e){ TT.ui.toast(u); } };
+      opPoll(true);
+    }
+  };
+  function paintTimer(){
+    var el = $("op1tm"), bt = $("op1ts"); if(!el) return;
+    var s = Math.max(0, timer.left); el.textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+    el.classList.toggle("end", s === 0 && timer.done === true);
+    if(bt) bt.textContent = timer.run ? "⏸ 멈춤" : (s === 0 ? "끝!" : "▶ 시작");
+  }
+  function startTimer(){ if(timer.left <= 0) return; timer.run = true; timer.done = false; var end = Date.now() + timer.left * 1000; clearInterval(timer.iv); timer.iv = setInterval(function(){ timer.left = Math.max(0, Math.round((end - Date.now()) / 1000)); if(timer.left <= 0){ stopTimer(); timer.done = true; beep(); } paintTimer(); }, 250); }
+  function stopTimer(){ timer.run = false; clearInterval(timer.iv); timer.iv = null; }
+  function beep(){ try{ var A = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(function(t){ var o = A.createOscillator(), g = A.createGain(); o.frequency.value = 880; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(.25, A.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, A.currentTime + t + .3); o.start(A.currentTime + t); o.stop(A.currentTime + t + .32); }); setTimeout(function(){ A.close(); }, 1500); }catch(e){} }
+
+  /* ── PDF 파일: 이 기기(IndexedDB)에만 ── */
+  function idb(op, k, v){
+    return new Promise(function(res){
+      try{
+        var rq = indexedDB.open("tt_onepage_pdf", 1);
+        rq.onupgradeneeded = function(){ rq.result.createObjectStore("f"); };
+        rq.onerror = function(){ res(null); };
+        rq.onsuccess = function(){ var db = rq.result, tx = db.transaction("f", op === "get" ? "readonly" : "readwrite"), s = tx.objectStore("f"), r = op === "get" ? s.get(k) : op === "put" ? s.put(v, k) : s.delete(k); r.onsuccess = function(){ res(op === "get" ? r.result || null : true); }; r.onerror = function(){ res(null); }; tx.oncomplete = function(){ db.close(); }; };
+      }catch(e){ res(null); }
+    });
+  }
+  function choosePdf(b){
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/pdf,.pdf";
+    inp.onchange = function(){ var f = inp.files && inp.files[0]; if(!f) return; if(!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)){ TT.ui.toast("PDF 파일만 넣을 수 있어요"); return; }
+      idb("put", b.id, f).then(function(ok){ if(!ok){ TT.ui.toast("파일을 저장하지 못했어요"); return; } b.file = f.name; if(!b.t || b.t === "PDF") b.t = f.name.replace(/\.pdf$/i, ""); save(); render(); }); };
+    inp.click();
+  }
+
+  /* ── 의견판 (업무판 간단 설문 '한 줄 글'을 그대로 씀) ── */
+  var BRD = TT.store.get("tt_board_v1", null) || {}, OPR = {}, opIv = null, opSeen = {}, opPaused = false;
+  function post(o){
+    return fetch(BRD.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: BRD.pw}, o))})
+      .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
+  }
+  function opErr(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않아요." : /지원하지 않는 요청/.test(s) ? "업무판 Code.gs가 예전 것이에요 (관리자: 새 Code.gs로 배포)." : /fetch|network/i.test(s) ? "인터넷 연결을 확인해 주세요." : s; }
+  function schoolKey(){ var Sc = window.TT_GO_SCHOOLS || {}; return Object.keys(Sc).filter(function(x){ return Sc[x] === BRD.url; })[0]; }
+  function deployId(){ return (/\/s\/([A-Za-z0-9_-]+)\/exec/.exec(BRD.url || "") || [])[1] || ""; }
+  function opLink(b){
+    var k = schoolKey();
+    if(b.code) return k !== undefined ? ROOT + "g/?" + (k ? k + "/" : "") + b.code : ROOT + "g/?b=" + deployId() + "&c=" + b.code;
+    return ROOT + "p/?" + (k !== undefined ? "k=" + encodeURIComponent(k) : "b=" + deployId()) + "&i=" + b.pid;
+  }
+  function opCreate(b){
+    var q = (b.t || "오늘 수업에서 궁금한 점은?").trim().slice(0, 80), title = q.slice(0, 60);
+    return post({action: "pollnew", title: title, qs: [{k: "text", t: q}], close: 0}).then(function(r){
+      b.pid = r.id; b.pkey = r.key; b.closed = false; save();
+      var P = TT.store.get("tt_poll_v1", null) || {}; if(!Array.isArray(P.mine)) P.mine = [];
+      var it = {id: r.id, key: r.key, title: "[의견판] " + title, code: "", at: new Date().toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}), close: 0};
+      P.mine.push(it); TT.store.set("tt_poll_v1", P);
+      var target = ROOT + "p/?" + (schoolKey() !== undefined ? "k=" + encodeURIComponent(schoolKey()) : "b=" + deployId()) + "&i=" + r.id;
+      var by = ((TT.school && TT.school.load && TT.school.load()) || {}).teacher || "";
+      return post({action: "gonew", url: target, code: "", title: "[의견판] " + title, by: by}).then(function(g){
+        b.code = g.code; it.code = g.code; TT.store.set("tt_poll_v1", P);
+        var G = TT.store.get("tt_golink_v1", null) || {}; if(!G.mine || typeof G.mine !== "object") G.mine = {}; G.mine[g.code.toLowerCase()] = g.tok; TT.store.set("tt_golink_v1", G); save();
+      }, function(){ /* 짧은 주소가 안 돼도 긴 주소 QR로 씀 */ });
+    });
+  }
+  function opPause(b){
+    var to = !b.closed;
+    post({action: "pollset", id: b.pid, key: b.pkey, close: to}).then(function(){ b.closed = to; save(); TT.ui.toast(to ? "의견 받기를 잠시 멈췄어요" : "다시 의견을 받아요"); render(); }, function(x){ TT.ui.toast(opErr(x)); });
+  }
+  function activeOp(){ var c = curB(); if(c && c.k === "op" && c.pid) return c; var L = blocks().filter(function(x){ return x.k === "op" && x.pid; }); return L[L.length - 1] || null; }
+  function paintNotes(host, R, limit){
+    if(!host) return;
+    var T = R && R.res && R.res[0] && R.res[0].texts || [];
+    if(!R){ host.innerHTML = '<div class="op1hint">의견을 불러오는 중…</div>'; return; }
+    if(!T.length){ host.innerHTML = '<div class="op1hint">아직 의견이 없어요. QR을 찍고 적어 보라고 해 주세요.</div>'; return; }
+    var L = T.slice().reverse(); if(limit) L = L.slice(0, limit);
+    var seen = opSeen[host.id] || 0; opSeen[host.id] = T.length;
+    host.innerHTML = L.map(function(x, i){ return '<div class="op1note' + (i < T.length - seen ? " new" : "") + '">' + esc(x) + "</div>"; }).join("");
+  }
+  function paintOpState(b){ var st = $("op1st"), R = OPR[b.pid]; if(st) st.textContent = R ? R.n + "명 냈어요" + (b.closed ? " · 멈춤" : " · 받는 중") : ""; }
+  function opTick(){
+    var b = activeOp(); if(!b || opPaused || document.hidden) return;
+    var need = S.dock || (curB() && curB().k === "op"); if(!need) return;
+    post({action: "pollres", id: b.pid, key: b.pkey}).then(function(r){
+      OPR[b.pid] = r; if(typeof r.open === "boolean" && b.closed !== !r.open){ b.closed = !r.open; save(); }
+      var c = curB(); if(c === b) { paintNotes($("op1nt"), r, 0); paintOpState(b); var ps = $("op1ps"); if(ps) ps.textContent = b.closed ? "▶ 다시 받기" : "⏸ 잠시 멈춤"; }
+      if(S.dock){ paintNotes($("op1dn"), r, 7); var dc = $("op1dc"); if(dc) dc.textContent = r.n; }
+      var n = $("op1dockN"); n.hidden = false; n.textContent = r.n;
+    }, function(x){ var st = $("op1st"); if(st) st.textContent = opErr(x); });
+  }
+  function opPoll(now){ if(!opIv) opIv = setInterval(opTick, 5000); if(now) opTick(); }
+
+  /* ── 오른쪽 학생 의견 칸 ── */
+  function renderDock(){
+    var d = $("op1dock"), m = $("op1main");
+    d.hidden = !S.dock; m.classList.toggle("op1dock", !!S.dock); $("op1dockBtn").setAttribute("aria-pressed", String(!!S.dock));
+    if(!S.dock) return;
+    var b = activeOp();
+    if(!b){
+      var ok = !!(BRD.url && BRD.pw);
+      d.innerHTML = '<div class="op1dh">💬 학생 의견<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
+        + '<div class="op1empty" style="font-size:14px"><div class="ic">💬</div><div>' + (ok ? "이 차시에 열린 의견판이 없어요.<br>질문을 적고 열면 학생 의견이 여기 계속 떠요." : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.") + "</div>"
+        + (ok ? '<input id="op1dqi" maxlength="80" placeholder="예: 오늘 가장 헷갈린 단계는?" style="width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px"><button type="button" class="btn primary" id="op1dmk">💬 의견판 열기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>') + "</div>";
+      var mk = $("op1dmk"); if(mk) mk.onclick = function(){
+        var q = ($("op1dqi").value || "").trim() || "오늘 수업에서 궁금한 점은?", nb = {id: uid(), k: "op", t: q}, L = blocks(), at = L.length ? (bd().cur || 0) + 1 : 0;
+        mk.disabled = true; mk.textContent = "여는 중…";
+        opCreate(nb).then(function(){ L.splice(at, 0, nb); save(); render(); opPoll(true); }, function(x){ mk.disabled = false; mk.textContent = "💬 의견판 열기"; TT.ui.toast(opErr(x)); });
+      };
+      return;
+    }
+    var u = opLink(b), R = OPR[b.pid];
+    d.innerHTML = '<div class="op1dh">💬 학생 의견 <span id="op1dc">' + (R ? R.n : "…") + '</span>명<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
+      + '<div class="op1dq">' + qrBox(u, 74) + "<div>" + esc(b.t) + "<small>" + esc(u.replace(/^https:\/\//, "")) + "</small></div></div>"
+      + '<div class="op1notes" id="op1dn"></div>'
+      + '<div class="op1foot"><button type="button" class="btn" id="op1dbig">크게 보기</button><span class="sp"></span><button type="button" class="btn" id="op1dps">' + (b.closed ? "▶ 다시 받기" : "⏸ 멈춤") + "</button></div>";
+    opSeen.op1dn = 0; paintNotes($("op1dn"), R, 7);
+    $("op1dbig").onclick = function(){ var i = blocks().indexOf(b); if(i >= 0) go(i); };
+    $("op1dps").onclick = function(){ opPause(b); };
+    opPoll(true);
+  }
+  $("op1dock").addEventListener("click", function(e){ if(e.target.id === "op1dx"){ S.dock = false; save(); renderDock(); } });
+  $("op1dockBtn").onclick = function(){ S.dock = !S.dock; save(); renderDock(); };
+
+  /* ── 고치기 창 ── */
+  function edit(i){
+    var b = blocks()[i]; if(!b) return;
+    var dl = $("op1dlg"), k = b.k;
+    function f(){
+      var url = {video: "유튜브 주소", pdf: "구글 드라이브 PDF 주소 (또는 비워 두고 파일 고르기)", app: "지오지브라·데스모스·알지오매스 주소", link: "열 주소", qr: "QR로 보여 줄 주소"}[k];
+      var h = '<h2>' + (i + 1) + "번 활동 고치기</h2>"
+        + '<label>종류<select id="op1ek">' + KORDER.map(function(x){ return '<option value="' + x + '"' + (x === k ? " selected" : "") + ">" + KIND[x][0] + " " + KIND[x][1] + "</option>"; }).join("") + "</select></label>"
+        + '<label>' + (k === "op" ? "학생에게 물을 질문" : "흐름에 보일 이름") + '<input type="text" id="op1et" maxlength="' + (k === "op" ? 80 : 120) + '" value="' + esc(b.t || "") + '"></label>';
+      if(k === "ask" || k === "memo") h += '<label>크게 보일 글<textarea id="op1eb" maxlength="600">' + esc(b.big || "") + "</textarea></label>";
+      if(k === "ask") h += '<label>답 (답 보기를 누르면 나와요)<input type="text" id="op1ea" maxlength="200" value="' + esc(b.ans || "") + '"></label>';
+      if(url) h += "<label>" + url + '<input type="text" id="op1eu" maxlength="800" value="' + esc(b.url || "") + '" placeholder="https://"></label>';
+      if(k === "timer") h += '<label>몇 분<input type="text" inputmode="numeric" id="op1em" value="' + (b.min || 5) + '"></label>';
+      if(k === "pick") h += '<label>번호 끝 (1번부터)<input type="text" inputmode="numeric" id="op1en" value="' + (b.n || 30) + '"></label>';
+      if(k === "lab") h += '<label>실험<select id="op1el">' + ((window.TT_LAB && TT_LAB.list) || []).map(function(x){ return '<option value="' + x.id + '"' + (x.id === b.lab ? " selected" : "") + ">" + x.ic + " " + esc(x.n) + " (중" + x.g + ")</option>"; }).join("") + "</select></label>";
+      if(k === "op" && b.pid) h += '<p>이미 열린 의견판이에요. 질문을 바꾸면 새 의견판으로 다시 열어요.</p>';
+      h += '<div class="btns"><button type="button" class="btn" id="op1ec">닫기</button><button type="button" class="btn primary" id="op1eo">고치기</button></div>';
+      dl.innerHTML = h;
+      $("op1ek").onchange = function(){ k = this.value; var t = $("op1et").value; f(); $("op1et").value = t; };
+      $("op1ec").onclick = function(){ dl.close(); };
+      $("op1eo").onclick = function(){
+        var v = function(id){ var e = $(id); return e ? e.value.trim() : null; };
+        var nt = v("op1et");
+        if(b.k !== k){ ["big", "ans", "url", "min", "n", "lab", "objs", "pid", "pkey", "code", "closed", "file"].forEach(function(x){ delete b[x]; }); if(k === "board") b.objs = []; }
+        if(k === "op" && b.pid && nt !== b.t){ delete b.pid; delete b.pkey; delete b.code; delete b.closed; }
+        b.k = k; b.t = nt || KIND[k][1];
+        if(v("op1eb") !== null) b.big = v("op1eb");
+        if(v("op1ea") !== null) b.ans = v("op1ea");
+        if(v("op1eu") !== null) b.url = v("op1eu");
+        if(v("op1em") !== null) b.min = Math.max(1, Math.min(120, parseFloat(v("op1em")) || 5));
+        if(v("op1en") !== null) b.n = Math.max(2, Math.min(99, parseInt(v("op1en"), 10) || 30));
+        if(v("op1el") !== null) b.lab = v("op1el");
+        if(timer.id === b.id){ stopTimer(); timer.id = null; }
+        save(); dl.close(); render();
+      };
+    }
+    f(); dl.showModal(); setTimeout(function(){ var t = $("op1et"); if(t) t.focus(); }, 30);
+  }
+
+  /* ── 차시(여러 장) ── */
+  function renderBoards(){
+    $("op1board").innerHTML = S.boards.map(function(x, i){ return '<option value="' + i + '"' + (i === S.b ? " selected" : "") + ">" + esc(x.title || "제목 없는 차시") + "</option>"; }).join("");
+  }
+  $("op1board").onchange = function(){ S.b = +this.value; pick = null; save(); render(); };
+  $("op1boardMenu").onclick = function(){
+    var dl = $("op1dlg");
+    dl.innerHTML = '<h2>차시</h2><p>한 차시가 한 장이에요. 반마다 복사해서 쓰면 편해요.</p>'
+      + '<label>지금 차시 이름<input type="text" id="op1bt" maxlength="60" value="' + esc(bd().title || "") + '"></label>'
+      + '<div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn" id="op1bn">＋ 새 차시</button><button type="button" class="btn" id="op1bc">⧉ 이 차시 복사</button>'
+      + (S.boards.length > 1 ? '<button type="button" class="btn" id="op1bd" style="color:var(--danger)">이 차시 빼기</button>' : "") + "</div>"
+      + '<div class="btns"><button type="button" class="btn" id="op1ec">닫기</button><button type="button" class="btn primary" id="op1bo">이름 바꾸기</button></div>';
+    $("op1ec").onclick = function(){ dl.close(); };
+    $("op1bo").onclick = function(){ bd().title = $("op1bt").value.trim() || bd().title; save(); dl.close(); render(); };
+    $("op1bn").onclick = function(){ S.boards.push({id: uid(), title: "새 차시 " + (S.boards.length + 1), cur: 0, blocks: []}); S.b = S.boards.length - 1; save(); dl.close(); render(); setTimeout(function(){ var n = $("op1in"); if(n) n.focus(); }, 50); };
+    $("op1bc").onclick = function(){
+      var c = JSON.parse(JSON.stringify(bd())); c.id = uid(); c.title = (c.title || "") + " (복사)"; c.cur = 0;
+      c.blocks.forEach(function(x){ x.id = uid(); delete x.pid; delete x.pkey; delete x.code; delete x.closed; if(x.k === "pdf") delete x.file; });
+      S.boards.splice(S.b + 1, 0, c); S.b++; save(); dl.close(); render(); TT.ui.toast("복사했어요 · 의견판은 새로 열고, PDF 파일은 다시 골라 주세요");
+    };
+    var del = $("op1bd"); if(del) del.onclick = function(){
+      dl.close();
+      TT.ui.confirm("이 차시 빼기", "'" + (bd().title || "") + "'의 활동 " + blocks().length + "개를 모두 뺍니다.", "빼기", function(){
+        blocks().forEach(function(x){ if(x.k === "pdf") idb("delete", x.id); }); S.boards.splice(S.b, 1); S.b = Math.max(0, S.b - 1); save(); render();
+      });
+    };
+    dl.showModal();
+  };
+
+  /* ── 전체 그리기 ── */
+  function render(){
+    renderBoards(); renderFlow(); renderStage(); renderDock();
+  }
+
+  /* ── 키보드: ←/→, PageUp/PageDown(발표용 리모컨) ── */
+  document.addEventListener("keydown", function(e){
+    var a = document.activeElement;
+    if($("op1dlg").open || (a && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)) || (a && a.isContentEditable) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(curB() && curB().k === "board" && /^Arrow/.test(e.key)) return;
+    if(e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); go(bd().cur + 1); }
+    else if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); go(bd().cur - 1); }
+  });
+
+  /* ── 시계 ── */
+  function clock(){ var d = new Date(); $("op1clock").textContent = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); }
+  clock(); setInterval(clock, 15000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) opTick(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

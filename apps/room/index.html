@@ -14,9 +14,9 @@
 <link rel="icon" href="../../assets/ssambi3-192.png">
 <script src="../../shared/early.js"></script>
 <link rel="stylesheet" href="../../shared/tt.css">
-<title>우리 반 칠판 · 쌤 노트</title>
+<title>교실 칠판 · 쌤 노트</title>
 <!--
-  우리 반 칠판 (PLAN_교실화면 1~4단계, v2.82~2.83): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
+  교실 칠판 (PLAN_교실화면 1~4단계, v2.82~2.83): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
   · 칠판 연결(칠판의 QR 또는 숫자 6자리 → 승인) · 미리 보기 · 기기 해제
   · 오른쪽 세 칸: [📋 알림장] 📢 긴급 전달(전체 화면 + 확인됨)·알림장(고정·기한·자동 내림)
                  [📌 게시판] PDF·그림 올리기(고정·시간대·기한) · 게시 중 · 학교 공통 · 지난 게시물 다시 올리기
@@ -88,7 +88,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🖥️ 우리 반 칠판 <small id="lab" style="font-size:.6em;color:var(--sub);font-weight:700"></small></h1>
+    <h1>🖥️ 교실 칠판 <small id="lab" style="font-size:.6em;color:var(--sub);font-weight:700"></small></h1>
   </div>
   <div class="bar"><span class="dev" id="devTop"></span></div>
 </header>
@@ -101,10 +101,11 @@
 </main>
 <footer>
   <span id="info"></span>
-  <span class="priv">🔒 칠판에는 시간표·알림장·급식·행사·게시물·남기 번호만 갑니다 · 학생 이름은 번호로 바꿔 보냅니다 · 칠판 기기는 반 열쇠만 가져요</span>
+  <span class="priv">🔒 칠판에는 시간표·알림장·급식·행사·게시물·종례 후 남는 학생 번호만 갑니다 · 학생 이름은 번호로 바꿔 보냅니다 · 칠판 기기는 반 열쇠만 가져요</span>
 </footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/attkind.js"></script>
 <script src="../../shared/cboard.js"></script>
 <script>
 (function(){
@@ -129,13 +130,29 @@
   /* ── 오른쪽: 긴급 전달 · 알림장 (또는 연결 안내) ── */
   function right(){
     var R = $("right");
-    if(!C){ R.innerHTML = '<div class="card msg">우리 반 칠판을 불러오지 못했어요. 새로 고침해 주세요.</div>'; return; }
+    if(!C){ R.innerHTML = '<div class="card msg">교실 칠판을 불러오지 못했어요. 새로 고침해 주세요.</div>'; return; }
+    if(PAIR && (!cls || !personal())){ R.innerHTML = pairElse(); return; }   // v2.195.2 QR을 쌤 노트가 연결되지 않은 브라우저에서 열었을 때: 숫자와 갈 곳을 바로
     if(!cls){ R.innerHTML = '<div class="card msg">우리 반이 아직 없어요. <a href="../roster/">학급 명렬표</a>에서 우리 반(★)을 정하면 칠판을 연결할 수 있어요. (교과 선생님의 칠판 보내기는 다음 단계에서 열려요)</div>'; return; }
     if(!personal()){ R.innerHTML = '<div class="card msg">칠판에 보내려면 이 기기를 <b>내 기기</b>로 보관함에 연결해야 해요.<br><a href="#" id="vOpen">기기 연결·동기화 열기</a></div>'; $("vOpen").onclick = function(e){ e.preventDefault(); if(TT.vault) TT.vault.open(); }; return; }
     if(!C.room(cls)){ R.innerHTML = pairHTML(); wirePair(); return; }
+    if(PAIR){ var pp = PAIR; PAIR = ""; setTimeout(function(){ look(pp); }, 0); }   // v2.195.2 이미 연결된 반이어도 QR을 찍으면 바로 승인 창 (지금 반 열쇠를 그대로 줌)
     var tabs = '<div class="seg wide rtabs" id="rtab">' + [["note", "📋 알림장"], ["post", "📌 게시판"], ["time", "⏰ 시간 흐름"], ["dq", "🧩 한 문제"]].map(function(x){ return '<button type="button" data-t="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
     if(tab === "post") postTab(R, tabs); else if(tab === "time") timeTab(R, tabs); else if(tab === "dq") dqTab(R, tabs); else noteTab(R, tabs);
     R.querySelectorAll("#rtab button").forEach(function(b){ b.onclick = function(){ tab = b.dataset.t; try{ sessionStorage.setItem("ttroom_tab", tab); }catch(e){} right(); }; });
+  }
+  /* v2.183 👩‍🏫 교과 선생님용 학급 정보: 링크를 받은 선생님 휴대폰에서만 이름·자리·출결 종류가 보여요(암호·열어 둔 시간만) */
+  var ciMins = "class";
+  function ciCard(){
+    var I = C.ci, on = I.open(cls), c = I.state(cls), mm = c ? Math.max(0, Math.round((c.until - Date.now()) / 60000)) : 0;
+    var seg = '<span class="seg" id="ciM">' + [["30", "30분"], ["class", "오늘 수업 끝까지"], ["day", "오늘 하루"]].map(function(x){ return '<button type="button" data-m="' + x[0] + '" aria-pressed="' + ((on ? c.mins : ciMins) === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</span>";
+    return '<div class="card"><h2>👩‍🏫 교과 선생님용 학급 정보 <small>링크를 받은 선생님 폰에서만 · 이름·자리·출결 종류(사유 없음)</small></h2>'
+      + (on ? '<div class="row"><input type="text" id="ciL" readonly value="' + esc(I.link(cls)) + '"><button type="button" class="btn primary" id="ciCp">링크 복사</button></div>'
+        + '<div class="opts" id="ciSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>'
+        + '<div class="opts">열어 둔 시간 ' + seg + ' <b>' + (mm >= 60 ? Math.floor(mm / 60) + "시간 " + (mm % 60) + "분" : mm + "분") + ' 남음</b> <button type="button" class="btn" id="ciX">링크 끊기</button></div>'
+        : '<div class="opts">열어 둘 시간 ' + seg + ' <button type="button" class="btn primary" id="ciGo">🔗 링크 만들기</button></div>')
+      + '<div class="opts"><label style="font-weight:700"><input type="checkbox" id="ciAu"' + (I.auto(cls) ? " checked" : "") + '> 📚 수업하는 선생님께 <b>링크 없이 자동으로</b> 보이기</label></div>'
+      + (I.auto(cls) ? '<div class="opts" id="ciAuSt" style="color:var(--sub);font-size:12.5px">열람 기록을 불러오는 중…</div>' : '')
+      + '<div class="opts" style="color:var(--sub);font-size:12.5px">칠판에는 이름이 안 가요 · 내용은 암호로 올라가서 서버도 못 봐요 · 시간이 지나면 저절로 닫혀요 · 링크는 교과 선생님께만 보내 주세요</div></div>';
   }
   function noteTab(R, tabs){
     var o = C.load(), u = o.urg[cls], L = C.notes(cls);
@@ -143,17 +160,25 @@
       + '<div class="phr">' + o.phr.map(function(p, i){ return '<button type="button" data-p="' + i + '">' + esc(p) + "</button>"; }).join("") + "</div>"
       + '<div class="row"><input type="text" id="uT" maxlength="60" placeholder="예: 반장, 학년실로 오세요" autocomplete="off"><button type="button" class="btn primary big" id="uB">📢 칠판에 띄우기</button></div>'
       + '<div id="ugst"></div></div>'
+      + ciCard()
       + '<div class="card"><h2>📱 QR 띄우기 <small>설문·제출 주소를 칠판 전체 화면에 큰 QR로 · 시간이 지나면 저절로 내려가요</small></h2>'
       + '<div class="row"><input type="text" id="qcT" maxlength="40" placeholder="제목 (예: 수학 수행평가 설문)" autocomplete="off" value="' + esc(Q.get("qt") || "") + '"></div>'
       + '<div class="row" style="margin-top:6px"><input type="url" id="qcU" placeholder="https://ssam-tools.github.io/t_tools/g/?수학1  (짧은 주소가 가장 잘 찍혀요)" autocomplete="off" value="' + esc(Q.get("qu") || "") + '"><button type="button" class="btn primary big" id="qcB">📱 칠판에 띄우기</button></div>'
       + '<div class="opts">띄워 둘 시간 <span class="seg" id="qcM">' + [["5", "5분"], ["10", "10분"], ["30", "30분"], ["45", "수업 끝까지(45분)"]].map(function(x){ return '<button type="button" data-m="' + x[0] + '" aria-pressed="' + (qcMin === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</span> <a href="../short/" style="font-size:12.5px">🔗 짧은 주소 만들기·고르기</a></div>'
       + '<div id="qcst"></div></div>'
-      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label></h2>'
+      + '<div class="card notes"><h2>📋 알림장 <span class="sp"></span><small>기한이 지나면 칠판에서 저절로 내려가요</small><label style="font-size:12.5px;font-weight:700;white-space:nowrap" title="1인 1역·당번의 주번을 칠판 알림장에 번호로"><input type="checkbox" id="dutyB"' + (o.duty[cls] ? " checked" : "") + '> 🙋 주번</label> <label style="font-size:12.5px;font-weight:700;white-space:nowrap;margin-left:8px" title="수업 중 자리에 없는 학생의 번호만 칠판에(이름·사유 없음)"><input type="checkbox" id="absB"' + (C.absOn(cls) ? " checked" : "") + '> 👥 없는 번호</label></h2>'
       + '<div class="row"><input type="text" id="nT" maxlength="80" placeholder="예: 내일 체육복, 수련회 동의서 금요일까지" autocomplete="off"><button type="button" class="btn primary" id="nB">칠판에 올리기</button></div>'
       + '<div class="opts">기한 <span class="seg" id="until"><button type="button" data-u="auto" aria-pressed="' + (untilMode === "auto") + '">글에서</button><button type="button" data-u="today" aria-pressed="' + (untilMode === "today") + '">오늘</button><button type="button" data-u="1" aria-pressed="' + (untilMode === "1") + '">내일</button><button type="button" data-u="7" aria-pressed="' + (untilMode === "7") + '">1주</button></span>'
       + '<input type="date" id="uD" title="날짜 직접 고르기"><button type="button" class="btn" id="pinB" aria-pressed="' + pinOn + '" style="padding:4px 10px;font-size:12.5px">' + (pinOn ? "📌 고정함" : "📌 고정") + '</button><button type="button" class="btn" id="colB" aria-pressed="' + colOn + '" style="padding:4px 10px;font-size:12.5px" title="낸 학생 수를 칠판에 ‘18/25 냄’처럼 (번호만)">' + (colOn ? "📥 낼 것 ✓" : "📥 낼 것") + "</button></div>"
       + '<ul class="nl">' + (L.length ? L.map(function(n){ return '<li class="' + (n.pin ? "pin" : "") + '"><span class="t">' + (n.pin ? "📌 " : "") + esc(n.t) + '</span>' + (n.col ? '<button type="button" class="colc" data-cg="' + n.id + '" title="낸 학생 번호 누르기" style="font-size:12.5px;opacity:1;border:1px solid var(--line);border-radius:999px">📥 ' + (n.col.got || []).length + "/" + n.col.n + "</button>" : "") + '<small>~' + dl(n.until) + '</small><button type="button" data-n="' + n.id + '" data-c="pin" title="' + (n.pin ? "고정 풀기" : "맨 위에 고정 (반마다 1개)") + '">📌</button><button type="button" data-n="' + n.id + '" data-c="del" title="칠판에서 내리기">🗑</button></li>'
         + (n.col && colOpen === n.id ? '<li class="colg">' + colGrid(n) + "</li>" : ""); }).join("") : '<li class="none">칠판에 올린 알림장이 없어요</li>') + "</ul></div>";
+    R.querySelectorAll("#ciM button").forEach(function(b){ b.onclick = function(){ ciMins = b.dataset.m; if(C.ci.open(cls)) C.ci.start(ciMins, cls).then(after("열어 둘 시간을 바꿨어요")); else draw(); }; });
+    if($("ciSt")) C.ci.stat(cls).then(function(r){ var e = $("ciSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 지금까지 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "아직 아무도 안 열었어요"; }).catch(function(){ if($("ciSt")) $("ciSt").textContent = ""; });
+    if($("ciAu")) $("ciAu").onchange = function(){ var on = this.checked; C.ci.setAuto(on, cls).then(function(r){ if(r && r.error){ TT.ui.toast("바꾸지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); } else TT.ui.toast(on ? "📚 오늘 수업하는 선생님 쌤 노트 [학급 정보]에 열려요(수업 끝나면 닫힘)" : "자동 보이기를 껐어요"); draw(); }); };
+    if($("ciAuSt")) C.ci.autoStat(cls).then(function(r){ var e = $("ciAuSt"); if(!e) return; e.textContent = !r ? "" : r.n ? "👀 오늘 " + r.n + "번 열렸어요 · 마지막 " + new Date(r.last).toLocaleTimeString("ko-KR", {hour: "numeric", minute: "2-digit"}) + " (누가 열었는지는 기록하지 않아요)" : "오늘은 아직 아무도 안 열었어요"; }).catch(function(){ if($("ciAuSt")) $("ciAuSt").textContent = ""; });
+    if($("ciGo")) $("ciGo").onclick = function(){ this.disabled = true; C.ci.start(ciMins, cls).then(function(r){ if(r && r.error) TT.ui.toast("만들지 못했어요 · " + r.error + (/지원하지 않는 요청/.test(r.error) ? " (관리자: BOARD_SETUP.md의 '학급 정보'를 먼저)" : "")); else TT.ui.toast("🔗 링크를 만들었어요 · 교과 선생님께 보내 주세요"); draw(); }); };
+    if($("ciCp")) $("ciCp").onclick = function(){ var v = $("ciL").value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function(){ TT.ui.toast("📋 링크를 복사했어요"); }, function(){ $("ciL").select(); TT.ui.toast("길게 눌러 복사해 주세요"); }); };
+    if($("ciX")) $("ciX").onclick = function(){ TT.ui.confirm("링크 끊기", "지금 링크는 더 이상 열리지 않아요. 다시 만들면 새 링크가 생겨요.", "끊기", function(){ C.ci.stop(cls).then(after("링크를 끊었어요")); }); };
     ugState(u); qcState(); $("qcB").onclick = sendQC;
     $("qcM").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ qcMin = b.dataset.m; $("qcM").querySelectorAll("button").forEach(function(c){ c.setAttribute("aria-pressed", c === b); }); }; });
     R.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){ var t = o.phr[+b.dataset.p], i = $("uT"); i.value = t; i.focus(); var k = t.indexOf("○"); if(k >= 0) i.setSelectionRange(k, k + 1); }; });
@@ -163,6 +188,7 @@
     $("uD").onchange = function(){ if(this.value){ untilMode = "date"; $("until").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
     $("pinB").onclick = function(){ pinOn = !pinOn; this.setAttribute("aria-pressed", pinOn); this.textContent = pinOn ? "📌 고정함" : "📌 고정"; };
     $("colB").onclick = function(){ colOn = !colOn; this.setAttribute("aria-pressed", colOn); this.textContent = colOn ? "📥 낼 것 ✓" : "📥 낼 것"; };
+    $("absB").onchange = function(){ var on = this.checked; C.setAbs(on, cls).then(after(on ? "👥 지금 자리에 없는 번호를 칠판에 보여요(이름·사유 없음)" : "없는 번호 카드를 내렸어요")); };
     $("dutyB").onchange = function(){ var on = this.checked; C.setDuty(on, cls).then(after(on ? (C.duty(cls) ? "🙋 이번 주 주번 " + C.duty(cls).nos.join(", ") + "번을 칠판에" : "1인 1역·당번에서 주번을 먼저 정해 주세요") : "주번 줄을 내렸어요")); };
     R.querySelectorAll("[data-cg]").forEach(function(b){ b.onclick = function(){ colOpen = colOpen === b.dataset.cg ? "" : b.dataset.cg; right(); }; });
     R.querySelectorAll("[data-cn]").forEach(function(b){ b.onclick = function(){ C.colToggle(colOpen, +b.dataset.cn, cls).then(function(){ draw(); }); right(); }; });
@@ -332,6 +358,13 @@
       + '<ol><li>교실 전자칠판에서 쌤 노트를 열고 <b>🖥️ 교실 화면 만들기</b>를 누르세요.<br><small>처음 쓰는 칠판이면 <a href="../../?room=1">기기 연결 → 여러 선생님이 쓰는 기기</a>로 정하면 바로 이어져요.</small></li><li>칠판에서 <b>' + C.label(cls) + '</b>을 고르세요.</li><li>칠판의 QR을 이 휴대폰으로 찍거나, 칠판에 보이는 <b>숫자 6자리</b>를 넣으세요.</li></ol>'
       + '<div class="row" style="align-items:center"><input id="pc" inputmode="numeric" maxlength="7" placeholder="000 000" value="' + esc(PAIR ? PAIR.slice(0, 3) + " " + PAIR.slice(3) : "") + '"><button type="button" class="btn primary big" id="pg">확인</button></div><div class="err" id="pe"></div></div>';
   }
+  function pairElse(){
+    var n = PAIR.slice(0, 3) + " " + PAIR.slice(3);
+    return '<div class="card pair"><h2>🔗 칠판 연결 숫자 <b style="letter-spacing:.12em">' + esc(n) + '</b></h2>'
+      + '<p>' + (!cls ? '이 브라우저에는 우리 반(학급 명렬표 ★)이 없어요.' : '이 브라우저는 쌤 노트 <b>내 기기</b>로 연결돼 있지 않아요.') + ' 카메라로 찍으면 다른 브라우저가 열릴 때가 있어요.</p>'
+      + '<ol><li>평소 쓰는 <b>쌤 노트 앱(브라우저)</b>에서 <b>교실 칠판</b>을 여세요.</li><li><b>칠판 숫자</b> 칸에 <b>' + esc(n) + '</b>를 넣고 [연결]을 누르세요.</li></ol>'
+      + '<p style="color:var(--sub);font-size:12.5px">숫자는 15분 동안 쓸 수 있어요. 지나면 칠판에서 [새 숫자 받기]를 누르세요.</p></div>';
+  }
   function wirePair(){
     $("pg").onclick = function(){ look($("pc").value); };
     $("pc").onkeydown = function(e){ if(e.key === "Enter") look($("pc").value); };
@@ -348,8 +381,8 @@
       if(want !== cls){ var m = "칠판에서 고른 반은 " + C.label(want) + "이에요. 담임 반(" + C.label(cls) + ") 칠판만 승인할 수 있어요 — 칠판에서 반을 다시 골라 주세요."; if(e) e.textContent = m; else TT.ui.toast(m); return; }
       TT.ui.confirm("🖥️ " + C.label(cls) + " 칠판 연결", "‘" + (r.room || C.label(cls) + " 교실") + "’ 칠판에서 연결을 요청했어요. 이 칠판에 우리 반 화면을 띄울까요? (칠판은 반 열쇠만 받아요)", "연결하기", function(){
         if(e){ e.style.color = "var(--sub)"; e.textContent = "연결하는 중…"; }
-        C.pairOk(code, cls).then(function(x){ if(x.error){ if(e){ e.style.color = ""; e.textContent = x.error; } return; } TT.ui.toast("🎉 " + C.label(cls) + " 칠판이 연결됐어요"); right(); dev(); draw(); });
-      });
+        C.pairOk(code, cls).then(function(x){ if(x.error){ if(e){ e.style.color = ""; e.textContent = x.error; } else TT.ui.toast(x.error); return; } TT.ui.toast(x.warn ? "칠판은 연결됐지만 내용을 아직 못 보냈어요 · " + x.warn + " — [⟳ 확인]을 눌러 주세요" : "🎉 " + C.label(cls) + " 칠판이 연결됐어요 — 15초 안에 내용이 떠요"); right(); dev(); draw(); });
+      }, function(){ C.pairNo(code).catch(function(){}); TT.ui.toast("연결하지 않았어요"); });   // 취소하면 칠판에도 '거절'을 알려 칠판이 대기 상태로 남지 않게
     });
   }
 
@@ -363,12 +396,15 @@
       + '<label><input type="checkbox" id="mu"' + (mute ? "" : " checked") + '> 긴급 전달 알림음</label>'
       + '<button type="button" class="btn" id="ul" style="padding:4px 10px;font-size:12.5px">기기 해제</button></div>'
       + modeBar()
-      + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요.</div>';
+      + '<div class="dev" style="margin-top:6px;gap:6px;flex-wrap:wrap"><b>🔢 칠판 숫자</b><input id="pc" inputmode="numeric" maxlength="7" placeholder="000 000" style="font:inherit;width:7.5em;text-align:center;letter-spacing:.12em;border:1px solid var(--line);border-radius:8px;padding:3px 6px"><button type="button" class="btn" id="pg" style="padding:4px 10px;font-size:12.5px">연결</button><small style="color:var(--sub)">칠판을 다시 연결할 때 · 지금 내용 그대로</small><span class="err" id="pe" style="flex-basis:100%"></span></div>'
+      + '<div class="dev" style="margin-top:4px;font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [기기 해제]를 누르면 반 열쇠가 없어져 그 칠판에서 우리 반 화면이 닫혀요. 칠판이 안 바뀌거나 다시 연결해야 하면 칠판에서 <b>연결 도우미</b>를 여세요: 위쪽 줄 빈 곳 <b>7번 톡톡</b> · 동기화 글자 <b>5초 길게</b> · 키보드 <b>Ctrl+Alt+R</b> · ‘연결 끊김’ 글자 누르기. 다시 시도·새로 고침·새 버전 받기·처음부터 다시 연결을 차례로 해 볼 수 있어요.</div>';
     wireMode();
+    $("pg").onclick = function(){ look($("pc").value); };
+    $("pc").onkeydown = function(e){ if(e.key === "Enter") look($("pc").value); };
     top.innerHTML = '<i class="dot' + (live ? " on" : "") + '"></i>' + (live ? "칠판 켜짐" : "칠판 꺼짐 또는 확인 전");
     $("rf").onclick = function(){ poll(true); };
     $("mu").onchange = function(){ C.setMute(!this.checked, cls).then(after(this.checked ? "알림음을 켰어요" : "알림음을 껐어요")); };
-    $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(){ TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
+    $("ul").onclick = function(){ TT.ui.confirm("기기 해제", C.label(cls) + " 칠판의 연결을 끊을까요? 칠판에서 우리 반 화면이 닫히고, 다시 쓰려면 칠판에서 새로 연결해야 해요.", "해제", function(){ C.unlink(cls).then(function(x){ if(x && x.error) return TT.ui.toast(x.error); TT.ui.toast("칠판 연결을 끊었어요"); right(); dev(); draw(); }); }); };
   }
   /* ── v2.84 🌙 화면 끄기 · ⏱️ 시험 모드 (15초 안에 칠판에) ── */
   function modeBar(){

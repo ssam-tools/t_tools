@@ -37,6 +37,10 @@
     var cut = ymd(new Date(Date.now() - 14 * 864e5)); d.items = d.items.filter(function(x){ return !x.done || x.date >= cut; }); return d; }
   function bagSave(d){ TT.store.set(BAG, d); }
   function nextSchool(d){ d = new Date(d); do{ d.setDate(d.getDate() + 1); }while(d.getDay() === 0 || d.getDay() === 6); return d; }
+  function hrDay(){                                                   // v2.179 조회 전달사항: 오늘 조회가 아직이면 오늘, 아니면 다음 수업일
+    var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+    return ymd(w >= 1 && w <= 5 && m <= 9 * 60 ? d : nextSchool(d));
+  }
   function closeDay(){                                                // 지금 넣으면 전할 종례 날: 오늘 종례가 아직이면 오늘, 아니면 다음 수업일
     var d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
     return ymd(w >= 1 && w <= 5 && m <= closeMin(w) + 20 ? d : nextSchool(d));
@@ -344,6 +348,8 @@
   }
   /* 개편 5단계: 오늘 챙길 것 = 챙길 일 + 종례 바구니 + 내 할 일 — 한 목록, 메뉴 색 꼬리표, 적는 칸 하나 */
   var MOF = {"⚡": "homeroom", "🗣️": "student", "🔁": "student", "📄": "homeroom", "📦": "homeroom", "👀": "homeroom", "🧭": "homeroom", "📝": "class", "⏳": "class", "✏️": "class", "🏖️": "school", "📆": "school", "📅": "school"};
+  /* v2.170 휴대폰 찾기: 우리 반 학생이면 [연락] 단추 — 연락처 판(지문)에서 그 번호 학생·보호자 */
+  function hrPhoneBtn(x){ try{ var h = TT.roster.home(); if(typeof ttIsPhone === "function" && ttIsPhone() && h && h.id === x.c.id && window.TT_STAGEM) return [["📞 연락", function(){ closeFind(); TT_STAGEM.contacts({no: x.s.no}); }]]; }catch(e){} return []; }
   var TAGN = {"class": "수업", homeroom: "우리 반", student: "학생", school: "학교", close: "종례", me: "할 일"};
   function tag(k){ var mn = k === "close" ? "homeroom" : k === "me" ? "" : k; return '<span class="tg' + (k === "me" ? " me" : "") + '"' + (mn ? ' data-menu="' + mn + '"' : "") + ">" + TAGN[k] + "</span>"; }
   function myTodos(){ var M = TT.store.get("tt_mytodo_v1", null); return M && Array.isArray(M.items) ? M.items.filter(function(x){ return !x.done; }) : []; }
@@ -363,7 +369,7 @@
       + esc(A.slice(0, 3).map(function(x){ return x.o.name || x.r.name; }).join(" · ")) + (A.length > 3 ? " 외 " + (A.length - 3) : "") + '</span><span class="go">확인 ›</span></button>' : "";
     /* 한 목록: 급한 일 → 종례 바구니 → 지났거나 오늘인 할 일 → 보통 → 내일 할 일 → 일정(D-day) → 날짜 없는 할 일 */
     var cd = closeDay(), lim = k === "close" ? tmr : ymd(addDays(new Date(), 1));
-    var BG = bagLoad().items.filter(function(x){ return !x.done && x.date <= cd; });
+    var BG = bagLoad().items.filter(function(x){ return !x.done && x.date <= (x.when === "hr" ? hrDay() : cd); });
     var MY = myTodos(), myNow = MY.filter(function(x){ return x.date && x.date <= t; }), mySoon = MY.filter(function(x){ return x.date && x.date > t && x.date <= lim; }),
         myNo = MY.filter(function(x){ return !x.date; }), myLater = MY.length - myNow.length - mySoon.length - myNo.length;
     function sortD(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
@@ -405,9 +411,9 @@
   box.addEventListener("submit", function(e){
     if(!e.target.classList.contains("tdin")) return; e.preventDefault();
     var v = (document.getElementById("tdInp").value || "").trim(); if(!v) return;
-    var cm = v.match(/^종례\s*[:：]\s*/), tm = v.match(/^(할\s*일|todo)\s*[:：]\s*/i), rest = v.replace(cm ? cm[0] : tm ? tm[0] : "", ""), pd = parseDate(rest);
+    var cm = v.match(/^(종례|조회)\s*[:：]\s*/), tm = v.match(/^(할\s*일|todo)\s*[:：]\s*/i), rest = v.replace(cm ? cm[0] : tm ? tm[0] : "", ""), pd = parseDate(rest);
     keepInp = {v: "", focus: true};
-    if(cm) addBag(pd.rest || rest, pd.date || closeDay()); else addTodo(pd.rest || rest, pd.date);
+    if(cm) addBag(pd.rest || rest, pd.date || (cm[1] === "조회" ? hrDay() : closeDay()), cm[1] === "조회" ? "hr" : "end"); else addTodo(pd.rest || rest, pd.date);
     render();
   });
   box.addEventListener("click", function(e){
@@ -451,7 +457,7 @@
     var L = all.filter(function(x){ return x.date <= lim; }).sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var h = "";
     if(k === "free" && md.miss) h += '<a class="tdl miss" href="apps/journal/">✏️ 밀린 수업 기록 ' + md.miss + "개</a>";
-    var B = bagLoad().items.filter(function(x){ return !x.done && x.date <= t; }), room = h ? 2 : 3;
+    var B = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; }), room = h ? 2 : 3;
     if(k === "morning") B = [];                                         // 조회 전에는 할 일만
     var bs = B.slice(0, k === "close" ? room : Math.min(room, 2));
     h += bs.map(function(x){ return '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(x.id) + '" title="전했어요 (지우기)">✓</button> 📣 ' + esc(x.text) + "</div>"; }).join("");
@@ -487,7 +493,7 @@
     var left = all.filter(function(x){ return x.date <= ymd(fri); }).length, a = ymd(nm), b = ymd(nf);
     var nx = ev.filter(function(e){ return e.d >= a && e.d <= b; }).sort(function(p, q){ return p.d < q.d ? -1 : 1; });
     var nt = all.filter(function(x){ return x.date >= a && x.date <= b; }).length;
-    var bg = bagLoad().items.filter(function(x){ return !x.done && x.date <= t; });
+    var bg = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; });
     var h = (bg.length ? '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(bg[0].id) + '" title="전했어요 (지우기)">✓</button> 📣 ' + esc(bg[0].text) + (bg.length > 1 ? " <small>외 " + (bg.length - 1) + "건</small>" : "") + "</div>" : "")
       + (miss ? '<a class="tdl miss" href="apps/journal/">✏️ 이번 주 기록 안 한 수업 ' + miss + "개</a>" : (J ? '<div class="tdl ok">✔ 이번 주 수업 기록 완료</div>' : hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>' + TP("journal", "을", "을") + ' 쓰면 이번 주 빠진 기록이 나옵니다.')))
       + '<div class="tdl"><span class="ls">📝 남은 할 일 <b>' + left + "건</b> · 📅 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
@@ -680,8 +686,12 @@
   function build(q){
     if(pasted) return pasteRows();
     var R = [], qq = q.trim(), low = qq.toLowerCase(); if(!qq) return bagRows();
-    var act = [], m0 = qq.match(/^종례\s*[:：]?\s*(.+)$/), m1 = !m0 && qq.match(/^할\s*일\s*[:：]\s*(.+)$/), m2 = !m0 && !m1 && qq.match(/^소식\s*[:：]\s*(.*)$/);
-    if(m2){                                                            // v2.13 "소식: …" → 모든 선생님 쌤비에게 학교 소식
+    var act = [], m0 = qq.match(/^종례\s*[:：]?\s*(.+)$/), mh = !m0 && qq.match(/^조회\s*[:：]\s*(.+)$/), m1 = !m0 && !mh && qq.match(/^할\s*일\s*[:：]\s*(.+)$/), m2 = !m0 && !mh && !m1 && qq.match(/^소식\s*[:：]\s*(.*)$/);
+    if(mh){                                                            // v2.179 "조회: …" → 조회 전달사항
+      var pdh = parseDate(mh[1]), ddh = pdh.date || hrDay();
+      act.push({kd: "bag", ic: "📣", tx: "조회 전달사항에 넣기 · <b>" + esc(pdh.rest || mh[1]) + "</b>", sub: dLabel(ddh) + " 조회", go: function(){ addBag(pdh.rest || mh[1], ddh, "hr"); }});
+      m0 = mh;
+    }else if(m2){                                                            // v2.13 "소식: …" → 모든 선생님 쌤비에게 학교 소식
       act.push({ic: "📢", tx: "학교 소식 보내기 · <b>" + esc(m2[1] || "…") + "</b>", sub: "모든 선생님 쌤비 말풍선에", go: function(){ closeFind(); if(window.TT_TALK) TT_TALK.open("send", m2[1]); }});
       m0 = m2;
     }else if(m1){                                                            // 개편 9단계: "할 일: …" → 내 할 일
@@ -709,7 +719,7 @@
       .map(function(t){ return {ic: t.ic || "📄", tx: esc(t.n) + " <small>자동 채움</small>", sub: "문서 틀", go: function(){ location.href = t.kind === "link" ? "apps/tardy/?tab=report" : "apps/ai/?f=" + encodeURIComponent(t.id); }}; }));
     var S = m0 ? [] : students().filter(function(x){ return x.s.name.indexOf(qq) >= 0 || (qq.length >= 3 && qq.indexOf(x.s.name + " ") === 0); }).slice(0, 6)
       .map(function(x){ return {ic: "🧑‍🎓", tx: "<b>" + esc(x.s.name) + "</b> <small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small>", go: function(){ closeFind(); openStudent(x.c, x.s); },
-        btns: [["📇 학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]]}; });
+        btns: [["📇 학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]].concat(hrPhoneBtn(x))}; });
     /* 개편 9단계: 내선번호(학교 업무판 '내선번호' 시트, 이 기기에 하루 기억) · 학교 자료실 파일(이름·본문, 업무판으로 찾기) */
     var LD = window.TT_LIBD, E = [], D = [];
     if(!m0 && LD){
@@ -766,10 +776,11 @@
       return {ic: x.date < t ? "⏰" : "📣", tx: esc(x.text), sub: dLabel(x.date), bag: 1, btns: [["✓ 전함", function(){ var d = bagLoad(); d.items.forEach(function(y){ if(y.id === x.id) y.done = true; }); bagSave(d); render(); draw(); }]]};
     }));
   }
-  function addBag(text, date){
+  function addBag(text, date, when){                                  // when: "hr" 조회 · "end" 종례(기본) · "both" 둘 다
     text = String(text).trim().slice(0, 120); if(!text) return;
-    var d = bagLoad(); d.items.push({id: uid(), text: text, date: date, done: false}); bagSave(d);
-    closeFind(); render(); TT.ui.toast("📣 " + dLabel(date) + " 종례 바구니에 넣었습니다.");
+    var it = {id: uid(), text: text, date: date, done: false}; if(when === "hr" || when === "both") it.when = when;
+    var d = bagLoad(); d.items.push(it); bagSave(d);
+    closeFind(); render(); window.dispatchEvent(new Event("tt-home-change")); TT.ui.toast("📣 " + dLabel(date) + (when === "hr" ? " 조회" : when === "both" ? " 조회·종례" : " 종례") + " 전달사항에 넣었습니다.");
   }
   function addTodo(text, date){
     text = String(text).trim().slice(0, 120); if(!text) return;
@@ -849,7 +860,7 @@
     Object.keys(T).forEach(function(no){ var r = T[no]; if(!r) return; if(r.t === "A") a++; else if(r.t) l++; });
     return {abs: a, late: l, n: (home.students || []).length, name: home.name};
   }
-  function bagNow(){ var cd = closeDay(); return bagLoad().items.filter(function(x){ return !x.done && x.date <= cd; }); }
+  function bagNow(){ var cd = closeDay(); return bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= cd; }); }
   function menuNow(id){
     var h = "", d = new Date(), t = ymd(d);
     if(id === "class") return lesson("mnLesson");
@@ -912,8 +923,8 @@
           var yl = Y && Y.items ? Y.items.filter(function(it){ return it.m === cm && !(Y.done || {})[ay + "|" + it.id]; }).length : 0; return Y && Y.items && Y.items.length ? "이달 남은 일 " + yl + "건" : "해마다 돌아오는 일 적기";
         case "lib": case "libd": var Bd = g("tt_board_v1") || {}; return Bd.url ? "학교 업무판 연결됨" + (used ? " · " + used : "") : "⚠ 학교 업무판 연결 필요";
         case "setup": var sc = TT.school.load(); return sc.name ? "학교 정보 들어감 · " + sc.name : "세팅 파일 불러오기";
-        case "concept": case "play": case "class": case "group": case "photo": case "parent": case "mgen": case "mcheck": case "advisor": case "bonus": case "ai": case "train":
-          return used || ({concept: "단원 25장 · 세부 개념 51개 · 도전 문제", play: "수학 게임·퍼즐 41가지", "class": "칠판 · 뽑기 · 타이머", group: "조건 맞춰 모둠·좌석", photo: "사진 이름·용량 정리", parent: "상황별 안내 문자", mgen: "숫자만 바꾼 문항·정답지", mcheck: "빠른 채점 · 보충", advisor: "성적 분석 · 고교 살펴보기", bonus: "가산점 양식 채우기", ai: "개인정보 가린 요청문 · 자동 채움", train: "이수증 한 번 내기"}[id]);
+        case "concept": case "play": case "class": case "group": case "photo": case "parent": case "mgen": case "mcheck": case "advisor": case "bonus": case "council": case "ai": case "train":
+          return used || ({concept: "단원 25장 · 세부 개념 51개 · 도전 문제", play: "수학 게임·퍼즐 40여 가지", "class": "칠판 · 뽑기 · 타이머", group: "조건 맞춰 모둠·좌석", photo: "사진 이름·용량 정리", parent: "상황별 안내 문자", mgen: "숫자만 바꾼 문항·정답지", mcheck: "빠른 채점 · 보충", advisor: "성적 분석 · 고교 살펴보기", bonus: "가산점 양식 채우기", council: "개근·정근 양식 채우기", ai: "개인정보 가린 요청문 · 자동 채움", train: "이수증 한 번 내기"}[id]);
         case "inbox": var IB = g("tt_inbox_v1"), ibn = IB && IB.cache && IB.cache.items ? IB.cache.items.filter(function(x){ return !x.done; }).length : 0; return ibn ? "아직 낼 것 " + ibn + "개" : "이수증·서류·완료 확인 내고 모으기";
         case "ask": var AK = g("tt_ask_v1"), ako = AK && AK.cache && AK.cache.items ? AK.cache.items.filter(function(x){ return x.st !== "완료"; }).length : 0; return ako ? "진행 중인 부탁 " + ako + "개" : "고쳐 주세요 · 부탁해요 · 협조 구해요";
         case "merge": return "윈도우 PC 프로그램";
@@ -986,12 +997,12 @@
     L = lastItems = sift(L);
     var A = lastAuto = window.TTAuto ? TTAuto.ready() : [];
     var cd = closeDay(), lim = k === "close" ? tmr : ymd(addDays(d, 1));
-    var BG = bagLoad().items.filter(function(x){ return !x.done && x.date <= cd; });
+    var BG = bagLoad().items.filter(function(x){ return !x.done && x.date <= (x.when === "hr" ? hrDay() : cd); });
     var MY = myTodos(), myNow = MY.filter(function(x){ return x.date && x.date <= td; }), mySoon = MY.filter(function(x){ return x.date && x.date > td && x.date <= lim; }), myNo = MY.filter(function(x){ return !x.date; });
     function sortD(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }
     function C(x){ var s = TT_FOCUS.starred(x.hk); return {kind: "item", ic: x.ic, t: x.t, n: x.n, lv: x.lv || "mid", menu: MOF[x.ic] || "school", href: x.href || "", pop: x.pop || "", tip: x.tip || "", hk: x.hk, hi: info(x), star: s,
       imp: TT_FOCUS.level({t: x.t, d: x.date, star: s, now: x.lv === "hi" && /^(오늘|지남|종례|지금|D-[01])$/.test(String(x.n))})}; }
-    function Bg(x){ return {imp: x.date <= td ? "now" : "soon", kind: "bag", id: x.id, ic: x.date < td ? "⏰" : "📣", t: x.text, n: x.date > td ? dLabel(x.date) : "종례", lv: "hi", menu: "homeroom", tip: "종례 때 전할 말"}; }
+    function Bg(x){ var w = x.when || "end"; return {imp: x.date <= td ? "now" : "soon", kind: "bag", id: x.id, when: w, date: x.date, ic: x.date < td ? "⏰" : "📣", t: x.text, n: x.date > td ? dLabel(x.date) : w === "hr" ? "조회" : "종례", lv: "hi", menu: "homeroom", tip: w === "hr" ? "조회 때 전할 말" : "종례 때 전할 말"}; }
     function My(x){ var s = TT_FOCUS.starred("todo|" + x.id); return {hk: "todo|" + x.id, star: s, imp: x.date && x.date <= td ? "now" : TT_FOCUS.level({t: x.text, d: x.date, star: s}), kind: "todo", id: x.id, ic: "📝", t: x.text, n: !x.date ? "" : x.date < td ? "지남" : x.date === td ? "오늘" : x.date === tmr ? "내일" : dLabel(x.date), lv: x.date && x.date <= td ? "hi" : "mid", menu: "", tip: "내 할 일 (나만 보기)"}; }
     function Au(x, i){ var s = TT_FOCUS.starred("auto|" + x.k); return {hk: "auto|" + x.k, hi: {}, star: s, imp: s ? "soon" : "", kind: "auto", i: i, ic: x.r.icon || "✨", t: (x.o && x.o.name) || x.r.name, n: (x.o && x.o.n) || "준비됨", lv: "rd", menu: "", tip: "쌤 노트가 준비해 둔 일 · 눌러서 확인 → 복사·인쇄·저장"}; }
     var hi = L.filter(function(x){ return x.lv === "hi"; }), mid = L.filter(function(x){ return x.lv !== "hi" && x.lv !== "dd"; }), dd = L.filter(function(x){ return x.lv === "dd"; });
@@ -999,6 +1010,10 @@
     function rank(x){ return x.imp === "now" ? 0 : x.imp === "soon" ? 1 : 2; }
     function byImp(a){ return a.map(function(x, i){ return [x, i]; }).sort(function(p, q){ return rank(p[0]) - rank(q[0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
     var AU = A.map(Au).filter(function(x){ if(!TT_FOCUS.hidden(x.hk)) return true; lastGone.push({key: x.hk, label: "✨ " + x.t, sub: x.n}); return false; });
+    /* v2.193.0 같은 일이 두 번 뜨지 않게: 쌤 노트가 준비해 둔 일(결석신고서 챙기기·시험 준비 점검)이 있으면 같은 원인의 알림은 빼고, 준비된 쪽을 짧은 일(10분 안에)로 */
+    var auIds = {}; AU.forEach(function(x){ var id = String(x.hk).split("|")[1] || ""; auIds[id] = 1; if(id === "absence-doc" || id === "exam-prep") x.quick = true; });
+    function dupe(x){ return (auIds["absence-doc"] && x.hk === "sys|report") || (auIds["exam-prep"] && x.ic === "📝" && x.lv === "dd" && /^D-\d+$|^오늘$/.test(String(x.n))); }
+    hi = hi.filter(function(x){ return !dupe(x); }); mid = mid.filter(function(x){ return !dupe(x); }); dd = dd.filter(function(x){ return !dupe(x); });
     var tasks = byImp(myNow.sort(sortD).map(My).concat(BG.sort(sortD).map(Bg), mySoon.sort(sortD).map(My), myNo.map(My))).concat(byImp(hi.map(C).concat(AU, mid.map(C), dd.map(C))));
     var evs = TT.cal.days(td, td).map(function(e){ return e.t + (e.from !== e.to ? " (" + TT.cal.when({d: e.from, to: e.to}, {dow: false}) + ")" : ""); });   // v2.61 같은 날 중복 없이
     return {gone: lastGone.length, now: now, tasks: tasks, events: evs, mode: md0 ? md0.id : "", modeLabel: md0 ? md0.label : "", close: weekday ? closeMin(w) : 0, later: MY.length - myNow.length - mySoon.length - myNo.length};
@@ -1031,11 +1046,13 @@
   }
   function homeAdd(v){                                                 // "종례: …" → 종례 바구니, 그 밖 → 내 할 일 (날짜 말은 날짜로)
     v = String(v || "").trim(); if(!v) return false;
-    var cm = v.match(/^종례\s*[:：]\s*/), tm = v.match(/^(할\s*일|todo)\s*[:：]\s*/i), rest = v.replace(cm ? cm[0] : tm ? tm[0] : "", ""), pd = parseDate(rest);
-    if(cm) addBag(pd.rest || rest, pd.date || closeDay()); else addTodo(pd.rest || rest, pd.date);
+    var cm = v.match(/^(종례|조회)\s*[:：]\s*/), tm = v.match(/^(할\s*일|todo)\s*[:：]\s*/i), rest = v.replace(cm ? cm[0] : tm ? tm[0] : "", ""), pd = parseDate(rest);
+    if(cm) addBag(pd.rest || rest, pd.date || (cm[1] === "조회" ? hrDay() : closeDay()), cm[1] === "조회" ? "hr" : "end"); else addTodo(pd.rest || rest, pd.date);
     render(); window.dispatchEvent(new Event("tt-home-change")); return true;
   }
-  window.TT_TODAY = {bag: function(t){ addBag(t, closeDay()); }, render: render, menuNow: menuNow, status: status, openStudent: openStudent, brief: brief, home: homeData, act: homeAct, done: homeDone, add: homeAdd};
+  function bagWhen(id, w){ var d = bagLoad(), it = d.items.filter(function(y){ return y.id === id; })[0]; if(!it) return; if(w === "hr" || w === "both") it.when = w; else delete it.when;
+    if(w === "hr") it.date = hrDay(); else if(it.date < closeDay() && !it.done) it.date = closeDay(); bagSave(d); window.dispatchEvent(new Event("tt-home-change")); }
+  window.TT_TODAY = {bagDay: function(d){ return bagLoad().items.filter(function(x){ return !x.done && x.date === d; }).map(function(x){ var w = x.when || "end"; return {kind: "bag", id: x.id, when: w, date: x.date, t: x.text, n: ""}; }); }, bagWhen: bagWhen, hrDay: hrDay, closeDay: closeDay, addBag: addBag, bag: function(t){ addBag(t, closeDay()); }, render: render, menuNow: menuNow, status: status, openStudent: openStudent, brief: brief, home: homeData, act: homeAct, done: homeDone, add: homeAdd};
   window.addEventListener("pageshow", render);
   window.addEventListener("tt-mytodo-change", render);
   window.addEventListener("tt-auto-change", render);

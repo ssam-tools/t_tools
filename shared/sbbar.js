@@ -15,15 +15,15 @@
   if(!HOME && R.getAttribute("data-ui") !== "ssambi") return;          // 도구 화면은 쌤비 홈 디자인일 때만 (첫 화면은 바꾸는 즉시 보이도록 늘 만들어 둠)
   try{ if(localStorage.getItem("sb_rail_mini") === "1") R.classList.add("sbMini"); }catch(e){}   // v2.45 왼쪽 메뉴 접기(아이콘만) — 기억
   function miniBtn(){ var m = R.classList.contains("sbMini"); return '<button type="button" class="rmin" data-rmini title="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '" aria-label="' + (m ? "메뉴 펼치기" : "메뉴 접기") + '">' + (m ? "»" : "«") + "</button>"; }
-  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", "우리 반"], ["student", "학생"], ["school", "학교"], ["lib", "자료실"], ["settings", "설정"]];
-  var KEYS = {home: "Alt+1", "class": "Alt+2", homeroom: "Alt+3", student: "Alt+4", school: "Alt+5", lib: "Alt+6", settings: "Alt+0"};
+  var MENUS = [["home", "홈"], ["class", "수업"], ["homeroom", (function(){ try{ return localStorage.getItem("ttv_device") === "classroom" ? "수업 반" : "우리 반"; }catch(e){ return "우리 반"; } })()], ["student", "학생"], ["school", "학교"], ["kit", "도구함"], ["settings", "설정"]];
+  var KEYS = {home: "Alt+1", "class": "Alt+2", homeroom: "Alt+3", student: "Alt+4", school: "Alt+5", kit: "Alt+6", settings: "Alt+0"};
   var SUBK = "sbSub";                                                  // 자료실 = 학교 메뉴의 자료실 묶음 (이 창에서만 기억)
   var DOW = "일월화수목금토";
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function icon(n, s){ return ART && ART.icon ? ART.icon(n, s) : ""; }
   var CRM = !!TT.classroom;                                             // 교실 기기: 수업용(room) 도구가 있는 메뉴만, 검색·말로 기록·쌤비 창·나무 없음
   function PH(){ return typeof ttIsPhone === "function" && ttIsPhone(); }   // v2.55 휴대폰: 아래 탭 5칸(홈·수업·우리 반·학생·학교) — 자료실은 학교 안에, 설정은 오른쪽 위 ⋯
-  function shown(id){ if(CRM) return id === "home" || tools(id).length > 0; if(PH() && (id === "lib" || id === "settings")) return false; return id === "home" || id === "settings" || id === "lib" || typeof ttMenuShown !== "function" || ttMenuShown(id); }
+  function shown(id){ if(CRM) return id === "home" || tools(id).length > 0; if(PH() && (id === "kit" || id === "settings")) return false; return id === "home" || id === "settings" || id === "kit" || typeof ttMenuShown !== "function" || ttMenuShown(id); }
   if(CRM) R.setAttribute("data-room", "on");
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function sub(){ try{ return sessionStorage.getItem(SUBK) || ""; }catch(e){ return ""; } }
@@ -34,6 +34,8 @@
     if(HOME) return null;
     var m = location.pathname.match(/\/apps\/([^\/]+)\//), id = m ? m[1] : "";
     if(id === "tardy" && /[?&]tab=counsel/.test(location.search)) id = "counsel";
+    if(id === "short" && /[?&]tab=(vote|assign)\b/.test(location.search)) id = "vote";   // v2.178.1 QR · 설문 아래 투표 · 배정
+    if(id === "submit" && /[?&]as=hw\b/.test(location.search)) id = "hw";   // v2.197 수업 메뉴 '과제 제출' (같은 도구)
     if(id === "sguide") id = /[?&]tab=counsel/.test(location.search) ? "counsel" : "gquick";
     if(id === "school") id = "schoolhub";                              // v2.55 학교 업무판 폴더 이름과 도구 id가 달라 메뉴 표시가 빠졌던 것
     return typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(x){ return x.id === id; })[0] || null : null;
@@ -41,11 +43,11 @@
   function curMenu(){
     if(HOME){
       var h = (location.hash || "").replace(/^#/, "");
-      if(h === "school" && sub() === "lib") return "lib";
+      if(h === "school" && sub() === "kit") return "kit";
       return MENUS.some(function(m){ return m[0] === h; }) ? h : "home";
     }
     var t = hereTool(); if(!t) return "";
-    return t.menu === "school" && t.group === "lib" && !PH() ? "lib" : t.menu;
+    return t.menu === "school" && t.group === "kit" && !PH() ? "kit" : t.menu;
   }
   function season(){
     var lk = R.getAttribute("data-look"), m = new Date().getMonth() + 1;
@@ -105,10 +107,10 @@
   var tempItem = null;                                                  // v2.12 잠깐 드는 소품(즐겨찾기 서랍 = 책갈피)
   function owlSvg(size){ var p = P(), it = tempItem || p.item; return ART ? ART.svg({acc: TT.joy && TT.joy.acc ? TT.joy.acc() : "", item: it, deco: (TT.joy && TT.joy.on && !TT.joy.on()) || it === "scarf" ? "" : season(), open: !!p.open, sleep: !!p.sleep, listen: !!p.listen, size: size}) : "🦉"; }
   /* v2.3: 메뉴를 누르면 중메뉴 없이 대표 도구가 바로 (홈·설정은 메인 화면) */
-  var REP = {"class": "apps/book/", homeroom: "apps/tardy/", student: "apps/stucard/", school: "apps/school/", lib: "apps/lib/"};
+  var REP = {"class": "apps/book/", homeroom: "apps/tardy/", student: "apps/stucard/", school: "apps/school/", kit: "apps/ai/"};
   var REP_PH = {"class": "apps/journal/"};                             // v2.55 휴대폰: 수업 = 수업 기록 (교과서 띄우기는 PC·전자칠판)
-  function rep(id){
-    var r = (PH() && !CRM && REP_PH[id]) || REP[id];
+  function rep(id){                                                     // v2.193 PC도 수업 = 수업 기록(오늘 수업). 교과서 띄우기는 교실 기기에서만 첫 화면
+    var r = (!CRM && REP_PH[id]) || REP[id];
     if(CRM && r && window.TT_TOOLS){   // v2.81.2 교실 기기: 대표 도구가 교실용이 아니면(우리 반 = 출결) 그 메뉴의 첫 교실용 도구로 — 눌러도 열리지 않던 문제
       var T = TT_TOOLS.filter(function(t){ return t.href && t.ready !== false; }), me = T.filter(function(t){ return r.indexOf(t.href.replace(/index\.html$/, "")) >= 0 || t.href.indexOf(r) >= 0; })[0];
       if(!me || !me.room){ var f = T.filter(function(t){ return t.menu === id && t.room; })[0]; r = f ? f.href.replace(/^\.\//, "") : r; }
@@ -119,7 +121,7 @@
   if(HOME){                                                             // 예전 주소(#class …)·단축키(Alt+2~6)로 와도 대표 도구로
     var toRep = function(){
       if(R.getAttribute("data-ui") !== "ssambi") return false;
-      var h = (location.hash || "").replace(/^#/, ""), k = h === "school" && sub() === "lib" ? "lib" : h;
+      var h = (location.hash || "").replace(/^#/, ""), k = h === "school" && sub() === "kit" ? "kit" : h;
       if(rep(k)){ location.replace(BASE + rep(k)); return true; }
       return false;
     };
@@ -312,8 +314,8 @@
     return TT_TOOLS.filter(function(t){
       if(!t.ready || !t.href || t.noRail || (CRM && !t.room)) return false;   // v2.8.1: 리모컨은 교과서 화면 위 [📱 리모컨] 단추로 (왼쪽 목록이 길어 스크롤 생기지 않게)
       if(typeof ttToolShown === "function" && !ttToolShown(t) && !(HT && HT.id === t.id)) return false;   // 휴대폰에서 숨긴 도구도 지금 열린 화면이면 보임
-      if(mid === "lib") return t.menu === "school" && t.group === "lib";
-      if(mid === "school") return t.menu === "school" && (t.group !== "lib" || PH());   // 휴대폰: 자료실 탭이 없으니 학교 안에
+      if(mid === "kit") return t.menu === "school" && t.group === "kit";
+      if(mid === "school") return t.menu === "school" && (t.group !== "kit" || PH());   // 휴대폰: 도구함 탭이 없으니 학교 안에
       return t.menu === mid;
     });
   }
@@ -329,6 +331,7 @@
   }
   function railHTML(){
     var cur = curMenu(), me = hereTool();
+    useCount(me);
     return '<nav class="ml" aria-label="메뉴">' + MENUS.filter(function(m){ return shown(m[0]); }).map(function(m){
           var on = m[0] === cur, L = on ? tools(m[0]) : [];
           return '<a class="mi' + (on ? " on" : "") + '" href="' + esc(href(m[0])) + '" data-m="' + m[0] + '" title="' + m[1] + (KEYS[m[0]] ? " (" + KEYS[m[0]] + ")" : "") + '">' + icon(m[0], 20) + "<span>" + m[1] + "</span>" + (m[0] === "homeroom" ? treeTag() : "") + "</a>"
@@ -352,9 +355,21 @@
     return t.group === "eval" ? "eval" : "act";
   }
   function cgOpenNow(me){ var meG = me ? cgOf(me) : "", sv = cgSaved(); return cgPick != null ? cgPick : meG ? meG : (sv != null ? sv : "prep"); }
+  /* v2.213 수업 메뉴 '자주 쓰는' 3개: 묶음이 접혀 있어도 1클릭. 이 기기에서 연 횟수(sb_use_v1, 도구 id별 숫자만)로 뽑고, 처음엔 교과서·문항 생성·내 시간표 */
+  var UK = "sb_use_v1", UDEF = ["book", "mgen", "timetable"];
+  function useGet(){ try{ return JSON.parse(localStorage.getItem(UK) || "{}") || {}; }catch(e){ return {}; } }
+  var useDone = false;
+  function useCount(me){ if(useDone || !me || !me.id) return; useDone = true; try{ var u = useGet(), k = me.railAs || me.id; if(CG.some(function(g){ return g[3].indexOf(k) >= 0; })){ u[k] = (u[k] || 0) + 1; localStorage.setItem(UK, JSON.stringify(u)); } }catch(e){} }
+  function quickRow(L, me){
+    var u = useGet(), ids = Object.keys(u).filter(function(k){ return u[k] >= 2; }).sort(function(a, b){ return u[b] - u[a]; });
+    UDEF.forEach(function(k){ if(ids.indexOf(k) < 0) ids.push(k); });
+    var Q = []; ids.forEach(function(k){ var t = L.filter(function(x){ return x.id === k; })[0]; if(t && Q.length < 3) Q.push(t); });
+    if(!Q.length) return "";
+    return '<div class="sbQk" role="group" aria-label="자주 쓰는 수업 도구"><b class="sbQh">⭐ 자주 쓰는</b>' + Q.map(function(t){ return tiHTML(t, null); }).join("") + "</div>";
+  }
   function clsGroups(L, me){
     var meG = me ? cgOf(me) : "", openG = cgOpenNow(me), just = cgJust; cgJust = "";
-    return CG.map(function(g){
+    return quickRow(L, me) + CG.map(function(g){
       var T = L.filter(function(t){ return cgOf(t) === g[0]; });
       if(!T.length) return "";
       T.sort(function(a, b){ var ia = g[3].indexOf(a.id), ib = g[3].indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
@@ -411,11 +426,13 @@
       if(nr) out.push({k: "info", tag: "📬 답이 왔어요", t: "보낸 의견에 답이 " + nr + "개 왔어요 · 눌러서 보기", href: BASE + "?fb=1"}); }catch(e){}
     if(!c.off.info && window.TTLayers && !TT.classroom){                                    // v2.116 (PLAN_일정층) 오늘 층별 개수 한 줄 (이 기기에서만 셈)
       try{
-        var sN = TT.cal.days(td, td).length, mN = 0, gN = TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === td; }).length : 0;
-        var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date === td && !x.done) mN++; });
+        var SD = TT.cal.days(td, td), sN = SD.length, mN = 0, nm = SD.map(function(x){ return x.t; }), gL = TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === td; }) : [], gN = gL.length;
+        var Mt = TT.store.get("tt_mytodo_v1", null); if(Mt && Array.isArray(Mt.items)) Mt.items.forEach(function(x){ if(x.date === td && !x.done){ mN++; nm.push(x.text); } });
         var Yr0 = TT.store.get("tt_year_v1", null), ay0 = now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1;
-        if(Yr0 && Array.isArray(Yr0.items)) Yr0.items.forEach(function(it){ if(it.d && !(Yr0.done || {})[ay0 + "|" + it.id] && (it.m <= 2 ? ay0 + 1 : ay0) + "-" + (it.m < 10 ? "0" : "") + it.m + "-" + (it.d < 10 ? "0" : "") + it.d === td) mN++; });
-        if(sN + mN + gN) out.push({k: "info", tag: "오늘 일정", t: "학교 " + sN + " · 내 일정 " + mN + (TTLayers.hasGoogle() ? " · 구글 " + gN : "") + (!mN && !gN && sN ? " — 내 일정은 비어 있는 날이에요" : "")});
+        if(Yr0 && Array.isArray(Yr0.items)) Yr0.items.forEach(function(it){ if(it.d && !(Yr0.done || {})[ay0 + "|" + it.id] && (it.m <= 2 ? ay0 + 1 : ay0) + "-" + (it.m < 10 ? "0" : "") + it.m + "-" + (it.d < 10 ? "0" : "") + it.d === td){ mN++; nm.push(it.title); } });
+        gL.forEach(function(x){ nm.push(x.t); });
+        nm = nm.filter(function(x){ return x && String(x).trim(); });
+        if(sN + mN + gN) out.push({k: "info", tag: "오늘 일정", t: (nm.length ? String(nm[0]).trim() + (nm.length > 1 ? " 외 " + (nm.length - 1) + "개" : "") : "일정 " + (sN + mN + gN) + "개") + " · 학교 " + sN + " · 내 일정 " + mN + (TTLayers.hasGoogle() ? " · 구글 " + gN : "")});   // v2.193 가장 먼저 볼 일정 제목을 앞에
       }catch(e){}
     }
     if(!c.off.tip){
@@ -472,14 +489,14 @@
   function fitRail(){                                                   // v2.46 위쪽·메뉴 줄은 그대로, 펼친 도구 목록만 줄이고 그래도 길면 목록 안에서 스크롤
     if(!rail || !rail.offsetHeight) return;
     rail.classList.remove("tight", "tighter", "noNote", "noteMini");
-    function over(){ var tl = rail.querySelector(".tl"); return (tl && tl.scrollHeight > tl.clientHeight + 2) || rail.scrollHeight > rail.clientHeight + 2; }
+    function over(){ var ml = rail.querySelector(".ml"); return (ml && ml.scrollHeight > ml.clientHeight + 2) || rail.scrollHeight > rail.clientHeight + 2; }   // v2.193 하위 목록 대신 메뉴 전체(.ml)가 넘치는지
     /* v2.53 자리가 모자라면: 쪽지 한 줄 → 도구 줄 간격 줄이기 → (그래도 메뉴 전체가 넘칠 때만) 쪽지 숨김 — 화면마다 메뉴 아래가 달라지지 않게 */
     if(over()) rail.classList.add("noteMini");
     if(over()) rail.classList.add("tight");
     if(over()) rail.classList.add("tighter");
     if(rail.scrollHeight > rail.clientHeight + 2) rail.classList.add("noNote");
-    var tl0 = rail.querySelector(".tl"); if(tl0) tl0.classList.toggle("scr", tl0.scrollHeight > tl0.clientHeight + 2);   // 목록이 더 있으면 아래를 흐리게
-    var on = rail.querySelector(".tl .ti.on"), tl = on && on.parentNode; if(tl && tl.scrollHeight > tl.clientHeight + 2){ var r = on.offsetTop - tl.offsetTop; if(r < tl.scrollTop || r > tl.scrollTop + tl.clientHeight - on.offsetHeight) tl.scrollTop = r - (tl.clientHeight - on.offsetHeight) / 2; }
+    var ml = rail.querySelector(".ml"), on = rail.querySelector(".tl .ti.on");   // 메뉴가 넘치면 지금 화면 줄이 보이게 메뉴 전체를 굴림
+    if(ml && on && ml.scrollHeight > ml.clientHeight + 2){ var mr = ml.getBoundingClientRect(), orr = on.getBoundingClientRect(); if(orr.top < mr.top || orr.bottom > mr.bottom) ml.scrollTop += orr.top - mr.top - (ml.clientHeight - on.offsetHeight) / 2; }
     pkFit();
   }
   /* v2.46 맨 위 줄(학교 · 날짜 · 시각 · 날씨 ……… ☆ ⋯)을 어느 화면에서나 같은 자리에: 왼쪽 메뉴 끝 + 28px ~ 화면 오른쪽 끝 - 28px
@@ -785,11 +802,11 @@
     if(t.hasAttribute("data-qx")) return;
     if(t.hasAttribute("data-plus")){ if(window.TT_QUICK) TT_QUICK.open(); return; }
     var m = t.dataset.m; if(!m) return;
-    setSub(m === "lib" ? "lib" : "");
+    setSub(m === "kit" ? "kit" : "");
     if(rep(m)) return;                                                  // 대표 도구로 그대로 이동
     if(HOME){                                                           // 첫 화면 안에서는 다시 불러오지 않고 화면만 바꿈
       e.preventDefault();
-      var h = m === "home" ? "" : m === "lib" ? "school" : m;
+      var h = m === "home" ? "" : m === "kit" ? "school" : m;
       if((location.hash || "").replace(/^#/, "") === h){ draw(); window.dispatchEvent(new Event("tt-home-change")); }
       else location.hash = h;
     }

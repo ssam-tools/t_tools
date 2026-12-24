@@ -58,7 +58,7 @@
   /* ---------- 재료 모으기 ---------- */
   function words(k, area){
     var L = [];
-    TT.notes.list(k).forEach(function(r){ if(r.area !== area || r.src === "지도·상담") return; TTSetuk.words(r).forEach(function(w){ if(L.indexOf(w) < 0) L.push(w); }); });
+    TT.notes.list(k).forEach(function(r){ if(r.area !== area || r.src === "지도·상담" || (r.self && !r.chk)) return; TTSetuk.words(r).forEach(function(w){ if(L.indexOf(w) < 0) L.push(w); }); });
     return L;
   }
   function sentences(D, k, area, draft){

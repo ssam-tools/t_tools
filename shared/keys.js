@@ -8,12 +8,12 @@
   if(window.TT_KEYS) return;
   var BASE = (function(){ var s = document.currentScript && document.currentScript.src; try{ return new URL("../", s).href; }catch(e){ return "./"; } })();
   var HOME = !/\/apps\//.test(location.pathname);
-  var MENUS = [["Digit1", "home", "🏠 홈"], ["Digit2", "class", "📚 수업"], ["Digit3", "homeroom", "🌱 우리 반"], ["Digit4", "student", "🤝 학생"], ["Digit5", "school", "🏫 학교"], ["Digit6", "lib", "🔎 자료실"], ["Digit0", "settings", "⚙️ 설정"]];
+  var MENUS = [["Digit1", "home", "🏠 홈"], ["Digit2", "class", "📚 수업"], ["Digit3", "homeroom", "🌱 우리 반"], ["Digit4", "student", "🤝 학생"], ["Digit5", "school", "🏫 학교"], ["Digit6", "kit", "🪛 도구함"], ["Digit0", "settings", "⚙️ 설정"]];
   /* v2.72.1 단축키 안내 — 한 키에 한 줄, 빠짐없이. 번호 = 메뉴 순서, 글자 = 기능 첫 글자 (B 쌤비 · N 노트 · T 시간 · S 사이트)
      LIST 는 [묶음 제목, [[키, 설명, "in"(적는 글이면)], …], 묶음 id] — 왼쪽 칸 COL_L 개 묶음, 나머지는 오른쪽 칸 */
   var LIST = [
     ["이동", [
-      ["Alt + 1~6", "메뉴 순서대로: 1 홈 · 2 수업 · 3 우리 반 · 4 학생 · 5 학교 · 6 자료실"],
+      ["Alt + 1~6", "메뉴 순서대로: 1 홈 · 2 수업 · 3 우리 반 · 4 학생 · 5 학교 · 6 도구함"],
       ["Alt + 0", "설정"],
       ["Alt + ←", "이전 화면"],
       ["Alt", "잠깐 누르고 있으면 메뉴·단추 위에 단축키 딱지"]
@@ -21,6 +21,7 @@
     ["찾기", [
       ["/ 또는 Ctrl + K", "지금 화면의 검색창으로 (어디서나)"],
       ["Ctrl + F", "문서·업무판을 볼 때: 그 안에서 찾기"],
+      ["Alt + C", "연락처 찾기 (왼쪽 메뉴 맨 아래 칸 · 번호는 마우스를 올린 줄만)"],
       ["Enter / Shift + Enter", "찾은 곳 다음 / 이전"],
       ["↑ / ↓", "찾은 결과 고르기"]
     ]],
@@ -139,4 +140,19 @@
     var n = 0, iv = setInterval(function(){ var c = document.getElementById("hClock"); if(c || ++n > 20){ clearInterval(iv); if(c) c.click(); } }, 150);
   }
   window.TT_KEYS = {help: help, list: LIST};
+})();
+
+/* 검색창 지름길: 정해 둔 말을 적으면 그 화면으로 (말은 요약값으로만 둠 · 교실 기기에서는 쓰지 않음) */
+(function(){
+  "use strict";
+  if(window.TT_WAY || window.top !== window) return; window.TT_WAY = 1;
+  var BASE = (function(){ var s = document.currentScript && document.currentScript.src; try{ return new URL("../", s).href; }catch(e){ return "./"; } })();
+  var WAY = {"9.139971133": "sing/"};
+  function sum(t){ for(var h = 5381, i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return t.length + "." + h; }
+  document.addEventListener("input", function(e){
+    var el = e.target; if(!el || el.tagName !== "INPUT" || !/찾기|검색/.test((el.placeholder || "") + (el.getAttribute("aria-label") || ""))) return;
+    var go = WAY[sum(el.value.replace(/\s+/g, ""))];
+    if(!go || (window.TT && TT.classroom)) return;
+    e.stopImmediatePropagation(); el.value = ""; el.blur(); location.href = BASE + go;
+  }, true);
 })();

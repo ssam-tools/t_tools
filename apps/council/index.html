@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f6fb5">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<title>졸업·진급 자료 · 쌤 노트</title>
+<!--
+  [졸업·진급 자료] (v2.191.3까지 이름: 심의회 자료)
+  나이스 출결상황 파일(XLS data) + 졸업·진급 한글 양식(.hwpx)을 넣으면 개근·정근·출석 미달을 채운 한글 파일을 만듭니다.
+  · 계산·한글 채우기는 council.js. 화면 틀은 '가산점 계산'과 같습니다.
+  · 이 페이지는 외부로 전송하지 않으며, 아무것도 저장하지 않습니다.
+-->
+<style>
+  :root{
+    --bg:#f3f6f9; --card:#fff; --ink:#1d2733; --sub:#5b6773; --line:#dde3ea;
+    --accent:#2f6fb5; --accent-soft:#e6f0fa; --ok:#2e7d4f; --ok-soft:#e3f3ea;
+    --warn:#8a4f00; --warn-soft:#fff1dc; --danger:#b3261e; --danger-soft:#fdeceb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{
+    font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+    padding:clamp(8px,1.6vh,18px) clamp(10px,3vw,28px);gap:clamp(6px,1.2vh,12px);
+  }
+  button{font:inherit;color:inherit}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .back{font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:700}
+  h1{font-size:clamp(18px,3vh,24px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  h1 small{font-size:12.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  h1 small.none{color:#4a5560;background:#eceff3}
+  .bar{display:flex;gap:6px;align-items:center;position:relative}
+  .btn,summary{
+    font-size:14px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:8px 13px;cursor:pointer;list-style:none;white-space:nowrap
+  }
+  summary::-webkit-details-marker{display:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.big{padding:12px 16px;font-size:15px;width:100%}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn:focus-visible,summary:focus-visible,#drop:focus-visible{outline:3px solid #7fb0e6;outline-offset:2px}
+  details.more{position:relative}
+  .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(30,60,100,.18);padding:6px;min-width:190px}
+  .menu button{display:block;width:100%;text-align:left;border:0;background:transparent;font-size:14px;padding:9px 12px;border-radius:8px;cursor:pointer}
+  .menu button:hover{background:var(--accent-soft)}
+
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:clamp(8px,1.4vw,14px)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(10px,2vh,16px);min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  #drop{border:2px dashed #9fb3c8;border-radius:14px;padding:clamp(14px,3vh,26px) 12px;text-align:center;color:var(--sub);cursor:pointer;background:#fbfcfe;line-height:1.5}
+  #drop.over,body.drag #drop{border-color:var(--accent);background:var(--accent-soft)}
+  #drop b{color:var(--ink);font-size:clamp(14px,2.3vh,16px);display:block}
+  #drop span{font-size:12.5px}
+  .slots{display:flex;flex-direction:column;gap:6px}
+  .slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;min-width:0}
+  .slot .st{width:22px;height:22px;border-radius:50%;background:#eceff3;color:#8a96a3;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+  .slot .tx{flex:1;min-width:0}
+  .slot .tx b{display:block;font-size:13.5px}
+  .slot .tx span{display:block;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot.ok{border-color:#b9dcc8;background:#f5fbf7}
+  .slot.ok .st{background:var(--ok);color:#fff}
+  .slot .opt{font-size:11.5px;font-weight:700;color:var(--sub);background:#eceff3;border-radius:999px;padding:1px 8px;flex:none}
+  .msg p{font-size:13.5px;line-height:1.5;margin:3px 0}
+  .msg .warn{color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:5px 9px}
+  .msg .good{color:var(--ok);font-weight:700}
+  .msg .err{color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:6px 10px;font-weight:700}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+  .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ctl .t{font-weight:800;font-size:clamp(14px,2.2vh,17px)}
+  .ctl .sp{flex:1}
+  .seg{display:inline-flex;background:#e4eaf0;border-radius:10px;padding:3px}
+  .seg button{border:0;background:transparent;font-size:13.5px;font-weight:800;color:var(--sub);padding:5px 12px;border-radius:8px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  #pvBox{flex:1;min-height:0;display:flex;gap:14px;align-items:flex-start;overflow:auto}
+  table.tbl{border-collapse:collapse;flex:1;min-width:0;font-size:13.5px}
+  .tbl th{background:#eef2f6;font-weight:800;padding:0 6px;height:30px;font-size:12.5px;white-space:nowrap;position:sticky;top:0}
+  .tbl td{border-bottom:1px solid var(--line);padding:0 6px;height:var(--rh,30px);text-align:center;white-space:nowrap}
+  .tbl td.l{text-align:left;font-weight:800}
+  .tbl td.det{white-space:normal;text-align:left;font-size:12.5px;height:auto;padding:5px 6px;min-width:140px;word-break:keep-all}
+  .tbl td.hi{font-weight:800;color:var(--accent)}
+  .tbl td.mut{color:var(--sub)}
+  .hint{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sub);font-size:14.5px;line-height:1.7;padding:12px}
+
+  dialog{margin:auto;border:0;border-radius:16px;padding:18px;width:min(620px,94vw);max-height:92dvh;box-shadow:0 10px 40px rgba(0,0,0,.25);color:var(--ink);overflow:auto}
+  dialog::backdrop{background:rgba(20,30,45,.45)}
+  dialog h2{font-size:18px;margin-bottom:8px}
+  dialog ol{margin:6px 0 0 18px;font-size:14px;line-height:1.7;color:var(--ink)}
+  dialog ol li{padding:2px 0}
+  dialog .note{font-size:13px;color:var(--sub);line-height:1.55}
+  dialog label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+  dialog input[type=file]{font:inherit;font-size:13px;max-width:100%}
+  .cmpres{margin-top:10px}
+  .cmpscroll{max-height:36vh;overflow:auto;margin-top:8px}
+  .cmpscroll td.da{background:#fff4f2}.cmpscroll td.db{background:#f1f8ff}
+  .cmpscroll td.v{word-break:keep-all;overflow-wrap:anywhere}
+  .cmpscroll th,.cmpscroll td{border:1px solid var(--line);padding:4px 6px;font-size:12.5px}
+  .cmpscroll table{border-collapse:collapse;width:100%}
+  .cmpscroll th{background:#f0f3f7}
+  .dacts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+  @media (max-width:860px){
+    body{overflow:auto;height:auto;min-height:100dvh}
+    main{grid-template-columns:1fr;grid-template-rows:auto minmax(260px,auto);flex:none}
+    #pvBox{overflow:auto}
+    .panel.left{overflow:visible}
+    #drop span.pc{display:none}
+  }
+  /* ── 졸업·진급 자료 전용 (cn 접두) ── */
+  .cnSum{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-content:start;overflow:auto}
+  .cnCard{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;min-width:0;background:#fff}
+  .cnCard h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .cnCard h3 .n{font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 9px}
+  .cnCard.ok h3 .n{color:var(--ok);background:var(--ok-soft)}
+  .cnCard.chk{border-color:#f0cf9c;background:#fffaf2}
+  .cnCard.chk h3 .n{color:var(--warn);background:var(--warn-soft)}
+  .cnCard p.s{font-size:12.5px;color:var(--sub);line-height:1.45}
+  .cnList{display:flex;flex-direction:column}
+  .cnList .r{display:flex;align-items:center;gap:10px;min-height:30px;border-top:1px dashed var(--line);font-size:14px}
+  .cnList .r:first-child{border-top:0}
+  .cnList .r .hb{font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;flex:none;min-width:40px}
+  .cnList .r b{flex:none}
+  .cnList .r .st{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cnChips{display:flex;flex-wrap:wrap;gap:6px}
+  .cnChips span{font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fbfcfe}
+  .cnChips span small{font-size:12px;color:var(--sub);margin-right:5px;font-variant-numeric:tabular-nums}
+  .cnNone{font-size:13.5px;color:var(--sub)}
+  .tbl td.k-perfect{color:var(--ok);font-weight:800}.tbl td.k-diligent{color:var(--accent);font-weight:800}.tbl td.k-short{color:var(--danger);font-weight:800}
+</style>
+<script src="../../shared/early.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="../../">← 쌤 노트</a>
+    <h1>🎖️ 졸업·진급 자료 <small id="homeChip" hidden></small> <small id="modeChip" hidden></small></h1>
+  </div>
+  <div class="bar">
+    <button type="button" class="btn" id="btnPick" hidden>📂 파일 선택</button><!-- v2.194.0 왼쪽 파일 칸과 같은 일이라 숨김 -->
+    <details class="more" id="more">
+      <summary aria-label="더 보기">⋯</summary>
+      <div class="menu">
+        <button type="button" id="mPaths">나이스에서 파일 받는 방법</button>
+        <button type="button" id="mRules">적용 기준 보기</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main>
+  <section class="panel left">
+    <div id="drop" tabindex="0" role="button" aria-label="파일 선택">
+      <b>파일 2개를 한꺼번에 끌어다 놓으세요</b>
+      <span class="pc">(또는 눌러서 선택 · 선택 창에서 Ctrl 키로 여러 개)</span>
+    </div>
+    <input id="file" type="file" accept=".xlsx,.xls,.csv,.txt,.hwpx,.hwp" multiple hidden>
+    <div class="slots" id="slots">
+      <div class="slot" data-r="att"><span class="st">1</span><div class="tx"><b>출결상황 파일</b><span>필요 (나이스 학생부 · XLS data)</span></div></div>
+      <div class="slot" data-r="tpl"><span class="st">2</span><div class="tx"><b>졸업·진급 양식 파일</b><span>필요 (한글 .hwpx · 졸업 또는 진급)</span></div></div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="acts">
+      <button type="button" class="btn primary big" id="dl" hidden>한글 파일 저장 (<span id="outname"></span>)</button>
+      <button type="button" class="btn" id="clear" hidden>처음부터 다시</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ctl">
+      <span class="t" id="pvTitle">결과 확인</span>
+      <span class="sp"></span>
+      <div class="seg" id="seg" hidden>
+        <button type="button" data-v="sum" aria-pressed="true">요약</button>
+        <button type="button" data-v="all" aria-pressed="false">전체 학생</button>
+      </div>
+    </div>
+    <div class="hint" id="hint">파일 2개를 올리면 개근·정근·출석 미달이 자동으로 입력되고,<br>결과가 여기에 표시됩니다.</div>
+    <div id="pvBox" hidden></div>
+  </section>
+</main>
+
+<dialog id="dlgPaths">
+  <h2>나이스에서 파일 받는 방법</h2>
+  <ol>
+    <li><b>출결상황 파일</b> : 나이스 학급담임 - 학생부 - 학교생활기록부 - 학생부 항목별 조회 - 출결상황 - 저장 - XLS data</li>
+    <li><b>졸업·진급 양식 파일</b> : 학교에서 받은 졸업(3학년) 또는 진급(1·2학년) 자료 한글 파일</li>
+  </ol>
+  <p class="note" style="margin-top:10px">양식이 옛 한글 파일(.hwp)이면 한글에서 열어 '다른 이름으로 저장 → 한글 문서(*.hwpx)'로 저장해 주세요. 출결 파일이 옛 엑셀(.xls)이면 엑셀에서 .xlsx로 저장해 주세요.</p>
+  <div class="dacts"><button type="button" class="btn" data-close>닫기</button></div>
+</dialog>
+
+<dialog id="dlgRules">
+  <h2>적용 기준</h2>
+  <ol>
+    <li><b>학번</b> : 학년 + 반 + 두 자리 번호 (3학년 3반 1번 → 3301). 연번은 학번 순서</li>
+    <li><b>1년 개근</b> (진급 양식) : 그 학년의 결석·지각·조퇴·결과가 모두 0 (질병·미인정·기타 모두)</li>
+    <li><b>3년 개근</b> (졸업 양식) : 3개년 동안 결석·지각·조퇴·결과가 모두 0</li>
+    <li><b>3년 정근</b> (졸업 양식) : 3개년 통산 결석 1일, 또는 지각·조퇴·결과 합 3회 이내. 결석 1일에 지각·조퇴·결과가 더 있으면 정근이 아닙니다. 출석상황은 '결석1', '지각1,조퇴1,결과1'처럼</li>
+    <li><b>출석 미달</b> : 그 학년 결석이 수업일수의 1/3을 넘는 학생. 없으면 '해당 없음' 그대로</li>
+    <li>재적 수 · 보류자(출석 미달) · 진급·졸업자 수, 반 · 담임 이름, 인원 ( 명)을 함께 채웁니다. 으뜸상 등 3번은 손대지 않습니다</li>
+  </ol>
+  <p class="note" style="margin-top:10px">파일은 이 기기 브라우저 안에서만 읽고, 어디에도 보내거나 저장하지 않습니다.</p>
+  <div class="dacts"><button type="button" class="btn" data-close>닫기</button></div>
+</dialog>
+
+<script src="../../shared/tt.js"></script>
+<script src="council.js"></script>
+<script>
+/* =====================  화면 (가산점 계산과 같은 틀)  ===================== */
+(function(){
+  const $ = (id) => document.getElementById(id);
+  if (typeof DecompressionStream === 'undefined') { $('drop').textContent = '이 브라우저는 지원되지 않습니다. 최신 Chrome 또는 Edge로 열어 주세요.'; return; }
+  const C = window.TTCouncil;
+
+  /* 우리 반(명렬표) — 반이 맞는지 확인에만 씀, 저장하지 않음 */
+  let HOME = null;
+  try {
+    const r = JSON.parse(localStorage.getItem('tt_roster_v1') || 'null');
+    const h = r && r.home && Array.isArray(r.classes) ? r.classes.filter((c) => c && c.id === r.home)[0] : null;
+    if (h) HOME = { name: String(h.name || ''), cls: Number.isFinite(parseInt(h.cls, 10)) ? parseInt(h.cls, 10) : null, grade: Number.isFinite(parseInt(h.grade, 10)) ? parseInt(h.grade, 10) : null };
+  } catch (e) {}
+  const chip = $('homeChip'); chip.hidden = false;
+  if (HOME) chip.textContent = '★ ' + HOME.name; else { chip.textContent = '우리 반 미지정'; chip.className = 'none'; }
+
+  const slots = { att: null, tpl: null };
+  const ROLE_TXT = { att: '필요 (나이스 학생부 · XLS data)', tpl: '필요 (한글 .hwpx · 졸업 또는 진급)' };
+  let att = null, tplBuf = null, tplKind = '', res = null, outBlob = null, outName = '', view = 'sum';
+
+  function say(box, cls, text) { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = text; box.appendChild(p); }
+  function renderSlots() {
+    document.querySelectorAll('#slots .slot').forEach((el) => {
+      const r = el.dataset.r, s = slots[r];
+      el.classList.toggle('ok', !!s);
+      el.querySelector('.tx span').textContent = s ? s.name : ROLE_TXT[r];
+      el.querySelector('.st').textContent = s ? '✔' : (r === 'att' ? '1' : '2');
+    });
+    $('clear').hidden = !(slots.att || slots.tpl);
+  }
+
+  async function addFiles(list) {
+    const msg = $('msg'), errs = [];
+    for (const f of list) {
+      try {
+        if (/\.hwp$/i.test(f.name)) throw new Error("옛 한글 파일(.hwp)이에요. 한글에서 '다른 이름으로 저장 → 한글 문서(*.hwpx)'로 저장해 올려 주세요.");
+        if (/\.hwpx$/i.test(f.name)) {
+          const buf = await f.arrayBuffer(), files = await TT.file.unzip(buf), k = C.kindOfFiles(files);
+          if (!k) throw new Error('졸업 또는 진급 양식이 아니에요. (양식 제목에서 졸업·진급을 찾지 못했어요)');
+          slots.tpl = { name: f.name }; tplBuf = buf; tplKind = k; continue;
+        }
+        const rows = await TT.file.toRows(f, { firstSheet: true });
+        att = C.parseAttendance(rows); slots.att = { name: f.name };
+      } catch (e) { errs.push(`'${f.name}' : ${e && e.message ? e.message : e}`); }
+    }
+    renderSlots();
+    if (slots.att) await run(); else msg.textContent = '';
+    errs.forEach((t) => say(msg, 'err', t));
+  }
+
+  async function run() {
+    const msg = $('msg'); msg.textContent = ''; outBlob = null;
+    $('dl').hidden = true;
+    const mode = tplKind || (att.grade === 3 ? 'grad' : 'promo');
+    res = C.compute(att, mode);
+    const mc = $('modeChip'); mc.hidden = false; mc.textContent = mode === 'grad' ? '졸업 · 3년' : '진급 · ' + att.grade + '학년';
+    say(msg, '', `${att.grade}학년 ${att.cls == null ? '?' : att.cls}반 · 학생 ${res.total}명을 읽었습니다.`);
+    if (HOME && HOME.cls != null && att.cls != null && HOME.cls !== att.cls) say(msg, 'warn', `※ 출결 파일의 반(${att.cls}반)이 우리 반(${HOME.name})과 다릅니다. 파일을 확인해 주세요.`);
+    if (tplKind === 'grad' && att.grade !== 3) say(msg, 'warn', '※ 졸업 양식인데 출결 파일이 ' + att.grade + '학년이에요. 3학년 파일인지 확인해 주세요.');
+    if (tplKind === 'promo' && att.grade === 3) say(msg, 'warn', '※ 3학년 출결 파일인데 진급 양식이에요. 졸업 양식이 맞는지 확인해 주세요.');
+    if (res.missing.length) say(msg, 'warn', `※ ${mode === 'grad' ? '3개년' : '이번 학년'} 기록이 다 있지 않아 개근·정근에서 뺀 학생: ${res.missing.map((x) => x.hb).join(', ')}`);
+    if (!slots.tpl) {
+      say(msg, '', '양식 파일을 올리면 한글 파일로 채워 드립니다.');
+    } else {
+      try {
+        const f = await C.fillHwpx(tplBuf, res);
+        outBlob = new Blob([f.data], { type: 'application/hwp+zip' });
+        outName = (mode === 'grad' ? '졸업심의회_' : '진급심의회_') + att.grade + '-' + (att.cls == null ? '' : att.cls) + '.hwpx';
+        f.notes.forEach((n) => say(msg, '', n));
+        say(msg, 'good', '입력이 끝났습니다. 결과를 확인하고 저장해 주세요.');
+        $('outname').textContent = outName; $('dl').hidden = false;
+      } catch (e) { say(msg, 'err', '[오류] ' + (e && e.message ? e.message : e)); }
+    }
+    $('hint').hidden = true; $('seg').hidden = false; render();
+  }
+
+  /* ---------- 결과 (요약 / 전체 학생) ---------- */
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function card(title, n, cls, note) {
+    const c = el('div', 'cnCard' + (cls ? ' ' + cls : '')), h = el('h3', '', title); h.appendChild(el('span', 'n', n + '명')); c.appendChild(h);
+    if (note) c.appendChild(el('p', 's', note)); return c;
+  }
+  function chips(list) { const w = el('div', 'cnChips'); list.forEach((x) => { const s = el('span'); s.appendChild(el('small', '', x.hb)); s.appendChild(document.createTextNode(x.name)); w.appendChild(s); }); return w; }
+  function rows(list) {
+    const w = el('div', 'cnList');
+    list.forEach((x) => {
+      const r = el('div', 'r'); r.appendChild(el('span', 'hb', x.hb)); r.appendChild(el('b', '', x.name)); r.appendChild(el('span', 'st', x.st || ''));
+      w.appendChild(r);
+    });
+    return w;
+  }
+  function render() {
+    const box = $('pvBox'); box.textContent = ''; box.hidden = false; box.style.display = '';
+    const grad = res.mode === 'grad';
+    $('pvTitle').textContent = '결과 확인 · ' + res.total + '명';
+    if (view === 'sum') {
+      const g = el('div', 'cnSum');
+      const p = card(grad ? '3년 개근' : '1년 개근', res.perfect.length, 'ok'); p.appendChild(res.perfect.length ? chips(res.perfect) : el('p', 'cnNone', '없음')); g.appendChild(p);
+      if (grad) {
+        const d = card('3년 정근', res.diligent.length, ''); d.appendChild(res.diligent.length ? rows(res.diligent) : el('p', 'cnNone', '없음')); g.appendChild(d);
+      }
+      const s = card('출석 미달', res.short.length, res.short.length ? 'chk' : ''); s.appendChild(res.short.length ? rows(res.short) : el('p', 'cnNone', '해당 없음')); g.appendChild(s);
+      box.appendChild(g);
+    } else {
+      const K = { perfect: '개근', diligent: '정근', missing: '기록 빠짐' };
+      const t = el('table', 'tbl'), hr = el('tr');
+      ['학번', '이름', '결석', '지각', '조퇴', '결과', '구분'].forEach((x) => hr.appendChild(el('th', '', x)));
+      const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+      const tb = el('tbody');
+      res.rows.forEach((r) => {
+        const tr = el('tr'); tr.appendChild(el('td', 'mut', r.hb)); tr.appendChild(el('td', 'l', r.name));
+        ['abs', 'late', 'early', 'res'].forEach((k) => tr.appendChild(el('td', r.t[k] ? 'hi' : 'mut', r.t[k] ? String(r.t[k]) : '·')));
+        const kind = r.short ? 'short' : r.kind;
+        tr.appendChild(el('td', kind ? 'k-' + kind : '', r.short ? '출석 미달' + (K[r.kind] ? ' · ' + K[r.kind] : '') : (K[r.kind] || '')));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); box.appendChild(t);
+      $('pvTitle').textContent = '결과 확인 · ' + res.total + '명 · ' + (grad ? '3개년 합' : att.grade + '학년');
+    }
+  }
+  $('seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; view = b.dataset.v;
+    Array.from($('seg').children).forEach((x) => x.setAttribute('aria-pressed', x === b));
+    if (res) render();
+  });
+
+  /* ---------- 파일 올리기 · 저장 · 초기화 ---------- */
+  const drop = $('drop'), input = $('file');
+  drop.addEventListener('click', () => input.click());
+  $('btnPick').addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  input.addEventListener('change', () => { addFiles(Array.from(input.files)); input.value = ''; });
+  ['dragenter', 'dragover'].forEach((t) => window.addEventListener(t, (e) => { e.preventDefault(); document.body.classList.add('drag'); }));
+  window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+  window.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files.length) addFiles(Array.from(e.dataTransfer.files)); });
+  $('clear').addEventListener('click', () => {
+    slots.att = slots.tpl = null; att = null; tplKind = ''; res = null; outBlob = null; tplBuf = null;
+    $('msg').textContent = ''; $('dl').hidden = true; $('seg').hidden = true; $('pvBox').hidden = true; $('modeChip').hidden = true;
+    $('hint').hidden = false; $('hint').innerHTML = '파일 2개를 올리면 개근·정근·출석 미달이 자동으로 입력되고,<br>결과가 여기에 표시됩니다.'; $('pvTitle').textContent = '결과 확인';
+    renderSlots();
+  });
+  $('dl').addEventListener('click', () => {
+    if (!outBlob) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(outBlob); a.download = outName;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+
+  /* ---------- 메뉴 · 안내 창 ---------- */
+  const more = $('more');
+  document.addEventListener('click', (e) => { if (!more.contains(e.target)) more.open = false; });
+  const open = (id) => () => { more.open = false; $(id).showModal(); };
+  $('mPaths').onclick = open('dlgPaths'); $('mRules').onclick = open('dlgRules');
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  window.TTCouncilUI = { addFiles: addFiles, state: () => ({ slots, att, res, outName }) };
+  renderSlots();
+})();
+</script>
+</body>
+</html>

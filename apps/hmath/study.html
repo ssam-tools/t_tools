@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko" data-stu="hmath">
+<head>
+<meta charset="utf-8">
+<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
+<!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). 영상은 새 탭 링크로만 엽니다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E07000">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../assets/ssambi3-192.png">
+<link rel="stylesheet" href="../../shared/tt.css">
+<link rel="stylesheet" href="../../shared/look.css"><link rel="stylesheet" href="../../shared/stu-look.css"><!-- 학생 프로그램 공통 모양 -->
+<title>고1 수학 미리 보기 · 쌤 노트</title>
+<!--
+  📐 고1 수학 미리 보기 (학생용) — 공통수학1·2를 중학생이 스스로 읽고 풀어 보는 화면. 자료: data.js(소단원 틀·중학 연결) + study1~8.js(공부 자료 · 적는 법은 study0.js)
+  · 한 화면에 하나씩 넘기기: 첫 장(그림·길) → 워밍업 → 개념(생각 질문 → 만지는 그림 hmfig·hmfig2·hmfig3.js → 핵심 식 → 개념 글 → 따라 풀기·영상) → 많이 막히는 것(data.js) → 문제 → 확인 → 마침
+  · open:true 인 소단원만 학생에게 열립니다(공통수학1·2 모두 열림, 지당 결정 2026-12-24). ?preview=1 은 선생님이 볼 때(닫힌 것도 보임).
+  · 단원 목록: 넓은 화면은 왼쪽(접기 가능), 좁은 화면은 위쪽 단원 이름을 누르면 펼쳐짐
+  · 오늘 할 것(하루 15분쯤: 다시 보기 → 틀린 문제 → 새로 6장 → 섞어 풀기 가운데 3개까지) · 이번 주 목표(학생이 정함, 빠진 날을 탓하지 않음)
+  · 틀리면 필요한 개념으로 갔다가 돌아오기·비슷한 문제(hmlink.js) · 답을 보기 전에 먼저 적어 보게 권하기 · 처음과 지금 비교(마침)
+  · 단원 첫 장 아래 도구 다섯: 여러 단원 섞어 풀기 · 틀린 문제 다시 풀기(틀리면 자동으로 모임 → 맞히면 3일·7일 뒤 다시 → 빠짐) · 숫자 바꿔 연습(hmgen.js) · 한 장 요약 인쇄 · 내 질문
+  · 단원을 완성하면 3일·7일·21일 뒤 '다시 보기'가 첫 장에 뜸(알림을 보내지는 않음)
+  · 들어오는 길: h1/ 짧은 주소 · 학생 프로그램 QR · 공부 Gym 수학 PT실(?from=gym) · 중학 개념지도(?from=mstudy) · 고1 수학 노트. 단원 바로 열기는 주소 뒤 #c1.poly.rem 처럼
+  · 저장 "tt_hmstu_v1" (이 기기에만 · 이름·별명 안 씀)
+  jidangmath가 Claude와 함께 제작
+-->
+<style>
+  html[data-stu="hmath"] body{font-family:var(--stu-font)}
+  body{height:auto!important;min-height:100dvh;overflow:auto!important}
+  main{padding:12px!important;overflow:visible!important}
+  html{scrollbar-gutter:stable}
+  .hmsExit{display:flex;gap:8px;flex-wrap:wrap}
+  .hmsExit a,.hmsExit button{font-family:inherit;cursor:pointer;font-size:14.5px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;white-space:nowrap}
+  .hmsExit a:hover,.hmsExit button:hover{border-color:var(--accent)}
+  .hmsWrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .hmsTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--sub);font-weight:700}
+  .hmsPrev{display:inline-block;font-size:12px;font-weight:800;background:#fff3e0;color:#a34f00;border:1px solid #ffd59e;border-radius:999px;padding:2px 10px}
+  /* 단원 목록: 넓은 화면은 왼쪽에 늘 세워 두고(접기 가능), 좁은 화면은 위의 단원 이름을 누르면 펼쳐짐 */
+  .hmsMain{width:100%;display:grid;grid-template-columns:minmax(0,760px);justify-content:center;align-content:start;gap:10px 20px}
+  .hmsNow{font:inherit;display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;font-size:15.5px;font-weight:800;cursor:pointer;min-height:46px}
+  .hmsNow small{color:var(--sub);font-size:13px;font-weight:700}.hmsNow i{margin-left:auto;font-style:normal;font-size:13.5px;color:var(--accent);white-space:nowrap}
+  .hmsSide{display:none;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px}
+  .hmsSide.on{display:block}
+  .hmsSide .hd{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:15px}.hmsSide .hd button{font:inherit;margin-left:auto;font-size:13px;font-weight:700;border:0;background:none;color:var(--sub);cursor:pointer;padding:6px}
+  .hmsTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--t-chip);border-radius:12px;padding:4px}
+  .hmsTabs button{font:inherit;font-size:14px;font-weight:800;border:0;border-radius:9px;background:none;color:var(--sub);padding:8px 4px;cursor:pointer}.hmsTabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+  .hmsSum{margin:9px 2px 0;font-size:13px;color:var(--sub);font-weight:700}
+  .hmsSide h3{margin:12px 4px 3px;font-size:13px;color:var(--sub)}
+  .hmsUn{font:inherit;display:flex;gap:8px;align-items:center;width:100%;text-align:left;font-size:15px;font-weight:700;border:0;background:none;border-radius:10px;padding:8px 9px;color:var(--ink);cursor:pointer;min-height:40px}
+  .hmsUn small{margin-left:auto;font-size:12.5px;color:var(--sub);white-space:nowrap}
+  .hmsUn:hover{background:var(--t-field)}.hmsUn[aria-current=true]{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}.hmsUn:disabled{color:var(--t-faint);cursor:default}
+  @media (min-width:1080px){
+    body:not(.hmsFold) .hmsMain{grid-template-columns:250px minmax(0,760px)}
+    body:not(.hmsFold) .hmsNow{display:none}
+    body:not(.hmsFold) .hmsSide{display:block;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+    .hmsFold .hmsSide{display:none}
+  }
+  @media (min-width:1340px){body:not(.hmsFold) .hmsMain{grid-template-columns:minmax(250px,1fr) minmax(0,760px) minmax(0,1fr)}body:not(.hmsFold) .hmsSide{width:250px;justify-self:end}}
+  @media (max-width:1079px){.hmsSide .hd button{display:none}}
+  /* 오늘 할 것 · 이번 주 */
+  .hmsToday{border:1.5px solid var(--accent);border-radius:16px;background:var(--t-field);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .hmsToday .hd{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:800}.hmsToday .hd small{font-size:13px;color:var(--sub);font-weight:700}
+  .hmsDo{font:inherit;display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:15.5px;font-weight:700;line-height:1.45;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;cursor:pointer;min-height:46px}
+  .hmsDo:hover{border-color:var(--accent)}.hmsDo small{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}.hmsDo.done{background:var(--ok-soft);border-color:var(--ok)}
+  .hmsWk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13.5px;font-weight:700;color:var(--sub)}
+  .hmsWk .d{display:flex;gap:5px}.hmsWk .d span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--t-chip)}.hmsWk .d .y{background:#C25E00;color:#fff}.hmsWk .d .t{outline:2px solid var(--accent);outline-offset:1px}
+  .hmsWk .g{display:flex;align-items:center;gap:4px;margin-left:auto}.hmsWk .g button{font:inherit;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .hmsFix{border:1.5px dashed var(--accent);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+  /* 네 칸 길 */
+  .hmsBar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .hmsBar button{font:inherit;font-size:12.5px;font-weight:800;border:0;background:none;padding:0;cursor:pointer;color:var(--sub);text-align:left;min-width:0;white-space:nowrap}
+  .hmsBar .tr{display:block;height:10px;border-radius:9px;background:var(--t-chip);overflow:hidden;margin-bottom:4px}
+  .hmsBar small{font-size:12px;font-weight:700;margin-left:5px}
+  .hmsBar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .35s}
+  .hmsBar button[aria-current=true]{color:var(--accent)}
+  /* 한 장 */
+  .hmsPage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;min-height:380px}
+  .hmsPage h1{margin:0;font-size:clamp(21px,3vw,27px);line-height:1.35}
+  .hmsKick{font-size:13px;font-weight:800;color:var(--accent)}
+  .hmsBub{display:flex;gap:10px;align-items:center}
+  .hmsBub img{width:52px;height:52px;flex:none}
+  .hmsBub p{margin:0;background:var(--accent-soft);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.55;font-weight:700}
+  .hmsHero{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+  .hmsHero svg{width:100%;max-width:280px;margin:auto;display:block}
+  .hmsHero h1{font-size:clamp(25px,4vw,34px)}
+  .hmsHero p{margin:8px 0 14px;font-size:16px;line-height:1.6}
+  .hmsGo{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;padding:12px 26px;background:#C25E00;color:#fff;cursor:pointer;white-space:nowrap}
+  .hmsStops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .hmsStops button{font:inherit;border:1.5px solid var(--line);border-radius:14px;background:var(--t-field);padding:12px 6px;cursor:pointer;color:var(--ink);font-weight:800;font-size:15px;line-height:1.4}
+  .hmsStops button.done{border-color:var(--ok);background:var(--ok-soft)}
+  .hmsStops b{display:block;font-size:26px}
+  .hmsStops small{display:block;font-size:12.5px;color:var(--sub);font-weight:700}
+  .hmsKey{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+  .hmsKey li{background:var(--accent-soft);border-radius:10px;padding:8px 14px;font-size:clamp(16px,2.4vw,18.5px);font-weight:700;line-height:1.5}
+  .hmsMore{border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:15px;line-height:1.7}
+  .hmsMore>summary{display:list-item;list-style-position:inside;border:0;background:none;box-shadow:none;border-radius:0;height:auto;text-align:left;cursor:pointer;font-weight:800;font-size:15px;white-space:normal;color:var(--ink)}
+  .hmsMore>summary{padding:3px 0}
+  .hmsMore ul{margin:6px 0 0;padding-left:1.15em}.hmsMore li{margin:0 0 .35em}.hmsMore ol{margin:6px 0 0;padding-left:1.25em}
+  .hmsTry{border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.6}
+  .hmsTry .k{font-size:13px;font-weight:800;color:var(--accent);display:block}
+  .hmsTry .hmsMore{margin-top:8px;padding:6px 12px}
+  .hmsThink{background:var(--t-field);border-left:5px solid var(--star);border-radius:0 12px 12px 0;padding:11px 14px;font-size:16px;line-height:1.65}
+  .hmsThink .k{display:block;font-size:13px;font-weight:800;color:#8A5A00}
+  .hmsThink .hmsMore{margin-top:8px;padding:6px 12px;background:var(--card)}.hmsThink .hmsMore div{margin-top:4px}
+  .hmsText h2{margin:0 0 6px;font-size:16px}
+  .hmsText ul{margin:0;padding-left:1.2em;font-size:16px;line-height:1.8}.hmsText li{margin:0 0 .5em}
+  .hmsP{font-size:clamp(17px,2.6vw,20px);font-weight:700;line-height:1.65;margin:0}
+  .hmsLv{font-size:12.5px;font-weight:800;border:1.5px solid var(--accent);color:var(--accent);border-radius:8px;padding:1px 9px}
+  .hmsRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hmsB{font:inherit;font-size:15px;font-weight:700;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 16px;cursor:pointer;color:var(--ink);min-height:44px}
+  .hmsB[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+  .hmsPage input[type=text]{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;box-sizing:border-box;background:var(--t-field);color:var(--ink)}
+  .hmsOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hmsOpt{font:inherit;font-size:16px;font-weight:700;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;cursor:pointer;color:var(--ink)}
+  .hmsOpt:not(:disabled):hover{border-color:var(--accent);background:var(--accent-soft)}
+  .hmsOpt.ok{background:var(--ok-soft);border-color:var(--ok)}
+  .hmsOpt.ng{background:var(--danger-soft);border-color:var(--danger)}
+  .hmsLad{border:1.5px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6;background:#fff}.hmsLad ol{margin:4px 0;padding-left:1.3em}.hmsLad small{display:block;color:var(--sub);font-size:13.5px}
+  .hmsGrit{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.5}
+  .hmsHint{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6}
+  .hmsSol{background:var(--t-field);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15.5px;line-height:1.75}
+  .hmsSol ol{margin:0;padding-left:1.25em}
+  .hmsAns{font-weight:800;margin-top:4px;font-size:17px}
+  .hmsFb{border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6;background:var(--accent-soft)}
+  .hmsFb ol{margin:4px 0 0;padding-left:1.35em}
+  .hmsFb.ok{background:var(--ok-soft)}
+  .hmsFb a{font-weight:800;color:var(--ink)}
+  .hmsFr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.88em;margin:0 2px}
+  .hmsFr i{font-style:normal;padding:0 3px}.hmsFr i:first-child{border-bottom:1.5px solid currentColor}
+  .hmsVid{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .hmsVid a{display:flex;gap:2px 8px;align-items:baseline;flex-wrap:wrap;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;line-height:1.45}
+  .hmsVid a:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .hmsVid small{color:var(--sub);font-weight:600;font-size:13px}
+  .hmsNote{font-size:13px;color:var(--sub);line-height:1.55;margin:0}
+  .hmsNav{display:flex;justify-content:space-between;gap:10px;align-items:center;position:sticky;bottom:0;padding:8px 0;background:var(--card)}
+  .hmsNav .hmsGo{margin-left:auto}
+  .hmsDots{display:flex;gap:6px;flex-wrap:wrap}
+  .hmsDots button{font:inherit;font-weight:800;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+  .hmsDots .ok{background:var(--ok-soft);border-color:var(--ok)}.hmsDots .ng{background:var(--danger-soft);border-color:var(--danger)}
+  .hmsEmpty{padding:60px 10px;text-align:center;color:var(--sub);line-height:1.7}
+  /* 도구 넷 · 다시 보기 · 질문 */
+  .hmsTools{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .hmsTools button{font:inherit;font-size:14.5px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 6px;cursor:pointer;min-height:46px}
+  .hmsTools button:hover{border-color:var(--accent)}.hmsTools em{font-style:normal;background:#C25E00;color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+  .hmsDue{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:14px;padding:11px 14px;font-size:15.5px;line-height:1.55;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.hmsDue p{margin:0;flex:1 1 220px}
+  .hmsAskBox{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+  .hmsQ{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.6}.hmsQ small{color:var(--sub);font-weight:700;font-size:13px}.hmsQ .ctx{color:var(--sub);font-size:14.5px}
+  .hmsPick{display:flex;gap:6px;flex-wrap:wrap}.hmsPick .hmsB{padding:7px 13px;font-size:14.5px}
+  /* 한 장 요약 (A4) */
+  .hmsA4{background:#fff;color:#1f1a10;border:1px solid var(--line);border-radius:6px;padding:16px 18px;font-size:13.5px;line-height:1.5}
+  .hmsA4 .top{display:flex;gap:12px;align-items:center;border-bottom:2.5px solid #E07000;padding-bottom:6px;margin-bottom:8px}.hmsA4 .top div{flex:1}.hmsA4 .top h2{margin:0;font-size:1.55em}.hmsA4 .top p{margin:2px 0 0;color:#5b4a25}.hmsA4 .top svg{width:62px;height:62px;flex:none}
+  .hmsA4 .co{column-count:2;column-gap:18px}.hmsA4 .co>div{break-inside:avoid;margin:0 0 8px}.hmsA4 h3{margin:0 0 2px;font-size:1.08em;color:#A34F00}.hmsA4 p{margin:0}
+  .hmsA4 ul,.hmsA4 ol{margin:3px 0 0;padding-left:1.25em}.hmsA4 .kk{background:#FFF0D6;border-radius:6px;padding:3px 8px;margin:3px 0 0;list-style:none;font-weight:700}
+  .hmsA4 .pp{border-top:1.5px solid #d9c79e;margin-top:6px;padding-top:6px}.hmsA4 .pp ol{column-count:2;column-gap:18px}.hmsA4 .pp li{break-inside:avoid;padding-bottom:46px}
+  .hmsA4 .an{border-top:1px dashed #b9a679;margin-top:4px;padding-top:4px;font-size:.88em;color:#4a4030}
+  @media (max-width:600px){.hmsTools{grid-template-columns:1fr 1fr}.hmsTools button:last-child{grid-column:1/-1}.hmsA4 .co,.hmsA4 .pp ol{column-count:1}}
+  @page{size:A4;margin:11mm 12mm}
+  @media print{
+    html,body{background:#fff!important;height:auto!important;min-height:0!important}
+    body>header,body>footer,.hmsNoP,.hmsNav{display:none!important}
+    main,.hmsMain,.hmsWrap,.hmsPage{all:unset!important;display:block!important}
+    .hmsA4{border:0;border-radius:0;padding:0;font-size:13px;line-height:1.55;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hmsA4:last-child{break-after:auto}
+    .hmsA4 .co,.hmsA4 .pp ol{column-count:2}.hmsA4 .pp li{padding-bottom:54px}
+  }
+  /* 만지는 그림 */
+  .hmsFig{border:1px solid var(--line);background:var(--t-field);border-radius:14px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .hmfRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .hmfChip,.hmfBtn{font:inherit;font-weight:800;font-size:18px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:#2B2111;padding:8px 16px;cursor:pointer;min-height:46px}
+  .hmfChip:disabled{opacity:.25}.hmfChip[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+  .hmfChip.no{border-color:var(--danger);animation:hmfNo .3s}
+  .hmfBtn{font-size:15px;border-width:1.5px;border-color:var(--line)}.hmfBtn.go{background:#C25E00;border-color:#C25E00;color:#fff}.hmfBtn:disabled{opacity:.35;cursor:default}
+  .hmfLine{min-height:52px;min-width:min(320px,100%);border-bottom:2px solid var(--ink);display:flex;gap:10px;align-items:center;justify-content:center;font-size:23px;font-weight:700}
+  .hmfLine span{animation:hmfIn .25s}.hmfLine i{font-style:normal;font-size:14px;color:var(--sub);font-weight:600}
+  .hmfMsg{margin:0;font-size:15.5px;line-height:1.6;min-height:1.6em}.hmfMsg.ok{color:#14713B}
+  .hmfGrid{border-spacing:4px}.hmfGrid th{white-space:nowrap;font-size:18px;padding:4px clamp(2px,1vw,8px)}
+  .hmfGrid button{font:inherit;font-size:17px;font-weight:700;width:clamp(44px,13.5vw,104px);height:52px;border-radius:10px;border:1.5px dashed var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+  .hmfGrid .on{border:1.5px solid #2B2111;color:#2B2111;animation:hmfIn .2s}.hmfGrid .s{background:#FFDB7A}.hmfGrid .t{background:#A9DDB8}
+  .hmsWrap>*,.hmsPage>*{min-width:0;max-width:100%;box-sizing:border-box}
+  .hmfCube svg{width:min(290px,64vw);height:auto;display:block}
+  .hmfSl{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}.hmfSl input{width:min(200px,42vw);height:30px;accent-color:#E07000}
+  .hmfSq svg{width:min(250px,64vw);height:auto;display:block}
+  .hmfDiv{border-collapse:collapse;font-size:clamp(15px,4vw,19px);white-space:nowrap}
+  .hmfDiv td{padding:3px clamp(4px,1.4vw,9px);text-align:right}
+  .hmfDiv .bt td+td{border-bottom:1.5px solid #2B2111}.hmfDiv .q td{color:#A34F00;font-weight:800}
+  .hmfDiv .dv td:first-child{border-right:1.5px solid #2B2111;font-weight:800}.hmfDiv .r td{font-weight:800}
+  .hmfDiv .hid{visibility:hidden}.hmfDiv .new td{background:#FFF0C2}
+  .hmsFig{overflow-x:auto}
+  .hmfPl{width:min(340px,100%);height:auto;display:block;margin:auto;font-family:inherit}.hmfCv{width:100%}
+  .hmfBig{font-size:clamp(17px,4.6vw,21px);font-weight:800}
+  .hmfChip small{display:block;font-size:12.5px;font-weight:700}
+  .hmfTb{border-collapse:collapse;font-size:clamp(14px,3.8vw,17px)}.hmfTb th,.hmfTb td{border:1px solid var(--line);padding:6px clamp(6px,2vw,14px);background:#fff}.hmfTb th{background:var(--accent-soft)}
+  .hmfSyn{border-collapse:collapse;font-size:clamp(18px,5vw,22px);font-weight:700}.hmfSyn td,.hmfSyn th{padding:6px clamp(9px,3.4vw,18px);text-align:right;min-width:1.2em}.hmfSyn th{color:#A34F00;border-right:2px solid #2B2111}
+  .hmfSyn .ln td{border-top:2px solid #2B2111}.hmfSyn .new{background:#FFF0C2}.hmfSyn .rm{border-left:2px solid #2B2111}
+  .hmfFlow{margin:0;padding-left:1.5em;text-align:left;font-size:16px;line-height:1.7;font-weight:600}.hmfFlow li{padding:3px 8px;border-radius:8px}.hmfFlow .hid{visibility:hidden}.hmfFlow .new{background:#FFF0C2}
+  .hmfSet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-width:420px}.hmfSet span{border:1.5px dashed var(--line);border-radius:10px;padding:6px 4px;font-size:15px;font-weight:700;background:#fff}.hmfSet .now{border:2px solid var(--accent)}
+  .hmfPipe{display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,8px);flex-wrap:wrap;font-weight:800}.hmfPipe i{font-style:normal}.hmfNo{min-width:44px;height:44px;border-radius:50%;border:2px solid #2B2111;background:#fff;display:grid;place-items:center;font-size:18px}.hmfNo.me{background:#FFDB7A}
+  .hmfMc{border:2px solid;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.35}.hmfMc b{margin-right:6px;font-size:18px}.hmfMc small{display:block;font-size:12.5px;font-weight:700}
+  .hmfDice{border-spacing:3px;font-size:16px;font-weight:700}.hmfDice td{width:clamp(30px,9vw,42px);height:34px;border:1px solid #D9C79E;border-radius:7px;text-align:center}
+  .hmfPos td{border:0;width:auto}.hmfPos button{font:inherit;font-size:19px;width:clamp(56px,17vw,84px);height:50px;border:1.5px solid #2B2111;border-radius:10px;background:#fff;color:#2B2111;cursor:pointer}.hmfPos th{padding:4px 8px;border-radius:8px}
+  .hmsFig .rr{background:#FFDB7A}.hmsFig .cc{background:#A9DDB8}.hmsFig .me{background:#F39A3D}
+  .hmfSlots{display:flex;gap:clamp(6px,2vw,14px);align-items:center;font-size:20px;font-weight:800}.hmfSlots i{font-style:normal}.hmfSlots div{display:flex;flex-direction:column;align-items:center;gap:4px}.hmfSlots small,.hmfSlots b{font-size:13.5px}
+  .hmfSlots span{width:62px;height:62px;border:2px solid #2B2111;border-radius:14px;display:grid;place-items:center;font-size:25px;background:#fff}
+  .hmfOrd{display:grid;grid-template-columns:repeat(3,auto);gap:8px 14px}.hmfTok{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid #2B2111;border-radius:50%;font-weight:800;font-size:14px;margin:0 1px}
+  .hmfEq{display:flex;gap:clamp(3px,1vw,8px);align-items:center;font-size:clamp(16px,4.6vw,24px);font-weight:800}.hmfMx{border-left:2.5px solid #2B2111;border-right:2.5px solid #2B2111;border-radius:12px;padding:3px 5px}.hmfMx div{display:flex}.hmfMx span{min-width:1.75em;padding:5px 2px;border-radius:7px;text-align:center}
+  .hmsMx{display:inline-table;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:9px;margin:2px 3px;line-height:1.45}.hmsMx>span{display:table-row}.hmsMx i{display:table-cell;font-style:normal;text-align:center;white-space:nowrap;padding:0 .4em}
+  .hmsRt{display:inline-block;position:relative;line-height:1.2;border-top:.09em solid currentColor;padding:.04em .1em 0 .1em;margin-left:.58em;white-space:nowrap}
+  .hmsRt::before{content:"";position:absolute;left:-.56em;top:-.09em;bottom:.08em;width:.58em;background:currentColor;clip-path:polygon(0 60%,24% 50%,48% 82%,88% 0,100% 0,100% 6%,54% 100%,44% 100%,18% 60%,4% 66%)}
+  @keyframes hmfIn{from{transform:scale(.7);opacity:0}}
+  @keyframes hmfNo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @media (prefers-reduced-motion:reduce){.hmsWrap *{animation:none!important;transition:none!important}}
+  @media (max-width:600px){
+    .hmsHero{grid-template-columns:1fr;gap:6px;text-align:center}.hmsHero svg{max-width:210px;order:-1}
+    .hmsStops{grid-template-columns:1fr 1fr}.hmsPage{padding:14px 13px 8px}
+    .hmsBar small{display:block;margin:0}
+    header .lead{display:none!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📐 고1 수학 미리 보기 <span class="lead" style="display:inline">공통수학1·2 · 기본 개념과 기본 문제 · 스스로 공부</span></h1>
+  </div>
+  <!-- 이름을 back 으로 쓰지 않음: 새 화면(v2.css)이 a.back 을 숨겨서 나가는 길이 사라졌던 일(v2.219.0) -->
+  <div class="hmsExit" id="exit"></div>
+</header>
+<main class="panel">
+  <div class="hmsMain">
+    <nav class="hmsNoP" aria-label="단원 목록" style="min-width:0;display:contents"><button class="hmsNow hmsNoP" id="hmsNow" data-hms-v="list" aria-expanded="false" aria-controls="hmsSide"></button>
+    <div class="hmsSide hmsNoP" id="hmsSide"></div></nav>
+    <div class="hmsWrap" id="view"></div>
+  </div>
+</main>
+<footer>
+  <span class="priv">🔒 푼 기록은 이 기기에만 저장돼요</span>
+</footer>
+<script>/* 학생용 화면: 선생님 메뉴·쌤비를 부르지 않고, 메뉴를 기다리느라 처음 2.5초쯤 빈 화면이 되던 것을 없앰 */ window.TT_STUDENT = true; document.documentElement.classList.add("sbReady");</script>
+<script src="../../shared/tt.js"></script>
+<script src="data.js"></script>
+<script src="study0.js"></script>
+<script src="study1.js"></script>
+<script src="study2.js"></script>
+<script src="study3.js"></script>
+<script src="study4.js"></script>
+<script src="study5.js"></script>
+<script src="study6.js"></script>
+<script src="study7.js"></script>
+<script src="study8.js"></script>
+<script src="hmfig.js"></script>
+<script src="hmfig2.js"></script>
+<script src="hmfig3.js"></script>
+<script src="hmgen.js"></script>
+<script src="hmlink.js"></script>
+<script src="../../shared/qr.js"></script>
+<script>
+(function(){
+  "use strict";
+  var KEY = "tt_hmstu_v1", H = window.HMATH, ST = window.HMSTUDY || {}, $ = function(id){ return document.getElementById(id); };
+  var PREVIEW = /[?&]preview=1/.test(location.search);
+  var S = (function(){ try{ return JSON.parse(localStorage.getItem(KEY) || "null") || {}; }catch(e){ return {}; } })();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+  var ALL = [];
+  H.books.forEach(function(b){ b.units.forEach(function(u){ u.topics.forEach(function(t){
+    var k = b.id + "." + u.id + "." + t.id, d = ST[k];
+    ALL.push({b: b, u: u, t: t, k: k, d: d, ok: !!(d && (d.open || PREVIEW))});
+  }); }); });
+  var READY = ALL.filter(function(x){ return x.ok; });
+  var cur = (function(){ var h = location.hash.slice(1); var f = READY.filter(function(x){ return x.k === h; })[0] || READY.filter(function(x){ return x.k === S.last; })[0] || READY[0]; return f ? f.k : ""; })();
+  function item(k){ return ALL.filter(function(x){ return x.k === k; })[0]; }
+  function rec(k){ S.r = S.r || {}; var r = S.r[k] = S.r[k] || {}; r.pre = r.pre || {}; r.chk = r.chk || {}; r.dr = r.dr || {}; r.see = r.see || {}; return r; }
+  function cnt(d, r){
+    var c = {pre: 0, card: 0, dr: 0, chk: 0, chkOk: 0};
+    d.pre.forEach(function(q, i){ if(r.pre[i] != null) c.pre++; });
+    d.learn.forEach(function(q, i){ if(r.see[i]) c.card++; });
+    d.drill.forEach(function(q, i){ if(r.dr[i] === 1) c.dr++; });
+    d.check.forEach(function(q, i){ if(r.chk[i] != null) c.chk++; if(r.chk[i] === q.ok) c.chkOk++; });
+    return c;
+  }
+  function mastered(k){ var c = cnt(ST[k], rec(k)); return c.chkOk >= 2 && c.dr >= 6; }
+  /* 넘기는 순서: [칸, 몇 번째] */
+  function steps(d){
+    var a = [["home", 0]];
+    d.pre.forEach(function(q, i){ a.push(["pre", i]); });
+    d.learn.forEach(function(q, i){ a.push(["card", i]); });
+    a.push(["ask", 0]);
+    d.drill.forEach(function(q, i){ a.push(["dr", i]); });
+    d.check.forEach(function(q, i){ a.push(["chk", i]); });
+    a.push(["end", 0]); return a;
+  }
+  function find(d, sec, i){ var a = steps(d), n = 0; a.forEach(function(s, j){ if(s[0] === sec && s[1] === (i || 0)) n = j; }); return n; }
+  var at = 0, open = {};
+  function more(id, title, body){ return '<details class="hmsMore" data-hms-t="' + id + '"' + (open[cur + id] ? " open" : "") + "><summary>" + title + "</summary>" + body + "</details>"; }
+  function vlist(a){ return '<div class="hmsVid">' + a.map(function(v){ return '<a href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener noreferrer"><span>' + esc(v.t) + "</span><small>" + esc(v.by) + " · " + esc(v.min) + (v.note ? " · " + esc(v.note) : "") + "</small></a>"; }).join("") + "</div>"; }
+  function ol(a){ return "<ol>" + a.map(function(s){ return "<li>" + s + "</li>"; }).join("") + "</ol>"; }
+  function bub(t){ return '<div class="hmsBub"><img src="../../assets/ssambi3-192.png" alt="쌤비"><p>' + t + "</p></div>"; }
+  function kick(t){ return '<div class="hmsKick">' + t + "</div>"; }
+
+  function pct(k){ var d = ST[k], c = cnt(d, rec(k)); return Math.round((c.pre + c.card + c.dr + c.chkOk) / (d.pre.length + d.learn.length + d.drill.length + d.check.length) * 100); }
+  var menu = false;   /* 좁은 화면에서 목록을 펼쳤는지 */
+  function side(){
+    var bk = open.book || item(cur).b.id, x = item(cur), n = READY.filter(function(v){ return mastered(v.k); }).length, el = $("hmsSide"), top = el.scrollTop;
+    document.body.classList.toggle("hmsFold", !!S.fold);
+    $("hmsNow").innerHTML = "<span><small>" + esc(x.b.name) + "</small><br>" + esc(x.t.name) + "</span><i>다른 단원 " + (menu ? "▲" : "▼") + "</i>"; $("hmsNow").setAttribute("aria-expanded", menu);
+    el.className = "hmsSide hmsNoP" + (menu ? " on" : "");
+    el.innerHTML = '<div class="hd"><b>📚 단원 목록</b><button data-hms-v="fold">접기</button></div><div class="hmsTabs">' + H.books.map(function(b){ return '<button data-hms-b="' + b.id + '" aria-pressed="' + (b.id === bk) + '">' + esc(b.name) + "</button>"; }).join("") + "</div>"
+      + '<p class="hmsSum">' + (n ? "완성한 단원 " + n + " / " + READY.length : "순서대로 해도 되고, 필요한 단원만 골라도 돼요.") + "</p>"
+      + H.books.filter(function(b){ return b.id === bk; })[0].units.map(function(u){ return "<h3>" + esc(u.no + ". " + u.name) + "</h3>" + u.topics.map(function(t){
+        var k = bk + "." + u.id + "." + t.id, v = item(k), p = v.ok ? pct(k) : 0;
+        return '<button class="hmsUn" data-hms-k="' + k + '"' + (v.ok ? "" : " disabled") + ' aria-current="' + (k === cur) + '">' + esc(t.name) + "<small>" + (!v.ok ? "준비 중" : mastered(k) ? "✅ 완성" : p ? p + "%" : "") + "</small></button>"; }).join(""); }).join("");
+    el.scrollTop = top;
+  }
+  /* ── 다시 보기 ── */
+  function day(n){ var t = new Date(); t.setDate(t.getDate() + (n || 0)); return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
+  function dday(d){ return Math.round((new Date(d + "T00:00") - new Date(day() + "T00:00")) / 864e5); }
+  var GAP = [3, 7, 21];
+  function wrongs(all){ return Object.keys(S.w || {}).filter(function(id){ var p = id.split("|"), x = item(p[0]); return x && x.ok && (all || S.w[id].due <= day()); }).map(function(id){ var p = id.split("|"); return {id: id, k: p[0], sec: p[1], i: +p[2]}; }); }
+  function setWrong(k, sec, i, ok, ses){   /* 틀리면 모으고, 다시 풀기에서 맞히면 3일 → 7일 뒤 다시 → 빠짐 */
+    var id = k + "|" + sec + "|" + i, w = (S.w = S.w || {})[id];
+    if(!ok) S.w[id] = {b: 0, due: day()};
+    else if(w && ses){ if(w.b >= 2) delete S.w[id]; else { w.due = day(GAP[w.b]); w.b++; } }
+  }
+  function reviews(){ return READY.filter(function(x){ var r = (S.r || {})[x.k]; return r && r.done && (r.rv || 0) < GAP.length && r.next <= day(); }); }
+  /* ── 오늘 할 것 · 이번 주 (하루 15분쯤만 보여 주고, 다 하면 멈춰도 된다고 알림. 빠진 날을 탓하지 않음) ── */
+  var NEW = 6, DAY = 3, ret = null, cheer = false;   /* 하루에 새로 할 장 수 · 공부한 날로 치는 장 수 · 개념을 보고 돌아갈 자리 · 방금 다 했음 */
+  function begun(k){ var c = cnt(ST[k], rec(k)); return c.pre + c.card + c.dr + c.chk; }
+  function left(k){ var d = ST[k], c = cnt(d, rec(k)), r = rec(k); return d.pre.length + d.learn.length + d.drill.length + d.check.length - c.pre - c.card - c.chk - Object.keys(r.dr).length; }
+  function fresh(){ if(left(cur) > 0) return cur; var f = READY.filter(function(x){ return left(x.k) > 0; }); return f.length ? f[0].k : ""; }
+  function mixUnits(){ return READY.filter(function(x){ return cnt(ST[x.k], rec(x.k)).card >= 2 && HMGEN.list(x.k).length; }); }
+  function today(){
+    if(S.td && S.td.d === day()) return S.td;
+    if(!READY.some(function(x){ return begun(x.k); })) return null;
+    var a = [], v = reviews()[0];
+    if(v) a.push({t: "rv", k: v.k});
+    if(wrongs().length) a.push({t: "wrong"});
+    if(fresh()) a.push({t: "new"});
+    if(a.length < 3 && mixUnits().length > 1) a.push({t: "mix"});
+    return S.td = {d: day(), a: a, n: 0};
+  }
+  function tick(t){   /* 한 일 표시: new 는 새로 넘긴 장 하나 */
+    var T = today(), L = S.lg = S.lg || {}, old = Object.keys(L).sort();
+    L[day()] = (L[day()] || 0) + 1; while(old.length > 200) delete L[old.shift()];
+    if(!T) return;
+    if(t === "new") T.n++;
+    T.a.forEach(function(v){ if((v.t === t && t !== "new") || (v.t === "new" && T.n >= NEW) || (v.t === "wrong" && !wrongs().length)) v.ok = 1; });
+    if(!T.fin && T.a.length && T.a.every(function(v){ return v.ok; })){ T.fin = 1; cheer = true; }
+  }
+  function first(sec, i, ok){ var f = rec(cur); f = f.f = f.f || {}; if(f[sec + i] == null) f[sec + i] = ok ? 1 : 0; }   /* 처음 풀었을 때의 결과 */
+  function monday(n){ var t = new Date(), w = (t.getDay() + 6) % 7; return day(-w + n); }
+  function weeks(){   /* 목표를 채운 주의 수 */
+    var W = {}, L = S.lg || {}; Object.keys(L).forEach(function(d){ if(L[d] < DAY) return; var t = new Date(d + "T12:00"); t.setDate(t.getDate() - (t.getDay() + 6) % 7); W[t.toDateString()] = (W[t.toDateString()] || 0) + 1; });
+    return Object.keys(W).filter(function(w){ return W[w] >= (S.goal || 3); }).length;
+  }
+  function todayBox(){
+    var T = today(); if(!T) return "";
+    var L = S.lg || {}, g = S.goal || 3, n = 0, wk = "월화수목금토일".split("").map(function(c, i){ var d = monday(i), y = L[d] >= DAY; if(y) n++; return '<span class="' + (y ? "y" : "") + (d === day() ? " t" : "") + '" title="' + (y ? "공부한 날" : "") + '">' + (y ? "✓" : c) + "</span>"; }).join(""), w = weeks(), f = fresh();
+    return '<section class="hmsToday"><div class="hd">' + (T.fin ? "🌿 오늘 할 것을 다 했어요" : "오늘 할 것") + "<small>" + (T.fin ? "여기서 멈춰도 좋아요" : "15분쯤") + "</small></div>"
+      + T.a.map(function(v){
+          var t = v.t === "rv" ? "🌱 ‘" + esc(item(v.k).t.name) + "’ 다시 보기" : v.t === "wrong" ? "🔁 틀린 문제 다시 풀기" : v.t === "mix" ? "🔀 배운 단원 섞어 풀기" : "✏️ " + (f ? "‘" + esc(item(f).t.name) + "’ " + (begun(f) ? "이어서 하기" : "시작하기") : "새 단원 모두 마침");
+          var s = v.ok ? "✓ 했어요" : v.t === "rv" ? "5문제" : v.t === "wrong" ? Math.min(10, wrongs().length) + "문제" : v.t === "mix" ? "3문제" : T.n + " / " + NEW + "장";
+          return '<button class="hmsDo' + (v.ok ? " done" : "") + '" data-hms-v="do" data-t="' + v.t + '" data-k="' + (v.k || "") + '">' + t + "<small>" + s + "</small></button>"; }).join("")
+      + '<div class="hmsWk"><div class="d" role="img" aria-label="이번 주에 공부한 날 ' + n + '일">' + wk + "</div><span>" + (n >= g ? "이번 주 목표를 채웠어요" : "이번 주 " + n + "일") + (w ? " · 목표를 채운 주 " + w + "번" : "") + '</span><div class="g">일주일에 <button data-hms-v="goal" data-t="-1" aria-label="목표 줄이기">−</button><b>' + g + '일</b><button data-hms-v="goal" data-t="1" aria-label="목표 늘리기">＋</button></div></div></section>';
+  }
+  /* 틀렸을 때: 필요한 개념으로 갔다가 돌아오기, 숫자만 바꾼 비슷한 문제 */
+  function linkOf(sec, i){ var L = (window.HMLINK || {})[cur], n = sec === "dr" ? i : ST[cur].drill.length + i; return L ? [+L[0].charAt(n), L[1].charAt(n)] : null; }
+  function fixBox(sec, i){
+    var L = linkOf(sec, i); if(!L) return "";
+    return '<div class="hmsFix"><b>🔧 이 문제에 필요한 개념부터 잡아 봐요</b><div class="hmsRow"><button class="hmsB" data-hms-x="' + L[0] + '">📖 ' + ST[cur].learn[L[0]].t + "</button>" + (L[1] === "-" ? "" : '<button class="hmsB" data-hms-n2="' + L[1] + '" data-hms-v2="1">🔢 비슷한 문제 풀기</button>') + "</div></div>";
+  }
+  var ses = null, view = "", num = {}, askOpen = "";
+  var SN = {rv: "다시 보기", wrong: "틀린 문제 다시 풀기", mix: "섞어 풀기"};
+  function src(q){ if(q.q) return q.q; var d = ST[q.k]; return (q.sec === "pre" ? d.pre : q.sec === "chk" ? d.check : d.drill)[q.i]; }
+  function mixQ(){   /* 배운 단원에서 3문제: 연습 정답률이 낮은 단원이 더 자주 나옴 */
+    var U = mixUnits().map(function(x){ var n = (S.num || {})[x.k] || [0, 0]; return {k: x.k, w: Math.random() * (1.6 - (n[0] ? n[1] / n[0] : .5))}; }).sort(function(a, b){ return b.w - a.w; }), a = [], i;
+    for(i = 0; i < 3 && U.length; i++){ var u = U[i % U.length], g = Math.floor(Math.random() * HMGEN.list(u.k).length); a.push({k: u.k, sec: "gen", i: g, q: HMGEN.make(u.k, g, Math.floor(Math.random() * 1e9))}); }
+    return a;
+  }
+  function startSes(kind, k){
+    var a = kind === "rv" ? [["chk", 0], ["dr", 3], ["chk", 1], ["dr", 6], ["chk", 2]].map(function(v){ return {k: k, sec: v[0], i: v[1]}; }) : kind === "mix" ? mixQ() : wrongs().slice(0, 10);
+    ses = {kind: kind, k: k, a: a, at: 0, got: {}, sh: {}}; view = "ses"; draw(1);
+  }
+  function sesV(){
+    var n = ses.a.length;
+    if(!n || ses.at >= n){
+      var ok = Object.keys(ses.got).filter(function(i){ return ses.got[i].ok; }).length, rest = wrongs(true);
+      return kick(SN[ses.kind]) + "<h1>" + (n ? n + "문제 중 " + ok + "문제 맞았어요" : "지금 다시 풀 문제가 없어요") + "</h1>"
+        + bub(ses.kind === "mix" ? (n ? "단원이 섞여 있으면 ‘어떤 방법을 쓸까’부터 고르게 돼요. 시험에서 꼭 필요한 힘이에요." : "개념을 두 장 넘게 본 단원이 생기면 섞어서 낼게요.") : !n ? (rest.length ? "맞힌 문제는 며칠 뒤에 한 번 더 나와요. 다음은 " + Math.min.apply(null, rest.map(function(q){ return dday(S.w[q.id].due); })) + "일 뒤예요." : "문제나 확인에서 틀리면 여기에 저절로 모여요.") : ses.kind === "rv" ? "잊을 때쯤 다시 보는 것이 가장 오래 남아요." : "맞힌 문제는 3일, 7일 뒤에 다시 나오고 그때도 맞히면 목록에서 빠져요.");
+    }
+    var q = ses.a[ses.at], p = src(q), g = ses.got[ses.at], sh = ses.sh[ses.at];
+    return kick(SN[ses.kind] + " " + (ses.at + 1) + " / " + n + " · " + esc(item(q.k).t.name)) + '<p class="hmsP">' + p.p + "</p>"
+      + (q.sec === "dr" ? '<input type="text" placeholder="종이에 풀고 답을 적어 보세요" maxlength="120" aria-label="내 답" data-hms-s="in" value="' + esc(ses.my || "") + '">'
+          + (sh ? '<div class="hmsSol">' + ol(p.s) + '<div class="hmsAns">답: ' + p.ans + '</div></div><div class="hmsRow"><b>내 답은?</b><button class="hmsB" data-hms-s="ok" aria-pressed="' + !!(g && g.ok) + '">⭕ 맞았어요</button><button class="hmsB" data-hms-s="ng" aria-pressed="' + !!(g && !g.ok) + '">❌ 틀렸어요</button></div>' : '<div class="hmsRow"><button class="hmsB" data-hms-s="show">답 맞춰 보기</button></div>')
+        : opts(p, g ? g.j : null, "data-hms-s") + (g ? '<div class="hmsFb' + (g.ok ? " ok" : "") + '"><b>' + (g.ok ? "👍 맞았어요!" : "한 번 더 볼 기회예요.") + "</b><br>" + (q.q ? ol(p.s) : p.why) + "</div>" : ""));
+  }
+  function opts(q, got, at){ return '<div class="hmsOpts">' + q.ch.map(function(c, j){ return '<button class="hmsOpt' + (got != null ? (j === q.ok ? " ok" : (j === got ? " ng" : "")) : "") + '" ' + at + '="' + j + '"' + (got != null ? " disabled" : "") + ">" + "①②③④".charAt(j) + " " + c + "</button>"; }).join("") + "</div>"; }
+  /* ── 숫자 바꿔 연습 ── */
+  function newNum(i){ num = {k: cur, i: i, q: HMGEN.make(cur, i, Math.floor(Math.random() * 1e9)), got: null, run: num.k === cur && num.i === i ? num.run || 0 : 0}; }
+  function numV(){
+    var L = HMGEN.list(cur), q = num.q, g = num.got, N = (S.num = S.num || {})[cur] || [0, 0];
+    return kick("숫자 바꿔 연습") + '<div class="hmsPick" role="group" aria-label="유형 고르기">' + L.map(function(n, i){ return '<button class="hmsB" data-hms-n2="' + i + '" aria-pressed="' + (i === num.i) + '">' + n + "</button>"; }).join("") + "</div>"
+      + '<p class="hmsP">' + q.p + "</p>" + opts(q, g, "data-hms-n3")
+      + (g == null ? "" : '<div class="hmsFb' + (g === q.ok ? " ok" : "") + '"><b>' + (g === q.ok ? (num.run >= 5 ? "🔥 " + num.run + "문제 연속!" : "👍 맞았어요!") : "풀이를 보고 숫자만 바꿔 다시 해 봐요.") + "</b>" + ol(q.s) + "</div>")
+      + '<p class="hmsNote">이 단원에서 지금까지 ' + N[0] + "문제를 풀어 " + N[1] + "문제를 맞혔어요. 누를 때마다 새 숫자로 나와요.</p>";
+  }
+  /* ── 한 장 요약 ── */
+  function sheet(k){
+    var x = item(k), d = x.d, P = d.drill, q = "";
+    try{ q = TTQR.svg(new URL("../../h1/#" + k, location.href.split("?")[0].split("#")[0]).href); }catch(e){}
+    return '<article class="hmsA4"><div class="top"><div><h2>' + esc(x.t.name) + "</h2><p>" + esc(x.b.name + " · " + x.u.name) + " — " + d.goal + "</p></div>" + q + '</div><div class="co">'
+      + d.learn.map(function(c, i){ return "<div><h3>" + (i + 1) + ". " + c.t + "</h3><p>" + c.say + "</p>" + (c.key || []).map(function(v){ return '<p class="kk">' + v + "</p>"; }).join("") + (c.key ? "" : "<ul><li>" + c.b.slice(0, 2).map(function(t){ return t.split(/(?<=[.!?]) /).filter(function(v){ return !/막대를|그림/.test(v); }).join(" "); }).join("</li><li>") + "</li></ul>") + "</div>"; }).join("")
+      + "<div><h3>⚠️ 자주 하는 실수</h3><ul>" + x.t.mist.map(function(m){ return "<li>" + m + "</li>"; }).join("") + "</ul></div></div>"
+      + '<div class="pp"><h3>✏️ 스스로 풀기</h3><ol>' + P.map(function(p){ return "<li>" + p.p + "</li>"; }).join("") + '</ol></div><div class="an"><b>답</b> ' + P.map(function(p, i){ return (i + 1) + ") " + p.ans; }).join(" &nbsp; ") + "</div></article>";
+  }
+  /* ── 내 질문 ── */
+  function here(){ var s = steps(ST[cur])[at] || ["home", 0]; return cur + "|" + s[0] + "|" + s[1]; }
+  function ctx(id){ var p = id.split("|"), d = ST[p[0]], i = +p[2]; return p[1] === "card" ? "개념 " + (i + 1) + ". " + d.learn[i].t : p[1] === "dr" ? "문제 " + (i + 1) + ". " + d.drill[i].p : p[1] === "chk" ? "확인 " + (i + 1) + ". " + d.check[i].p : p[1] === "pre" ? "워밍업 " + (i + 1) + ". " + d.pre[i].p : "여기서 많이 막혀요"; }
+  var QT = ["왜 이렇게 되는지 모르겠어요", "풀이가 중간부터 이해가 안 돼요", "낱말이나 기호의 뜻이 어려워요"];
+  function askBox(){ var id = here(), t = (S.q || {})[id];
+    return askOpen !== id ? "" : '<div class="hmsAskBox"><b>🙋 무엇이 궁금한가요?</b><div class="hmsPick">' + QT.map(function(q, i){ return '<button class="hmsB" data-hms-q="t' + i + '">' + q + "</button>"; }).join("") + '</div><input type="text" id="hmsQin" maxlength="200" aria-label="질문" placeholder="직접 적기 (이름은 빼고)" value="' + esc(t ? t.t : "") + '"><div class="hmsRow"><button class="hmsB" data-hms-q="save"><b>남기기</b></button><button class="hmsB" data-hms-q="close">닫기</button></div></div>'; }
+  function qList(){ return Object.keys(S.q || {}).filter(function(id){ return ST[id.split("|")[0]]; }); }
+  function askV(){
+    var a = qList();
+    return kick("내 질문") + "<h1>" + (a.length ? "선생님께 물어볼 것 " + a.length + "개" : "아직 남긴 질문이 없어요") + "</h1>" + bub(a.length ? "이 화면을 선생님께 보여 주세요. 해결되면 지우면 돼요." : "공부하다 막히면 아래쪽 ‘🙋 질문’을 눌러 남겨 두세요.")
+      + a.map(function(id){ return '<div class="hmsQ"><small>' + esc(item(id.split("|")[0]).t.name) + " · " + S.q[id].d.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ") + '일</small><b>“' + esc(S.q[id].t) + '”</b><div class="ctx">' + ctx(id) + '</div><div class="hmsRow"><button class="hmsB" data-hms-q="go" data-id="' + id + '">그 자리로 가기</button><button class="hmsB" data-hms-q="del" data-id="' + id + '">해결했어요</button></div></div>'; }).join("");
+  }
+  function tools(){ var w = wrongs().length, q = qList().length;
+    return '<div class="hmsTools"><button data-hms-v="wrong">🔁 틀린 문제' + (w ? "<em>" + w + "</em>" : "") + '</button><button data-hms-v="num">🔢 숫자 바꿔 연습</button><button data-hms-v="mix">🔀 섞어 풀기</button><button data-hms-v="sheet">🖨 한 장 요약</button><button data-hms-v="ask">🙋 내 질문' + (q ? "<em>" + q + "</em>" : "") + "</button></div>"; }
+  function bar(d, c, sec){
+    return '<div class="hmsBar">' + [["home", "시작", 1, 1], ["pre", "워밍업", c.pre, d.pre.length], ["card", "개념", c.card, d.learn.length], ["dr", "문제", c.dr, d.drill.length], ["chk", "확인", c.chkOk, d.check.length]].map(function(b){
+      return '<button data-hms-go="' + b[0] + '" aria-current="' + (sec === b[0] || (sec === "ask" && b[0] === "card")) + '"><span class="tr"><i style="width:' + Math.round(b[2] / b[3] * 100) + '%"></i></span>' + b[1] + "<small>" + (b[0] === "home" ? "&nbsp;" : b[2] + "/" + b[3]) + "</small></button>"; }).join("") + "</div>";
+  }
+  function home(x, d, c){
+    var st = [["pre", "👟", "워밍업", c.pre, d.pre.length], ["card", "🧩", "개념", c.card, d.learn.length], ["dr", "✏️", "문제", c.dr, d.drill.length], ["chk", "🏁", "확인", c.chkOk, d.check.length]], go = c.pre + c.card + c.dr + c.chk > 0;
+    return todayBox() + '<div class="hmsHero"><div>' + kick(esc(x.b.name + " · " + x.u.name)) + "<h1>" + esc(x.t.name) + "</h1><p>" + d.hook + '</p><button class="hmsGo" data-hms-n="go">' + (go ? "이어서 하기" : "시작하기") + "</button>" + (go ? "" : ' <button class="hmsB" data-hms-go="chk,0">이미 알아요, 확인부터</button>') + "</div><div>" + (HMFIG.hook[d.hookFig] ? HMFIG.hook[d.hookFig]() : "") + "</div></div>"
+      + '<div class="hmsStops">' + st.map(function(s){ return '<button data-hms-go="' + s[0] + '"' + (s[3] === s[4] ? ' class="done"' : "") + "><b>" + s[1] + "</b>" + s[2] + "<small>" + s[3] + " / " + s[4] + "</small></button>"; }).join("") + "</div>"
+      + '<p class="hmsNote">🎯 ' + d.goal + "</p>" + tools();
+  }
+  function mc(sec, i, q){
+    var got = rec(cur)[sec][i], done = got != null, ok = got === q.ok;
+    return kick(sec === "pre" ? "워밍업 · 중학교에서 배운 것" : "마지막 확인 " + (i + 1) + " / 3") + '<p class="hmsP">' + q.p + '</p><div class="hmsOpts">'
+      + q.ch.map(function(c, j){ return '<button class="hmsOpt' + (done ? (j === q.ok ? " ok" : (j === got ? " ng" : "")) : "") + '" data-hms-m="' + sec + "," + i + "," + j + '"' + (done ? " disabled" : "") + ">" + "①②③④".charAt(j) + " " + c + "</button>"; }).join("") + "</div>"
+      + (done ? '<div class="hmsFb' + (ok ? " ok" : "") + '"><b>' + (ok ? "👍 맞았어요!" : "괜찮아요, 여기서 잡으면 돼요.") + "</b><br>" + q.why
+        + (!ok && q.fix ? '<br><a href="../mstudy/?l=' + q.fix[0] + '" target="_blank" rel="noopener">중학 개념지도에서 ‘' + esc(q.fix[1]) + "’ 연습하기</a>" : "") + "</div>"
+        + (!ok && q.v ? vlist([q.v]) : "") + (ok ? "" : (sec === "chk" ? fixBox(sec, i) : "") + '<div class="hmsRow"><button class="hmsB" data-hms-m="' + sec + "," + i + ',x">다시 풀기</button></div>') : "");
+  }
+  function card(c, i, n){
+    return kick("개념 " + (i + 1) + " / " + n) + "<h1>" + c.t + "</h1>" + bub(c.say)
+      + (c.th ? '<div class="hmsThink"><span class="k">🤔 먼저 생각해 보기</span>' + c.th[0] + more("c" + i, "내 생각을 정했으면 열기", "<div>" + c.th[1] + "</div>") + "</div>" : "")
+      + (c.fig || []).map(function(f, j){ return '<div class="hmsFig" data-hms-f="' + i + "," + j + '"></div>'; }).join("")
+      + (c.key ? '<ul class="hmsKey">' + c.key.map(function(k){ return "<li>" + k + "</li>"; }).join("") + "</ul>" : "")
+      + '<div class="hmsText"><h2>📖 개념 읽기</h2><ul>' + c.b.map(function(b){ return "<li>" + b + "</li>"; }).join("") + "</ul></div>"
+      + (c.tr ? '<div class="hmsTry"><span class="k">✏️ 따라 풀기</span>' + c.tr.p + more("t" + i, "풀이 보기", ol(c.tr.s) + '<div class="hmsAns">답: ' + c.tr.ans + "</div>") + "</div>" : "")
+      + (c.v && c.v.length ? '<div class="hmsText"><h2>🎬 영상으로 보기</h2>' + vlist(c.v) + "</div>" : "");
+  }
+  function gritN(){ var n = 0; Object.keys(S.r || {}).forEach(function(k){ var x = S.r[k]; Object.keys(x.lad || {}).forEach(function(j){ if((x.dr || {})[j] === 1) n++; }); }); return n; }
+  function drill(q, i, n){
+    var r = rec(cur), g = r.dr[i], oh = open[cur + "h" + i], os = open[cur + "s" + i];
+    return '<div class="hmsRow">' + kick("문제 " + (i + 1) + " / " + n) + '<span class="hmsLv">' + ["", "확인", "기본", "응용"][q.lv] + '</span></div><p class="hmsP">' + q.p + "</p>"
+      + '<input type="text" data-hms-my="' + i + '" value="' + esc((r.my || {})[i] || "") + '" placeholder="종이에 풀고 답을 적어 두세요" maxlength="120" aria-label="내 답">'
+      + '<div class="hmsRow"><button class="hmsB" data-hms-d="h,' + i + '" aria-pressed="' + !!oh + '">💡 힌트</button><button class="hmsB" data-hms-d="l,' + i + '" aria-pressed="' + !!open[cur + "l" + i] + '">🪜 막혔어요</button><button class="hmsB" data-hms-d="s,' + i + '" aria-pressed="' + !!os + '">답 맞춰 보기</button></div>'
+      + (open[cur + "n" + i] && !os ? '<div class="hmsFix"><b>한 줄이라도 먼저 적어 보면 훨씬 오래 남아요.</b><div class="hmsRow">' + (oh ? "" : '<button class="hmsB" data-hms-d="h,' + i + '">💡 힌트부터 볼래요</button>') + '<button class="hmsB" data-hms-d="s,' + i + ',1">종이에 풀었어요, 답 볼래요</button></div></div>' : "")
+      + (open[cur + "l" + i] && !os ? '<div class="hmsLad"><b>🪜 막혔을 때는 한 칸씩 올라가 봐요</b><ol><li>문제를 내 말로 소리 내어 다시 말해 보기</li><li>아는 것과 구하는 것을 적기</li><li>그림이나 표로 옮겨 보기</li><li>더 쉬운 숫자로 먼저 해 보기</li><li>답에서 거꾸로 생각해 보기</li><li>그래도 막히면 💡 힌트를 한 칸만 보기</li></ol><small>막혀서 멈춘 건 틀린 게 아니에요. 그래도 안 풀리면 아래 🙋 질문을 남겨요.</small></div>' : "")
+      + (oh ? '<div class="hmsHint">' + q.h + "</div>" : "")
+      + (g === 1 && (r.lad || {})[i] ? '<div class="hmsGrit">🌱 <b>막혔지만 끝까지 풀었어요!</b> 이런 문제가 지금까지 ' + gritN() + "개예요.</div>" : "")
+      + (os ? '<div class="hmsSol">' + ol(q.s) + '<div class="hmsAns">답: ' + q.ans + '</div></div><div class="hmsRow"><b>내 답은?</b><button class="hmsB" data-hms-d="g1,' + i + '" aria-pressed="' + (g === 1) + '">⭕ 맞았어요</button><button class="hmsB" data-hms-d="g2,' + i + '" aria-pressed="' + (g === 2) + '">🔁 다시 풀래요</button></div>' + (g === 2 ? fixBox("dr", i) : "") : "");
+  }
+  function ask(t){
+    return kick("개념 마무리") + "<h1>여기서 많이 막혀요</h1>" + bub("나만 헷갈리는 게 아니에요. 궁금한 것만 눌러 보세요.")
+      + t.qa.map(function(q, i){ return more("q" + i, q.q, "<div>" + q.a + "</div>"); }).join("")
+      + '<div class="hmsHint"><b>⚠️ 자주 하는 실수</b><ul style="margin:4px 0 0;padding-left:1.15em">' + t.mist.map(function(m){ return "<li>" + m + "</li>"; }).join("") + "</ul></div>";
+  }
+  function end(x, d, c){
+    var r = rec(cur), ok = mastered(cur);
+    function dots(sec, a, f){ return '<div class="hmsDots">' + a.map(function(q, i){ return '<button data-hms-go="' + sec + "," + i + '" class="' + f(i) + '" aria-label="' + (i + 1) + '번으로 가기">' + (i + 1) + "</button>"; }).join("") + "</div>"; }
+    var weak = [], f = r.f || {}, fk = Object.keys(f), f1 = fk.filter(function(q){ return f[q]; }).length, nx = READY[READY.indexOf(x) + 1];
+    [["dr", d.drill], ["chk", d.check]].forEach(function(p){ p[1].forEach(function(q, i){ var bad = p[0] === "dr" ? r.dr[i] === 2 : r.chk[i] != null && r.chk[i] !== q.ok, L = bad && linkOf(p[0], i); if(L && weak.indexOf(L[0]) < 0) weak.push(L[0]); }); });
+    return kick("마침") + "<h1>" + (ok ? "✅ ‘" + esc(x.t.name) + "’ 완성!" : "거의 다 왔어요") + "</h1>"
+      + bub(ok ? "이 단원의 기본을 익혔어요. 3일, 7일, 21일 뒤에 첫 장에서 ‘다시 보기’로 알려 줄게요." : c.chkOk === d.check.length && !c.card ? "확인을 다 맞혔어요! 이미 아는 내용이니 개념은 건너뛰고 문제 6개만 풀면 완성이에요." : "문제 6개 이상 ⭕, 확인 2개 이상 맞히면 완성이에요. 번호를 누르면 그 문제로 가요.")
+      + (fk.length > 7 && c.dr + c.chkOk > f1 ? '<div class="hmsDue"><p>📈 처음 풀었을 때는 <b>' + f1 + "개</b>, 지금은 <b>" + (c.dr + c.chkOk) + "개</b>를 풀 수 있어요. 다시 푼 만큼 늘었어요.</p></div>" : "")
+      + (gritN() ? '<div class="hmsGrit">🌱 막혔다가 끝까지 풀어낸 문제 <b>' + gritN() + "개</b> — 포기하지 않은 만큼 실력이 늘어요.</div>" : "")
+      + "<b>문제 ⭕ " + c.dr + " / " + d.drill.length + "</b>" + dots("dr", d.drill, function(i){ return r.dr[i] === 1 ? "ok" : r.dr[i] === 2 ? "ng" : ""; })
+      + "<b>확인 " + c.chkOk + " / " + d.check.length + "</b>" + dots("chk", d.check, function(i){ return r.chk[i] == null ? "" : r.chk[i] === d.check[i].ok ? "ok" : "ng"; })
+      + (weak.length ? '<div class="hmsFix"><b>🔧 한 번 더 보면 좋은 개념</b><div class="hmsRow">' + weak.sort().map(function(v){ return '<button class="hmsB" data-hms-x="' + v + '">📖 ' + d.learn[v].t + "</button>"; }).join("") + "</div></div>" : "")
+      + (ok && nx ? '<div class="hmsRow"><button class="hmsGo" data-hms-k="' + nx.k + '">다음 단원: ' + esc(nx.t.name) + "</button></div>" : "")
+      + tools()
+      + '<div class="hmsText"><h2>🎬 길게 듣고 싶다면</h2>' + (vlist(d.vid) + (d.find ? '<div class="hmsVid"><a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(d.find) + '" target="_blank" rel="noopener noreferrer"><span>유튜브에서 더 찾기</span><small>검색어: ' + esc(d.find) + "</small></a></div>" : "")
+        + '<p class="hmsNote" style="margin-top:8px">영상은 EBS 공식 유튜브 채널(EBSi · EBSMath · EBS Learning)의 공개 영상이에요. 예전 교육과정 때 만든 영상도 있어서 단원 이름이 교과서와 다를 수 있어요.</p>') + "</div>";
+  }
+  function draw(top){
+    var x = item(cur), el = $("view");
+    if(!x || !x.ok){ el.innerHTML = '<div class="hmsEmpty"><b>아직 열린 단원이 없어요</b><br>선생님이 내용을 확인하면 하나씩 열려요.</div>'; return; }
+    var d = x.d, r = rec(cur), a = steps(d), s = a[at] || a[0], sec = s[0], i = s[1];
+    side();
+    if(view){ return drawView(el, top); }
+    if(sec === "card" && !r.see[i]){ r.see[i] = 1; tick("new"); side(); }
+    if(!r.done && mastered(cur)){ r.done = day(); r.rv = 0; r.next = day(GAP[0]); }
+    r.at = at; S.last = cur; save();
+    if(location.hash.slice(1) !== cur) history.replaceState(null, "", location.search + "#" + cur);
+    var c = cnt(d, r), body = sec === "home" ? home(x, d, c) : sec === "card" ? card(d.learn[i], i, d.learn.length) : sec === "ask" ? ask(x.t) : sec === "dr" ? drill(d.drill[i], i, d.drill.length) : sec === "end" ? end(x, d, c) : mc(sec, i, (sec === "pre" ? d.pre : d.check)[i]);
+    el.innerHTML = (d.open ? "" : '<div><span class="hmsPrev">선생님 미리 보기 · 학생에겐 아직 닫힘</span></div>') + bar(d, c, sec)
+      + '<section class="hmsPage">' + body + (sec === "home" ? "" : cheerBox() + askBox() + '<div class="hmsNav" style="margin-top:auto"><button class="hmsB" data-hms-n="-1">이전</button>' + (sec === "end" ? "" : '<button class="hmsB" data-hms-q="open" aria-pressed="' + !!(S.q || {})[here()] + '">🙋 질문' + ((S.q || {})[here()] ? " ✓" : "") + "</button>") + (sec === "end" ? '<button class="hmsGo" data-hms-n="home">처음으로</button>' : ret != null && sec === "card" ? '<button class="hmsGo" data-hms-x="back">풀던 문제로</button>' : '<button class="hmsGo" data-hms-n="1">다음</button>') + "</div>") + "</section>";
+    el.querySelectorAll("[data-hms-f]").forEach(function(f){ var p = f.dataset.hmsF.split(","), g = d.learn[+p[0]].fig[+p[1]]; if(Array.isArray(g)) HMFIG[g[0]](f, g[1]); else HMFIG[g](f); });
+    if(top) window.scrollTo(0, 0);
+  }
+  function cheerBox(){ return cheer ? '<div class="hmsDue"><p>🌿 <b>오늘 할 것을 다 했어요!</b> 여기서 멈춰도 좋고, 조금 더 해도 좋아요. 이어서 할 곳은 기억해 둘게요.</p></div>' : ""; }
+  function drawView(el, top){
+    var b = view === "ses" ? sesV() : view === "num" ? numV() : view === "ask" ? askV() : "", back = '<button class="hmsB" data-hms-v="">← ' + esc(item(cur).t.name) + "</button>", more_ = "", bk = READY.filter(function(x){ return x.b === item(cur).b; });
+    if(view === "ses") more_ = ses.at < ses.a.length && ses.got[ses.at] ? '<button class="hmsGo" data-hms-s="next">다음</button>' : "";
+    if(view === "num" && num.got != null) more_ = '<button class="hmsGo" data-hms-n2="' + num.i + '">새 문제</button>';
+    if(view === "sheet" || view === "sheets") el.innerHTML = '<div class="hmsRow hmsNoP">' + back + '<button class="hmsGo" data-hms-v="print">🖨 인쇄</button>' + (PREVIEW ? '<button class="hmsB" data-hms-v="' + (view === "sheets" ? "sheet" : "sheets") + '">' + (view === "sheets" ? "이 단원만" : esc(item(cur).b.name) + " 전체 " + bk.length + "장") + "</button>" : "") + '<span class="hmsNote">A4 한 장 · QR을 찍으면 이 단원이 열려요</span></div>' + (view === "sheets" ? bk.map(function(x){ return sheet(x.k); }).join("") : sheet(cur));
+    else el.innerHTML = '<section class="hmsPage">' + b + cheerBox() + '<div class="hmsNav" style="margin-top:auto">' + back + more_ + "</div></section>";
+    if(top) window.scrollTo(0, 0);
+  }
+  function resume(){   /* 아직 안 한 첫 장 */
+    var d = ST[cur], r = rec(cur), a = steps(d), i;
+    for(i = 1; i < a.length; i++){ var s = a[i][0], n = a[i][1]; if((s === "pre" && r.pre[n] == null) || (s === "card" && !r.see[n]) || (s === "dr" && r.dr[n] == null) || (s === "chk" && r.chk[n] == null)) return i; }
+    return a.length - 1;
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    var d = ST[cur], D = b.dataset, r0;
+    if(!d) return;
+    if(D.hmsB){ open.book = D.hmsB; side(); return; }
+    if(D.hmsX != null){ if(D.hmsX === "back"){ at = ret; ret = null; } else { ret = at; at = find(d, "card", +D.hmsX); view = ""; } cheer = false; draw(1); return; }
+    if(D.hmsV != null){
+      var v = D.hmsV;
+      if(v === "print"){ window.print(); return; }
+      if(v === "fold"){ S.fold = 1; menu = false; save(); side(); return; }
+      if(v === "goal"){ S.goal = Math.max(1, Math.min(7, (S.goal || 3) + +D.t)); save(); draw(); return; }
+      cheer = false; ret = null;
+      if(v === "do"){ v = D.t; if(v === "new"){ var f0 = fresh(); if(f0){ cur = f0; view = ""; at = resume(); draw(1); } return; } }
+      if(v === "wrong" || v === "mix"){ startSes(v); return; }
+      if(v === "rv"){ cur = D.k; at = 0; startSes("rv", D.k); return; }
+      if(v === "list"){ if(S.fold && matchMedia("(min-width:1080px)").matches) S.fold = 0; else menu = !menu; save(); side(); return; }
+      if(v === "num") newNum(num.k === cur ? num.i : 0);
+      view = v; draw(1); return;
+    }
+    if(D.hmsN2 != null){ newNum(+D.hmsN2); if(D.hmsV2){ view = "num"; draw(1); } else draw(); return; }
+    if(D.hmsN3 != null){ num.got = +D.hmsN3; r0 = num.got === num.q.ok; num.run = r0 ? num.run + 1 : 0; var N = (S.num = S.num || {})[cur] = S.num[cur] || [0, 0]; N[0]++; if(r0) N[1]++; tick("num"); save(); draw(); return; }
+    if(D.hmsS != null){
+      var q0 = ses.a[ses.at], s0 = D.hmsS;
+      if(s0 === "next"){ ses.at++; ses.my = ""; if(ses.at === ses.a.length) tick(ses.kind); if(ses.at === ses.a.length && ses.kind === "rv"){ r0 = rec(ses.k); r0.rv = (r0.rv || 0) + 1; r0.next = day(GAP[r0.rv] || 0); save(); } draw(1); return; }
+      if(s0 === "show"){ ses.sh[ses.at] = 1; draw(); return; }
+      if(ses.got[ses.at] && ses.got[ses.at].ok === (s0 === "ok")) return;
+      var new_ = !ses.got[ses.at], ok0 = s0 === "ok" || (s0 !== "ng" && +s0 === src(q0).ok); ses.got[ses.at] = {j: +s0, ok: ok0};
+      if(q0.q){ var N0 = (S.num = S.num || {})[q0.k] = S.num[q0.k] || [0, 0]; N0[0]++; if(ok0) N0[1]++; } else if(new_ || !ok0) setWrong(q0.k, q0.sec, q0.i, ok0, true);
+      if(new_) tick("ses"); save(); draw(); return;
+    }
+    if(D.hmsQ != null){
+      var id = here(), Q = S.q = S.q || {};
+      if(D.hmsQ === "open"){ askOpen = askOpen === id ? "" : id; draw(); var I = $("hmsQin"); if(I) I.scrollIntoView({block: "center"}); return; }
+      if(D.hmsQ === "close"){ askOpen = ""; draw(); return; }
+      if(D.hmsQ === "del"){ delete Q[D.id]; save(); draw(); return; }
+      if(D.hmsQ === "go"){ var g0 = D.id.split("|"); cur = g0[0]; view = ""; at = find(ST[cur], g0[1], +g0[2]); draw(1); return; }
+      var tx = D.hmsQ.charAt(0) === "t" ? QT[+D.hmsQ.charAt(1)] : $("hmsQin").value.trim();
+      if(tx) Q[id] = {t: tx.slice(0, 200), d: day()}; else delete Q[id];
+      askOpen = ""; save(); draw(); return;
+    }
+    cheer = false;
+    if(D.hmsK && !b.disabled){ cur = D.hmsK; at = 0; view = ""; ret = null; menu = false; open.book = ""; draw(1); return; }
+    if(D.hmsN){ ret = null; at = D.hmsN === "home" ? 0 : D.hmsN === "go" ? resume() : Math.max(0, Math.min(steps(d).length - 1, at + +D.hmsN)); draw(1); return; }
+    if(D.hmsGo){ var g = D.hmsGo.split(","); ret = null; at = find(d, g[0], +(g[1] || 0)); draw(1); return; }
+    if(D.hmsM){ var p = D.hmsM.split(","), r = rec(cur)[p[0]]; if(p[2] === "x") delete r[p[1]]; else { var ok1 = +p[2] === (p[0] === "pre" ? d.pre : d.check)[p[1]].ok; r[p[1]] = +p[2]; setWrong(cur, p[0], +p[1], ok1); if(p[0] === "chk") first("chk", p[1], ok1); tick("new"); } draw(); return; }
+    if(D.hmsD){
+      var q = D.hmsD.split(","), n = q[1], rr = rec(cur);
+      if(q[0] === "s" && !q[2] && !open[cur + "s" + n] && !(rr.my || {})[n] && rr.dr[n] == null) open[cur + "n" + n] = true;   /* 아무것도 안 적었으면 한 번 권하고, 그래도 원하면 보여 줌 */
+      else if(q[0] === "l"){ open[cur + "l" + n] = !open[cur + "l" + n]; if(open[cur + "l" + n]){ rr.lad = rr.lad || {}; rr.lad[n] = 1; save(); } }
+      else if(q[0] === "h" || q[0] === "s") open[cur + q[0] + n] = !open[cur + q[0] + n];
+      else { var was = rr.dr[n]; rr.dr[n] = +q[0].charAt(1); setWrong(cur, "dr", +n, rr.dr[n] === 1); first("dr", n, rr.dr[n] === 1); if(was == null) tick("new"); save(); }
+      draw();
+    }
+  });
+  document.addEventListener("toggle", function(e){ var t = e.target; if(t.dataset && t.dataset.hmsT != null) open[cur + t.dataset.hmsT] = t.open; }, true);
+  document.addEventListener("input", function(e){
+    if(e.target.dataset && e.target.dataset.hmsS === "in"){ ses.my = e.target.value; return; }
+    if(e.target.dataset && e.target.dataset.hmsMy != null){ var r = rec(cur), k = e.target.dataset.hmsMy; r.my = r.my || {}; var v = e.target.value.trim(); if(v) r.my[k] = v.slice(0, 120); else delete r.my[k]; save(); }
+  });
+  /* 나가는 길: 선생님은 쌤 노트·교사용 노트, 학생은 들어온 프로그램으로 */
+  var FROM = (/[?&]from=(\w+)/.exec(location.search) || [])[1];
+  $("exit").innerHTML = (PREVIEW ? '<a href="../../">🏠 쌤 노트</a><a href="./">✕ 닫기</a>' : FROM === "gym" ? '<a href="../gym/">💪 공부 Gym</a>' : FROM === "mstudy" ? '<a href="../mstudy/">🗺️ 개념지도</a>' : "");
+  window.addEventListener("hashchange", function(){ var k = location.hash.slice(1), x = item(k); if(x && x.ok && k !== cur){ cur = k; at = 0; view = ""; ret = null; menu = false; open.book = ""; draw(1); } });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && menu){ menu = false; side(); $("hmsNow").focus(); } });
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@
   function clockTxt(d){ var H = d.getHours(); return (H < 12 ? "오전 " : "오후 ") + ((H % 12) || 12) + ":" + pad(d.getMinutes()); }
   function josa(w, a, b){ var c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }   // 받침 있으면 a
   /* v2.136 첫 화면 보기 방식: 브리핑형(brief, 기본) · 한눈에형(full) — 이 기기에만 기억(백업·동기화 안 함) */
-  function hv(){ try{ return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
+  function hv(){ try{ if(typeof ttIsPhone === "function" && ttIsPhone()) return "brief"; return localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(e){ return "brief"; } }
   function setHv(v){ try{ localStorage.setItem("sb_home_view", v === "full" ? "full" : "brief"); }catch(e){} R.setAttribute("data-hv", v === "full" ? "full" : "brief"); window.dispatchEvent(new CustomEvent("tt-hv")); render(); }
   function hvSw(){ var v = hv(); return '<div class="hvSw" role="group" aria-label="첫 화면 보기"><button type="button" data-hv="brief" aria-pressed="' + (v === "brief") + '">오늘</button><button type="button" data-hv="full" aria-pressed="' + (v === "full") + '">한 해</button></div>'; }
   function menuOk(id){ return typeof ttMenuShown !== "function" || ttMenuShown(id); }
@@ -157,7 +157,7 @@
     if(mi && !headMiss && wk){ BC.push(function(){ location.href = "apps/journal/"; }); b.miss.push([mi.count > 1 ? "기록 안 한 수업 " + mi.count : mi.n + "교시 " + mi.cls + " 기록", BC.length - 1]); }
     if(mi && wk) T.forEach(function(x){ if(/기록 안 한 수업/.test(x.t)) briefKeys[tKey(x)] = 1; });   // 같은 일이 할 일 목록에 또 나오지 않게
     if(used) briefKeys[tKey(used)] = 1;
-    /* v2.84 (PLAN_교실화면 7단계) 우리 반 칠판 한 줄: "3-1 칠판 · 알림 2 · 게시물 3" → 누르면 우리 반 칠판 */
+    /* v2.84 (PLAN_교실화면 7단계) 교실 칠판 한 줄: "3-1 칠판 · 알림 2 · 게시물 3" → 누르면 교실 칠판 */
     try{ var CBo = window.TT_CBOARD, bc = CBo && !TT.classroom ? CBo.myCls() : 0;
       if(bc && CBo.room(bc)){ var uu = CBo.load().urg[bc], md = CBo.mode(bc); BC.push(function(){ location.href = "apps/room/"; });
         b.room = [CBo.short(bc) + " 칠판 · 알림 " + CBo.notes(bc).length + " · 게시물 " + CBo.posts(bc).length + (uu && Date.now() - uu.at < 30 * 60000 ? (uu.ack ? " · 📢 확인됨" : " · 📢 확인 전") : "") + (md ? (md.k === "off" ? " · 🌙 꺼짐" : " · ⏱️ 시험 중") : ""), BC.length - 1]; } }catch(e){}
@@ -170,7 +170,7 @@
       } }catch(e){}
     /* 📅 생기부 마감 한 줄: 기록 적은 학생 · 남은 날 → 누르면 생기부 도우미 [마감] */
     try{ var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;
-      if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")", BC.length - 1]; } }catch(e){}
+      if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : ""), BC.length - 1]; } }catch(e){}
     if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; }
     return b;
   }
@@ -284,8 +284,8 @@
   }
   function midHTML(){
     var m = window.TT_SBAR ? TT_SBAR.cur() : "", G = midData() || [];
-    if(m === "lib") G = G.filter(function(g){ return /자료실/.test(g.name); });
-    else if(m === "school") G = G.filter(function(g){ return !/자료실/.test(g.name); });
+    if(m === "kit") G = G.filter(function(g){ return /도구함/.test(g.name); });
+    else if(m === "school") G = G.filter(function(g){ return !/도구함/.test(g.name); });
     var L = []; G.forEach(function(g){ g.items.forEach(function(it){ L.push(it); }); });
     if(!L.length) return '<div class="sbMid"><p class="sbEmpty">이 메뉴에 보일 도구가 없어요.</p></div>';
     var use = ((TT.store.get("tt_ui_v1", {}) || {}).tools || {}).use || {};
@@ -368,6 +368,15 @@
   }
 
   /* ── 🧷 내 바로가기 (v2.100, shared/short.js) — 휴대폰 6칸 · PC 검색창 아래 한 줄, 선생님이 직접 고름 (처음 값은 v2.59 6칸) ── */
+  function mdw0(ds){ var p = ds.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + "/" + (+p[2]) + "(" + "일월화수목금토"[d.getDay()] + ")"; }
+  /* v2.202 한 해 보드 일 칸: 고른 날 일정(층 칩 반영) — 날씨·급식·오늘 수업·우리 반 숫자는 오늘 것이라 숨김 */
+  function ybDayBlock(ds){
+    var L = []; try{ L = window.TT_SBSIDE && TT_SBSIDE.dayItems ? TT_SBSIDE.dayItems(ds) : []; }catch(e){}
+    var lab = {me: "내", gg: "구글", bd: "업무", sch: "학사", off: "휴"};
+    function sp(t){ return window.TT && TT.cal && TT.cal.dsplit ? TT.cal.dsplit(t) : {dp: "", t: String(t || "").replace(/^\[[^\]]{1,12}\]\s*/, "")}; }   // v2.214.2 부서는 뒤 칩, 앞의 -·: 정리 (주간 일정과 같게)
+    return '<div class="sbFull ybCards"><section class="fc ybEv" aria-label="고른 날 일정"><h4>' + ic(I.check, 16) + " " + mdw0(ds) + " 일정</h4>"
+      + (L.length ? '<div class="fev">' + L.slice(0, 8).map(function(x){ return '<div class="r ev"><span class="ybEk k-' + x.k + '">' + (lab[x.k] || "") + "</span><span class=\"tx\">" + esc(sp(x.t).t) + (sp(x.t).dp ? '<em class="dpc">' + esc(sp(x.t).dp) + "</em>" : "") + "</span></div>"; }).join("") + (L.length > 8 ? '<div class="r ev"><span class="tx">… ' + (L.length - 8) + "개 더</span></div>" : "") + "</div>" : '<p class="no">이 날은 일정이 없어요.</p>') + "</section></div>";
+  }
   function quickRow(){ try{ return window.TT_SHORT ? TT_SHORT.html() : ""; }catch(e){ console.warn("바로가기:", e); return ""; } }
   /* ── 그리기: 쌤비·말풍선·검색창·메뉴는 shared/sbbar.js(머리), 여기는 홈 = 지금 · 오늘 할 일 / 중메뉴 = 도구 ── */
   var lastP = null;
@@ -445,13 +454,22 @@
       host.__stpH = "";
       host.innerHTML = '<div class="sbWrap mid">' + midHTML() + "</div>"; return;
     }
-    if(window.TT_STAGE && TT_STAGE.wanted()){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
+    if(window.TT_CRHOME && TT_CRHOME.on()){                                                                   // v2.196 교실 기기 수업 홈 (shared/crhome.js) · 내 기기는 ?crh=1 미리 보기
+      if(!document.body.classList.contains("crhOn")) document.body.classList.add("crhOn"); if(R.getAttribute("data-hv") !== "brief") R.setAttribute("data-hv", "brief");
+      host.innerHTML = '<div class="sbWrap crhWrap">' + TT_CRHOME.html(H) + "</div>"; TT_CRHOME.bind(host);
+      return;
+    }
+    if(document.body.classList.contains("crhOn")) document.body.classList.remove("crhOn");   // v2.201.1 바뀔 게 없어도 remove 는 body class 변화 알림을 내 다시 그리기가 끝없이 반복됐음
+    if(window.TT_STAGE && (TT_STAGE.wanted() || (TT_STAGE.phone && TT_STAGE.phone()))){                        // v2.138 시간표 무대: 위 시간 흐름 · 왼쪽 쌤비 브리핑 · 오른쪽 업무 화면 (shared/stage.js)
       if(YBK && window.TT_YB){                                        // v2.150 '한 해' 보드: 위 연 · 아래 월·주·일 (shared/yearboard.js)
         R.setAttribute("data-hv", "full"); TT_STAGE.sync();
         var yr = host.querySelector(".ybRoot"); if(!yr){ host.innerHTML = '<div class="sbWrap ybWrap"><div class="ybRoot"></div></div>'; yr = host.querySelector(".ybRoot"); }
-        var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h}); } : function(){ return ""; };
-        TT_YB.render(yr, {week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>",
-          tasks: '<section class="sbTasks" aria-label="오늘 할 일">' + tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)] && x.kind !== "auto"; }), H.gone) + "</section>", quick: quickRow()});   // 쌤 노트가 챙긴 일은 한 해 보드에서 뺌
+        var VD = window.TT_STAGE && TT_STAGE.picked ? TT_STAGE.picked() : "";   // v2.202 달력·시간표에서 고른 다른 날 (없으면 오늘)
+        var cm = window.TT_MOB && TT_MOB.cards ? function(h){ return TT_MOB.cards({pc: 1, hide: h, date: VD}); } : function(){ return ""; };
+        var dayCards = VD ? ybDayBlock(VD) : '<div class="sbFull ybCards">' + cm(["week", "memo"]) + "</div>";
+        var dayTasks = VD && TT_STAGE.dayH ? tasks(TT_STAGE.dayH().tasks, 0).replace("오늘 할 일", mdw0(VD) + " 할 일") : tasks(H.tasks.filter(function(x){ return !briefKeys[tKey(x)] && x.kind !== "auto"; }), H.gone);
+        TT_YB.render(yr, {vd: VD, week: '<div class="sbFull ybWkC">' + cm(["cls", "meal", "memo", "my", "care", "wx"]) + "</div>", cards: dayCards,
+          tasks: '<section class="sbTasks" aria-label="' + (VD ? "고른 날 할 일" : "오늘 할 일") + '">' + dayTasks + "</section>", quick: quickRow()});   // 쌤 노트가 챙긴 일은 한 해 보드에서 뺌
         if(window.TT_MOB && TT_MOB.fillMeal) TT_MOB.fillMeal(host);
         if(window.TT_SBSIDE) TT_SBSIDE.render();
         return;
@@ -504,7 +522,7 @@
 
   /* ── 다시 그리기: 자료가 바뀌거나, 분이 바뀌거나, 화면을 옮길 때 ── */
   var rT = 0; function soon(){ clearTimeout(rT); rT = setTimeout(function(){ fitMax(); render(); }, 60); }
-  ["tt-short-change", "tt-mytodo-change", "tt-auto-change", "tt-home-change", "hashchange", "popstate", "pageshow", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
+  ["tt-short-change", "tt-mytodo-change", "tt-auto-change", "tt-layer-change", "tt-home-change", "hashchange", "popstate", "pageshow", "focus", "load"].forEach(function(ev){ window.addEventListener(ev, soon); });
   window.addEventListener("storage", function(e){ if(!e.key || /^(tt_|snlook_v1)/.test(e.key)) soon(); });
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") soon(); });
   new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-ui", "data-look"]});

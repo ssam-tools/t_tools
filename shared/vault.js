@@ -15,8 +15,8 @@
 (function () {
   'use strict';
   var DEV = 'ttv_device', CFG = 'ttv_vault', SES = 'ttv_session', META = 'ttv_meta', SRV = 'ttv_server';
-  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
-  var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1'];   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
+  var LOCAL_ONLY = ['tt_remote_v1', 'tt_rstate_v1', 'tt_board_v1', 'tt_board_cache_v1', 'tt_last_backup', 'tt_probe', 'tt_mode', 'tt_ui_v1', 'tt_clsbook_v1', 'tt_trip_v1', 'tt_mytel_v1'];   // tt_clsbook_v1 = 우리 반 연락처(v2.96): 자동 동기화에 넣지 않고 연락처 칸이 합쳐서 주고받음
+  var CLASS_KEYS = ['tt_roster_v1', 'tt_timetable_v1', 'tt_journal_v1', 'tt_group_v1', 'tt_group_v2', 'tt_school_v1', 'tt_class_v1', 'tt_duty_v1', 'tt_calendar_v1', 'tt_book_v1', 'tt_bookink_v1', 'tt_me_v1', 'tt_onepage_v1', 'tt_sitescls_v1', 'tt_ciroom_v1'];   // v2.196 한 장 수업 · 수업용 사이트(수업용만 따로 뽑은 목록) · 오늘 들어가는 반 학급 정보(번호만)도 교실 기기로   // v2.72 내 쌤 노트(애칭·한 줄)도 교실 기기에서 내 이름표로   // PLAN_수업: 교과서 진도·판서도 교실 기기와 함께
   var URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^\/?#\s]+|macros)\/s\/[\w-]+\/exec$/;
   var ITER = 310000, IDLE_MS = 20 * 60 * 1000;
   var enc = new TextEncoder(), dec = new TextDecoder();
@@ -25,12 +25,22 @@
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var SS = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
   function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  /* v2.188.1 열쇠 글자 풀기: 시트에 저장되며 앞에 ' 가 붙거나, 줄바꿈·빈칸·URL용 글자(-_)가 섞이거나, 끝의 = 가 빠져도 풀리게.
+     그래도 깨진 글자면 'B64BAD'(errText가 다시 정하는 방법을 안내) — 예전에는 atob 오류 글이 그대로 보였음 */
+  function unb64(s) {
+    var t = String(s == null ? '' : s).replace(/^'+/, '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+    if (!t || !/^[A-Za-z0-9+\/]*$/.test(t) || t.length % 4 === 1) throw new Error('B64BAD');
+    while (t.length % 4) t += '=';
+    var b; try { b = atob(t); } catch (e) { throw new Error('B64BAD'); }
+    var u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u;
+  }
+  /* v2.188.1 새 소금(salt)·열쇠 글자는 숫자·영문으로 시작하게: + = / 로 시작하면 구글 시트가 수식으로 바꿔 저장해 다음에 못 풀 수 있음 */
+  function safeB64(n) { for (var i = 0; i < 20; i++) { var x = b64(crypto.getRandomValues(new Uint8Array(n))); if (/^[A-Za-z0-9]/.test(x)) return x; } return x; }
   function hex(u8) { return Array.prototype.map.call(u8, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
 
   /* ---------- 상태 ---------- */
   var st = { busy: false, last: 0, error: '', pulled: 0, held: [] };
-  var firstPrefer = '', allowOnce = {};   // v2.162 처음 연결할 때 어느 쪽을 쓸지('server'|'local'|'newer') · 사용자가 올리기를 허락한 칸
+  var firstPrefer = '', allowOnce = {};   // v2.227 처음 연결할 때 어느 쪽을 쓸지('server'|'local'|'newer') · 사용자가 올리기를 허락한 칸
   function mode() { return LS.get(DEV) === 'classroom' ? 'classroom' : (J(LS.get(CFG)) ? 'personal' : ''); }
   function active() {
     if (mode() === 'classroom') { var s = J(SS.get(SES)); return s && s.k ? s : null; }
@@ -81,13 +91,28 @@
 
   /* ---------- 서버 ---------- */
   function server() { return J(LS.get(SRV)) || {}; }
+  /* v2.188.1 연결이 불안할 때: 읽기는 20초(올리기 등 쓰기는 90초) 넘게 답이 없으면 끊고, 읽기만 하는 요청은 한 번 더 시도(1.5초 뒤).
+     쓰기(vpush·vreg 등)와 번호 확인(ropen, 틀린 횟수가 늘어남)은 두 번 보내지 않음 */
+  var RETRY_OK = ['vpull', 'vinfo', 'rlist', 'rget', 'rpend', 'rstat', 'cpget', 'cplist', 'rcget', 'lunch'];
+  async function callOnce(s, action, body, ms) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    try {
+      var res = await fetch(s.url, { method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, pw: s.pw }, body)) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.text();
+    } catch (e) { if (e && e.name === 'AbortError') throw new Error('TIMEOUT'); throw e; }
+    finally { if (tm) clearTimeout(tm); }
+  }
+  function shaky(e) { var m = String(e && e.message || e); return e instanceof TypeError || m === 'TIMEOUT' || /^HTTP 5\d\d|Failed to fetch|NetworkError|Load failed/.test(m); }
   async function call(action, body) {
     var s = server();
     if (!s.url || !URL_RE.test(s.url) || !s.pw) throw new Error('NOSERVER');
-    var res = await fetch(s.url, { method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, pw: s.pw }, body)) });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    var j = J(await res.text());
+    var text, again = RETRY_OK.indexOf(action) >= 0 && !(action === 'lunch' && body && body.op !== 'get'), ms = again ? 20000 : 90000;
+    try { text = await callOnce(s, action, body, ms); }
+    catch (e) { if (!again || !shaky(e)) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); text = await callOnce(s, action, body, ms); }
+    var j = J(text);
+    if (!j && again) { await new Promise(function (r) { setTimeout(r, 1500); }); j = J(await callOnce(s, action, body, ms)); }   // 구글이 잠깐 오류 쪽(HTML)을 줄 때
     if (!j) throw new Error('NOVAULT');
     if (!j.ok) throw new Error(j.error || '알 수 없는 오류');
     return j;
@@ -101,6 +126,9 @@
     if (m.indexOf('RLOCKED') >= 0) return '번호가 5번 틀려 잠겼어요. 선생님 휴대폰이나 교무실 PC의 쌤 노트에서 번호를 다시 정하면 풀려요.';
     if (m.indexOf('RPIN:') >= 0) return '번호가 맞지 않아요. (남은 기회 ' + m.split('RPIN:')[1].replace(/\D.*$/, '') + '번)';
     if (m.indexOf('RNOUSER') >= 0) return '교실 열기를 설정하지 않은 선생님이에요.';
+    if (m === 'B64BAD' || /atob|correctly encoded|InvalidCharacterError/i.test(m)) return '저장된 열쇠 글자가 깨져서 풀지 못했어요. 칠판 연결이면 새 숫자로 다시 연결하고, 숫자 6자리 열기면 내 기기에서 번호를 다시 정해 주세요.';
+    if (m === 'ROOMKEY') return '업무판의 교실 열쇠가 바뀌었어요. 이 기기를 [나만 쓰는 기기로 되돌리기] 한 뒤 공용 비밀번호로 교실 기기를 다시 정해 주세요.';
+    if (m === 'TIMEOUT') return '업무판이 너무 오래 답하지 않아요. 잠시 뒤 다시 해 주세요.';
     if (m.indexOf('OperationError') >= 0 || (e && e.name === 'OperationError')) return '열쇠를 풀지 못했어요. 내 기기에서 번호를 다시 정해 주세요.';
     if (m.indexOf('AUTH') >= 0) return '학교 비밀번호가 맞지 않아요.';
     if (e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(m)) return '인터넷이나 업무판에 연결할 수 없어요.';
@@ -138,6 +166,17 @@
     try { var db = await trashDb(); var x = await new Promise(function (ok) { var q = db.transaction('t', 'readonly').objectStore('t').get(key + '|' + at); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { ok(null); }; }); db.close();
       if (!x || !allowed(key)) return { error: '휴지통에서 찾지 못했어요.' }; LS.set(key, x.v); await sync(); return { ok: true }; } catch (e) { return { error: errText(e) }; }
   }
+  /* v2.201 자리표(tt_seat_v1 {t, v:{c:{반:{at…}}, n:{반:{번호:비고}}, p:{반:…}}}) 합치기: 반마다 at 이 더 나중인 쪽, 비고·인쇄 설정은 더 나중에 저장한 쪽 (번호·역할만, 이름 없음) */
+  function seatMerge(a, b) {
+    if (!a || !a.v || !b || !b.v) return null;
+    var nw = (+a.t || 0) >= (+b.t || 0) ? a : b, od = nw === a ? b : a, out = { v: 1, c: {}, n: {}, p: {} };
+    var ids = {}; ['c', 'n', 'p'].forEach(function (f) { [a.v[f], b.v[f]].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { ids[k] = 1; }); }); });
+    Object.keys(ids).forEach(function (k) {
+      var x = a.v.c && a.v.c[k], y = b.v.c && b.v.c[k], z = !x ? y : !y ? x : ((+x.at || 0) >= (+y.at || 0) ? x : y); if (z) out.c[k] = z;
+      ['n', 'p'].forEach(function (f) { var q = (nw.v[f] && nw.v[f][k] != null) ? nw.v[f][k] : (od.v[f] && od.v[f][k]); if (q != null) out[f][k] = q; });
+    });
+    return { t: Date.now(), v: out };
+  }
   async function pull() {
     var c = active(); if (!c) return [];
     var meta = getMeta(), since = {};
@@ -152,11 +191,14 @@
       var obj = J(await unseal(c, it.key, it.data)); if (!obj) continue;
       var local = LS.get(it.key), lh = local == null ? '' : await sha(local);
       var keepMine = lh !== m.h && m.d && m.d > it.ver;   // 이 기기에서 더 나중에 고침 → 올림
-      if (firstPrefer === 'server') keepMine = false;       // v2.162 처음 연결: 기본은 보관함 자료로 맞춤(이 기기 자료는 복구함에 30일)
+      if (firstPrefer === 'server') keepMine = false;       // v2.227 처음 연결: 기본은 보관함 자료로 맞춤(이 기기 자료는 복구함에 30일)
       else if (firstPrefer === 'local' && local != null) keepMine = true;
-      if (keepMine) { meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue; }
+      if (keepMine) {
+        if (it.key === 'tt_seat_v1' && obj.v != null) { var sm = seatMerge(J(local), J(obj.v)); if (sm) { LS.set(it.key, JSON.stringify(sm)); changed.push(it.key); } }   // v2.201 자리표는 통째로 덮지 않고 반마다 더 나중 것을 골라 합침
+        meta.keys[it.key] = Object.assign(m, { ver: it.ver }); continue;
+      }
       var nh = obj.v == null ? '' : await sha(obj.v);
-      if (mode() === 'personal' && local != null && lh !== nh && (obj.v == null || lh !== m.h)) await trash(it.key, local);   // v2.162 덮어쓰기·지움 전 값은 이 기기 복구함에(내 기기만 — 공용 기기에는 남기지 않음)
+      if (mode() === 'personal' && local != null && lh !== nh && (obj.v == null || lh !== m.h)) await trash(it.key, local);   // v2.227 덮어쓰기·지움 전 값은 이 기기 복구함에(내 기기만 — 공용 기기에는 남기지 않음)
       if (obj.v == null) LS.del(it.key); else LS.set(it.key, obj.v);
       meta.keys[it.key] = { ver: it.ver, h: nh, n: obj.v == null ? 0 : obj.v.length };
       if (lh !== meta.keys[it.key].h) changed.push(it.key);
@@ -173,7 +215,7 @@
       if (h === m.h) { if (m.d) { delete m.d; meta.keys[k] = m; } if (m.n == null && v != null && m.ver) { m.n = v.length; meta.keys[k] = m; } continue; }
       if (v == null && !m.ver) continue;
       if (v == null && mode() === 'classroom') continue;   // v2.80.2 교실 기기는 선생님 자료를 지우지 않음 (다른 탭이 이 기기 자료를 비웠을 때 '지움'이 올라가 내 기기 자료까지 사라지던 문제)
-      if (mode() === 'personal' && m.ver && !allowOnce[k]) {   // v2.162 빈 자료 보호: 크게 줄었거나 통째로 지워진 칸은 올리기 전에 확인
+      if (mode() === 'personal' && m.ver && !allowOnce[k]) {   // v2.227 빈 자료 보호: 크게 줄었거나 통째로 지워진 칸은 올리기 전에 확인
         var was = m.n || 0, now = v == null ? 0 : v.length;
         if ((v == null && was >= 300) || (v != null && was >= 1500 && now < was * 0.2)) { held.push({ key: k, was: was, now: now }); continue; }
       }
@@ -192,6 +234,23 @@
     saveMeta(meta);
     return rejected;
   }
+  /* v2.196 교실 기기용 따로 뽑은 목록: 내 기기는 자주 가는 사이트(tt_sites_v1)에서 '수업용'만 tt_sitescls_v1 로 만들어 올리고,
+     교실 기기는 받은 목록을 이 기기 tt_sites_v1 로 펼침(교실 기기 tt_sites_v1 은 올리지 않고, 잠그면 지워짐). 업무용·개인용 주소는 칠판에 가지 않음 */
+  function classViews(after) {
+    try {
+      if (mode() === 'classroom') {
+        if (!after) return;
+        var c = J(LS.get('tt_sitescls_v1'));
+        if (c && Array.isArray(c.items)) { var nv = JSON.stringify({ v: 1, room: 1, items: c.items.map(function (x, i) { return { id: 'r' + i, t: x.t, u: x.u, c: 'class' }; }) }); if (LS.get('tt_sites_v1') !== nv) LS.set('tt_sites_v1', nv); }
+        return;
+      }
+      if (after) return;
+      var D = J(LS.get('tt_sites_v1')); if (!D || !Array.isArray(D.items)) return;
+      var items = D.items.filter(function (x) { return x && x.c === 'class' && /^https?:\/\//i.test(String(x.u || '')); }).slice(0, 60).map(function (x) { return { t: String(x.t || '').slice(0, 60), u: String(x.u) }; });
+      var v = JSON.stringify({ v: 1, items: items }), o = LS.get('tt_sitescls_v1');
+      if (o !== v && (items.length || o != null)) LS.set('tt_sitescls_v1', v);
+    } catch (e) {}
+  }
   var running = null;
   function sync() {
     if (running) return running;
@@ -199,8 +258,10 @@
     st.busy = true; tell('status');
     running = (async function () {
       try {
+        classViews(false);
         await markLocal();
         var changed = await pull();
+        classViews(true);
         var rej = await push();
         if (rej) { changed = changed.concat(await pull()); await push(); }
         st.last = Date.now(); st.error = '';
@@ -212,7 +273,13 @@
   }
 
   /* ---------- 교실 기기 ---------- */
-  var KEEP = ['tt_board_v1', 'tt_mode'];
+  var KEEP = ['tt_board_v1', 'tt_mode'];   // tt_board_v1: 교실 기기에서는 공용 비밀번호가 아니라 교실 열쇠(rk_…)만 들어 있음 (v2.195.0, shared/tt.js roomKey)
+  /* v2.195.0 교실 기기에서 내 기기로 되돌릴 때: 교실 열쇠는 내 기기에서 쓸 수 없으니 지움(업무판 주소는 남김) */
+  function dropRoomKey() {
+    var s = server(); if (/^rk_/.test(String(s.pw || ''))) LS.set(SRV, JSON.stringify({ url: s.url || '' }));
+    try { var b = JSON.parse(LS.get('tt_board_v1') || 'null'); if (b && /^rk_/.test(String(b.pw || ''))) { delete b.pw; LS.set('tt_board_v1', JSON.stringify(b)); } } catch (e) {}
+    LS.del('ttv_rktry');
+  }
   function wipeLocal() {
     var del = [];
     try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('tt_') === 0 && KEEP.indexOf(k) < 0) del.push(k); } } catch (e) {}
@@ -222,9 +289,10 @@
 
   /* ---------- 바깥 화면이 부르는 기능 ---------- */
   async function login(o, wantMode) {
-    var s = { url: String(o.url || server().url || '').trim(), pw: String(o.pw || server().pw || '') };
+    var s0 = server(), s = { url: String(o.url || s0.url || '').trim(), pw: String(o.pw || s0.pw || '') };
     if (!URL_RE.test(s.url)) throw new Error('업무판 주소는 https://script.google.com/…/exec 형태여야 해요.');
     if (!s.pw) throw new Error('학교 비밀번호를 넣어 주세요.');
+    if (s0.sk && s.url === s0.url && s.pw === s0.pw) s.sk = s0.sk;   // v2.195.0 교실 열쇠로 바꾼 교실 기기: 학교 게시물 열쇠도 그대로
     LS.set(SRV, JSON.stringify(s));
     var id = String(o.id || '').trim().toLowerCase(), pass = String(o.pass || '');
     if (!/^[a-z0-9_.-]{3,30}$/.test(id)) throw new Error('ID는 영문 소문자·숫자 3~30자로 정해 주세요.');
@@ -233,7 +301,7 @@
     if (!info.exists) {
       if (wantMode === 'classroom') throw new Error('보관함에 없는 ID예요. 먼저 내 기기(교무실 PC)에서 보관함을 만들어 주세요.');
       if (!o.create) return { needCreate: true };
-      salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+      salt = safeB64(16);
       d = await derive(pass, salt);
       await call('vreg', { id: id, salt: salt, auth: d.auth });
     } else {
@@ -286,7 +354,8 @@
   /* v2.83 학교 공통 게시물 열쇠: 공용 비밀번호 → PBKDF2 (한 번 만들면 이 창에서 기억) */
   var schK = null;
   async function schKey() {
-    var pw = server().pw; if (!pw) throw new Error('NOSERVER');
+    var sv = server(), pw = sv.pw; if (!pw) throw new Error('NOSERVER');
+    if (sv.sk && /^rk_/.test(pw)) return { id: 'school', k: sv.sk };            // v2.195.0 교실 기기: 공용 비밀번호 대신 미리 만들어 둔 열쇠
     if (schK && schK.pw === pw) return schK.c;
     var d = await derive('ssamnote-board-post|' + pw, b64(enc.encode('ttcp-school-v1')));
     schK = { pw: pw, c: { id: 'school', k: d.k } }; return schK.c;
@@ -302,15 +371,19 @@
     var id = 'pair' + code, info = await call('vinfo', { id: id });
     if (create && info.exists) return null;
     if (!create && !info.exists) return null;
-    var salt = create ? b64(crypto.getRandomValues(new Uint8Array(16))) : info.salt, d = await derive('ttpair-' + code + '-ssamnote', salt);
-    if (create) await call('vreg', { id: id, salt: salt, auth: d.auth });
+    var salt = create ? safeB64(16) : info.salt, d = await derive('ttpair-' + code + '-ssamnote', salt);
+    if (create) {
+      await call('vreg', { id: id, salt: salt, auth: d.auth });
+      var back = await call('vinfo', { id: id });                       // v2.188.1 시트에 제대로 저장됐는지 한 번 더 확인 → 다르면 다른 숫자로
+      if (!back.exists || String(back.salt) !== salt) { try { await call('vwipe', { id: id, auth: d.auth }); } catch (e) {} return null; }
+    }
     return { id: id, k: d.k, auth: d.auth };
   }
 
   var Vault = {
     status: status,
     trashList: trashList, trashRestore: trashRestore,
-    /* v2.162 올리기를 보류한 칸(크게 줄었거나 지워짐): 그래도 올리기 / 보관함 값으로 되돌리기 */
+    /* v2.227 올리기를 보류한 칸(크게 줄었거나 지워짐): 그래도 올리기 / 보관함 값으로 되돌리기 */
     releaseHeld: async function (keys) { (keys || []).forEach(function (k) { allowOnce[k] = true; }); await sync(); allowOnce = {}; return status(); },
     revertHeld: async function (keys) {
       var meta = getMeta();
@@ -332,10 +405,11 @@
     },
     /* 교실 기기로 정하기(전자칠판). 이 기기의 학생 자료는 지움 */
     setClassroom: function (o) {
-      var s = { url: String(o.url || '').trim(), pw: String(o.pw || '') };
+      var s0 = server(), s = { url: String(o.url || '').trim(), pw: String(o.pw || '') };
       if (!URL_RE.test(s.url)) return { error: '업무판 주소는 https://script.google.com/…/exec 형태여야 해요.' };
       if (!s.pw) return { error: '학교 비밀번호를 넣어 주세요.' };
-      LS.set(SRV, JSON.stringify(s)); LS.del(CFG); LS.del(META); wipeLocal(); LS.set(DEV, 'classroom');
+      if (/^rk_/.test(s.pw)) { if (!(s0.sk && s0.pw === s.pw && s0.url === s.url)) return { error: '학교 공용 비밀번호를 넣어 주세요.' }; s.sk = s0.sk; }   // v2.195.0 교실 열쇠는 그대로 다시 쓸 때만
+      LS.set(SRV, JSON.stringify(s)); LS.del(CFG); LS.del(META); wipeLocal(); LS.set(DEV, 'classroom'); LS.del('ttv_rktry');
       try { var b = JSON.parse(LS.get('tt_board_v1') || 'null') || {}; if (b.url !== s.url || !b.pw) { b.url = s.url; b.pw = s.pw; delete b.hidden; LS.set('tt_board_v1', JSON.stringify(b)); } } catch (e) {}   // v2.80.1 업무판 연결도 함께
       return { ok: true };
     },
@@ -352,15 +426,21 @@
         return { ok: true };
       } catch (e) { wipeLocal(); return { error: errText(e) }; }
     },
-    /* 교실 기기: 수업 끝(잠그기) — 남은 변경을 올린 뒤 지움 */
-    lock: async function () {
-      try { if (active()) await sync(); } catch (e) {}
+    /* 교실 기기: 수업 끝(잠그기) — 남은 변경을 올린 뒤 지움
+       v2.196 올리지 못했으면(인터넷 끊김 등) 지우기 전에 { unsaved } 로 알려 화면이 먼저 묻게 함. o.force: 그래도 잠금(교시 끝 자동 잠금은 한 번 더 시도한 뒤 지움) */
+    lock: async function (o) {
+      o = o || {};
+      try { if (running) await running; if (active()) await sync(); } catch (e) { st.error = errText(e); }   // 돌던 동기화가 방금 저장한 진도를 놓쳤을 수 있으니 한 번 더
+      if (active() && st.error) {
+        if (!o.force) return { unsaved: true, error: st.error };
+        try { await new Promise(function (r) { setTimeout(r, 2500); }); await sync(); } catch (e) {}
+      }
       wipeLocal(); tell('status'); return { ok: true };
     },
     syncNow: function () { return sync().then(status); },
     /* 이 기기 연결 끊기 (내 기기: 자료는 이 기기에 남음 / 교실 기기: 일반 기기로 되돌림) */
     disconnect: function () {
-      if (mode() === 'classroom') wipeLocal();
+      if (mode() === 'classroom') { wipeLocal(); dropRoomKey(); }
       LS.del(CFG); LS.del(META); LS.del(DEV); keyCache = {}; tell('status'); return { ok: true };
     },
     /* 보관함 지우기 (서버의 내 자료와 ID를 모두 지움) */
@@ -407,7 +487,7 @@
       if (/^(\d)\1{5}$/.test(pin) || '0123456789'.indexOf(pin) >= 0 || '9876543210'.indexOf(pin) >= 0) return { error: '같은 숫자나 이어지는 숫자(111111, 123456)는 쓸 수 없어요.' };
       if (!name) return { error: '칠판에 보일 이름을 넣어 주세요.' };
       try {
-        var salt = b64(crypto.getRandomValues(new Uint8Array(16))), s = crypto.getRandomValues(new Uint8Array(32));
+        var salt = safeB64(16), s = unb64(safeB64(32));
         var d = await pinKey(pin, salt, s);
         var env = await envSeal(d.key, JSON.stringify({ id: c.id, k: c.k, auth: c.auth }));
         return await call('rset', { id: c.id, auth: c.auth, name: name, salt: salt, v: d.v, s: b64(s), env: env });
@@ -481,7 +561,7 @@
     cbCreate: async function () {
       try {
         var id = 'cb' + hex(crypto.getRandomValues(new Uint8Array(9))), pass = b64(crypto.getRandomValues(new Uint8Array(32)));
-        var salt = b64(crypto.getRandomValues(new Uint8Array(16))), d = await derive(pass, salt);
+        var salt = safeB64(16), d = await derive(pass, salt);
         await call('vreg', { id: id, salt: salt, auth: d.auth });
         return { ok: true, cred: { id: id, k: d.k, auth: d.auth } };
       } catch (e) { return { error: errText(e) }; }
@@ -555,16 +635,22 @@
     /* ---------- v2.84 PLAN_교실화면 5단계: 관리자 전체 알림 · 교실 기기 목록 (board/RoomCast.gs) ----------
        · 교실 화면 빠른 길(15초) 한 번에: 긴급 전달 칸(tt_remote_v1) + 학교 전체 알림 판(cast) + 원격 해제 여부(off)
        · 전체 알림은 공용 비밀번호 열쇠로 잠가 둠(이름 'rcast') — 받을 반(대상)도 잠긴 글자 안에 */
-    cbPullFast: async function (cred, since, castVer) {
+    cbPullFast: async function (cred, since, castVer, lgVer) {
       if (!cred || !cred.id || !cred.k) return { error: 'cred' };
       try {
-        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: { tt_remote_v1: since || 0 }, keys: ['tt_remote_v1'], cast: castVer || 0 });
-        var out = { ok: true, ver: since || 0, off: !!j.off, castOk: !!j.castOk };
+        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: { tt_remote_v1: since || 0 }, keys: ['tt_remote_v1'], cast: castVer || 0, lg: lgVer == null ? undefined : lgVer || 0 });
+        var out = { ok: true, ver: since || 0, off: !!j.off, castOk: !!j.castOk, lgOk: !!j.lgOk };
+        if (j.lg && +j.lg.ver > (lgVer || 0) && j.lg.cfg !== undefined) out.lg = j.lg;   // v2.180 급식 지도 판(설정+오늘 입장) — 서버 LunchGate.gs
         var it = (j.items || []).filter(function (x) { return x.key === 'tt_remote_v1'; })[0];
         if (it && it.ver > (since || 0)) { var o = J(await unseal(cred, 'tt_remote_v1', it.data)); out.ver = it.ver; out.obj = o && o.v ? J(o.v) : null; }
         if (j.cast && +j.cast.ver > (castVer || 0)) out.cast = { ver: +j.cast.ver, obj: j.cast.data ? await castOpen(j.cast.data) : null };
         return out;
       } catch (e) { return { error: errText(e), gone: /VNOUSER|VAUTH/.test(String(e && e.message)) }; }
+    },
+    /* v2.180 급식 지도: 빠른 길에 판이 안 실려 오는 업무판(RoomCast.gs 옛 버전)용 따로 받기 */
+    lgGet: async function (lgVer) {
+      try { var j = await call('lunch', { op: 'get' }); return { ok: true, lg: +j.ver > (lgVer || 0) ? { ver: +j.ver, cfg: j.cfg, day: j.day } : null, ver: +j.ver || 0 }; }
+      catch (e) { return { error: errText(e) }; }
     },
     castGet: async function (castVer) {
       try { var j = await call('rcget', {}); if (!(+j.ver > (castVer || 0))) return { ok: true, ver: castVer || 0 };

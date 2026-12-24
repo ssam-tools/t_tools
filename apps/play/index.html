@@ -25,6 +25,9 @@
 <link rel="preload" as="script" href="g_print3b.js">
 <link rel="preload" as="script" href="g_print4.js">
 <link rel="preload" as="script" href="g_print5.js">
+<link rel="preload" as="script" href="g_escape.js">
+<link rel="preload" as="script" href="g_writedata.js">
+<link rel="preload" as="script" href="g_print6.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#2f6fb5">
 <link rel="manifest" href="../../manifest.webmanifest">
@@ -34,13 +37,13 @@
 <title>수학 놀이터 · 쌤 노트</title>
 <!--
   🎮 수학 놀이터 — 전자칠판에서 반 전체가 함께 하는 수학 게임·퍼즐 38가지
-  · 🍀 운으로 (누구나 역전): 🎁 보물 상자 · 💣 숫자 폭탄 · 🎡 돌림판 · 🛤️ 주사위 말판 · 🏇 주사위 합 경주 · 🃏 하이·로우
-      + (g_luck2.js) 🪵 윷놀이 · 🪜 사다리 타기 · 🂡 블랙잭 21 · 🎰 슬롯머신 · 🪙 동전 연속 맞히기
+  · 🍀 운으로 (누구나 역전): 🎁 보물 상자 · 💣 숫자 폭탄 · 🎡 돌림판 · 🛤️ 주사위 말판 · 🏇 주사위 합 경주 · 🃏 다음 카드 크게 작게
+      + (g_luck2.js) 🪵 윷놀이 · 🪜 사다리 타기 · 🂡 카드로 21 만들기 · 🔢 숫자 세 개 돌리기 · 🪙 동전 연속 맞히기
   · 🙌 함께 풀기: 🏁 퀴즈 배틀 · 🎱 수학 빙고 · ➕ 숫자 만들기 · 🕵️ 수 탐정 · 📈 그래프 맞히기
       + (g_team2.js) 👏 369 게임 · 🍦 31 게임 · 📏 어림 대장 · ⚡ 3초 기억 · 🔎 오답 탐정 · ⚓ 좌표 해전
   · 🧠 퍼즐: 🔲 스도쿠 · ⬛ 네모네모로직(g_nono.js, 학습지 만들기) · 🔷 세 장 찾기 · 🎴 짝 맞추기 · 🗼 하노이 탑 · 🪄 마방진 · 🔥 성냥개비 식
       + (g_puzzle2.js) 🎯 15 게임 · 🥢 님 · 🚩 지뢰찾기 · 🔢 2048 · 🪣 물통 퍼즐 · ⚖️ 가짜 동전 저울 · 🧩 15 퍼즐 · 💡 불 끄기 · 🔳 점 잇기
-  · 🖨 학습지 만들기: g_nono.js(출력 창) + g_print2.js(마방진·수 피라미드·카쿠로 미니·성냥개비 식·좌표 점 잇기) + g_print3.js(24 만들기·4개의 4·한붓그리기) + g_print3b.js(복면산·연산 미로·시저 암호) + g_print4.js(펜토미노·쌓기나무·확률 실험) + g_print5.js(📦 행사 꾸러미: 운영 안내·부스 카드·스탬프·방탈출·상장). 놀이 카드 오른쪽 위 🖨로도 열림.
+  · 🖨 학습지 만들기: g_nono.js(출력 창) + g_print2.js(마방진·수 피라미드·카쿠로 미니·성냥개비 식·좌표 점 잇기) + g_print3.js(24 만들기·4개의 4·한붓그리기) + g_print3b.js(복면산·연산 미로·시저 암호) + g_print4.js(펜토미노·쌓기나무·확률 실험) + g_print5.js(📦 행사 꾸러미: 운영 안내·부스 카드·스탬프·방탈출·상장) + g_escape.js(🔐 방탈출·🧩 퍼즐 묶음 따로 인쇄: 퍼즐 종류 고르기·난이도 ★계단·학년·모둠별 번호·이야기·힌트 카드·마지막 문·풀이 재확인, 행사 꾸러미도 이 생성기를 씀) + g_print6.js·g_writedata.js(✍️ 글씨 연습: 칸 연습·줄 연습·내 문장). 놀이 카드 오른쪽 위 🖨로도 열림.
   · 같은 문제 되풀이 막기: 문제를 만드는 놀이는 최근에 낸 문제를 이 기기에 기억해 두고(tt_play_v1.recent) 겹치지 않게 새로 만듭니다(kit.js K.fresh).
   · 아래 모둠 점수 줄은 수업 도구 🏆 모둠 점수와 같은 자료(tt_class_v1.scores)입니다. 학생 이름은 쓰지 않습니다.
   · 문제는 🔢 문항 생성기 엔진(shared/mathgen.js)과 각 게임의 생성기로 그때그때 만듭니다.
@@ -169,6 +172,7 @@
   /* v2.58 학생용 (?me) */
   html.me header .bar,html.me header .back,html.me #nav,html.me #teams,html.me .turnrow,html.me #info,html.me .lkt{display:none!important}
   html.me main{grid-template-columns:minmax(0,1fr)!important}
+  main.pl-home{grid-template-columns:minmax(0,1fr)!important} main.pl-home .nav{display:none}
   html.me header h1{font-size:20px}
   html.me .ghead .meback{font:inherit;font-weight:800;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;margin:0 0 6px;min-height:36px}
   html.me .phome .cards .card .lab{display:none}
@@ -222,6 +226,9 @@
 <script src="g_print3b.js"></script>
 <script src="g_print4.js"></script>
 <script src="g_print5.js"></script>
+<script src="g_escape.js"></script>
+<script src="g_writedata.js"></script>
+<script src="g_print6.js"></script>
 <script src="math.js"></script>
 <script src="g_think.js"></script>
 <script>
@@ -273,7 +280,7 @@
     var fx = document.getElementById("fx"); if(fx) fx.innerHTML = "";
     var g = K.games.filter(function(x){ return x.id === id && inMe(x); })[0]; cur = g ? g.id : null;
     var gh = $("ghead"), ar = $("area"); gh.innerHTML = ""; ar.innerHTML = ""; ar.className = "area";
-    drawNav();
+    drawNav(); $("m").classList.toggle("pl-home", !g);              // v2.193 홈에서는 왼쪽 목록이 카드와 겹쳐 숨김(놀이 중에만 보임)
     if(!g){
       gh.appendChild(h("h2", "", "오늘은 무엇을 할까요?")); gh.appendChild(h("span", "d", ME ? "혼자 도전하는 퍼즐과 생각 놀이예요. 놀이마다 📐 배우는 수학이 숨어 있어요!" : "놀이마다 📐 배우는 수학이 적혀 있어요. 운 놀이는 문제를 맞힌 모둠에게 주는 상으로 쓰면 좋아요. 🏁 퀴즈 배틀 → 맞힌 모둠이 🎁 상자 열기!"));
       gh.appendChild(K.btn("🖨 학습지 만들기", "primary", function(){ K.PRINT.open(); }));

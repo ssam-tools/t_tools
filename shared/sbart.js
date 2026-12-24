@@ -99,6 +99,9 @@
   };
   /* ── 선 아이콘 한 종류 (굵기 1.8 · 둥근 끝) — 쌤비 홈·메뉴 막대·도구 화면 왼쪽 막대가 함께 씀 ── */
   var ICONS = {
+    remote: '<rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="1.6"/><path d="M10 13h4M10 17h4"/>',   // v2.169 리모컨 (연락처 phone 과 구분)
+    fp: '<path d="M6 9a6 6 0 0 1 12 0v3"/><path d="M9 21c-1-2-1-4-1-6a4 4 0 0 1 8 0c0 3 .5 5 1.5 6"/><path d="M12 12v4c0 2 .5 3.5 1 5"/>',   // v2.169 지문
+    unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',   // v2.169 열림
     meal: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>',   // v2.59 휴대폰 찾기 급식
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -106,6 +109,7 @@
     homeroom: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/>',
     student: '<circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 9-6.7"/><circle cx="17" cy="17" r="3"/><path d="M21 21l-1.8-1.8"/>',
     school: '<path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M10 10h4"/>',
+    kit: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     lib: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     arrow: '<path d="M9 6l6 6-6 6"/>',
@@ -145,6 +149,7 @@
     map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
     numbers: '<path d="M4 8h2v8M10 8h4v4h-4v4h4M17 8h3v8h-3M17 12h3"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    clipcheck: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',
     open: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
     qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18h2"/>',
     game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 12.5h4M9 10.5v4"/><circle cx="16" cy="11.5" r=".9"/><circle cx="18" cy="13.5" r=".9"/>',
@@ -164,13 +169,20 @@
     refresh: '<path d="M20 11a8 8 0 0 0-14-4l-2 2M4 13a8 8 0 0 0 14 4l2-2"/><path d="M4 4v5h5M20 20v-5h-5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M4 5l3-2M20 5l-3-2"/>',
+    ballot: '<rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 16.5h8"/><rect x="8" y="3.5" width="8" height="8" rx="1"/><path d="M10.3 7.5l1.3 1.3 2.2-2.6"/>',
+    board: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4M7 9h6M7 12h3"/>',
+    files: '<rect x="8" y="3" width="11" height="14" rx="1.5"/><path d="M5 7v12a1.5 1.5 0 0 0 1.5 1.5H15"/><path d="M11 8h5M11 11h5"/>',
+    pagefold: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15h6M9 18h4"/>',
+    rolls: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="8" cy="9" r="1.2"/><path d="M12 9h5"/><circle cx="8" cy="13" r="1.2"/><path d="M12 13h5"/><circle cx="8" cy="17" r="1.2"/><path d="M12 17h5"/>',
+    desks: '<path d="M8 3.5h8"/><rect x="3" y="8" width="4.5" height="3.5" rx="1"/><rect x="9.75" y="8" width="4.5" height="3.5" rx="1"/><rect x="16.5" y="8" width="4.5" height="3.5" rx="1"/><rect x="3" y="15" width="4.5" height="3.5" rx="1"/><rect x="9.75" y="15" width="4.5" height="3.5" rx="1"/><rect x="16.5" y="15" width="4.5" height="3.5" rx="1"/>',
+    dash: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M10 9v11.5"/>',
     dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
   };
-  var TOOL = {timetable: "clock", book: "class", remote: "phone", stuprog: "qr", journal: "notebook", mpace: "hourglass", "class": "toolbox", group: "group", assess: "chart", mblue: "target",
-    roster: "homeroom", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "seats",
-    stucard: "idcard", voice: "mic", gquick: "bolt", counsel: "chat", record: "doc", advisor: "cap", bonus: "medal",
-    year: "calendar", schoolhub: "school", lib: "search", ai: "robot", train: "cert", inbox: "inbox", ask: "wrench", merge: "clip", short: "link", sites: "link", setup: "suitcase", admin: "shield",
-    concept: "map", hmath: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};
+  var TOOL = {timetable: "clock", book: "class", remote: "remote", stuprog: "qr", journal: "notebook", mpace: "hourglass", "class": "toolbox", group: "group", assess: "chart", mblue: "target",
+    roster: "rolls", photo: "camera", tardy: "compass", parent: "mail", submit: "box", duty: "list", seat: "desks", ci: "school",
+    stucard: "idcard", voice: "mic", gquick: "bolt", counsel: "chat", record: "doc", advisor: "cap", bonus: "medal", council: "clipcheck",
+    year: "calendar", schoolhub: "dash", lib: "search", ai: "robot", train: "cert", inbox: "inbox", ask: "wrench", lunch: "meal", merge: "files", pdf: "pagefold", vote: "ballot", room: "board", guide: "open", short: "link", sites: "link", setup: "suitcase", admin: "shield",
+    concept: "map", hmath: "open", mguide: "open", lessonkit: "map", mlab: "numbers", mgen: "numbers", mcheck: "check", mstudy: "open", mqr: "qr", play: "game", kread: "open", kreadt: "teacher"};
   var EMO = {"🗣️": "chat", "🔁": "refresh", "⚡": "bolt", "📄": "doc", "📦": "box", "📝": "pencil", "✅": "check", "⏳": "hourglass", "📆": "calendar", "🏖️": "sun", "👀": "eye", "🧭": "compass", "✏️": "pencil", "⏰": "alarm", "📣": "megaphone", "🎓": "cap", "📋": "list", "📞": "phone", "🗂️": "lib", "🙋": "doc", "📅": "calendar", "🔗": "link", "📞": "phone", "🏫": "school", "🎨": "palette", "✨": "sparkle", "☁️": "cloud", "💾": "save", "📂": "lib", "❓": "help", "🌱": "sprout", "🧳": "suitcase"};
   Object.keys(T).forEach(function(k){ if(!ICONS[k]) ICONS[k] = T[k]; });
   if(!ICONS.keyboard) ICONS.keyboard = '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/>';
@@ -270,7 +282,7 @@
     var b = e.target.closest && e.target.closest("[data-coat]"); if(!b) return;
     e.preventDefault();
     var c = coatOf(b.getAttribute("data-coat"));
-    if(!unlocked(c)){ if(window.TT && TT.ui) TT.ui.toast("🔒 " + c.name + "은(는) 배지 " + c.need + "개를 모으면 열려요 (지금 " + joyInfo().n + "개)"); return; }
+    if(!unlocked(c)){ if(window.TT && TT.ui) TT.ui.toast("🔒 " + (window.ttJosa ? ttJosa(c.name, "은") : c.name + "은(는)") + " 배지 " + c.need + "개를 모으면 열려요 (지금 " + joyInfo().n + "개)"); return; }
     if(setCoat(c.id) && window.TT && TT.joy && TT.joy.bubble && TT.joy.on && TT.joy.on()) TT.joy.bubble("🦉 " + c.name + "로 갈아입었어요!", 2600);
   });
   window.addEventListener("storage", function(e){ if(!e.key || e.key === "tt_ui_v1" || e.key === "tt_joy_v1") applyCoat(); });

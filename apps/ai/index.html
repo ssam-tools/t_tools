@@ -133,6 +133,7 @@
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/fill.js"></script>
 <script src="../../shared/mask.js"></script>
+<script src="../../shared/kwbank.js"></script>
 <script src="../../shared/setuk.js"></script>
 <script>
 (function(){
@@ -200,7 +201,9 @@
     var u = uses(), top = all.filter(function(it){ return u[it.k] && it.k !== "mk:1"; }).sort(function(a, b){ return u[b.k] - u[a.k]; }).slice(0, 4);
     if(top.length < 2) top = all.slice(0, 1).concat(all.filter(function(it){ return /^f:/.test(it.k); }).slice(0, 2));   // 처음: 학습지 + 자동 채움 둘
     if(openG === null) openG = G[0].name;
-    var h = '<h4>⭐ 자주 쓰는 것</h4>' + top.map(function(it){ return navBtn(it.k, it.label, it.on); }).join("");
+    var opened = {}; G.forEach(function(x){ if(x.name === openG) x.items.forEach(function(it){ opened[it.k] = 1; }); });
+    top = top.filter(function(it){ return !opened[it.k]; });   // v2.194.0 펼친 묶음에 이미 보이는 것은 '자주 쓰는 것'에서 빼기(같은 칸 두 번 X)
+    var h = top.length ? '<h4>⭐ 자주 쓰는 것</h4>' + top.map(function(it){ return navBtn(it.k, it.label, it.on); }).join("") : "";
     G.forEach(function(x){
       var op = x.name === openG;
       h += '<button type="button" class="gh" data-g="' + esc(x.name) + '" aria-expanded="' + op + '">' + esc(x.name) + ' <span>' + (op ? "▾" : x.items.length + " ▸") + "</span></button>";

@@ -112,7 +112,7 @@
       spec: [[4, 1], [6, 1], [9, 1], [9, 2], [9, 3]],
       label: function(lv){ var s = this.spec[lv - 1]; return s[0] + "×" + s[0]; },
       cap: function(){ return 6; },
-      make: function(lv, used, g){ var s = this.spec[lv - 1]; return K.SUDOKU.make(s[0], s[1], g); },
+      make: function(lv, used, g, noMem, free){ var s = this.spec[lv - 1]; return K.SUDOKU.make(s[0], s[1], g, free && s[0] !== 4); },
       svg: sudokuSVG},
     ken: {name: "계산 스도쿠", how: "가로·세로에 같은 수가 한 번씩. 굵은 묶음의 수를 계산하면 왼쪽 위 수가 돼요(− ÷ 는 큰 수에서).", grade: true,
       spec: [3, 4, 4, 5, 6],
@@ -179,8 +179,8 @@
         K.setSeed(K.mkrng(base * 1009 + i * 7919 + 17));
         try {
           lvs.forEach(function(lv){
-            var g = !kd.grade ? 0 : o.grade === "mix" ? K.pick(grades(kd).filter(function(x){ return x; })) : o.grade, P = kd.make(lv, used, g, true); if(!P) return; no++;
-            items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")" + (P.g ? " · " + gname(P.g) : ""), o));
+            var g = !kd.grade ? 0 : o.grade === "mix" ? K.pick(grades(kd).filter(function(x){ return x; })) : o.grade, P = kd.make(lv, used, g, true, o.free); if(!P) return; no++;
+            items.push(figure(o.kind, P, no + "번 · " + "★★★★★".slice(0, lv) + " " + LV[lv - 1] + " (" + kd.label(lv) + ")" + (P.g ? " · " + gname(P.g) : "") + (P.free ? " · 일반 판" : ""), o));
             answers.push({cap: no + "번" + (P.name ? " · 정답: " + P.name : "") + (kd.ansCap ? " · " + kd.ansCap(P) : ""), svg: kd.svg(P, true)});
           });
         } finally { K.setSeed(null); }
@@ -192,9 +192,9 @@
     })();
   }
   /* cur: {P} 지금 화면의 문제 (있으면 '이 문제만' 단추) */
-  function openPrint(kind, lv, cur){
+  function openPrint(kind, lv, cur, free){
     var o = K.pref("pzp") || {per: 2, pages: 1, ans: true};
-    if(!o.mix) o.mix = [2, 0, 2, 0, 1]; if(o.hint === undefined) o.hint = true; if(o.credit === undefined) o.credit = true; if(o.grade === undefined) o.grade = 0;
+    if(!o.mix) o.mix = [2, 0, 2, 0, 1]; if(o.hint === undefined) o.hint = true; if(o.credit === undefined) o.credit = true; if(o.grade === undefined) o.grade = 0; if(free !== undefined) o.free = free;
     o.kind = kind || o.kind || "sudoku"; o.lv = lv || o.lv || 2; if(!KINDS[o.kind]) o.kind = "sudoku";
     var seedTxt = "";
     var d = h("dialog", "pzdlg"), f = h("div"); d.appendChild(f); document.body.appendChild(d);
@@ -229,6 +229,7 @@
       chips(rp, [1, 2, 4, 6].map(function(n){ return [n, n + "문제", n > cap]; }), per, function(v){ o.per = v; });
       chips(rn, [1, 2, 3, 5, 10].map(function(n){ return [n, n + "장"]; }), o.pages, function(v){ o.pages = v; });
       ro.innerHTML = ""; tog(ro, "정답지", o.ans, function(v){ o.ans = v; });
+      if(o.kind === "sudoku" && o.lv !== 1) tog(ro, "일반 판", o.free, function(v){ o.free = v; });
       if(o.kind === "nono") tog(ro, "힌트", o.hint, function(v){ o.hint = v; });
       tog(ro, "제작자 표기", o.credit, function(v){ o.credit = v; });
       var pl = plan(o), total = 0; pl.forEach(function(p){ total += p.length; });
@@ -245,6 +246,8 @@
     if(cur) foot.appendChild(btn("지금 화면 문제만", "", function(){ var kd = KINDS[cur.kind]; d.close(); out(sheetHTML("🧩 " + kd.name, kd.how, [figure(cur.kind, cur.P, cur.P.n + "×" + cur.P.n, o)], 1, false, ["", o.credit ? CREDIT : ""]) + (o.ans ? sheetHTML(kd.name + " 정답", "", [{cap: cur.P.name ? "정답: " + cur.P.name : "정답", svg: kd.svg(cur.P, true)}], 6, true, ["", o.credit ? CREDIT : ""]) : "")); }));
     var go = btn("🖨 만들어 인쇄", "primary", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); var oo = {}; for(k in o) oo[k] = o[k]; oo.seed = seedTxt ? Math.max(1, +seedTxt) : 0; go.disabled = true; build(oo, function(i, n){ go.textContent = "만드는 중 " + i + "/" + n; }, function(html){ if(!d.open) return; d.close(); out(html); }); });
     foot.appendChild(go);
+    if(K.PRINT.write) foot.insertBefore(btn("✍️ 글씨 연습", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.write(); }), foot.firstChild.nextSibling);
+    if(K.PRINT.esc) foot.insertBefore(btn("🔐 방탈출·묶음", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.esc(); }), foot.firstChild.nextSibling);
     if(K.PRINT.event) foot.insertBefore(btn("📦 행사 꾸러미", "", function(){ var so = {}, k; for(k in o) so[k] = o[k]; K.pref("pzp", so); d.close(); K.PRINT.event(); }), foot.firstChild.nextSibling);
     d.addEventListener("close", function(){ d.remove(); }); draw(); d.showModal();
   }

@@ -66,7 +66,7 @@
   .tc.off{opacity:.3}
   .tc .qa{position:absolute;top:4px;right:4px;border:0;background:var(--accent);color:#fff;border-radius:8px;width:28px;height:28px;font-size:14px;cursor:pointer;display:none}
   .tc:hover .qa,.tc:focus-within .qa{display:block}
-  @media (max-width:760px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px} .tc .qa{display:block} }
+  @media (max-width:760px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px} .tc .qa{display:block;width:34px;height:34px} }
   @media (max-width:760px){ main{grid-template-columns:1fr;grid-template-rows:none} body{height:auto;min-height:100dvh;overflow:auto} .ls{max-height:none} }
   @media print{ .bar,.nav2{display:none!important} main{display:grid!important} }
 </style>
@@ -107,8 +107,8 @@
   function md(s){ var a = String(s || "").split("-"); return a.length > 2 ? (+a[1]) + "/" + (+a[2]) : esc(s); }
   var TN = function(id, fb){ return typeof ttTool === "function" && ttTool(id) ? ttTool(id).name : fb; };
   var q = new URLSearchParams(location.search), cls = null, st = null;
-  var AK = {Lu: "무단지각", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "병결", ok: "인정결", early: "인정조퇴", late: "인정지각"};
-  function kindOf(r){ if(!r) return ""; if(r.t === "L") return r.o ? "late" : r.k === "sick" ? "ls" : r.k === "etc" ? "le" : "Lu"; if(r.t === "E") return r.k === "etc" ? "ee" : r.k === "no" ? "eu" : "es"; return (r.k === "ok" || r.k === "early") ? r.k : "sick"; }   // shared/attkind.js 와 같음
+  var AK = {Lu: "지각(교내 지도)", lun: "미인정지각", ano: "미인정결석", aet: "기타결석", xs: "결과", ls: "질병지각", le: "기타지각", es: "질병조퇴", ee: "기타조퇴", eu: "미인정조퇴", sick: "병결", ok: "인정결", early: "인정조퇴", late: "인정지각"};
+  function kindOf(r){ if(!r) return ""; if(r.t === "L") return r.o ? "late" : r.k === "sick" ? "ls" : r.k === "etc" ? "le" : r.k === "no" ? "lun" : "Lu"; if(r.t === "E") return r.k === "etc" ? "ee" : r.k === "no" ? "eu" : "es"; if(r.t === "X") return "xs"; return (r.k === "ok" || r.k === "early") ? r.k : r.k === "no" ? "ano" : r.k === "etc" ? "aet" : "sick"; }   // shared/attkind.js 와 같음
 
   function fillStu(){
     var sel = $("stuSel"); sel.innerHTML = "";

@@ -51,7 +51,7 @@
   var ug = mk("crm-ug", '<div class="ow">' + owl({item: "alarm", open: true}, 240) + '</div><div class="t">📢 5분 뒤 강당으로 모여요</div><div class="by">담임 선생님 · 오전 8시 46분</div><div class="ok">전달사항을 확인했으면 <button type="button">확인했어요 · 닫기</button> 를 눌러 주세요</div>', bw);
   ug.style.display = "none";
   var chip = mk(null, null, null, "clockchip");
-  var ph = mk(null, '<div class="s"><div class="hd">🦉 쌤 노트</div><div class="sb"><span id="tx"></span><i></i></div><div class="chips"><span class="chip" id="c1">📝 할 일</span><span class="chip" id="c2">🏫 우리 반 칠판에</span><span class="chip red" id="c3">📢 칠판 긴급</span></div><div class="res" id="rs"></div></div>', null, "ph");
+  var ph = mk(null, '<div class="s"><div class="hd">🦉 쌤 노트</div><div class="sb"><span id="tx"></span><i></i></div><div class="chips"><span class="chip" id="c1">📝 할 일</span><span class="chip" id="c2">🏫 교실 칠판에</span><span class="chip red" id="c3">📢 칠판 긴급</span></div><div class="res" id="rs"></div></div>', null, "ph");
   var cap = mk(null, "<span></span>", null, "cap"), demo = mk(null, "견본 화면 · 가짜 학교 자료 (학생 이름은 번호만)", null, "demo");
   var tap = mk(null, null, null, "tap"), cur = mk(null, '<svg viewBox="0 0 24 24" width="70" height="70"><path d="M5 2 L5 20 L9.5 15.6 L12.6 22 L15.4 20.7 L12.3 14.4 L18.5 14.4 Z" fill="#fff" stroke="#04342C" stroke-width="1.6" stroke-linejoin="round"/></svg>', null, "cur");
   var endc = mk("card end", '<div class="q jua">그런데,<br>공용 기기에서 <em style="font-style:normal;color:#FFD960">내 수업</em>은<br>어떻게 열까요?</div><div class="next jua">▶ 다음 편에 — 2부 <b>수업 시간, 칠판 하나로 네 가지 수업</b></div><div class="owl">' + owl({item: "alarm", open: true}, 280) + '</div><div class="by">견본으로 먼저 써 보세요 · ' + SITE + ' (주소만 · 개인 QR 없음)</div>');
@@ -175,7 +175,7 @@
     if(t >= 52 && t < 82){
       show(ph, true); var pe = eo(k(t, 52, 53.2)); ph.style.opacity = pe; ph.style.transform = "translateX(" + (1 - pe) * -200 + "px)";
       var text = "", r2 = "", on2 = false, on3 = false, onres = 0, red = false;
-      if(t < 67){ text = typed("칠판: 내일까지 체육복 챙기기", t, 53.4, 5.5); if(t >= 58.4) on2 = true; if(t >= 59){ r2 = "✔ <b>우리 반 칠판에</b> 보냈어요<br>기한: 내일까지"; onres = k(t, 59, 59.5); } }
+      if(t < 67){ text = typed("칠판: 내일까지 체육복 챙기기", t, 53.4, 5.5); if(t >= 58.4) on2 = true; if(t >= 59){ r2 = "✔ <b>교실 칠판에</b> 보냈어요<br>기한: 내일까지"; onres = k(t, 59, 59.5); } }
       else if(t < 82){ text = typed("5분 뒤 강당으로 모여요", t, 67.6, 6.5); if(t >= 70.0) on3 = true; if(t >= 70.4){ red = true; r2 = "📢 <b>칠판 전체 화면</b>으로<br>보냈어요"; onres = k(t, 70.4, 70.9); }
         if(t >= 77.5){ r2 = "✔ <b>확인됨</b><br>학생이 [확인했어요]를 눌렀어요"; onres = k(t, 77.5, 78); } }
       tx.textContent = text; c1.classList.remove("on"); c2.classList.toggle("on", on2); c3.classList.toggle("on", on3);

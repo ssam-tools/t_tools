@@ -24,8 +24,9 @@
       {id:"concept", pc:true,icon:"🗺️", short:"개념지도", name:"개념지도", old:"개념지도·도전 문제", desc:"중학교 단원 카드 25장 + 세부 개념 51개(큰 글씨) · 카드마다 고1 3월 모의고사 기출 도전 문제 — 누를 때마다 문제 → 정답 → 해설.", href:"apps/concept/", room:true, cat:"math"},
       {id:"lessonkit", pc:true, noRail:true, railAs:"book", icon:"🛤️", short:"수업 길", name:"수업 길 (45분 6단계)", desc:"다시 꺼내기 → 이야기로 열기(왜 배우나·수학사·수학자) → 배우기(생각 여는 질문) → 해 보기 → 나누고 가르치기(1분 설명 미션) → 확인·마무리(나는 이제 할 수 있어요). 견본 3단원.", href:"apps/lessonkit/", room:true, cat:"math"},
       {id:"mlab", pc:true,   icon:"🧪", short:"수학 실험실", name:"수학 실험실", desc:"인터넷 없이 전자칠판에서 학년별 실험 20개: 등식 저울 · 원의 넓이 재배열 · 삼각형 결정 조건 · 연립방정식 두 직선 · 외심·내심 · 평행사변형 · 원주각 · 삼각비 · 제곱근 · 이차함수 평행이동 · 대푯값 등 (예상 → 실험 → 이유 말하기).", href:"apps/mlab/", room:true, cat:"math"},
-      {id:"hmath",  icon:"📐", short:"고1 수학 노트", name:"고1 수학 노트 (교사용)", desc:"학생이 고1 내용을 물어볼 때 — 공통수학 소단원별 중학교 연결 · 달라지는 점 · 핵심 · 학생 질문 30초 설명 · 중3에게 답하는 법 · 대표 유형 (공통수학1·2 전체 17개 소단원).", href:"apps/hmath/", cat:"math"},
-      {id:"mgen", pc:true,   icon:"🔢", short:"문항 생성", name:"문항 생성기", desc:"중1~3 48개 영역 계산형 문항 · 기초·보통·심화·섞기 · 학년별·진도까지 섞기 · 오답 복습 · 고교 준비 · 답칸형 · QR 스스로 채점 · 학생별 다른 숫자.", href:"apps/mgen/", cat:"math"},
+      {id:"hmath",  icon:"📐", short:"고1 수학 노트", name:"고1 수학 노트 (교사용)", desc:"학생이 고1 내용을 물어볼 때 — 공통수학 소단원별 중학교 연결 · 달라지는 점 · 핵심 · 학생 질문 30초 설명 · 중3에게 답하는 법 · 대표 유형 (공통수학1·2 전체 17개 소단원). 학생이 스스로 공부하는 화면과 단원 QR도 여기서.", href:"apps/hmath/", room:true, cat:"math"},
+      {id:"mguide", icon:"📖", short:"수학 지도 길잡이", name:"수학 지도 길잡이", desc:"끝까지 풀게 하는 법(막혔을 때 사다리·3-2-1·과정 칭찬·수학 불안) · '수학 왜 해요?'에 답하는 말과 프로젝트 활동 — 상황을 고르면 쓸 말·활동·근거가 한 화면에.", href:"apps/mguide/", room:true, cat:"math"},
+      {id:"mgen", pc:true,   icon:"🔢", short:"문항 생성", name:"문항 생성기", desc:"중1~3 48개 영역 계산형 문항 · 기초·보통·심화·섞기 · 학년별·진도까지 섞기 · 오답 복습 · 고교 준비 · 답칸형 · QR 스스로 채점 · 학생별 다른 숫자.", href:"apps/mgen/", room:true, cat:"math"},
       {id:"mcheck", icon:"✅", short:"형성평가", name:"형성평가·보충", desc:"빠른 채점 · 문항별 정답률 · 틀린 유형만 보충 학습지 · 해결 → 세특 근거.", href:"apps/mcheck/", cat:"math"},
       {id:"play", pc:true,   icon:"🎮", short:"수학 놀이터", name:"수학 놀이터", desc:"보물 상자·숫자 폭탄·돌림판·퀴즈 배틀·빙고·스도쿠·몬티 홀 등 41가지 수학 게임·퍼즐.", href:"apps/play/", room:true, cat:"math"}
     ]

@@ -149,13 +149,13 @@
     ["2를 20번 곱하면(2²⁰) 약 얼마일까?", 1048576, ""], ["1 m 정육면체 상자에 1 cm 정육면체를 가득 채우면 몇 개일까?", 1000000, "개"], ["한 변이 1 km인 정사각형 땅은 몇 m²일까?", 1000000, "m²"]
   ];
   var EST_GEN = [
-    function(){ var a = ri(31, 99) * 10 + pick([-2, -1, 1, 2]), b = ri(11, 59) + pick([0, 0, 1]); return [a + " × " + b + " 을(를) 어림하면?", a * b, ""]; },
-    function(){ var n; do{ n = ri(2, 300); } while(Math.round(Math.sqrt(n)) ** 2 === n); return ["√" + n + " 은(는) 약 얼마일까? (소수 둘째 자리까지)", Math.round(Math.sqrt(n) * 100) / 100, ""]; },
+    function(){ var a = ri(31, 99) * 10 + pick([-2, -1, 1, 2]), b = ri(11, 59) + pick([0, 0, 1]); return [a + " × " + K.jo(b, "을") + " 어림하면?", a * b, ""]; },
+    function(){ var n; do{ n = ri(2, 300); } while(Math.round(Math.sqrt(n)) ** 2 === n); return ["√" + K.jo(n, "은") + " 약 얼마일까? (소수 둘째 자리까지)", Math.round(Math.sqrt(n) * 100) / 100, ""]; },
     function(){ var r = ri(3, 15); return ["반지름이 " + r + " cm인 원의 넓이는 약 몇 cm²일까? (π를 수로)", Math.round(Math.PI * r * r * 10) / 10, "cm²"]; },
-    function(){ var d = pick([3, 6, 7, 9, 11, 12, 13, 17]); return ["1 ÷ " + d + " 을(를) 소수로 나타내면? (소수 셋째 자리까지)", Math.round(1000 / d) / 1000, ""]; },
+    function(){ var d = pick([3, 6, 7, 9, 11, 12, 13, 17]); return ["1 ÷ " + K.jo(d, "을") + " 소수로 나타내면? (소수 셋째 자리까지)", Math.round(1000 / d) / 1000, ""]; },
     function(){ var n = ri(30, 200); return ["1부터 " + n + "까지 모두 더하면?", n * (n + 1) / 2, ""]; },
     function(){ var p = pick([7, 13, 17, 23, 37, 45, 62, 88]), x = ri(12, 98) * 10 + pick([3, 7]); return [x + "의 " + p + "%는 약 얼마일까?", Math.round(x * p) / 100, ""]; },
-    function(){ var a = ri(101, 999), b = ri(11, 49); return [a + " ÷ " + b + " 은(는) 약 얼마일까? (소수 첫째 자리까지)", Math.round(a / b * 10) / 10, ""]; }
+    function(){ var a = ri(101, 999), b = ri(11, 49); return [a + " ÷ " + K.jo(b, "은") + " 약 얼마일까? (소수 첫째 자리까지)", Math.round(a / b * 10) / 10, ""]; }
   ];
   function fmtN(x){ return Number(x).toLocaleString("ko-KR", {maximumFractionDigits: 3}); }
   K.game({id: "est", icon: "📏", cat: "team", name: "어림 대장", desc: "정답에 가장 가깝게 어림한 모둠이 이겨요! 생활 속 수(하루는 몇 초?)와 계산 어림(√50, 498×21). 모둠 답을 적으면 자동 판정.", mount: function(el, ctl){
@@ -213,8 +213,8 @@
       return {svg: s, q: "주사위 눈의 합은?", a: vs.reduce(function(x, y){ return x + y; }, 0), ex: vs.join(" + ") + " = " + vs.reduce(function(x, y){ return x + y; }, 0), key: "dc" + vs.join("")}; }
     var names = K.shuffle(Object.keys(SHAPE)).slice(0, 3), total = ri(10, 18), pts = spread(total, W, H, 20), cnt = {}, target = names[0], tc = pick(SCOLS), askCol = K.rnd(2), c2 = 0;
     pts.forEach(function(p, i){ var nm = i < 3 ? names[i] : pick(names), c = pick(SCOLS); s += SHAPE[nm](p[0], p[1], 20, c); cnt[nm] = (cnt[nm] || 0) + 1; if(nm === target && c === tc) c2++; });
-    if(askCol && c2 > 0) return {svg: s, q: SCN[tc] + " " + target + "은(는) 몇 개?", a: c2, ex: SCN[tc] + " " + target + " " + c2 + "개", key: "s" + K.rnd(99999)};
-    return {svg: s, q: target + "은(는) 몇 개?", a: cnt[target], ex: target + " " + cnt[target] + "개 (전체 " + total + "개)", key: "s" + K.rnd(99999)};
+    if(askCol && c2 > 0) return {svg: s, q: SCN[tc] + " " + K.jo(target, "은") + " 몇 개?", a: c2, ex: SCN[tc] + " " + target + " " + c2 + "개", key: "s" + K.rnd(99999)};
+    return {svg: s, q: K.jo(target, "은") + " 몇 개?", a: cnt[target], ex: target + " " + cnt[target] + "개 (전체 " + total + "개)", key: "s" + K.rnd(99999)};
   }
   K.game({id: "flash", icon: "⚡", cat: "team", name: "3초 기억", desc: "그림을 잠깐만 보여 주고 가려요. 점은 모두 몇 개? 삼각형은? 주사위 눈의 합은? 묶어 세기·빠른 셈 연습.", mount: function(el, ctl){
     var mode = K.pref("flM") || "group", secs = +(K.pref("flS") || 3), cur = null, phase = "ready", tmo = null;
@@ -261,7 +261,7 @@
       if(e === 0){ L.push(ex([[a, "x"], [-c, "x"]]) + " = " + sg(d) + (b < 0 ? " − " + -b : " + " + b)); var r = d + b; L.push(tm(a - c, "x", true) + " = " + sg(r), "x = " + fr(r, a - c)); return {t: "방정식 풀기", L: L, bad: 1, fix: "이항하면 부호가 바뀌어요: " + ex([[a, "x"], [-c, "x"]]) + " = " + sg(d) + (b < 0 ? " + " + -b : " − " + b)}; }
       L.push(ex([[a, "x"], [-c, "x"]]) + " = " + sg(d) + (b < 0 ? " + " + -b : " − " + b));
       if(e === 1){ L.push(tm(a + c, "x", true) + " = " + sg(d - b), "x = " + fr(d - b, a + c)); return {t: "방정식 풀기", L: L, bad: 2, fix: ex([[a, "x"], [-c, "x"]]) + " = " + tm(a - c, "x", true) + " 이므로 " + tm(a - c, "x", true) + " = " + sg(d - b)}; }
-      L.push(tm(a - c, "x", true) + " = " + sg(d - b), "x = " + fr(a - c, d - b)); return {t: "방정식 풀기", L: L, bad: 3, fix: "양변을 " + P(a - c) + "(으)로 나누면 x = " + fr(d - b, a - c)};
+      L.push(tm(a - c, "x", true) + " = " + sg(d - b), "x = " + fr(a - c, d - b)); return {t: "방정식 풀기", L: L, bad: 3, fix: "양변을 " + K.jo(P(a - c), "으로") + " 나누면 x = " + fr(d - b, a - c)};
     }},
     {g: 2, f: function(){ /* 분배법칙 */
       var k = ri(2, 5), a = ri(2, 5), b = ri(1, 9), m = ri(2, 9) * (K.rnd(2) ? 1 : -1), e = K.rnd(2);

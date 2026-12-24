@@ -55,7 +55,7 @@
   .cardb{flex:none;position:relative;width:32px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:14px;padding:0;color:var(--sub)}
   .cardb:hover{border-color:#7a4fb5;background:#f5f0fc}
   .cardb.has{border-color:#cdb8ea;background:#f5f0fc}
-  .cardb sup{position:absolute;top:-6px;right:-6px;background:#7a4fb5;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:0 4px;line-height:15px;min-width:15px}
+  .cardb sup{position:absolute;top:-6px;right:-6px;background:#7a4fb5;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:0 4px;line-height:15px;min-width:15px}
   .cardb.memo::after{content:"";position:absolute;left:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#e0a100}
   #empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--sub);font-size:15px;line-height:1.65;padding:10px}
   #empty .big{font-size:42px}
@@ -68,7 +68,7 @@
     .row{padding:3px;gap:4px;border-radius:9px}
     .row .no{width:30px}
     .row input{font-size:14px;padding:0 4px}
-    .cardb{width:26px}
+    .cardb{width:34px}
     .del{width:20px;display:none}
     .row:focus-within .del{display:block}   /* 휴대폰: 이름을 누르고 있을 때만 × 표시 */
   }
@@ -276,9 +276,11 @@
   function decorate(){
     if(TT.classroom) return;
     var c = cur(), N = TT.notes, m = N.count(), memo = N.load().memo;
+    var JS = null, code = c.grade != null && c.cls != null ? c.grade * 100 + c.cls : null, jn = {}; try{ JS = TT.store.get("tt_journal_v1", null); }catch(e){}   // v2.193 학생 카드처럼 수업 기록에 쓴 학생 기록도 셈
+    if(JS && code) (JS.records || []).forEach(function(r){ if(+r.cls === code) jn[+r.no] = (jn[+r.no] || 0) + 1; });
     Array.prototype.forEach.call(list.children, function(row){
       var s = c.students[+row.dataset.i], k = N.key(c, s), b = row.querySelector(".cardb"); if(!b || !s) return;
-      var n = m[k] || 0, mm = memo[k] && memo[k].t;
+      var n = (m[k] || 0) + (jn[+s.no] || 0), mm = memo[k] && memo[k].t;
       b.className = "cardb" + (n || mm ? " has" : "") + (mm ? " memo" : "");
       b.innerHTML = "📇" + (n ? "<sup>" + n + "</sup>" : "");
       b.title = (mm ? "메모: " + mm + "\n" : "") + "기록 " + n + "건 · 눌러서 학생 카드";
@@ -389,14 +391,14 @@
     var r = document.querySelector('input[name="homeSel"]:checked'); if(!r) return;
     D.home = r.value; if(D.home) D.current = D.home;
     save(); $("dlgHome").close(); renderAll();
-    toast(D.home ? cur().name + "을(를) 우리 반(담임)으로 지정했습니다." : "담임 반 없이 사용합니다.");
+    toast(D.home ? (window.ttJosa ? ttJosa(cur().name, "을") : cur().name + "을(를)") + " 우리 반(담임)으로 지정했습니다." : "담임 반 없이 사용합니다.");
   });
   $("homeLater").onclick = function(){ $("dlgHome").close(); };
 
   $("btnHome").onclick = function(){
     var c = cur();
     if(D.home === c.id){ D.home = ""; toast("우리 반 지정을 해제했습니다."); }
-    else{ D.home = c.id; toast(c.name + "을(를) 우리 반(담임)으로 지정했습니다. 담임 업무용 도구에서 자동으로 쓰입니다."); }
+    else{ D.home = c.id; toast((window.ttJosa ? ttJosa(c.name, "을") : c.name + "을(를)") + " 우리 반(담임)으로 지정했습니다. 담임 업무용 도구에서 자동으로 쓰입니다."); }
     save(); renderAll();
   };
   /* ================= 파일 올리기 ================= */

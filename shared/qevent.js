@@ -169,7 +169,7 @@
 
   /* 휴대폰 ＋ 창: [일정 | 할 일 | 메모] 선택 + 그 칸들. el 안에 그리고 쓰기·칩·Enter 를 처리. opt: {date, onDone(결과)} */
   function mount(el, opt){
-    opt = opt || {}; var S = {v: "", tm: "", rp: "", date: opt.date || ymd(new Date()), dateField: true, labels: true}, T = {v: "", date: ""}, M = {v: ""}, mode = modeGet();
+    opt = opt || {}; var S = {v: "", tm: "", rp: "", date: opt.date || ymd(new Date()), dateField: true, labels: true}, T = {v: "", date: opt.todoDate || ""}, M = {v: ""}, mode = modeGet();
     function tabs(){ return '<div class="qaSg" role="group" aria-label="무엇을 넣을까요">' + MODES.map(function(m){ return '<button type="button" data-qmode="' + m[0] + '" aria-pressed="' + (m[0] === mode) + '">' + ico(m[2], 14) + m[1] + "</button>"; }).join("") + "</div>"; }
     function draw(focus){
       el.innerHTML = tabs() + (mode === "todo" ? todoForm(T) : mode === "memo" ? memoForm(M) : formHTML(S)); var i = el.querySelector(".qaI");

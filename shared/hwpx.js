@@ -463,5 +463,35 @@
   }
   async function read(file, opts) { return parseFile(file.name, await file.arrayBuffer(), opts); }
 
-  G.TTSchoolFiles = { read, parseFile, staffList, rosterClasses, allTT, calList, supported: typeof DecompressionStream !== 'undefined' };
+  /* ---------- PDF 만들기용: 순서대로 글·표 ---------- */
+  async function blocks(file) {
+    const buf = await file.arrayBuffer(), lower = (file.name || '').toLowerCase();
+    if (lower.endsWith('.xls')) throw new Error('예전 엑셀(.xls) 형식입니다. 엑셀에서 .xlsx로 저장한 뒤 넣어 주세요');
+    if (lower.endsWith('.hwp')) throw new Error('예전 한글(.hwp) 형식입니다. 한글에서 .hwpx로 저장한 뒤 넣어 주세요');
+    if (lower.endsWith('.csv') || lower.endsWith('.txt')) {
+      const t = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
+      const grid = t.split(/\r?\n/).filter(l => l !== '').map(l => l.split(','));
+      return [{ type: 'sheet', name: file.name, grid }];
+    }
+    const zip = unzip(buf), out = [];
+    if (lower.endsWith('.xlsx') || zip.names.includes('xl/workbook.xml')) {
+      for (const sh of await readXlsx(zip)) out.push({ type: 'sheet', name: sh.name, grid: sh.grid });
+      return out;
+    }
+    const secs = zip.names.filter(n => /^Contents\/section\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+    if (!secs.length) throw new Error('한글(hwpx)·엑셀(xlsx) 파일이 아닙니다');
+    for (const n of secs) {
+      const root = parseXML(await zip.text(n));
+      (function walk(el, inT) {
+        for (const c of el.ch) {
+          if (!c.tag) continue;
+          if (c.tag === 'tbl') { out.push({ type: 'table', t: makeTable(c) }); }
+          else if (c.tag === 'p' && !inT) { out.push({ type: 'p', text: pText(c) }); walk(c, inT); }
+          else walk(c, inT);
+        }
+      })(root, false);
+    }
+    return out;
+  }
+  G.TTSchoolFiles = { read, blocks, parseFile, staffList, rosterClasses, allTT, calList, supported: typeof DecompressionStream !== 'undefined' };
 })(typeof window !== 'undefined' ? window : globalThis);

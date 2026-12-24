@@ -14,6 +14,11 @@
   var KEY = "ttcls_v1", KW = "ttcls_wa", KS = "ttcls_sync", BOX = "tt_clsbook_v1", APP = "ssamnote-class", ITER = 310000, IDLE = 3 * 60000, AWAY = 60000, MINPW = 10;
   var enc = new TextEncoder(), dec = new TextDecoder();
   var mem = null, timer = 0, hidAt = 0, subs = [], dlgs = [];
+  /* v2.169 휴대폰 간편 열기: ① 전화·문자 앱에 갔다 와도 10분 안이면 그대로(ttct_keep.c, 휴대폰만 기본 켬) ② 오늘 일과 동안 열어 두기(ttct_keep.d = 잠길 때각, 앱을 보고 있는 동안 안 잠김).
+     기기 밖으로 나가지 않는 설정이며(tt_ 밖) 백업에 들어가지 않습니다. */
+  function keepCfg(){ var k = null; try{ k = JSON.parse(localStorage.getItem("ttct_keep") || "null"); }catch(e){} k = k || {}; var ph = false; try{ ph = window.matchMedia("(max-width:760px), (pointer:coarse)").matches; }catch(e){} return {c: ph && k.c !== 0, d: ph ? +k.d || 0 : 0}; }
+  function idleMs(){ var k = keepCfg(); return k.d > Date.now() ? Math.max(k.d - Date.now(), 1000) : IDLE; }
+  function awayMs(){ var k = keepCfg(); return k.c || k.d > Date.now() ? 10 * 60000 : AWAY; }
 
   /* ── 저장소 ── */
   function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
@@ -213,13 +218,13 @@
   }
   function waSafe(){ return waSecret().then(function(x){ if(!x.s) throw new Error("WA"); return openSafeWith(x.s); }); }
   function data(){ return mem ? JSON.parse(JSON.stringify(mem.d)) : null; }
-  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, IDLE); }
+  function touch(){ if(!mem) return; clearTimeout(timer); timer = setTimeout(close, idleMs()); }
   function close(){ var was = !!mem; mem = null; clearTimeout(timer); dlgs.splice(0).forEach(function(d){ d.innerHTML = ""; try{ d.close(); }catch(e){} d.remove(); }); if(was) fire(); }
-  function wipeHere(){ try{ localStorage.removeItem(KEY); }catch(e){} waOff(); syncSet(false); close(); fire(); }
+  function wipeHere(){ try{ localStorage.removeItem(KEY); }catch(e){} try{ TT.store.set(STAR, []); }catch(e){} waOff(); syncSet(false); close(); fire(); }
   function fire(){ subs.forEach(function(f){ try{ f(); }catch(e){} }); }
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden){ hidAt = Date.now(); if(mem){ clearTimeout(timer); timer = setTimeout(close, AWAY); } }
-    else if(mem){ if(hidAt && Date.now() - hidAt > AWAY) close(); else { touch(); changed(); } }
+    if(document.hidden){ hidAt = Date.now(); if(mem){ clearTimeout(timer); timer = setTimeout(close, awayMs()); } }
+    else if(mem){ if(hidAt && Date.now() - hidAt > awayMs()) close(); else { touch(); changed(); } }
   });
   window.addEventListener("pagehide", close);
   window.addEventListener("storage", function(e){ if(e.key === KEY || e.key === null) close(); });
@@ -685,6 +690,12 @@
   /* ── 6단계: 다른 화면(학생 카드·출결·학부모 문자)에서 한 학생에게 바로 연락 + 연락 기록 ──
      번호는 잠금을 푼 동안 그 한 학생 것만. 연락 기록 tt_contact_v1 에는 번호가 들어가지 않음(전체 백업·보관함에 함께). */
   var LOG = "tt_contact_v1", HOW = ["전화", "문자", "방문"], RES = ["통화함", "부재중", "보냄", "만남"];
+  /* v2.173.1 우리 반 ★ 자주: 이름 없이 '학년도|번호|누구' 만 이 기기에 저장(학생 이름은 저장 안 함) */
+  var STAR = "tt_cls_star_v1";
+  function starKey(no, k){ return (mem && mem.d && mem.d.yr || 0) + "|" + (+no || 0) + "|" + k; }
+  function starList(){ var a = null; try{ a = TT.store.get(STAR, null); }catch(e){} return Array.isArray(a) ? a : []; }
+  function starToggle(id){ if(!mem) return false; var i = String(id).split("\u0001"), x = people().filter(function(y){ return y.key === i[0]; })[0]; if(!x) return false;
+    var key = starKey(x.no, i[1]), a = starList(), j = a.indexOf(key); if(j >= 0) a.splice(j, 1); else a.push(key); try{ TT.store.set(STAR, a); }catch(e){} touch(); return j < 0; }
   function logAll(){ var d = null; try{ d = TT.store.get(LOG, null); }catch(e){} return d && Array.isArray(d.list) ? d : {v: 1, list: []}; }
   function logPut(d){ var ok = TT.store.set(LOG, d) !== false; try{ window.dispatchEvent(new CustomEvent("tt-contact")); }catch(e){} return ok; }
   function logsOf(cid, no, name){ return logAll().list.filter(function(r){ return String(r.cls) === String(cid) && +r.no === +no && nk(r.name) === nk(name); }).sort(function(a, b){ return b.at - a.at; }); }
@@ -728,6 +739,7 @@
         d.innerHTML = head("📞") + (K.length ? K.map(function(k){ var l = roleName(e, k); return '<div class="cr"><i>' + (e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(numOf(e, k)) + "</b>"
               + (ph ? '<button type="button" data-x="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화">📞</button><button type="button" data-x="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자">💬</button>'
                     : '<button type="button" data-x="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사">📋</button>') + "</div>"; }).join("")
+            + (o.text ? '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5;background:#f3f5f9;border-radius:8px;padding:8px 10px;margin:6px 0;max-height:120px;overflow:auto" aria-label="보낼 문자 미리보기">' + esc(o.text) + "</div>" : "")
             + (ph ? "<p>" + (o.text ? "💬를 누르면 만든 문자가 담긴 채 문자 앱이 열려요. " : "") + "통화·문자 내역은 이 휴대폰에 남아요.</p>" : "")
             : '<p>아직 번호가 없어요. <a href="' + link() + '">연락처에서 넣기</a></p>')
           + logsHtml() + foot((o.text && !ph ? '<button type="button" class="btn" data-x="msg">📋 문자 내용 복사</button>' : "") + '<button type="button" class="btn primary" data-x="rec">📝 연락 기록</button>');
@@ -782,10 +794,10 @@
   document.addEventListener("pointerdown", function(){ touch(); }, true);
   document.addEventListener("keydown", function(){ touch(); }, true);
 
-  window.TT_CLS = {_: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
+  window.TT_CLS = {lock: close, touch: touch, waInfo: waInfo, waOpen: waOpen, keepCfg: keepCfg, _: {esc: esc, css: css, toast: toast, home: home, room: room, b64: b64, unb64: unb64, keyOf: keyOf, schoolYear: schoolYear, phone: phone, roleName: roleName, numOf: numOf, keysOf: keysOf, digits: digits, nk: nk, copy: copy, dialog: function(h){ var d = dialog(h); d.classList.add("clx"); return d; }}, errText: errText, yearState: yearState, render: render, contact: contact, canContact: canContact, logs: logsOf, logLine: logLine, sync: sync, join: join, waInfo: waInfo, waSafe: waSafe, waOff: waOff, errText: errText, create: create, open: open, save: save, data: data, close: close, wipe: wipeHere, repass: repass, room: room,
     /* v2.134 한 번에 열기: 다른 칸에서 넣은 문구를 이 기기 안에서만 맞춰 봄(서버로 보내지 않음). 맞으면 true */
     tryOpen: function(pw){ if(mem || room() || !raw() || !pw) return Promise.resolve(false); return open(pw).then(function(){ changed(); return true; }, function(){ return false; }); },
-    onPass: null,
+    onPass: null, starToggle: starToggle,
     /* v2.138 '전체' 한 목록: 번호는 내보내지 않고 이름·역할만. 걸기·문자·복사는 번호 키로 이 안에서 처리 */
     on: function(f){ subs.push(f); },
     rows: function(t){
@@ -794,7 +806,7 @@
         if(!has(p.e)) return;
         keysOf(p.e).forEach(function(k){
           var n = numOf(p.e, k); if(qq && !(isNum ? digits(n).slice(-d.length) === d : p.name.indexOf(qq) >= 0)) return;
-          out.push({id: p.key + "\u0001" + k, no: p.no, name: p.name, role: roleName(p.e, k)});
+          out.push({id: p.key + "\u0001" + k, no: p.no, name: p.name, role: roleName(p.e, k), star: starList().indexOf(starKey(p.no, k)) >= 0});
         });
       });
       return out;
@@ -805,6 +817,8 @@
       if(kind === "copy"){ copy(v, "번호를 복사했어요 · 30초 뒤 비워요"); return; }
       var a = document.createElement("a"); a.href = (kind === "sms" ? "sms:" : "tel:") + n; document.body.appendChild(a); a.click(); a.remove();
     },
+    /* v2.191 왼쪽 메뉴 연락처 찾기: 마우스를 올린 한 줄의 번호만 꺼내 보여 줌 (열려 있을 때만 · 저장하지 않음) */
+    peek: function(id){ if(!mem) return ""; var i = String(id).split("\u0001"), x = people().filter(function(y){ return y.key === i[0]; })[0]; if(!x || !x.e) return ""; var v = numOf(x.e, i[1]); if(!digits(v)) return ""; touch(); return fmtPhone(v) || v; },
     exists: function(){ return !!raw(); }, isOpen: function(){ return !!mem; }, parse: parse, match: match, merge: merge, fmtPhone: fmtPhone,
     /* 연락처 칸 안에서만 이름 찾기 (번호는 결과에 내보내지 않음) */
     filter: function(t){ q = nk(t); if(!mem) return null; var n = q ? people().filter(function(p){ return p.name.indexOf(q) >= 0; }) : []; if(n.length === 1){ sel = n[0].key; editing = false; } if(!editing) draw(); return n.length; }};

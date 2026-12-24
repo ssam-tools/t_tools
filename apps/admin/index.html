@@ -42,7 +42,7 @@
   · 관리자 모드(shared/admin.js): 업무판에서 비밀번호 확인 → 30분짜리 표. 교실 기기에서는 켤 수 없음.
   · 교직원·학교 정보 = 학교 세팅 A 묶음(공용 비밀번호로 잠금)을 받아 고친 뒤 다시 잠가 올림 → 선생님 기기에 저절로 반영.
   · 금고 = D 묶음(금고 문구로 잠금, shared/safe.js). 학생 명렬(B)은 손대지 않음(keepB).
-  · 화면에 보이는 금고 내용은 인쇄되지 않고, 10분 동안 쓰지 않으면 다시 잠깁니다.
+  · 화면에 보이는 금고 내용은 인쇄되지 않고, 5분 동안 쓰지 않으면 다시 잠깁니다.
 -->
 <style>
   main{display:grid!important;grid-template-columns:minmax(170px,206px) minmax(0,1fr);gap:10px;padding:10px!important}
@@ -462,7 +462,7 @@
       $("body").onclick = function(e){ var b = e.target.closest("#up"); if(b && cur === "staff") doUpload(b); };
       function start(){
         paintFrame();
-        staffHook = function(){ if(P.st !== "open") return; P.st = "locked"; P.err = "10분 동안 쓰지 않아 휴대폰 칸을 다시 잠갔어요."; if(!dirty) rows.forEach(function(x){ delete x._b; delete x._p; delete x.ph; delete x.ok; }); paintFrame(); };
+        staffHook = function(){ if(P.st !== "open") return; P.st = "locked"; P.err = "5분 동안 쓰지 않아 휴대폰 칸을 다시 잠갔어요."; if(!dirty) rows.forEach(function(x){ delete x._b; delete x._p; delete x.ph; delete x.ok; }); paintFrame(); };
       }
       SF.latest().then(function(c){
         if(!c || c.wiped || !c.data){ P.st = "none"; return start(); }
@@ -535,7 +535,7 @@
         + '<p><label class="btn primary" style="cursor:pointer">📄 PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
         + '<div class="card"><h3>📋 게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기">🗑</button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
         + castCards()
-        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 우리 반 칠판</a></p></div>'
+        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 교실 칠판</a></p></div>'
         + "</div></div>";
       wireCast();
       $("cF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) up(f); };
@@ -686,7 +686,7 @@
   function safeEdit(){
     var d = SF.data(); if(!d){ secSafe(); return; }
     SD = JSON.parse(JSON.stringify(d)); dirty = false;
-    $("body").innerHTML = head("🔐 금고", "넣은 내용은 이 기기에서 금고 문구로 잠가 올려요. 10분 동안 쓰지 않으면 다시 잠겨요.",
+    $("body").innerHTML = head("🔐 금고", "넣은 내용은 이 기기에서 금고 문구로 잠가 올려요. 5분 동안 쓰지 않으면 다시 잠겨요.",
         '<div class="stabs" id="st"></div><button type="button" class="btn" id="lk" title="지금 잠그기">🔒 잠그기</button>')
       + '<div class="scr"><table class="ed"><thead id="th"></thead><tbody id="tb"></tbody></table></div>'
       + '<div class="foot"><button type="button" class="btn" id="add">＋ 한 줄 넣기</button><span class="msg" id="fm"></span><button type="button" class="btn primary" id="up">☁ 올리기</button></div>';
@@ -861,7 +861,7 @@
   });
   $("body").addEventListener("change", function(e){
     if(cur !== "fb" || !FB) return; var s2 = e.target.closest("[data-fst]"); if(!s2) return;
-    var x = fbFind(s2.dataset.fst); if(x) fbSave(x, {st: s2.value}, "처리 상태를 '" + (s2.value || "새 글") + "'(으)로 바꿨어요");
+    var x = fbFind(s2.dataset.fst); if(x) fbSave(x, {st: s2.value}, "처리 상태를 " + (window.ttJosa ? ttJosa("'" + (s2.value || "새 글") + "'", "으로") : "'" + (s2.value || "새 글") + "'" + "(으)로") + " 바꿨어요");
   });
   SF.on(function(s){ if(!s.open && cur === "staff" && staffHook && AD.state() && document.getElementById("tb")) staffHook(); });
   SF.on(function(s){ if(!s.open && cur === "safe" && AD.state() && document.getElementById("tb") && SD){ SD = null; if(!dirty) secSafe(); } });

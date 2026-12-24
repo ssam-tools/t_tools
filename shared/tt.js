@@ -7,12 +7,39 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.162.0";
+  var VERSION = "2.227.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
   })();
 
+  /* v2.195.0 교실 열쇠: 교실 기기에는 학교 공용 비밀번호 대신 '교실 열쇠'(rk_…)만 둠 — 서버 board/RoomKey.gs.
+     공용 비밀번호가 남아 있으면 업무판에서 교실 열쇠를 한 번 받아 바꿔 넣고, 학교 게시물·전체 알림을 풀 열쇠(sk)만 함께 저장.
+     업무판이 아직 교실 열쇠를 모르면(옛 버전) 지금처럼 두고 하루 뒤 다시 시도. */
+  function roomKey(sv, bd){
+    if(sv && /^rk_/.test(String(sv.pw || "")) && bd && bd.pw && bd.pw !== sv.pw && (!bd.url || bd.url === sv.url)){ bd.url = sv.url; bd.pw = sv.pw; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); }   // 다시 세팅하며 공용 비밀번호가 들어와도 교실 열쇠로
+    var pw = sv && sv.url && sv.pw ? String(sv.pw) : "", url = sv && sv.url;
+    if(!pw || /^rk_/.test(pw) || typeof fetch !== "function" || !window.crypto || !crypto.subtle || navigator.onLine === false) return;
+    try{ var t = +(localStorage.getItem("ttv_rktry") || 0); if(Date.now() - t < 6 * 3600 * 1000) return; localStorage.setItem("ttv_rktry", String(Date.now())); }catch(e){ return; }
+    var E = new TextEncoder();
+    function b64(u8){ var x = ""; for(var i = 0; i < u8.length; i++) x += String.fromCharCode(u8[i]); return btoa(x); }
+    setTimeout(function(){
+      fetch(url, {method: "POST", redirect: "follow", credentials: "omit", cache: "no-store", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "roomkey", pw: pw})})
+        .then(function(r){ return r.json(); }).then(function(j){
+          if(!j || !j.ok || !/^rk_[a-f0-9]{40,}$/.test(String(j.room || ""))) return;
+          return crypto.subtle.importKey("raw", E.encode(("ssamnote-board-post|" + pw).normalize("NFC")), "PBKDF2", false, ["deriveBits"]).then(function(base){
+            return crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: E.encode("ttcp-school-v1"), iterations: 310000}, base, 512);
+          }).then(function(bits){
+            var s2 = JSON.parse(localStorage.getItem("ttv_server") || "null") || {};
+            if(s2.url !== url || s2.pw !== pw || localStorage.getItem("ttv_device") !== "classroom") return;   // 그 사이 다시 연결했으면 손대지 않음
+            localStorage.setItem("ttv_server", JSON.stringify({url: url, pw: j.room, sk: b64(new Uint8Array(bits).slice(0, 32))}));
+            var b2 = JSON.parse(localStorage.getItem("tt_board_v1") || "null") || {};
+            if(!b2.url || b2.url === url){ b2.url = url; b2.pw = j.room; delete b2.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(b2)); }
+            localStorage.removeItem("ttv_rktry");
+          });
+        }).catch(function(){});
+    }, 1500);
+  }
   /* ================= 교실 기기(전자칠판) 보호 =================
      교실 기기로 정한 기기에서는 "수업 시작" 때 받은 자료를 창을 닫거나 20분 동안 쓰지 않으면 지웁니다.
      도구가 자료를 읽기 전에 실행되어야 해서 맨 앞에 둡니다. (자세한 동작은 shared/vault.js) */
@@ -20,7 +47,8 @@ var TT = (function(){
     var dev = null; try{ dev = localStorage.getItem("ttv_device"); }catch(e){}
     if(dev !== "classroom") return null;
     try{ var sv = JSON.parse(localStorage.getItem("ttv_server") || "null"), bd = JSON.parse(localStorage.getItem("tt_board_v1") || "null") || {};   // v2.80.1 교실 기기: 기기 설정 때 넣은 업무판 주소로 이번 주 업무판·교과서 받기도 (예전엔 '업무판 미연결')
-      if(sv && sv.url && sv.pw && (!bd.url || !bd.pw)){ bd.url = sv.url; bd.pw = sv.pw; delete bd.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); } }catch(e){}
+      if(sv && sv.url && sv.pw && (!bd.url || !bd.pw)){ bd.url = sv.url; bd.pw = sv.pw; delete bd.hidden; localStorage.setItem("tt_board_v1", JSON.stringify(bd)); }
+      roomKey(sv, bd); }catch(e){}
     var ses = null; try{ ses = JSON.parse(sessionStorage.getItem("ttv_session")); }catch(e){}
     if(ses && ses.k && Date.now() - (ses.last || 0) < 20 * 60 * 1000 && !(ses.until && Date.now() > ses.until)){   // v2.10.0: 교시가 끝나도(until) 잠김
       ses.last = Date.now(); try{ sessionStorage.setItem("ttv_session", JSON.stringify(ses)); }catch(e){}
@@ -60,6 +88,11 @@ var TT = (function(){
       return out.sort();
     }
   };
+  /* v2.193 자리표(snseat_v1, tt_ 밖)를 백업·동기화에 함께: 자리 배치 화면이 tt_seat_v1 {t, v}에 사본을 남기고,
+     다른 기기·백업에서 더 새 사본이 오면 여기서 되살림 (번호·역할만 — 이름 없음) */
+  try{ var seatM = store.get("tt_seat_v1", null), seatAt = +(store.raw("snseat_at") || 0);
+    if(seatM && seatM.v && typeof seatM.v === "object" && +seatM.t > seatAt){ localStorage.setItem("snseat_v1", JSON.stringify(seatM.v)); localStorage.setItem("snseat_at", String(+seatM.t)); }
+    else if(!seatM && store.raw("snseat_v1")){ var seatT = Date.now(); store.set("tt_seat_v1", {t: seatT, v: JSON.parse(store.raw("snseat_v1"))}); localStorage.setItem("snseat_at", String(seatT)); } }catch(e){}   // 처음 한 번: 이미 있던 자리표도 사본 만들기
 
   /* ================= 명렬표 자료 (공개본에서 검증된 코드 그대로) ================= */
   var KEY = "tt_roster_v1";
@@ -169,6 +202,17 @@ var TT = (function(){
     var s = m[1].toUpperCase(), n = 0;
     for(var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
     return n - 1;
+  }
+  /* zip 안의 모든 파일을 [{name, data:Uint8Array}] 로 (폴더 줄은 뺌) — 엑셀 양식에 칸만 채워 다시 묶을 때 */
+  async function unzipAll(buf){
+    var files = zipIndex(buf), u8 = new Uint8Array(buf), out = [];
+    var names = Object.keys(files).sort(function(a, b){ return files[a].start - files[b].start; });
+    for(var i = 0; i < names.length; i++){
+      var n = names[i], f = files[n]; if(/\/$/.test(n)) continue;
+      var raw = u8.subarray(f.start, f.start + f.csize);
+      out.push({name: n, data: f.method === 0 ? raw.slice() : await inflateRaw(raw)});
+    }
+    return out;
   }
   async function readXlsx(buf, onlyFirst){
     var files = zipIndex(buf), u8 = new Uint8Array(buf);
@@ -299,6 +343,19 @@ var TT = (function(){
     var d = el("dialog"), f = el("form");
     d.appendChild(f); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
+    /* 휴대폰에서 화면을 손가락으로 확대한 상태면 창이 '보이는 화면'이 아닌 원래 화면 기준으로 떠서 한쪽으로 밀려 잘림 → 보이는 화면 한가운데로 다시 맞춤 */
+    var vv = window.visualViewport, sm = d.showModal;
+    function fit(){
+      if(!vv || !d.isConnected) return;
+      /* v2.195.4 화면이 확대되지 않았어도, 페이지 안 무언가가 옆으로 넓어 '틀 화면'이 보이는 화면보다 넓으면 창이 오른쪽으로 밀려 잘림 → 그때도 보이는 화면에 맞춤 */
+      var wide = (window.innerWidth || 0) > vv.width + 2 || vv.offsetLeft > 1;
+      if(vv.scale < 1.02 && !wide){ d.style.cssText = ""; return; }
+      var w = Math.min(520, vv.width * 0.92); d.style.cssText = "position:fixed;margin:0;width:" + w + "px;max-height:" + (vv.height * 0.9) + "px;overflow:auto;transform-origin:0 0";
+      var h = d.offsetHeight;
+      d.style.left = (vv.offsetLeft + (vv.width - w) / 2) + "px"; d.style.top = (vv.offsetTop + Math.max(0, (vv.height - h) / 2)) + "px";
+      d.style.fontSize = vv.scale > 1.02 ? (1 / vv.scale) * 100 + "%" : "";
+    }
+    d.showModal = function(){ sm.call(d); if(vv){ vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); d.addEventListener("close", function(){ vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }, {once: true}); fit(); } };
     return {d: d, f: f};
   }
   function actions(f, okLabel, onCancel){
@@ -323,11 +380,12 @@ var TT = (function(){
       }
       t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, ms || 8000);
     },
-    confirm: function(title, msg, okLabel, cb){
-      var x = dialog();
+    confirm: function(title, msg, okLabel, cb, onNo){
+      var x = dialog(), ok = false;
       x.f.appendChild(el("h2", "", title)); x.f.appendChild(el("p", "", msg));
       actions(x.f, okLabel, function(){ x.d.close(); });
-      x.f.addEventListener("submit", function(e){ e.preventDefault(); x.d.close(); if(cb) cb(); });
+      x.f.addEventListener("submit", function(e){ e.preventDefault(); ok = true; x.d.close(); if(cb) cb(); });
+      if(onNo) x.d.addEventListener("close", function(){ if(!ok) onNo(); });
       x.d.showModal();
     },
     prompt: function(title, init, placeholder, cb, onClose){
@@ -571,16 +629,21 @@ var TT = (function(){
     })();
     /* v2.8.1 새 버전 알림: version.json 의 번호가 지금과 다르면 "새로고침" 단추 (처음 열 때 + 30분마다, 다른 화면 안에서는 안 함) */
     if(window.top === window){
+      var verTouched = false; ["pointerdown", "keydown"].forEach(function(ev){ document.addEventListener(ev, function(){ verTouched = true; }, true); });
       var verNum = function(v){ return String(v || "").split(".").map(function(x){ return ("000" + (parseInt(x, 10) || 0)).slice(-3); }).join("."); }, verTold = "";
       var verCheck = function(){
         if(navigator.onLine === false) return;
         fetch(BASE + "version.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
           if(!j || !j.v || verNum(j.v) <= verNum(VERSION) || verTold === j.v) return; verTold = j.v;
           var go = function(){ try{ navigator.serviceWorker && navigator.serviceWorker.getRegistration && navigator.serviceWorker.getRegistration().then(function(g){ if(g) g.update(); }); }catch(e){} setTimeout(function(){ location.reload(); }, 300); };
+          var idle = !verTouched && !document.querySelector("dialog[open]") && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)), last = 0;
+          try{ last = +sessionStorage.getItem("tt_autoreload") || 0; }catch(e){}
+          if(idle && Date.now() - last > 120000){ try{ sessionStorage.setItem("tt_autoreload", String(Date.now())); }catch(e){} go(); return; }   /* v2.203.3 앞서 저장해 둔 옛 화면으로 열렸으면 아무것도 안 만진 동안 바로 새 화면으로 (무한 반복 막기 2분) */
           setTimeout(function(){ ui.toast("🦉 쌤 노트 새 버전(" + j.v + ")이 나왔어요" + (j.note ? " · " + j.note : ""), go, "새로고침", 60000); }, 2500);
         }).catch(function(){});
       };
-      window.addEventListener("load", function(){ setTimeout(verCheck, 4000); setInterval(verCheck, 30 * 60 * 1000); });
+      window.addEventListener("load", function(){ setTimeout(verCheck, 2000); setInterval(verCheck, 30 * 60 * 1000); });
+      window.addEventListener("online", function(){ setTimeout(verCheck, 800); });   /* v2.203.3 와이파이가 늦게 붙어도 연결되는 순간 확인 */
     }
   }
   if(!canStore){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ui.warnStore); else ui.warnStore(); }
@@ -662,7 +725,7 @@ var TT = (function(){
     /* 개편 2단계: 메뉴(TT_MENUS) → 묶음 → 도구. 지금 메뉴는 펼쳐 모든 도구를, 다른 메뉴는 아이콘 하나(누르면 그 메뉴 첫 도구)로. all=true면 모두 펼침(좁은 화면 목록)
        '교과만' 선생님(학교·선생님 설정)에게는 우리 반 메뉴를 숨깁니다(지금 보고 있는 도구는 그대로 둠). */
     function items(all){
-      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here;
+      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here === "short" && /[?&]tab=(vote|assign)\b/.test(location.search) ? "vote" : here === "submit" && /[?&]as=hw\b/.test(location.search) ? "hw" : here;
       var me = TT_TOOLS.filter(function(t){ return t.id === hereId; })[0], curMenu = me ? me.menu : null;
       function ok(t){ return t.ready && t.href && !(classroom && !t.room) && !(t.id !== hereId && typeof ttPcOnly === "function" && ttPcOnly(t)) && (!t.subject || t.id === hereId || typeof ttPackId !== "function" || (typeof ttPackOnly === "function" && !ttPackOnly()) || t.subject === ttPackId()); }   // 내려받는 프로그램은 첫 화면에서, 교실 기기는 수업용만, 교과 팩은 고른 교과만
       function shown(mid){ return mid === curMenu || typeof ttMenuShown !== "function" || ttMenuShown(mid); }
@@ -699,7 +762,7 @@ var TT = (function(){
       return MAN_A[id] ? "apps/guide/admin.html?p=" + MAN_A[id] : "apps/guide/teacher.html" + (MAN_P[id] ? "?p=" + MAN_P[id] : "");
     }
     function railItems(){
-      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here;
+      var hereId = here === "tardy" && /[?&]tab=counsel/.test(location.search) ? "counsel" : here === "short" && /[?&]tab=(vote|assign)\b/.test(location.search) ? "vote" : here === "submit" && /[?&]as=hw\b/.test(location.search) ? "hw" : here;
       var me = TT_TOOLS.filter(function(t){ return t.id === hereId; })[0], curMenu = me ? me.menu : null;
       function ok(t){ return t.ready && t.href && !(classroom && !t.room) && !(t.id !== hereId && typeof ttPcOnly === "function" && ttPcOnly(t)) && (!t.subject || t.id === hereId || typeof ttPackId !== "function" || (typeof ttPackOnly === "function" && !ttPackOnly()) || t.subject === ttPackId()); }
       function shown(mid){ return mid === curMenu || typeof ttMenuShown !== "function" || ttMenuShown(mid); }
@@ -931,13 +994,16 @@ var TT = (function(){
       J.records.forEach(function(r){
         var jid = "j" + r.cls + "-" + r.id + "-" + r.ts; live[jid] = 1;
         if(have[jid] || skip[jid]) return;
-        var tags = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) < 0; }), inn = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) >= 0; });
+        var CHGTAG = "🌱 전보다 나아짐", chg = (r.tags || []).indexOf(CHGTAG) >= 0;
+        var tags = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) < 0 && t !== CHGTAG; }), inn = (r.tags || []).filter(function(t){ return INTERNAL.indexOf(t) >= 0; });
         var memo = inn.length ? "" : r.text || "";
         if(!tags.length && !memo) return;
         var g = Math.floor(r.cls / 100), c = r.cls % 100, cc = cl.filter(function(x){ return +x.grade === g && +x.cls === c; })[0];
         var st = cc ? cc.students.filter(function(x){ return +x.no === +r.no; })[0] : null;
         var text = (r.les ? "[" + r.les + "] " : "") + tags.join(", ") + (memo ? (tags.length ? " — " : "") + memo : "") + (r.star ? " ⭐" : "");
-        d.recs.push({id: uid(), jid: jid, k: g + "-" + c + "-" + r.no, n: st ? st.name : "", date: r.date, area: "subj", src: "수업 기록장", text: text.slice(0, 1000), at: r.ts || Date.now()});
+        var nr = {id: uid(), jid: jid, k: g + "-" + c + "-" + r.no, n: st ? st.name : "", date: r.date, area: "subj", src: "수업 기록장", text: text.slice(0, 1000), at: r.ts || Date.now()};
+        if(chg && !inn.length) nr.chg = 1;
+        d.recs.push(nr);
         changed = true;
       });
       var before = d.recs.length;
@@ -962,6 +1028,7 @@ var TT = (function(){
         var d = load(), r = {id: uid(), k: o.k, n: o.n || "", date: o.date || ymd(), area: o.area || "etc", src: o.src || "", text: String(o.text || "").trim().slice(0, 1000), at: Date.now()};
         if(o.sc) r.sc = String(o.sc);
         if(o.kw && o.kw.length) r.kw = o.kw.slice(0, 12);
+        if(o.chg) r.chg = 1;   // 🌱 전보다 나아짐 표시
         if(o.recall) r.recall = 1;   // 🔎 관찰 떠올리기 (날짜 = 입력일)
         if(!r.k || !r.text) return null;
         d.recs.push(r); save(d); return r;
@@ -979,11 +1046,12 @@ var TT = (function(){
         if(!c || !c.students || !c.students.length) return null;
         var days = Math.round((new Date(u.d + "T00:00:00") - new Date(ymd() + "T00:00:00")) / 864e5); if(days < -3) return null;
         var area = u.area || "beh", need = D.few || 2, n = {};
-        load().recs.forEach(function(r){ if(r.area === area && r.src !== "지도·상담" && !r.plain) n[r.k] = (n[r.k] || 0) + 1; });
-        var few = 0, left = 0;
-        c.students.forEach(function(s){ var k = key(c, s), e = ((D.drafts || {})[k] || {})[area] || {}; if((n[k] || 0) < need) few++; if(!(e.ok && e.t) && !(D.skip || {})[k + "|" + area]) left++; });
+        load().recs.forEach(function(r){ if(r.area === area && r.src !== "지도·상담" && !r.plain && !(r.self && !r.chk)) n[r.k] = (n[r.k] || 0) + 1; });
+        var few = 0, left = 0, nx = 0, NR = (store.get("tt_recneis_v1", null) || {}).m || {};   // nx = 확정했지만 나이스에서 확인(✓)되지 않은 글
+        c.students.forEach(function(s){ var k = key(c, s), e = ((D.drafts || {})[k] || {})[area] || {}; if((n[k] || 0) < need) few++; if(!(e.ok && e.t) && !(D.skip || {})[k + "|" + area]) left++;
+          if(e.ok && e.t){ var g = String(e.t).replace(/\s+/g, ""), h = 2166136261; for(var q = 0; q < g.length; q++){ h ^= g.charCodeAt(q); h = Math.imul(h, 16777619) >>> 0; } var r = NR[k + "|" + area]; if(!(r && r.s === h.toString(36) + "." + g.length)) nx++; } });
         var p = u.d.split("-");
-        return {cls: c, area: area, days: days, few: few, left: left, total: c.students.length, date: (+p[1]) + "월 " + (+p[2]) + "일", dday: days > 0 ? "D-" + days : days ? "마감 지남" : "D-day"};
+        return {cls: c, area: area, days: days, few: few, left: left, nx: nx, total: c.students.length, date: (+p[1]) + "월 " + (+p[2]) + "일", dday: days > 0 ? "D-" + days : days ? "마감 지남" : "D-day"};
       },
       /* 화면(빠른 기록·학생 카드)은 shared/notes.js 가 채웁니다. */
       quick: function(o){ withUI(function(){ TT.notesUI.quick(o || {}); }); },
@@ -992,7 +1060,9 @@ var TT = (function(){
   })();
   function withUI(fn){
     if(TT.notesUI) return fn();
-    var s = document.createElement("script"); s.src = BASE + "shared/notes.js"; s.onload = fn; document.head.appendChild(s);
+    var go = function(){ var s = document.createElement("script"); s.src = BASE + "shared/notes.js"; s.onload = fn; document.head.appendChild(s); };
+    if(window.TTKW) return go();
+    var k = document.createElement("script"); k.src = BASE + "shared/kwbank.js"; k.onload = go; k.onerror = go; document.head.appendChild(k);   // 낱말 목록 먼저
   }
 
   /* ---------- 학생 사진 (명렬표에서만 보임) ----------
@@ -1255,5 +1325,5 @@ var TT = (function(){
     name: function(i){ return (i + 1) + "모둠"; },
     color: function(i){ return ["#2f6fb5", "#c98108", "#c4553f", "#2e7d4f", "#7a4fb5", "#0f7f8c", "#a23b72", "#5a6b1f", "#8a5a2b", "#3b4652"][i % 10]; }
   };
-  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, groups: groups, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip}, util: util, ui: ui, backup: backup };
+  return { VERSION: VERSION, BASE: BASE, classroom: classroom, store: store, groups: groups, cal: cal, roster: roster, timetable: timetable, school: school, staff: staff, font: font, look: look, notes: notes, photos: photos, file: {toRows: fileToRows, readXlsx: readXlsx, userErr: userErr, zip: makeZip, unzip: unzipAll}, util: util, ui: ui, backup: backup };
 })();

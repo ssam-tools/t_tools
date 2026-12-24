@@ -113,7 +113,7 @@ var TTFollow = (function(){
         var nx = md(ymd(c.nextSchool(c.now))), what = d.it.title || "제출물", me = sign();
         return {title: what + " 미제출 학부모 문자 " + d.miss.length + "명", links: [{href: "apps/submit/", label: TL("submit", "📦 제출물 체크")}, {href: "apps/parent/", label: TL("parent", "✉️ 학부모 문자")}],
           text: d.miss.map(function(s){
-            return "■ " + s.no + "번 " + s.name + "\n안녕하세요. " + me + "입니다.\n" + s.name + " 학생이 아직 " + what + "을(를) 내지 않았습니다(마감 " + md(d.it.due) + "). " + nx + "까지 준비해 보내 주시면 감사하겠습니다.";
+            return "■ " + s.no + "번 " + s.name + "\n안녕하세요. " + me + "입니다.\n" + s.name + " 학생이 아직 " + (window.ttJosa ? ttJosa(what, "을") : what + "을(를)") + " 내지 않았습니다(마감 " + md(d.it.due) + "). " + nx + "까지 준비해 보내 주시면 감사하겠습니다.";
           }).join("\n\n")};
       },
       end: ["copy", "done"] },
@@ -219,7 +219,7 @@ var TTFollow = (function(){
     homeStudents().forEach(function(st){
       var no = String(st.no), cur = null;
       Object.keys(G.att).filter(function(d){ var r = G.att[d] && G.att[d][no]; return r && r.t === "A"; }).sort().forEach(function(d){
-        var r = G.att[d][no], k = r.k || "un";
+        var r = G.att[d][no], k = r.k === "no" ? "un" : r.k || "un";
         var nk = k === "ok" || k === "early" ? k : "sick";             // 출결·결석계(kindOf)와 같은 묶음 기준 → 같은 신고서 열쇠
         if(cur && cur.nk === nk && nk !== "early" && nextSchool(cur.end) === d){ cur.end = d; if(r.r && cur.reasons.indexOf(r.r) < 0) cur.reasons.push(r.r); }
         else { cur = {s: st, kind: k, nk: nk, start: d, end: d, reasons: r.r ? [r.r] : []}; out.push(cur); }
