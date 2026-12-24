@@ -29,3 +29,6 @@ html[data-stu="mstudy"] .tab.on{background:var(--stu-ac);border-color:var(--stu-
 html[data-stu="kread"]{--bg:var(--stu-bg);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line);--ac:var(--stu-ac);--ac2:var(--stu-ac2);
   --ok:var(--stu-ok);--okb:var(--stu-okb);--ng:var(--stu-ng);--ngb:var(--stu-ngb)}
 html[data-stu="kread"] body{font-family:var(--stu-font)}
+
+/* 고1 수학 미리 보기(학생용) */
+html[data-stu="hmath"]{--accent:var(--stu-ac);--accent-soft:var(--stu-ac2);--ok:var(--stu-ok);--ok-soft:var(--stu-okb);--danger:var(--stu-ng);--danger-soft:var(--stu-ngb);--star:var(--stu-star);--card:var(--stu-card);--ink:var(--stu-ink);--sub:var(--stu-sub);--line:var(--stu-line)}
