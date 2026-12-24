@@ -1738,6 +1738,8 @@ window.renderDay=function(){css();const g=LS('grade',3),C=CURR[g],lp=LS('lp',{})
  C.units.forEach(u=>{const done=u.ls.filter(l=>lp[l.id]).length;h+=`<div class="card"><h4 style="margin:0">${u.u} <span class="note">(${done}/${u.ls.length})</span></h4><div class="dbar"><i style="width:${done/u.ls.length*100}%"></i></div><div class="dl">${u.ls.map(l=>{const r=lp[l.id];return `<button class="${r?'dn':''}" onclick="startLesson('${l.id}')">${l.id} ${l.t}<small>${r?'최고 '+r.best+'/6 · 수준 '+r.lvl:'아직 안 풀었어요'}</small></button>`}).join('')}</div></div>`});
  h+=errPanel();document.getElementById('v-day').innerHTML=h};
 window.dayGrade=x=>{SV('grade',x);renderDay()};
+/* 주소 ?l=차시번호 로 열면 그 차시 문제가 바로 시작돼요(고1 수학 미리 보기에서 연결) */
+if(findLesson(new URLSearchParams(location.search).get('l')))window.addEventListener('load',()=>goTab('v-day'));
 window.dayCode=()=>{const v=document.getElementById('daycode').value.trim();if(findLesson(v))startLesson(v);else alert&&0,document.getElementById('daycode').placeholder='없는 번호예요'};
 function errPanel(){const e=LS('errs',{});const k=Object.keys(e).sort((a,b)=>e[b]-e[a]).slice(0,5);if(!k.length)return '';return `<div class="card"><h4 style="margin:0 0 4px">내가 자주 하는 실수</h4>${k.map(x=>`<div>· ${esc(x)} <b>${e[x]}회</b></div>`).join('')}<div class="note" style="margin-top:6px">차시를 다시 풀 때 이 실수가 나오는 문제를 더 많이 만나게 됩니다.</div></div>`}
 window.startLesson=function(id){css();sess=buildSession(id);nav('prac','v-day');showQ()};
