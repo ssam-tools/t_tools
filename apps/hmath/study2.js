@@ -1,7 +1,7 @@
 /* 📐 고1 수학 미리 보기 자료 — 공통수학1 Ⅰ. 다항식 (항등식과 나머지정리 · 인수분해). 칸 설명은 study1.js, 적는 법은 study0.js 머리말.
    jidangmath가 Claude와 함께 제작 · 개인정보를 적지 않습니다. */
 window.HMSTUDY["c1.poly.rem"] = HMT({
-  open: false,
+  open: true,
   hook: "길게 나누지 않고, 수 하나만 넣어서 나머지를 알아내는 방법이 있어요.", hookFig: "remf",
   goal: "항등식의 뜻을 알고 모르는 계수를 찾을 수 있어요. 나머지정리·인수정리·조립제법을 쓸 수 있어요.",
   pre: [
@@ -75,7 +75,7 @@ window.HMSTUDY["c1.poly.rem"] = HMT({
 });
 
 window.HMSTUDY["c1.poly.fac"] = HMT({
-  open: false,
+  open: true,
   hook: "큰 정육면체에서 작은 정육면체를 떼어 내면, 인수분해 공식이 나타나요.", hookFig: "cdiff",
   goal: "세제곱 공식, 치환, 인수정리를 골라 써서 삼차식·사차식을 곱으로 나타낼 수 있어요.",
   pre: [

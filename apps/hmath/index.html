@@ -22,7 +22,7 @@
   · 자료: apps/hmath/data.js (2022 개정 공통수학1·2, 7단원 소단원 17개)
   · 소단원 한 화면: 🔗 중학교에서(개념지도 ../concept/?u=코드) · 📈 무엇이 달라지나 · 📌 핵심 · 💬 학생 질문+30초 설명 · 🧑‍🏫 중3에게 답할 때 · ✏️ 대표 유형 · ⚠️ 실수 · 🎯 학평 연결
   · 🖥️ 크게 보기(전자칠판) · 🔎 찾기 · ✔ 검토 표시 · 📝 내 메모(학생이 물어본 것) — 저장 "tt_hmath_v1"(이 기기에만)
-  · 나중에 학생용 시즌 2(고1 입학 후)를 같은 자료로 엽니다. PLAN: 고1 수학 노트 견본 검토 후 결정
+  · 학생용 화면은 study.html (공통수학1). PLAN_고1수학노트확장.md
   jidangmath가 Claude와 함께 제작
 -->
 <style>
@@ -110,7 +110,8 @@
   <div class="bar">
     <input id="q" type="search" placeholder="🔎 찾기 (예: 나머지, 조립제법)" aria-label="찾기">
     <button class="btn" id="bBig" title="전자칠판용 큰 글씨 (B)">🖥️ 크게 보기</button>
-    <a class="btn" href="study.html?preview=1" title="학생이 보는 공부 화면을 미리 봐요(검토 전 소단원도 보임)">🎓 학생용 미리 보기</a>
+    <a class="btn" id="stuGo" href="study.html?preview=1" title="지금 고른 단원을 학생이 보는 화면으로 열어요">🎓 학생용 화면</a>
+    <a class="btn" id="stuQr" href="../qr/" title="지금 고른 단원으로 바로 들어가는 QR을 크게 띄워요">📱 이 단원 QR</a>
     <a class="btn" href="../concept/">🗺️ 중학 개념지도</a>
   </div>
 </header>
@@ -169,6 +170,10 @@
     var x = item(cur), t = x.t;
     S.last = cur; save();
     if(location.hash.slice(1) !== cur) history.replaceState(null, "", "#" + cur);
+    /* 학생 화면·QR은 지금 고른 단원으로 (공통수학2는 학생 화면이 아직 없어 첫 화면으로) */
+    var stu = /^c1\./.test(cur) ? "#" + cur : "";
+    $("stuGo").href = "study.html?preview=1" + stu;
+    $("stuQr").href = "../qr/?u=" + encodeURIComponent("h1/" + stu) + "&n=" + encodeURIComponent("고1 수학 미리 보기" + (stu ? " · " + t.name : "")) + "&d=" + encodeURIComponent("기본 개념과 기본 문제를 스스로 공부해요");
     $("view").innerHTML =
       '<div class="vtop"><span class="path">' + esc(x.b.name + " › " + x.u.no + ". " + x.u.name) + "</span><h1>" + esc(t.name) + "</h1>" + (S.rv[cur] ? "" : '<span class="tag">선생님 검토 전</span>')
       + '<span class="sp"></span><button class="rv" id="rv" aria-pressed="' + !!S.rv[cur] + '" title="내용을 검토했으면 표시">' + (S.rv[cur] ? "✔ 검토함" : "검토 표시") + "</button></div>"

@@ -19,23 +19,25 @@
 <title>학생 프로그램 · 쌤 노트</title>
 <!--
   학생 프로그램: 학생이 휴대폰으로 스스로 공부하는 쌤 노트 프로그램을 한 화면에 (예전 '개념지도 교사용' + '국어 근육 교사용').
-  공부 Gym(apps/gym) · 지당 노트(apps/jidang) · 중학 개념지도(수학, apps/mstudy) · 국어 근육(apps/kread) — 큰 QR · 주소 복사 · 인쇄용 16개 · 크게 띄우기.
+  공부 Gym(apps/gym) · 지당 노트(apps/jidang) · 중학 개념지도(수학, apps/mstudy) · 고1 수학 미리 보기(apps/hmath/study.html, 짧은 주소 h1/) · 국어 근육(apps/kread) — 큰 QR · 주소 복사 · 인쇄용 16개 · 크게 띄우기.
   QR은 이 기기 안에서 만들고(shared/qr.js) 주소를 밖으로 보내지 않습니다.
 -->
 <style>
-  main.sp2{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:12px!important;min-height:0}
+  main.sp2{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:12px!important;min-height:0}
   .pc{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
   .pc .hd{display:flex;align-items:center;gap:10px}
   .pc .ic{font-size:30px}
-  .pc h2{font-size:22px;font-weight:900;margin:0}
+  .pc h2{font-size:19px;line-height:1.3;font-weight:900;margin:0}
   .pc .sb{font-size:13.5px;color:var(--sub);margin:0}
-  .pc .qr{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-  .pc .qr svg{height:100%;max-height:min(46dvh,30vw);width:auto;aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line);box-sizing:border-box}
+  .pc .qr{flex:none;display:flex;align-items:flex-start;justify-content:center}
+  .pc .qr svg{width:100%;height:auto;max-width:min(260px,30dvh);aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line);box-sizing:border-box}
   .pc .ad{font-size:13px;color:var(--sub);background:var(--bg,#f5f7fb);border-radius:10px;padding:6px 10px;word-break:break-all;text-align:center}
   .pc .bt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-  .pc .bt .btn{font-size:14px}
+  .pc .bt .btn{font-size:14px;white-space:normal;max-width:100%;text-align:center}
   .pc .bt2{border-top:1px dashed var(--line);padding-top:10px}
-  @media (max-width:800px){ main.sp2{grid-template-columns:1fr} body{height:auto;min-height:100dvh;overflow:auto} .pc .qr svg{max-height:60vw} }
+  /* 화면이 좁거나 낮으면 세 칸씩 두 줄, 판 안에서 내려 봄 */
+  @media (max-width:1400px),(max-height:820px){ main.sp2{grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto} .pc{min-height:auto} .pc .qr svg{max-width:150px} }
+  @media (max-width:800px){ main.sp2{grid-template-columns:1fr} body{height:auto;min-height:100dvh;overflow:auto} .pc .qr svg{max-width:60vw} }
 </style>
 </head>
 <body>
@@ -61,6 +63,8 @@
     {id: "j", ic: "📝", n: "지당 노트 · 쌤비 코치", d: "지금 당장, 변화의 시작! · 목표 → 매일 한 줄 → 100일", u: new URL("apps/jidang/", ROOT).href,
      x: [["📊 지당 현황·선물 코드", "../gym/board.html#jd"]]},
     {id: "m", ic: "🗺️", n: "중학 수학 개념지도", d: "개념지도 · 고1 3월 모의고사 유형맵", u: new URL("apps/mstudy/", ROOT).href, x: []},
+    {id: "h", ic: "📐", n: "고1 수학 미리 보기", d: "공통수학1 · 기본 개념과 기본 문제 · 중3부터", u: new URL("h1/", ROOT).href,
+     x: [["🖨️ 단원별 한 장 요약", "../hmath/study.html?preview=1"], ["📖 교사용 노트", "../hmath/"]]},
     {id: "k", ic: "📖", n: "국어 근육", d: "긴 지문 빨리 읽고 이해 확인 · 수능 어휘", u: new URL("apps/kread/", ROOT).href,
      x: [["🖥️ 교실 함께 읽기", "../kread/teach.html?tab=room"], ["📥 결과 모으기", "../kread/teach.html?tab=res"]]},
     {id: "p", ic: "🎮", n: "수학 놀이터", d: "혼자 도전 · 퍼즐 16 + 생각 놀이 4 · 휴대폰용", u: new URL("apps/play/?me=1", ROOT).href,
