@@ -32,6 +32,12 @@
   function rm(R, a, b){ return [[R(a, b), R(a, b)], [R(a, b), R(a, b)]]; }
   function rootsT(a){ return a.map(function(v){ return "x = " + m(v); }).join(" 또는 "); }
 
+  function pt(a, b){ return "(" + m(a) + ", " + m(b) + ")"; }
+  function rt(n){ var a = 1, k; for(k = 2; k * k <= n; k++) while(n % (k * k) === 0){ n /= k * k; a *= k; } return n === 1 ? String(a) : (a > 1 ? a : "") + "√{" + n + "}"; }   /* √n 간단히 */
+  function srt(L){ return L.slice().sort(function(a, b){ return a - b; }); }
+  function St(L){ return L.length ? "{" + srt(L).join(", ") + "}" : "∅"; }
+  function zs(t){ return t.replace(/ [+−] 0(?=\D|$)/g, ""); }                       /* '+ 0' 지우기 */
+
   var G = {
     "c1.poly.op": [
       {n: "전개하기", f: function(R){ var a = nz(R, -4, 4), b = nz(R, -4, 4), c = nz(R, -5, 5), r = mul([1, a], [1, b, c]);
@@ -106,15 +112,87 @@
         return {p: M(A) + M(B) + " 를 계산하세요.", a: M(T), w: [M(mm(B, A)), M(h), M(U), M(V), M([[T[0][0], T[1][0]], [T[0][1], T[1][1]]])], s: ["1행: " + [0, 1].map(function(j){ return A[0].map(function(a, k){ return pr(a) + "×" + pr(B[k][j]); }).join(" + ") + " = " + m(T[0][j]); }).join(", "), "2행: " + [0, 1].map(function(j){ return A[1].map(function(a, k){ return pr(a) + "×" + pr(B[k][j]); }).join(" + ") + " = " + m(T[1][j]); }).join(", ")], z: ME(A) + "*" + ME(B)}; }},
       {n: "행렬의 거듭제곱", f: function(R){ var A = [[nz(R, -2, 3), nz(R, -3, 3)], [R(-1, 2), nz(R, -2, 3)]], T = mm(A, A), h = A.map(function(r){ return r.map(function(v){ return v * v; }); }), d = A.map(function(r){ return r.map(function(v){ return 2 * v; }); }), U = T.map(function(r){ return r.slice(); }), V = T.map(function(r){ return r.slice(); }); U[0][0] += 1; V[1][1] -= 1;
         return {p: "A = " + M(A) + " 일 때, A^2 을 구하세요.", a: M(T), w: [M(h), M(d), M(U), M(V)], s: ["각 성분을 제곱하는 것이 아니라 A를 두 번 곱해요", M(A) + M(A) + " = " + M(T)], z: ME(A) + "**2"}; }}
+    ],
+    /* ── 공통수학2 ── */
+    "c2.geo.pt": [
+      {n: "두 점 사이의 거리", f: function(R){ var a = R(-5, 5), b = R(-5, 5), u = nz(R, -6, 6), v = nz(R, -6, 6), n = u * u + v * v, U = Math.abs(u), V = Math.abs(v);
+        return {p: "두 점 A" + pt(a, b) + ", B" + pt(a + u, b + v) + " 사이의 거리를 구하세요.", a: rt(n), w: [String(U + V), rt(n + 3), rt(4 * n), String(n)], s: ["가로 차이 " + U + ", 세로 차이 " + V, "√{" + U + "^2 + " + V + "^2} = √{" + n + "}" + (rt(n) === "√{" + n + "}" ? "" : " = " + rt(n))], z: "dist((" + a + "," + b + "),(" + (a + u) + "," + (b + v) + "))"}; }},
+      {n: "내분점", f: function(R){ var m_ = R(1, 3), n = R(1, 3), a = R(-5, 4), b = R(-5, 4), u = nz(R, -2, 2), v = nz(R, -2, 2), k = m_ + n, c = a + k * u, d = b + k * v; if(m_ === n){ n = m_ + 1; k = m_ + n; c = a + k * u; d = b + k * v; }
+        return {p: "두 점 A" + pt(a, b) + ", B" + pt(c, d) + " 에 대하여 선분 AB를 " + m_ + " : " + ro(n) + " 내분하는 점의 좌표를 구하세요.", a: pt(a + m_ * u, b + m_ * v), w: [pt(a + n * u, b + n * v), pt(a + m_ * u, b + n * v), pt(a + (m_ + 1) * u, b + (m_ + 1) * v), pt(a + m_ * u + 1, b + m_ * v)],
+          s: ["A에서 B까지 x는 " + m(k * u) + ", y는 " + m(k * v) + "만큼 가요. 그중 {{" + m_ + "|" + k + "}} 만큼만 가면 돼요", "x = {{" + m_ + " × " + pr(c) + " + " + n + " × " + pr(a) + "|" + k + "}} = " + m(a + m_ * u) + ", y = {{" + m_ + " × " + pr(d) + " + " + n + " × " + pr(b) + "|" + k + "}} = " + m(b + m_ * v)], z: "[inr((" + a + "," + b + "),(" + c + "," + d + ")," + m_ + "," + n + ")]"}; }},
+      {n: "무게중심", f: function(R){ var g = R(-3, 4), h = R(-3, 4), a = R(-5, 5), b = R(-5, 5), c = R(-5, 5), d = R(-5, 5), e = 3 * g - a - c, f = 3 * h - b - d; if(e === a && f === b || e === c && f === d || a === c && b === d || (c - a) * (f - b) === (e - a) * (d - b)){ a = g - 1; b = h - 1; c = g + 2; d = h - 1; e = g - 1; f = h + 2; }
+        return {p: "세 점 A" + pt(a, b) + ", B" + pt(c, d) + ", C" + pt(e, f) + " 를 꼭짓점으로 하는 삼각형 ABC의 무게중심의 좌표를 구하세요.", a: pt(g, h), w: [pt(3 * g, 3 * h), pt(h, g), pt(g + 1, h), pt(g, h - 1), pt(g - 1, h + 1)], s: ["x좌표의 합 " + m(3 * g) + jo(3 * g, "을", "를") + " 3으로 나누면 " + m(g), "y좌표의 합 " + m(3 * h) + jo(3 * h, "을", "를") + " 3으로 나누면 " + m(h)], z: "[(Rational(" + (a + c + e) + ",3),Rational(" + (b + d + f) + ",3))]"}; }}
+    ],
+    "c2.geo.line": [
+      {n: "두 점을 지나는 직선", f: function(R){ var k = nz(R, -4, 4), a = R(-3, 3), b = R(-5, 5), u = R(1, 4), c = b - k * a, y = function(p, q){ return "y = " + P([p, q]); };
+        return {p: "두 점 " + pt(a, b) + ", " + pt(a + u, b + k * u) + " 를 지나는 직선의 방정식을 구하세요.", a: y(k, c), w: [y(-k, c), y(k, -c), y(k, c + 1), y(k, b), y(k + 1 || 5, c)], s: ["기울기 = {{" + m(b + k * u) + " − " + pr(b) + "|" + m(a + u) + " − " + pr(a) + "}} = " + m(k), "y " + sg(-b) + " = " + m(k) + "(x " + sg(-a) + ") → " + y(k, c)].map(zs), z: "thru((" + a + "," + b + "),Rational(" + k * u + "," + u + "))"}; }},
+      {n: "수직인 직선", f: function(R){ var k = nz(R, -4, 4), t = nz(R, -2, 2), px = k * t, py = R(-4, 4), c = R(-5, 5), b = py + t;   /* 기울기 −1/k */
+        function y(n, d, q){ return "y = " + (n * d < 0 ? "−" : "") + (Math.abs(d) === 1 ? (Math.abs(n) === 1 ? "" : Math.abs(n)) : "{{" + Math.abs(n) + "|" + Math.abs(d) + "}}") + "x" + (q ? " " + sg(q) : ""); }
+        return {p: "점 " + pt(px, py) + " 를 지나고 직선 y = " + P([k, c]) + " 에 수직인 직선의 방정식을 구하세요.", a: y(-1, k, b), w: [y(1, k, py - t), y(k, 1, py - k * px), y(-k, 1, py + k * px), y(-1, k, b + 1), y(-1, k, b - 1)], s: ["수직이면 기울기의 곱이 −1 → 새 기울기는 " + (Math.abs(k) === 1 ? m(-k) : (k > 0 ? "−" : "") + "{{1|" + Math.abs(k) + "}}"), "x = " + m(px) + " 일 때 y = " + m(py) + " 가 되게 y절편을 맞추면 " + m(b)], z: "thru((" + px + "," + py + "),Rational(-1," + k + "))"}; }},
+      {n: "점과 직선 사이의 거리", f: function(R){ var T = [[3, 4], [4, 3], [3, -4], [4, -3], [5, 12], [12, -5]][R(0, 5)], h = Math.sqrt(T[0] * T[0] + T[1] * T[1]), a = nz(R, -4, 4), b = nz(R, -4, 4), d = R(1, 5), s = R(0, 1) ? 1 : -1, v = T[0] * a + T[1] * b, c = s * h * d - v;
+        var e = T[0] + "x " + sg(T[1]) + "y" + (c ? " " + sg(c) : "");
+        return {p: "점 " + pt(a, b) + " 와 직선 " + e + " = 0 사이의 거리를 구하세요.", a: String(d), w: [String(h * d), "{{" + h * d + "|" + (Math.abs(T[0]) + Math.abs(T[1])) + "}}", String(d + 1), String(d + 2)], s: ["점의 좌표를 넣으면 |" + m(T[0] * a) + " " + sg(T[1] * b) + (c ? " " + sg(c) : "") + "| = " + h * d, "√{" + T[0] + "^2 + " + pr(T[1]) + "^2} = " + h + " 으로 나누면 " + d], z: "pl((" + a + "," + b + ")," + T[0] + "*x+(" + T[1] + ")*y+(" + c + "))"}; }}
+    ],
+    "c2.geo.circ": [
+      {n: "중심과 반지름", f: function(R){ var a = nz(R, -5, 5), b = nz(R, -5, 5), r = R(2, 6), c = a * a + b * b - r * r; function t(u, v, w){ return "중심 " + pt(u, v) + ", 반지름 " + w; }
+        return {p: "원 x^2 + y^2 " + sg(-2 * a) + "x " + sg(-2 * b) + "y" + (c ? " " + sg(c) : "") + " = 0 의 중심과 반지름을 구하세요.", a: t(a, b, r), w: [t(-a, -b, r), t(a, b, r * r), t(2 * a, 2 * b, r), t(-a, b, r)], s: ["(" + xa(-a) + ")^2 + (y " + sg(-b) + ")^2 꼴로 묶어요", "오른쪽은 " + a * a + " + " + b * b + " " + sg(-c) + " = " + r * r + " = " + r + "^2"].map(zs), z: "circ(x**2+y**2+(" + -2 * a + ")*x+(" + -2 * b + ")*y+(" + c + "))", o: 1}; }},
+      {n: "원 위의 점에서 그은 접선", f: function(R){ var T = [[3, 4], [1, 2], [2, 3], [1, 3], [1, 4], [2, 5], [3, 5]][R(0, 6)], w = R(0, 1), a = T[w] * (R(0, 1) ? 1 : -1), b = T[1 - w] * (R(0, 1) ? 1 : -1), n = a * a + b * b;
+        function L(u, v, k){ var q = Math.abs(v); return (u < 0 ? "−" : "") + (Math.abs(u) === 1 ? "" : Math.abs(u)) + "x " + (v < 0 ? "− " : "+ ") + (q === 1 ? "" : q) + "y = " + k; }
+        return {p: "원 x^2 + y^2 = " + n + " 위의 점 " + pt(a, b) + " 에서의 접선의 방정식을 구하세요.", a: L(a, b, n), w: [L(b, a, n), L(a, -b, n), L(b, -a, n), L(a, b, n + 5)], s: ["x^2, y^2 에서 하나씩만 좌표로 바꿔요", "a = " + m(a) + ", b = " + m(b) + " → ax + by = " + n], z: "tan(x**2+y**2-" + n + ",(" + a + "," + b + "))"}; }},
+      {n: "직선이 원에 접할 조건", f: function(R){ var r = R(1, 5), T = [[3, 4], [4, 3], [3, -4], [4, -3]][R(0, 3)], A = 5 * r; function t(u){ return "k = " + m(-u) + " 또는 k = " + u; }
+        return {p: "원 x^2 + y^2 = " + r * r + jo(r * r, " 과", " 와") + " 직선 " + T[0] + "x " + sg(T[1]) + "y = k 가 접할 때, k의 값을 모두 구하세요.", a: t(A), w: [t(r), t(5 * r * r), t(7 * r), t(A + 5)], s: ["중심에서 직선까지의 거리는 |k| ÷ 5 이고, 이것이 반지름 " + r + jo(r, "과", "와") + " 같아야 해요", "|k| = " + A], z: "solve(pl((0,0)," + T[0] + "*x+(" + T[1] + ")*y-k)**2-" + r * r + ",k)"}; }}
+    ],
+    "c2.geo.mv": [
+      {n: "점의 이동", f: function(R){ var a = nz(R, -6, 6), b = nz(R, -6, 6), u = nz(R, -5, 5), v = nz(R, -5, 5), c = a + u, d = b + v;
+        return {p: "점 " + pt(a, b) + " 를 x축의 방향으로 " + m(u) + "만큼, y축의 방향으로 " + m(v) + "만큼 평행이동한 점의 좌표를 구하세요.", a: pt(c, d), w: [pt(a - u, b - v), pt(c, b - v), pt(a - u, d), pt(a + v, b + u)], s: ["점은 그대로 더해요", "(" + m(a) + " " + sg(u) + ", " + m(b) + " " + sg(v) + ") = " + pt(c, d)], z: "[(" + a + "+(" + u + ")," + b + "+(" + v + "))]"}; }},
+      {n: "원의 평행이동", f: function(R){ var a = R(-3, 3), b = R(-3, 3), u = nz(R, -5, 5), v = nz(R, -5, 5), r = R(1, 5), n = r * r; function sx(t, z){ return t ? "(" + z + " " + sg(-t) + ")^2" : z + "^2"; } function C(p, q){ return sx(p, "x") + " + " + sx(q, "y") + " = " + n; }
+        return {p: "원 " + C(a, b) + jo(n, " 을", " 를") + " x축의 방향으로 " + m(u) + "만큼, y축의 방향으로 " + m(v) + "만큼 평행이동한 원의 방정식을 구하세요.", a: C(a + u, b + v), w: [C(a - u, b - v), C(a + u, b - v), C(a - u, b + v), C(a + u + 1, b + v)], s: ["중심 " + pt(a, b) + " 가 " + pt(a + u, b + v) + " 로 옮겨 가요", "반지름은 그대로예요"], z: "mv((x-(" + a + "))**2+(y-(" + b + "))**2-" + n + "," + u + "," + v + ")"}; }},
+      {n: "직선의 대칭이동", f: function(R){ var k = nz(R, -5, 5), c = nz(R, -6, 6), w = R(0, 2), y = function(p, q){ return "y = " + P([p, q]); }, A = [y(-k, -c), y(-k, c), y(k, -c)], N = ["x축", "y축", "원점"], h = ["y 대신 −y", "x 대신 −x", "x 대신 −x, y 대신 −y"], z = ["x:x,y:-y", "x:-x,y:y", "x:-x,y:-y"];
+        return {p: "직선 " + y(k, c) + jo(c, " 을", " 를") + " " + N[w] + "에 대하여 대칭이동한 직선의 방정식을 구하세요.", a: A[w], w: A.filter(function(v, i){ return i !== w; }).concat([y(k, c)]), s: [h[w] + "를 넣어요", "y에 대하여 정리하면 " + A[w]], z: "solve((y-(" + k + "*x+(" + c + "))).subs({" + z[w] + "},simultaneous=True),y)[0]"}; }}
+    ],
+    "c2.set.st": [
+      {n: "부분집합의 개수", f: function(R){ var n = R(3, 6), s = R(1, 4), d = R(1, 3), L = [], i, c = R(0, 1), e; for(i = 0; i < n; i++) L.push(s + i * d); e = L[R(0, n - 1)]; var A = Math.pow(2, c ? n - 1 : n);
+        return {p: "집합 " + St(L) + " 의 부분집합" + (c ? " 가운데 " + e + jo(e, "을", "를") + " 반드시 원소로 가지는 것의" : "의") + " 개수를 구하세요.", a: A + "개", w: [2 * A, A / 2, 2 * n, A - 1, n * n].map(function(v){ return v + "개"; }), s: c ? [e + jo(e, "은", "는") + " 이미 정해졌으니 나머지 " + (n - 1) + "개만 고르면 돼요", "2^" + (n - 1) + " = " + A] : ["원소마다 넣는다·안 넣는다 2가지", "2^" + n + " = " + A], z: "len([t for t in pset([" + L + "])" + (c ? " if " + e + " in t" : "") + "])"}; }},
+      {n: "집합의 연산", f: function(R){ var c = [], a = [], b = [], n, i; for(n = 1; n <= 9; n++){ i = R(0, 3); if(i) [c, a, b][i - 1].push(n); } [c, a, b].forEach(function(L, j){ if(!L.length) L.push(10 + j); }); var A = c.concat(a), B = c.concat(b), o = R(0, 3), V = [c, A.concat(b), a, b].map(St), N = ["A ∩ B", "A ∪ B", "A − B", "B − A"];
+        return {p: "A = " + St(A) + ", B = " + St(B) + " 일 때, " + N[o] + " 를 구하세요.", a: V[o], w: V.filter(function(v, i){ return i !== o; }), s: ["양쪽에 다 있는 수는 " + srt(c).join(", "), ["그 수만 모으면 돼요", "모두 모으고 겹치는 수는 한 번만 써요", "A에서 그 수를 빼요", "B에서 그 수를 빼요"][o]], z: "FiniteSet(*(set([" + (o === 3 ? B : A) + "])" + "&|--".charAt(o) + "set([" + (o === 3 ? A : B) + "])))"}; }},
+      {n: "합집합의 원소의 개수", f: function(R){ var c = R(2, 6), a = c + R(3, 12), b = c + R(3, 12), u = a + b - c, w = R(0, 1), A = w ? c : u; if(a === b) b++, u++, A = w ? c : u;
+        return {p: "n(A) = " + a + ", n(B) = " + b + ", n(A " + (w ? "∪" : "∩") + " B) = " + (w ? u : c) + " 일 때, n(A " + (w ? "∩" : "∪") + " B) 의 값을 구하세요.", a: String(A), w: w ? [String(a + b), String(u - a), String(u - b), String(c + 1), String(c + 2)] : [String(a + b), String(a + b + c), String(a + b - 2 * c), String(u + 1)], s: ["n(A ∪ B) = n(A) + n(B) − n(A ∩ B)", w ? a + " + " + b + " − " + u + " = " + c : a + " + " + b + " − " + c + " = " + u], z: w ? "solve(" + a + "+" + b + "-x-" + u + ",x)" : "len(set(range(" + a + "))|set(range(" + (a - c) + "," + (a - c + b) + ")))"}; }}
+    ],
+    "c2.set.prop": [
+      {n: "진리집합 구하기", f: function(R){ var N = R(9, 12), k = R(2, 4), t = R(0, 2), d = [6, 8, 10, 12].filter(function(v){ return v <= N; }), g = d[R(0, d.length - 1)], ne = R(0, 1), U = [], i; for(i = 1; i <= N; i++) U.push(i);
+        var e = t === 0 ? "n%" + k + "==0" : t === 1 ? g + "%n==0" : "n>" + (k + 3), q = [function(n){ return n % k === 0; }, function(n){ return g % n === 0; }, function(n){ return n > k + 3; }][t], T = U.filter(q), F = U.filter(function(n){ return !q(n); }), A = ne ? F : T, W = ["x는 " + k + "의 배수이다", "x는 " + g + "의 약수이다", "x > " + (k + 3)][t];
+        return {p: "전체집합이 {1, 2, 3, …, " + N + "} 일 때, 조건 ‘" + W + "’" + (ne ? "의 부정" : "") + "의 진리집합을 구하세요.", a: St(A), w: [St(ne ? T : F), St(A.slice(1)), St(A.slice(0, -1)), St(A.slice(0, -2))], s: ne ? ["먼저 조건이 참인 수를 찾으면 " + T.join(", "), "부정의 진리집합은 나머지 전부예요"] : ["1부터 " + N + "까지 하나씩 넣어 참이 되는 수를 모아요"], z: "FiniteSet(*[n for n in range(1," + (N + 1) + ") if " + (ne ? "not (" + e + ")" : e) + "])"}; }},
+      {n: "참이 되게 하는 값", f: function(R){ var l = R(-5, 2), h = l + R(2, 6), w = R(0, 1), A = w ? h : l;
+        return {p: "명제 ‘" + m(l) + " ≤ x ≤ " + m(h) + " 이면 " + (w ? "x ≤ a" : "x ≥ a") + " 이다’가 참이 되게 하는 실수 a의 " + (w ? "최솟값" : "최댓값") + "을 구하세요.", a: m(A), w: nums(A, [w ? l : h, w ? h + 1 : l - 1]), s: ["앞 조건의 진리집합이 뒤 조건의 진리집합 안에 쏙 들어가야 해요", "수직선에 그리면 a는 " + (w ? "오른쪽 끝 " + m(h) + " 보다 작아질 수 없어요" : "왼쪽 끝 " + m(l) + " 보다 커질 수 없어요")], z: (w ? "min" : "max") + "(t for t in range(-20,21) if Interval(" + l + "," + h + ").is_subset(" + (w ? "Interval(-oo,t)" : "Interval(t,oo)") + "))"}; }},
+      {n: "산술평균과 기하평균", f: function(R){ var T = [[1, 4], [1, 9], [4, 1], [4, 9], [9, 1], [9, 4], [1, 16], [2, 8], [3, 12], [1, 25], [2, 18], [16, 1]][R(0, 11)], a = T[0], b = T[1], s = Math.sqrt(a * b), A = 2 * s;
+        return {p: "x > 0 일 때, " + (a === 1 ? "" : a) + "x + {{" + b + "|x}} 의 최솟값을 구하세요.", a: String(A), w: [s, a + b, a * b, 2 * A, A + 1, A - 1].map(String), s: ["둘 다 양수이니 (두 수의 합) ≥ 2√{(두 수의 곱)}", "곱은 " + a + " × " + b + " = " + a * b + " → 2 × " + s + " = " + A], z: "[(" + a + "*x+" + b + "/x).subs(x,t) for t in solve(diff(" + a + "*x+" + b + "/x,x),x) if t>0]"}; }}
+    ],
+    "c2.fn.f": [
+      {n: "합성함수의 값", f: function(R){ var a = nz(R, -3, 4), b = nz(R, -5, 5), c = nz(R, -5, 5), k = R(-3, 3), w = R(0, 1), f = function(x){ return a * x + b; }, g = function(x){ return x * x + c; }, i = w ? g(k) : f(k), A = w ? f(i) : g(i), B = w ? g(f(k)) : f(g(k));
+        return {p: "f(x) = " + P([a, b]) + ", g(x) = " + P([1, 0, c]) + " 일 때, " + (w ? "(f ∘ g)" : "(g ∘ f)") + "(" + m(k) + ") 의 값을 구하세요.", a: m(A), w: nums(A, [B, f(k) * g(k), f(k) + g(k)]), s: ["안쪽부터: " + (w ? "g" : "f") + "(" + m(k) + ") = " + m(i), "그 값을 " + (w ? "f" : "g") + "에 넣으면 " + m(A)], z: w ? "(" + a + "*x+(" + b + ")).subs(x,(x**2+(" + c + ")).subs(x," + k + "))" : "(x**2+(" + c + ")).subs(x,(" + a + "*x+(" + b + ")).subs(x," + k + "))"}; }},
+      {n: "합성함수의 식", f: function(R){ var a = nz(R, -4, 4), b = nz(R, -5, 5), c = R(2, 4) * (R(0, 1) ? 1 : -1), d = nz(R, -5, 5); if(a === 1) a = 5; var A = P([a * c, b * c + d]);
+        return {p: "f(x) = " + P([a, b]) + ", g(x) = " + P([c, d]) + " 일 때, (g ∘ f)(x) 를 구하세요.", a: A, w: [P([a * c, a * d + b]), P([a * c, b * d]), P([a + c, b + d]), P([a * c, b * c - d]), P([a * c, b * c + d + 1])], s: ["f(x) = " + P([a, b]) + jo(b, "을", "를") + " g의 x 자리에 통째로 넣어요", m(c) + "(" + P([a, b]) + ") " + sg(d) + " = " + A], z: "expand((" + c + "*x+(" + d + ")).subs(x," + a + "*x+(" + b + ")))"}; }},
+      {n: "역함수 구하기", f: function(R){ var a = R(2, 5) * (R(0, 1) ? 1 : -1), t = nz(R, -4, 4), b = a * t, F = (a < 0 ? "−" : "") + "{{1|" + Math.abs(a) + "}}x"; function i(h, q){ return "f^{−1}(x) = " + h + " " + sg(q); }
+        return {p: "f(x) = " + P([a, b]) + " 의 역함수를 구하세요.", a: i(F, -t), w: [i(F, t), i(F, -b), "f^{−1}(x) = " + P([-a, -b]), i(F, -t + 1 || 7)], s: ["x = " + P([a, b], "y") + " 로 x와 y의 자리를 바꿔요", (a < 0 ? "−" : "") + Math.abs(a) + "y = x " + sg(-b) + " → 양변을 " + ro(a) + " 나눠요"], z: "inv(" + a + "*x+(" + b + "))"}; }}
+    ],
+    "c2.fn.rat": [
+      {n: "점근선 찾기", f: function(R){ var q = two(R, -5, 5), w = R(0, 1), p, r, k = nz(R, -5, 5), c; if(w) q.reverse(); p = q[0]; r = q[1]; c = k - r * p; if(!c){ k++; if(!k) k = 1; c = k - r * p; } var F = R(0, 1) && c; function t(u, v){ return "x = " + m(u) + ", y = " + m(v); }
+        return {p: "y = " + (F ? "{{" + P([r, c]) + "|" + xa(-p) + "}}" : (k < 0 ? "−" : "") + "{{" + Math.abs(k) + "|" + xa(-p) + "}} " + sg(r)) + " 의 그래프의 점근선의 방정식을 구하세요.", a: t(p, r), w: [t(-p, r), t(r, p), t(p, -r), t(-p, -r), t(p, r + 1)], s: ["분모가 0이 되는 x = " + m(p), F ? "x가 아주 커지면 {{" + P([r, 0]) + "|x}} 에 가까워져서 y = " + m(r) : "분수 부분이 0에 가까워지면 y = " + m(r)], z: "[nz((" + r + "*x+(" + c + "))/(x-(" + p + "))),limit((" + r + "*x+(" + c + "))/(x-(" + p + ")),x,oo)]", o: 1}; }},
+      {n: "유리함수의 식 구하기", f: function(R){ var q = two(R, -4, 4), p = q[0], r = q[1], d = nz(R, -3, 3), e = nz(R, -3, 3), k = d * e; function t(K, u, v){ return "y = " + (K < 0 ? "−" : "") + "{{" + Math.abs(K) + "|" + xa(-u) + "}} " + sg(v); }
+        return {p: "점근선이 x = " + m(p) + ", y = " + m(r) + " 이고 점 " + pt(p + d, r + e) + " 를 지나는 유리함수의 식을 구하세요.", a: t(k, p, r), w: [t(k, -p, r), t(-k, p, r), t(k, p, -r), t(k, -p, -r)], s: ["점근선에서 y = {{k|" + xa(-p) + "}} " + sg(r) + jo(r, " 을", " 를") + " 세워요", "점을 넣으면 " + m(e) + " = {{k|" + m(d) + "}} → k = " + m(k)], z: "solve((x-(" + p + "))*(y-(" + r + "))-solve(k/(" + d + ")-(" + e + "),k)[0],y)[0]"}; }},
+      {n: "무리함수의 정의역과 치역", f: function(R){ var q = two(R, -5, 5), w = R(0, 1), a = R(1, 3), p, r; if(R(0, 1)) q.reverse(); p = q[0]; r = q[1]; function t(u, v, s){ return "정의역 x " + (s ? "≤" : "≥") + " " + m(u) + ", 치역 y ≥ " + m(v); }
+        return {p: "y = √{" + (w ? (a === 1 ? "−" : "−" + a) + "x " + sg(a * p) : P([a, -a * p])) + "} " + sg(r) + " 의 정의역과 치역을 구하세요.", a: t(p, r, w), w: [t(p, r, !w), t(-p, r, w), t(r, p, w), t(p, -r, w)], s: ["√ 안이 0 이상이어야 하니 " + (w ? "x ≤ " : "x ≥ ") + m(p), "√ 의 값은 0부터 시작하니 y ≥ " + m(r)], z: "[ineq(" + (w ? -a : a) + "*x+(" + (w ? a * p : -a * p) + ")>=0),Interval(" + r + ",oo)]", o: 1}; }}
     ]
   };
   function rng(seed){ var t = seed >>> 0; return function(){ t = (t + 0x6D2B79F5) >>> 0; var r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+  /* "(2, 3) 를" → "(2, 3) 을": 숫자를 읽을 때의 받침에 맞춤 (^지수는 그대로) */
+  function josa(t){ return t.replace(/(^|[^\^\d])(\d+)(\)?) ([을를이가과와])(?= )/g, function(z, c, n, e, h){ return c + n + e + " " + ("을를".indexOf(h) >= 0 ? jo(n, "을", "를") : "이가".indexOf(h) >= 0 ? jo(n, "이", "가") : jo(n, "과", "와")); }); }
   window.HMGEN = {list: function(k){ return (G[k] || []).map(function(g){ return HMT(g.n); }); }, keys: Object.keys(G),
     make: function(k, i, seed){
       var r = rng(seed), R = function(a, b){ return a + Math.floor(r() * (b - a + 1)); }, g = G[k][i], q = g.f(R), w = [], j, t;
       q.w.forEach(function(v){ var t2 = v.split(" 또는 "); if(v !== q.a && w.indexOf(v) < 0 && t2[0] !== t2[1] && (t2[2] == null || t2[1] !== t2[2])) w.push(v); });
       w = w.slice(0, 3); var ch = w.concat([q.a]);
       for(j = 3; j > 0; j--){ t = R(0, j); var x = ch[j]; ch[j] = ch[t]; ch[t] = x; }
-      return {n: HMT(g.n), p: HMT(q.p), ch: ch.map(function(c){ return HMT(c); }), ok: ch.indexOf(q.a), s: HMT(q.s), z: q.z, o: q.o || 0};
+      return {n: HMT(g.n), p: HMT(josa(q.p)), ch: ch.map(function(c){ return HMT(c); }), ok: ch.indexOf(q.a), s: HMT(q.s.map(josa)), z: q.z, o: q.o || 0};
     }};
 })();
