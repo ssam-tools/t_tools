@@ -19,7 +19,7 @@
 <title>수학 지도 길잡이 · 쌤 노트</title>
 <!--
   📖 수학 지도 길잡이 (교사용) — 상황을 고르면 바로 쓸 말·활동·근거가 한 화면에 나옵니다. PLAN_수학지도길잡이.md
-  · 자료: apps/mguide/data.js (1단계: 🔥 끝까지 풀게 하고 싶어요 8장 · 🤷 수학 왜 해요? 6장)
+  · 자료: apps/mguide/data.js (🔥 끝까지 풀게 하고 싶어요 8장 · 🤷 수학 왜 해요? 6장 · 🌟 심화 주제 12장)
   · 사다리·3-2-1처럼 학생에게 보여 줄 단계(steps)는 🖥️ 칠판에 크게 띄움
   · 저장 "tt_mguide_v1" = 마지막으로 본 카드만(이 기기에만). 학생 정보·상담 내용은 저장하지 않습니다.
   · 이름 겹침 방지: 이 화면의 클래스·id 는 mgd 접두
@@ -57,6 +57,12 @@
   .mgdBox.warn{background:#fff6f3;border-color:#f1cbc0;font-size:13.5px;line-height:1.55;color:#7a2a1e}
   .mgdBox.wide{grid-column:1 / -1}
   .mgdBig{font:inherit;font-size:13.5px;font-weight:800;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer;margin-left:auto}
+  .mgdMeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .mgdMeta span{font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--t-chip,#eceff3)}
+  .mgdMeta span.lv{background:#fff3e0;color:#b85c00}
+  .mgdUse{display:flex;gap:4px;flex-wrap:wrap;padding:2px 2px 6px}
+  .mgdUse button{font:inherit;font-size:12.5px;font-weight:800;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink)}
+  .mgdUse button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .mgdIntro{font-size:14.5px;line-height:1.7}
   /* 칠판에 크게 */
   #mgdBigV{position:fixed;inset:0;z-index:400;background:#fff;display:none;flex-direction:column;padding:2.4vh 4vw;gap:1.6vh}
@@ -120,9 +126,13 @@
     $("mgdChips").innerHTML = G.chips.map(function(c){ return '<button type="button" data-mgd-chip="' + c.id + '" aria-pressed="' + (c.id === chip.id) + '">' + c.icon + " " + esc(c.name) + "</button>"; }).join("");
     $("mgdAsk").textContent = chip.ask;
   }
+  var USES = [["", "전체"], ["영재", "🌟 영재"], ["동아리", "🎪 동아리"], ["자유", "🌱 자유학기"], ["도입", "💡 수업 도입"]];
+  function useLabel(u){ for(var i = 0; i < USES.length; i++) if(USES[i][0] === u) return USES[i][1]; return u; }
+  function shown(c){ return !chip.topic || !S.use || (c.use || []).indexOf(S.use) >= 0; }
   function drawList(){
-    var html = chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>고르는 순서</small></button>' : "";
-    html += chip.cards.map(function(c){ return '<button type="button" data-mgd-card="' + c.id + '" aria-current="' + (c.id === cid) + '"><b>' + esc(c.t) + "</b><small>" + esc(c.sum) + "</small></button>"; }).join("");
+    var html = chip.topic ? '<div class="mgdUse" role="group" aria-label="쓰는 곳">' + USES.map(function(u){ return '<button type="button" data-mgd-use="' + u[0] + '" aria-pressed="' + ((S.use || "") === u[0]) + '">' + u[1] + "</button>"; }).join("") + "</div>" : "";
+    html += chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>' + (chip.topic ? "난이도·설계 틀" : "고르는 순서") + "</small></button>" : "";
+    html += chip.cards.filter(shown).map(function(c){ return '<button type="button" data-mgd-card="' + c.id + '" aria-current="' + (c.id === cid) + '"><b>' + (c.lvl ? esc(c.lvl) + " " : "") + esc(c.t) + "</b><small>" + esc(c.sum) + "</small></button>"; }).join("");
     $("mgdList").innerHTML = html;
   }
   function ul(tag, a){ return "<" + tag + ">" + a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</" + tag + ">"; }
@@ -130,11 +140,15 @@
     var v = $("mgdView");
     if(cid === ""){ v.innerHTML = '<div class="mgdTop"><h1>📌 먼저 알아 둘 것</h1></div><div class="mgdBox mgdIntro">' + esc(chip.intro) + '</div><div class="mgdAsk">왼쪽에서 학생이 하는 말과 가장 비슷한 카드를 골라 보세요.</div>'; return; }
     var c = cardOf(chip, cid);
-    var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">학생 말: ' + esc(c.say) + "</span></div>";
+    var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">' + (c.lvl ? "탐구 질문: " : "학생 말: ") + esc(c.say) + "</span></div>";
+    if(c.lvl) html += '<div class="mgdMeta"><span class="lv">' + esc(c.lvl) + "</span><span>" + esc(c.field) + "</span>" + (c.use || []).map(function(u){ return "<span>" + esc(useLabel(u)) + "</span>"; }).join("") + "</div>";
     html += '<div class="mgdSum">' + esc(c.sum) + "</div><div class=\"mgdGrid\">";
+    if(c.core) html += '<div class="mgdBox wide"><h3>🔎 핵심 아이디어 <small style="font-weight:600;color:var(--sub)">교사가 알아 둘 정확한 수학</small></h3>' + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
     if(c.words && c.words.length) html += '<div class="mgdBox say"><h3>💬 이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
     if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>🪜 학생에게 보여 줄 단계<button type="button" class="mgdBig" id="mgdBigGo">🖥️ 칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
     if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3>🎯 해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
+    if(c.more) html += '<div class="mgdBox"><h3>🚀 더 나아가기</h3>' + esc(c.more) + "</div>";
+    if(c.out) html += '<div class="mgdBox"><h3>📄 산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
     if(c.note) html += '<div class="mgdBox warn wide"><h3>⚠️ 조심할 점</h3>' + esc(c.note) + "</div>";
     if(c.why) html += '<div class="mgdBox why wide"><h3>📚 근거</h3>' + esc(c.why) + "</div>";
     v.innerHTML = html + "</div>";
@@ -152,7 +166,8 @@
     drawChips(); drawList(); drawView();
   }
   document.addEventListener("click", function(e){
-    var t = e.target.closest ? e.target.closest("[data-mgd-chip],[data-mgd-card]") : null; if(!t) return;
+    var t = e.target.closest ? e.target.closest("[data-mgd-chip],[data-mgd-card],[data-mgd-use]") : null; if(!t) return;
+    if(t.hasAttribute("data-mgd-use")){ S.use = t.getAttribute("data-mgd-use"); drawList(); save(); return; }
     if(t.hasAttribute("data-mgd-chip")){ chip = chipOf(t.getAttribute("data-mgd-chip")); cid = chip.intro ? "" : chip.cards[0].id; }
     else cid = t.getAttribute("data-mgd-card");
     go();
