@@ -2,7 +2,7 @@
    공부 Gym · 지당 노트 · 중학 개념지도 · 국어 근육이 쌤 노트와 같은 글꼴·둥글기·납작한 단추를 쓰고, 색은 학생용 노랑·주황으로 통일합니다(지당 결정 2026-12-23).
    --t-… 값을 이 화면 안에서만 노랑·주황으로 덮어씁니다.
    각 화면 <html data-stu="이름"> 에서만 적용 — 다른 화면에는 영향 없음. */
-html[data-stu]{
+html[data-stu],html[data-stu][data-ui][data-ui]{   /* 뒤쪽: tt.js 를 쓰는 학생 화면에서 나중에 실리는 v2.css 색보다 앞서게 */
   /* 학생 프로그램 색: 노랑·주황 (쌤 노트의 구조·글꼴·둥글기는 그대로 쓰고 색만 학생용으로) */
   --t-bg:#FFF6D6;--t-card:#fff;--t-field:#FFFBEB;--t-ink:#2B2111;--t-sub:#7A6A45;--t-faint:#A8966A;--t-line:#F0DC9A;
   --t-chip:#F2EAD3;--t-chip-ink:#5b4a25;--t-on:#fff;--t-focus:#FFB000;
