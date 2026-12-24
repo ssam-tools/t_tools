@@ -10,7 +10,7 @@
    jidangmath가 Claude와 함께 제작 */
 window.HMSTUDY = window.HMSTUDY || {};
 window.HMSTUDY["c1.poly.op"] = {
-  open: false,
+  open: true,
   hook: "정육면체를 8조각으로 자르면, 고등학교 첫 공식이 보여요.",
   hookFig: "cube",
   goal: "다항식을 정리하고, 더하고 빼고 곱하고 나눌 수 있어요. 곱셈공식을 세제곱까지 알아요.",
