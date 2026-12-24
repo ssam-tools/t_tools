@@ -9,7 +9,7 @@ window.HMSTUDY = window.HMSTUDY || {};
     return s.replace(/ < /g, " &lt; ").replace(/ > /g, " &gt; ")
       .replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>").replace(/\^([\wα-ω])/g, "<sup>$1</sup>")
       .replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>")
-      .replace(/√(?:\{([^{}]*)\}|(\d+))/g, function(m, a, b){ return '<span class="hmsRt">' + (a || b) + "</span>"; })
+      .replace(/√(?:\{([^{}]*)\}|\(([^()]*)\)|(\d+|[a-z]))/g, function(m, a, p, b){ return '<span class="hmsRt">' + (a || p || b) + "</span>"; })
       .replace(/\{\{([^{}|]*)\|([^{}|]*)\}\}/g, '<span class="hmsFr"><i>$1</i><i>$2</i></span>')
       .replace(/\[\[([^\[\]]*)\]\]/g, function(m, b){ return '<span class="hmsMx">' + b.split(";").map(function(r){ return "<span>" + r.trim().split(/\s+/).map(function(c){ return "<i>" + c + "</i>"; }).join("") + "</span>"; }).join("") + "</span>"; })
       .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");

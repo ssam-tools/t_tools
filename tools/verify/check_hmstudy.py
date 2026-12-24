@@ -189,4 +189,4 @@ def main():
     for m in bad: print('✗', m)
     print('통과' if not bad else f'오류 {len(bad)}건')
     sys.exit(1 if bad else 0)
-main()
+if __name__ == "__main__": main()

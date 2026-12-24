@@ -1,7 +1,7 @@
 /* 📐 고1 수학 미리 보기 자료 — 공통수학1 Ⅱ. 방정식과 부등식 (복소수와 이차방정식 · 이차방정식과 이차함수 · 여러 가지 방정식과 부등식). 칸 설명은 study1.js, 적는 법은 study0.js 머리말.
    jidangmath가 Claude와 함께 제작 · 개인정보를 적지 않습니다. */
 window.HMSTUDY["c1.eq.cx"] = HMT({
-  open: false,
+  open: true,
   hook: "제곱해서 −1이 되는 수가 있다면? 새로운 수 i를 만들면 모든 이차방정식을 풀 수 있어요.", hookFig: "ispin",
   goal: "복소수를 계산하고, 판별식으로 근의 종류를 알아내고, 근을 구하지 않고도 두 근의 합과 곱을 구할 수 있어요.",
   pre: [
@@ -70,7 +70,7 @@ window.HMSTUDY["c1.eq.cx"] = HMT({
 });
 
 window.HMSTUDY["c1.eq.qf"] = HMT({
-  open: false,
+  open: true,
   hook: "방정식의 해는 그래프가 x축과 만나는 곳이에요. 식과 그림을 오가며 풀어 봐요.", hookFig: "para",
   goal: "이차함수의 그래프로 근의 개수를 알고, 직선과의 위치 관계와 정해진 범위의 최댓값·최솟값을 구할 수 있어요.",
   pre: [
@@ -137,7 +137,7 @@ window.HMSTUDY["c1.eq.qf"] = HMT({
 });
 
 window.HMSTUDY["c1.eq.etc"] = HMT({
-  open: false,
+  open: true,
   hook: "x^2 − 2x − 3 < 0 의 답은 수 하나가 아니라 구간이에요. 그래프를 보면 한눈에 보여요.", hookFig: "qineq",
   goal: "삼차·사차방정식, 연립이차방정식, 연립부등식, 절댓값이 있는 부등식, 이차부등식을 풀 수 있어요.",
   pre: [

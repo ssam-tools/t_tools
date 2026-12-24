@@ -1,7 +1,7 @@
 /* 📐 고1 수학 미리 보기 자료 — 공통수학1 Ⅲ. 경우의 수 (합의 법칙과 곱의 법칙 · 순열과 조합), Ⅳ. 행렬. 칸 설명은 study1.js, 적는 법은 study0.js 머리말.
    jidangmath가 Claude와 함께 제작 · 개인정보를 적지 않습니다. */
 window.HMSTUDY["c1.cnt.rule"] = HMT({
-  open: false,
+  open: true,
   hook: "김밥, 라면, 우동 중 하나와 물, 주스 중 하나. 고르는 방법은 모두 몇 가지일까요?", hookFig: "pair",
   goal: "더할 때와 곱할 때를 구분해서, 빠짐없이 겹치지 않게 경우의 수를 셀 수 있어요.",
   pre: [
@@ -67,7 +67,7 @@ window.HMSTUDY["c1.cnt.rule"] = HMT({
 });
 
 window.HMSTUDY["c1.cnt.perm"] = HMT({
-  open: false,
+  open: true,
   hook: "다섯 명 중 회장, 부회장을 뽑는 것과 청소 당번 두 명을 뽑는 것은 답이 달라요. 왜일까요?", hookFig: "lineup",
   goal: "순서가 있으면 순열, 없으면 조합. 기호의 뜻을 알고 줄 세우기와 뽑기 문제를 풀 수 있어요.",
   pre: [
@@ -135,7 +135,7 @@ window.HMSTUDY["c1.cnt.perm"] = HMT({
 });
 
 window.HMSTUDY["c1.mat.mx"] = HMT({
-  open: false,
+  open: true,
   hook: "표에서 수만 남겨 괄호로 묶으면 행렬이에요. 많은 수를 한꺼번에 계산하는 도구랍니다.", hookFig: "mx",
   goal: "행렬의 뜻과 성분을 알고, 덧셈·뺄셈·실수배와 곱셈을 할 수 있어요.",
   pre: [

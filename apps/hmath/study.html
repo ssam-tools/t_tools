@@ -16,7 +16,10 @@
 <!--
   📐 고1 수학 미리 보기 (학생용) — 공통수학1·2를 중학생이 스스로 읽고 풀어 보는 화면. 자료: data.js(소단원 틀·중학 연결) + study1~4.js(공부 자료 · 적는 법은 study0.js)
   · 한 화면에 하나씩 넘기기: 첫 장(그림·길) → 워밍업 → 개념(생각 질문 → 만지는 그림 hmfig.js·hmfig2.js → 핵심 식 → 개념 글 → 따라 풀기·영상) → 많이 막히는 것(data.js) → 문제 → 확인 → 마침
-  · 선생님 검토가 끝나 open:true 가 된 소단원만 학생에게 열립니다. ?preview=1 은 선생님 미리 보기.
+  · open:true 인 소단원만 학생에게 열립니다(공통수학1 전체 열림, 지당 결정 2026-12-24). ?preview=1 은 선생님이 볼 때(닫힌 것도 보임).
+  · 단원 첫 장 아래 도구 넷: 틀린 문제 다시 풀기(틀리면 자동으로 모임 → 맞히면 3일·7일 뒤 다시 → 빠짐) · 숫자 바꿔 연습(hmgen.js) · 한 장 요약 인쇄 · 내 질문
+  · 단원을 완성하면 3일·7일·21일 뒤 '다시 보기'가 첫 장에 뜸(알림을 보내지는 않음)
+  · 들어오는 길: h1/ 짧은 주소 · 학생 프로그램 QR · 공부 Gym 수학 PT실(?from=gym) · 중학 개념지도(?from=mstudy) · 고1 수학 노트. 단원 바로 열기는 주소 뒤 #c1.poly.rem 처럼
   · 저장 "tt_hmstu_v1" (이 기기에만 · 이름·별명 안 씀)
   jidangmath가 Claude와 함께 제작
 -->
@@ -25,9 +28,9 @@
   body{height:auto!important;min-height:100dvh;overflow:auto!important}
   main{padding:12px!important;overflow:visible!important}
   html{scrollbar-gutter:stable}
-  .hmsExit{display:flex;gap:8px}.hmsExit[hidden]{display:none}
-  .hmsExit a{font-size:14.5px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;white-space:nowrap}
-  .hmsExit a:hover{border-color:var(--accent)}
+  .hmsExit{display:flex;gap:8px;flex-wrap:wrap}
+  .hmsExit a,.hmsExit button{font-family:inherit;cursor:pointer;font-size:14.5px;font-weight:800;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;white-space:nowrap}
+  .hmsExit a:hover,.hmsExit button:hover{border-color:var(--accent)}
   .hmsWrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
   .hmsTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--sub);font-weight:700}
   .hmsPrev{display:inline-block;font-size:12px;font-weight:800;background:#fff3e0;color:#a34f00;border:1px solid #ffd59e;border-radius:999px;padding:2px 10px}
@@ -57,7 +60,7 @@
   .hmsHero svg{width:100%;max-width:280px;margin:auto;display:block}
   .hmsHero h1{font-size:clamp(25px,4vw,34px)}
   .hmsHero p{margin:8px 0 14px;font-size:16px;line-height:1.6}
-  .hmsGo{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;padding:12px 26px;background:#C25E00;color:#fff;cursor:pointer}
+  .hmsGo{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:14px;padding:12px 26px;background:#C25E00;color:#fff;cursor:pointer;white-space:nowrap}
   .hmsStops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .hmsStops button{font:inherit;border:1.5px solid var(--line);border-radius:14px;background:var(--t-field);padding:12px 6px;cursor:pointer;color:var(--ink);font-weight:800;font-size:15px;line-height:1.4}
   .hmsStops button.done{border-color:var(--ok);background:var(--ok-soft)}
@@ -93,6 +96,7 @@
   .hmsSol ol{margin:0;padding-left:1.25em}
   .hmsAns{font-weight:800;margin-top:4px;font-size:17px}
   .hmsFb{border-radius:12px;padding:10px 14px;font-size:15.5px;line-height:1.6;background:var(--accent-soft)}
+  .hmsFb ol{margin:4px 0 0;padding-left:1.35em}
   .hmsFb.ok{background:var(--ok-soft)}
   .hmsFb a{font-weight:800;color:var(--ink)}
   .hmsFr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.88em;margin:0 2px}
@@ -108,6 +112,31 @@
   .hmsDots button{font:inherit;font-weight:800;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
   .hmsDots .ok{background:var(--ok-soft);border-color:var(--ok)}.hmsDots .ng{background:var(--danger-soft);border-color:var(--danger)}
   .hmsEmpty{padding:60px 10px;text-align:center;color:var(--sub);line-height:1.7}
+  /* 도구 넷 · 다시 보기 · 질문 */
+  .hmsTools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .hmsTools button{font:inherit;font-size:14.5px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 6px;cursor:pointer;min-height:46px}
+  .hmsTools button:hover{border-color:var(--accent)}.hmsTools em{font-style:normal;background:#C25E00;color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+  .hmsDue{background:var(--ok-soft);border:1.5px solid var(--ok);border-radius:14px;padding:11px 14px;font-size:15.5px;line-height:1.55;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.hmsDue p{margin:0;flex:1 1 220px}
+  .hmsAskBox{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+  .hmsQ{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.6}.hmsQ small{color:var(--sub);font-weight:700;font-size:13px}.hmsQ .ctx{color:var(--sub);font-size:14.5px}
+  .hmsPick{display:flex;gap:6px;flex-wrap:wrap}.hmsPick .hmsB{padding:7px 13px;font-size:14.5px}
+  .hmsLock{color:var(--sub);font-size:13.5px;grid-column:1/-1;margin:6px 0 0}
+  /* 한 장 요약 (A4) */
+  .hmsA4{background:#fff;color:#1f1a10;border:1px solid var(--line);border-radius:6px;padding:16px 18px;font-size:13.5px;line-height:1.5}
+  .hmsA4 .top{display:flex;gap:12px;align-items:center;border-bottom:2.5px solid #E07000;padding-bottom:6px;margin-bottom:8px}.hmsA4 .top div{flex:1}.hmsA4 .top h2{margin:0;font-size:1.55em}.hmsA4 .top p{margin:2px 0 0;color:#5b4a25}.hmsA4 .top svg{width:62px;height:62px;flex:none}
+  .hmsA4 .co{column-count:2;column-gap:18px}.hmsA4 .co>div{break-inside:avoid;margin:0 0 8px}.hmsA4 h3{margin:0 0 2px;font-size:1.08em;color:#A34F00}.hmsA4 p{margin:0}
+  .hmsA4 ul,.hmsA4 ol{margin:3px 0 0;padding-left:1.25em}.hmsA4 .kk{background:#FFF0D6;border-radius:6px;padding:3px 8px;margin:3px 0 0;list-style:none;font-weight:700}
+  .hmsA4 .pp{border-top:1.5px solid #d9c79e;margin-top:6px;padding-top:6px}.hmsA4 .pp ol{column-count:2;column-gap:18px}.hmsA4 .pp li{break-inside:avoid;padding-bottom:46px}
+  .hmsA4 .an{border-top:1px dashed #b9a679;margin-top:4px;padding-top:4px;font-size:.88em;color:#4a4030}
+  @media (max-width:600px){.hmsTools{grid-template-columns:1fr 1fr}.hmsA4 .co,.hmsA4 .pp ol{column-count:1}}
+  @page{size:A4;margin:11mm 12mm}
+  @media print{
+    html,body{background:#fff!important;height:auto!important;min-height:0!important}
+    body>header,body>footer,.hmsNoP,.hmsNav{display:none!important}
+    main,.hmsWrap,.hmsPage{all:unset!important;display:block!important}
+    .hmsA4{border:0;border-radius:0;padding:0;font-size:13px;line-height:1.55;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.hmsA4:last-child{break-after:auto}
+    .hmsA4 .co,.hmsA4 .pp ol{column-count:2}.hmsA4 .pp li{padding-bottom:62px}
+  }
   /* 만지는 그림 */
   .hmsFig{border:1px solid var(--line);background:var(--t-field);border-radius:14px;padding:14px 12px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
   .hmfRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -165,7 +194,7 @@
     <h1>📐 고1 수학 미리 보기 <span class="lead" style="display:inline">공통수학1·2 · 기본 개념과 기본 문제 · 스스로 공부</span></h1>
   </div>
   <!-- 이름을 back 으로 쓰지 않음: 새 화면(v2.css)이 a.back 을 숨겨서 나가는 길이 사라졌던 일(v2.219.0) -->
-  <div class="hmsExit" id="exit" hidden><a href="../../">🏠 쌤 노트</a><a href="./">✕ 닫기</a></div>
+  <div class="hmsExit" id="exit"></div>
 </header>
 <main class="panel">
   <div class="hmsWrap" id="view"></div>
@@ -173,6 +202,7 @@
 <footer>
   <span class="priv">🔒 푼 기록은 이 기기에만 저장돼요</span>
 </footer>
+<script>/* 학생용 화면: 선생님 메뉴·쌤비를 부르지 않고, 메뉴를 기다리느라 처음 2.5초쯤 빈 화면이 되던 것을 없앰 */ window.TT_STUDENT = true; document.documentElement.classList.add("sbReady");</script>
 <script src="../../shared/tt.js"></script>
 <script src="data.js"></script>
 <script src="study0.js"></script>
@@ -182,6 +212,8 @@
 <script src="study4.js"></script>
 <script src="hmfig.js"></script>
 <script src="hmfig2.js"></script>
+<script src="hmgen.js"></script>
+<script src="../../shared/qr.js"></script>
 <script>
 (function(){
   "use strict";
@@ -226,21 +258,89 @@
   function bub(t){ return '<div class="hmsBub"><img src="../../assets/ssambi3-192.png" alt="쌤비"><p>' + t + "</p></div>"; }
   function kick(t){ return '<div class="hmsKick">' + t + "</div>"; }
 
+  function pct(k){ var d = ST[k], c = cnt(d, rec(k)); return Math.round((c.pre + c.card + c.dr + c.chkOk) / (d.pre.length + d.learn.length + d.drill.length + d.check.length) * 100); }
   function tree(){
-    return '<details class="hmsTree" data-hms-t="tree"' + (open[cur + "tree"] ? " open" : "") + '><summary>📚 다른 단원 고르기</summary><div class="in">' + H.books.map(function(b){
+    var t = open.tree == null ? true : open.tree;
+    return '<details class="hmsTree hmsNoP" id="hmsList" data-hms-t="tree"' + (t ? " open" : "") + '><summary>📚 단원 목록</summary><div class="in">' + H.books.map(function(b){
+      var any = b.units.some(function(u){ return u.topics.some(function(t){ return item(b.id + "." + u.id + "." + t.id).ok; }); });
+      if(!any) return '<p class="hmsLock">' + esc(b.name) + "는 준비 중이에요.</p>";
       return "<h2>" + esc(b.name) + "</h2>" + b.units.map(function(u){ return "<div><h3>" + esc(u.no + ". " + u.name) + "</h3>" + u.topics.map(function(t){
-        var k = b.id + "." + u.id + "." + t.id, x = item(k);
-        return '<button data-hms-k="' + k + '"' + (x.ok ? "" : " disabled") + ' aria-current="' + (k === cur) + '">' + esc(t.name) + (x.ok ? (mastered(k) ? " ✅" : "") : " · 준비 중") + "</button>"; }).join("") + "</div>"; }).join(""); }).join("") + "</div></details>";
+        var k = b.id + "." + u.id + "." + t.id, x = item(k), n = x.ok ? pct(k) : 0;
+        return '<button data-hms-k="' + k + '"' + (x.ok ? "" : " disabled") + ' aria-current="' + (k === cur) + '">' + esc(t.name) + (x.ok ? (mastered(k) ? " ✅" : n ? " · " + n + "%" : "") : " · 준비 중") + "</button>"; }).join("") + "</div>"; }).join(""); }).join("") + "</div></details>";
   }
+  /* ── 다시 보기 ── */
+  function day(n){ var t = new Date(); t.setDate(t.getDate() + (n || 0)); return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
+  function dday(d){ return Math.round((new Date(d + "T00:00") - new Date(day() + "T00:00")) / 864e5); }
+  var GAP = [3, 7, 21];
+  function wrongs(all){ return Object.keys(S.w || {}).filter(function(id){ var p = id.split("|"), x = item(p[0]); return x && x.ok && (all || S.w[id].due <= day()); }).map(function(id){ var p = id.split("|"); return {id: id, k: p[0], sec: p[1], i: +p[2]}; }); }
+  function setWrong(k, sec, i, ok, ses){   /* 틀리면 모으고, 다시 풀기에서 맞히면 3일 → 7일 뒤 다시 → 빠짐 */
+    var id = k + "|" + sec + "|" + i, w = (S.w = S.w || {})[id];
+    if(!ok) S.w[id] = {b: 0, due: day()};
+    else if(w && ses){ if(w.b >= 2) delete S.w[id]; else { w.due = day(GAP[w.b]); w.b++; } }
+  }
+  function reviews(){ return READY.filter(function(x){ var r = (S.r || {})[x.k]; return r && r.done && (r.rv || 0) < GAP.length && r.next <= day(); }); }
+  var ses = null, view = "", num = {}, askOpen = "";
+  function src(q){ var d = ST[q.k]; return (q.sec === "pre" ? d.pre : q.sec === "chk" ? d.check : d.drill)[q.i]; }
+  function startSes(kind, k){
+    var a = kind === "rv" ? [["chk", 0], ["dr", 3], ["chk", 1], ["dr", 6], ["chk", 2]].map(function(v){ return {k: k, sec: v[0], i: v[1]}; }) : wrongs().slice(0, 10);
+    ses = {kind: kind, k: k, a: a, at: 0, got: {}, sh: {}}; view = "ses"; draw(1);
+  }
+  function sesV(){
+    var n = ses.a.length;
+    if(!n || ses.at >= n){
+      var ok = Object.keys(ses.got).filter(function(i){ return ses.got[i].ok; }).length, rest = wrongs(true);
+      return kick(ses.kind === "rv" ? "다시 보기" : "틀린 문제 다시 풀기") + "<h1>" + (n ? n + "문제 중 " + ok + "문제 맞았어요" : "지금 다시 풀 문제가 없어요") + "</h1>"
+        + bub(!n ? (rest.length ? "맞힌 문제는 며칠 뒤에 한 번 더 나와요. 다음은 " + Math.min.apply(null, rest.map(function(q){ return dday(S.w[q.id].due); })) + "일 뒤예요." : "문제나 확인에서 틀리면 여기에 저절로 모여요.") : ses.kind === "rv" ? "잊을 때쯤 다시 보는 것이 가장 오래 남아요." : "맞힌 문제는 3일, 7일 뒤에 다시 나오고 그때도 맞히면 목록에서 빠져요.");
+    }
+    var q = ses.a[ses.at], p = src(q), g = ses.got[ses.at], sh = ses.sh[ses.at];
+    return kick((ses.kind === "rv" ? "다시 보기 " : "틀린 문제 다시 풀기 ") + (ses.at + 1) + " / " + n + " · " + esc(item(q.k).t.name)) + '<p class="hmsP">' + p.p + "</p>"
+      + (q.sec === "dr" ? '<input type="text" placeholder="종이에 풀고 답을 적어 보세요" maxlength="120" aria-label="내 답" data-hms-s="in" value="' + esc(ses.my || "") + '">'
+          + (sh ? '<div class="hmsSol">' + ol(p.s) + '<div class="hmsAns">답: ' + p.ans + '</div></div><div class="hmsRow"><b>내 답은?</b><button class="hmsB" data-hms-s="ok" aria-pressed="' + !!(g && g.ok) + '">⭕ 맞았어요</button><button class="hmsB" data-hms-s="ng" aria-pressed="' + !!(g && !g.ok) + '">❌ 틀렸어요</button></div>' : '<div class="hmsRow"><button class="hmsB" data-hms-s="show">답 맞춰 보기</button></div>')
+        : opts(p, g ? g.j : null, "data-hms-s") + (g ? '<div class="hmsFb' + (g.ok ? " ok" : "") + '"><b>' + (g.ok ? "👍 맞았어요!" : "한 번 더 볼 기회예요.") + "</b><br>" + p.why + "</div>" : ""));
+  }
+  function opts(q, got, at){ return '<div class="hmsOpts">' + q.ch.map(function(c, j){ return '<button class="hmsOpt' + (got != null ? (j === q.ok ? " ok" : (j === got ? " ng" : "")) : "") + '" ' + at + '="' + j + '"' + (got != null ? " disabled" : "") + ">" + "①②③④".charAt(j) + " " + c + "</button>"; }).join("") + "</div>"; }
+  /* ── 숫자 바꿔 연습 ── */
+  function newNum(i){ num = {k: cur, i: i, q: HMGEN.make(cur, i, Math.floor(Math.random() * 1e9)), got: null, run: num.k === cur && num.i === i ? num.run || 0 : 0}; }
+  function numV(){
+    var L = HMGEN.list(cur), q = num.q, g = num.got, N = (S.num = S.num || {})[cur] || [0, 0];
+    return kick("숫자 바꿔 연습") + '<div class="hmsPick" role="group" aria-label="유형 고르기">' + L.map(function(n, i){ return '<button class="hmsB" data-hms-n2="' + i + '" aria-pressed="' + (i === num.i) + '">' + n + "</button>"; }).join("") + "</div>"
+      + '<p class="hmsP">' + q.p + "</p>" + opts(q, g, "data-hms-n3")
+      + (g == null ? "" : '<div class="hmsFb' + (g === q.ok ? " ok" : "") + '"><b>' + (g === q.ok ? (num.run >= 5 ? "🔥 " + num.run + "문제 연속!" : "👍 맞았어요!") : "풀이를 보고 숫자만 바꿔 다시 해 봐요.") + "</b>" + ol(q.s) + "</div>")
+      + '<p class="hmsNote">이 단원에서 지금까지 ' + N[0] + "문제를 풀어 " + N[1] + "문제를 맞혔어요. 누를 때마다 새 숫자로 나와요.</p>";
+  }
+  /* ── 한 장 요약 ── */
+  function sheet(k){
+    var x = item(k), d = x.d, P = d.drill, q = "";
+    try{ q = TTQR.svg(new URL("../../h1/#" + k, location.href.split("?")[0].split("#")[0]).href); }catch(e){}
+    return '<article class="hmsA4"><div class="top"><div><h2>' + esc(x.t.name) + "</h2><p>" + esc(x.b.name + " · " + x.u.name) + " — " + d.goal + "</p></div>" + q + '</div><div class="co">'
+      + d.learn.map(function(c, i){ return "<div><h3>" + (i + 1) + ". " + c.t + "</h3><p>" + c.say + "</p>" + (c.key || []).map(function(v){ return '<p class="kk">' + v + "</p>"; }).join("") + (c.key ? "" : "<ul><li>" + c.b.slice(0, 2).map(function(t){ return t.split(/(?<=[.!?]) /).filter(function(v){ return !/막대를|그림/.test(v); }).join(" "); }).join("</li><li>") + "</li></ul>") + "</div>"; }).join("")
+      + "<div><h3>⚠️ 자주 하는 실수</h3><ul>" + x.t.mist.map(function(m){ return "<li>" + m + "</li>"; }).join("") + "</ul></div></div>"
+      + '<div class="pp"><h3>✏️ 스스로 풀기</h3><ol>' + P.map(function(p){ return "<li>" + p.p + "</li>"; }).join("") + '</ol></div><div class="an"><b>답</b> ' + P.map(function(p, i){ return (i + 1) + ") " + p.ans; }).join(" &nbsp; ") + "</div></article>";
+  }
+  /* ── 내 질문 ── */
+  function here(){ var s = steps(ST[cur])[at] || ["home", 0]; return cur + "|" + s[0] + "|" + s[1]; }
+  function ctx(id){ var p = id.split("|"), d = ST[p[0]], i = +p[2]; return p[1] === "card" ? "개념 " + (i + 1) + ". " + d.learn[i].t : p[1] === "dr" ? "문제 " + (i + 1) + ". " + d.drill[i].p : p[1] === "chk" ? "확인 " + (i + 1) + ". " + d.check[i].p : p[1] === "pre" ? "워밍업 " + (i + 1) + ". " + d.pre[i].p : "여기서 많이 막혀요"; }
+  var QT = ["왜 이렇게 되는지 모르겠어요", "풀이가 중간부터 이해가 안 돼요", "낱말이나 기호의 뜻이 어려워요"];
+  function askBox(){ var id = here(), t = (S.q || {})[id];
+    return askOpen !== id ? "" : '<div class="hmsAskBox"><b>🙋 무엇이 궁금한가요?</b><div class="hmsPick">' + QT.map(function(q, i){ return '<button class="hmsB" data-hms-q="t' + i + '">' + q + "</button>"; }).join("") + '</div><input type="text" id="hmsQin" maxlength="200" aria-label="질문" placeholder="직접 적기 (이름은 빼고)" value="' + esc(t ? t.t : "") + '"><div class="hmsRow"><button class="hmsB" data-hms-q="save"><b>남기기</b></button><button class="hmsB" data-hms-q="close">닫기</button></div></div>'; }
+  function qList(){ return Object.keys(S.q || {}).filter(function(id){ return ST[id.split("|")[0]]; }); }
+  function askV(){
+    var a = qList();
+    return kick("내 질문") + "<h1>" + (a.length ? "선생님께 물어볼 것 " + a.length + "개" : "아직 남긴 질문이 없어요") + "</h1>" + bub(a.length ? "이 화면을 선생님께 보여 주세요. 해결되면 지우면 돼요." : "공부하다 막히면 아래쪽 ‘🙋 질문’을 눌러 남겨 두세요.")
+      + a.map(function(id){ return '<div class="hmsQ"><small>' + esc(item(id.split("|")[0]).t.name) + " · " + S.q[id].d.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ") + '일</small><b>“' + esc(S.q[id].t) + '”</b><div class="ctx">' + ctx(id) + '</div><div class="hmsRow"><button class="hmsB" data-hms-q="go" data-id="' + id + '">그 자리로 가기</button><button class="hmsB" data-hms-q="del" data-id="' + id + '">해결했어요</button></div></div>'; }).join("");
+  }
+  function tools(){ var w = wrongs().length, q = qList().length;
+    return '<div class="hmsTools"><button data-hms-v="wrong">🔁 틀린 문제' + (w ? "<em>" + w + "</em>" : "") + '</button><button data-hms-v="num">🔢 숫자 바꿔 연습</button><button data-hms-v="sheet">🖨 한 장 요약</button><button data-hms-v="ask">🙋 내 질문' + (q ? "<em>" + q + "</em>" : "") + "</button></div>"; }
+  function dueBox(){ var a = reviews(); return a.length ? '<div class="hmsDue"><p>🌱 <b>' + esc(a[0].t.name) + "</b> 다시 볼 날이에요. 5문제면 돼요." + (a.length > 1 ? " (외 " + (a.length - 1) + "단원)" : "") + '</p><button class="hmsB" data-hms-v="rv" data-k="' + a[0].k + '"><b>다시 보기</b></button></div>' : ""; }
   function bar(d, c, sec){
     return '<div class="hmsBar">' + [["home", "시작", 1, 1], ["pre", "워밍업", c.pre, d.pre.length], ["card", "개념", c.card, d.learn.length], ["dr", "문제", c.dr, d.drill.length], ["chk", "확인", c.chkOk, d.check.length]].map(function(b){
       return '<button data-hms-go="' + b[0] + '" aria-current="' + (sec === b[0] || (sec === "ask" && b[0] === "card")) + '"><span class="tr"><i style="width:' + Math.round(b[2] / b[3] * 100) + '%"></i></span>' + b[1] + "<small>" + (b[0] === "home" ? "&nbsp;" : b[2] + "/" + b[3]) + "</small></button>"; }).join("") + "</div>";
   }
   function home(x, d, c){
     var st = [["pre", "👟", "워밍업", c.pre, d.pre.length], ["card", "🧩", "개념", c.card, d.learn.length], ["dr", "✏️", "문제", c.dr, d.drill.length], ["chk", "🏁", "확인", c.chkOk, d.check.length]], begun = c.pre + c.card + c.dr + c.chk > 0;
-    return '<div class="hmsHero"><div>' + kick(esc(x.b.name + " · " + x.u.name)) + "<h1>" + esc(x.t.name) + "</h1><p>" + d.hook + '</p><button class="hmsGo" data-hms-n="go">' + (begun ? "이어서 하기" : "시작하기") + "</button></div><div>" + (HMFIG.hook[d.hookFig] ? HMFIG.hook[d.hookFig]() : "") + "</div></div>"
+    return dueBox() + '<div class="hmsHero"><div>' + kick(esc(x.b.name + " · " + x.u.name)) + "<h1>" + esc(x.t.name) + "</h1><p>" + d.hook + '</p><button class="hmsGo" data-hms-n="go">' + (begun ? "이어서 하기" : "시작하기") + "</button></div><div>" + (HMFIG.hook[d.hookFig] ? HMFIG.hook[d.hookFig]() : "") + "</div></div>"
       + '<div class="hmsStops">' + st.map(function(s){ return '<button data-hms-go="' + s[0] + '"' + (s[3] === s[4] ? ' class="done"' : "") + "><b>" + s[1] + "</b>" + s[2] + "<small>" + s[3] + " / " + s[4] + "</small></button>"; }).join("") + "</div>"
-      + '<p class="hmsNote">🎯 ' + d.goal + "</p>";
+      + '<p class="hmsNote">🎯 ' + d.goal + "</p>" + tools();
   }
   function mc(sec, i, q){
     var got = rec(cur)[sec][i], done = got != null, ok = got === q.ok;
@@ -276,9 +376,10 @@
     var r = rec(cur), ok = mastered(cur);
     function dots(sec, a, f){ return '<div class="hmsDots">' + a.map(function(q, i){ return '<button data-hms-go="' + sec + "," + i + '" class="' + f(i) + '" aria-label="' + (i + 1) + '번으로 가기">' + (i + 1) + "</button>"; }).join("") + "</div>"; }
     return kick("마침") + "<h1>" + (ok ? "✅ ‘" + esc(x.t.name) + "’ 완성!" : "거의 다 왔어요") + "</h1>"
-      + bub(ok ? "이 단원의 기본을 익혔어요. 며칠 뒤에 확인 문제를 다시 풀어 보면 더 오래 남아요." : "문제 6개 이상 ⭕, 확인 2개 이상 맞히면 완성이에요. 번호를 누르면 그 문제로 가요.")
+      + bub(ok ? "이 단원의 기본을 익혔어요. 3일, 7일, 21일 뒤에 첫 장에서 ‘다시 보기’로 알려 줄게요." : "문제 6개 이상 ⭕, 확인 2개 이상 맞히면 완성이에요. 번호를 누르면 그 문제로 가요.")
       + "<b>문제 ⭕ " + c.dr + " / " + d.drill.length + "</b>" + dots("dr", d.drill, function(i){ return r.dr[i] === 1 ? "ok" : r.dr[i] === 2 ? "ng" : ""; })
       + "<b>확인 " + c.chkOk + " / " + d.check.length + "</b>" + dots("chk", d.check, function(i){ return r.chk[i] == null ? "" : r.chk[i] === d.check[i].ok ? "ok" : "ng"; })
+      + tools()
       + '<div class="hmsText"><h2>🎬 길게 듣고 싶다면</h2>' + (vlist(d.vid) + (d.find ? '<div class="hmsVid"><a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(d.find) + '" target="_blank" rel="noopener noreferrer"><span>유튜브에서 더 찾기</span><small>검색어: ' + esc(d.find) + "</small></a></div>" : "")
         + '<p class="hmsNote" style="margin-top:8px">영상은 EBS 공식 유튜브 채널(EBSi · EBSMath · EBS Learning)의 공개 영상이에요. 예전 교육과정 때 만든 영상도 있어서 단원 이름이 교과서와 다를 수 있어요.</p>') + "</div>";
   }
@@ -286,13 +387,23 @@
     var x = item(cur), el = $("view");
     if(!x || !x.ok){ el.innerHTML = '<div class="hmsEmpty"><b>아직 열린 단원이 없어요</b><br>선생님이 내용을 확인하면 하나씩 열려요.</div>'; return; }
     var d = x.d, r = rec(cur), a = steps(d), s = a[at] || a[0], sec = s[0], i = s[1];
+    if(view){ return drawView(el, top); }
     if(sec === "card") r.see[i] = 1;
+    if(!r.done && mastered(cur)){ r.done = day(); r.rv = 0; r.next = day(GAP[0]); }
     r.at = at; S.last = cur; save();
     if(location.hash.slice(1) !== cur) history.replaceState(null, "", location.search + "#" + cur);
     var c = cnt(d, r), body = sec === "home" ? home(x, d, c) : sec === "card" ? card(d.learn[i], i, d.learn.length) : sec === "ask" ? ask(x.t) : sec === "dr" ? drill(d.drill[i], i, d.drill.length) : sec === "end" ? end(x, d, c) : mc(sec, i, (sec === "pre" ? d.pre : d.check)[i]);
     el.innerHTML = (d.open ? "" : '<div><span class="hmsPrev">선생님 미리 보기 · 학생에겐 아직 닫힘</span></div>') + bar(d, c, sec)
-      + '<section class="hmsPage">' + body + (sec === "home" ? "" : '<div class="hmsNav" style="margin-top:auto"><button class="hmsB" data-hms-n="-1">이전</button>' + (sec === "end" ? '<button class="hmsGo" data-hms-n="home">처음으로</button>' : '<button class="hmsGo" data-hms-n="1">다음</button>') + "</div>") + "</section>" + (sec === "home" || sec === "end" ? tree() : "");
+      + '<section class="hmsPage">' + body + (sec === "home" ? "" : '' + askBox() + '<div class="hmsNav" style="margin-top:auto"><button class="hmsB" data-hms-n="-1">이전</button>' + (sec === "end" ? "" : '<button class="hmsB" data-hms-q="open" aria-pressed="' + !!(S.q || {})[here()] + '">🙋 질문' + ((S.q || {})[here()] ? " ✓" : "") + "</button>") + (sec === "end" ? '<button class="hmsGo" data-hms-n="home">처음으로</button>' : '<button class="hmsGo" data-hms-n="1">다음</button>') + "</div>") + "</section>" + (sec === "home" || sec === "end" ? tree() : "");
     el.querySelectorAll("[data-hms-f]").forEach(function(f){ var p = f.dataset.hmsF.split(","), g = d.learn[+p[0]].fig[+p[1]]; if(Array.isArray(g)) HMFIG[g[0]](f, g[1]); else HMFIG[g](f); });
+    if(top) window.scrollTo(0, 0);
+  }
+  function drawView(el, top){
+    var b = view === "ses" ? sesV() : view === "num" ? numV() : view === "ask" ? askV() : "", back = '<button class="hmsB" data-hms-v="">← ' + esc(item(cur).t.name) + "</button>", more_ = "";
+    if(view === "ses") more_ = ses.at < ses.a.length && ses.got[ses.at] ? '<button class="hmsGo" data-hms-s="next">다음</button>' : "";
+    if(view === "num" && num.got != null) more_ = '<button class="hmsGo" data-hms-n2="' + num.i + '">새 문제</button>';
+    if(view === "sheet" || view === "sheets") el.innerHTML = '<div class="hmsRow hmsNoP">' + back + '<button class="hmsGo" data-hms-v="print">🖨 인쇄</button>' + (PREVIEW ? '<button class="hmsB" data-hms-v="' + (view === "sheets" ? "sheet" : "sheets") + '">' + (view === "sheets" ? "이 단원만" : "공통수학1 전체 9장") + "</button>" : "") + '<span class="hmsNote">A4 한 장 · QR을 찍으면 이 단원이 열려요</span></div>' + (view === "sheets" ? READY.map(function(x){ return sheet(x.k); }).join("") : sheet(cur));
+    else el.innerHTML = '<section class="hmsPage">' + b + '<div class="hmsNav" style="margin-top:auto">' + back + more_ + "</div></section>";
     if(top) window.scrollTo(0, 0);
   }
   function resume(){   /* 아직 안 한 첫 장 */
@@ -302,24 +413,57 @@
   }
   document.addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
-    var d = ST[cur], D = b.dataset;
-    if(D.hmsK && !b.disabled){ cur = D.hmsK; at = 0; draw(1); return; }
+    var d = ST[cur], D = b.dataset, r0;
     if(!d) return;
+    if(D.hmsV != null){
+      var v = D.hmsV;
+      if(v === "print"){ window.print(); return; }
+      if(v === "wrong"){ startSes("wrong"); return; }
+      if(v === "rv"){ cur = D.k; at = 0; startSes("rv", D.k); return; }
+      if(v === "list"){ view = ""; at = 0; open.tree = true; draw(); var L = $("hmsList"); if(L) L.scrollIntoView({block: "start"}); return; }
+      if(v === "num") newNum(num.k === cur ? num.i : 0);
+      view = v; draw(1); return;
+    }
+    if(D.hmsN2 != null){ newNum(+D.hmsN2); draw(); return; }
+    if(D.hmsN3 != null){ num.got = +D.hmsN3; r0 = num.got === num.q.ok; num.run = r0 ? num.run + 1 : 0; var N = (S.num = S.num || {})[cur] = S.num[cur] || [0, 0]; N[0]++; if(r0) N[1]++; save(); draw(); return; }
+    if(D.hmsS != null){
+      var q0 = ses.a[ses.at], s0 = D.hmsS;
+      if(s0 === "next"){ ses.at++; ses.my = ""; if(ses.at === ses.a.length && ses.kind === "rv"){ r0 = rec(ses.k); r0.rv = (r0.rv || 0) + 1; r0.next = day(GAP[r0.rv] || 0); save(); } draw(1); return; }
+      if(s0 === "show"){ ses.sh[ses.at] = 1; draw(); return; }
+      if(ses.got[ses.at] && ses.got[ses.at].ok === (s0 === "ok")) return;
+      var first = !ses.got[ses.at], ok0 = s0 === "ok" || (s0 !== "ng" && +s0 === src(q0).ok); ses.got[ses.at] = {j: +s0, ok: ok0};
+      if(first || !ok0) setWrong(q0.k, q0.sec, q0.i, ok0, true); save(); draw(); return;
+    }
+    if(D.hmsQ != null){
+      var id = here(), Q = S.q = S.q || {};
+      if(D.hmsQ === "open"){ askOpen = askOpen === id ? "" : id; draw(); var I = $("hmsQin"); if(I) I.scrollIntoView({block: "center"}); return; }
+      if(D.hmsQ === "close"){ askOpen = ""; draw(); return; }
+      if(D.hmsQ === "del"){ delete Q[D.id]; save(); draw(); return; }
+      if(D.hmsQ === "go"){ var g0 = D.id.split("|"); cur = g0[0]; view = ""; at = find(ST[cur], g0[1], +g0[2]); draw(1); return; }
+      var tx = D.hmsQ.charAt(0) === "t" ? QT[+D.hmsQ.charAt(1)] : $("hmsQin").value.trim();
+      if(tx) Q[id] = {t: tx.slice(0, 200), d: day()}; else delete Q[id];
+      askOpen = ""; save(); draw(); return;
+    }
+    if(D.hmsK && !b.disabled){ cur = D.hmsK; at = 0; view = ""; draw(1); return; }
     if(D.hmsN){ at = D.hmsN === "home" ? 0 : D.hmsN === "go" ? resume() : Math.max(0, Math.min(steps(d).length - 1, at + +D.hmsN)); draw(1); return; }
     if(D.hmsGo){ var g = D.hmsGo.split(","); at = find(d, g[0], +(g[1] || 0)); draw(1); return; }
-    if(D.hmsM){ var p = D.hmsM.split(","), r = rec(cur)[p[0]]; if(p[2] === "x") delete r[p[1]]; else r[p[1]] = +p[2]; draw(); return; }
+    if(D.hmsM){ var p = D.hmsM.split(","), r = rec(cur)[p[0]]; if(p[2] === "x") delete r[p[1]]; else { r[p[1]] = +p[2]; setWrong(cur, p[0], +p[1], +p[2] === (p[0] === "pre" ? d.pre : d.check)[p[1]].ok); } draw(); return; }
     if(D.hmsD){
       var q = D.hmsD.split(","), n = q[1], rr = rec(cur);
       if(q[0] === "h" || q[0] === "s") open[cur + q[0] + n] = !open[cur + q[0] + n];
-      else { rr.dr[n] = +q[0].charAt(1); }
+      else { rr.dr[n] = +q[0].charAt(1); setWrong(cur, "dr", +n, rr.dr[n] === 1); }
       draw();
     }
   });
-  document.addEventListener("toggle", function(e){ var t = e.target; if(t.dataset && t.dataset.hmsT != null) open[cur + t.dataset.hmsT] = t.open; }, true);
+  document.addEventListener("toggle", function(e){ var t = e.target; if(t.dataset && t.dataset.hmsT != null) open[t.dataset.hmsT === "tree" ? "tree" : cur + t.dataset.hmsT] = t.open; }, true);
   document.addEventListener("input", function(e){
+    if(e.target.dataset && e.target.dataset.hmsS === "in"){ ses.my = e.target.value; return; }
     if(e.target.dataset && e.target.dataset.hmsMy != null){ var r = rec(cur), k = e.target.dataset.hmsMy; r.my = r.my || {}; var v = e.target.value.trim(); if(v) r.my[k] = v.slice(0, 120); else delete r.my[k]; save(); }
   });
-  if(PREVIEW) $("exit").hidden = false;   /* 쌤 노트·교사용 노트로 나가는 길은 선생님 미리 보기에서만 */
+  /* 나가는 길: 선생님은 쌤 노트·교사용 노트, 학생은 들어온 프로그램으로 */
+  var FROM = (/[?&]from=(\w+)/.exec(location.search) || [])[1];
+  $("exit").innerHTML = (PREVIEW ? '<a href="../../">🏠 쌤 노트</a><a href="./">✕ 닫기</a>' : FROM === "gym" ? '<a href="../gym/">💪 공부 Gym</a>' : FROM === "mstudy" ? '<a href="../mstudy/">🗺️ 개념지도</a>' : "") + '<button data-hms-v="list">📚 단원 목록</button>';
+  window.addEventListener("hashchange", function(){ var k = location.hash.slice(1), x = item(k); if(x && x.ok && k !== cur){ cur = k; at = 0; view = ""; draw(1); } });
   draw();
 })();
 </script>
