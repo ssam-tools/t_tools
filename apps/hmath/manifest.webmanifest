@@ -1,0 +1,17 @@
+{
+  "id": "./study.html",
+  "name": "고1 수학 미리 보기 · 쌤 노트",
+  "short_name": "고1 수학",
+  "description": "공통수학1·2 기본 개념과 기본 문제를 혼자 읽고 풀어 보는 학생용 화면",
+  "lang": "ko",
+  "start_url": "./study.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF6E5",
+  "theme_color": "#E07000",
+  "icons": [
+    {"src": "../../assets/ssambi3-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../../assets/ssambi3-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../../assets/ssambi3-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
