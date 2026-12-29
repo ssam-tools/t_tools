@@ -238,6 +238,7 @@ table.plain{width:100%;border-collapse:collapse;font-size:13.5px}
 /* 결석신고서 편집 */
 .rbar{gap:8px;align-items:center}
 .rck{width:19px;height:19px;cursor:pointer;accent-color:var(--accent)}
+tr.rstuh td{background:var(--bg2,#f3f4f6);padding-top:7px;padding-bottom:7px;border-top:2px solid var(--line,#ddd)}
 tr.rsel td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .bkr{border:1px solid var(--line);border-radius:10px;padding:4px 10px 8px;margin:8px 0 0}.bkr legend{font-size:13px;font-weight:800;padding:0 4px}
 .bkr input{width:100%}
@@ -375,7 +376,7 @@ if (!lsGet(KEY)) persist();
 { const sc = TT.school.load(); if (sc.name) S.settings.school = sc.name; if (sc.teacher) S.settings.teacher = sc.teacher; }   // 학교 이름·담임 이름은 공통 설정(첫 화면 설정 → 시작 세팅 → 내 정보)과 같은 값
 
 const startDate = () => { const t = today(); return L.isSchoolDay(t, S.holidays) ? t : L.prevSchoolDay(t, S.holidays); };
-let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', cat: 's', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
+let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', cat: 's', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsort: 'date', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
 const opt = () => ({ weekN: +S.settings.weekN || 3, runN: +S.settings.runN || 2 });
 const stu = id => students().find(x => x.id === String(id));
 function nm(st) { if (!st) return '(명단에 없는 학생)'; const n = st.name; return S.settings.mask && n ? n[0] + '○'.repeat(Math.max(1, n.length - 1)) : n; }
@@ -757,20 +758,30 @@ function episodes() {
 function renderReports() {
   const all = episodes(), months = Array.from(new Set(all.map(e => e.start.slice(0, 7)))).sort().reverse();
   const list = all.filter(e => view.rmonth === 'all' || e.start.slice(0, 7) === view.rmonth);
+  const byStu = view.rsort === 'stu';
+  if (byStu) list.sort((a, b) => a.st.no - b.st.no || a.start.localeCompare(b.start));   /* 학생별(번호순) → 같은 학생은 날짜순: 제출하는 순서 */
   const msel = `<select data-chg="rmonth" style="width:auto" aria-label="달 선택"><option value="all">전체</option>${months.map(m => `<option value="${m}" ${view.rmonth === m ? 'selected' : ''}>${+m.slice(0, 4)}년 ${+m.slice(5)}월</option>`).join('')}</select>`;
+  let lastNo = null;
   const rows = list.map(e => {
     const made = S.reports[e.key];
-    return `<tr class="${view.rsel[e.key] ? 'rsel' : ''}"><td><input type="checkbox" class="rck" data-chg="rpick" data-key="${esc(e.key)}" ${view.rsel[e.key] ? 'checked' : ''} aria-label="${e.st.no}번 ${esc(nm(e.st))} ${mdk(e.start)} 고르기"></td><td class="l"><b>${e.st.no} ${esc(nm(e.st))}</b></td><td class="l">${mdk(e.start)}${e.days.length > 1 ? ' ~ ' + mdk(e.end) : ''}</td><td>${e.days.length}일</td>
+    let head = '';
+    if (byStu && e.no !== lastNo) {
+      lastNo = e.no;
+      const mine = list.filter(x => x.no === e.no), allOn = mine.every(x => view.rsel[x.key]);
+      head = `<tr class="rstuh"><td><input type="checkbox" class="rck" data-chg="rstu" data-no="${esc(e.no)}" ${allOn ? 'checked' : ''} aria-label="${e.st.no}번 ${esc(nm(e.st))} 모두 고르기"></td><td class="l" colspan="7"><b>${e.st.no} ${esc(nm(e.st))}</b> <span class="muted small">${mine.length}건 · 이 학생 것만 한 번에 고릅니다</span></td></tr>`;
+    }
+    return head + `<tr class="${view.rsel[e.key] ? 'rsel' : ''}"><td><input type="checkbox" class="rck" data-chg="rpick" data-key="${esc(e.key)}" ${view.rsel[e.key] ? 'checked' : ''} aria-label="${e.st.no}번 ${esc(nm(e.st))} ${mdk(e.start)} 고르기"></td><td class="l"><b>${e.st.no} ${esc(nm(e.st))}</b></td><td class="l">${mdk(e.start)}${e.days.length > 1 ? ' ~ ' + mdk(e.end) : ''}</td><td>${e.days.length}일</td>
       <td class="l"><span class="pill ${e.kind === 'sick' ? 'pill-A' : 'pill-R'}">${esc(AK[e.kind])}</span></td><td class="l" style="white-space:normal">${esc(e.reasons.join(', ') || '—')}</td>
       <td class="l">${made ? (made.printed ? `<span class="pill pill-good">🖨 인쇄 ${esc(mdShort(made.printed))}</span>` : `<span class="pill pill-good">작성 ${esc(mdShort(made.made || today()))}</span>`) : '<span class="pill pill-caution">미작성</span>'}</td>
       <td style="white-space:nowrap">${made ? '' : sms('absdoc', e.st.no, e.start, mdk(e.start) + (e.days.length > 1 ? ' ~ ' + mdk(e.end) : '') + ' ' + AK[e.kind], '제출 안내')} <button class="btn btn-sm ${made ? '' : 'btn-primary'}" data-act="report-open" data-key="${esc(e.key)}">${made ? '열기' : '결석신고서 작성'}</button></td></tr>`;
   }).join('');
   const n = list.filter(e => view.rsel[e.key]).length, nNew = list.filter(e => !(S.reports[e.key] && S.reports[e.key].printed)).length;
+  const sortSel = `<select data-chg="rsort" style="width:auto" aria-label="정렬"><option value="stu" ${byStu ? 'selected' : ''}>학생별(번호순)·날짜순</option><option value="date" ${byStu ? '' : 'selected'}>날짜 최근순</option></select>`;
   const bar = list.length ? `<div class="row rbar" style="flex:none"><button class="btn btn-sm" data-act="rsel-new" ${nNew ? '' : 'disabled'}>아직 인쇄 안 한 것 ${nNew}</button>
     <button class="btn btn-sm" data-act="rsel-none" ${n ? '' : 'disabled'}>선택 풀기</button><span style="flex:1"></span>
     <button class="btn ${n ? 'btn-primary' : ''}" data-act="bulk-print" ${n ? '' : 'disabled'}>🖨 선택 ${n}장 인쇄</button>
     <button class="btn" data-act="bulk-hwpx" ${n ? '' : 'disabled'}>⬇ 한글 파일 모두 저장(zip)</button></div>` : '';
-  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${msel}<span class="small muted">병결·인정결은 이어진 날을 한 장으로 묶고, 인정조퇴·인정지각은 하루씩 만듭니다. 사유는 입력 화면·주간 표에서 칸을 눌러 고칩니다.</span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${msel}${sortSel}<span class="small muted">병결·인정결은 이어진 날을 한 장으로 묶고, 인정조퇴·인정지각은 하루씩 만듭니다. 사유는 입력 화면·주간 표에서 칸을 눌러 고칩니다.</span></div>
     <button class="btn" data-act="report-blank">빈 결석신고서</button></div>${bar}
     <div class="card scroll" style="flex:1;padding:6px 10px">${list.length ? `<table class="plain"><thead><tr><th style="width:34px"><input type="checkbox" class="rck" data-chg="rall" ${list.length && n === list.length ? 'checked' : ''} aria-label="모두 고르기"></th><th>학생</th><th class="l">기간</th><th>일수</th><th class="l">구분</th><th class="l">사유</th><th class="l">상태</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : '<div class="empty" style="border:0">결석·인정 기록이 없습니다.<br>입력 화면에서 “결석” 또는 “인정”을 고르고 학생을 누르면 사유와 함께 기록됩니다.</div>'}</div>
@@ -1034,7 +1045,7 @@ function reportDefaults(e) {
     box, boxReason: box === 'sick' ? '' : why, grade: String(g), cls: String(c), no: st ? String(st.no) : '', name: st ? st.name : '',
     reason, y1: String(s.getFullYear()), m1: String(s.getMonth() + 1), d1: String(s.getDate()), w1: KD[s.getDay()], p1: pr ? String(pr[0]) : '',
     m2: String(t.getMonth() + 1), d2: String(t.getDate()), w2: KD[t.getDay()], p2: pr ? String(pr[1]) : '', amount: pr ? String(pr[1] - pr[0] + 1) : e && !part ? String(e.days.length) : '', unit: UNIT(box), what: WHAT(box),
-    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: today(),
+    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: subm,   /* 제출일과 같게(마지막 결석일 다음 등교일, 아직 안 왔으면 오늘) — 직접 고칠 수 있음 */
     teacher: S.settings.teacher || '', school: S.settings.school || '', evidence: e ? e.ev.join(', ') : ''
   };
 }
@@ -1543,6 +1554,8 @@ const C = {
   logStu: t => { view.logStudent = t.value; render(); },
   range: t => { view.range = t.value; render(); },
   sAll: t => { view.sAll = t.checked; render(); },
+  rsort: t => { view.rsort = t.value; render(); },
+  rstu: t => { rList().filter(e => e.no === t.dataset.no).forEach(e => { if (t.checked) view.rsel[e.key] = 1; else delete view.rsel[e.key]; }); rerenderList(); },
   rmonth: t => { view.rmonth = t.value; view.rsel = {}; render(); },
   rpick: t => { if (t.checked) view.rsel[t.dataset.key] = 1; else delete view.rsel[t.dataset.key]; rerenderList(); },
   rall: t => { view.rsel = {}; if (t.checked) rList().forEach(e => { view.rsel[e.key] = 1; }); rerenderList(); },
