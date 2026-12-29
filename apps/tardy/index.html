@@ -376,7 +376,7 @@ if (!lsGet(KEY)) persist();
 { const sc = TT.school.load(); if (sc.name) S.settings.school = sc.name; if (sc.teacher) S.settings.teacher = sc.teacher; }   // 학교 이름·담임 이름은 공통 설정(첫 화면 설정 → 시작 세팅 → 내 정보)과 같은 값
 
 const startDate = () => { const t = today(); return L.isSchoolDay(t, S.holidays) ? t : L.prevSchoolDay(t, S.holidays); };
-let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', cat: 's', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsort: 'stu', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
+let view = { tab: (['entry','week','student','stats','guide','counsel','report','neis','settings'].indexOf(new URLSearchParams(location.search).get('tab')) >= 0 ? new URLSearchParams(location.search).get('tab') : 'entry'), date: startDate(), monday: L.weekStart(today()), filter: 'all', range: 'all', logStudent: '', sel: '', mode: 'L', cat: 's', rk: 'ok', lk: 'ls', ek: 'es', ok: false, rmonth: 'all', rsort: 'date', rsel: {}, gk: '', gh: '개별', gmulti: false, gsel: [], gdate: today() };
 const opt = () => ({ weekN: +S.settings.weekN || 3, runN: +S.settings.runN || 2 });
 const stu = id => students().find(x => x.id === String(id));
 function nm(st) { if (!st) return '(명단에 없는 학생)'; const n = st.name; return S.settings.mask && n ? n[0] + '○'.repeat(Math.max(1, n.length - 1)) : n; }
@@ -1045,7 +1045,7 @@ function reportDefaults(e) {
     box, boxReason: box === 'sick' ? '' : why, grade: String(g), cls: String(c), no: st ? String(st.no) : '', name: st ? st.name : '',
     reason, y1: String(s.getFullYear()), m1: String(s.getMonth() + 1), d1: String(s.getDate()), w1: KD[s.getDay()], p1: pr ? String(pr[0]) : '',
     m2: String(t.getMonth() + 1), d2: String(t.getDate()), w2: KD[t.getDay()], p2: pr ? String(pr[1]) : '', amount: pr ? String(pr[1] - pr[0] + 1) : e && !part ? String(e.days.length) : '', unit: UNIT(box), what: WHAT(box),
-    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: today(),
+    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: e ? L.nextSchoolDay(e.end, S.holidays) : today(),   /* 마지막 결석일 다음 등교일(주말·공휴일 건너뜀), 직접 고칠 수 있음 */
     teacher: S.settings.teacher || '', school: S.settings.school || '', evidence: e ? e.ev.join(', ') : ''
   };
 }
