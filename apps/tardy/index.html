@@ -217,6 +217,8 @@ textarea{resize:vertical;min-height:84px;line-height:1.5}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
 .err{color:var(--alert);font-size:13px;margin-top:6px}
+.stsortb{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.stsortb:hover,.stsortb.on{color:var(--brand,#1d4ed8);font-weight:700}
 table.plain{width:100%;border-collapse:collapse;font-size:13.5px}
 .plain th,.plain td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .plain th:first-child,.plain td:first-child{text-align:left}
@@ -592,6 +594,8 @@ function inRange(d) {
   if (view.range === '4w') return d >= L.addDays(td, -27) && d <= td;
   return true;
 }
+const sth = (k, t) => `<th><button class="stsortb${view.stSort === k ? ' on' : ''}" data-act="st-sort" data-k="${k}" title="${t} 많은 학생이 위로 (한 번 더 누르면 처음 순서)">${t}${view.stSort === k ? ' ▼' : ''}</button></th>`;
+const stVal = (r, k) => (k === 'aw' || k === 'runs' || k === 'gd' || k === 'gp' || k === 'logs') ? r[k] : r.c[k];
 function renderStats() {
   const o = opt(), td = today();
   const rows = students().map(s => {
@@ -604,14 +608,14 @@ function renderStats() {
     let top = 1; for (let i = 2; i <= 5; i++) if (byDow[i] > byDow[top]) top = i;
     const gA = S.gd.filter(g => g.sid === s.id && inRange(g.date)), gp = gA.filter(g => g.kind.indexOf('칭찬') >= 0).length;
     return { s, c, aw, runs, top: dates.length ? `${L.KD[top]}(${byDow[top]})` : '-', byDow, logs: S.counsel.filter(x => x.sid === s.id).length, gd: gA.length - gp, gp };
-  }).sort((a, b) => b.c.Lu - a.c.Lu || (b.c.lt + b.c.ea + b.c.ab + b.c.ok + b.c.early + b.c.late) - (a.c.lt + a.c.ea + a.c.ab + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
+  }).sort((a, b) => (view.stSort ? stVal(b, view.stSort) - stVal(a, view.stSort) : 0) || b.c.Lu - a.c.Lu || (b.c.lt + b.c.ea + b.c.ab + b.c.ok + b.c.early + b.c.late) - (a.c.lt + a.c.ea + a.c.ab + a.c.ok + a.c.early + a.c.late) || a.s.no - b.s.no);
   const dow = [0, 0, 0, 0, 0]; rows.forEach(r => { for (let i = 1; i <= 5; i++) dow[i - 1] += r.byDow[i]; });
   const mx = Math.max(1, ...dow), sum = dow.reduce((a, b) => a + b, 0);
   const T = rows.reduce((a, r) => { Object.keys(a).forEach(k => { a[k] += r.c[k]; }); return a; }, { Lu: 0, lt: 0, ea: 0, ab: 0, ok: 0, early: 0, late: 0 });
   const sel = `<select id="rangeSel" data-chg="range" style="width:auto" aria-label="기간">${[['all', '전체 기간'], ['month', '이번 달'], ['last', '지난 달'], ['4w', '최근 4주']].map(([v, t]) => `<option value="${v}" ${view.range === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return `<div class="view"><div class="row spread" style="flex:none"><div class="row">${sel}<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-chg="sAll" ${view.sAll ? 'checked' : ''}> 모두 보기</label><span class="small muted">기록 있는 학생 ${rows.filter(r => r.c.Lu + r.c.lt + r.c.ea + r.c.ab + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).length}명 · 지각(교내 지도) <b>${T.Lu}</b> · 지각 <b>${T.lt}</b> · 조퇴 <b>${T.ea}</b> · 결석 <b>${T.ab}</b> · 인정결 <b>${T.ok}</b> · 인정조퇴 <b>${T.early}</b> · 인정지각 <b>${T.late}</b></span></div>
     <span class="row"><button class="btn btn-sm" data-act="att-csv">출결 표(CSV) 저장</button></span></div>
-    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th><th>지각(교내 지도)</th><th>지각</th><th>조퇴</th><th>결석</th><th>인정결</th><th>인정조퇴</th><th>인정지각</th><th>주${o.weekN}회+</th><th>연속</th><th>많은 요일</th><th>⚡지도</th><th>👍칭찬</th><th>상담</th></tr></thead>
+    <div class="split two"><div class="main"><div class="card scroll" style="flex:1;padding:6px 10px"><table class="plain"><thead><tr><th>학생</th>${sth('Lu','지각(교내 지도)')}${sth('lt','지각')}${sth('ea','조퇴')}${sth('ab','결석')}${sth('ok','인정결')}${sth('early','인정조퇴')}${sth('late','인정지각')}${sth('aw','주'+o.weekN+'회+')}${sth('runs','연속')}<th>많은 요일</th>${sth('gd','⚡지도')}${sth('gp','👍칭찬')}${sth('logs','상담')}</tr></thead>
       <tbody>${rows.filter(r => view.sAll || r.c.Lu + r.c.lt + r.c.ea + r.c.ab + r.c.ok + r.c.early + r.c.late + r.gd + r.gp + r.logs > 0).map(r => `<tr><td><button class="btn btn-sm" style="border:0;background:none;padding:0;font-weight:700" data-act="student" data-sid="${r.s.id}">${r.s.no} ${esc(nm(r.s))}</button></td><td>${r.c.Lu}</td><td>${r.c.lt}</td><td>${r.c.ea}</td><td>${r.c.ab}</td><td>${r.c.ok}</td><td>${r.c.early}</td><td>${r.c.late}</td><td>${r.aw}주</td><td>${r.runs}회</td><td>${esc(r.top)}</td><td>${r.gd}</td><td>${r.gp}</td><td>${r.logs}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="side"><section class="card"><h3>요일별 지각(교내 지도) (${sum}회)</h3><div class="bars">${dow.map((n, i) => `<div class="b"><span>${n}</span><i style="height:${Math.round(n / mx * 62)}px"></i><span>${L.KD[i + 1]}</span></div>`).join('')}</div></section>
       <section class="card small muted">주${o.weekN}회+·연속·많은 요일은 <b>무단 지각</b>만 셉니다. 실제 처리는 학교 규정과 나이스를 따르세요.</section></div></div></div>`;
@@ -1494,6 +1498,7 @@ const A = {
     const rows = S.counsel.slice().sort((a, b) => a.date.localeCompare(b.date)).map(c => { const st = stu(c.sid) || {}; return [c.date, st.no, st.name, c.trigger, (c.reasons || []).join(', '), c.content, (c.actions || []).join(', ') + (c.actionNote ? ' ' + c.actionNote : ''), PARENT[c.parent], c.next, c.done ? '예' : '']; });
     saveBlob('상담일지_' + today() + '.csv', csvBlob(['상담일', '번호', '이름', '상담 계기', '사유', '상담 내용', '지도·조치', '학부모 연락', '후속 확인일', '개선 확인'], rows));
   },
+  'st-sort': t => { view.stSort = view.stSort === t.dataset.k ? '' : t.dataset.k; render(); },
   'att-csv': () => {
     const rows = [];
     Object.keys(S.att).sort().forEach(d => Object.keys(S.att[d] || {}).sort((a, b) => a - b).forEach(no => { const r = S.att[d][no], st = stu(no) || {}; rows.push([d, kd(d), no, st.name || '', recLabel(r), r.r || '', r.ev || '', r.m || '']); }));
