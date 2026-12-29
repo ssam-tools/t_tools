@@ -1045,7 +1045,7 @@ function reportDefaults(e) {
     box, boxReason: box === 'sick' ? '' : why, grade: String(g), cls: String(c), no: st ? String(st.no) : '', name: st ? st.name : '',
     reason, y1: String(s.getFullYear()), m1: String(s.getMonth() + 1), d1: String(s.getDate()), w1: KD[s.getDay()], p1: pr ? String(pr[0]) : '',
     m2: String(t.getMonth() + 1), d2: String(t.getDate()), w2: KD[t.getDay()], p2: pr ? String(pr[1]) : '', amount: pr ? String(pr[1] - pr[0] + 1) : e && !part ? String(e.days.length) : '', unit: UNIT(box), what: WHAT(box),
-    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: e ? L.nextSchoolDay(e.end, S.holidays) : today(),   /* 마지막 결석일 다음 등교일(주말·공휴일 건너뜀), 직접 고칠 수 있음 */
+    submit: subm, self: st ? st.name : '', guardian: st ? (S.guardians[st.no] || '') : '', confirm: S.settings.confirm || '학부모와의 통화', confirmDate: subm,   /* 제출일과 같게(마지막 결석일 다음 등교일, 아직 안 왔으면 오늘) — 직접 고칠 수 있음 */
     teacher: S.settings.teacher || '', school: S.settings.school || '', evidence: e ? e.ev.join(', ') : ''
   };
 }
