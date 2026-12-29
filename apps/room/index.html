@@ -19,7 +19,7 @@
   교실 칠판 (PLAN_교실화면 1~4단계, v2.82~2.83): 교실 전자칠판에 늘 떠 있는 '우리 반 화면'을 담임이 관리하는 곳.
   · 칠판 연결(칠판의 QR 또는 숫자 6자리 → 승인) · 미리 보기 · 기기 해제
   · 오른쪽 세 칸: [📋 알림장] 📢 긴급 전달(전체 화면 + 확인됨)·알림장(고정·기한·자동 내림)
-                 [📌 게시판] PDF·그림 올리기(고정·시간대·기한) · 게시 중 · 학교 공통 · 지난 게시물 다시 올리기
+                 [📌 게시판] PDF·그림 올리기(고정·시간대·기한) · v2.229 🔗 링크 게시(주소 → 칠판이 제목·QR·짧은 주소로 A4, 바로 넣기 목록) · 게시 중 · 학교 공통 · 지난 게시물 다시 올리기
                  [⏰ 시간 흐름] 종례 후 남기(번호만) · 이동 수업 장소 · 수업 5분 전 알림음
   · 보내는 일은 shared/cboard.js(TT_CBOARD), 칠판 화면은 shared/croom.js가 그립니다. 학생 이름은 보내지 않습니다(이름이 있으면 번호로 바꿈).
   · 저장 "tt_cboard_v1" — 내 보관함으로 휴대폰·교무실 PC가 함께 씀
@@ -62,6 +62,10 @@
   .priv{font-size:12px;color:var(--sub)}
   .rtabs{flex:0 0 auto}
   .pick{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .pkSeg button{font-size:12.5px;padding:4px 10px}
+  .row input[type=url]{flex:1;min-width:0;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+  .pkQl{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:12.5px}.pkQl b{color:var(--sub);font-weight:700;margin-right:2px}
+  .pkQl button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer}.pkQl button:hover{background:var(--accent-soft)}
   .prog{font-size:13px;color:var(--sub);min-height:1.2em;margin-top:6px}
   .nl li .tag{font-size:11.5px;border-radius:999px;padding:1px 8px;background:var(--bg);color:var(--sub);white-space:nowrap}
   .nl li.sch{background:var(--bg)}
@@ -198,24 +202,38 @@
 
   /* ── 📌 게시판 (3단계) ── */
   var pUntil = "term", pSlot = "always", pPin = false, upBusy = false;
+  /* v2.229 🔗 링크 게시: 주소만 넣으면 칠판이 제목·QR·짧은 주소로 A4 한 장을 그림 (https만 · 반 열쇠로 잠긴 칠판 묶음에 들어감) */
+  var pMode = (function(){ try{ return sessionStorage.getItem("ttroom_pk") === "link" ? "link" : "file"; }catch(e){ return "file"; } })(), lkT = "", lkU = "";
+  var QL = [["📐", "고1 수학", "고1 수학 미리 보기", "h1/"], ["💪", "공부 Gym", "공부 Gym", "apps/gym/"], ["🗺️", "개념지도", "중학 수학 개념지도", "apps/mstudy/"], ["🎮", "수학 놀이터", "수학 놀이터", "apps/play/?me=1"], ["📖", "국어 근육", "국어 근육", "apps/kread/"]];
+  function qlUrl(x){ return new URL(x[3], new URL("../../", location.href)).href; }
+  function shortU(u){ var x = String(u || "").replace(/^https:\/\//i, "").replace(/\/index\.html?(?=$|[?#])/i, "/").replace(/\/(?=$|[?#])/, ""); return x.length > 36 ? x.slice(0, 34) + "…" : x; }
   function dl2(d){ return d ? (+d.slice(5, 7)) + "/" + (+d.slice(8)) : ""; }
   function slotName(k){ var L = (window.TT_CPOST ? TT_CPOST.SLOTS : [["always", "늘"], ["morning", "등교"], ["class", "수업"], ["lunch", "점심"], ["end", "종례"]]); var x = L.filter(function(y){ return y[0] === k; })[0]; return x ? x[1] : "늘"; }
   function postTab(R, tabs){
     var L = C.posts(cls), O = C.oldPosts(cls), SL = [["always", "늘"], ["morning", "등교"], ["class", "수업"], ["lunch", "점심"], ["end", "종례"]];
-    R.innerHTML = tabs + '<div class="card"><h2>📌 게시물 올리기 <span class="sp"></span><small>PDF·그림 → 칠판 게시판에 A4로</small></h2>'
-      + '<div class="row"><input type="text" id="pT" maxlength="30" placeholder="제목 (비우면 파일 이름) 예: 생활 규칙" autocomplete="off"><label class="btn primary big pick" id="pB">📄 파일 고르기<input type="file" id="pF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></div>'
+    var LK = pMode === "link";
+    R.innerHTML = tabs + '<div class="card"><h2>📌 게시물 올리기 <span class="sp"></span><span class="seg pkSeg" id="pk"><button type="button" data-k="file" aria-pressed="' + !LK + '">📄 파일</button><button type="button" data-k="link" aria-pressed="' + LK + '">🔗 링크</button></span></h2>'
+      + (LK ? '<div class="row"><input type="text" id="pT" maxlength="30" placeholder="제목 예: 고1 수학 미리 보기" autocomplete="off" value="' + esc(lkT) + '"></div>'
+        + '<div class="row" style="margin-top:6px"><input type="url" id="pU" maxlength="500" placeholder="https:// 주소 붙여 넣기" autocomplete="off" inputmode="url" value="' + esc(lkU) + '"><button type="button" class="btn primary big" id="pUB">🔗 올리기</button></div>'
+        + '<div class="pkQl"><b>바로 넣기</b>' + QL.map(function(x, i){ return '<button type="button" data-ql="' + i + '" title="' + esc(x[2]) + '">' + x[0] + " " + esc(x[1]) + "</button>"; }).join("") + "</div>"
+        : '<div class="row"><input type="text" id="pT" maxlength="30" placeholder="제목 (비우면 파일 이름) 예: 생활 규칙" autocomplete="off"><label class="btn primary big pick" id="pB">📄 파일 고르기<input type="file" id="pF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></div>')
       + '<div class="opts">기한 <span class="seg" id="pu"><button type="button" data-u="term" aria-pressed="' + (pUntil === "term") + '">학기 끝</button><button type="button" data-u="7" aria-pressed="' + (pUntil === "7") + '">1주</button><button type="button" data-u="30" aria-pressed="' + (pUntil === "30") + '">1달</button></span><input type="date" id="pD" title="날짜 직접 고르기"></div>'
       + '<div class="opts">잘 보일 때 <span class="seg" id="ps">' + SL.map(function(x){ return '<button type="button" data-s="' + x[0] + '" aria-pressed="' + (pSlot === x[0]) + '">' + x[1] + "</button>"; }).join("") + '</span><button type="button" class="btn" id="pP" aria-pressed="' + pPin + '" style="padding:4px 10px;font-size:12.5px">' + (pPin ? "📌 고정함" : "📌 고정") + "</button></div>"
-      + '<div class="prog" id="pm">PDF는 앞 6쪽까지 · 한글 문서는 PDF로 저장해서 올려요 · 학생 이름이 보이면 알려 드려요</div></div>'
+      + '<div class="prog" id="pm">' + (LK ? "칠판에 제목·QR·짧은 주소가 A4로 떠요 · https 주소만 · 학생 이름은 넣지 마세요" : "PDF는 앞 6쪽까지 · 한글 문서는 PDF로 저장해서 올려요 · 학생 이름이 보이면 알려 드려요") + "</div></div>"
       + '<div class="card notes"><h2>📋 게시 중 <span class="sp"></span><small>📌고정이면 그것만 · 아니면 시간대에 맞춰 20초마다 넘겨요</small></h2><ul class="nl">'
-      + (L.length ? L.map(function(p){ var pin = C.pinned(p); return '<li class="' + (pin ? "pin" : "") + '"><span class="t">' + (pin ? "📌 " : "📄 ") + esc(p.t) + "</span>" + (p.n > 1 ? "<small>" + p.n + "쪽</small>" : "") + '<span class="tag">' + slotName(p.slot) + '</span><small>~' + dl2(p.until) + '</small><button type="button" data-q="' + p.id + '" data-c="pin" title="' + (pin ? "고정 풀기" : "고정 (반마다 1개)") + '">📌</button><button type="button" data-q="' + p.id + '" data-c="del" title="칠판에서 내리고 지우기">🗑</button></li>'; }).join("") : '<li class="none">우리 반 게시물이 없어요</li>')
+      + (L.length ? L.map(function(p){ var pin = C.pinned(p); return '<li class="' + (pin ? "pin" : "") + '"><span class="t">' + (pin ? "📌 " : p.k === "link" ? "🔗 " : "📄 ") + esc(p.t) + "</span>" + (p.k === "link" ? '<small title="' + esc(p.url) + '">' + esc(shortU(p.url)) + "</small>" : p.n > 1 ? "<small>" + p.n + "쪽</small>" : "") + '<span class="tag">' + slotName(p.slot) + '</span><small>~' + dl2(p.until) + '</small><button type="button" data-q="' + p.id + '" data-c="pin" title="' + (pin ? "고정 풀기" : "고정 (반마다 1개)") + '">📌</button><button type="button" data-q="' + p.id + '" data-c="del" title="칠판에서 내리고 지우기">🗑</button></li>'; }).join("") : '<li class="none">우리 반 게시물이 없어요</li>')
       + SCHL.map(function(p){ return '<li class="sch"><span class="t">🏫 ' + esc(p.t) + '</span><span class="tag">학교 공통</span><small>~' + dl2(p.until) + "</small></li>"; }).join("")
-      + "</ul>" + (O.length ? '<details class="old"><summary>지난 게시물 ' + O.length + '개 (다시 올릴 수 있어요)</summary><ul class="nl">' + O.map(function(p){ return '<li><span class="t">' + esc(p.t) + '</span><small>~' + dl2(p.until) + ' 끝남</small><button type="button" data-q="' + p.id + '" data-c="re" title="학기 끝까지 다시 올리기">↩</button><button type="button" data-q="' + p.id + '" data-c="del" title="지우기">🗑</button></li>'; }).join("") + "</ul></details>" : "") + "</div>";
+      + "</ul>" + (O.length ? '<details class="old"><summary>지난 게시물 ' + O.length + '개 (다시 올릴 수 있어요)</summary><ul class="nl">' + O.map(function(p){ return '<li><span class="t">' + (p.k === "link" ? "🔗 " : "") + esc(p.t) + '</span><small>~' + dl2(p.until) + ' 끝남</small><button type="button" data-q="' + p.id + '" data-c="re" title="학기 끝까지 다시 올리기">↩</button><button type="button" data-q="' + p.id + '" data-c="del" title="지우기">🗑</button></li>'; }).join("") + "</ul></details>" : "") + "</div>";
     $("pu").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ pUntil = b.dataset.u; postTab(R, tabs); wireTabs(); }; });
     $("pD").onchange = function(){ if(this.value){ pUntil = "date:" + this.value; $("pu").querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); }); } };
     $("ps").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ pSlot = b.dataset.s; $("ps").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); }; });
     $("pP").onclick = function(){ pPin = !pPin; this.setAttribute("aria-pressed", pPin); this.textContent = pPin ? "📌 고정함" : "📌 고정"; };
-    $("pF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) upload(f); };
+    $("pk").querySelectorAll("button").forEach(function(b){ b.onclick = function(){ if(pMode === "link"){ lkT = $("pT").value; lkU = $("pU").value; } pMode = b.dataset.k; try{ sessionStorage.setItem("ttroom_pk", pMode); }catch(e){} postTab(R, tabs); wireTabs(); if(pMode === "link") $("pU").focus(); }; });
+    if(LK){
+      R.querySelectorAll("[data-ql]").forEach(function(b){ b.onclick = function(){ var x = QL[+b.dataset.ql]; $("pT").value = x[2]; $("pU").value = qlUrl(x); msg2("‘" + x[2] + "’ 주소를 넣었어요 · [🔗 올리기]를 누르면 칠판에 떠요"); $("pUB").focus(); }; });
+      $("pUB").onclick = function(){ addLink(); };
+      $("pU").onkeydown = function(e){ if(e.key === "Enter" && !e.isComposing) addLink(); };
+    } else $("pF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) upload(f); };
     R.querySelectorAll("[data-q]").forEach(function(b){ b.onclick = function(){
       var id = b.dataset.q, c = b.dataset.c;
       if(c === "pin") C.editPost(id, "pin", cls).then(after("칠판에 반영했어요"));
@@ -243,6 +261,27 @@
       if(hits.length){ upBusy = false; msg(""); TT.ui.confirm("🦉 게시물에 학생 이름이 보여요", "‘" + hits.map(function(s){ return s.name; }).join(", ") + "’ — 칠판은 학생 모두가 보는 화면이에요. 이름을 지운 PDF로 다시 올리는 것이 좋아요. 그래도 올릴까요?", "그래도 올리기", function(){ upBusy = true; go(); }); return; }
       go();
     }).catch(function(e){ upBusy = false; msg(e.message || "파일을 열지 못했어요.", true); });
+  }
+
+  function msg2(t, bad){ var m = $("pm"); if(m){ m.textContent = t; m.style.color = bad ? "var(--danger)" : ""; } }
+  function addLink(){
+    if(upBusy) return; var title = ($("pT").value || "").trim(), url = ($("pU").value || "").trim();
+    if(/^http:\/\//i.test(url)) return msg2("http:// 주소는 올릴 수 없어요 · https:// 주소인지 확인해 주세요", true);
+    if(!/^https:\/\//i.test(url) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(url)) url = "https://" + url;   // ssam-tools.github.io/… 처럼 앞을 뺀 주소
+    if(!C.okUrl(url)){ $("pU").focus(); return msg2("https:// 로 시작하는 주소를 넣어 주세요", true); }
+    if(!title){ var qm = QL.filter(function(x){ return qlUrl(x) === url; })[0]; title = qm ? qm[2] : url.replace(/^https:\/\//i, "").replace(/\/(index\.html?)?$/i, "").replace(/^ssam-tools\.github\.io\/t_tools\//, "쌤 노트 ").split(/[?#]/)[0].slice(0, 30); }
+    function go(){
+      var until = pUntil === "7" || pUntil === "30" ? TTd(+pUntil) : /^date:/.test(pUntil) ? pUntil.slice(5) : "";
+      upBusy = true; msg2("⬆ 칠판에 보내는 중…");
+      C.addLink({cls: cls, title: title, url: url, until: until, slot: pSlot, pin: pPin}).then(function(r){
+        upBusy = false;
+        if(r.error) return msg2(r.error === "nodev" ? "칠판이 아직 연결되지 않았어요." : r.error, true);
+        pPin = false; lkT = ""; lkU = ""; TT.ui.toast(r.warn ? "저장했어요 · 칠판에는 연결되면 보내요" : "🔗 칠판 게시판에 올렸어요 — 곧 칠판에 떠요"); right(); draw();
+      });
+    }
+    var hits = C.nameHits(title + " " + decodeURIComponent(url.replace(/%(?![0-9a-f]{2})/gi, "%25")));
+    if(hits.length){ TT.ui.confirm("🦉 링크에 학생 이름이 보여요", "‘" + hits.map(function(s){ return s.name; }).join(", ") + "’ — 칠판은 학생 모두가 보는 화면이에요. 제목이나 주소에서 이름을 빼는 것이 좋아요. 그래도 올릴까요?", "그래도 올리기", go); return; }
+    go();
   }
 
   /* ── ⏰ 시간 흐름 (4단계) ── */

@@ -7,6 +7,7 @@
    · 화면 구성은 1920×1080 한 화면(스크롤 없음), 쌤 노트 v2 테마 색을 그대로 씀.
    · v2.83 게시판 [A4 보기 | 목록]: 우리 반 게시물(묶음의 posts) + 학교 공통 게시물(업무판 cplist) — 📌고정이면 그것만, 아니면 지금 시간대 게시물 먼저 20초마다 넘김.
        쪽 그림은 이 기기 캐시(ttcb-post-v1)에만 두고, 게시 목록에서 빠지면 지웁니다. 연결이 해제되면 모두 지움.
+     v2.229 🔗 링크 게시물(k:"link", url은 https만): 그림 없이 이 기기에서 제목·QR·짧은 주소로 A4 한 장을 그리고, 아래 [🔗 열기]로 새 창.
    · v2.83 시간 흐름: 등교 · 쉬는 시간(다음 수업·이동 장소) · 수업 5분 전(알림음은 담임이 켰을 때만) · 수업 중 · 점심(급식 강조) · 종례(내일 시간표·종례 후 남기) · 방과 후(어둡게)
        종례 후 남기는 번호만, 종례 30분 전부터 방과 후 1시간까지만 보이고, 날짜가 바뀌면 보이지 않습니다.
    · v2.84 (5~7단계) 📢 관리자 전체 알림(긴급 전달 | 공지 QR, 대상 전체·학년·반 — 빠른 길로 함께 받음) · 원격 해제(관리자) · 10분마다 반·마지막 접속 알림(관리 → 교실 기기 목록)
@@ -132,6 +133,10 @@
     + ".crm .k-pg4 .k-pr{display:flex;justify-content:space-between;padding:9px 8px;border-bottom:1px solid #E6E3DC;font-size:19px}.crm .k-pg4 .k-pr b{font-weight:700}.crm .k-pg4 .k-pr span{color:#5B6370}"
     + ".crm .k-pg4 .k-pr.k-lu{background:#F2F0EB}.crm .k-pg4 .k-pr.k-on{background:var(--t-accent-soft,#E8F0F9)}.crm .k-pg4 .k-pf{margin-top:auto;text-align:center;font-size:13px;color:#8A919C}"
     + ".crm .k-bf{flex:0 0 auto;font-size:16px;color:#8A919C;display:flex;gap:10px;white-space:nowrap;overflow:hidden}.crm .k-bf b{color:var(--t-ink,#1F2328);font-weight:700;overflow:hidden;text-overflow:ellipsis}.crm .k-bf .k-sp{flex:1}"
+    + ".crm .k-pg4.k-lk{align-items:center;text-align:center;gap:14px;padding:40px 34px}.crm .k-pg4.k-lk .k-ph{width:100%}.crm .k-pg4.k-lk .k-ph b{font-size:32px;line-height:1.3;word-break:keep-all}"
+    + ".crm .k-lkq{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.crm .k-lkq svg{width:auto;height:100%;max-width:100%;max-height:100%;display:block}"
+    + ".crm .k-lku{font-size:22px;font-weight:800;color:var(--t-accent,#2F6FB5);word-break:break-all;line-height:1.35}.crm .k-lkh{font-size:17px;color:#5B6370}"
+    + ".crm .k-bf .k-lko{flex:0 0 auto;font:inherit;font-size:15px;font-weight:800;border:1px solid var(--t-accent,#2F6FB5);color:var(--t-accent,#2F6FB5);background:#fff;border-radius:999px;padding:2px 12px;cursor:pointer}"
     + ".crm .k-pl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}"
     + ".crm .k-pl li{display:flex;align-items:center;gap:10px;border:1px solid var(--t-line,#E6E3DC);background:#FDFCFA;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:700;cursor:pointer}"
     + ".crm .k-pl li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crm .k-pl li small{font-size:15px;color:var(--t-sub,#5B6370);font-weight:500}.crm .k-pl li em{font-style:normal;font-size:14px;border-radius:8px;padding:3px 9px;background:var(--t-chip,#F2F0EB);color:var(--t-sub,#5B6370)}"
@@ -275,6 +280,8 @@
     document.addEventListener("keydown", function(e){ if(root && !root.hidden && e.ctrlKey && e.altKey && (e.code === "KeyR" || /^r$/i.test(e.key))){ e.preventDefault(); helpOpen(); } });
     window.addEventListener("online", function(){ if(root && offline) retryNow(); });   // 인터넷이 돌아오면 바로
     root.addEventListener("click", function(e){                          // 게시판: 그림을 누르면 다음 장 · 목록 줄을 누르면 그 게시물(1분 뒤 원래 흐름)
+      var lk = e.target.closest("[data-lk]");                            // v2.229 🔗 링크 게시물 [열기]
+      if(lk){ var u = lk.getAttribute("data-lk"); if(okLink(u) && !opt.preview) window.open(u, "_blank", "noopener"); return; }
       var li = e.target.closest("[data-pid]");
       if(li){ bPick = {k: li.dataset.src + "/" + li.dataset.pid, until: Date.now() + 60000}; bView = "a4"; bIdx = 0; render(); return; }
       if(e.target.closest(".k-a4")){ bIdx++; if(bPick) bPick.until = Date.now() + 60000; render(); }
@@ -572,7 +579,7 @@
   }
   function postsNow(S, ph){
     var t = today(), L = [];
-    (S && S.posts || []).forEach(function(p){ L.push({src: "cb", id: p.id, t: p.t, n: +p.n || 1, pin: !!p.pin, until: p.until, slot: p.slot || "always"}); });
+    (S && S.posts || []).forEach(function(p){ if(p.k === "link" && !okLink(p.url)) return; var lk = p.k === "link"; L.push({src: "cb", id: p.id, t: p.t, n: lk ? 1 : +p.n || 1, pin: !!p.pin, until: p.until, slot: p.slot || "always", url: lk ? p.url : ""}); });
     schPosts().forEach(function(p){ L.push({src: "sch", id: p.id, t: p.t, n: +p.n || 1, pin: false, until: p.until, from: p.from, slot: p.slot || "always"}); });
     L = L.filter(function(p){ return p.id && (p.until || "9999") >= t && (!p.from || p.from <= t); });
     var pin = L.filter(function(p){ return p.pin; })[0];
@@ -584,7 +591,11 @@
     var pages = []; seq.forEach(function(p){ for(var i = 0; i < Math.min(p.n, 10); i++) pages.push({p: p, pg: i}); });
     return {all: L, seq: seq, pages: pages, pin: !!pin};
   }
-  var curA4 = null;
+  var curA4 = null, curP = null;
+  /* v2.229 🔗 링크 게시물: 쪽 그림 없이 제목·QR·짧은 주소로 A4 한 장 (https 주소만) */
+  function okLink(u){ return typeof u === "string" && u.length <= 500 && /^https:\/\/[^\s"'<>\\]+$/i.test(u); }
+  function shortLink(u){ var x = String(u).replace(/^https:\/\//i, "").replace(/\/index\.html?(?=$|[?#])/i, "/").replace(/\/(?=$|[?#])/, ""); return x.length > 52 ? x.slice(0, 50) + "…" : x; }
+  function linkPage(p){ return '<div class="k-pg4 k-lk"><div class="k-ph"><b>' + esc(p.t) + '</b><span>휴대폰 카메라로 QR을 찍어 열어요</span></div><div class="k-lkq" data-qr="' + esc(p.url) + '"></div><div class="k-lku">' + esc(shortLink(p.url)) + '</div><div class="k-lkh">🔗 칠판에서는 아래 [열기]를 눌러요</div></div>'; }
   /* v2.85 게시물이 하나도 없을 때: 교시 시각(학기초 세팅)으로 '일과 운영 시간표' A4 한 장을 저절로 — 게시판 칸은 늘 보임 */
   function autoPage(S, N){
     var P = S ? periods(S) : [], rows = "", prevE = null;
@@ -602,12 +613,12 @@
     var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-b="a4" aria-pressed="' + (bView === "a4") + '">A4 보기</button><button type="button" data-b="list" aria-pressed="' + (bView === "list") + '">목록</button></span>';
     if(bView === "list"){
       return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><ul class="k-pl">' + B.all.map(function(p){
-        return '<li data-pid="' + esc(p.id) + '" data-src="' + p.src + '" class="' + (p.pin ? "k-pn" : "") + '">' + (p.pin ? "📌" : "📄") + "<b>" + esc(p.t) + "</b><small>" + (p.n > 1 ? p.n + "쪽 · " : "") + (p.until ? "~" + md(p.until) : "") + "</small><em>" + (p.src === "sch" ? "학교 공통" : "우리 반") + "</em></li>";
+        return '<li data-pid="' + esc(p.id) + '" data-src="' + p.src + '" class="' + (p.pin ? "k-pn" : "") + '">' + (p.pin ? "📌" : p.url ? "🔗" : "📄") + "<b>" + esc(p.t) + "</b><small>" + (p.n > 1 ? p.n + "쪽 · " : "") + (p.until ? "~" + md(p.until) : "") + "</small><em>" + (p.src === "sch" ? "학교 공통" : "우리 반") + "</em></li>";
       }).join("") + "</ul></div>";
     }
     var P = B.pages, n = P.length, k = n ? ((bIdx % n) + n) % n : 0, cur = P[k], nxt = n > 1 ? P[(k + 1) % n] : null;
-    curA4 = cur ? cur.p.src + "/" + cur.p.id + "/" + cur.pg : null;
-    var foot = cur ? "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
+    curA4 = cur ? cur.p.src + "/" + cur.p.id + "/" + cur.pg : null; curP = cur ? cur.p : null;
+    var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '">🔗 열기</button>' : "") + "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
       + (B.pin ? "<span>고정</span>" : B.seq.length > 1 ? "<span>" + (B.seq.indexOf(cur.p) + 1) + "/" + B.seq.length + (nxt && nxt.p !== cur.p ? " · 다음: " + esc(nxt.p.t) : "") + " · 20초마다</span>" : "") : "";
     return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
   }
@@ -615,10 +626,14 @@
   var IMGEL = {}, wantQ = [], wanting = false, failAt = {}, inFlight = "";
   function paintA4(){
     var a = root && root.querySelector(".k-a4"); if(!a || !curA4) return;
-    var im = IMGEL[curA4];
+    if(curP && curP.url){                                                  // 🔗 링크 게시물: 이 기기에서 바로 그림
+      a.innerHTML = linkPage(curP); var q = a.querySelector("[data-qr]");
+      if(window.TTQR) q.innerHTML = qrMemo[curP.url] || (qrMemo[curP.url] = TTQR.svg(curP.url, {size: 200})); else paintQR();
+    }
+    var im = curP && curP.url ? null : IMGEL[curA4];
     if(im){ a.textContent = ""; a.appendChild(im); }
-    else want(curA4, true);
-    var B = postsNow(snap(), bPh); B.pages.forEach(function(x){ want(x.p.src + "/" + x.p.id + "/" + x.pg); });   // 나머지 쪽도 미리
+    else if(!(curP && curP.url)) want(curA4, true);
+    var B = postsNow(snap(), bPh); B.pages.forEach(function(x){ if(!x.p.url) want(x.p.src + "/" + x.p.id + "/" + x.pg); });   // 나머지 쪽도 미리
   }
   function cacheOpen(){ try{ return window.caches ? caches.open(CACHE) : Promise.reject(); }catch(e){ return Promise.reject(e); } }
   function cacheUrl(k){ return new URL(BASE + "__ttcb/" + k, location.href).href; }

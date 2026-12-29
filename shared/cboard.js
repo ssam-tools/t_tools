@@ -6,6 +6,7 @@
    · 저장 "tt_cboard_v1" (내 보관함으로 휴대폰·교무실 PC가 함께 씀, 교실 기기로는 가지 않음)
        {v:1, rooms:{"301":{id,k,auth,at}}, notes:{"301":[{id,t,pin,until,at}]}, urg:{"301":{id,t,at,ack,w10}}, dev:{"301":{seen,v}}, phr:[자주 쓰는 문구],
         v2.83 posts:{"301":[{id,t,n,pin,pinU,until,slot,at}]}(게시판 · 쪽 그림은 업무판 드라이브에 잠가서) · old:{"301":[지난 게시물]}
+              v2.229 링크 게시물: posts[]에 k:"link", url(https만) — 그림 없음, 칠판 묶음(반 열쇠로 잠금)에 주소만
               stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)
         v2.84 mode:{"301":{k:"off"|"exam",t,at,until}}(화면 끄기·시험 모드, 빠른 길로) · dq:{"301":{off,skip,own:{d,q,ask,c,a,e},rv}}(오늘의 한 문제) · duty:{"301":true}(주번 한 줄)
               알림장 낼 것: notes[].col = {n: 전체, got:[번호]} → 칠판에는 "18/25 냄" 숫자만}
@@ -69,7 +70,7 @@
       periods: P, wk: wk, ev: ev,
       notes: notesOf(cls).map(function(n){ var x = {id: n.id, t: n.t, pin: !!n.pin, until: n.until}; if(n.col) x.col = {n: +n.col.n || 0, k: (n.col.got || []).length}; return x; }),
       dq: dqSnap(cls), duty: o.duty[cls] ? dutyNos(cls) : null, seat: seatNos(cls), abs: o.absOff[cls] ? null : absNos(cls),
-      posts: postsOf(cls).map(function(p){ return {id: p.id, t: p.t, n: p.n, pin: pinned(p), until: p.until, slot: p.slot || "always"}; }),
+      posts: postsOf(cls).map(function(p){ var x = {id: p.id, t: p.t, n: p.n, pin: pinned(p), until: p.until, slot: p.slot || "always"}; if(p.k === "link" && okUrl(p.url)){ x.k = "link"; x.url = p.url; } return x; }),
       stay: (function(L){ return L.length ? {d: today(), nos: L} : null; })(stayList(cls)),
       move: moveOf(cls), bell: !!o.bell[cls],
       last: u && Date.now() - u.at < 30 * 60000 ? {id: u.id, t: u.t, at: u.at} : null};
@@ -89,7 +90,7 @@
     var O = (o.old[cls] || []).concat(gone.map(function(p){ return Object.assign({}, p, {pin: false}); }));
     O.sort(function(a, b){ return (b.until || "").localeCompare(a.until || ""); });
     var drop = O.slice(10); o.old[cls] = O.slice(0, 10); save(o);
-    var r = room(cls); if(r && drop.length) V().then(function(Vt){ drop.forEach(function(p){ Vt.cbFileDel(r, p.id); }); });
+    var r = room(cls); if(r && drop.length) V().then(function(Vt){ drop.forEach(function(p){ if(p.k !== "link") Vt.cbFileDel(r, p.id); }); });
   }
   function needPost(){ return window.TT_CPOST ? Promise.resolve() : new Promise(function(res, rej){ var s = document.createElement("script"); s.src = TT.BASE + "shared/cpost.js?v=" + TT.VERSION; s.onload = res; s.onerror = function(){ rej(new Error("게시물 도구를 불러오지 못했어요.")); }; document.head.appendChild(s); }); }
   /* 1) 파일 → 쪽 그림 (이름 확인은 화면이 함: made.text를 nameHits로) */
@@ -118,6 +119,19 @@
       return publish(cls, true).then(function(){ return {ok: true, id: pid}; });
     }).catch(function(e){ return {error: e.message}; });
   }
+  /* v2.229 🔗 링크 게시: 파일 없이 주소만 — 칠판이 제목·QR·짧은 주소로 A4 한 장을 그림. 주소는 칠판 묶음(반 열쇠로 잠금)에만 들어감 */
+  function okUrl(u){ return typeof u === "string" && u.length <= 500 && /^https:\/\/[^\s"'<>\\]+$/i.test(u); }
+  function addLink(opt){
+    opt = opt || {}; var cls = opt.cls || myCls(), url = String(opt.url || "").trim();
+    if(!room(cls)) return Promise.resolve({error: "nodev"});
+    if(!okUrl(url)) return Promise.resolve({error: "https:// 로 시작하는 주소만 올릴 수 있어요."});
+    var o = load(), L = (o.posts[cls] || []).filter(function(p){ return (p.until || "") >= today(); });
+    if(opt.pin) L.forEach(function(p){ p.pin = false; });
+    var pid = uid().replace(/[^a-z0-9]/g, "").slice(0, 20), end = window.TT_CPOST ? TT_CPOST.termEnd() : (function(d){ var y = d.getFullYear(), m = d.getMonth() + 1; return m >= 3 && m <= 7 ? y + "-07-31" : m >= 8 ? y + 1 + "-02-28" : y + "-02-28"; })(new Date());   // 기한을 안 적으면 = 이번 학기 끝 (shared/cpost.js와 같은 계산)
+    L.push({id: pid, k: "link", url: url, t: String(opt.title || "링크").slice(0, 30), n: 1, pin: !!opt.pin, pinU: "", until: opt.until || end, slot: opt.slot || "always", at: Date.now()});
+    o.posts[cls] = L.slice(-12); save(o);
+    return publish(cls, true).then(function(x){ return {ok: true, id: pid, warn: x && x.error || ""}; }).catch(function(e){ return {ok: true, id: pid, warn: e.message}; });
+  }
   function editPost(id, ch, cls){
     cls = cls || myCls(); var o = load(), L = o.posts[cls] || [], p = L.filter(function(x){ return x.id === id; })[0];
     if(!p) return Promise.resolve({});
@@ -127,9 +141,10 @@
   }
   function delPost(id, cls){
     cls = cls || myCls(); var o = load(), r = room(cls);
+    var lk = ((o.posts[cls] || []).concat(o.old[cls] || [])).some(function(x){ return x.id === id && x.k === "link"; });   // 링크 게시물은 서버에 그림이 없음
     o.posts[cls] = (o.posts[cls] || []).filter(function(x){ return x.id !== id; });
     o.old[cls] = (o.old[cls] || []).filter(function(x){ return x.id !== id; }); save(o);
-    if(r) V().then(function(Vt){ Vt.cbFileDel(r, id); });
+    if(r && !lk) V().then(function(Vt){ Vt.cbFileDel(r, id); });
     return publish(cls, true);
   }
   function repost(id, until, cls){                                         // 지난 게시물 다시 올리기 (그림은 서버에 그대로 있음)
@@ -527,7 +542,7 @@
   window.TT_CBOARD = {ci: {auto: ciAutoOn, setAuto: ciAuto, autoStat: ciAutoStat, stat: function(cls){ var c = ciOf(cls); return c ? ciPost({op: "st", id: c.id, ok: c.ok}) : Promise.resolve(null); }, open: ciOpen, state: ciOf, link: ciLink, start: ciStart, stop: ciStop, push: ciPush, board: ciBoard}, load: load, myCls: myCls, label: label, short: short, room: room, notes: notesOf, snapshot: snapshot, publish: publish,
     addNote: addNote, editNote: editNote, untilOf: untilOf, urgent: urgent, urgClose: urgClose, qShow: qShow, qClose: qClose, qOf: qOf, qUrlOk: qUrlOk, state: state, watch: watch,
     pairLook: pairLook, pairOk: pairOk, pairNo: pairNo, unlink: unlink, rows: rows, guard: guard, nameHits: nameHits, toNumbers: toNumbers, hm: hm, PHR: PHR,
-    posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
+    posts: postsOf, oldPosts: oldOf, pinned: pinned, makePost: makePost, addPost: addPost, addLink: addLink, okUrl: okUrl, editPost: editPost, delPost: delPost, repost: repost, postImg: postImg, schList: schList,
     stay: stayParts, setStay: setStay, addStay: addStay, move: moveOf, setMove: setMove, setBell: setBell, classWeek: classWeek,
     dq: dqOf, dqSet: dqSet, reveal: reveal, duty: dutyNos, setAbs: setAbs, absOn: function(cls){ return !load().absOff[cls || myCls()]; }, setDuty: function(on, cls){ cls = cls || myCls(); var o = load(); o.duty[cls] = !!on; save(o); return publish(cls, true); },
     colToggle: colToggle, setMode: setMode, mode: modeOf,
