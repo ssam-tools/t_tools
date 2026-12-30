@@ -152,7 +152,10 @@ function ttJosa(w, j){
 }
 function ttName(id, josa, fallback){ var t = ttTool(id); return ttJosa(t ? t.name : (fallback || id), josa); }
 function ttShort(id, fallback){ var t = ttTool(id); return t ? (t.short || t.name) : (fallback || id); }
-function ttLabel(id, fallback){ var t = ttTool(id); return t ? t.icon + " " + t.name : (fallback || id); }
+function ttLabel(id, fallback){ var t = ttTool(id); return t ? t.name : (fallback || id); }   // v2.243 글자 이어 쓰기엔 이름만(그림 글자 없이)
+/* v2.243 도구·메뉴의 선 아이콘(HTML) — 화면 장식에는 t.icon(이모지) 대신 이것을 씁니다 */
+function ttIconHtml(t, size){ try{ return window.TT_SBART && TT_SBART.toolIcon && t ? TT_SBART.toolIcon(t.id, t.icon, size || 16) : ""; }catch(e){ return ""; } }
+function ttMenuIconHtml(m, size){ try{ return window.TT_SBART && TT_SBART.icon && m ? TT_SBART.icon(m.id === "settings" || m.icon === "⋯" ? "settings" : m.id, size || 18) : ""; }catch(e){ return ""; } }
 /* 메뉴를 보여 줄지: 우리 반(who:"homeroom")은 '교과만' 선생님에게 숨김 (tt_school_v1.role === "subject") */
 function ttIsSubjectOnly(){ try{ var o = JSON.parse(localStorage.getItem("tt_school_v1") || "null"); return !!(o && o.role === "subject"); }catch(e){ return false; } }
 function ttMenuShown(id){ var m = ttMenu(id); return !m || m.who !== "homeroom" || !ttIsSubjectOnly(); }
@@ -213,6 +216,7 @@ function ttFillNames(root){
   if(typeof document === "undefined") return;
   Array.prototype.forEach.call((root || document).querySelectorAll("[data-tn]"), function(e){
     var t = ttTool(e.getAttribute("data-tn")); if(!t) return;
-    e.textContent = (e.hasAttribute("data-ti") ? t.icon + " " : "") + ttJosa(t.name, e.getAttribute("data-tj") || "");
+    if(e.hasAttribute("data-ti")){ e.textContent = ""; var ic = document.createElement("span"); ic.innerHTML = ttIconHtml(t, 16); while(ic.firstChild) e.appendChild(ic.firstChild); e.appendChild(document.createTextNode(" " + ttJosa(t.name, e.getAttribute("data-tj") || ""))); }
+    else e.textContent = ttJosa(t.name, e.getAttribute("data-tj") || "");
   });
 }

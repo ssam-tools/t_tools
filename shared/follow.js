@@ -111,7 +111,7 @@ var TTFollow = (function(){
       read: function(c, o){ var mk = ((TT.store.get("tt_submit_v1", null) || {}).m || {})[o.it.id] || {}; return {it: o.it, cs: o.cs, miss: o.cs.students.filter(function(s){ return !mk[s.no]; }).sort(function(a, b){ return a.no - b.no; })}; },
       make: function(d, o, c){
         var nx = md(ymd(c.nextSchool(c.now))), what = d.it.title || "제출물", me = sign();
-        return {title: what + " 미제출 학부모 문자 " + d.miss.length + "명", links: [{href: "apps/submit/", label: TL("submit", "📦 제출물 체크")}, {href: "apps/parent/", label: TL("parent", "✉️ 학부모 문자")}],
+        return {title: what + " 미제출 학부모 문자 " + d.miss.length + "명", links: [{href: "apps/submit/", label: TL("submit", "제출물 체크")}, {href: "apps/parent/", label: TL("parent", "학부모 문자")}],
           text: d.miss.map(function(s){
             return "■ " + s.no + "번 " + s.name + "\n안녕하세요. " + me + "입니다.\n" + s.name + " 학생이 아직 " + (window.ttJosa ? ttJosa(what, "을") : what + "을(를)") + " 내지 않았습니다(마감 " + md(d.it.due) + "). " + nx + "까지 준비해 보내 주시면 감사하겠습니다.";
           }).join("\n\n")};
@@ -136,7 +136,7 @@ var TTFollow = (function(){
       read: function(c, o){ return o; },
       make: function(d, o, c){
         var me = sign(), nx = ymd(add(c.now, 7));
-        return {title: "무단지각 상담 준비 " + d.list.length + "명", links: [{href: "apps/tardy/?tab=counsel", label: "🗣️ 상담 열기"}],
+        return {title: "무단지각 상담 준비 " + d.list.length + "명", links: [{href: "apps/tardy/?tab=counsel", label: "상담 열기"}],
           text: d.list.map(function(x){
             var tr = Logic.describe(x.w);
             return "■ " + x.s.no + "번 " + x.s.name + "\n[상담 기록 초안] 상담 계기: " + tr + " · 후속 확인일 " + md(nx)
@@ -162,8 +162,8 @@ var TTFollow = (function(){
       read: function(c, o){ return o; },
       make: function(d){
         var me = sign(), AK = {sick: "병결", ok: "인정결", un: "미인정결", etc: "기타결"};
-        var LK = d.list.slice(0, 4).map(function(e){ return {href: "apps/tardy/?tab=report&open=" + encodeURIComponent(e.key), label: "📄 " + e.s.no + "번 신고서 열기"}; });   // v2.70 바로 그 학생 신고서가 채워진 채 열림
-        if(d.list.length > 4) LK.push({href: "apps/tardy/?tab=report", label: "📄 모두 보기"});
+        var LK = d.list.slice(0, 4).map(function(e){ return {href: "apps/tardy/?tab=report&open=" + encodeURIComponent(e.key), label: "" + e.s.no + "번 신고서 열기"}; });   // v2.70 바로 그 학생 신고서가 채워진 채 열림
+        if(d.list.length > 4) LK.push({href: "apps/tardy/?tab=report", label: "모두 보기"});
         return {title: "결석신고서 미작성 " + d.list.length + "건", links: LK,
           text: d.list.map(function(e){
             var span = e.start === e.end ? md(e.start) : md(e.start) + "~" + md(e.end);
@@ -185,7 +185,7 @@ var TTFollow = (function(){
       read: function(c, o){ return o; },
       make: function(d){
         var w = d.w, a = parse(w.mon), wk = md(w.mon) + " 주";
-        return {title: wk + " 수업 교체 " + w.list.length + "곳", links: [{href: "apps/timetable/", label: TL("timetable", "🕘 내 시간표")}],
+        return {title: wk + " 수업 교체 " + w.list.length + "곳", links: [{href: "apps/timetable/", label: TL("timetable", "내 시간표")}],
           text: w.list.join("\n") + "\n\n내 시간표·수업 화면에 이미 반영했어요. 틀렸으면 홈 오른쪽 시간표 아래 [되돌리기]를 누르세요."};
       },
       end: ["done"] },
@@ -203,7 +203,7 @@ var TTFollow = (function(){
       },
       read: function(c, o){ return o; },
       make: function(d){
-        return {title: "오늘 수업 기록 빠짐 " + d.list.length + "교시", links: [{href: "apps/journal/", label: TL("journal", "📒 수업 기록장")}],
+        return {title: "오늘 수업 기록 빠짐 " + d.list.length + "교시", links: [{href: "apps/journal/", label: TL("journal", "수업 기록장")}],
           text: d.list.map(function(x){ return x.s.n + "교시 " + x.s.code + " → " + x.now; }).join("\n")
             + "\n\n[모두 진도 +1]을 누르면 위 차시를 '진행 완료'로 기록합니다. 수업을 못 한 교시는 수업 기록장에서 '수업 없음'으로 바꾸세요."};
       },

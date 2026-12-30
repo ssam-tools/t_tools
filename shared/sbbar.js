@@ -256,7 +256,7 @@
       var t = J.treeNow(), sk = J.streak ? J.streak() : 0, ms = J.monthStamps ? J.monthStamps() : 0, ws = J.weekSaved ? J.weekSaved() : 0;
       h += '<span class="mcJ"><span title="우리 반 나무 (칭찬·청소 당번 완료로 자라요)">' + t.ic + " " + esc(t.nm) + "</span>"
         + '<span title="퇴근 도장' + (J.stamped && J.stamped() ? " · 오늘 찍음" : "") + '">' + (J.stamped && J.stamped() ? "✅" : "🙌") + " " + (sk >= 2 ? sk + "일째" : "도장 " + ms) + "</span>"
-        + '<span title="이번 주 아낀 시간">⏱️ ' + (ws >= 60 ? Math.floor(ws / 60) + "시간" : ws + "분") + "</span></span>";
+        + '<span title="이번 주 아낀 시간"><i class=tti data-ic=clock></i>' + (ws >= 60 ? Math.floor(ws / 60) + "시간" : ws + "분") + "</span></span>";
     }
     h += '</button><span class="mcMini" title="' + (dd ? esc(dd.t) + " D-" + dd.n : "") + '">' + (dd ? "D-" + dd.n : "") + "</span>";
     return h;
@@ -735,7 +735,7 @@
       });
       var T = (typeof TT_TOOLS === "undefined" ? [] : TT_TOOLS).filter(function(t){
         return t.ready && t.href && (!CRM || t.room) && (typeof ttToolShown !== "function" || ttToolShown(t)) && (t.name + " " + (t.short || "") + " " + (t.old || "") + " " + (t.desc || "") + " " + t.id).toLowerCase().indexOf(low) >= 0;
-      }).slice(0, 5).map(function(t){ return {ic: t.icon, tx: esc(t.name), sub: "도구", go: function(){ location.href = BASE + t.href; }}; });
+      }).slice(0, 5).map(function(t){ return {ic: (window.ttIconHtml ? ttIconHtml(t, 16) : ""), tx: esc(t.name), sub: "도구", go: function(){ location.href = BASE + t.href; }}; });
       if(!window.TT_LIBD && !libdTried){ libdTried = true; var s = document.createElement("script"); s.src = BASE + "shared/libd.js?v=" + (TT.VERSION || ""); s.onload = function(){ if(F.q()) F.refresh(); }; document.head.appendChild(s); }
       var E = !CRM && window.TT_LIBD ? TT_LIBD.extCached().filter(function(x){ return (x.n + " " + x.d + " " + (x.m || "")).toLowerCase().indexOf(low) >= 0 || x.t === qq; }).slice(0, 4).map(function(x){
         return {ic: "📞", tx: "<b>" + esc(x.t) + "</b> " + esc(x.n), sub: esc(x.d) + " · 누르면 번호 복사", go: function(){ try{ navigator.clipboard.writeText(x.t); }catch(e){} TT.ui.toast("📞 " + x.n + " " + x.t + " — 번호를 복사했어요"); }};
