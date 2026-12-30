@@ -92,7 +92,7 @@ main{flex:1;min-height:0;overflow:auto;width:100%;max-width:1100px;padding:6px c
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🎓 진학 <a href="../bonus/" style="font-size:13px;font-weight:800;text-decoration:none;background:#e6f0fa;color:#2f6fb5;border-radius:999px;padding:2px 10px;vertical-align:middle">🏅 가산점 계산 →</a></h1>
+    <h1><i class=tti data-ic=cap></i>진학 <a href="../bonus/" style="font-size:13px;font-weight:800;text-decoration:none;background:#e6f0fa;color:#2f6fb5;border-radius:999px;padding:2px 10px;vertical-align:middle"><i class=tti data-ic=medal></i>가산점 계산 →</a></h1>
   </div>
   <p>3학년 담임용 · 성적 + 학생 요구로 마산 2학군 8개교 1·2·3지망 · 고입 나침반 (배정 예측이 아닌 상담 자료)</p>
 </header>
@@ -485,8 +485,8 @@ function recoHtml(st){
 
 /* =============== 렌더링 =============== */
 /* PLAN_다듬기 3단계: 탭 한 줄. 학급 표·자세한 분석·추천 표는 '우리 반 한눈에' 안의 보기 바꾸기 */
-const TABS=[['room','🏫 우리 반 한눈에'],['stu','🧑‍🎓 학생 한 명'],['cmp','⚖️ 학교 비교'],['input','📥 성적 넣기'],['schools','🏫 학교 정보'],['settings','⚙ 설정·백업']];
-const VIEWS=[['room','🗂 카드'],['class','📋 학급 표'],['analysis','📈 자세한 분석'],['reco','🎯 추천 표']];
+const TABS=[['room','<i class=tti data-ic=school></i>우리 반 한눈에'],['stu','<i class=tti data-ic=student></i>학생 한 명'],['cmp','<i class=tti data-ic=scale></i>학교 비교'],['input','<i class=tti data-ic=inbox></i>성적 넣기'],['schools','<i class=tti data-ic=school></i>학교 정보'],['settings','<i class=tti data-ic=settings></i>설정·백업']];
+const VIEWS=[['room','<i class=tti data-ic=lib></i>카드'],['class','<i class=tti data-ic=list></i>학급 표'],['analysis','<i class=tti data-ic=chart></i>자세한 분석'],['reco','<i class=tti data-ic=target></i>추천 표']];
 const isView=t=>VIEWS.some(x=>x[0]===t);
 const isSub=t=>['input','schools','settings','class','analysis','reco'].includes(t);
 function renderNav(){const cur=isView(S.tab)?'room':S.tab;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${cur===k?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab==='room'?(S.lastView||'room'):b.dataset.tab;save();render()});
@@ -506,7 +506,7 @@ function render(){
   if(S.tab==='schools'){$('#app').insertAdjacentHTML('afterbegin',bulkCard());bindBulk();}
   if(S.tab==='settings'){$('#app').insertAdjacentHTML('beforeend',extraSettings());bindExtra();}
 }
-function privacyBar(){return `<div class="priv">🔒 학생 정보는 <b>이 브라우저(이 기기)</b>에만 저장되며 외부로 전송되지 않습니다. 정확한 집 주소는 입력하지 않고 거주 동·읍·면만 선택합니다. 명렬표에 있는 학생은 이름을 따로 저장하지 않고 명렬표 이름을 보여 줍니다(없으면 가린 이름 저장). 공용 PC에서는 사용 후 ⚙ 설정·백업에서 전체 삭제를 권장합니다.</div>`}
+function privacyBar(){return `<div class="priv"><i class=tti data-ic=lock></i>학생 정보는 <b>이 브라우저(이 기기)</b>에만 저장되며 외부로 전송되지 않습니다. 정확한 집 주소는 입력하지 않고 거주 동·읍·면만 선택합니다. 명렬표에 있는 학생은 이름을 따로 저장하지 않고 명렬표 이름을 보여 줍니다(없으면 가린 이름 저장). 공용 PC에서는 사용 후 ⚙ 설정·백업에서 전체 삭제를 권장합니다.</div>`}
 
 /* ---- ① 입력 ---- */
 let importState=null;
@@ -982,8 +982,8 @@ const CSS2=`
 /* ---------- 화면: 🏫 우리 반 한눈에 ---------- */
 function viewRoom(){
   const cls=roomCls(),L=S.students.filter(s=>+s.cls===cls).sort((a,b)=>a.no-b.no),cs=classStats();
-  let h=`<div class="top2"><b style="font-size:17px">🏫 ${cls}반 한눈에</b>`+(classList().length>1?`<select id="rcls">${classList().map(c=>`<option ${c===cls?'selected':''}>${c}</option>`).join('')}</select>`:'')+
-    `<span class="sp"></span><button class="btn" data-go="import">📥 일람표 넣기</button><button class="btn sec" data-go="report">🖨 상담 자료 전체 인쇄</button></div>`;
+  let h=`<div class="top2"><b style="font-size:17px"><i class=tti data-ic=school></i>${cls}반 한눈에</b>`+(classList().length>1?`<select id="rcls">${classList().map(c=>`<option ${c===cls?'selected':''}>${c}</option>`).join('')}</select>`:'')+
+    `<span class="sp"></span><button class="btn" data-go="import"><i class=tti data-ic=inbox></i>일람표 넣기</button><button class="btn sec" data-go="report"><i class=tti data-ic=print></i>상담 자료 전체 인쇄</button></div>`;
   if(!L.length){$('#app').innerHTML=h+`<div class="card"><p><b>아직 학생 성적이 없어요.</b></p><p>나이스 → 성적 → <b>학급별일람표조회(전체교과목)</b>를 엑셀로 저장해 [📥 일람표 넣기]에 끌어다 놓으면, 반·시험을 알아서 읽어 학생이 만들어집니다. 여러 시험 파일을 한꺼번에 넣어도 됩니다.</p></div>`;bindRoom();return;}
   const R=L.map(st=>{const r=recommend2(st,ui2.w);return{st,r,f:finalOrTop(st,r),cp:compass(st)};});
   const tc={},fc={};let noC=0;
@@ -1015,9 +1015,9 @@ function viewStu(){
   const i=L.indexOf(st),r=recommend2(st,ui2.w),an=r.an,cp=compass(st),W=Object.assign({},W_NEW,ui2.w||S.weights),ex=sortedExams();
   let h=`<div class="top2"><button class="btn sec sm" data-mv="-1" ${i?'':'disabled'}>◀</button><select id="pick2" class="hide-c">${L.map(s=>`<option value="${s.id}" ${s.id===st.id?'selected':''}>${esc(dispName2(s))}</option>`).join('')}</select><b class="hide-c" style="font-size:18px">${esc(nameOf(st))}</b><button class="btn sec sm" data-mv="1" ${i<L.length-1?'':'disabled'}>▶</button>
     <span class="pillx" style="background:${TRACK_COLOR[r.track.track]}22;color:${TRACK_COLOR[r.track.track]}">${esc(r.track.track)}</span><span class="muted">${esc(r.track.reason)}</span><span class="sp"></span>
-    <button class="btn ${ui2.cmode?'':'sec'} sm" id="cmode">${ui2.cmode?'상담 모드 끄기':'🗣 상담 모드'}</button><button class="btn sec sm hide-c" data-go="report" data-one="1">🖨 이 학생 인쇄</button></div>`;
+    <button class="btn ${ui2.cmode?'':'sec'} sm" id="cmode">${ui2.cmode?'상담 모드 끄기':'<i class=tti data-ic=chat></i>상담 모드'}</button><button class="btn sec sm hide-c" data-go="report" data-one="1"><i class=tti data-ic=print></i>이 학생 인쇄</button></div>`;
   // 왼쪽: 성적
-  let L1=`<div class="card"><h2>📈 성적</h2>`;
+  let L1=`<div class="card"><h2><i class=tti data-ic=chart></i>성적</h2>`;
   if(!an.examAvgs.length)L1+=`<p class="muted">성적이 없어요. [📥 일람표 넣기]로 넣어 주세요.</p>`;
   else{
     const ser=[{name:'평균',color:'#111827',bold:true,vals:ex.map(e=>examAvg(st,e))}];an.strengths.slice(0,2).forEach((s,k)=>ser.push({name:s.name,color:COLORS[k],vals:s.ser}));
@@ -1026,10 +1026,10 @@ function viewStu(){
     L1+=`<p class="muted">초록 = 본인 평균보다 강한 교과 · 빨강 = 보완할 교과</p>`;
   }
   L1+=`</div>`;
-  const B=bonusOf(st);if(B)L1+=`<div class="card"><h2>🏅 가산점</h2><p>가산점 ${esc(String(B.add!=null?B.add:'-'))} · 합계 ${esc(String(B.total!=null?B.total:'-'))}</p></div>`;
+  const B=bonusOf(st);if(B)L1+=`<div class="card"><h2><i class=tti data-ic=medal></i>가산점</h2><p>가산점 ${esc(String(B.add!=null?B.add:'-'))} · 합계 ${esc(String(B.total!=null?B.total:'-'))}</p></div>`;
   // 가운데: 3지망
   const F=(st.final||[]).filter(Boolean);
-  let M=`<div class="card"><h2>🎯 1·2·3지망 추천 <span class="muted" style="font-weight:400">— 학생에게 맞는 순서</span></h2>`;
+  let M=`<div class="card"><h2><i class=tti data-ic=target></i>1·2·3지망 추천 <span class="muted" style="font-weight:400">— 학생에게 맞는 순서</span></h2>`;
   if(!r.top.length)M+=`<p class="muted">추천할 학교가 없어요(성별·제외 조건 확인).</p>`;
   M+=r.top.map((x,k)=>`<div class="rcard ${k?'':'r1'}"><h4><span class="rk">${k+1}지망</span>${esc(x.school.name)}<span class="sc">${f1(x.total)}점${x.close?' · 거의 같음':''}</span></h4>
     <div class="chips">${x.chips.slice(0,4).map(c=>`<span class="chip2">${esc(c)}</span>`).join('')}${x.warns.slice(0,3).map(c=>`<span class="chip2 w">${esc(c)}</span>`).join('')}</div></div>`).join('');
@@ -1041,11 +1041,11 @@ function viewStu(){
   M+=`<div class="hide-c"><h3>지망 정하기 (선생님 확정)</h3><div class="row">${[0,1,2].map(k=>`<label>${k+1}지망<select data-fin="${k}"><option value="">—</option>${S.schools.map(sc=>`<option value="${sc.id}" ${F[k]===sc.id?'selected':''}>${esc(sc.name)}</option>`).join('')}</select></label>`).join('')}
     <button class="btn sm" id="finTop">추천대로 확정</button></div><input type="text" id="finNote" placeholder="추천과 다르게 정한 이유 (선택)" value="${esc(st.finalNote||'')}" style="width:100%;margin-top:6px"></div></div>`;
   // 오른쪽: 나침반 + 학생 정보
-  let Rr=`<div class="card"><h2>🧭 고입 나침반 <span class="muted" style="font-weight:400">참고 의견</span></h2>`+cp.lanes.map(l=>`<div class="lane"><span class="lt">${LIGHT[l.light]}</span><div><b>${esc(l.name)}</b><p>${l.why.map(esc).join(' · ')}</p><details><summary>안내</summary>${esc(l.info)}</details></div></div>`).join('')+
+  let Rr=`<div class="card"><h2><i class=tti data-ic=compass></i>고입 나침반 <span class="muted" style="font-weight:400">참고 의견</span></h2>`+cp.lanes.map(l=>`<div class="lane"><span class="lt">${LIGHT[l.light]}</span><div><b>${esc(l.name)}</b><p>${l.why.map(esc).join(' · ')}</p><details><summary>안내</summary>${esc(l.info)}</details></div></div>`).join('')+
     `<p class="muted" style="margin:6px 0 0">🟢 이야기해 볼 만함 · 🟡 살펴볼 만함 · ⚪ 해당 적음 — 결정이 아니라 상담 출발점이에요. 기준 확인일 ${esc(cp.checked)}</p></div>`;
   const cc=counselCount(st);
   const sumI=[(st.traits||[]).join('·'),st.job,st.style&&st.style!=='bal'?STYLES[st.style]:'',(st.wish||[]).length?'희망 '+st.wish.map(shortName).join('·'):''].filter(Boolean).join(' / ')||'특성·희망을 넣으면 추천과 나침반이 정확해져요';
-  Rr+=`<details class="card hide-c" id="infoBox" ${ui2.infoOpen?'open':''}><summary><b>🙋 학생 정보</b> <span class="muted">${esc(sumI)}</span></summary><div style="margin-top:6px">
+  Rr+=`<details class="card hide-c" id="infoBox" ${ui2.infoOpen?'open':''}><summary><b><i class=tti data-ic=hand></i>학생 정보</b> <span class="muted">${esc(sumI)}</span></summary><div style="margin-top:6px">
     <div class="tg2" style="margin-bottom:6px">${TRAITS.map(t=>`<button data-trait="${esc(t)}" class="${(st.traits||[]).includes(t)?'on':''}">${esc(t)}</button>`).join('')}</div>
     <label style="font-size:12.5px"><input type="checkbox" id="cutRisk" ${st.cutRisk?'checked':''}> 학군 합격선 근처 성적(선생님 판단)</label>
     <div class="row" style="margin-top:6px"><label>희망 직업<input type="text" data-f2="job" value="${esc(st.job)}"></label><label>계열<select data-f2="trackSel"><option value="auto">자동</option>${TRACKS.map(t=>`<option ${st.trackSel===t?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -1055,7 +1055,7 @@ function viewStu(){
     <label>공립/사립<select data-f2="typePref"><option value="any">상관없음</option><option value="public" ${st.typePref==='public'?'selected':''}>공립</option><option value="private" ${st.typePref==='private'?'selected':''}>사립</option></select></label></div>
     <p style="margin:6px 0 2px;font-size:12.5px">학생·학부모 희망(가점) / 제외</p><div class="tg2">${S.schools.map(sc=>{const w=(st.wish||[]).includes(sc.id),x=(st.excl||[]).includes(sc.id);return `<button data-wish="${sc.id}" class="${w?'on':''}" title="누를 때마다 희망 → 제외 → 보통">${w?'💙 ':x?'🚫 ':''}${esc(sc.name)}</button>`}).join('')}</div>
     </div></details>`;
-  const RC=Rr.indexOf('<details class="card hide-c" id="infoBox"'),INFO=Rr.slice(RC),CMP=Rr.slice(0,RC).replace(/<\/div>$/,`<p style="margin:8px 0 0" class="hide-c"><button class="btn sm" id="toCounsel">🗣 진로 상담 기록${cc!=null?' ('+cc+'건)':''}</button></p></div>`);
+  const RC=Rr.indexOf('<details class="card hide-c" id="infoBox"'),INFO=Rr.slice(RC),CMP=Rr.slice(0,RC).replace(/<\/div>$/,`<p style="margin:8px 0 0" class="hide-c"><button class="btn sm" id="toCounsel"><i class=tti data-ic=chat></i>진로 상담 기록${cc!=null?' ('+cc+'건)':''}</button></p></div>`);
   h+=`<div class="stu3"><div>${L1}${INFO}</div><div>${M}</div><div>${CMP}</div></div><p class="muted">※ 배정 예측이 아니라 학생에게 맞는 학교 순서입니다.</p>`;
   $('#app').innerHTML=h;bindStu(st,L);bindGo();
 }
@@ -1085,7 +1085,7 @@ function bindStu(st,L){
 function viewCmp(){
   const sel=ui2.cmp,need=[...new Set([].concat(...Object.keys(NEEDS).map(t=>Object.keys(needsOf(t)||{}))))];
   const al=S.alumni||[];
-  let h=`<div class="top2"><b style="font-size:17px">⚖️ 마산 2학군 8개교</b><span class="muted">두 학교를 누르면 나란히 비교해요</span><span class="sp"></span><button class="btn sec sm" id="toSchools">학교 정보 고치기·선택과목 등록 →</button></div><div class="scards">`;
+  let h=`<div class="top2"><b style="font-size:17px"><i class=tti data-ic=scale></i>마산 2학군 8개교</b><span class="muted">두 학교를 누르면 나란히 비교해요</span><span class="sp"></span><button class="btn sec sm" id="toSchools">학교 정보 고치기·선택과목 등록 →</button></div><div class="scards">`;
   h+=S.schools.map(sc=>{const Y=Object.values(sc.electives||{}).filter(v=>v==='Y').length,K=Object.keys(sc.electives||{}).length,n=al.filter(a=>a.school===sc.id).length;
     return `<div class="scard ${sel.includes(sc.id)?'sel':''}" data-sc="${sc.id}"><h4>${esc(sc.name)}<span class="muted">${sc.type==='public'?'공립':'사립'}·${({boys:'남',girls:'여',co:'공학'})[sc.gender]}</span></h4>
       <div><span class="k">유형</span> ${esc(sc.kind||'일반고')} · <span class="k">학력</span> ${'●'.repeat(5-(sc.level||3))}${'○'.repeat((sc.level||3)-1)}</div>
@@ -1104,10 +1104,10 @@ function viewCmp(){
 
 /* ---------- 9단계: 8개교 선택과목 한꺼번에 ---------- */
 function bulkCard(){
-  return `<div class="card"><h2>📚 8개교 선택과목 한꺼번에 등록</h2>
+  return `<div class="card"><h2><i class=tti data-ic=class></i>8개교 선택과목 한꺼번에 등록</h2>
   <p class="muted">① 서식(CSV)을 내려받아 학교별 교육과정 편성표를 보고 개설 과목 칸에 O(미개설은 X)를 적어 넣기 → 엑셀로 저장한 그대로 끌어다 놓기<br>② 또는 학교 누리집의 편성표 표를 복사해 아래에 붙여넣기 → 과목 이름을 찾아 자동 체크</p>
-  <div class="row"><button class="btn sec sm" id="tplDl">📄 서식 내려받기</button><label class="btn sec sm" style="display:inline-block">📥 채운 서식 넣기<input type="file" id="tplIn" accept=".csv,.xlsx,.xls,.txt" style="display:none"></label>
-  <button class="btn sec sm" id="schExp">📤 학교 정보 내보내기(공유용, 학생 정보 없음)</button><label class="btn sec sm" style="display:inline-block">📥 공유 파일 불러오기<input type="file" id="schImp" accept=".json" style="display:none"></label></div>
+  <div class="row"><button class="btn sec sm" id="tplDl"><i class=tti data-ic=doc></i>서식 내려받기</button><label class="btn sec sm" style="display:inline-block"><i class=tti data-ic=inbox></i>채운 서식 넣기<input type="file" id="tplIn" accept=".csv,.xlsx,.xls,.txt" style="display:none"></label>
+  <button class="btn sec sm" id="schExp"><i class=tti data-ic=upload></i>학교 정보 내보내기(공유용, 학생 정보 없음)</button><label class="btn sec sm" style="display:inline-block"><i class=tti data-ic=inbox></i>공유 파일 불러오기<input type="file" id="schImp" accept=".json" style="display:none"></label></div>
   <div class="row" style="margin-top:10px"><label>편성표 붙여넣을 학교<select id="pasteSc">${S.schools.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
   <label><span>목록에 없는 과목</span><span><input type="checkbox" id="pasteN"> 미개설(×)로 표시</span></label></div>
   <textarea id="pasteTx" placeholder="편성표(표 전체)를 복사해서 붙여넣기 — 과목 이름만 찾아 씁니다"></textarea><button class="btn" id="pasteGo">과목 찾아 체크</button><div id="bulkMsg"></div></div>`;
@@ -1144,7 +1144,7 @@ function detectMeta(rows,fname){
 }
 function openImport(){
   ui2.imp=[];const box=document.createElement('div');box.className='modal2';box.id='impM';
-  box.innerHTML=`<div><div class="top2"><b style="font-size:17px">📥 성적일람표 넣기</b><span class="sp"></span><button class="btn sec sm" id="impX">닫기</button></div>
+  box.innerHTML=`<div><div class="top2"><b style="font-size:17px"><i class=tti data-ic=inbox></i>성적일람표 넣기</b><span class="sp"></span><button class="btn sec sm" id="impX">닫기</button></div>
   <div class="drop" id="drop">나이스 <b>학급별일람표조회(전체교과목)</b> 엑셀 파일을 여기에 끌어다 놓기 (여러 개 한꺼번에)<br><small>또는 눌러서 파일 고르기 · 반·학기·시험은 파일에서 알아서 읽어요</small><input type="file" id="impFs" multiple accept=".xlsx,.xls,.csv,.tsv,.txt,.html,.htm" style="display:none"></div>
   <div id="impList" style="margin-top:10px"></div></div>`;
   document.body.appendChild(box);
@@ -1194,12 +1194,12 @@ function printReports(list){
 /* ---------- ⚙ 고입 기준·진로별 필요 과목·졸업생 ---------- */
 function extraSettings(){
   const H=Object.assign({},HS_DEFAULT,S.hsInfo||{}),al=S.alumni||[];
-  return `<div class="card"><h2>👀 화면 표시</h2><label><input type="checkbox" id="mView" ${S.maskView?'checked':''}> 화면에 이름을 가려서 보기 (홍○동) — 상담 모드에서는 언제나 번호만</label></div>
-  <div class="card"><h2>🧭 고입 기준 (나침반 안내 글)</h2><p class="muted">해마다 경남 고입 기본계획이 나오면 날짜·내용만 고쳐 주세요. 확인일: <input type="date" data-hs="checked" value="${esc(H.checked)}"></p>
+  return `<div class="card"><h2><i class=tti data-ic=eye></i>화면 표시</h2><label><input type="checkbox" id="mView" ${S.maskView?'checked':''}> 화면에 이름을 가려서 보기 (홍○동) — 상담 모드에서는 언제나 번호만</label></div>
+  <div class="card"><h2><i class=tti data-ic=compass></i>고입 기준 (나침반 안내 글)</h2><p class="muted">해마다 경남 고입 기본계획이 나오면 날짜·내용만 고쳐 주세요. 확인일: <input type="date" data-hs="checked" value="${esc(H.checked)}"></p>
   ${[['gen','일반고'],['voc','특성화고·마이스터고'],['fl','외국어고'],['sci','과학고'],['art','예술고·체육고'],['src','출처']].map(([k,l])=>`<label style="display:block;font-size:12.5px;margin-top:6px">${l}<textarea data-hs="${k}" rows="2">${esc(H[k])}</textarea></label>`).join('')}</div>
-  <div class="card"><h2>📚 진로별 필요 과목</h2><p class="muted">한 줄에 "과목:중요도(1~2)". 추천의 '진로·선택과목' 점수에 쓰여요.</p><div class="grid2" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card"><h2><i class=tti data-ic=class></i>진로별 필요 과목</h2><p class="muted">한 줄에 "과목:중요도(1~2)". 추천의 '진로·선택과목' 점수에 쓰여요.</p><div class="grid2" style="grid-template-columns:repeat(2,1fr)">
   ${Object.keys(NEEDS).map(t=>`<label style="font-size:12.5px">${t}<textarea data-need="${t}" rows="5">${esc(Object.entries(needsOf(t)).map(([k,v])=>k+':'+v).join('\n'))}</textarea></label>`).join('')}</div></div>
-  <div class="card"><h2>🎓 우리 학교 졸업생 기록 (이름 없이)</h2><p class="muted">배정 결과·고1 적응 소감을 이름 없이 남기면 학교 비교 카드에 쌓여요.</p>
+  <div class="card"><h2><i class=tti data-ic=cap></i>우리 학교 졸업생 기록 (이름 없이)</h2><p class="muted">배정 결과·고1 적응 소감을 이름 없이 남기면 학교 비교 카드에 쌓여요.</p>
   <div class="row"><label>연도<input type="number" id="alY" value="${new Date().getFullYear()}"></label><label>학교<select id="alS">${S.schools.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>계열<select id="alT">${TRACKS.map(t=>`<option>${t}</option>`).join('')}</select></label><label>소감(선택)<input type="text" id="alN" maxlength="80"></label><button class="btn sm" id="alAdd">추가</button></div>
   ${al.length?`<div class="tablewrap" style="margin-top:6px"><table><tr><th>연도</th><th>학교</th><th>계열</th><th class="l">소감</th><th></th></tr>${al.map((a,i)=>`<tr><td>${a.y}</td><td>${esc((schoolById(a.school)||{}).name||'')}</td><td>${esc(a.t)}</td><td class="l">${esc(a.n||'')}</td><td><button class="btn red sm" data-aldel="${i}">×</button></td></tr>`).join('')}</table></div>`:''}</div>`;
 }

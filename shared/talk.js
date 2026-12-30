@@ -339,7 +339,7 @@
   }
   function draw(tab, preset){
     var B = board(), h = '<div class="hd"><h2><i class=tti data-ic=megaphone></i>쌤비 이야기</h2><button type="button" class="btn" data-x>닫기</button></div>'
-      + '<div class="tkTabs"><button type="button" data-tab="send"' + (tab === "send" ? ' class="on"' : "") + '><i class=tti data-ic=megaphone></i>학교 소식 보내기</button><button type="button" data-tab="cats"' + (tab === "cats" ? ' class="on"' : "") + ">🦉 들을 이야기 고르기</button></div>";
+      + '<div class="tkTabs"><button type="button" data-tab="send"' + (tab === "send" ? ' class="on"' : "") + '><i class=tti data-ic=megaphone></i>학교 소식 보내기</button><button type="button" data-tab="cats"' + (tab === "cats" ? ' class="on"' : "") + "><i class=tti data-ic=owl></i>들을 이야기 고르기</button></div>";
     if(tab === "cats"){
       var o = cfg();
       h += '<p class="m" style="margin:0 0 8px">쌤비가 한가할 때 전해 줄 이야기 종류예요. 끄면 그 이야기는 나오지 않아요.</p><div class="cats">'

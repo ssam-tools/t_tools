@@ -85,12 +85,12 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>👥 학급 명렬표</h1>
+    <h1><i class=tti data-ic=group></i>학급 명렬표</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
     <button type="button" class="btn star" id="btnHome" title="지금 보는 반을 우리 반(담임)으로 지정합니다"></button>
-    <button type="button" class="btn primary" id="btnNeis">📂 NEIS 파일 올리기</button>
+    <button type="button" class="btn primary" id="btnNeis"><i class=tti data-ic=lib></i>NEIS 파일 올리기</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
@@ -114,11 +114,11 @@
 <main class="panel">
   <h2 id="printTitle"></h2>
   <div id="empty" hidden>
-    <div class="big">📂</div>
+    <div class="big"><i class=tti data-ic=lib></i></div>
     <div><b>나이스에서 받은 학생 명단(엑셀 파일)을 올려 주세요.</b><br>
       학년·반·번호·성명 열을 읽어 학급이 자동으로 만들어집니다.<br>
       이 화면에 파일을 끌어다 놓아도 됩니다.</div>
-    <button type="button" class="btn primary" id="btnNeis2">📂 NEIS 파일 올리기</button>
+    <button type="button" class="btn primary" id="btnNeis2"><i class=tti data-ic=lib></i>NEIS 파일 올리기</button>
     <div class="note">파일은 이 기기 안에서만 읽고, 학년·반·번호·이름만 저장합니다.</div>
   </div>
   <div id="list"></div>
@@ -126,7 +126,7 @@
 
 <footer>
   <span id="cnt"></span>
-  <span class="priv">🔒 이 기기에만 저장 · 가끔 백업하세요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>이 기기에만 저장 · 가끔 백업하세요</span>
 </footer>
 
 <dialog id="dlgHome">
@@ -265,7 +265,7 @@
     });
     var has = c.students.length > 0;
     $("empty").hidden = has; list.hidden = !has;
-    if(RO && !has) $("empty").innerHTML = '<div class="big">👥</div><div><b>이 기기에는 학생 명렬이 없어요.</b><br>명렬은 학교 세팅에서 받아요 — 교실 기기에서는 보기만 해요.</div>';
+    if(RO && !has) $("empty").innerHTML = '<div class="big"><i class=tti data-ic=group></i></div><div><b>이 기기에는 학생 명렬이 없어요.</b><br>명렬은 학교 세팅에서 받아요 — 교실 기기에서는 보기만 해요.</div>';
     $("cnt").textContent = has ? c.name + " · 총 " + c.students.length + "명" + "" : "";
     layout(); decorate();
   }

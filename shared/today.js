@@ -165,7 +165,7 @@
       var P = J ? progOf(J, focus, td) : null, B = TT.store.get("tt_book_v1", null), bl = B && B.last && B.last[+focus.cls];
       var un = P && P.nL ? unitOf(J, focus.cls, Math.min(+(((J.prog || {})[+focus.cls] || {}).n || 0), P.nL - 1)) : "";
       un = un || (bl && bl.u) || "";
-      h += '<div class="tun"><span>📘 단원</span> ' + (un ? "<b>" + esc(un) + "</b>" : '<span class="ls">' + (J ? "차시 목록에 # 단원 이름을 넣으면 나옵니다" : "수업 기록을 쓰면 나옵니다") + "</span>")
+      h += '<div class="tun"><span><i class=tti data-ic=open></i>단원</span> ' + (un ? "<b>" + esc(un) + "</b>" : '<span class="ls">' + (J ? "차시 목록에 # 단원 이름을 넣으면 나옵니다" : "수업 기록을 쓰면 나옵니다") + "</span>")
         + (bl ? ' <small class="ls">· 📖 p.' + bl.p + "</small>" : "") + "</div>";
       if(P && P.done) h += '<div class="tla ok">✔ 이 교시 진행 완료 · ' + esc(P.done) + "</div>";
       else if(P && P.nL) h += '<div class="tla"><span class="ls">지난 기록</span> ' + (P.last ? esc(P.last) : "처음") + ' <span class="ls">→ 이번</span> <b>' + esc(P.now) + "</b></div>" + (P.memo ? '<div class="tla tmemo"><span class="ls"><i class=tti data-ic=pencil></i>' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : "");
@@ -876,7 +876,7 @@
     if(id === "student"){
       h += '<div class="mnc"><div class="mnk"><i class=tti data-ic=search></i>학생 이름으로 찾기 → 학생 카드</div><input class="mnstu" type="search" placeholder="학생 이름 (두 글자부터)" aria-label="학생 이름" autocomplete="off"><div class="mnres"></div></div>';
       var cm = d.getMonth() + 1;
-      if([6, 7, 11, 12].indexOf(cm) >= 0) h += '<div class="mnv"><span class="ls">생기부 시기 ·</span> <button type="button" class="tbtn sm" data-libq="기재요령">📑 생활기록부 기재요령 찾기</button></div>';
+      if([6, 7, 11, 12].indexOf(cm) >= 0) h += '<div class="mnv"><span class="ls">생기부 시기 ·</span> <button type="button" class="tbtn sm" data-libq="기재요령"><i class=tti data-ic=doc></i>생활기록부 기재요령 찾기</button></div>';
       return card("mnStu", "🤝", "학생 찾기", "", h);
     }
     if(id === "school"){

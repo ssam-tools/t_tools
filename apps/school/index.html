@@ -281,7 +281,7 @@
       + '<span class="sp"></span>' + (window.TT_ADMIN && TT_ADMIN.state() ? '<a class="btn btn-sm" href="../admin/#safe"><i class=tti data-ic=pencil></i>고치기</a>' : "")
       + '<button type="button" data-sfa="set" title="이 기기 설정"><i class=tti data-ic=settings></i></button><button type="button" data-sfa="lock"><i class=tti data-ic=lock></i>잠그기</button>';
     var L = d[sub].slice().sort(function(a, b){ return (hit(b, KEYS[sub]) ? 1 : 0) - (hit(a, KEYS[sub]) ? 1 : 0); });
-    var row = function(lbl, v, k, secret){ return '<div class="r"><i>' + lbl + "</i><code" + (secret ? ' data-sec="' + k + '"' : "") + ">" + esc(secret ? mask(v) : v || "—") + "</code>" + (v && secret ? '<button type="button" data-hold="' + k + '" title="누르고 있는 동안 보기">👁</button>' : "") + (v ? '<button type="button" data-cp="' + k + '">복사</button>' : "") + "</div>"; };
+    var row = function(lbl, v, k, secret){ return '<div class="r"><i>' + lbl + "</i><code" + (secret ? ' data-sec="' + k + '"' : "") + ">" + esc(secret ? mask(v) : v || "—") + "</code>" + (v && secret ? '<button type="button" data-hold="' + k + '" title="누르고 있는 동안 보기"><i class=tti data-ic=eye></i></button>' : "") + (v ? '<button type="button" data-cp="' + k + '">복사</button>' : "") + "</div>"; };
     $("sfl").className = "sfl" + (sub === "ppl" ? " ppl" : "");
     $("sfl").innerHTML = L.map(function(x){
       var id = esc(x.id), cls = "sfc" + (hit(x, KEYS[sub]) ? " hit" : "");
@@ -315,7 +315,7 @@
     var SF = window.TT_SAFE, st = SF.status();
     SF.waAvail().then(function(av){
       var d = document.createElement("dialog"); d.className = "tt-dlg"; d.style.cssText = "border:0;border-radius:16px;padding:18px;max-width:380px";
-      d.innerHTML = '<h3 style="margin:0 0 8px">🔐 이 기기의 금고</h3>'
+      d.innerHTML = '<h3 style="margin:0 0 8px"><i class=tti data-ic=lock></i>이 기기의 금고</h3>'
         + '<p style="font-size:13.5px;color:var(--sub);line-height:1.6">금고 문구: ' + (st.remembered ? "이 기기에 기억 중" : "기억하지 않음") + "</p>"
         + (av ? '<p><button type="button" class="btn" data-w="' + (st.wa ? "off" : "on") + '">' + (st.wa ? "지문·기기 잠금 확인 끄기" : "👆 지문·Windows Hello로 열기 켜기") + '</button></p><p style="font-size:12.5px;color:var(--sub)">켜면 금고를 열 때마다 이 기기의 지문·PIN으로 한 번 더 확인해요.</p>' : '<p style="font-size:12.5px;color:var(--sub)">이 기기는 지문·Windows Hello 확인을 지원하지 않아요.</p>')
         + '<p><button type="button" class="btn" data-w="forget">이 기기에서 금고 잊기</button></p><p style="text-align:right"><button type="button" class="btn primary" data-w="x">닫기</button></p>';

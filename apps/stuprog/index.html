@@ -45,11 +45,11 @@
 <header>
   <div>
     <a class="back" href="../../#class">← 쌤 노트</a>
-    <h1>🎒 학생 프로그램</h1>
+    <h1><i class=tti data-ic=suitcase></i>학생 프로그램</h1>
   </div>
 </header>
 <main class="panel sp2" id="m"></main>
-<footer><span class="priv">🔒 QR은 이 기기에서 만들어요. 학생 프로그램은 학생 휴대폰 안에만 기록을 남겨요.</span><span>학생: 카메라로 QR → 열기 → 홈 화면에 추가</span></footer>
+<footer><span class="priv"><i class=tti data-ic=lock></i>QR은 이 기기에서 만들어요. 학생 프로그램은 학생 휴대폰 안에만 기록을 남겨요.</span><span>학생: 카메라로 QR → 열기 → 홈 화면에 추가</span></footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
@@ -73,7 +73,7 @@
     var q = ""; try{ q = TTQR.svg(p.u); }catch(e){ q = "QR을 만들지 못했어요"; }
     return '<section class="pc" data-p="' + p.id + '"><div class="hd"><span class="ic">' + p.ic + '</span><div><h2>' + esc(p.n) + '</h2><p class="sb">' + esc(p.d) + "</p></div></div>"
       + '<div class="qr">' + q + '</div><div class="ad">' + esc(p.u) + "</div>"
-      + '<div class="bt"><button class="btn" data-a="copy">주소 복사</button><button class="btn" data-a="print">🖨 인쇄용 (16개)</button><a class="btn" href="../qr/?u=' + encodeURIComponent(p.u) + "&n=" + encodeURIComponent(p.n) + "&d=" + encodeURIComponent(p.d) + '">⛶ 크게 띄우기</a><a class="btn" href="' + esc(p.u) + '" target="_blank" rel="noopener">열어 보기</a></div>'
+      + '<div class="bt"><button class="btn" data-a="copy">주소 복사</button><button class="btn" data-a="print"><i class=tti data-ic=print></i>인쇄용 (16개)</button><a class="btn" href="../qr/?u=' + encodeURIComponent(p.u) + "&n=" + encodeURIComponent(p.n) + "&d=" + encodeURIComponent(p.d) + '">⛶ 크게 띄우기</a><a class="btn" href="' + esc(p.u) + '" target="_blank" rel="noopener">열어 보기</a></div>'
       + (p.x.length ? '<div class="bt bt2">' + p.x.map(function(x){ return '<a class="btn primary" href="' + esc(x[1]) + '">' + esc(x[0]) + "</a>"; }).join("") + "</div>" : "")
       + "</section>";
   }).join("");

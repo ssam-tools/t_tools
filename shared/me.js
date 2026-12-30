@@ -108,7 +108,7 @@
       + '<label class="mdF"><span>애칭 <em>' + NICK_MAX + '자</em></span><input name="nick" type="text" maxlength="' + NICK_MAX + '" autocomplete="off" placeholder="' + esc(myName() ? myName() + " (비우면 이름)" : "불리고 싶은 애칭") + '" value="' + esc(o.nick) + '"></label>'
       + '<label class="mdF"><span>나만의 한 줄 <em>' + LINE_MAX + '자 · 비우면 안 보여요</em></span><input name="line" type="text" maxlength="' + LINE_MAX + '" autocomplete="off" placeholder="예: 천천히, 끝까지" value="' + esc(o.line) + '"></label>'
       + '<label class="mdC"><input name="room" type="checkbox"' + (o.roomShow ? "" : " checked") + '> 교실 화면(공용 기기)에서는 한 줄 숨기기</label>'
-      + '<div class="mdA"><button type="button" class="mdOwl" data-me-coat>🦉 깃털 색</button><span></span><button type="button" value="cancel" data-x>닫기</button><button type="submit" value="ok" class="ok">저장</button></div></form>';
+      + '<div class="mdA"><button type="button" class="mdOwl" data-me-coat><i class=tti data-ic=owl></i>깃털 색</button><span></span><button type="button" value="cancel" data-x>닫기</button><button type="submit" value="ok" class="ok">저장</button></div></form>';
     document.body.appendChild(d);
     var f = d.querySelector("form");
     d.querySelector("[data-x]").onclick = function(){ d.close(); };
@@ -124,7 +124,7 @@
     if(!canEdit()) return;
     var d = document.getElementById("sbCoatDlg"); if(d) d.remove();
     d = document.createElement("dialog"); d.id = "sbCoatDlg"; d.setAttribute("aria-label", "쌤비 옷장");
-    d.innerHTML = "<h2>🦉 쌤비 옷장</h2><p>깃털 색만 바뀌고, 소품·표정은 그대로예요.</p>" + A.coatPicker()
+    d.innerHTML = "<h2><i class=tti data-ic=owl></i>쌤비 옷장</h2><p>깃털 색만 바뀌고, 소품·표정은 그대로예요.</p>" + A.coatPicker()
       + '<div class="acts"><span>배지를 모으면 특별한 색이 열려요</span><button type="button" data-ok>다 골랐어요</button></div>';
     document.body.appendChild(d);
     d.addEventListener("click", function(e){ if(e.target === d || (e.target.closest && e.target.closest("[data-ok]"))) d.close(); });

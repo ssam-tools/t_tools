@@ -93,7 +93,7 @@
   <a class="ugb" id="ugb" href="../room/?go=urgent" hidden><i class=tti data-ic=megaphone></i>긴급 전달 <small>교실 칠판 전체 화면</small></a>
   <div class="now"><div class="k"><i id="dot"></i><span id="kk">교실 화면 찾는 중…</span></div><div class="t" id="nt">—</div><div class="s" id="ns"></div></div>
   <div class="pg"><button data-a="prev" aria-label="앞쪽">◀</button><button data-a="next" class="p" aria-label="뒤쪽">▶</button></div>
-  <div class="g4"><button data-a="zo">－<small>작게</small></button><button data-a="zi">＋<small>크게</small></button><button data-a="pen"><i class=tti data-ic=pencil></i><small>판서</small></button><button data-a="pick">🎲<small>번호 뽑기</small></button></div>
+  <div class="g4"><button data-a="zo">－<small>작게</small></button><button data-a="zi">＋<small>크게</small></button><button data-a="pen"><i class=tti data-ic=pencil></i><small>판서</small></button><button data-a="pick"><i class=tti data-ic=dice></i><small>번호 뽑기</small></button></div>
   </div><div class="colB">
   <h2>수업 단계</h2>
   <div class="g4"><button data-a="mode" data-m="1">①<small>교과서</small></button><button data-a="mode" data-m="2">②<small>개념</small></button><button data-a="mode" data-m="3">③<small>문제</small></button><button data-a="mode" data-m="4">④<small>도전</small></button></div>
@@ -187,7 +187,7 @@
   }
   function pickShow(n){
     var o = document.createElement("div"); o.className = "pkbig";
-    o.innerHTML = "<small>🎲 오늘의 주인공</small><b>" + n + "번</b><span>교실 화면에도 띄웠어요 · 누르면 닫힘</span>";
+    o.innerHTML = "<small><i class=tti data-ic=dice></i>오늘의 주인공</small><b>" + n + "번</b><span>교실 화면에도 띄웠어요 · 누르면 닫힘</span>";
     o.onclick = function(){ o.remove(); }; document.body.appendChild(o); setTimeout(function(){ o.remove(); }, 5000);
   }
   [].forEach.call(document.querySelectorAll("[data-a]"), function(b){ b.onclick = function(){

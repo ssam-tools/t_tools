@@ -56,7 +56,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🎯 이원목적분류표</h1>
+    <h1><i class=tti data-ic=target></i>이원목적분류표</h1>
   </div>
   <div class="bar">
     <select id="eSel" aria-label="시험 고르기"></select>
@@ -65,7 +65,7 @@
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
-        <button type="button" id="mPrint">🖨 이원목적분류표 인쇄</button>
+        <button type="button" id="mPrint"><i class=tti data-ic=print></i>이원목적분류표 인쇄</button>
         <button type="button" id="mCsv">표 내려받기(CSV)</button>
         <button type="button" id="mCopy">이 시험 복사해서 새로 만들기</button>
         <hr><button type="button" id="mDel" class="danger">이 시험 삭제</button>
@@ -76,7 +76,7 @@
 <main class="panel" id="m"></main>
 <footer>
   <span>칸을 눌러 바로 고칩니다 · 오른쪽에서 배점·난이도·정답 분포를 바로 점검합니다</span>
-  <span class="priv">🔒 출제 정보는 이 기기(와 내 보관함)에만 · 시험 전 공유 주의</span>
+  <span class="priv"><i class=tti data-ic=lock></i>출제 정보는 이 기기(와 내 보관함)에만 · 시험 전 공유 주의</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script>
@@ -102,7 +102,7 @@
 
   function render(){
     var m = $("m"), e = E();
-    if(!e){ m.innerHTML = '<div class="empty"><div style="font-size:42px">🎯</div><div><b>시험을 만들어 주세요.</b><br>문항마다 성취기준·난이도·배점·정답을 적으면 합계와 분포를 바로 점검합니다.</div><button type="button" class="btn primary" id="first">＋ 새 시험</button></div>'; $("first").onclick = function(){ info(null); }; return; }
+    if(!e){ m.innerHTML = '<div class="empty"><div style="font-size:42px"><i class=tti data-ic=target></i></div><div><b>시험을 만들어 주세요.</b><br>문항마다 성취기준·난이도·배점·정답을 적으면 합계와 분포를 바로 점검합니다.</div><button type="button" class="btn primary" id="first">＋ 새 시험</button></div>'; $("first").onclick = function(){ info(null); }; return; }
     var acts = e.acts || [];
     var head = "<tr><th>번호</th><th style=\"width:28%\">성취기준</th><th>단원·내용</th><th>행동 영역</th><th>난이도</th><th>유형</th><th>배점</th><th>정답</th><th></th></tr>";
     var rows = e.rows.map(function(r, i){
@@ -134,7 +134,7 @@
       + '<div class="box"><h3>난이도 (배점)</h3>' + bars(dist("lv", LV)) + "</div>"
       + '<div class="box"><h3>행동 영역 (배점)</h3>' + bars(dist("act", e.acts || [])) + "</div>"
       + '<div class="box"><h3>유형 (배점)</h3>' + bars(dist("kind", KIND)) + "</div>"
-      + '<div class="box"><h3>선택형 정답 번호</h3><div>' + ANS.map(function(a){ return a + " " + (ac[a] || 0) + "개"; }).join(" · ") + "</div>" + (ansWarn ? '<span class="bad">⚠ 한 번호에 몰리거나 빠진 번호가 있어요</span>' : sel.length >= 5 ? '<span class="ok">✔ 고르게 나뉨</span>' : "") + "</div>"
+      + '<div class="box"><h3>선택형 정답 번호</h3><div>' + ANS.map(function(a){ return a + " " + (ac[a] || 0) + "개"; }).join(" · ") + "</div>" + (ansWarn ? '<span class="bad"><i class=tti data-ic=warn></i>한 번호에 몰리거나 빠진 번호가 있어요</span>' : sel.length >= 5 ? '<span class="ok">✔ 고르게 나뉨</span>' : "") + "</div>"
       + (Object.keys(units).length ? '<div class="box"><h3>단원별 배점</h3>' + bars(Object.keys(units).map(function(k){ return {k: k, v: units[k]}; })) + "</div>" : "");
   }
 
@@ -169,7 +169,7 @@
   $("mPrint").onclick = function(){
     closeMenu(); var e = E(); if(!e) return; var sc = TT.school.load(), tot = e.rows.reduce(function(a, r){ return a + (+r.pts || 0); }, 0);
     var p = document.createElement("div"); p.id = "prt";
-    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp">🖨 인쇄</button><button type="button" class="btn" id="pc">닫기</button></div><h2>' + esc(e.name) + " 이원목적분류표</h2><div class=\"muted\">" + esc(sc.name || "") + " · " + esc(e.grade) + "학년 " + esc(e.subj) + (e.date ? " · " + esc(e.date) : "") + " · 총 " + (Math.round(tot * 10) / 10) + "점</div>"
+    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="pc">닫기</button></div><h2>' + esc(e.name) + " 이원목적분류표</h2><div class=\"muted\">" + esc(sc.name || "") + " · " + esc(e.grade) + "학년 " + esc(e.subj) + (e.date ? " · " + esc(e.date) : "") + " · 총 " + (Math.round(tot * 10) / 10) + "점</div>"
       + "<table><tr><th rowspan=2>번호</th><th rowspan=2>성취기준</th><th rowspan=2>단원·내용</th><th colspan=" + (e.acts || []).length + ">행동 영역</th><th colspan=3>난이도</th><th rowspan=2>유형</th><th rowspan=2>배점</th><th rowspan=2>정답</th></tr><tr>" + (e.acts || []).map(function(a){ return "<th>" + esc(a) + "</th>"; }).join("") + LV.map(function(l){ return "<th>" + l + "</th>"; }).join("") + "</tr>"
       + e.rows.map(function(r, i){ return "<tr><td>" + (i + 1) + '</td><td class="l">' + esc(r.std) + '</td><td class="l">' + esc(r.unit) + "</td>" + (e.acts || []).map(function(a){ return "<td>" + (r.act === a ? "○" : "") + "</td>"; }).join("") + LV.map(function(l){ return "<td>" + (r.lv === l ? "○" : "") + "</td>"; }).join("") + "<td>" + esc(r.kind) + "</td><td>" + esc(r.pts) + "</td><td>" + esc(r.ans) + "</td></tr>"; }).join("") + "</table>";
     document.body.appendChild(p); $("pc").onclick = function(){ p.remove(); }; $("pp").onclick = function(){ window.print(); };

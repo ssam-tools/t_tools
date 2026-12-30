@@ -411,13 +411,13 @@
   function waButton(){ return waInfo() ? '<button type="button" class="btn primary" id="clw">👆 지문·기기 잠금으로 열기</button>' : ""; }
   function drawNew(){
     var H = home();
-    box.innerHTML = '<form class="lock" id="cln" autocomplete="off"><b>🦉 우리 반 연락처 만들기</b>'
+    box.innerHTML = '<form class="lock" id="cln" autocomplete="off"><b><i class=tti data-ic=owl></i>우리 반 연락처 만들기</b>'
       + '<span class="note">' + (H && H.students.length ? esc(H.name) + " " + H.students.length + "명" : "우리 반 명렬이 없어도 만들 수 있어요") + " · 학생·보호자 번호를 이 기기에 잠가 담아요</span>"
       + '<input type="password" id="cp1" placeholder="새 우리 반 연락처 비밀번호 (' + MINPW + '자 이상)" aria-label="새 비밀번호" autocomplete="off">'
       + '<input type="password" id="cp2" placeholder="한 번 더" aria-label="새 비밀번호 확인" autocomplete="off">'
       + '<label class="note"><input type="checkbox" id="cok"> 학교의 수집·이용 동의 범위 안에서 담임 업무에만 쓰며, 개인정보보호 담당의 안내를 따르겠어요</label>'
       + '<span class="er" id="cle"></span><button type="submit" class="btn primary">만들기</button>'
-      + '<span class="note">비밀번호는 어디에도 저장하지 않아요. 잊으면 지우고 다시 붙여 넣어야 해요.</span><button type="button" class="btn" id="cimp">☁ 다른 기기에서 만든 연락처 가져오기</button></form>';
+      + '<span class="note">비밀번호는 어디에도 저장하지 않아요. 잊으면 지우고 다시 붙여 넣어야 해요.</span><button type="button" class="btn" id="cimp"><i class=tti data-ic=cloud></i>다른 기기에서 만든 연락처 가져오기</button></form>';
     document.getElementById("cimp").onclick = importBox;
     document.getElementById("cln").onsubmit = function(e){
       e.preventDefault(); var a = document.getElementById("cp1").value, b = document.getElementById("cp2").value, E = document.getElementById("cle");
@@ -429,7 +429,7 @@
     };
   }
   function drawLocked(){
-    box.innerHTML = '<form class="lock" id="clk" autocomplete="off"><b>🧑‍🎓 우리 반 연락처</b>' + waButton() + '<input type="password" id="clp" placeholder="우리 반 연락처 비밀번호" aria-label="우리 반 연락처 비밀번호" autocomplete="off"><span class="er" id="cle"></span><button type="submit" class="btn' + (waInfo() ? "" : " primary") + '">열기</button>'
+    box.innerHTML = '<form class="lock" id="clk" autocomplete="off"><b><i class=tti data-ic=student></i>우리 반 연락처</b>' + waButton() + '<input type="password" id="clp" placeholder="우리 반 연락처 비밀번호" aria-label="우리 반 연락처 비밀번호" autocomplete="off"><span class="er" id="cle"></span><button type="submit" class="btn' + (waInfo() ? "" : " primary") + '">열기</button>'
       + yearBand(false) + '<span class="note">3분 쓰지 않으면 다시 잠겨요</span><button type="button" class="btn btn-sm" id="clf">비밀번호를 잊었어요</button></form>';
     var i = document.getElementById("clp"); if(!waInfo()) i.focus();
     var w = document.getElementById("clw");
@@ -448,12 +448,12 @@
   function yearBand(open_){
     var y = yearState(); if(!y) return "";
     return '<div class="clf cly"><span><i class=tti data-ic=calendar></i>' + (y === "old" ? "<b>지난 학년 연락처</b>예요. 다 썼으면 지워 주세요." : "2월 말에 학년이 끝나요. 새 학년 전에 마무리해 주세요.") + "</span>"
-      + (open_ ? '<button type="button" data-c="finish">🧹 학년 마무리</button>' + (y === "old" ? '<button type="button" data-c="keep">올해 것이 맞아요</button>' : "") : " (열면 마무리할 수 있어요)") + "</div>";
+      + (open_ ? '<button type="button" data-c="finish"><i class=tti data-ic=broom></i>학년 마무리</button>' + (y === "old" ? '<button type="button" data-c="keep">올해 것이 맞아요</button>' : "") : " (열면 마무리할 수 있어요)") + "</div>";
   }
   function stopShares(){ var d = data(); if(!d || !d.shares.some(function(x){ return !x.off; })) return Promise.resolve(); if(!window.TT_CLSH) return Promise.reject(new Error("NOSTOP2")); return TT_CLSH.stopAll(); }
   function finish(){
     var n = (data().shares || []).filter(function(x){ return !x.off; }).length, nl = logAll().list.length;
-    var d = dialog('<h3>🧹 학년 마무리</h3><p>아래를 한 번에 해요. <b>되살릴 수 없어요.</b></p><p>· 우리 반 연락처 지우기' + (syncOn() ? " (이 기기와 보관함)" : " (이 기기)") + (n ? "<br>· 학년부장 나눔 " + n + "건 끝내기" : "") + "</p>"
+    var d = dialog('<h3><i class=tti data-ic=broom></i>학년 마무리</h3><p>아래를 한 번에 해요. <b>되살릴 수 없어요.</b></p><p>· 우리 반 연락처 지우기' + (syncOn() ? " (이 기기와 보관함)" : " (이 기기)") + (n ? "<br>· 학년부장 나눔 " + n + "건 끝내기" : "") + "</p>"
       + (nl ? '<label class="shk"><input type="checkbox" id="fl" checked> 연락 기록 ' + nl + "건도 지우기</label>" : "") + "<p>다른 기기에서 보관함 맞추기를 켜지 않았다면 그 기기에서도 한 번 지워 주세요.</p>"
       + '<div class="acts"><span class="sp er"></span><button type="button" class="btn" data-w="x">취소</button><button type="button" class="btn primary" data-w="go">지우기</button></div>');
     d.onclick = function(ev){
@@ -474,7 +474,7 @@
   }
   /* 보관함의 연락처가 다른 비밀번호(다른 기기에서 만들었거나 바꿈)일 때 */
   function askRemote(env){
-    var d = dialog('<h3>☁ 보관함의 연락처 비밀번호</h3><p>보관함에 있는 연락처가 이 기기와 <b>다른 비밀번호</b>로 잠겨 있어요. 다른 기기에서 쓰는 비밀번호를 넣으면 두 자료를 합치고, 이 기기도 그 비밀번호를 써요.</p>'
+    var d = dialog('<h3><i class=tti data-ic=cloud></i>보관함의 연락처 비밀번호</h3><p>보관함에 있는 연락처가 이 기기와 <b>다른 비밀번호</b>로 잠겨 있어요. 다른 기기에서 쓰는 비밀번호를 넣으면 두 자료를 합치고, 이 기기도 그 비밀번호를 써요.</p>'
       + '<input type="password" id="rp" placeholder="다른 기기의 우리 반 연락처 비밀번호" autocomplete="off" style="font:inherit;font-size:15px;height:40px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 10px">'
       + '<div class="acts"><button type="button" class="btn btn-sm" data-w="over">모르겠어요 · 이 기기 것으로 덮기</button><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="ok">합치기</button></div>');
     var E = d.querySelector(".er"), i = d.querySelector("#rp"); i.focus();
@@ -492,7 +492,7 @@
       if(!alive()) return;
       if(!env || env.wiped){ E.textContent = "보관함에 아직 연락처가 없어요. 먼저 만든 기기에서 ⚙ → ☁ 맞추기를 켜 주세요."; return; }
       E.textContent = "";
-      var d = dialog('<h3>☁ 보관함에서 가져오기</h3><p>다른 기기에서 정한 <b>우리 반 연락처 비밀번호</b>를 넣으세요. 가져온 뒤에는 두 기기가 저절로 맞춰져요.</p>'
+      var d = dialog('<h3><i class=tti data-ic=cloud></i>보관함에서 가져오기</h3><p>다른 기기에서 정한 <b>우리 반 연락처 비밀번호</b>를 넣으세요. 가져온 뒤에는 두 기기가 저절로 맞춰져요.</p>'
         + '<input type="password" id="ip" placeholder="우리 반 연락처 비밀번호" autocomplete="off" style="font:inherit;font-size:15px;height:40px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 10px">'
         + '<div class="acts"><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button><button type="button" class="btn primary" data-w="ok">가져오기</button></div>');
       var er = d.querySelector(".er"), i = d.querySelector("#ip"); i.focus();
@@ -544,7 +544,7 @@
   }
   function card(L){
     var p = sel === "+" ? {key: "+", no: "", name: "", e: null} : L.filter(function(x){ return x.key === sel; })[0];
-    if(!p) return '<div class="clc empty"><p class="m">🦉 왼쪽에서 한 사람을 고르면 번호가 보여요. 고른 한 사람만 보여 드려요.</p><p class="m">점선은 번호가 아직 없는 학생이에요.</p></div>';
+    if(!p) return '<div class="clc empty"><p class="m"><i class=tti data-ic=owl></i>왼쪽에서 한 사람을 고르면 번호가 보여요. 고른 한 사람만 보여 드려요.</p><p class="m">점선은 번호가 아직 없는 학생이에요.</p></div>';
     var e = p.e || {s: "", g: [], first: ""};
     if(editing){
       var g = function(i){ var x = e.g[i] || {r: i ? "부" : "모", p: ""}; return '<label>보호자 ' + (i + 1) + ' (관계 · 번호)<span class="two"><input name="r' + i + '" value="' + esc(x.r) + '" maxlength="6" aria-label="관계"><input type="tel" name="g' + i + '" value="' + esc(x.p) + '" maxlength="20" aria-label="보호자 번호"></span></label>'; };
@@ -647,10 +647,10 @@
   function settings(){
     var d = dialog('<h3><i class=tti data-ic=settings></i>우리 반 연락처</h3><p>잠긴 글자로만 저장해요. 전체 백업 파일에는 들어가지 않아요. 학년이 끝나면 지워 주세요.</p>'
       + '<div id="csy" class="cwa" style="border-top:0;margin:0 0 10px;padding:0"></div>'
-      + '<details class="cpw"><summary>🔑 비밀번호 바꾸기</summary><div><input type="password" id="co" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="c1" placeholder="새 비밀번호 (' + MINPW + '자 이상)" autocomplete="off"><input type="password" id="c2" placeholder="새 비밀번호 한 번 더" autocomplete="off"><button type="button" class="btn primary" data-w="pw">바꾸기</button></div></details><div id="cwa" class="cwa"></div>'
+      + '<details class="cpw"><summary><i class=tti data-ic=key></i>비밀번호 바꾸기</summary><div><input type="password" id="co" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="c1" placeholder="새 비밀번호 (' + MINPW + '자 이상)" autocomplete="off"><input type="password" id="c2" placeholder="새 비밀번호 한 번 더" autocomplete="off"><button type="button" class="btn primary" data-w="pw">바꾸기</button></div></details><div id="cwa" class="cwa"></div>'
       + '<div class="acts"><button type="button" class="btn" data-w="wipe" style="color:var(--danger)">이 기기에서 지우기</button>' + (syncOn() ? '<button type="button" class="btn" data-w="wipeall" style="color:var(--danger)">보관함에서도 지우기</button>' : "") + '<span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button></div>');
     var E = d.querySelector(".er");
-    d.querySelector("#csy").insertAdjacentHTML("afterend", '<div class="cwa" style="border-top:0;margin:0 0 10px;padding:0;flex-direction:row;flex-wrap:wrap"><button type="button" class="btn" data-w="share">🤝 학년부장과 나누기' + (data().shares.some(function(x){ return !x.off; }) ? " (" + data().shares.filter(function(x){ return !x.off; }).length + ")" : "") + '</button><button type="button" class="btn" data-w="finish">🧹 학년 마무리</button></div>');
+    d.querySelector("#csy").insertAdjacentHTML("afterend", '<div class="cwa" style="border-top:0;margin:0 0 10px;padding:0;flex-direction:row;flex-wrap:wrap"><button type="button" class="btn" data-w="share"><i class=tti data-ic=group></i>학년부장과 나누기' + (data().shares.some(function(x){ return !x.off; }) ? " (" + data().shares.filter(function(x){ return !x.off; }).length + ")" : "") + '</button><button type="button" class="btn" data-w="finish"><i class=tti data-ic=broom></i>학년 마무리</button></div>');
     function waPart(av){
       var P = d.querySelector("#cwa"); if(!P) return; var w = waInfo();
       P.innerHTML = '<b>👆 지문·기기 잠금으로 열기</b>' + (w ? "<p>켜져 있어요" + (w.safe ? " · 교직원 휴대폰(금고)도 한 번에" : "") + '</p><button type="button" class="btn" data-w="waoff">끄기</button>'
@@ -661,7 +661,7 @@
     waAvail().then(waPart);
     function syPart(){
       var P = d.querySelector("#csy"); if(!P) return;
-      P.innerHTML = "<b>☁ 내 보관함으로 PC ↔ 휴대폰 맞추기</b>" + (syncOn()
+      P.innerHTML = "<b><i class=tti data-ic=cloud></i>내 보관함으로 PC ↔ 휴대폰 맞추기</b>" + (syncOn()
         ? "<p>켜져 있어요. 열 때와 저장할 때 맞추고, 학생별로 나중에 고친 쪽이 남아요. 다른 기기에서는 '☁ 가져오기'를 누르세요.</p>" + '<button type="button" class="btn" data-w="syoff">이 기기에서 끄기</button>'
         : "<p>켜면 <b>두 번 잠근 글자</b>(연락처 비밀번호 + 보관함 비밀 문구)가 학교 업무판에 올라가요. 학교에서 허용한 경우에만 켜세요.</p>" + '<button type="button" class="btn" data-w="syon">켜기</button>');
     }

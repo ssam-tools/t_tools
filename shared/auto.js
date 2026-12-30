@@ -284,10 +284,10 @@ var TTAuto = (function(){
     try{ out = r.make(r.read(c, item.o), item.o, c); }catch(e){ TT.ui.toast("준비하지 못했습니다. 자료를 확인해 주세요."); return; }
     var d = document.createElement("dialog"); d.className = "auDlg";
     d.innerHTML = "<form><h2>" + r.icon + " " + esc(out.title) + "</h2><p class=\"meta\">쌤 노트가 준비해 두었습니다. 필요하면 고친 뒤 끝내세요.</p><textarea spellcheck=\"false\"></textarea>"
-      + '<div class="acts"><div class="l"><button type="button" class="btn" data-a="later" title="내일 다시 띄웁니다">⏰ 미루기</button><button type="button" class="btn" data-a="skip" title="이번 일은 다시 띄우지 않습니다">이번엔 안 함</button></div>'
+      + '<div class="acts"><div class="l"><button type="button" class="btn" data-a="later" title="내일 다시 띄웁니다"><i class=tti data-ic=alarm></i>미루기</button><button type="button" class="btn" data-a="skip" title="이번 일은 다시 띄우지 않습니다">이번엔 안 함</button></div>'
       + '<div class="r">' + r.end.map(function(e, i){ return '<button type="button" class="btn' + (i === 0 ? " primary" : "") + '" data-a="' + e + '">' + ((r.labels && r.labels[e]) || END[e]) + "</button>"; }).join("") + "</div></div>"
       + (out.links && out.links.length ? '<p class="meta" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">' + out.links.map(function(l){ return '<a class="btn" style="padding:4px 10px;font-size:13px" href="' + TT.BASE + esc(l.href) + '">' + esc(l.label) + "</a>"; }).join("") + "</p>" : "")
-      + '<p class="meta" style="margin-top:8px"><a href="#" data-a="set">⚙ 자동 준비 설정</a> · ' + esc(r.desc) + "</p></form>";
+      + '<p class="meta" style="margin-top:8px"><a href="#" data-a="set"><i class=tti data-ic=settings></i>자동 준비 설정</a> · ' + esc(r.desc) + "</p></form>";
     document.body.appendChild(d); d.addEventListener("close", function(){ d.remove(); });
     var ta = d.querySelector("textarea"); ta.value = out.text;
     function finish(msg){ try{ if(r.done) r.done(item.o); }catch(e){} TT.ui.toast(msg, mark(item.k, "done")); }
@@ -319,9 +319,9 @@ var TTAuto = (function(){
   /* 준비된 일 모두 (첫 화면 [더 보기]) */
   function list(){
     var R = ready(), d = document.createElement("dialog"); d.className = "auDlg";
-    d.innerHTML = "<form><h2>✨ 준비됨 " + R.length + "건</h2><p class=\"meta\">급한 순서입니다. 눌러서 확인하세요.</p><div class=\"auL\">"
+    d.innerHTML = "<form><h2><i class=tti data-ic=sparkle></i>준비됨 " + R.length + "건</h2><p class=\"meta\">급한 순서입니다. 눌러서 확인하세요.</p><div class=\"auL\">"
       + (R.length ? R.map(function(x, i){ return '<button type="button" class="btn" style="display:flex;width:100%;margin:4px 0;text-align:left;gap:8px" data-i="' + i + '"><span>' + x.r.icon + '</span><span style="flex:1">' + esc(x.o.name || x.r.name) + '</span><small style="color:var(--sub)">' + esc(x.o.n) + "</small></button>"; }).join("") : '<p class="meta">지금 준비된 일이 없습니다.</p>')
-      + '</div><div class="acts"><a href="#" data-a="set">⚙ 자동 준비 설정</a><div class="r"><button type="button" class="btn" data-a="close">닫기</button></div></div></form>';
+      + '</div><div class="acts"><a href="#" data-a="set"><i class=tti data-ic=settings></i>자동 준비 설정</a><div class="r"><button type="button" class="btn" data-a="close">닫기</button></div></div></form>';
     document.body.appendChild(d); d.addEventListener("close", function(){ d.remove(); });
     d.addEventListener("click", function(e){
       var b = e.target.closest("[data-i],[data-a]"); if(!b) return; e.preventDefault();
@@ -333,7 +333,7 @@ var TTAuto = (function(){
   /* 규칙마다 켜기·끄기와 "며칠 전"만 */
   function settings(){
     var S = st(), d = document.createElement("dialog"); d.className = "auDlg auSet";
-    d.innerHTML = "<form><h2>⚙ 자동 준비 설정</h2><p class=\"meta\">켜 둔 일은 때가 되면 첫 화면 '오늘 챙길 것'에 \"준비됨\"으로 뜹니다. 모두 이 기기 안에서만 계산합니다.</p>"
+    d.innerHTML = "<form><h2><i class=tti data-ic=settings></i>자동 준비 설정</h2><p class=\"meta\">켜 둔 일은 때가 되면 첫 화면 '오늘 챙길 것'에 \"준비됨\"으로 뜹니다. 모두 이 기기 안에서만 계산합니다.</p>"
       + RULES.map(function(r){ var cf = conf(r, S);
           return '<label class="rr"><input type="checkbox" data-on="' + r.id + '"' + (cf.on ? " checked" : "") + "><b>" + r.icon + " " + esc(r.name) + "</b>"
             + (r.days != null ? '<span><input type="number" min="0" max="60" data-days="' + r.id + '" value="' + cf.days + '"> 일 ' + (r.after || r.id === "submit-missing" ? "뒤" : "전") + "</span>" : "<span></span>")

@@ -185,9 +185,9 @@
         var lab = '<b>' + x.n + "교시</b> " + esc(x.cls) + (x.chg ? " <small>교체</small>" : "");
         return x.c ? '<a class="' + cls + '" href="apps/book/?c=' + x.c + '" title="' + esc(x.cls) + ' 교과서 열기">' + lab + "</a>" : '<span class="' + cls + '">' + lab + "</span>";
       }).join("") + "</div>" : "";
-      if(!N.has || !N.n) return '<div class="sbNow none"><div class="nb"><div class="k">수업</div><div class="tt">' + (N.has && N.count ? "오늘 수업을 모두 마쳤어요" : "교과서를 열어 수업을 시작해요") + '</div></div><div class="acts"><a class="sbBtn p" href="apps/book/">📘 교과서 열기</a></div></div>' + day;
+      if(!N.has || !N.n) return '<div class="sbNow none"><div class="nb"><div class="k">수업</div><div class="tt">' + (N.has && N.count ? "오늘 수업을 모두 마쳤어요" : "교과서를 열어 수업을 시작해요") + '</div></div><div class="acts"><a class="sbBtn p" href="apps/book/"><i class=tti data-ic=open></i>교과서 열기</a></div></div>' + day;
       var pn = N.prog && N.prog.now ? N.prog.now : N.unit || "";
-      var go = N.book ? '<a class="sbBtn p big" href="' + esc(N.book) + '">▶ ' + esc(N.cls) + " 수업 시작</a>" : '<a class="sbBtn p" href="apps/book/">📘 교과서 열기</a>';
+      var go = N.book ? '<a class="sbBtn p big" href="' + esc(N.book) + '">▶ ' + esc(N.cls) + " 수업 시작</a>" : '<a class="sbBtn p" href="apps/book/"><i class=tti data-ic=open></i>교과서 열기</a>';
       return '<div class="sbNow' + (N.cur ? " cur" : "") + '"><div class="nb"><div class="k">' + esc(N.cur ? "지금 수업 · 끝까지 " + N.left + "분" : "다음 수업 · " + (N.left <= 180 ? N.left + "분 뒤" : N.t + " 시작")) + (N.chg ? ' <span class="chg">수업 교체</span>' : "") + '</div><div class="tt">' + N.n + "교시 " + esc(N.cls) + (N.subj ? " " + esc(N.subj) : "") + "</div>"
         + (pn || N.page ? '<div class="sb">' + (pn ? "이번 차시 " + esc(pn) : "") + (N.page ? (pn ? " · " : "") + "교과서 p." + esc(N.page) : "") + "</div>" : "") + '</div><div class="acts">' + go + "</div></div>" + day;
     }
@@ -221,7 +221,7 @@
     var sub = "";
     var body = '<span class="tx"><b>' + esc(x.t) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
     var mine = x.kind === "todo" || x.kind === "bag";                // v2.12.3 내가 적은 일 / 쌤 노트가 챙긴 일 구분
-    var sep = !mine && i > 0 && cur[i - 1] && (cur[i - 1].kind === "todo" || cur[i - 1].kind === "bag") ? '<li class="sbSep" aria-hidden="true"><span>🦉 쌤 노트가 챙긴 일</span></li>' : "";
+    var sep = !mine && i > 0 && cur[i - 1] && (cur[i - 1].kind === "todo" || cur[i - 1].kind === "bag") ? '<li class="sbSep" aria-hidden="true"><span><i class=tti data-ic=owl></i>쌤 노트가 챙긴 일</span></li>' : "";
     return sep + '<li class="sbRow ' + esc(x.kind) + (mine ? " mine" : " sys") + (hot ? " hot" : "") + (x.imp ? " lv-" + x.imp : "") + '" title="' + esc(x.tip || "") + '">' + lead
       + (go ? '<button type="button" class="go" data-go="' + i + '">' + body + "</button>" : '<span class="go">' + body + "</span>")
       + '<span class="n">' + esc(x.n || "") + "</span>" + (x.hk ? '<button type="button" class="fcSt' + (x.star ? " on" : "") + '" data-star="' + i + '" aria-pressed="' + !!x.star + '" title="중요 표시">★</button>' : "") + "</li>";
@@ -235,7 +235,7 @@
   }
   function tasks(T, gone){
     T = cur = group(T);
-    var gb = gone ? '<button type="button" class="fcMore" data-gone title="치운 것 보기·되살리기">🧹 <span class="lb">치운 것 </span>' + gone + "</button>" : "";
+    var gb = gone ? '<button type="button" class="fcMore" data-gone title="치운 것 보기·되살리기"><i class=tti data-ic=broom></i><span class="lb">치운 것 </span>' + gone + "</button>" : "";
     var J = TT.joy && TT.joy.on && TT.joy.on() ? TT.joy : null, d = new Date(), wk = d.getDay() >= 1 && d.getDay() <= 5;
     var hd = '<div class="sbTh"><h2><span class="ti" aria-hidden="true">' + ic(I.check, 16) + '</span>오늘 할 일 <span class="c">' + T.length + '</span></h2>' + gb
       + '<button type="button" class="sbAdd" data-add title="할 일이나 종례 때 전할 말 적기">' + ic(I.plus, 16) + "적기</button></div>";

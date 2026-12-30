@@ -136,7 +136,7 @@
       else if(personal) pv.textContent = "🔒 자료는 이 기기에 저장되고, 내 비밀 문구로 잠근 뒤에만 학교 보관함과 동기화됩니다."; }
     if(foot && !document.querySelector(".ttv-chip")){ var b = document.createElement("button"); b.type = "button"; b.className = "ttv-chip off"; b.onclick = open; foot.parentNode.insertBefore(b, foot); foot.parentNode.insertBefore(document.createTextNode(" "), foot); }
     var rail = document.querySelector(".tt-rail");                                  // 도구 화면 왼쪽 메뉴
-    if(rail && !rail.querySelector(".ttv-ri")){ var a = document.createElement("a"); a.href = "#"; a.className = "tt-ri ttv-ri bd"; a.innerHTML = "<span>☁️</span><b>동기화</b>"; a.onclick = function(e){ e.preventDefault(); open(); }; (rail.querySelector(".tt-foot") || rail).appendChild(a); try{ window.dispatchEvent(new Event("resize")); }catch(e){} }
+    if(rail && !rail.querySelector(".ttv-ri")){ var a = document.createElement("a"); a.href = "#"; a.className = "tt-ri ttv-ri bd"; a.innerHTML = "<span><i class=tti data-ic=cloud></i></span><b>동기화</b>"; a.onclick = function(e){ e.preventDefault(); open(); }; (rail.querySelector(".tt-foot") || rail).appendChild(a); try{ window.dispatchEvent(new Event("resize")); }catch(e){} }
     paintChip();
   }
 
@@ -164,7 +164,7 @@
     }
     if(cfg && cfg.id){
       var s = lastStatus || {};
-      dialog('<h2>☁️ 기기 연결·동기화</h2><p>이 기기는 <b>' + esc(cfg.id) + '</b> 보관함과 연결된 <b>내 기기</b>예요. 바뀐 내용은 잠긴 채로 학교 업무판 보관함에 자동으로 맞춰집니다.</p>'
+      dialog('<h2><i class=tti data-ic=cloud></i>기기 연결·동기화</h2><p>이 기기는 <b>' + esc(cfg.id) + '</b> 보관함과 연결된 <b>내 기기</b>예요. 바뀐 내용은 잠긴 채로 학교 업무판 보관함에 자동으로 맞춰집니다.</p>'
         + '<div class="ttv-box">마지막 동기화: <b class="ttv-last">' + (s.last ? new Date(s.last).toLocaleString("ko-KR") : "—") + '</b>' + (s.error ? '<br><span style="color:var(--t-danger,#b3261e)">' + esc(s.error) + '</span>' : '') + '</div>'
         + '<div class="ttv-pin"><h3><i class=tti data-ic=school></i>교실 전자칠판에서 열기</h3><div class="pst" style="font-size:13px;color:var(--t-sub,#5b6773)">확인 중…</div>'
         + '<div class="row" hidden><div><label class="f">칠판에 보일 이름</label><input type="text" name="pname" maxlength="20" value="' + esc((TT.school.load() || {}).teacher || "") + '" placeholder="예: 김수학"></div>'
@@ -185,9 +185,9 @@
       return;
     }
     var p = serverPrefill();
-    dialog('<h2>☁️ 기기 연결·동기화</h2>'
+    dialog('<h2><i class=tti data-ic=cloud></i>기기 연결·동기화</h2>'
       + '<p>교무실 PC·휴대폰·교실 전자칠판에서 같은 자료를 쓰도록 연결합니다. 자료는 <b>이 기기에서 비밀 문구로 잠근 뒤</b> 학교 업무판 보관함에 맡겨지고, 업무판 관리자나 구글도 내용을 볼 수 없어요.</p>'
-      + '<div class="seg2"><label><input type="radio" name="kind" value="personal"' + (want === "classroom" ? "" : " checked") + '><b>💻 나만 쓰는 기기</b>교무실 PC, 내 휴대폰</label><label><input type="radio" name="kind" value="classroom"' + (want === "classroom" ? " checked" : "") + '><b><i class=tti data-ic=school></i>여러 선생님이 쓰는 기기</b>교실 전자칠판·교실 PC</label></div>'
+      + '<div class="seg2"><label><input type="radio" name="kind" value="personal"' + (want === "classroom" ? "" : " checked") + '><b><i class=tti data-ic=board></i>나만 쓰는 기기</b>교무실 PC, 내 휴대폰</label><label><input type="radio" name="kind" value="classroom"' + (want === "classroom" ? " checked" : "") + '><b><i class=tti data-ic=school></i>여러 선생님이 쓰는 기기</b>교실 전자칠판·교실 PC</label></div>'
       + '<label class="f">학교 업무판 주소</label><input type="url" name="url" value="' + esc(p.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">'
       + '<div class="two"><div><label class="f">학교 공용 비밀번호</label><input type="password" name="pw" value="' + esc(p.pw) + '" autocomplete="off"></div>'
       + '<div class="mine"><label class="f">내 ID <small>(영문 소문자·숫자)</small></label><input type="text" name="id" placeholder="예: ssam3" autocomplete="off" spellcheck="false" autocapitalize="off"></div></div>'
@@ -363,7 +363,7 @@
       cur = t; pin = "";
       card.innerHTML = '<h1>' + esc(t.name) + ' 선생님</h1><p class="sub">숫자 6자리를 누르세요.</p><div class="ttv-dots">' + "<i></i>".repeat(6) + '</div>'
         + '<div class="ttv-keys">' + [1,2,3,4,5,6,7,8,9].map(function(n){ return '<button type="button" data-k="' + n + '">' + n + '</button>'; }).join("") + '<button type="button" class="s" data-k="c">지우기</button><button type="button" data-k="0">0</button><button type="button" class="s" data-k="b">⌫</button></div>'
-        + '<div class="ttv-err"></div><div class="lnk"><a data-a="back">← 다른 선생님</a><a data-a="phone">📲 휴대폰으로 열기</a></div>';
+        + '<div class="ttv-err"></div><div class="lnk"><a data-a="back">← 다른 선생님</a><a data-a="phone"><i class=tti data-ic=phone></i>휴대폰으로 열기</a></div>';
       wire();
       card.querySelector("[data-a=phone]").onclick = function(){ phone(t); };
       card.querySelectorAll(".ttv-keys button").forEach(function(b){ b.onclick = function(){ key(b.dataset.k); }; });
@@ -388,7 +388,7 @@
     }
     function phone(t){
       clearTimeout(waitT);
-      card.innerHTML = '<h1>📲 휴대폰으로 열기</h1><p class="sub">' + esc(t.name) + ' 선생님 휴대폰에서 쌤 노트를 여세요. “열기” 창이 뜨면 아래 숫자가 같은지 확인하고 누르세요.</p><div class="ttv-code">··</div><div class="ttv-err"></div><div class="lnk"><a data-a="back">← 다른 선생님</a><a data-a="pin">숫자로 열기</a></div>';
+      card.innerHTML = '<h1><i class=tti data-ic=phone></i>휴대폰으로 열기</h1><p class="sub">' + esc(t.name) + ' 선생님 휴대폰에서 쌤 노트를 여세요. “열기” 창이 뜨면 아래 숫자가 같은지 확인하고 누르세요.</p><div class="ttv-code">··</div><div class="ttv-err"></div><div class="lnk"><a data-a="back">← 다른 선생님</a><a data-a="pin">숫자로 열기</a></div>';
       wire(); card.querySelector("[data-a=pin]").onclick = function(){ clearTimeout(waitT); keypad(t); };
       var err = card.querySelector(".ttv-err"), start = Date.now();
       vault().then(function(V){
@@ -533,7 +533,7 @@
     vault().then(function(V){ return V.roomPending().then(function(j){
       (j.items || []).forEach(function(it){
         if(seenReq[it.r] || document.querySelector("dialog[open]")) return; seenReq[it.r] = 1;
-        dialog('<h2>📲 교실 기기 열기</h2><p><b>' + esc(it.room || "교실 기기") + '</b>에서 내 수업 환경을 열려고 해요.</p>'
+        dialog('<h2><i class=tti data-ic=phone></i>교실 기기 열기</h2><p><b>' + esc(it.room || "교실 기기") + '</b>에서 내 수업 환경을 열려고 해요.</p>'
           + '<div class="ttv-box" style="text-align:center">칠판 화면의 숫자가 <b style="font-size:34px;letter-spacing:4px;color:var(--t-accent,#2f6fb5)">' + esc(it.code) + '</b> 인가요?</div>'
           + '<p>내가 누른 게 아니면 <b>아니요</b>를 누르세요. 열린 칠판은 교시가 끝나면 저절로 잠겨요.</p>'
           + '<div class="ttv-err"></div><div class="acts"><span></span><div class="r"><button class="ttv-btn" data-a="no">아니요</button><button class="ttv-btn p" data-a="yes">맞아요, 열기</button></div></div>');
@@ -561,7 +561,7 @@
     setTimeout(function(){
       if(document.querySelector("dialog[open]")) return;
       dialog('<h2>이 기기는 누가 쓰나요?</h2><p>처음 한 번만 고르면 돼요. 나중에 <b>설정 → 시작 세팅 → 내 기기 연결</b>에서 바꿀 수 있어요.</p>'
-        + '<div class="ttv-big"><button type="button" data-k="personal"><b>💻 나만 쓰는 기기</b>교무실 PC·내 휴대폰<br>· 자료가 이 기기에 늘 저장돼요<br>· 모든 도구를 써요</button>'
+        + '<div class="ttv-big"><button type="button" data-k="personal"><b><i class=tti data-ic=board></i>나만 쓰는 기기</b>교무실 PC·내 휴대폰<br>· 자료가 이 기기에 늘 저장돼요<br>· 모든 도구를 써요</button>'
         + '<button type="button" data-k="shared"><b><i class=tti data-ic=school></i>여러 선생님이 쓰는 기기</b>교실 전자칠판·교실 PC<br>· 이름 누르고 숫자 6자리로 열어요<br>· 수업 도구만, 끝나면 자료가 지워져요</button></div>'
         + '<div class="acts"><span></span><div class="r"><button class="ttv-btn" data-a="later">나중에</button></div></div>');
       function set(v){ try{ localStorage.setItem("ttv_kind", v); }catch(e){} }

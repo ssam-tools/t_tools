@@ -192,14 +192,14 @@
   /* ========== 학생 카드: 사진 · 메모 · 지금까지의 기록 ========== */
   function card(c, s){
     var k = N.key(c, s), flt = "all";
-    var d = dlg('<div class="who"><div class="ph" data-k="ph">👤</div><div style="flex:1;min-width:0">'
+    var d = dlg('<div class="who"><div class="ph" data-k="ph"><i class=tti data-ic=user></i></div><div style="flex:1;min-width:0">'
       + '<div class="nm">' + esc(s.name || "") + ' <span class="muted">' + esc(c.name) + " " + s.no + "번</span></div>"
       + '<input type="text" class="memo" data-k="memo" maxlength="200" placeholder="학생 메모 (예: 앞자리 희망, 수학 기초 보충)" value="' + esc(N.memo(k)) + '"></div></div>'
       + '<div class="flt" data-k="flt"></div>'
       + '<ul class="recs" data-k="recs"></ul>'
       + '<div class="add"><select data-k="area" aria-label="영역">' + N.AREAS.map(function(a){ return '<option value="' + a[0] + '">' + a[1] + "</option>"; }).join("") + "</select>"
       + '<input type="text" data-k="text" maxlength="1000" placeholder="새 기록 한 줄 (Enter로 저장)"><button type="button" class="b p" data-a="add">더하기</button></div>'
-      + '<div class="acts"><span class="muted">🔒 메모·기록은 이 기기(와 내 보관함)에만 · 교실 기기에는 가지 않음</span><div class="r"><button type="button" class="b" data-a="sc" title="성적·출결·상담·기록을 한 장으로 (상담·학부모 면담 준비)">🗂️ 상담 카드</button><button type="button" class="b" data-a="close">닫기</button></div></div>');
+      + '<div class="acts"><span class="muted"><i class=tti data-ic=lock></i>메모·기록은 이 기기(와 내 보관함)에만 · 교실 기기에는 가지 않음</span><div class="r"><button type="button" class="b" data-a="sc" title="성적·출결·상담·기록을 한 장으로 (상담·학부모 면담 준비)"><i class=tti data-ic=lib></i>상담 카드</button><button type="button" class="b" data-a="close">닫기</button></div></div>');
     var q = function(x){ return d.querySelector(x); };
     if(TT.photos) TT.photos.get(k).then(function(b){ if(b && d.isConnected){ var u = URL.createObjectURL(b), img = document.createElement("img"); img.className = "ph"; img.alt = ""; img.src = u; q("[data-k=ph]").replaceWith(img); d.addEventListener("close", function(){ URL.revokeObjectURL(u); }); } });
     function draw(){
@@ -237,14 +237,14 @@
   function sheet(c, s){
     var k = N.key(c, s), sc = TT.school.load(), h = "", home = R.home(), isHome = home && home.id === c.id;
     var AK = {sick: "병결", ok: "인정결", early: "인정조퇴", un: "미인정결", etc: "기타결"};
-    h += '<div class="bar"><button type="button" class="p" data-a="print">🖨 인쇄</button><button type="button" data-a="close">닫기</button><span class="muted">🔒 학생 개인정보가 들어 있습니다. 상담 뒤 인쇄물은 파기해 주세요.</span></div>';
-    h += "<h1>🗂️ 상담 카드 · " + esc(c.name) + " " + s.no + "번 " + esc(s.name || "") + "</h1>";
+    h += '<div class="bar"><button type="button" class="p" data-a="print"><i class=tti data-ic=print></i>인쇄</button><button type="button" data-a="close">닫기</button><span class="muted"><i class=tti data-ic=lock></i>학생 개인정보가 들어 있습니다. 상담 뒤 인쇄물은 파기해 주세요.</span></div>';
+    h += "<h1><i class=tti data-ic=lib></i>상담 카드 · " + esc(c.name) + " " + s.no + "번 " + esc(s.name || "") + "</h1>";
     h += '<div class="muted">' + esc(sc.name || "") + (sc.teacher ? " · 담임 " + esc(sc.teacher) : "") + " · " + new Date().toLocaleDateString("ko-KR") + " 기준</div>";
-    var memo = N.memo(k); if(memo) h += "<h3>📇 메모</h3><div>" + esc(memo) + "</div>";
+    var memo = N.memo(k); if(memo) h += "<h3><i class=tti data-ic=idcard></i>메모</h3><div>" + esc(memo) + "</div>";
     /* 성적 */
     var A = TT.store.get("tt_advisor_v1", null), st = null;
     if(A && Array.isArray(A.students)) st = A.students.filter(function(x){ return String(x.cls) === String(c.cls) && +x.no === +s.no && (!x.name || !s.name || x.name === s.name); })[0];
-    h += "<h3>🎓 성적</h3>";
+    h += "<h3><i class=tti data-ic=cap></i>성적</h3>";
     if(st && st.scores && Object.keys(st.scores).length){
       var ex = (A.exams || Object.keys(st.scores)).filter(function(e){ return st.scores[e]; }), subs = [];
       ex.forEach(function(e){ Object.keys(st.scores[e]).forEach(function(x){ if(subs.indexOf(x) < 0) subs.push(x); }); });
@@ -258,16 +258,16 @@
     } else h += '<div class="muted">고교 진학 추천에 이 학생의 성적이 없습니다. (진학 추천 ① 입력에서 나이스 성적 일람표를 불러오면 여기에 나옵니다)</div>';
     /* 가산점 (가산점 자동 입력 결과, 우리 반) */
     var BN = TT.store.get("tt_bonus_v1", null);
-    if(isHome && BN && BN.rows && BN.rows[s.no]){ var bx = BN.rows[s.no]; h += '<h3>🏅 가산점</h3><div><span class="pill">1학년 ' + esc(bx.add[0] || 0) + '</span><span class="pill">2학년 ' + esc(bx.add[1] || 0) + '</span><span class="pill">3학년 ' + esc(bx.add[2] || 0) + '</span><span class="pill">합계 ' + esc(bx.total) + '</span> <span class="muted">' + new Date(BN.at).toLocaleDateString("ko-KR") + " 입력 기준</span></div>"; }
+    if(isHome && BN && BN.rows && BN.rows[s.no]){ var bx = BN.rows[s.no]; h += '<h3><i class=tti data-ic=medal></i>가산점</h3><div><span class="pill">1학년 ' + esc(bx.add[0] || 0) + '</span><span class="pill">2학년 ' + esc(bx.add[1] || 0) + '</span><span class="pill">3학년 ' + esc(bx.add[2] || 0) + '</span><span class="pill">합계 ' + esc(bx.total) + '</span> <span class="muted">' + new Date(BN.at).toLocaleDateString("ko-KR") + " 입력 기준</span></div>"; }
     /* 출결·상담 (우리 반) */
     var G = TT.store.get("tt_guide_v1", null), no = String(s.no);
     if(isHome && G){
       var cnt = {L: 0, Lo: 0, A: {}}, rec = [];
       Object.keys(G.att || {}).sort().forEach(function(d){ var r = G.att[d][no]; if(!r) return; if(r.t === "L"){ if(r.o) cnt.Lo++; else if(r.k) cnt.Lk = (cnt.Lk || 0) + 1; else cnt.L++; } if(r.t === "E") cnt.E = (cnt.E || 0) + 1; if(r.t === "A"){ var kk = r.k || "un"; cnt.A[kk] = (cnt.A[kk] || 0) + 1; } rec.push(md(d) + " " + (window.TT_ATT ? TT_ATT.LABEL[TT_ATT.kind(r)] : r.t === "L" ? (r.o ? "인정지각" : "지각") : AK[r.k || "un"]) + (r.r ? "(" + r.r + ")" : "")); });
-      h += '<h3>🧭 출결</h3><div><span class="pill">무단지각 ' + cnt.L + '</span><span class="pill">인정지각 ' + cnt.Lo + "</span>" + (cnt.Lk ? '<span class="pill">지각 ' + cnt.Lk + "</span>" : "") + (cnt.E ? '<span class="pill">조퇴 ' + cnt.E + "</span>" : "") + Object.keys(AK).map(function(x){ return cnt.A[x] ? '<span class="pill">' + AK[x] + " " + cnt.A[x] + "</span>" : ""; }).join("") + "</div>";
+      h += '<h3><i class=tti data-ic=compass></i>출결</h3><div><span class="pill">무단지각 ' + cnt.L + '</span><span class="pill">인정지각 ' + cnt.Lo + "</span>" + (cnt.Lk ? '<span class="pill">지각 ' + cnt.Lk + "</span>" : "") + (cnt.E ? '<span class="pill">조퇴 ' + cnt.E + "</span>" : "") + Object.keys(AK).map(function(x){ return cnt.A[x] ? '<span class="pill">' + AK[x] + " " + cnt.A[x] + "</span>" : ""; }).join("") + "</div>";
       if(rec.length) h += '<div class="muted">최근: ' + esc(rec.slice(-8).join(" · ")) + "</div>";
       var cs = (G.counsel || []).filter(function(x){ return x.sid === no; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
-      h += "<h3>🗣️ 상담 " + cs.length + "건</h3>" + (cs.length ? "<ul>" + cs.map(function(x){ return "<li><b>" + md(x.date) + "</b> " + esc(x.trigger || "") + (x.content ? " — " + esc(x.content) : "") + ((x.actions || []).length ? ' <span class="muted">[' + esc(x.actions.join(", ")) + "]</span>" : "") + (x.next ? ' <span class="muted">후속 ' + md(x.next) + (x.done ? " 확인함" : "") + "</span>" : "") + "</li>"; }).join("") + "</ul>" : '<div class="muted">없음</div>');
+      h += "<h3><i class=tti data-ic=chat></i>상담 " + cs.length + "건</h3>" + (cs.length ? "<ul>" + cs.map(function(x){ return "<li><b>" + md(x.date) + "</b> " + esc(x.trigger || "") + (x.content ? " — " + esc(x.content) : "") + ((x.actions || []).length ? ' <span class="muted">[' + esc(x.actions.join(", ")) + "]</span>" : "") + (x.next ? ' <span class="muted">후속 ' + md(x.next) + (x.done ? " 확인함" : "") + "</span>" : "") + "</li>"; }).join("") + "</ul>" : '<div class="muted">없음</div>');
     } else if(!isHome) h += '<div class="muted" style="margin-top:8px">출결·상담은 우리 반(★) 학생만 보입니다.</div>';
     /* 학생 기록 */
     var L = N.list(k);
@@ -287,7 +287,7 @@
   }
   function more(){
     var L = needMore().slice(0, 40);
-    var d = dlg('<h2>📝 한 줄 더 <small>최근 3일 · 낱말만 있는 기록 ' + L.length + '건 · 비워 두어도 괜찮아요</small></h2><ul class="recs" data-k="ml"></ul><div class="acts"><span class="muted">무엇을(개념·문제) 어떻게 했는지 한 줄이면 초안이 훨씬 구체적이 돼요</span><div class="r"><button type="button" class="b" data-a="close">닫기</button></div></div>');
+    var d = dlg('<h2><i class=tti data-ic=pencil></i>한 줄 더 <small>최근 3일 · 낱말만 있는 기록 ' + L.length + '건 · 비워 두어도 괜찮아요</small></h2><ul class="recs" data-k="ml"></ul><div class="acts"><span class="muted">무엇을(개념·문제) 어떻게 했는지 한 줄이면 초안이 훨씬 구체적이 돼요</span><div class="r"><button type="button" class="b" data-a="close">닫기</button></div></div>');
     var ul = d.querySelector("[data-k=ml]");
     function draw(){
       ul.innerHTML = L.length ? L.map(function(r){ return '<li data-id="' + esc(r.id) + '" style="flex-wrap:wrap"><span class="d">' + md(r.date) + '</span><span class="t"><b>' + esc(r.n || String(r.k).split("-")[2] + "번") + "</b> " + esc(String(r.text).replace(/^\[[^\]]*\]\s*/, "")) + '</span><input type="text" maxlength="200" style="flex:1 1 100%" placeholder="한 줄 (예: 풀이 순서를 나누어 설명함)" aria-label="한 줄"><button type="button" class="b p" data-a="save">저장</button></li>'; }).join("") : '<li style="border:0" class="muted">한 줄을 더 적을 기록이 없어요.</li>';

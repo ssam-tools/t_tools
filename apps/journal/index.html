@@ -599,7 +599,7 @@ function vStudents(){
   const total=S.records.filter(r=>r.cls===c).length,without=ro.filter(s=>st[s.no].n===0).length;
   const used=[];S.records.forEach(r=>{if(r.cls===c)r.tags.forEach(t=>{if(used.indexOf(t)<0)used.push(t);});});
   if(ui.fTag&&used.indexOf(ui.fTag)<0)ui.fTag='';
-  h+='<div class="tool"><p class="sum" style="margin:0">학생 '+ro.length+'명 · 기록 '+total+'건 · 기록 없는 학생 '+without+'명</p>'+(CRM?'':'<a class="btn sm primary" href="../record/#c='+c+'&area=subj">📑 생기부에서 모아 쓰기</a>')+'</div>';
+  h+='<div class="tool"><p class="sum" style="margin:0">학생 '+ro.length+'명 · 기록 '+total+'건 · 기록 없는 학생 '+without+'명</p>'+(CRM?'':'<a class="btn sm primary" href="../record/#c='+c+'&area=subj"><i class=tti data-ic=doc></i>생기부에서 모아 쓰기</a>')+'</div>';
   h+='<div class="seg" role="group" aria-label="정렬"><button class="'+(ui.sort==='no'?'on':'')+'" data-act="sort" data-s="no">번호순</button><button class="'+(ui.sort==='few'?'on':'')+'" data-act="sort" data-s="few">기록 적은 순</button></div>';
   h+='<div class="chips-scroll" role="group" aria-label="태그로 찾기"><button class="chip '+(!ui.fTag?'on':'')+'" data-act="fTag" data-t="">전체</button>'+used.map(t=>'<button class="chip '+(ui.fTag===t?'on':'')+'" data-act="fTag" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>';
   let rows=ro.map(s=>({s:s,x:st[s.no]}));
@@ -639,7 +639,7 @@ function sStu(){
   const s=ui.sheet,c=s.c,no=s.no;
   const all=S.records.filter(r=>r.cls===c&&r.no===no).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
   const list=s.onlyStar?all.filter(r=>r.star):all,stars=all.filter(r=>r.star).length;
-  let b='<div class="tool"><button class="chip '+(s.onlyStar?'on':'')+'" data-act="onlyStar" aria-pressed="'+!!s.onlyStar+'">★ 표시한 기록만</button><span><button class="btn sm" data-act="copyNotes">★ 기록 복사</button> '+(CRM?'':'<a class="btn sm primary" href="../record/#k='+Math.floor(c/100)+'-'+(c%100)+'-'+no+'&area=subj">📑 생기부에서 쓰기</a>')+'</span></div>';
+  let b='<div class="tool"><button class="chip '+(s.onlyStar?'on':'')+'" data-act="onlyStar" aria-pressed="'+!!s.onlyStar+'">★ 표시한 기록만</button><span><button class="btn sm" data-act="copyNotes">★ 기록 복사</button> '+(CRM?'':'<a class="btn sm primary" href="../record/#k='+Math.floor(c/100)+'-'+(c%100)+'-'+no+'&area=subj"><i class=tti data-ic=doc></i>생기부에서 쓰기</a>')+'</span></div>';
   if(s.copyText)b+='<div class="field"><textarea class="copybox" id="copybox" readonly rows="6" aria-label="복사할 내용">'+esc(s.copyText)+'</textarea><p class="hint">자동 복사가 되지 않았어요. 위 내용을 길게 눌러 복사하세요.</p></div>';
   if(!list.length)b+='<div class="empty"><p>'+(s.onlyStar?'★로 표시한 기록이 없어요.':'아직 기록이 없어요.')+'</p></div>';
   let last='';

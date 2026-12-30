@@ -89,15 +89,15 @@
   function draw(){
     if(!box) return;
     var L = hits || (list || []).filter(function(x){ return !cat || x.cat === cat; });
-    var h = '<div class="ldtop"><b>🗂️ 학교 드라이브 자료</b><input class="ldq" type="search" placeholder="자료 찾기 — 이름과 본문 (예: 업무분장, 기재요령)" value="' + esc(lastQ) + '" aria-label="자료 찾기">'
-      + '<button type="button" class="lb' + (extOpen ? " on" : "") + '" data-act="ext">📞 내선번호</button><button type="button" class="lb" data-act="re" title="새로 고침">↻</button></div>'
+    var h = '<div class="ldtop"><b><i class=tti data-ic=lib></i>학교 드라이브 자료</b><input class="ldq" type="search" placeholder="자료 찾기 — 이름과 본문 (예: 업무분장, 기재요령)" value="' + esc(lastQ) + '" aria-label="자료 찾기">'
+      + '<button type="button" class="lb' + (extOpen ? " on" : "") + '" data-act="ext"><i class=tti data-ic=phone></i>내선번호</button><button type="button" class="lb" data-act="re" title="새로 고침">↻</button></div>'
       + '<div class="ldcats">' + ["전체"].concat(CATS).map(function(c){ var v = c === "전체" ? "" : c; return '<button type="button" class="lb' + (!hits && cat === v ? " on" : "") + '" data-cat="' + esc(v) + '">' + esc(c) + (list && v ? " <small>" + list.filter(function(x){ return x.cat === v; }).length + "</small>" : "") + "</button>"; }).join("") + "</div>";
     if(extOpen) h += '<div class="ldx"><input class="ldxq" type="search" placeholder="이름·부서로 찾기 (예: 행정실)" aria-label="내선번호 찾기"><div class="ldxl">' + extRows("") + "</div></div>";
     h += '<div class="ldl">';
-    if(err) h += '<div class="ldmsg">⚠ ' + esc(err) + (connected() ? "" : '<button type="button" class="lb p" data-act="board">업무판 연결</button>') + "</div>";
+    if(err) h += '<div class="ldmsg"><i class=tti data-ic=warn></i>' + esc(err) + (connected() ? "" : '<button type="button" class="lb p" data-act="board">업무판 연결</button>') + "</div>";
     else if(busy && !L.length) h += '<div class="ldmsg">불러오는 중…</div>';
     else if(!L.length) h += '<div class="ldmsg">' + (hits ? "'" + esc(lastQ) + "'에 맞는 자료가 없습니다." : "이 분류에 자료가 없습니다. 학교 드라이브의 '쌤노트_학교자료' 폴더에 넣으면 나옵니다.") + "</div>";
-    else{ if(hits) h += '<div class="ldmsg" style="padding:2px 4px">🔎 \'' + esc(lastQ) + "' " + L.length + '건 <button type="button" class="lb" data-act="clear">✕ 찾기 지우기</button></div>'; h += L.slice(0, 200).map(row).join(""); }
+    else{ if(hits) h += '<div class="ldmsg" style="padding:2px 4px"><i class=tti data-ic=search></i>\'' + esc(lastQ) + "' " + L.length + '건 <button type="button" class="lb" data-act="clear">✕ 찾기 지우기</button></div>'; h += L.slice(0, 200).map(row).join(""); }
     h += "</div>";
     var ae = document.activeElement, focusQ = ae && ae.classList && ae.classList.contains("ldq");
     box.innerHTML = h;

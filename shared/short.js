@@ -111,7 +111,7 @@
   function tipHTML(){
     var id = tip(); if(!id) return "";
     var it = item(id), full = list().length >= MAX;
-    return '<p class="shTip"><span>🦉 <b>' + esc(it.t) + "</b>" + (typeof ttJosa === "function" ? ttJosa(it.t, "을").slice(it.t.length) : "을") + " 자주 여시네요.</span>"
+    return '<p class="shTip"><span><i class=tti data-ic=owl></i><b>' + esc(it.t) + "</b>" + (typeof ttJosa === "function" ? ttJosa(it.t, "을").slice(it.t.length) : "을") + " 자주 여시네요.</span>"
       + '<button type="button" data-shyes="' + esc(id) + '">' + (full ? "바꾸기" : "바로가기에 넣기") + '</button><button type="button" data-shno="' + esc(id) + '">괜찮아요</button></p>';
   }
 

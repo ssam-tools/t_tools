@@ -73,17 +73,17 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>✅ 형성평가</h1>
+    <h1><i class=tti data-ic=check></i>형성평가</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
     <select id="qSel" aria-label="형성평가 고르기"></select>
-    <div class="seg" id="mode" role="group" aria-label="채점 모드"><button type="button" data-v="mark" aria-pressed="true">채점</button><button type="button" data-v="fix" aria-pressed="false">🔁 보충 후 확인</button></div>
+    <div class="seg" id="mode" role="group" aria-label="채점 모드"><button type="button" data-v="mark" aria-pressed="true">채점</button><button type="button" data-v="fix" aria-pressed="false"><i class=tti data-ic=refresh></i>보충 후 확인</button></div>
     <button type="button" class="btn" id="newQ">＋ 새 형성평가</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
-        <button type="button" id="mPrint">🖨 문항지·정답 인쇄</button>
+        <button type="button" id="mPrint"><i class=tti data-ic=print></i>문항지·정답 인쇄</button>
         <button type="button" id="mCsv">점수 복사 (모둠 편성·수행평가에 붙여 넣기)</button>
         <hr><button type="button" id="mDel" class="danger">이 형성평가 삭제</button>
       </div>
@@ -93,7 +93,7 @@
 <main class="panel" id="m"></main>
 <footer>
   <span id="info">칸을 누르면 ✔ → ✗ → 빈칸 · "모두 ✔" 뒤 틀린 칸만 누르면 빠릅니다</span>
-  <span class="priv">🔒 점수는 이 기기(와 내 보관함)에만 · 교실 화면에 띄우지 마세요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>점수는 이 기기(와 내 보관함)에만 · 교실 화면에 띄우지 마세요</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/mathgen.js"></script>
@@ -134,7 +134,7 @@
     var m = $("m"); m.textContent = "";
     if(!cls){ TT.ui.needRoster(m); return; }
     var q = Q();
-    if(!q){ m.innerHTML = '<div class="empty"><div class="big">✅</div><div><b>형성평가를 만들어 주세요.</b><br>🔢 문항 생성기에서 문항을 만들고 "✅ 형성평가로"를 누르거나,<br>여기서 ＋ 새 형성평가로 문항 수만 정해 시작할 수 있어요(종이 문항지를 쓸 때).</div><a class="btn primary" href="../mgen/">🔢 문항 생성기 열기</a></div>'; return; }
+    if(!q){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=check></i></div><div><b>형성평가를 만들어 주세요.</b><br><i class=tti data-ic=numbers></i>문항 생성기에서 문항을 만들고 "✅ 형성평가로"를 누르거나,<br>여기서 ＋ 새 형성평가로 문항 수만 정해 시작할 수 있어요(종이 문항지를 쓸 때).</div><a class="btn primary" href="../mgen/"><i class=tti data-ic=numbers></i>문항 생성기 열기</a></div>'; return; }
     var B = box(), st = stats();
     var head = "<tr><th>번호</th><th>이름</th>" + q.items.map(function(it, i){ return '<th title="' + esc(label(it, i)) + '">' + (i + 1) + "</th>"; }).join("") + "<th>점수</th><th>결시</th><th></th></tr>";
     var rows = cls.students.map(function(s){
@@ -156,11 +156,11 @@
     var q = Q(), low = st.rate.map(function(x, i){ return {x: x, i: i}; }).filter(function(o){ return o.x && o.x.p < 60; });
     var fixN = 0; st.wrong.forEach(function(w){ var r = box()[w.s.no]; w.w.forEach(function(i){ if(r.fix && r.fix[i]) fixN++; }); });
     var totalW = st.wrong.reduce(function(a, w){ return a + w.w.length; }, 0);
-    $("side").innerHTML = '<div class="box"><h3>📢 다시 설명할 문항 <span class="muted">정답률 60% 아래</span></h3>'
-      + (low.length ? "<ul>" + low.map(function(o){ return '<li><b class="low">' + o.x.p + "%</b> " + esc(label(q.items[o.i], o.i)) + "</li>"; }).join("") + '</ul><button type="button" class="btn" id="toJ">📒 수업 기록장 메모에 넣기</button>' : '<div class="muted">없음 (채점하면 자동으로 나옵니다)</div>') + "</div>"
-      + '<div class="box"><h3>🔁 보충 대상 ' + st.wrong.length + '명 <span class="muted">해결 ' + fixN + " / " + totalW + "문항</span></h3>"
-      + (st.wrong.length ? "<ul>" + st.wrong.slice(0, 12).map(function(w){ return "<li>" + w.s.no + " " + esc(w.s.name || "") + ' <span class="muted">' + w.w.map(function(i){ return i + 1; }).join(", ") + "번</span></li>"; }).join("") + (st.wrong.length > 12 ? "<li class=\"muted\">…</li>" : "") + '</ul><button type="button" class="btn primary" id="supp">🔁 보충 학습지 인쇄 (틀린 유형만)</button><button type="button" class="btn" id="toSub">📦 제출물로 회수</button><button type="button" class="btn" id="goFix">보충 후 확인하기 →</button><a class="btn" href="../stuprog/?p=g&amp;from=mcheck" title="틀린 유형을 학생이 스스로 반복 — 공부 Gym QR 띄우기">🎒 공부 Gym으로 복습</a>' : '<div class="muted">틀린 학생이 없으면 비어 있습니다.</div>') + "</div>"
-      + '<div class="box"><h3>🔗 이어지는 곳</h3><div class="muted">해결 표시는 ✍️ 학생 기록(교과 세특)으로 · 점수는 ⋯ → 점수 복사로 모둠 편성·수행평가에 붙여 넣기</div></div>';
+    $("side").innerHTML = '<div class="box"><h3><i class=tti data-ic=megaphone></i>다시 설명할 문항 <span class="muted">정답률 60% 아래</span></h3>'
+      + (low.length ? "<ul>" + low.map(function(o){ return '<li><b class="low">' + o.x.p + "%</b> " + esc(label(q.items[o.i], o.i)) + "</li>"; }).join("") + '</ul><button type="button" class="btn" id="toJ"><i class=tti data-ic=notebook></i>수업 기록장 메모에 넣기</button>' : '<div class="muted">없음 (채점하면 자동으로 나옵니다)</div>') + "</div>"
+      + '<div class="box"><h3><i class=tti data-ic=refresh></i>보충 대상 ' + st.wrong.length + '명 <span class="muted">해결 ' + fixN + " / " + totalW + "문항</span></h3>"
+      + (st.wrong.length ? "<ul>" + st.wrong.slice(0, 12).map(function(w){ return "<li>" + w.s.no + " " + esc(w.s.name || "") + ' <span class="muted">' + w.w.map(function(i){ return i + 1; }).join(", ") + "번</span></li>"; }).join("") + (st.wrong.length > 12 ? "<li class=\"muted\">…</li>" : "") + '</ul><button type="button" class="btn primary" id="supp"><i class=tti data-ic=refresh></i>보충 학습지 인쇄 (틀린 유형만)</button><button type="button" class="btn" id="toSub"><i class=tti data-ic=box></i>제출물로 회수</button><button type="button" class="btn" id="goFix">보충 후 확인하기 →</button><a class="btn" href="../stuprog/?p=g&amp;from=mcheck" title="틀린 유형을 학생이 스스로 반복 — 공부 Gym QR 띄우기"><i class=tti data-ic=suitcase></i>공부 Gym으로 복습</a>' : '<div class="muted">틀린 학생이 없으면 비어 있습니다.</div>') + "</div>"
+      + '<div class="box"><h3><i class=tti data-ic=link></i>이어지는 곳</h3><div class="muted">해결 표시는 ✍️ 학생 기록(교과 세특)으로 · 점수는 ⋯ → 점수 복사로 모둠 편성·수행평가에 붙여 넣기</div></div>';
     var tj = $("toJ"); if(tj) tj.onclick = function(){ toJournal(low); };
     var sp = $("supp"); if(sp) sp.onclick = function(){ supplement(st.wrong); };
     var ts = $("toSub"); if(ts) ts.onclick = function(){ toSubmit(st.wrong); };
@@ -207,14 +207,14 @@
         if(it.type && MG.type(it.type)){ for(var j = 0; j < 2; j++) L.push(MG.make(it.type, it.lv || q.lv || 2, (q.seed || q.id) + "|fix|" + w.s.no + "|" + i + "|" + j)); }
         else L.push({q: "(다시 풀기) " + (it.q || (i + 1) + "번 문항"), a: it.a || ""});
       });
-      return '<div class="page"><div class="hd"><div><h2>🔁 보충 학습지 · ' + esc(q.name) + "</h2>" + esc(sc.name || "") + "</div><div>" + esc(cls.name) + " " + w.s.no + "번 " + esc(w.s.name || "") + '</div></div><ol>' + L.map(function(o){ return "<li>" + o.q + "</li>"; }).join("") + "</ol></div>";
+      return '<div class="page"><div class="hd"><div><h2><i class=tti data-ic=refresh></i>보충 학습지 · ' + esc(q.name) + "</h2>" + esc(sc.name || "") + "</div><div>" + esc(cls.name) + " " + w.s.no + "번 " + esc(w.s.name || "") + '</div></div><ol>' + L.map(function(o){ return "<li>" + o.q + "</li>"; }).join("") + "</ol></div>";
     }).join("");
     var key = '<div class="page"><div class="hd"><h2>보충 학습지 정답</h2><div>' + esc(cls.name) + "</div></div>" + wrong.map(function(w){
       var A = []; w.w.forEach(function(i){ var it = q.items[i]; if(it.type && MG.type(it.type)){ for(var j = 0; j < 2; j++) A.push(MG.make(it.type, it.lv || q.lv || 2, (q.seed || q.id) + "|fix|" + w.s.no + "|" + i + "|" + j).a); } else A.push(it.a || "-"); });
       return "<div><b>" + w.s.no + "번</b> " + A.map(function(a, j){ return (j + 1) + ") " + a; }).join("  ") + "</div>";
     }).join("") + "</div>";
     var old = $("prt"); if(old) old.remove();
-    var p = document.createElement("div"); p.id = "prt"; p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp">🖨 인쇄</button><button type="button" class="btn" id="pc">닫기</button><span class="muted">틀린 문항마다 같은 유형 2문제씩 · 학생마다 다른 숫자</span></div>' + pages + key;
+    var p = document.createElement("div"); p.id = "prt"; p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="pc">닫기</button><span class="muted">틀린 문항마다 같은 유형 2문제씩 · 학생마다 다른 숫자</span></div>' + pages + key;
     document.body.appendChild(p); $("pc").onclick = function(){ p.remove(); }; $("pp").onclick = function(){ window.print(); };
   }
   /* 보충 학습지 회수 → 제출물 체크 (보충 대상이 아닌 학생은 "해당 없음") */
@@ -253,7 +253,7 @@
     if(!q.items.some(function(it){ return it.q; })){ TT.ui.toast("종이 문항지로 만든 형성평가라 인쇄할 문항이 없습니다."); return; }
     var old = $("prt"); if(old) old.remove();
     var p = document.createElement("div"); p.id = "prt";
-    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp">🖨 인쇄</button><button type="button" class="btn" id="pc">닫기</button></div><div class="page"><div class="hd"><div><h2>✅ ' + esc(q.name) + "</h2>" + esc(sc.name || "") + "</div><div>____반 ____번 이름 ________</div></div><ol>" + q.items.map(function(it){ return "<li>" + it.q + "</li>"; }).join("") + '</ol></div><div class="page"><div class="hd"><h2>정답</h2></div><ol>' + q.items.map(function(it){ return "<li>" + it.a + "</li>"; }).join("") + "</ol></div>";
+    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="pc">닫기</button></div><div class="page"><div class="hd"><div><h2><i class=tti data-ic=check></i>' + esc(q.name) + "</h2>" + esc(sc.name || "") + "</div><div>____반 ____번 이름 ________</div></div><ol>" + q.items.map(function(it){ return "<li>" + it.q + "</li>"; }).join("") + '</ol></div><div class="page"><div class="hd"><h2>정답</h2></div><ol>' + q.items.map(function(it){ return "<li>" + it.a + "</li>"; }).join("") + "</ol></div>";
     document.body.appendChild(p); $("pc").onclick = function(){ p.remove(); }; $("pp").onclick = function(){ window.print(); };
   };
   $("mCsv").onclick = function(){

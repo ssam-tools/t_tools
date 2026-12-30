@@ -70,7 +70,7 @@
     <h1><i class=tti data-ic=doc></i>의무연수 취합</h1>
   </div>
   <div class="bar">
-    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">✍️ 내 이수증 내기</button><button type="button" data-m="adm" aria-pressed="false">🔑 담당자</button></div>
+    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">✍️ 내 이수증 내기</button><button type="button" data-m="adm" aria-pressed="false"><i class=tti data-ic=key></i>담당자</button></div>
   </div>
 </header>
 <main class="panel" id="m"></main>
@@ -122,7 +122,7 @@
       + '<label class="drop" id="drop"><input type="file" id="f" accept=".pdf,.jpg,.jpeg,.png" hidden><b><i class=tti data-ic=doc></i>이수증 파일 고르기</b> (PDF·사진, 10MB까지)<br>또는 여기로 끌어다 놓기</label>'
       + '<input type="text" id="num" maxlength="60" placeholder="이수번호 (예: 경남교연-2026-123456) · 이수증 PDF를 고르면 저절로 채워져요" autocomplete="off">'
       + '<p class="muted">이수증은 학교 구글 드라이브의 비공개 폴더에 저장되고 연수 담당자만 볼 수 있습니다. 다시 내면 앞의 것으로 바뀝니다.</p>'
-      + '<div class="go"><button type="button" class="btn primary" id="send">📤 내기</button></div>';
+      + '<div class="go"><button type="button" class="btn primary" id="send"><i class=tti data-ic=upload></i>내기</button></div>';
     var drop = $("drop");
     function pick(fl){ if(!fl) return; if(fl.size > 10 * 1024 * 1024){ TT.ui.toast("10MB보다 큰 파일은 낼 수 없습니다."); return; } file = fl; drop.classList.add("on"); drop.innerHTML = "<b>✔ " + esc(fl.name) + "</b> (" + Math.max(1, Math.round(fl.size / 1024)) + "KB) · 다른 파일로 바꾸려면 누르기"; drop.appendChild($("f") || (function(){ var i = document.createElement("input"); i.type = "file"; i.id = "f"; i.hidden = true; i.accept = ".pdf,.jpg,.jpeg,.png"; return i; })()); }
     var certBox = document.createElement("div"); certBox.className = "cert"; certBox.hidden = true; $("num").parentNode.insertBefore(certBox, $("num").nextSibling);
@@ -198,11 +198,11 @@
     wait("담당자 자료를 불러오는 중…");
     post({action: "tradmin", admin: admin}).then(function(r){ A = r; drawAdm(); }).catch(function(e){
       if(/담당자 비밀번호/.test(String(e.message))){ admin = ""; sessionStorage.removeItem("tt_train_admin"); }
-      m.innerHTML = '<div class="empty"><div class="big">🔑</div><div>' + esc(err(e)) + '</div><button type="button" class="btn primary" id="re">담당자 비밀번호 넣기</button></div>'; var re = $("re"); if(re) re.onclick = askAdmin;
+      m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=key></i></div><div>' + esc(err(e)) + '</div><button type="button" class="btn primary" id="re">담당자 비밀번호 넣기</button></div>'; var re = $("re"); if(re) re.onclick = askAdmin;
     });
   }
   function askAdmin(){
-    m.innerHTML = '<div class="empty"><div class="big">🔑</div><div><b>연수 담당자만 볼 수 있습니다.</b><br>업무판 스크립트 속성 TRAIN_ADMIN에 넣은 담당자 비밀번호를 넣어 주세요.<br><span class="muted">(이 창을 닫으면 잊습니다)</span></div><button type="button" class="btn primary" id="ak">비밀번호 넣기</button></div>';
+    m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=key></i></div><div><b>연수 담당자만 볼 수 있습니다.</b><br>업무판 스크립트 속성 TRAIN_ADMIN에 넣은 담당자 비밀번호를 넣어 주세요.<br><span class="muted">(이 창을 닫으면 잊습니다)</span></div><button type="button" class="btn primary" id="ak">비밀번호 넣기</button></div>';
     $("ak").onclick = function(){ TT.ui.prompt("담당자 비밀번호", "", "", function(v){ admin = v; sessionStorage.setItem("tt_train_admin", v); admView(); }); };
   }
   function rows(){

@@ -358,30 +358,30 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📑 생기부 도우미</h1>
+    <h1><i class=tti data-ic=doc></i>생기부 도우미</h1>
   </div>
   <div class="bar">
-    <div class="seg" role="group" aria-label="하는 일" id="tabs"><button type="button" data-t="gather" aria-pressed="false">🧺 모으기</button><button type="button" data-t="write" aria-pressed="true">✏️ 쓰기</button><button type="button" data-t="due" aria-pressed="false">📅 마감</button></div>
+    <div class="seg" role="group" aria-label="하는 일" id="tabs"><button type="button" data-t="gather" aria-pressed="false"><i class=tti data-ic=box></i>모으기</button><button type="button" data-t="write" aria-pressed="true"><i class=tti data-ic=pencil></i>쓰기</button><button type="button" data-t="due" aria-pressed="false"><i class=tti data-ic=calendar></i>마감</button></div>
     <select id="clsSel" aria-label="학급 선택"></select>
     <div class="seg" role="group" aria-label="영역" id="areas"></div>
     <button type="button" class="btn primary" id="qrec" title="학생(여러 명) → 장면 → 한 일을 눌러 기록">✍️ 빠른 기록</button>
-    <button type="button" class="btn" id="more1" title="낱말만 눌러 둔 최근 기록에 한 줄 더 적기">📝 한 줄 더</button>
-    <button type="button" class="btn" id="acts" title="활동 한 번 등록 → 참여 학생 모두의 근거">📒 활동 장부</button>
+    <button type="button" class="btn" id="more1" title="낱말만 눌러 둔 최근 기록에 한 줄 더 적기"><i class=tti data-ic=pencil></i>한 줄 더</button>
+    <button type="button" class="btn" id="acts" title="활동 한 번 등록 → 참여 학생 모두의 근거"><i class=tti data-ic=notebook></i>활동 장부</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
-        <button type="button" id="mImp">📥 기록 가져오기 (파일·설문)</button>
+        <button type="button" id="mImp"><i class=tti data-ic=inbox></i>기록 가져오기 (파일·설문)</button>
         <button type="button" id="mTree">🌳 학급 기록 나무</button>
-        <button type="button" id="mDue">📅 마감 현황·마감일</button>
-        <button type="button" id="mWrite">✏️ 쓰기 화면</button>
-        <button type="button" id="mCheck">🧾 기록 마감 점검표 (인쇄)</button>
+        <button type="button" id="mDue"><i class=tti data-ic=calendar></i>마감 현황·마감일</button>
+        <button type="button" id="mWrite"><i class=tti data-ic=pencil></i>쓰기 화면</button>
+        <button type="button" id="mCheck"><i class=tti data-ic=doc></i>기록 마감 점검표 (인쇄)</button>
         <button type="button" id="mCsv">이 반 초안 표로 내려받기(CSV)</button>
         <button type="button" id="mSet">글자 수·점검 낱말 설정</button>
       </div>
     </details>
   </div>
 </header>
-<div class="seg" role="group" aria-label="보기" id="views"><button type="button" data-v="stu" aria-pressed="true">👥 학생</button><button type="button" data-v="rec" aria-pressed="false">🧺 근거</button><button type="button" data-v="draft" aria-pressed="false">✏️ 초안</button></div>
+<div class="seg" role="group" aria-label="보기" id="views"><button type="button" data-v="stu" aria-pressed="true"><i class=tti data-ic=group></i>학생</button><button type="button" data-v="rec" aria-pressed="false"><i class=tti data-ic=box></i>근거</button><button type="button" data-v="draft" aria-pressed="false"><i class=tti data-ic=pencil></i>초안</button></div>
 <main class="panel" id="m" data-v="stu" data-t="write">
   <section class="col" aria-label="학생 목록">
     <h2>학생 <span class="sp"></span><label class="muted"><input type="checkbox" id="onlyFew"> 기록 적은 학생만</label></h2>
@@ -392,36 +392,36 @@
     <h2>근거 <span class="muted" id="recInfo"></span><span class="sp"></span><label class="muted" id="onlyImpL" hidden><input type="checkbox" id="onlyImp"> 📥 가져온 것만</label><label class="muted"><input type="checkbox" id="allAreas"> 모든 영역</label></h2>
     <div class="ready" id="ready" role="group" aria-label="이 학생의 영역별 준비 신호등"></div>
     <ul class="recs" id="recs"></ul>
-    <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록 붙이기</button><button type="button" class="btn" id="recall" title="실제 본 것만 골라 남기기">🔎 관찰 떠올리기</button></div>
+    <div class="row"><button type="button" class="btn" id="paste" disabled>⬇ 고른 기록 붙이기</button><button type="button" class="btn" id="recall" title="실제 본 것만 골라 남기기"><i class=tti data-ic=search></i>관찰 떠올리기</button></div>
     <div class="add"><input type="text" id="addTxt" maxlength="1000" placeholder="기록 한 줄 더하기 (Enter)"><button type="button" class="btn" id="addBtn">더하기</button></div>
   </section>
   <section class="col" aria-label="초안">
-    <h2><span id="dTitle">초안</span><span class="sp"></span><button type="button" class="btn" id="pick" hidden>✨ 초안 만들기</button></h2>
+    <h2><span id="dTitle">초안</span><span class="sp"></span><button type="button" class="btn" id="pick" hidden><i class=tti data-ic=sparkle></i>초안 만들기</button></h2>
     <textarea id="draft" spellcheck="false" placeholder="근거 기록을 보며 이 학생의 모습을 문장으로 적어 보세요. 자동으로 저장됩니다."></textarea>
     <div class="bytes"><span id="byteTxt"></span><span class="muted" id="saved"></span></div>
     <div class="meter" id="meter"><i></i></div>
     <ul class="warns" id="warns"></ul>
-    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="기본 문장과 내 문장 · 빈칸을 채워 넣기">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="낱말·문장을 AI로 다듬고 점검">✨ AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
+    <div class="row"><button type="button" class="btn" id="prev">◀ 이전</button><button type="button" class="btn" id="bank" title="기본 문장과 내 문장 · 빈칸을 채워 넣기">🗃️ 은행</button><button type="button" class="btn" id="toAI" title="낱말·문장을 AI로 다듬고 점검"><i class=tti data-ic=sparkle></i>AI</button><button type="button" class="btn primary" id="copy">✔ 확인·확정</button><button type="button" class="btn" id="next">다음 ▶</button></div>
   </section>
   <section class="col xcol" id="treeCol" aria-label="학급 기록 나무">
-    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn rcfChip" id="rcfChip" hidden title="명렬표에 없는 번호 등 확인이 필요한 설문 응답">🗳️ 확인 0</button><button type="button" class="btn" id="rcmGo" title="기록 모으기 양식·채점표·구글 설문을 학생 근거로 한 번에 넣기">📥 가져오기</button><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
+    <h2>🌳 학급 기록 나무 <span class="sp"></span><button type="button" class="btn rcfChip" id="rcfChip" hidden title="명렬표에 없는 번호 등 확인이 필요한 설문 응답"><i class=tti data-ic=ballot></i>확인 0</button><button type="button" class="btn" id="rcmGo" title="기록 모으기 양식·채점표·구글 설문을 학생 근거로 한 번에 넣기"><i class=tti data-ic=inbox></i>가져오기</button><button type="button" class="btn" id="min1" title="방금 수업에서 눈에 띈 학생을 눌러 남기기">⏱️ 1분 기록</button></h2>
     <div class="tsum" id="tsum"></div>
     <div class="tree"><div class="crown" id="crown"></div><div class="trunk"></div><div class="soil"></div></div>
     <div class="legend"><span><i class="leaf"></i>아직</span><span><i class="leaf y"></i>새잎</span><span><i class="leaf g"></i>준비됨</span><span><i class="leaf ok"></i>확정 열매</span></div>
   </section>
   <section class="col xcol" id="dueCol" aria-label="마감">
-    <div class="duebar"><label for="dueD"><b>📅 마감일</b></label><input type="date" id="dueD"><span id="dueInfo" class="muted"></span><button type="button" class="btn" id="dueHere" hidden></button><button type="button" class="btn" id="dueDel" hidden>지우기</button></div>
+    <div class="duebar"><label for="dueD"><b><i class=tti data-ic=calendar></i>마감일</b></label><input type="date" id="dueD"><span id="dueInfo" class="muted"></span><button type="button" class="btn" id="dueHere" hidden></button><button type="button" class="btn" id="dueDel" hidden>지우기</button></div>
     <div class="nxdBox" id="nxd" aria-label="나이스 입력 진행"></div>
     <div class="dueRow"><div class="dueMain">
     <div class="tiles" id="tiles"></div>
     <div class="dgrid" id="dgrid"></div>
-    <div class="dueacts"><button type="button" class="btn" data-x="check">🔍 나이스 파일로 확인</button><button type="button" class="btn" data-m="mCheck">🧾 점검표 인쇄</button><button type="button" class="btn" data-m="mCsv">⬇ CSV</button><span class="muted">학생을 누르면 쓰기 화면으로 · 잠깐 대면(길게 누르면) 미리 보기</span></div>
+    <div class="dueacts"><button type="button" class="btn" data-x="check"><i class=tti data-ic=search></i>나이스 파일로 확인</button><button type="button" class="btn" data-m="mCheck"><i class=tti data-ic=doc></i>점검표 인쇄</button><button type="button" class="btn" data-m="mCsv">⬇ CSV</button><span class="muted">학생을 누르면 쓰기 화면으로 · 잠깐 대면(길게 누르면) 미리 보기</span></div>
     </div><div id="hsDue"></div></div>
   </section>
 </main>
 <footer>
   <span>문장은 선생님이 씁니다 · 근거 기록은 날짜와 출처를 함께 보여 줍니다</span>
-  <span class="priv">🔒 초안·기록은 이 기기(와 내 보관함)에만 · AI에는 [보내기]를 누른 글만</span>
+  <span class="priv"><i class=tti data-ic=lock></i>초안·기록은 이 기기(와 내 보관함)에만 · AI에는 [보내기]를 누른 글만</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/kwbank.js"></script>
@@ -528,7 +528,7 @@
     $("recInfo").textContent = (all ? "모든 영역 " : N.area(area) + " ") + nb + "건" + (X.length ? " · 다른 영역 ⭐·🌱 " + X.length + "건(읽기용)" : "");
     $("recs").innerHTML = L.length ? L.map(function(r){
       var other = r.area !== area && !all;
-      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all || other ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.chg ? '<span class="tag rc">🌱</span>' : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + (r.self ? '<span class="tag rcmSelf" title="학생 설문으로 들어온 자기평가 · 확인한 것만 준비 신호등·초안에 쓰여요">🙋 자기평가' + (r.chk ? "·확인" : "") + "</span>" : "") + (r.ref ? '<span class="tag rc">참고</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span>" + (r.self && !r.chk ? '<button type="button" class="rcmOk" data-chk="' + esc(r.id) + '" title="수업에서 본 것과 맞으면 눌러 근거로 쓰기">✔ 확인함</button>' : "") + "</li>";
+      return '<li class="' + (picked[r.id] ? "on" : "") + (r.plain ? " plain" : "") + '"><input type="checkbox" data-id="' + esc(r.id) + '" ' + (picked[r.id] ? "checked" : "") + ' aria-label="고르기"><span class="d">' + md(r.date) + "</span>" + (all || other ? '<span class="tag">' + esc(N.area(r.area)) + "</span>" : "") + (r.chg ? '<span class="tag rc"><i class=tti data-ic=sprout></i></span>' : "") + (r.recall ? '<span class="tag rc">회상</span>' : "") + (r.self ? '<span class="tag rcmSelf" title="학생 설문으로 들어온 자기평가 · 확인한 것만 준비 신호등·초안에 쓰여요"><i class=tti data-ic=hand></i>자기평가' + (r.chk ? "·확인" : "") + "</span>" : "") + (r.ref ? '<span class="tag rc">참고</span>' : "") + '<span class="t">' + esc(r.text) + (r.plain ? ' <span class="src">(참여만)</span>' : "") + (r.src ? ' <span class="src">· ' + esc(r.src) + "</span>" : "") + "</span>" + (r.self && !r.chk ? '<button type="button" class="rcmOk" data-chk="' + esc(r.id) + '" title="수업에서 본 것과 맞으면 눌러 근거로 쓰기">✔ 확인함</button>' : "") + "</li>";
     }).join("") : '<li class="muted" style="border:0">이 영역 기록이 아직 없습니다. 아래에 더하거나, 수업 중 ✍️ 학생 기록·뽑기 👍 발표로 모아 두세요.</li>';
     $("paste").disabled = !Object.keys(picked).length;
   }
@@ -606,7 +606,7 @@
     d.addEventListener("click", function(e){ if(e.target === d) d.close(); });
     function draw(){
       var L = choices(); if(!L.length){ d.close(); return; }
-      d.innerHTML = '<form method="dialog"><h2>✨ 초안 고르기 · ' + s.no + "번 " + esc(s.name || "") + '</h2><p class="muted">기록에 있는 내용으로 이 기기 안에서 만든 글입니다(AI 아님). 고른 뒤 꼭 읽고 고쳐 쓰세요.</p><div class="row"><button type="button" class="btn" data-dice>🎲 다른 표현</button></div><ul>'
+      d.innerHTML = '<form method="dialog"><h2><i class=tti data-ic=sparkle></i>초안 고르기 · ' + s.no + "번 " + esc(s.name || "") + '</h2><p class="muted">기록에 있는 내용으로 이 기기 안에서 만든 글입니다(AI 아님). 고른 뒤 꼭 읽고 고쳐 쓰세요.</p><div class="row"><button type="button" class="btn" data-dice><i class=tti data-ic=dice></i>다른 표현</button></div><ul>'
         + L.map(function(x, i){ return '<li><div class="h"><b>' + esc(x.k) + '</b><span class="muted">' + bytes(x.t) + '바이트</span><span class="sp"></span>'
           + (has ? '<button type="button" class="btn primary" data-i="' + i + '" data-a="swap">바꾸기</button><button type="button" class="btn" data-i="' + i + '" data-a="add">아래에 붙이기</button>' : '<button type="button" class="btn primary" data-i="' + i + '" data-a="swap">이 글 쓰기</button>')
           + (x.w ? '<button type="button" class="btn" data-i="' + i + '" data-a="del">버리기</button>' : "") + '</div><p class="tx">' + esc(x.t) + "</p></li>"; }).join("")
@@ -756,14 +756,14 @@
     var d = document.createElement("dialog"); d.className = "pk nxdW"; document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); drawDue(); });
     var back = function(){ nxdWizard(a); };
-    d.innerHTML = '<form method="dialog"><h2>📤 나이스에 넣기 · ' + esc(N.area(a)) + ' <small class="muted">' + esc(cls.name) + "</small></h2>"
+    d.innerHTML = '<form method="dialog"><h2><i class=tti data-ic=upload></i>나이스에 넣기 · ' + esc(N.area(a)) + ' <small class="muted">' + esc(cls.name) + "</small></h2>"
       + '<h3>① 넣을 글</h3><p class="nxdSum">확정(✔)한 글 <b>' + ok + "명</b>을 넣을 수 있어요." + (no.length ? " 빠지는 학생 " + no.length + "명 (글 없음 " + no.filter(function(x){ return x.why === "글 없음"; }).length + "명 포함)" + (no.some(function(x){ return x.why !== "글 없음"; }) ? " — 눌러서 쓰러 가기:" : "") : "") + "</p>"
       + (no.length ? '<div class="ex">' + no.filter(function(x){ return x.why !== "글 없음"; }).map(function(x){ return '<button type="button" class="btn" data-go="' + x.i + '">' + x.s.no + "번 " + esc(x.s.name || "") + " · " + x.why + "</button>"; }).join("") + "</div>" : "")
-      + '<h3>② 넣는 방법</h3><div class="how"><button type="button" class="btn primary" data-h="file"' + (ok ? "" : " disabled") + '>📤 파일로 한 번에 <small>나이스 [양식 내려받기] 빈 엑셀을 올리면 채운 파일을 드려요 · 추천</small></button>'
-      + '<button type="button" class="btn" data-h="paste"' + (ok ? "" : " disabled") + '>📋 한 명씩 붙여넣기 <small>설치·파일 없이, 이름을 보고 Ctrl+V</small></button></div>'
+      + '<h3>② 넣는 방법</h3><div class="how"><button type="button" class="btn primary" data-h="file"' + (ok ? "" : " disabled") + '><i class=tti data-ic=upload></i>파일로 한 번에 <small>나이스 [양식 내려받기] 빈 엑셀을 올리면 채운 파일을 드려요 · 추천</small></button>'
+      + '<button type="button" class="btn" data-h="paste"' + (ok ? "" : " disabled") + '><i class=tti data-ic=list></i>한 명씩 붙여넣기 <small>설치·파일 없이, 이름을 보고 Ctrl+V</small></button></div>'
       + '<h3>③ 넣은 뒤 확인</h3><p class="nxdSum">나이스에서 올리고 <b>저장</b>한 다음, 같은 메뉴의 엑셀을 내려받아 올리면 쌤 노트 글과 비교해 <b>나이스✓</b>를 켜요.'
       + ((z.ok || z.sent || z.diff) ? "<br>지금: " + (z.ok ? "나이스✓ " + z.ok + "명 " : "") + (z.sent ? "· 넣음(확인 전) " + z.sent + "명 " : "") + (z.diff ? "· 다름⚠ " + z.diff + "명" : "") : "") + "</p>"
-      + '<div class="acts"><button type="button" class="btn" data-h="check">🔍 나이스 파일로 확인</button><span class="r"><button type="submit" class="btn">닫기</button></span></div></form>';
+      + '<div class="acts"><button type="button" class="btn" data-h="check"><i class=tti data-ic=search></i>나이스 파일로 확인</button><span class="r"><button type="submit" class="btn">닫기</button></span></div></form>';
     d.addEventListener("click", function(e){
       var g = e.target.closest("[data-go]"), h = e.target.closest("[data-h]");
       if(g){ d.close(); if(area !== a){ area = a; drawAreas(); } setTab("write"); go(+g.dataset.go); show("draft"); return; }
@@ -1002,8 +1002,8 @@
         return '<td class="' + (n < D.few ? "no" : "") + '">' + n + '</td><td class="' + cl + '">' + (v.st === "없음" ? "—" : v.st + (v.b ? "<br><small>" + v.b + "B</small>" : "")) + "</td>";
       }).join("") + "</tr>";
     }).join("");
-    box.innerHTML = '<div class="bar"><button type="button" class="btn primary" id="chkPrint">🖨 인쇄</button><button type="button" class="btn" id="chkClose">닫기</button><span class="muted">빨강: 기록이 ' + D.few + "건 미만이거나 점검이 필요한 초안</span></div>"
-      + "<h2>🧾 기록 마감 점검표 · " + esc(cls.name) + '</h2><div class="muted">' + new Date().toLocaleDateString("ko-KR") + " 기준 · 확정 = 근거를 확인하고 확정한 초안 · " + AREAS.map(function(a){ return a[1] + " 확정 " + tot[a[0]] + "/" + stus().length; }).join(" · ") + "</div>"
+    box.innerHTML = '<div class="bar"><button type="button" class="btn primary" id="chkPrint"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="chkClose">닫기</button><span class="muted">빨강: 기록이 ' + D.few + "건 미만이거나 점검이 필요한 초안</span></div>"
+      + "<h2><i class=tti data-ic=doc></i>기록 마감 점검표 · " + esc(cls.name) + '</h2><div class="muted">' + new Date().toLocaleDateString("ko-KR") + " 기준 · 확정 = 근거를 확인하고 확정한 초안 · " + AREAS.map(function(a){ return a[1] + " 확정 " + tot[a[0]] + "/" + stus().length; }).join(" · ") + "</div>"
       + "<table><thead>" + head + "</thead><tbody>" + body + "</tbody></table>";
     document.body.appendChild(box);
     $("chkClose").onclick = function(){ box.remove(); };
@@ -1107,9 +1107,9 @@
             : '<p class="muted" style="color:var(--ok);font-weight:700">✔ ' + R.n + "명 모두 문제 없습니다.</p>")
           + (R.extra.length ? '<p class="muted">우리 반 명단에 없는 나이스 학생 ' + R.extra.length + "명 (번호 " + R.extra.map(function(x){ return x.no == null ? "?" : x.no; }).join(", ") + ")</p>" : "");
       }
-      d.innerHTML = '<form method="dialog"><h2>🔍 나이스 기재 점검 <small class="muted">' + esc(cls.name) + "</small></h2>"
+      d.innerHTML = '<form method="dialog"><h2><i class=tti data-ic=search></i>나이스 기재 점검 <small class="muted">' + esc(cls.name) + "</small></h2>"
         + '<p class="muted" style="margin:0">나이스 → 학생부 → 세부능력 및 특기사항(또는 행동특성 및 종합의견) 조회 화면을 <b>엑셀로 내려받아</b> 넣거나, 표를 복사해 붙여 넣으세요. 파일은 이 기기 안에서만 읽고 저장하지 않습니다.</p>'
-        + '<div class="top"><label class="btn primary">📂 나이스 파일 고르기<input type="file" id="nzF" accept=".xlsx,.xls,.csv,.html,.htm" hidden></label>'
+        + '<div class="top"><label class="btn primary"><i class=tti data-ic=lib></i>나이스 파일 고르기<input type="file" id="nzF" accept=".xlsx,.xls,.csv,.html,.htm" hidden></label>'
         + '<label class="muted">영역 <select id="nzA">' + AREAS.map(function(a){ return '<option value="' + a[0] + '"' + (a[0] === NZ.area ? " selected" : "") + ">" + a[1] + " (" + (D.limits[a[0]] || 1500).toLocaleString() + "B)</option>"; }).join("") + "</select></label>"
         + (subjs.length > 1 ? '<label class="muted">과목 <select id="nzS">' + subjs.map(function(x){ return '<option' + (x === NZ.subj ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label>" : "")
         + "</div>"
@@ -1161,14 +1161,14 @@
     document.addEventListener("keydown", key);
     function draw(msg){
       var x = L[i], dn = pstDone(), n = L.filter(function(y){ return dn[y.id]; }).length, b = bytes(x.t), over = b > lim;
-      d.innerHTML = '<form method="dialog"><h2>📋 나이스에 한 명씩 붙여넣기 · ' + esc(N.area(a)) + '</h2>'
+      d.innerHTML = '<form method="dialog"><h2><i class=tti data-ic=list></i>나이스에 한 명씩 붙여넣기 · ' + esc(N.area(a)) + '</h2>'
         + '<p class="muted" style="margin:0">① 나이스에서 이 학생 칸을 누르고 <b>Ctrl+V</b> → ② 여기로 돌아와 <b>[넣었어요 · 다음]</b>. 글은 이미 복사돼 있어요. 나이스 [저장]은 선생님이 직접 눌러요.</p>'
         + '<div class="pstWho"><b>' + x.s.no + "번 " + esc(x.s.name || "") + '</b><span>' + (i + 1) + " / " + L.length + " · 넣음 " + n + (skip ? " · 확정 안 한 " + skip + "명은 빠짐" : "") + (dn[x.id] ? ' · <i style="color:var(--ok,#1d6b45);font-style:normal;font-weight:700">✓ 이 학생은 넣었어요</i>' : "") + "</span></div>"
         + '<div class="pstBar"><i style="width:' + Math.round(n / L.length * 100) + '%"></i></div>'
         + '<div class="pstTx" id="pstTx"></div>'
         + '<div class="bytes" style="margin-top:6px"><span class="' + (over ? "pstBad" : "") + '">' + b.toLocaleString() + " / " + lim.toLocaleString() + " 바이트</span>" + (over ? '<span class="pstBad">나이스 글자 수를 넘었어요 — 쓰기 화면에서 줄여 주세요</span>' : "") + '<span class="muted" id="pstMsg">' + esc(msg || "") + "</span></div>"
         + '<div class="pstNav" id="pstNav">' + L.map(function(y, j){ return '<button type="button" class="btn' + (j === i ? " on" : "") + (dn[y.id] ? " done" : "") + '" data-j="' + j + '" title="' + esc(y.s.name || "") + '">' + y.s.no + (dn[y.id] ? "✓" : "") + "</button>"; }).join("") + "</div>"
-        + '<div class="acts"><button type="button" class="btn" data-c="prev">◀ 이전</button><span class="r"><button type="button" class="btn" data-c="copy">📋 다시 복사</button><button type="submit" class="btn">닫기</button><button type="button" class="btn primary" data-c="next">' + (i < L.length - 1 ? "넣었어요 · 다음 ▶" : "넣었어요 · 끝") + "</button></span></div></form>";
+        + '<div class="acts"><button type="button" class="btn" data-c="prev">◀ 이전</button><span class="r"><button type="button" class="btn" data-c="copy"><i class=tti data-ic=list></i>다시 복사</button><button type="submit" class="btn">닫기</button><button type="button" class="btn primary" data-c="next">' + (i < L.length - 1 ? "넣었어요 · 다음 ▶" : "넣었어요 · 끝") + "</button></span></div></form>";
       d.querySelector("#pstTx").textContent = x.t;
     }
     function copyCur(label){ pstCopy(L[i].t).then(function(ok){ var m = d.querySelector("#pstMsg"); if(m) m.textContent = ok ? (label || "복사했어요 — 나이스에서 Ctrl+V") : "복사하지 못했어요 — 글을 직접 골라 복사해 주세요"; }); }
@@ -1222,9 +1222,9 @@
       return {rows: rows, texts: out, hopes: hp, c: c, lim: lim, hope: hasHope};
     }
     function draw(){
-      var h = '<form method="dialog"><h2>📤 나이스 업로드 파일 채우기 <small class="muted">' + esc(cls ? cls.name : "") + "</small></h2>"
+      var h = '<form method="dialog"><h2><i class=tti data-ic=upload></i>나이스 업로드 파일 채우기 <small class="muted">' + esc(cls ? cls.name : "") + "</small></h2>"
         + '<p class="muted" style="margin:0">나이스에서 해당 메뉴의 <b>[양식 내려받기]</b> 엑셀(빈 양식)을 올리면, <b>확정(✔)한 글만</b> 번호에 맞춰 채워 새 파일로 드려요. 그 파일을 나이스 <b>[엑셀 올리기]</b>로 올리면 반 전체가 한 번에 들어가요.</p>'
-        + '<div class="top" style="margin-top:8px"><label class="btn primary">📂 나이스 양식 파일 고르기<input type="file" id="fnlF" accept=".xlsx" hidden></label></div>';
+        + '<div class="top" style="margin-top:8px"><label class="btn primary"><i class=tti data-ic=lib></i>나이스 양식 파일 고르기<input type="file" id="fnlF" accept=".xlsx" hidden></label></div>';
       if(F.err) h += '<p class="err">' + esc(F.err) + "</p>";
       if(F.info){
         var info = F.info, P = plan(), warn = [], an = N.area(info.area || "subj");
@@ -1233,13 +1233,13 @@
         if(cls && info.grade && +info.grade !== +cls.grade) warn.push("양식은 " + info.grade + "학년, 지금 고른 반은 " + cls.grade + "학년이에요");
         if(cls && info.cls && +info.cls !== +cls.cls) warn.push("양식은 " + info.cls + "반, 지금 고른 반은 " + cls.cls + "반이에요");
         h += '<p style="margin:8px 0 0"><b>' + esc(an) + "</b> · " + esc(info.year || "") + "학년도 " + esc(info.grade || "") + "학년 " + esc(info.cls || "") + "반 · 양식 " + info.rows.length + "명 · 글자 수 한도 " + P.lim.toLocaleString() + "바이트</p>"
-          + warn.map(function(w){ return '<p class="fnlNo" style="margin:4px 0 0">⚠ ' + esc(w) + "</p>"; }).join("")
+          + warn.map(function(w){ return '<p class="fnlNo" style="margin:4px 0 0"><i class=tti data-ic=warn></i>' + esc(w) + "</p>"; }).join("")
           + '<div class="fnlBox"><table class="fnlTbl"><tr><th>번호</th><th>이름</th><th>특기사항</th>' + (P.hope ? "<th>희망분야 <small class=\"muted\">(고치면 저장돼요)</small></th>" : "") + "</tr>" + P.rows.map(function(r){ return "<tr><td>" + r.no + "</td><td>" + esc(r.name) + '</td><td class="' + r.st[0] + '">' + esc(r.st[1]) + "</td>" + (P.hope ? "<td>" + (r.key ? '<input type="text" class="fnlHp" data-k="' + esc(r.key) + '" maxlength="60" value="' + esc(r.hv) + '" placeholder="예: 의료·보건" aria-label="' + r.no + '번 희망분야"><small class="muted"> ' + esc(r.hs) + "</small>" : "") + "</td>" : "") + "</tr>"; }).join("") + "</table></div>"
           + '<div class="fnlOpt"><label><input type="checkbox" id="fnlOw"' + (F.ow ? " checked" : "") + '> 양식에 이미 글이 있는 칸도 덮어쓰기</label></div>'
           + '<p class="muted" style="margin:6px 0 0">채움 ' + P.c.ok + "명 · 확정 안 함·글 없음 " + P.c.nd + "명 · 글자 수 초과 " + P.c.over + "명 · 이미 있음 " + P.c.has + "명" + (P.hope ? " · 희망분야 " + P.c.hope + "명" : "") + "</p>";
         F.P = P; F.warn = warn;
       }
-      h += '<div class="acts"><span class="muted">🔒 파일·글은 이 기기 안에서만 다루고 저장하지 않아요</span><span class="r"><button type="submit" class="btn">닫기</button>'
+      h += '<div class="acts"><span class="muted"><i class=tti data-ic=lock></i>파일·글은 이 기기 안에서만 다루고 저장하지 않아요</span><span class="r"><button type="submit" class="btn">닫기</button>'
         + '<button type="button" class="btn primary" id="fnlGo"' + (F.info && (F.P.c.ok || F.P.c.hope) && !F.warn.length ? "" : " disabled") + ">채운 파일 내려받기" + (F.info ? " (" + Math.max(F.P.c.ok, F.P.c.hope) + "명)" : "") + "</button></span></div></form>";
       d.innerHTML = h; wire();
     }
@@ -1286,11 +1286,11 @@
     if(!on){ if(box) box.remove(); return; }
     if(box) return;
     box = document.createElement("div"); box.id = "start";
-    box.innerHTML = '<h2>🦉 학생 명단만 있으면 시작할 수 있어요</h2><ol>'
-      + '<li><i>👥</i><b>① 명단 올리기</b>학급 명렬표에 나이스 명단 파일을 올려요.</li>'
+    box.innerHTML = '<h2><i class=tti data-ic=owl></i>학생 명단만 있으면 시작할 수 있어요</h2><ol>'
+      + '<li><i><i class=tti data-ic=group></i></i><b>① 명단 올리기</b>학급 명렬표에 나이스 명단 파일을 올려요.</li>'
       + '<li><i>✍️</i><b>② 평소에 모으기</b>수업 기록·학생 기록·말로 기록이 근거로 쌓여요.</li>'
-      + '<li><i>📋</i><b>③ 쓰고 복사하기</b>근거를 보며 초안을 쓰고 나이스에 붙여 넣어요.</li></ol>'
-      + '<div class="row"><a class="btn primary" href="../roster/">학급 명렬표 열기</a><a class="btn" href="../setup/?cloud">☁️ 다른 기기에서 쓰던 자료 가져오기</a><a class="btn" href="?demo=1">🎬 견본으로 둘러보기</a></div>';
+      + '<li><i><i class=tti data-ic=list></i></i><b>③ 쓰고 복사하기</b>근거를 보며 초안을 쓰고 나이스에 붙여 넣어요.</li></ol>'
+      + '<div class="row"><a class="btn primary" href="../roster/">학급 명렬표 열기</a><a class="btn" href="../setup/?cloud"><i class=tti data-ic=cloud></i>다른 기기에서 쓰던 자료 가져오기</a><a class="btn" href="?demo=1"><i class=tti data-ic=game></i>견본으로 둘러보기</a></div>';
     $("m").parentNode.insertBefore(box, $("m"));
   }
   TT.ui.classSelect($("clsSel"), "record", function(c){ flush(); cls = c; sel = 0; picked = {};

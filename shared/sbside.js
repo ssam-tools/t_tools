@@ -63,7 +63,7 @@
       + row("☁️", "기기 연결", vTxt, vm ? "" : "dim", '<button type="button" class="sm" data-act="mVault">' + (vm ? "관리" : "켜기") + "</button>")
       + row("💽", "이 기기 저장", space && space.u != null ? mb(space.u) + " 사용" + (space.q ? " · 남은 " + mb(Math.max(0, space.q - space.u)) : "") : "재는 중…", "", "")
       + row("⌨️", "단축키", "Alt+1~6 메뉴 · / 찾기", "", '<button type="button" class="sm" data-act="mKeys">보기</button>')
-      + '<button type="button" class="sdVer" data-hist title="제작 히스토리">🦉 쌤 노트 v' + esc(TT.VERSION) + ' <span>· 무엇이 바뀌었나 ›</span></button>'
+      + '<button type="button" class="sdVer" data-hist title="제작 히스토리"><i class=tti data-ic=owl></i>쌤 노트 v' + esc(TT.VERSION) + ' <span>· 무엇이 바뀌었나 ›</span></button>'
       + "</section>";
     return h;
   }
@@ -321,7 +321,7 @@
       + qaForm()
       + (lst.length ? lst.map(function(x){ return liHTML(x, !!st.pick); }).join("") : '<div class="li none">' + (st.pick ? "일정이 없어요" : gone.length ? "깔끔해요! 🦉" : "남은 일정이 없어요") + "</div>")
       + (!st.pick && total > 5 ? '<button type="button" class="fcMore" data-fall>' + (st.all ? "접기" : "+ " + (total - 5) + "개 더 보기") + "</button>" : "")
-      + (!st.pick && gone.length ? '<button type="button" class="fcMore" data-fgone>🧹 치운 것 ' + gone.length + "</button>" : "")
+      + (!st.pick && gone.length ? '<button type="button" class="fcMore" data-fgone><i class=tti data-ic=broom></i>치운 것 ' + gone.length + "</button>" : "")
       + "</div>"
       + (boardCfg() ? "" : '<div class="sdHint">학교 업무판을 연결하면 월간 업무도 여기에 보여요 · 설정 → 시작 세팅 → 학교 연결</div>');
     return h;

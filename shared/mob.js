@@ -340,7 +340,7 @@
     if(window.TTLayers && !room()) h += TTLayers.chipsHTML();
     h += E.length ? '<div class="fev">' + E.slice(0, 4).map(fRow).join("") + "</div>"
       : none(nGone ? "깔끔해요! 🦉" : "이번 주 일정이 없어요.");
-    if(nGone) h += '<button type="button" class="fcMore" data-fmgone>🧹 치운 것 ' + nGone + "</button>";
+    if(nGone) h += '<button type="button" class="fcMore" data-fmgone><i class=tti data-ic=broom></i>치운 것 ' + nGone + "</button>";
     h += "</section>";
     if(HID.indexOf("week") >= 0) h = h.slice(0, s0);
     if(!o.pc) h += monthHTML(td);
@@ -525,7 +525,7 @@
       if(!ph() || seen()) return;
       if(document.hidden || document.querySelector("dialog[open]")){ hintLater(); return; }   // 다른 창이 닫힌 뒤에
       hint = document.createElement("button"); hint.type = "button"; hint.id = "mobHint";
-      hint.innerHTML = '<i aria-hidden="true">🦉</i><span><b>옆으로 밀어 보세요 ↔</b>홈 · 찾기 · 전체가 빙글 돌아요</span><em aria-hidden="true">✕</em>';
+      hint.innerHTML = '<i aria-hidden="true"><i class=tti data-ic=owl></i></i><span><b>옆으로 밀어 보세요 ↔</b>홈 · 찾기 · 전체가 빙글 돌아요</span><em aria-hidden="true">✕</em>';
       hint.onclick = hintDone; document.body.appendChild(hint);
       hintT = setTimeout(hintDone, 9000);
     }, 1500);

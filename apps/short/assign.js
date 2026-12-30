@@ -31,7 +31,7 @@
   /* ── 만들기 ── */
   function form(){
     stop(); cur = null;
-    var h = '<div class="two"><section class="box votbox"><h2>🧩 새 희망 배정</h2><div class="splchips" id="aTp">' + Object.keys(TPL).map(function(k){ return '<button type="button" class="btn" data-tp="' + k + '" aria-pressed="' + (D.tpl === k) + '">' + TPL[k].n + "</button>"; }).join("") + "</div>"
+    var h = '<div class="two"><section class="box votbox"><h2><i class=tti data-ic=game></i>새 희망 배정</h2><div class="splchips" id="aTp">' + Object.keys(TPL).map(function(k){ return '<button type="button" class="btn" data-tp="' + k + '" aria-pressed="' + (D.tpl === k) + '">' + TPL[k].n + "</button>"; }).join("") + "</div>"
       + '<label>제목<input id="aT" maxlength="60" placeholder="예: 창체 동아리 배정" value="' + esc(D.title) + '"></label>'
       + (classes().length > 1 ? '<label>반<select id="aCl">' + classes().map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === D.cid ? " selected" : "") + ">" + (c.id === homeId() ? "★ " : "") + esc(c.name) + "</option>"; }).join("") + "</select></label>" : "")
       + '<label>영역 · 정원 <span class="hint">' + (D.gen ? "방마다 남·여를 정해요(성별은 이 기기에만)" : "정원 합계가 학생 수 이상이어야 해요") + "</span></label>"
@@ -46,7 +46,7 @@
       + '<div class="votrow"><label>받을 학생 수<input id="aN" type="number" min="2" max="200" value="' + D.N + '"></label></div>'
       + '<label class="votck"><input type="checkbox" id="aAu"' + (D.auto ? " checked" : "") + '> 모두 내면 바로 마감</label>'
       + '<div class="err" id="aErr"></div><div class="go"><button class="btn primary" type="button" id="aMk">만들고 QR 띄우기</button></div>'
-      + '<p class="hint">🔒 서버에는 이름 없이 번호별 지망만 가고, 결과를 올리면 지워져요 · 마감 전에는 같은 번호로 다시 들어와 고칠 수 있어요 · 자리가 모자라면 지망 순서대로 추첨해요(씨앗 값이 남아 다시 확인할 수 있어요)</p>'
+      + '<p class="hint"><i class=tti data-ic=lock></i>서버에는 이름 없이 번호별 지망만 가고, 결과를 올리면 지워져요 · 마감 전에는 같은 번호로 다시 들어와 고칠 수 있어요 · 자리가 모자라면 지망 순서대로 추첨해요(씨앗 값이 남아 다시 확인할 수 있어요)</p>'
       + '<h2 style="margin-top:6px">내가 만든 배정</h2>' + mineHtml() + "</section></div>";
     box.innerHTML = h;
     var q = function(s){ return box.querySelectorAll(s); };
@@ -103,7 +103,7 @@
     stop(); var it = cur; if(!it){ form(); return; }
     if(it.result){ resultView(); return; }
     box.innerHTML = '<section class="box splres"><div class="top"><button class="btn" type="button" id="mBack">← 내 배정</button><h2 style="flex:1">' + esc(it.title) + '</h2></div><div id="mBody" class="splbody"><div class="empty">불러오는 중…</div></div>'
-      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="mStage">🖥️ 칠판 화면 열기</button><button class="btn" type="button" id="mQR">📱 QR 크게</button><button class="btn" type="button" id="mRun">✅ 마감하고 배정하기</button><button class="btn" type="button" id="mDel">지우기</button></div></section>';
+      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="mStage"><i class=tti data-ic=board></i>칠판 화면 열기</button><button class="btn" type="button" id="mQR"><i class=tti data-ic=phone></i>QR 크게</button><button class="btn" type="button" id="mRun"><i class=tti data-ic=check></i>마감하고 배정하기</button><button class="btn" type="button" id="mDel">지우기</button></div></section>';
     box.querySelector("#mBack").onclick = function(){ cur = null; form(); };
     box.querySelector("#mStage").onclick = function(){ openStage(it); };
     box.querySelector("#mQR").onclick = function(){ ctx.bigU(ctx.link(it.code), it.title); };
@@ -161,11 +161,11 @@
     var h = '<section class="box splres votbox"><div class="top"><button class="btn" type="button" id="rBack">← 내 배정</button><h2 style="flex:1">' + esc(it.title) + " · 배정 결과</h2></div>"
       + '<div class="hint">' + (it.R > 0 ? "1지망 <b>" + g1 + "</b>명(" + Math.round(g1 / Math.max(1, tot) * 100) + "%) · 2지망 " + g2 + "명 · " : "") + "남는 자리 " + ((sc.fill || 0) + (sc.nosub || 0) + (sc.g0 || 0)) + "명 · 자리 없음 " + R.left.length + "명 · 씨앗 " + R.seed + (it.pubAt ? " · 📤 폰에 올렸어요(" + esc(it.pubAt) + ")" : "") + "</div>"
       + '<div class="asgw">' + it.areas.map(function(a, i){ var l = (by[i] || []).sort(function(x, y){ return x - y; }); return '<div class="asgc' + (cnt[i] > a.c ? " over" : "") + '" data-ar="' + i + '"><div class="asgh"><b>' + esc(a.n) + (a.g ? " <sup>" + a.g + "</sup>" : "") + "</b><span>" + cnt[i] + " / " + a.c + (cnt[i] > a.c ? " ⚠️ 정원 초과" : "") + "</span></div>" + l.map(function(n){ return chip(it, n, i); }).join("") + "</div>"; }).join("")
-      + '<div class="asgc' + (R.left.length ? " over" : "") + '" data-ar="-1"><div class="asgh"><b>🪑 자리 없음</b><span>' + R.left.length + "명</span></div>" + R.left.map(function(n){ return chip(it, n, -1); }).join("") + "</div></div>"
+      + '<div class="asgc' + (R.left.length ? " over" : "") + '" data-ar="-1"><div class="asgh"><b><i class=tti data-ic=seats></i>자리 없음</b><span>' + R.left.length + "명</span></div>" + R.left.map(function(n){ return chip(it, n, -1); }).join("") + "</div></div>"
       + '<div class="hint" id="rHint">' + (view && view.sel ? esc(nm(it, view.sel)) + " 선택됨 → 옮길 영역 카드를 눌러요" : "학생(칩)을 누른 뒤 옮길 영역 카드를 누르면 옮겨져요. 옮긴 학생은 🔒 고정돼요.") + "</div>"
-      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="rPub">📤 확정하고 폰에 결과 올리기</button><button class="btn" type="button" id="rStage">🖥️ 칠판 공개</button><button class="btn" type="button" id="rRe">🎲 다시 추첨</button><button class="btn" type="button" id="rVer" title="같은 씨앗으로 다시 계산해 결과가 같은지 확인">🔍 다시 계산해 확인</button>'
-      + (R.left.length ? '<button class="btn" type="button" id="rLeft">남은 자리만 다시 배정</button>' : "") + '<button class="btn" type="button" id="rLk">🔒 선택 고정/해제</button><button class="btn" type="button" id="rCp">📋 복사</button><button class="btn" type="button" id="rPr">🖨 인쇄</button></div>'
-      + '<details class="asgcond"' + ((it.bans || []).length || Object.keys(it.gen || {}).length || absent(it).length ? " open" : "") + '><summary>🔒 선생님만 보는 조건 (학생에게 안 보이고 서버에도 안 가요)</summary>'
+      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="rPub"><i class=tti data-ic=upload></i>확정하고 폰에 결과 올리기</button><button class="btn" type="button" id="rStage"><i class=tti data-ic=board></i>칠판 공개</button><button class="btn" type="button" id="rRe"><i class=tti data-ic=dice></i>다시 추첨</button><button class="btn" type="button" id="rVer" title="같은 씨앗으로 다시 계산해 결과가 같은지 확인"><i class=tti data-ic=search></i>다시 계산해 확인</button>'
+      + (R.left.length ? '<button class="btn" type="button" id="rLeft">남은 자리만 다시 배정</button>' : "") + '<button class="btn" type="button" id="rLk"><i class=tti data-ic=lock></i>선택 고정/해제</button><button class="btn" type="button" id="rCp"><i class=tti data-ic=list></i>복사</button><button class="btn" type="button" id="rPr"><i class=tti data-ic=print></i>인쇄</button></div>'
+      + '<details class="asgcond"' + ((it.bans || []).length || Object.keys(it.gen || {}).length || absent(it).length ? " open" : "") + '><summary><i class=tti data-ic=lock></i>선생님만 보는 조건 (학생에게 안 보이고 서버에도 안 가요)</summary>'
       + '<label>같이 두면 안 되는 번호 쌍 <input id="cBan" placeholder="예: 3-7, 5-9" value="' + esc((it.bans || []).map(function(b){ return b[0] + "-" + b[1]; }).join(", ")) + '"></label>'
       + '<label>빼기(결석·전학) 번호 <input id="cAb" placeholder="예: 12, 20" value="' + esc(absent(it).join(", ")) + '"></label>'
       + '<label>여학생 번호 <input id="cF" placeholder="예: 2, 5, 8 …" value="' + esc(Object.keys(it.gen || {}).filter(function(n){ return it.gen[n] === "여"; }).join(", ")) + '"></label><label>남학생 번호 <input id="cM" placeholder="예: 1, 3, 4 …" value="' + esc(Object.keys(it.gen || {}).filter(function(n){ return it.gen[n] === "남"; }).join(", ")) + '"></label>'
@@ -227,7 +227,7 @@
     if(S2.phase === "ready"){ countdown(); return; }
     function pollS(){ if(stage !== S2 || S2.phase !== "collect") return; res(it).then(function(r){ if(stage !== S2 || S2.phase !== "collect") return; S2.r = r; if(r.state === "closed") return go(); drawCollect(); }).catch(function(){}); }
     S2.pt = setInterval(pollS, 2500); pollS(); drawCollect();
-    function go(){ if(S2.phase !== "collect") return; S2.phase = "wait"; clearInterval(S2.pt); S2.el.innerHTML = '<div class="vsc"><div class="vsbig">🧩 모두 냈어요!</div><div class="vsq2">배정하는 중…</div></div>';
+    function go(){ if(S2.phase !== "collect") return; S2.phase = "wait"; clearInterval(S2.pt); S2.el.innerHTML = '<div class="vsc"><div class="vsbig"><i class=tti data-ic=game></i>모두 냈어요!</div><div class="vsq2">배정하는 중…</div></div>';
       res(it).then(function(r){ it.rows = r.rows || []; var sp = specFor(it, it.rows); sp.students = sp.students.filter(function(s){ return absent(it).indexOf(s.no) < 0; }); var out = CORE.solve(sp); it.result = {asg: out.asg, seed: out.seed, left: out.left, log: out.log}; save(); if(stage === S2) S2.tm.push(setTimeout(countdown, 1200)); }).catch(function(x){ ctx.toast(ctx.err(x)); S2.phase = "collect"; S2.pt = setInterval(pollS, 2500); }); }
     S2.go = go;
   }
@@ -239,7 +239,7 @@
     var S2 = stage, it = S2.it, r = S2.r || {n: 0, N: it.N, state: "open", used: []}, url = ctx.link(it.code);
     S2.el.innerHTML = '<div class="vsq"><div class="vsl1"><div class="vsqr">' + ctx.qr(url, 520) + '</div><div class="vsu">' + esc(url.replace(/^https:\/\//, "")) + "</div></div>"
       + '<div class="vsr"><h1>' + esc(it.title) + '</h1><div class="vsn"><b>' + r.n + "</b> / " + r.N + ' 명 제출</div><div class="votpg big"><i style="width:' + Math.min(100, r.n / Math.max(1, r.N) * 100) + '%"></i></div>'
-      + '<p class="vsh">📱 QR을 찍고 <b>내 번호</b>를 눌러 ' + (it.R ? "1~" + it.R + "지망을 골라요" : "같이 갈 친구를 골라요") + "</p>"
+      + '<p class="vsh"><i class=tti data-ic=phone></i>QR을 찍고 <b>내 번호</b>를 눌러 ' + (it.R ? "1~" + it.R + "지망을 골라요" : "같이 갈 친구를 골라요") + "</p>"
       + '<div class="votnums big">' + Array.apply(null, Array(it.tn)).map(function(_, i){ return '<span class="' + ((r.used || []).indexOf(i + 1) >= 0 ? "on" : "") + '">' + (i + 1) + "</span>"; }).join("") + "</div>"
       + '<ul class="vscd">' + it.areas.map(function(a){ return "<li>" + esc(a.n) + " <small>" + a.c + "명</small></li>"; }).join("") + "</ul>"
       + '<button class="btn primary vsbtn" type="button" id="vsGo">' + (r.n >= r.N ? "✅ 다 모였어요 · 배정하기" : "지금 마감하고 배정") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div></div>';
@@ -260,7 +260,7 @@
   }
   function countdown(){
     var S2 = stage, it = S2.it, n = 3; S2.phase = "count"; S2.steps = buildSteps(it); S2.step = 0;
-    (function tick(){ if(stage !== S2) return; if(n < 0){ S2.phase = "reveal"; draw(); return; } S2.el.innerHTML = '<div class="vsc"><div class="vsbig">🧩 ' + esc(it.title) + '</div><div class="vscn' + (n === 0 ? " dr" : "") + '">' + (n || "배정!") + "</div></div>"; n--; S2.tm.push(setTimeout(tick, 1000)); })();
+    (function tick(){ if(stage !== S2) return; if(n < 0){ S2.phase = "reveal"; draw(); return; } S2.el.innerHTML = '<div class="vsc"><div class="vsbig"><i class=tti data-ic=game></i>' + esc(it.title) + '</div><div class="vscn' + (n === 0 ? " dr" : "") + '">' + (n || "배정!") + "</div></div>"; n--; S2.tm.push(setTimeout(tick, 1000)); })();
   }
   function next(){
     var S2 = stage; if(!S2 || S2.phase !== "reveal") return;
@@ -279,7 +279,7 @@
     var fin = S2.step >= S2.steps.length, label = S2.step ? S2.steps[S2.step - 1].label : "탭 · → · 스페이스로 시작";
     var h = '<div class="asgst"><h1>' + esc(it.title) + " <small>" + esc(label) + "</small></h1><div class=\"asgw big\">" + it.areas.map(function(a, ai){
       var l = (shown[ai] || []).slice().sort(function(x, y){ return x - y; });
-      return '<div class="asgc' + (lastOver.indexOf(ai) >= 0 ? " dice" : "") + '"><div class="asgh"><b>' + esc(a.n) + "</b><span>" + l.length + " / " + a.c + "</span></div>" + (lastOver.indexOf(ai) >= 0 ? '<div class="asgdice">🎲 추첨!</div>' : "") + l.map(function(n){ return '<span class="asgch ' + (fresh[n] ? "new" : "") + '">' + n + (nmap[n] ? " " + esc(nmap[n]) : "") + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"
+      return '<div class="asgc' + (lastOver.indexOf(ai) >= 0 ? " dice" : "") + '"><div class="asgh"><b>' + esc(a.n) + "</b><span>" + l.length + " / " + a.c + "</span></div>" + (lastOver.indexOf(ai) >= 0 ? '<div class="asgdice"><i class=tti data-ic=dice></i>추첨!</div>' : "") + l.map(function(n){ return '<span class="asgch ' + (fresh[n] ? "new" : "") + '">' + n + (nmap[n] ? " " + esc(nmap[n]) : "") + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"
       + (fin && it.result.left.length ? '<div class="vshint">자리 없음: ' + it.result.left.join(", ") + " (선생님과 함께 정해요)</div>" : "")
       + '<div class="vshint">' + (fin ? "🎉 배정이 끝났어요 · 폰에서 내 번호를 눌러 확인해요" : "탭 · → · 스페이스로 다음") + '</div><button class="btn vsbtn" type="button" id="vsNm">' + (S2.nm ? "번호만 보기" : "이름도 보이기") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div>';
     S2.el.innerHTML = h;
