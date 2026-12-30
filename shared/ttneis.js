@@ -22,6 +22,9 @@ var TTNeis = window.TTNeis || (function(){
   function ready(){ var s = TT.school.load() || {}; return !!(s.neisA && s.neisS && s.neisKey && TT.timetable.has()); }
   function thisMon(){ var d = new Date(), w = d.getDay(); return add(d, w === 0 ? 1 : w === 6 ? 2 : 1 - w); }   // 주말이면 다음 주 월요일
 
+  /* v2.234.1 컴시간(더 빠르고 정확)에서 맞춘 주는 나이스가 건드리지 않음 — 휴대폰이 늦은 나이스 자료로 PC가 맞춘 시간표를 덮던 틈 */
+  function byComci(mon){ var C = TT.store.get("tt_ttcomci_v1", null); return !!(C && C.ok !== false && Date.now() - (C.fileAt || 0) < 4 * 86400000 && (C.weeks || []).some(function(x){ return x.mon === mon; })); }
+
   /* 한 주 읽기 → 바뀐 칸 계산 */
   function week(monD, s, t, my){
     var mon = ymd(monD), C = Object.keys(my);
@@ -77,7 +80,7 @@ var TTNeis = window.TTNeis || (function(){
       .then(function(W){
         var out = {at: Date.now(), day: ymd(new Date()), ok: true, weeks: (M.weeks || []).filter(function(x){ return x.mon >= ymd(m0); })}, n = 0;
         W.forEach(function(w){
-          if(!w.list.length) return;
+          if(!w.list.length || byComci(w.mon)) return;
           TT.timetable.setWeek(w.mon, w.next);
           out.weeks = out.weeks.filter(function(x){ return x.mon !== w.mon; });
           out.weeks.push({mon: w.mon, list: w.list, at: Date.now(), prev: w.prev});
