@@ -17,7 +17,7 @@
   🤝 회의 시간 찾기 (PLAN_회의시간, v2.235)
   · 참석할 선생님을 고르면 한 주 표에서 '모두 수업이 없는 교시'를 보여 줍니다. 계산은 이 기기 안에서만.
   · 자료: 전체 교사 시간표(tt_alltt_v1, 학기초 세팅에서 넣음) + 교직원 명렬(tt_staff_v1) + 학사일정(tt_calendar_v1).
-  · 기준: 다른 선생님은 '기본 시간표'. 내 시간표만 그 주 변동(수업 교체·컴시간 반영)까지 봅니다.
+  · 기준: 내 시간표는 그 주 변동까지, 다른 선생님은 컴시간 변동(tt_alltt_chg_v1, 도우미 0.8·ttcomci.js)으로 확실히 찾은 분만 변동 반영, 나머지는 기본 시간표.
   · 정하면: 내 일정에 넣기(TTQEvent.add) · 쿨메신저에 붙일 안내 문구 복사. (학교 업무판에 쓰는 통로는 아직 없음)
   · 마지막에 고른 참석자 이름만 tt_meeting_v1 에 저장(이 기기).
 -->
@@ -132,7 +132,16 @@
   var today = ymd(new Date());
 
   /* ── 계산 ── */
-  function slotsOf(p, mn){ return p.name === ME && TT.timetable.load() ? TT.timetable.week(mn) || {} : p.slots; }
+  var CH = TT.store.get("tt_alltt_chg_v1", null);   // 컴시간 변동(shared/ttcomci.js, 도우미 0.8 이상): 번호로 확실히 찾은 선생님만
+  function fixed(p, mn){   // 그 주 변동이 반영된 시간표인가
+    if(p.name === ME && TT.timetable.load()) return true;
+    return !!(CH && CH.names && CH.names.indexOf(p.name) >= 0 && CH.weeks && CH.weeks[mn] && CH.weeks[mn][p.name]);
+  }
+  function slotsOf(p, mn){
+    if(p.name === ME && TT.timetable.load()) return TT.timetable.week(mn) || {};
+    if(fixed(p, mn)){ var c = CH.weeks[mn][p.name], o = {}; Object.keys(c).forEach(function(k){ o[k] = {cls: c[k]}; }); return o; }
+    return p.slots;
+  }
   function busy(p, dow, n, mn){ return slotsOf(p, mn)[dow + "-" + n] || null; }
   function clsName(s){ return !s ? "" : +s.cls > 100 ? Math.floor(s.cls / 100) + "-" + (s.cls % 100) : String(s.code || s.subj || "수업"); }
   function chosen(){ return PEOPLE.filter(function(p){ return sel[p.name]; }); }
@@ -170,8 +179,25 @@
       + '<div class="mfdL" id="mfdL">' + (L.map(function(p){
           return '<button type="button" class="mfdC ' + (sel[p.name] ? "on" : p.has ? "" : "none") + '" data-n="' + esc(p.name) + '" title="' + esc((p.subj || p.dept || "") + (p.has ? "" : " · 시간표 없음")) + '">' + esc(p.name) + (p.name === ME ? " (나)" : "") + "</button>";
         }).join("") || '<div class="mfdEmpty">찾는 선생님이 없어요</div>') + "</div>"
-      + '<div class="mfdBase"><b>다른 선생님은 기본 시간표</b>로 찾아요. 시간표 변동·수업 교체는 <b>내 것만</b> 반영돼요. 점선 이름은 시간표가 없어 <b>수업이 없는 것으로</b> 봐요 (교장·교감·행정실 등). 정하기 전에 쿨메신저로 한 번 확인해 주세요.</div>';
+      + '<div class="mfdBase" id="mfdBase"></div><div class="mfdBase">점선 이름은 시간표가 없어 <b>수업이 없는 것으로</b> 봐요 (교장·교감·행정실 등). 정하기 전에 쿨메신저로 한 번 확인해 주세요.</div>';
+    drawBase();
   }
+
+  /* 변동 반영 상태 글: 이 주에 선택한 선생님 중 몇 명이 컴시간 변동 기준인지 */
+  function baseNote(){
+    var P = chosen(), n = P.filter(function(p){ return p.has && fixed(p, mon); }).length, rest = P.filter(function(p){ return p.has && !fixed(p, mon); }).map(function(p){ return p.name; });
+    var at = CH && CH.fileAt ? new Date(CH.fileAt) : null, when = at ? " (컴시간 파일 " + (at.getMonth() + 1) + "/" + at.getDate() + " " + pad(at.getHours()) + ":" + pad(at.getMinutes()) + " 기준)" : "";
+    var h;
+    if(!CH || !CH.weeks || !CH.weeks[mon]){
+      h = "<b>이 주는 컴시간 변동을 아직 못 가져와서</b> " + (ME && TT.timetable.load() ? "내 시간표만 변동을 반영하고 나머지는 기본 시간표" : "기본 시간표") + "로 봐요. 컴시간알리미가 깔린 PC에서 도우미 0.8 이상과 ‘컴시간 자동 반영 켜짐’이면 다른 선생님 변동도 반영돼요.";
+    } else if(!P.length){
+      h = "컴시간 변동은 선생님 " + (CH.n || 0) + "/" + (CH.of || 0) + "명 시간표에 반영돼요" + when + ".";
+    } else {
+      h = "<b>컴시간 변동 시간표</b>로 찾아요 — 고른 " + P.length + "명 중 <b>" + n + "명</b> 반영" + when + "." + (rest.length ? " <b>기본 시간표로 본 선생님</b>(컴시간에서 확실히 찾지 못함): " + esc(rest.join(", ")) + "." : "");
+    }
+    return "<b>시간표 기준</b> — " + h;
+  }
+  function drawBase(){ var b = $("mfdBase"); if(b) b.innerHTML = baseNote(); }
 
   /* ── 한 주 표 ── */
   function days(){ var o = []; for(var i = 0; i < 5; i++){ o.push(addD(mon, i)); } return o; }
@@ -210,7 +236,7 @@
       + (P.length ? (free.length ? best : '<div class="mfdBest">이 주에는 모두 비는 시간이 없어요. 노란 칸(한 명만 수업)이나 다른 주를 봐 주세요.</div>') : '<div class="mfdBest" style="color:var(--sub)">왼쪽에서 참석할 선생님을 고르면 표가 채워져요.</div>')
       + '<div class="mfdGrid"><table class="mfdT"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div>"
       + '<div id="mfdD"></div>';
-    drawDetail();
+    drawDetail(); drawBase();
   }
 
   /* ── 정하기 ── */
@@ -270,6 +296,7 @@
   });
   $("mfdR").addEventListener("input", function(e){ var d = $("mfdD"); if(!d) return; if(e.target.id === "mfdTm") keep.tm = e.target.value; if(e.target.id === "mfdT") keep.tt = e.target.value; });
 
+  window.addEventListener("tt-comci-all", function(){ CH = TT.store.get("tt_alltt_chg_v1", null); if(A) drawGrid(); });
   $("mfdI0").innerHTML = ic("group", 24); $("mfdI1").innerHTML = ic("shield", 14);
 
   /* ── 시작 ── */
