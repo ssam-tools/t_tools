@@ -120,7 +120,7 @@ var TT_TOOLS = [
   {id:"record", pc:true, icon:"📑", cat:"care", menu:"student", group:"stu",  short:"생기부", name:"생기부 도우미", desc:"모인 학생 기록을 영역별로 보며 초안 쓰기 · 나이스 글자 수 · 유의 낱말 점검.", href:"apps/record/", ready:true, months:[7,12], season:["end"]},
   /* ── 학교 ── (업무판 묶음의 '주간·월간 업무판'은 연결한 학교 업무판 주소로 그립니다) */
   {id:"schoolhub", icon:"🏫", cat:"work", menu:"school", group:"board", short:"업무판", name:"학교 업무판", desc:"주간·월간 업무판 · 연락처(교직원·내선) · 자주 보는 문서(자료실에서 ★)를 한 화면에.", href:"apps/school/", ready:true},
-  {id:"meeting", icon:"🤝", cat:"work", menu:"school", group:"board", short:"회의 시간", name:"회의 시간 찾기", desc:"참석할 선생님을 고르면 모두 수업이 없는 교시를 한 주 표로 보여 주고, 내 일정에 넣거나 쿨메신저에 붙일 안내 문구를 만들어요 (다른 선생님은 기본 시간표 기준).", href:"apps/meeting/", ready:true},
+  {id:"meeting", icon:"🤝", cat:"work", menu:"school", group:"board", short:"회의 시간", name:"회의 시간 찾기", desc:"참석할 선생님을 고르면 모두 수업이 없는 교시를 한 주 표로 보여 주고, 내 일정에 넣거나 쿨메신저에 붙일 안내 문구를 만들어요 (컴시간 변동 반영, 못 받은 선생님은 기본 시간표).", href:"apps/meeting/", ready:true},
   {id:"year", icon:"📆", cat:"work", menu:"school", group:"board",  short:"연간 업무", name:"연간 업무", desc:"해마다 돌아오는 일 · 업무 길잡이(맡은 업무 흐름·인수인계장) · 학사일정 → 첫 화면 달력.", href:"apps/year/", ready:true},
   {id:"lunch",            icon:"🍚", cat:"work", menu:"school", group:"board",  short:"급식 지도", name:"급식 지도", desc:"급식소 지도 선생님이 '들어갔어요'만 누르면 교실 칠판과 교실 담당 선생님 화면에 우리 반 차례가 떠요 — 앞 2반이 남으면 칠판 큰 알림. 카톡 대신.", href:"apps/lunch/", ready:true},
   {id:"trip", pc:true, icon:"🧳", cat:"work", menu:"school", group:"work",  short:"출장 신청", name:"출장 신청", desc:"출장지·목적·기간을 한 번 적으면 나이스 [출장신청] 칸에 넣어 줘요(승인요청·상신은 직접). 엣지 '쌤 노트 나이스 도우미' 0.2 이상 필요.", href:"apps/trip/", ready:true},

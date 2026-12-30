@@ -66,17 +66,42 @@ var TTComciAuto = window.TTComciAuto || (function(){
   }
 
   function post(m){ m.src = "ssamnote"; try{ window.postMessage(m, location.origin); }catch(e){} }
+  /* v2.237 다른 선생님들의 바뀐 수업: 전체 교사 시간표(tt_alltt_v1)의 반 번호만 순서대로 보내고(이름은 보내지 않음), 확장(0.8 이상)이 확실히 찾은 선생님만 돌려줌 → "tt_alltt_chg_v1" */
+  var CHG = "tt_alltt_chg_v1", names = [];
+  function others(){
+    var A = TT.store.get("tt_alltt_v1", null), L = [], N = [];
+    if(!A || !Array.isArray(A.teachers)) return {L: L, N: N};
+    A.teachers.forEach(function(p){
+      var b = {}; Object.keys(p.slots || {}).forEach(function(k){ var c = +(p.slots[k] && p.slots[k].cls); if(c > 100 && /^[1-5]-[1-8]$/.test(k)) b[k] = c; });
+      L.push(b); N.push(p.name);
+    });
+    return {L: L, N: N};
+  }
+  function applyAll(m){
+    var a = m.all; if(!a || !Array.isArray(a.mons) || !a.t) return;
+    var C = TT.store.get(CHG, null) || {weeks: {}, days: {}}, mn = thisMon(), got = {};
+    Object.keys(C.weeks || {}).forEach(function(w){ if(w < mn) delete C.weeks[w]; });
+    Object.keys(C.days || {}).forEach(function(w){ if(w < mn) delete C.days[w]; });
+    a.mons.forEach(function(w){ C.weeks[w] = {}; C.days[w] = (a.days && a.days[w]) || []; });
+    Object.keys(a.t).forEach(function(i){
+      var nm = names[+i]; if(!nm) return; got[nm] = 1;
+      Object.keys(a.t[i]).forEach(function(w){ if(C.weeks[w]) C.weeks[w][nm] = a.t[i][w]; });
+    });
+    C.at = Date.now(); C.fileAt = +m.fileAt || 0; C.n = Object.keys(got).length; C.of = names.length; C.names = Object.keys(got);
+    TT.store.set(CHG, C); try{ window.dispatchEvent(new Event("tt-comci-all")); }catch(e){}
+  }
   function ask(){
     var t = TT.timetable.load(), b = {}; if(!t) return;
     Object.keys(t.slots).forEach(function(k){ var c = +(t.slots[k] && t.slots[k].cls); if(c > 100) b[k] = c; });
-    post({type: "comci-read", base: b, from: thisMon()});
+    var o = others(); names = o.N;
+    post({type: "comci-read", base: b, bases: o.L, from: thisMon()});
   }
   var asked = 0;
   function auto(){ if(document.visibilityState !== "visible" || Date.now() - asked < 20000) return; asked = Date.now(); ask(); }
   window.addEventListener("message", function(e){
     if(e.source !== window || !e.data || e.data.src !== "ssamnote-ext") return;
     if(e.data.type === "pong"){ ext = String(e.data.v || ""); try{ window.dispatchEvent(new Event("tt-comci-state")); }catch(x){} auto(); }
-    if(e.data.type === "comci" && "ok" in e.data && !("html" in e.data)) apply(e.data);
+    if(e.data.type === "comci" && "ok" in e.data && !("html" in e.data)){ if(e.data.ok && e.data.all) applyAll(e.data); apply(e.data); }
   });
   setTimeout(function(){ post({type: "ping"}); }, 1500);
   document.addEventListener("visibilitychange", auto);

@@ -12,7 +12,11 @@
     const base = {}, S = m.base && typeof m.base === 'object' ? m.base : {};
     Object.keys(S).slice(0, 80).forEach(k => { if (/^[1-5]-[1-8]$/.test(k) && +S[k] > 100 && +S[k] < 1000) base[k] = +S[k]; });
     if (!D10.test(String(m.from || ''))) return;
-    try { chrome.runtime.sendMessage({ type: 'comci-read', base, from: m.from }, r => { if (!chrome.runtime.lastError && r) send(Object.assign({}, r, { type: 'comci' })); }); } catch (e) { }
+    const bases = (Array.isArray(m.bases) ? m.bases.slice(0, 300) : []).map(b => {   // 다른 선생님들: 순서 번호별 기본 시간표 반 번호 (이름 없음)
+      const o = {}; if (b && typeof b === 'object') Object.keys(b).slice(0, 80).forEach(k => { if (/^[1-5]-[1-8]$/.test(k) && +b[k] > 100 && +b[k] < 1000) o[k] = +b[k]; });
+      return o;
+    });
+    try { chrome.runtime.sendMessage({ type: 'comci-read', base, bases, from: m.from }, r => { if (!chrome.runtime.lastError && r) send(Object.assign({}, r, { type: 'comci' })); }); } catch (e) { }
   }
   /* 출장 자료 검사: 정해진 칸만, 정해진 모양만 (모르는 칸은 버림) */
   const KINDS = ['in', 'out', 'abroad', 'train'], D10 = /^\d{4}-\d{2}-\d{2}$/, T5 = /^([01]\d|2[0-3]):[0-5]\d$/;

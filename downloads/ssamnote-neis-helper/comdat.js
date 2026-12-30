@@ -4,7 +4,7 @@
    dayhour.kim  : int32 배열 [주][학년 3][줄 60][교시 9][요일 7]
      줄은 두 개가 한 반: 짝수 줄 = 과목*1000 + 교사 번호, 홀수 줄 = 원래 수업 날짜와 교시(월일교시, 예 12211 = 12월 21일 1교시)
    과목명.kim   : EUC-KR "$이름^줄임$이름^줄임…"
-   교사 이름 파일은 읽지 않습니다. 내 번호는 쌤 노트 기본 시간표와 가장 잘 맞는 번호로 찾습니다. */
+   교사 이름 파일은 읽지 않습니다. 선생님 번호는 쌤 노트 기본 시간표와 가장 잘 맞는 번호로 찾습니다(내 것은 read, 다른 선생님들은 readAll — 애매하면 찾지 않음). */
 (function (root) {
   'use strict';
   const WK = 1452, G = 3, R = 60, P = 9, D = 7, ROW = P * D;
@@ -53,19 +53,33 @@
     return { T, days, clash, cells };
   }
 
-  /* base: 쌤 노트 기본 시간표 {'요일-교시': 반(304)} → 가장 잘 맞는 번호. 애매하면 0 */
-  function findMe(B, base) {
+  /* base: 쌤 노트 기본 시간표 {'요일-교시': 반(304)} → 컴시간 번호별 닮은 정도(높은 순) */
+  function rank(B, base) {
     const keys = Object.keys(base).filter(k => base[k] > 100);
-    if (keys.length < 4) return { t: 0, why: 'base' };
-    const L = Object.keys(B.T).map(t => {
+    if (keys.length < 4) return null;
+    return Object.keys(B.T).map(t => {
       let hit = 0, n = 0;
       B.T[t].forEach(W => { if (!W) return; Object.keys(W).forEach(k => { n++; if (base[k] === W[k].cls) hit++; }); });
       const cover = keys.filter(k => B.T[t].some(W => W && W[k] && W[k].cls === base[k])).length / keys.length;
       return { t: +t, s: n ? (hit / n) * cover : 0 };
     }).sort((a, b) => b.s - a.s);
-    const a = L[0], b = L[1];
-    if (!a || a.s < 0.4 || (b && b.s > a.s * 0.6)) return { t: 0, why: 'match' };
-    return { t: a.t };
+  }
+  function pick(L) { const a = L[0], b = L[1]; return !a || a.s < 0.4 || (b && b.s > a.s * 0.6) ? 0 : a.t; }
+  /* 내 번호: 애매하면 0 */
+  function findMe(B, base) {
+    const L = rank(B, base); if (!L) return { t: 0, why: 'base' };
+    const t = pick(L); return t ? { t } : { t: 0, why: 'match' };
+  }
+  /* 모든 선생님: bases[i] = 그 선생님의 기본 시간표 반 번호. 번호를 확실히 찾은 선생님만 {i: 컴시간 번호}.
+     두 선생님이 같은 번호를 가리키면(시간표가 거의 같은 경우) 둘 다 빼서 틀린 사람에게 붙이지 않음 */
+  function matchAll(B, bases) {
+    const got = {}, use = {};
+    bases.forEach((base, i) => {
+      const L = base && rank(B, base), t = L ? pick(L) : 0;
+      if (t) { got[i] = t; use[t] = (use[t] || 0) + 1; }
+    });
+    Object.keys(got).forEach(i => { if (use[got[i]] > 1) delete got[i]; });
+    return got;
   }
 
   function subjects(txt) { const o = {}; String(txt || '').split('$').slice(1).forEach((x, i) => { o[i + 1] = x.split('^')[0].trim().slice(0, 12); }); return o; }
@@ -85,6 +99,23 @@
     });
     return { ok: true, weeks: out };
   }
-  const api = { read, open, byTeacher, findMe, subjects };
+
+  /* from(월요일)부터 3주: 확실히 찾은 선생님들의 그 주 수업 {mons:[…], days:{mon:[요일…]}, t:{i:{mon:{'요일-교시': 반}}}, n:찾은 수} */
+  function readAll(calBuf, hourBuf, bases, from) {
+    const F = open(calBuf, hourBuf); if (!F) return { ok: false, why: 'format' };
+    const B = byTeacher(F); if (B.clash > B.cells * 0.02) return { ok: false, why: 'format' };
+    const got = matchAll(B, bases), end = ymd(new Date(Date.parse(from + 'T00:00:00Z') + 14 * 86400000)), mons = [], days = {}, T = {};
+    F.weeks.forEach((s, w) => {
+      if (!s) return;
+      const mon = ymd(dateOf(s)); if (mon < from || mon > end) return;
+      mons.push(mon); days[mon] = Object.keys(B.days[w]).map(Number);
+      Object.keys(got).forEach(i => {
+        const W = B.T[got[i]][w] || {}, o = (T[i] = T[i] || {})[mon] = {};
+        Object.keys(W).forEach(k => { o[k] = W[k].cls; });
+      });
+    });
+    return { ok: true, all: { mons, days, t: T, n: Object.keys(got).length, of: bases.length } };
+  }
+  const api = { read, readAll, open, byTeacher, findMe, matchAll, subjects };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SSComdat = api;
 })(typeof self !== 'undefined' ? self : this);
