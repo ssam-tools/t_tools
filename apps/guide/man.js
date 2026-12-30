@@ -32,7 +32,7 @@
     function navRow(i, st){ return '<div class="nav"' + (st ? ' style="' + st + '"' : "") + '><button type="button" class="btn" data-go="' + (i - 1) + '"' + (i ? "" : " disabled") + '>← 앞</button><span class="n">' + (i + 1) + " / " + PAGES.length + '</span><button type="button" class="btn primary" data-go="' + (i + 1) + '"' + (i < PAGES.length - 1 ? "" : " disabled") + ">다음 →</button></div>"; }
     function ptsList(p, numbered){
       if(!p.pt || !p.pt.length) return "";
-      return '<ol class="pts">' + p.pt.map(function(x, i){ return "<li><i" + (numbered ? "" : ' class="t"') + ">" + (numbered ? i + 1 : "✓") + "</i><span>" + x[2] + "</span></li>"; }).join("") + "</ol>";
+      return '<ol class="pts">' + p.pt.map(function(x, i){ return "<li><i" + (numbered && (x[0] || x[1]) ? "" : ' class="t"') + ">" + (numbered && (x[0] || x[1]) ? i + 1 : "✓") + "</i><span>" + x[2] + "</span></li>"; }).join("") + "</ol>";
     }
     /* v2.79.1 모든 쪽 같은 머리: [작은 꼬리표] · 큰 제목 · 한 줄 설명 — 그림 쪽은 오른쪽 칸 위, 넓은 쪽(한 장 요약·메뉴 지도·새로 바뀐 것·이럴 땐)은 맨 위 */
     function kickOf(p){ return p.kick || (p.ch !== p.t ? p.ch : ""); }
@@ -46,11 +46,11 @@
     }
     function shot(p){
       return '<div class="fig"><div class="shot"><img src="shots/' + p.img + '.webp" alt="' + esc(p.t) + ' 화면 (견본)" width="1440" height="900">'
-        + p.pt.map(function(x, i){ return '<span class="pin" style="left:' + x[0] + "%;top:" + x[1] + '%">' + (i + 1) + "</span>"; }).join("") + "</div></div>";
+        + p.pt.map(function(x, i){ return !x[0] && !x[1] ? "" : '<span class="pin" style="left:' + x[0] + "%;top:" + x[1] + '%">' + (i + 1) + "</span>"; }).join("") + "</div></div>";
     }
     function phoneShot(p){   // 휴대폰 한 장 + 번호
       return '<div class="fig"><div class="shot ph"><img src="shots/' + p.img + '.webp" alt="' + esc(p.t) + ' 화면 (견본)" width="585" height="1266">'
-        + p.pt.map(function(x, i){ return '<span class="pin" style="left:' + x[0] + "%;top:" + x[1] + '%">' + (i + 1) + "</span>"; }).join("") + "</div></div>";
+        + p.pt.map(function(x, i){ return !x[0] && !x[1] ? "" : '<span class="pin" style="left:' + x[0] + "%;top:" + x[1] + '%">' + (i + 1) + "</span>"; }).join("") + "</div></div>";
     }
     function phones(p){
       return '<div class="fig" style="gap:14px">' + p.phones.map(function(f, i){ return '<div class="shot ph" style="position:relative"><img src="shots/' + f + '.webp" alt="휴대폰 화면 (견본)" width="585" height="1266"><span class="pin" style="left:8%;top:4%">' + (i + 1) + "</span></div>"; }).join("") + "</div>";
