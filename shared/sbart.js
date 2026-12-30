@@ -103,6 +103,7 @@
     fp: '<path d="M6 9a6 6 0 0 1 12 0v3"/><path d="M9 21c-1-2-1-4-1-6a4 4 0 0 1 8 0c0 3 .5 5 1.5 6"/><path d="M12 12v4c0 2 .5 3.5 1 5"/>',   // v2.169 지문
     unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',   // v2.169 열림
     meal: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>',   // v2.59 휴대폰 찾기 급식
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',   // v2.236 잠금
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
     mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     "class": '<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/>',

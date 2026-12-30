@@ -1,0 +1,14 @@
+# 선생님 화면에 이모지가 새로 늘면 실패 (기준: 스킬 ssam-note-ui-style 5번 — 장식은 선 아이콘)
+name: 이모지 점검
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  emoji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I .github/scripts/emoji_check.py
