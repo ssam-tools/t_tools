@@ -213,6 +213,11 @@
   }
 
   /* ── 왼쪽: 쌤비 브리핑 ── */
+  /* v2.251 시간표가 없는 첫 실행: 학교 세팅 받기(비밀번호만 넣으면 시간표·명렬·학사일정이 한꺼번에)를 먼저 안내. 이미 세팅을 받았거나 교실 기기면 예전 그대로 */
+  function noTtActs(){
+    var got = false; try{ got = !!localStorage.getItem("tt_schoolset_v1") || localStorage.getItem("ttv_device") === "classroom"; }catch(e){}
+    return got ? [act("시간표 넣기", {href: "apps/timetable/", p: 1})] : [act("학교 세팅 받기", {href: "apps/setup/", p: 1}), act("시간표 직접 넣기", {href: "apps/timetable/"})];
+  }
   function act(t, o){ o = o || {}; var i = -1; if(o.fn){ S.fns.push(o.fn); i = S.fns.length - 1; }
     var c = "stgBtn" + (o.p ? " p" : ""); return o.href ? '<a class="' + c + '" href="' + esc(o.href) + '">' + esc(t) + "</a>" : '<button type="button" class="' + c + '" data-stg="fn" data-i="' + i + '">' + esc(t) + "</button>"; }
   function stepsHTML(L){
@@ -365,7 +370,7 @@
       o.lab = wkd && TT.timetable.has() ? "퇴근 뒤" : TT.timetable.has() ? "쉬는 날" : "시간표 없음";
       o.head = !TT.timetable.has() ? "내 시간표를 넣으면 하루 흐름이 나와요" : wkd ? "오늘 하루도 고생했어요" : "푹 쉬고 있어요";
       o.sub = TT.timetable.has() ? "다음 수업일은 " + (tm.d.getMonth() + 1) + "/" + tm.d.getDate() + "(" + DOW[tm.d.getDay()] + ")이에요." : "시간표가 있어야 조회·수업·종례에 맞게 화면이 바뀌어요.";
-      if(!TT.timetable.has()) o.acts.push(act("시간표 넣기", {href: "apps/timetable/", p: 1}));
+      if(!TT.timetable.has()) noTtActs().forEach(function(x){ o.acts.push(x); });
       o.steps = [tm.first ? {h: "다음 첫 수업 " + lbl(tm.first.cls, tm.first.code) + (tm.first.subj ? " " + tm.first.subj : ""), s: tm.first.t + " 시작"} : null, H.events.length ? {h: "오늘 학사일정", s: H.events.slice(0, 2).join(" · ")} : null];
       o.tip = pickTip(["quote", "tip"]);
     }
@@ -706,7 +711,7 @@
     }else{
       o.lab = pre; o.head = V.why ? V.why + " · 쉬는 날이에요" : "하루 흐름이 없는 날이에요";
       o.sub = V.why ? "수업이 없어요. 일정과 할 일만 챙겨요." : "시간표를 넣으면 이 날의 흐름이 나와요.";
-      if(!TT.timetable.has()) o.acts.push(act("시간표 넣기", {href: "apps/timetable/", p: 1}));
+      if(!TT.timetable.has()) noTtActs().forEach(function(x){ o.acts.push(x); });
       o.steps = [ev(), tk()];
     }
     return o;
@@ -758,7 +763,7 @@
     else if(mode === "pre") work = panePre(M, H);
     else if(mode === "post") work = panePost(M, H);
     else work = paneOff(M, H);
-    var tl = M ? timelineHTML(M, selId) : !TT.timetable.has() ? '<div class="stgNoTl"><span>시간표를 넣으면 하루 흐름이 여기에 나와요</span>' + act("시간표 넣기", {href: "apps/timetable/", p: 1}) + "</div>" : V.why ? offTl(V) : '<div class="stgNoTl"><span>이 날은 수업이 없어요</span></div>';
+    var tl = M ? timelineHTML(M, selId) : !TT.timetable.has() ? '<div class="stgNoTl"><span>시간표를 넣으면 하루 흐름이 여기에 나와요</span>' + noTtActs().join("") + "</div>" : V.why ? offTl(V) : '<div class="stgNoTl"><span>이 날은 수업이 없어요</span></div>';
     S.follow = !!(S.lock && b && V.st === "live");
     var html = '<div class="stg" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '">' + '<div class="stgTlW">' + tl + "</div>"
       + '<div class="stgMain">' + left + '<section class="stgW" aria-label="업무 화면">' + work + "</section></div></div>";

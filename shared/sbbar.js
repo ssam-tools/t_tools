@@ -347,7 +347,7 @@
      - 도구 화면: 지금 도구가 있는 묶음이 열린 채로 시작 / 다른 묶음을 누르면 그 묶음만 열림(지금 묶음 머리글은 색으로 표시)
      - 첫 화면·설정: 마지막에 연 묶음을 기억 · 열린 묶음을 다시 누르면 모두 접힘 → 아래 쌤비 주머니가 커짐 */
   /* v2.76 묶음은 수업 순서(TT_CLASS_FLOW, shared/tools.js): 📋 수업 준비 → 🎬 수업 활동 → 📝 평가 → 🔁 피드백·기록 */
-  var CG = (typeof TT_CLASS_FLOW !== "undefined" ? TT_CLASS_FLOW : []).map(function(g){ return [g.id, g.icon, g.name, g.tools]; });
+  var CG = (typeof TT_CLASS_FLOW !== "undefined" ? TT_CLASS_FLOW : []).map(function(g){ return [g.id, g.icon, g.name, g.tools, g.ic]; });   // v2.251 g[4]=선 아이콘 이름(이모지 대신 머리줄에 씀)
   var CGK = "sb_cls_one", cgPick = null, cgJust = "";                 // cgPick: 이 화면에서 고른 묶음("" = 모두 접음)
   function cgSaved(){ try{ var v = localStorage.getItem(CGK); if(v == null) return null; return v === "" || CG.some(function(g){ return g[0] === v; }) ? v : null; }catch(e){ return null; } }   // v2.76 예전 묶음 이름(run·ref·act)은 버림
   function cgOf(t){
@@ -375,7 +375,7 @@
       if(!T.length) return "";
       T.sort(function(a, b){ var ia = g[3].indexOf(a.id), ib = g[3].indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
       var open = g[0] === openG, here = g[0] === meG;
-      return '<button type="button" class="tg' + (open ? " op" : "") + (here ? " here" : "") + '" data-cg="' + g[0] + '" aria-expanded="' + open + '" title="' + (open ? "접기" : "펼치기 (다른 묶음은 접혀요)") + '"><span>' + g[1] + " " + g[2] + "</span><em>" + (open ? "" : (here ? "● " : "") + T.length) + "</em></button>"
+      return '<button type="button" class="tg' + (open ? " op" : "") + (here ? " here" : "") + '" data-cg="' + g[0] + '" aria-expanded="' + open + '" title="' + (open ? "접기" : "펼치기 (다른 묶음은 접혀요)") + '"><span>' + (ART && g[4] ? ART.icon(g[4], 14) + " " : g[4] ? "" : g[1] + " ") + g[2] + "</span><em>" + (open ? "" : (here ? "● " : "") + T.length) + "</em></button>"
         + (open ? T.map(function(t){ return tiHTML(t, me).replace('class="ti', 'class="ti' + (just === g[0] ? " in" : "")); }).join("") : "");
     }).join("");
   }
@@ -495,9 +495,15 @@
     if(over()) rail.classList.add("noteMini");
     if(over()) rail.classList.add("tight");
     if(over()) rail.classList.add("tighter");
+    rail.classList.remove("tightest", "noQk", "ovf");                          // v2.251 1366×768처럼 낮은 화면: 그래도 메뉴가 넘치면 쌤비 말풍선을 접고, 그래도 넘치면 '아래에 더 있어요' 그늘을 보임
+    if(over()) rail.classList.add("tightest");
+    if(over()) rail.classList.add("noQk");                           // 자주 쓰는 3개는 아래 묶음에도 있어서 맨 마지막에 접음
+    if(over()) rail.classList.add("ovf");
     if(rail.scrollHeight > rail.clientHeight + 2) rail.classList.add("noNote");
     var ml = rail.querySelector(".ml"), on = rail.querySelector(".tl .ti.on");   // 메뉴가 넘치면 지금 화면 줄이 보이게 메뉴 전체를 굴림
     if(ml && on && ml.scrollHeight > ml.clientHeight + 2){ var mr = ml.getBoundingClientRect(), orr = on.getBoundingClientRect(); if(orr.top < mr.top || orr.bottom > mr.bottom) ml.scrollTop += orr.top - mr.top - (ml.clientHeight - on.offsetHeight) / 2; }
+    if(ml && !ml._ovf){ ml._ovf = 1; ml.addEventListener("scroll", function(){ rail.classList.toggle("ovfEnd", ml.scrollTop + ml.clientHeight >= ml.scrollHeight - 2); }, {passive: true}); }
+    if(ml) rail.classList.toggle("ovfEnd", ml.scrollTop + ml.clientHeight >= ml.scrollHeight - 2);
     pkFit();
   }
   /* v2.46 맨 위 줄(학교 · 날짜 · 시각 · 날씨 ……… ☆ ⋯)을 어느 화면에서나 같은 자리에: 왼쪽 메뉴 끝 + 28px ~ 화면 오른쪽 끝 - 28px

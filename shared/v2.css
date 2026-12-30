@@ -857,6 +857,16 @@ body.sbSideOn #sbHero .bub.brief .bl.nx{display:none}              /* 다음 수
 #sbRail .tg:not(.op) em::after{content:" ›"}
 #sbRail .tg.op:not(.here) em::after{content:"⌄";font-size:12px}
 #sbRail .tg.here{cursor:default;color:var(--t-accent)}
+#sbRail .tg svg{flex:none;vertical-align:-2px;margin-right:1px}
+#sbRail .tg span{display:inline-flex;align-items:center;gap:4px}
+/* v2.251 낮은 화면(1366×768): 말풍선을 접고, 메뉴가 그래도 길면 아래에 더 있다는 그늘 */
+#sbRail.tightest .say{display:none}
+#sbRail.noQk .sbQk{display:none}
+#sbRail.tightest .mi{min-height:34px}
+#sbRail.tightest .ml{gap:0}
+#sbRail.tightest .rt{height:56px}
+#sbRail.tightest .rt .owl{width:48px;height:48px}
+#sbRail.ovf:not(.ovfEnd) .ml{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 #sbRail .tg:not(.op){background:var(--t-chip);border-radius:8px;margin:2px 0;padding:5px 8px;color:var(--t-sub)}
 html.sbMini #sbRail .tg{display:none}
 
@@ -1507,6 +1517,7 @@ html.mob[data-hv="full"][data-mv="write"] body.sbOn::after{order:9}
 .stgFollow:hover{background:var(--t-accent-soft)}
 .stgOff{display:flex;gap:10px;align-items:baseline;margin-top:8px;font-size:13.5px;color:var(--t-sub)}.stgOff b{color:var(--t-ink);font-weight:800}
 .stgNoTl{height:86px;display:flex;align-items:center;justify-content:center;gap:14px;border:1.5px dashed var(--t-line);border-radius:14px;color:var(--t-sub);font-size:14.5px}
+@media(max-width:760px){.stgNoTl{height:auto;flex-wrap:wrap;padding:10px 8px;gap:8px}.stgNoTl>span{flex:1 0 100%;text-align:center}}   /* v2.251 휴대폰: 안내 글을 위로, 단추 두 개를 아래로 */
 .stgMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:14px}
 /* 왼쪽 브리핑: 말풍선 없이 쌤비 작게 + 평평한 글 */
 .stgB{min-height:0;overflow:hidden;display:flex;flex-direction:column;border-radius:16px;padding:20px 22px 16px;background:color-mix(in srgb,var(--t-accent) 5%,var(--t-card));border:1px solid color-mix(in srgb,var(--t-accent) 14%,var(--t-line))}
