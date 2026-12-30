@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주간·월간 업무 공유판</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:13px;color:#1f2937;background:#f1f4f9;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+.hide{display:none!important}
+
+/* 로그인 */
+.login{height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f0ff,#f7f3e6)}
+.lcard{background:#fff;padding:34px 32px 26px;border-radius:18px;box-shadow:0 10px 40px rgba(30,50,90,.14);width:min(360px,92vw);text-align:center}
+.lic{font-size:40px}
+.lcard h1{font-size:21px;margin:6px 0 2px}
+.lcard>p{color:#778;margin-bottom:20px}
+.lcard input[type=password]{width:100%;border:1.5px solid #cfd6e2;border-radius:10px;padding:12px 14px;font-size:16px;text-align:center;outline:none}
+.lcard input[type=password]:focus{border-color:#2f6fdb}
+.lcard .chk{justify-content:center;margin:12px 0 4px;font-size:12.5px;color:#556}
+.lcard .btn{width:100%;padding:12px;font-size:15px;margin-top:6px}
+.demo{margin-top:14px;font-size:12px;color:#c0601a;background:#fff4e8;border-radius:8px;padding:7px}
+
+/* 앱 레이아웃 */
+.app{height:100%;display:flex;flex-direction:column}
+.top{flex:none;min-height:54px;display:flex;align-items:center;gap:10px;padding:6px 14px;background:#fff;border-bottom:1px solid #e1e6ee}
+.brand{font-weight:800;font-size:15px;white-space:nowrap;color:#2f3a4f}
+.seg{display:flex;background:#eef1f6;border-radius:9px;padding:3px}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:7px;font-weight:700;color:#667}
+.seg button.on{background:#fff;color:#2f6fdb;box-shadow:0 1px 3px rgba(0,0,0,.13)}
+.nav{display:flex;gap:4px}
+.nav button,.ib{border:1px solid #d6dbe4;background:#fff;border-radius:7px;padding:5px 11px;white-space:nowrap}
+.nav button:hover,.ib:hover{background:#f3f6fb}
+.title{flex:1;text-align:center;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title small{font-weight:500;color:#889;font-size:12.5px;margin-left:8px}
+.tools{display:flex;align-items:center;gap:6px}
+.tools input{width:86px;border:1px solid #d6dbe4;border-radius:7px;padding:5px 8px;font:inherit}
+.legend{font-size:11.5px;color:#889;white-space:nowrap}
+.view{flex:1;min-height:0;padding:10px 12px 12px}
+.fmenu{position:relative}
+.fmenu summary{list-style:none;cursor:pointer}
+.fmenu summary::-webkit-details-marker{display:none}
+.fm{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid #d6dbe4;border-radius:10px;box-shadow:0 8px 24px rgba(30,60,100,.18);padding:5px;min-width:230px}
+.fm button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 11px;border-radius:7px;font-weight:600;white-space:nowrap}
+.fm button:hover{background:#eef3ff}
+.fm small{color:#889;font-weight:400}
+.busy{position:fixed;right:14px;bottom:12px;background:#2f3a4f;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;opacity:.9;z-index:60}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#d22;color:#fff;border-radius:8px;padding:8px 14px;z-index:70}
+
+/* 주간 표 */
+.wgrid{display:grid;height:100%;background:#fff;border:1px solid #c9d1de;border-radius:10px;overflow:hidden;
+  grid-template-columns:98px repeat(5,minmax(0,1fr)) minmax(0,.85fr)}
+.wgrid>div{border-right:1px solid #e3e7ee;border-bottom:1px solid #e3e7ee;min-height:0;min-width:0}
+.hc{background:#fbf2d5;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.2}
+.hc.corner{font-size:11px;color:#998;font-weight:600}
+.hc.day{cursor:pointer}
+.hc.day:hover{background:#f5e6b4}
+.hc em{font-style:normal;font-size:11px;color:#d22;font-weight:700}
+.hc.hol span{color:#d22}
+.hc.today{background:#d9e6ff}
+.hc.bigo{background:#c8601a;color:#fff}
+.rh{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:12.5px;background:#fbf7ea;border-left:5px solid var(--c);padding:0 4px;word-break:keep-all}
+.rh.admin{background:#c8601a;color:#fff;border-left-color:#c8601a}
+.rh.notice{background:#1f9d5f;color:#fff;border-left-color:#1f9d5f}
+.cell{position:relative;padding:3px 5px;overflow:hidden;cursor:pointer}
+.cell:hover{background:#f7faff}
+.cell:hover::after{content:'+';position:absolute;right:5px;top:1px;color:#2f6fdb;font-weight:800;font-size:15px}
+.cell.holc{background:#fff6f6}
+.cell.todayc{background:#f4f8ff}
+.cell.notec{background:#fffaf4}
+.noticec{display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 18px}
+.item{padding:1px 4px;margin-bottom:1px;border-radius:4px;line-height:1.38;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;font-size:12.5px}
+.item:hover{background:#e6eeff}
+.item.imp{color:#d22;font-weight:700}
+.item .t{color:#2f6fdb;font-weight:700;margin-right:3px}
+.item.imp .t{color:#d22}
+.new{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff8a00;margin-left:4px;vertical-align:middle}
+.more{display:block;width:100%;border:0;background:#e9f0ff;color:#2f6fdb;font-size:11px;font-weight:700;border-radius:4px;padding:1px;margin-top:1px}
+
+/* 월간 달력 */
+.mwrap{display:flex;flex-direction:column;height:100%;gap:8px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.chl{font-size:12px;color:#889;margin-right:2px}
+.chip{border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:700}
+.chip.off{border-color:#d6dbe4;color:#aab;text-decoration:line-through}
+.chip.all{--c:#556}
+.mgrid{flex:1;min-height:0;display:grid;background:#fff;border:1px solid #c9d1de;border-radius:10px;overflow:hidden;
+  grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.5fr))}
+.mgrid>div{border-right:1px solid #e3e7ee;border-bottom:1px solid #e3e7ee;min-height:0;min-width:0}
+.mh{display:flex;align-items:center;justify-content:center;font-weight:700;background:#f3e9fb;color:#6a2c99}
+.mh.sat{color:#2f6fdb}.mh.sun{color:#d22}
+.mc{padding:3px 5px;overflow:hidden;cursor:pointer}
+.mc:hover{background:#f7faff}
+.mc.out{background:#f8f9fb}
+.mc.out .dn,.mc.out .mi{opacity:.45}
+.mc.wkend{background:#fbfbfd}
+.dn{display:flex;align-items:center;gap:5px;font-size:12.5px;margin-bottom:1px}
+.dn b{min-width:21px;height:21px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.dn em{font-style:normal;font-size:11px;font-weight:700;color:#d22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc.sun .dn b,.mc.hol .dn b{color:#d22}
+.mc.sat .dn b{color:#2f6fdb}
+.mc.hol{background:#fff6f6}
+.mc.today .dn b{background:#2f6fdb;color:#fff}
+.mi{font-size:11.5px;line-height:1.35;padding:0 4px;border-left:3px solid var(--c);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:2px;background:#f6f8fb}
+.mi:hover{background:#e6eeff}
+.mi b{color:var(--c);margin-right:3px}
+.mi.imp{color:#d22;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.dots i{width:7px;height:7px;border-radius:50%}
+
+/* 모달 */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal{background:#fff;border-radius:16px;width:min(540px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-size:17px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.modal h3 .ib{font-size:12px;padding:3px 9px;font-weight:600}
+.modal h3 .x{margin-left:auto;border:0;background:none;font-size:24px;color:#99a;line-height:1}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;color:#fff;background:var(--c)}
+.lbl{font-size:12px;color:#d22;font-weight:700}
+.modal label{display:block;font-weight:700;font-size:12.5px;color:#445;margin-bottom:11px}
+.modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea{display:block;width:100%;margin-top:4px;border:1.5px solid #d3d9e4;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;outline:none;font-weight:400}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:#2f6fdb}
+.modal textarea{resize:vertical;line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex!important;align-items:center;gap:7px;font-weight:600!important;cursor:pointer}
+.chk input{width:17px;height:17px;flex:none}
+.hint{font-size:11.5px;color:#889;margin:-6px 0 12px;line-height:1.5}
+.err{color:#d22;font-size:12.5px;min-height:17px}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn{border:1px solid #cfd6e2;background:#fff;border-radius:9px;padding:9px 18px;font-weight:700}
+.btn.pri{background:#2f6fdb;border-color:#2f6fdb;color:#fff}
+.btn.pri:disabled{opacity:.6}
+.btn.del{color:#d22;border-color:#f1c6c6;margin-right:auto}
+.btn.del.sure{background:#d22;color:#fff}
+.dlist{border-top:1px solid #e8ecf2}
+.dl{display:grid;grid-template-columns:92px 1fr 34px;border-bottom:1px solid #eef1f5;align-items:start}
+.dl .n{font-weight:700;font-size:12px;border-left:4px solid var(--c);padding:7px 6px}
+.dl .v{padding:4px 2px;cursor:pointer;min-height:30px}
+.dl .v .item{cursor:pointer}
+.dl .a{border:0;background:none;color:#2f6fdb;font-size:20px;font-weight:700;padding:3px}
+.empty{color:#c5cad3;padding:4px}
+.addrow{margin-top:10px}
+
+/* 휴대폰 */
+.mtabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto}
+.mtabs button{flex:1;border:1px solid #d6dbe4;background:#fff;border-radius:8px;padding:6px 4px;font-weight:700;font-size:12px;white-space:nowrap}
+.mtabs button.on{background:#2f6fdb;color:#fff;border-color:#2f6fdb}
+.mtabs button.hol{color:#d22}
+.mtabs button.on.hol{color:#fff;background:#d22;border-color:#d22}
+.mlist{background:#fff;border:1px solid #c9d1de;border-radius:10px;overflow:hidden}
+.mrow{display:grid;grid-template-columns:70px 1fr;border-bottom:1px solid #eef1f5}
+.mrh{font-weight:700;font-size:12px;border-left:4px solid var(--c);padding:8px 5px;background:#fbf7ea}
+.mcell{padding:5px;min-height:34px}
+@media (max-width:760px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100%}
+  .top{flex-wrap:wrap;gap:6px;padding:8px}
+  .brand,.legend,.fmenu{display:none}
+  .title{order:-1;flex-basis:100%;font-size:15px}
+  .tools input{width:70px}
+  .view{padding:8px}
+  .mgrid{height:70vh}
+}
+
+/* 인쇄 */
+.ptab{width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed}
+.ptab th,.ptab td{border:1px solid #888;padding:2px 3px;vertical-align:top;white-space:pre-line;word-break:keep-all}
+.ptab th{background:#eadcf5}
+.ptab td.red{color:#d22}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body,.app{background:#fff;overflow:visible;height:auto;display:block}
+  .seg,.nav,.tools,.chips,.busy{display:none!important}
+  .top{border:0;padding:0 0 6px;justify-content:center;min-height:0}
+  .brand{display:none}
+  .view{padding:0}
+  .wgrid{height:auto;border-radius:0;border-color:#888}
+  .wgrid>div{border-color:#aaa}
+  .cell{overflow:visible}
+  .cell:hover::after{display:none}
+  .new{display:none}
+  .item{font-size:10.5px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* 쌤 노트 왼쪽 검색창으로 찾은 업무 */
+#view.ttfind [data-edit]:not(.ttq){opacity:.28}
+#view.ttfind [data-edit].ttq{display:block!important;background:#fff1a8;border-radius:4px}
+#view.ttfind [data-edit].ttqc{background:#ffc266;box-shadow:0 0 0 2px #f08c00}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="login" class="login">
+  <form class="lcard" id="lform" autocomplete="off">
+    <div class="lic">📅</div>
+    <h1 id="lschool">우리 학교</h1>
+    <p>주간·월간 업무 공유판</p>
+    <input type="password" id="lpw" placeholder="선생님 공용 비밀번호" autocomplete="current-password">
+    <label class="chk"><input type="checkbox" id="lrem"> 이 기기에서 기억하기 (개인 기기만)</label>
+    <div class="err" id="lerr"></div>
+    <button class="btn pri" type="submit" id="lbtn">입장하기</button>
+    <p class="demo hide" id="demoNote">미리보기 모드입니다 · 비밀번호 <b>1234</b><br>(여기서 입력한 내용은 공유·저장되지 않아요)</p>
+  </form>
+</div>
+
+<!-- 본 화면 -->
+<div id="app" class="app hide">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+    <div class="seg"><button data-mode="week">주간</button><button data-mode="month">월간</button></div>
+    <div class="nav"><button id="prev" title="이전 (←)">◀</button><button id="today">오늘</button><button id="next" title="다음 (→)">▶</button></div>
+    <div class="title" id="title"></div>
+    <div class="tools">
+      <span class="legend"><i class="new"></i> 24시간 내 변경</span>
+      <input id="author" placeholder="내 이름" title="입력할 때 작성자로 남아요 (선택)">
+      <details class="fmenu" id="fmenu"><summary class="ib">📁 인쇄·엑셀</summary><div class="fm">
+        <button id="print">🖨 인쇄</button>
+        <button id="xdown">📊 엑셀로 내려받기 <small id="xdl"></small></button>
+        <button id="xup">📥 엑셀 올려서 한 번에 등록</button>
+      </div></details>
+      <input type="file" id="xfile" accept=".xlsx" hidden>
+      <button class="ib" id="reload" title="새로고침">⟳</button>
+      <button class="ib" id="logout">나가기</button>
+    </div>
+  </header>
+  <main class="view" id="view"></main>
+</div>
+<div id="busy" class="busy hide">불러오는 중…</div>
+<div id="mask" class="mask hide"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ================= 학교에 맞게 고치는 곳 ================= */
+const CONFIG = {
+  SCHOOL: '우리 학교',               // 미리보기에서만 쓰는 이름 (실제 이름은 Code.gs의 SCHOOL_NAME 한 곳에서)
+  DEPTS: [                           // 부서 순서·이름·색. 줄을 추가/삭제해도 됩니다.
+    {name:'교무운영부', short:'교무', color:'#2f6fdb'},
+    {name:'인성안전부', short:'인성', color:'#e0533d'},
+    {name:'연구장학부', short:'연구', color:'#8e5bd6'},
+    {name:'학력향상부', short:'학력', color:'#e08a1e'},
+    {name:'교육과정부', short:'과정', color:'#159a87'},
+    {name:'교육정보부', short:'정보', color:'#3a9bd8'},
+    {name:'문화환경부', short:'문화', color:'#5aa83a'},
+    {name:'진로교육부', short:'진로', color:'#c9489b'},
+    {name:'학년부',     short:'학년', color:'#66788f'},
+    {name:'행정실',     short:'행정', color:'#8a6d3b'},
+    {name:'교감',       short:'교감', color:'#c8601a', admin:true},
+    {name:'교장',       short:'교장', color:'#a8481a', admin:true}
+  ],
+  WEEK_PAIR: [],      // 주간 화면·엑셀에서 학교 양식처럼 한 줄로 (교감: 월~화 병합 | 교장: 목~금 병합). 따로 보려면 []
+  REFRESH_SEC: 60                    // 다른 선생님 입력 내용 자동 새로고침 간격(초)
+};
+/* ======================================================== */
+
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => addDays(d, -((d.getDay()+6) % 7));
+const DOW = ['일','월','화','수','목','금','토'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const deptOf = n => CONFIG.DEPTS.find(d => d.name === n) || {name:n, short:n, color:'#889'};
+const deptIdx = n => { const i = CONFIG.DEPTS.findIndex(d => d.name === n); return i < 0 ? 99 : i; };
+const isMob = () => window.innerWidth < 760;
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+const S = { pw:'', mode:'week', cur:mondayOf(new Date()), items:[], tab:null, back:null,
+            off:new Set(JSON.parse(store.get('offDepts') || '[]')), printing:false };
+
+/* ---------- 서버 연결 ---------- */
+function api(fn, ...args){
+  if (IS_GAS) return new Promise((res, rej) =>
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](S.pw, ...args));
+  return Demo[fn](S.pw, ...args);
+}
+const msg = e => { const m = String(e && e.message || e); return m.includes('AUTH') ? '비밀번호가 맞지 않아요.' : m.replace(/^Error:\s*/, ''); };
+let busyN = 0;
+function busy(on){ busyN += on ? 1 : -1; $('#busy').classList.toggle('hide', busyN <= 0); }
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+
+/* ---------- 로그인 ---------- */
+async function tryLogin(pw, remember, silent){
+  S.pw = pw; $('#lbtn').disabled = true; $('#lerr').textContent = '';
+  try {
+    const r = await api('login');
+    if (remember) store.set('pw', pw); else store.del('pw');
+    $('#brand').textContent = r.school || '';
+    $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+    await load();
+  } catch(e) {
+    S.pw = ''; store.del('pw');
+    if (!silent) $('#lerr').textContent = msg(e);
+  } finally { $('#lbtn').disabled = false; }
+}
+function logout(){ S.pw = ''; store.del('pw'); $('#app').classList.add('hide'); $('#login').classList.remove('hide'); $('#lpw').value = ''; $('#lpw').focus(); }
+
+/* ---------- 데이터 ---------- */
+function monthRange(){
+  const f = new Date(S.cur.getFullYear(), S.cur.getMonth(), 1);
+  const l = new Date(f.getFullYear(), f.getMonth()+1, 0);
+  return { f, l, start: mondayOf(f), end: addDays(mondayOf(l), 6) };
+}
+async function load(quiet){
+  let from, to;
+  if (S.mode === 'week') { from = S.cur; to = addDays(S.cur, 6); }
+  else { const r = monthRange(); from = r.start; to = r.end; }
+  if (!quiet) busy(true);
+  try { S.items = await api('getRange', ymd(from), ymd(to)); render(); }
+  catch(e) { if (msg(e).includes('비밀번호')) logout(); else if (!quiet) toast('불러오지 못했어요: ' + msg(e)); }
+  finally { if (!quiet) busy(false); }
+}
+const tmin = t => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1])*60 + (+m[2]) : 9999; };
+const byTime = (a, b) => tmin(a.time) - tmin(b.time) || (a.id < b.id ? -1 : 1);
+function pick(type, dept, date){ return S.items.filter(x => x.type === type && (dept === null || x.dept === dept) && x.date === date).sort(byTime); }
+const dayLabel = k => S.items.find(x => x.type === 'day' && x.date === k);
+const isNew = it => it.updatedAt && (Date.now() - Date.parse(it.updatedAt)) < 864e5;
+/* 교감·교장 한 줄(학교 양식): 이번 주 내용을 한 칸에 모음. 기본 요일(교감 월, 교장 목)이 아닌 건 요일을 앞에 붙임 */
+const PAIR = (CONFIG.WEEK_PAIR || []).length === 2 ? CONFIG.WEEK_PAIR : null;
+function wkList(name, dk, home){ return dk.flatMap(k => pick('item', name, k)).map(x => x.date === home ? x : { ...x, time: DOW[parse(x.date).getDay()] + (x.time ? ' ' + x.time : '') }); }
+
+/* ---------- 화면 그리기 ---------- */
+function itemHtml(it, attr){
+  return `<div class="item${it.important === '1' ? ' imp' : ''}" data-${attr || 'edit'}="${esc(it.id)}" title="${esc((it.time ? it.time + ' ' : '') + it.text + (it.author ? '\n– ' + it.author : ''))}">`
+    + (it.time ? `<span class="t">${esc(it.time)}</span>` : '') + esc(it.text) + (isNew(it) ? '<i class="new"></i>' : '') + '</div>';
+}
+
+function updateHeader(){
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  const m = S.cur;
+  if (S.mode === 'week') {
+    const f = addDays(m, 4);
+    $('#title').innerHTML = `${m.getFullYear()}. 주간업무추진계획(${m.getMonth()+1}-${Math.ceil(m.getDate()/7)}주)`
+      + `<small>${m.getMonth()+1}.${m.getDate()} ~ ${f.getMonth()+1}.${f.getDate()}</small>`;
+  } else {
+    $('#title').innerHTML = `${m.getFullYear()}. ${m.getMonth()+1}월 월중행사계획`;
+  }
+}
+
+function render(){
+  updateHeader();
+  const v = $('#view');
+  if (S.mode === 'week') v.innerHTML = (isMob() && !S.printing) ? weekMob() : weekGrid();
+  else v.innerHTML = S.printing ? monthPrint() : monthGrid();
+  if (!S.printing) requestAnimationFrame(clamp);
+}
+
+function weekGrid(){
+  const days = [0,1,2,3,4].map(i => addDays(S.cur, i)), dk = days.map(ymd), mon = dk[0], tk = ymd(new Date());
+  const hol = dk.map(k => { const l = dayLabel(k); return !!(l && l.important === '1'); });
+  // 칸 너비로 한 줄에 들어가는 글자 수를 어림잡아, 내용이 많은 부서 줄을 더 높게
+  const cpl = Math.max(8, ((window.innerWidth - 24 - 98) / 5.85 - 12) / 12.5);
+  const lines = its => its.reduce((s, x) => s + Math.max(1, Math.ceil(((x.time || '').length + x.text.length) / cpl)), 0);
+  const rows = CONFIG.DEPTS.filter(dp => !(PAIR && dp.name === PAIR[1])).map(dp => {
+    const note = pick('note', dp.name, mon);
+    if (PAIR && dp.name === PAIR[0]) {
+      const a = wkList(PAIR[0], dk, dk[0]), b = wkList(PAIR[1], dk, dk[3]);
+      const need = Math.max(lines(note) * 0.85, lines(a) / 2, lines(b) / 2);
+      return { dp, pair: true, a, b, note, w: need ? Math.min(6, need) : 0.7 };
+    }
+    const cells = dk.map(k => pick('item', dp.name, k));
+    const need = Math.max(lines(note) * 0.85, ...cells.map(lines));
+    return { dp, cells, note, w: need ? Math.min(6, need) : 0.7 };
+  });
+  const notice = pick('notice', null, mon);
+  const tpl = S.printing ? 'auto' : `40px ${rows.map(r => `minmax(0,${r.w}fr)`).join(' ')} minmax(0,${Math.min(2, Math.max(1, notice.length))}fr)`;
+  let h = `<div class="wgrid" style="grid-template-rows:${tpl}"><div class="hc corner">요일 / 부서</div>`;
+  days.forEach((d, i) => {
+    const l = dayLabel(dk[i]);
+    h += `<div class="hc day${hol[i] ? ' hol' : ''}${dk[i] === tk ? ' today' : ''}" data-day="${dk[i]}" title="눌러서 휴업일 등 날짜 표시">`
+       + `<span>${DOW[d.getDay()]} · ${d.getMonth()+1}월 ${d.getDate()}일</span>${l ? `<em>${esc(l.text)}</em>` : ''}</div>`;
+  });
+  h += `<div class="hc bigo">비고</div>`;
+  rows.forEach(r => {
+    h += `<div class="rh${r.dp.admin ? ' admin' : ''}" style="--c:${r.dp.color}">${esc(r.dp.name)}</div>`;
+    if (r.pair) {
+      const dB = CONFIG.DEPTS.find(d => d.name === PAIR[1]) || r.dp, kA = `wk|${PAIR[0]}|${dk[0]}`, kB = `wk|${PAIR[1]}|${dk[3]}`;
+      h += `<div class="cell clamp" style="grid-column:span 2" data-add="item|${PAIR[0]}|${dk[0]}" data-key="${kA}">${r.a.map(x => itemHtml(x)).join('')}</div>`
+         + `<div class="rh admin" style="--c:${dB.color}">${esc(PAIR[1])}</div>`
+         + `<div class="cell clamp" style="grid-column:span 2" data-add="item|${PAIR[1]}|${dk[3]}" data-key="${kB}">${r.b.map(x => itemHtml(x)).join('')}</div>`;
+    } else
+    r.cells.forEach((its, i) => {
+      const key = `item|${r.dp.name}|${dk[i]}`;
+      h += `<div class="cell clamp${hol[i] ? ' holc' : ''}${dk[i] === tk ? ' todayc' : ''}" data-add="${key}" data-key="${key}">${its.map(x => itemHtml(x)).join('')}</div>`;
+    });
+    const key = `note|${r.dp.name}|${mon}`;
+    h += `<div class="cell clamp notec" data-add="${key}" data-key="${key}">${r.note.map(x => itemHtml(x)).join('')}</div>`;
+  });
+  const nk = `notice||${mon}`;
+  h += `<div class="rh notice">공지사항</div><div class="cell clamp noticec" style="grid-column:2/-1" data-add="${nk}" data-key="${nk}">${notice.map(x => itemHtml(x)).join('')}</div>`;
+  return h + '</div>';
+}
+
+function weekMob(){
+  const days = [0,1,2,3,4].map(i => addDays(S.cur, i)), dk = days.map(ymd), mon = dk[0];
+  if (S.tab === null) { const i = dk.indexOf(ymd(new Date())); S.tab = i < 0 ? 0 : i; }
+  let h = '<div class="mtabs">';
+  days.forEach((d, i) => { const l = dayLabel(dk[i]);
+    h += `<button data-tab="${i}" class="${S.tab === i ? 'on' : ''}${l && l.important === '1' ? ' hol' : ''}">${DOW[d.getDay()]} ${d.getDate()}</button>`; });
+  h += `<button data-tab="5" class="${S.tab === 5 ? 'on' : ''}">비고·공지</button></div><div class="mlist">`;
+  if (S.tab < 5) {
+    const k = dk[S.tab], l = dayLabel(k);
+    h += `<div class="mrow"><div class="mrh" style="--c:#999">날짜 표시</div><div class="mcell" data-day="${k}">${l ? `<span class="lbl">${esc(l.text)}</span>` : '<span class="empty">눌러서 휴업일 등 표시</span>'}</div></div>`;
+    CONFIG.DEPTS.forEach(dp => { const its = pick('item', dp.name, k);
+      h += `<div class="mrow"><div class="mrh" style="--c:${dp.color}">${dp.short}</div><div class="mcell" data-add="item|${dp.name}|${k}">${its.map(x => itemHtml(x)).join('') || '<span class="empty">+</span>'}</div></div>`; });
+  } else {
+    const ns = pick('notice', null, mon);
+    h += `<div class="mrow"><div class="mrh" style="--c:#1f9d5f">공지</div><div class="mcell" data-add="notice||${mon}">${ns.map(x => itemHtml(x)).join('') || '<span class="empty">+</span>'}</div></div>`;
+    CONFIG.DEPTS.forEach(dp => { const its = pick('note', dp.name, mon);
+      h += `<div class="mrow"><div class="mrh" style="--c:${dp.color}">${dp.short}<br><small>비고</small></div><div class="mcell" data-add="note|${dp.name}|${mon}">${its.map(x => itemHtml(x)).join('') || '<span class="empty">+</span>'}</div></div>`; });
+  }
+  return h + '</div>';
+}
+
+function monthGrid(){
+  const { f, start, end } = monthRange(), tk = ymd(new Date()), mob = isMob();
+  const weeks = Math.round((end - start) / 864e5 + 1) / 7;
+  let h = '<div class="mwrap">';
+  if (!mob) h += `<div class="chips"><span class="chl">부서 보기</span>` + CONFIG.DEPTS.map(dp =>
+      `<button class="chip${S.off.has(dp.name) ? ' off' : ''}" style="--c:${dp.color}" data-chip="${esc(dp.name)}">${dp.short}</button>`).join('')
+      + `<button class="chip all" data-chip="*">전체</button></div>`;
+  h += `<div class="mgrid" style="grid-template-rows:30px repeat(${weeks},minmax(0,1fr))">`;
+  ['월','화','수','목','금','토','일'].forEach((n, i) => h += `<div class="mh${i === 5 ? ' sat' : i === 6 ? ' sun' : ''}">${n}</div>`);
+  for (let d = new Date(start); d <= end; d = addDays(d, 1)) {
+    const k = ymd(d), l = dayLabel(k), w = d.getDay();
+    const its = S.items.filter(x => x.type === 'item' && x.date === k && !S.off.has(x.dept))
+                       .sort((a, b) => deptIdx(a.dept) - deptIdx(b.dept) || byTime(a, b));
+    const cls = ['mc', 'clamp', d.getMonth() !== f.getMonth() ? 'out' : '', w === 0 ? 'sun wkend' : w === 6 ? 'sat wkend' : '',
+                 l && l.important === '1' ? 'hol' : '', k === tk ? 'today' : ''].join(' ');
+    h += `<div class="${cls}" data-open="${k}" data-key="day||${k}"><div class="dn"><b>${d.getDate()}</b>${l ? `<em>${esc(l.text)}</em>` : ''}</div>`;
+    h += mob ? `<div class="dots">${its.map(x => `<i style="background:${deptOf(x.dept).color}"></i>`).join('')}</div>`
+             : its.map(x => { const dp = deptOf(x.dept);
+                 return `<div class="mi${x.important === '1' ? ' imp' : ''}" style="--c:${dp.color}" data-edit="${esc(x.id)}" title="${esc(dp.name + ' · ' + (x.time ? x.time + ' ' : '') + x.text)}"><b>${dp.short}</b>${x.time ? esc(x.time) + ' ' : ''}${esc(x.text)}${isNew(x) ? '<i class="new"></i>' : ''}</div>`; }).join('');
+    h += '</div>';
+  }
+  return h + '</div></div>';
+}
+
+function monthPrint(){
+  const { f, l } = monthRange();
+  let h = `<table class="ptab"><colgroup><col style="width:24px"><col style="width:22px">${CONFIG.DEPTS.map(() => '<col>').join('')}</colgroup>`
+        + `<tr><th>일</th><th>요일</th>${CONFIG.DEPTS.map(d => `<th>${esc(d.name)}</th>`).join('')}</tr>`;
+  for (let d = new Date(f); d <= l; d = addDays(d, 1)) {
+    const k = ymd(d), lb = dayLabel(k), red = d.getDay() === 0 || (lb && lb.important === '1');
+    h += `<tr><td class="${red ? 'red' : ''}">${d.getDate()}</td><td class="${red ? 'red' : ''}">${DOW[d.getDay()]}</td>`;
+    CONFIG.DEPTS.forEach((dp, i) => {
+      const t = pick('item', dp.name, k).map(x => (x.time ? x.time + ' ' : '') + x.text);
+      if (i === 0 && lb) t.unshift('[' + lb.text + ']');
+      h += `<td>${esc(t.join('\n'))}</td>`;
+    });
+    h += '</tr>';
+  }
+  return h + '</table>';
+}
+
+/* 칸에 다 안 들어가면 "+N건 더보기" */
+function clamp(){
+  document.querySelectorAll('.clamp').forEach(c => {
+    const its = [...c.querySelectorAll('.item,.mi')];
+    if (c.scrollHeight <= c.clientHeight + 1 || !its.length) return;
+    const more = document.createElement('button');
+    more.className = 'more'; more.dataset.more = c.dataset.key; c.appendChild(more);
+    let hidden = 0;
+    if (its.length < 2) { more.remove(); return; }       // 한 건뿐이면 그대로 (마우스를 올리면 전체 보임)
+    for (let k = its.length - 1; k >= 1; k--) {          // 첫 건은 항상 보이게
+      more.textContent = `+${hidden + 1}건 더보기`;
+      its[k].style.display = 'none'; hidden++;
+      if (c.scrollHeight <= c.clientHeight + 1) break;
+    }
+  });
+}
+
+/* ---------- 모달 ---------- */
+function showModal(html){ $('#modal').innerHTML = html; $('#mask').classList.remove('hide'); }
+function closeModal(){ $('#mask').classList.add('hide'); $('#modal').innerHTML = ''; }
+const modalOpen = () => !$('#mask').classList.contains('hide');
+function cancelModal(){ const b = S.back; S.back = null; if (b && $('#f_save')) b(); else closeModal(); }
+const blank = (type, dept, date) => ({ id:'', type, dept:dept || '', date, text:'', time:'', important:type === 'day' ? '1' : '', author:'', updatedAt:'' });
+const fmtDay = k => { const d = parse(k); return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
+
+function openEdit(it, back){
+  S.back = back || null;
+  const t = it.type, isN = !it.id;
+  const head = { item:'업무', note:'비고 (이번 주)', notice:'공지사항 (이번 주)', day:'날짜 표시' }[t];
+  let h = `<h3>${isN ? '새 ' : ''}${head}${t === 'day' ? ` · ${fmtDay(it.date)}` : ''}<button class="x" data-close>×</button></h3>`;
+  if (t === 'item' || t === 'note')
+    h += `<label>부서<select id="f_dept">${CONFIG.DEPTS.map(d => `<option ${d.name === it.dept ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></label>`;
+  if (t === 'item')
+    h += `<div class="row2"><label>날짜<input type="date" id="f_date" value="${it.date}"></label>`
+       + `<label>시간 <small>(선택)</small><input id="f_time" value="${esc(it.time)}" placeholder="예: 15:30~, 6교시"></label></div>`;
+  h += `<label>${t === 'day' ? '표시할 문구' : '내용'}<textarea id="f_text" rows="${t === 'day' ? 1 : 3}" placeholder="${t === 'day' ? '예: 재량휴업일, 개교기념일, 기말고사' : '예: 부장교사 협의회'}">${esc(it.text)}</textarea></label>`;
+  if (t === 'item' && isN) h += `<p class="hint">💡 여러 줄로 쓰면 한 줄이 한 건씩 따로 등록돼요.</p>`;
+  if (t === 'item') h += `<label class="chk"><input type="checkbox" id="f_imp" ${it.important === '1' ? 'checked' : ''}> 중요 (빨간 글씨로 강조)</label>`;
+  if (t === 'day')  h += `<label class="chk"><input type="checkbox" id="f_imp" ${it.important === '1' ? 'checked' : ''}> 휴일로 표시 (빨간색)</label>`;
+  if (t !== 'day') h += `<label>작성자 <small>(선택)</small><input id="f_author" value="${esc(it.author || store.get('author') || '')}" placeholder="이름"></label>`;
+  h += `<p class="hint">🔒 학생 이름 등 개인정보는 적지 말아 주세요.${it.updatedAt ? `<br>마지막 수정: ${esc(it.author || '익명')} · ${new Date(it.updatedAt).toLocaleString('ko-KR')}` : ''}</p>`;
+  h += `<div class="err" id="f_err"></div><div class="foot">${isN ? '' : '<button class="btn del" id="f_del">삭제</button>'}`
+     + `<button class="btn" data-cancel>취소</button><button class="btn pri" id="f_save">저장 <small>(Ctrl+Enter)</small></button></div>`;
+  showModal(h);
+  $('#f_save').onclick = () => save(it);
+  if (!isN) $('#f_del').onclick = e => {
+    if (!e.target.classList.contains('sure')) { e.target.classList.add('sure'); e.target.textContent = '정말 삭제할까요?'; return; }
+    remove(it.id);
+  };
+  setTimeout(() => { const ta = $('#f_text'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+}
+
+async function save(it){
+  const text = $('#f_text').value.trim();
+  if (!text) { $('#f_err').textContent = '내용을 입력해 주세요.'; return; }
+  const g = id => $(id) ? $(id).value.trim() : null;
+  const base = { ...it,
+    dept: g('#f_dept') ?? it.dept, date: g('#f_date') || it.date, time: g('#f_time') ?? it.time,
+    important: $('#f_imp') && $('#f_imp').checked ? '1' : '', author: g('#f_author') ?? it.author };
+  if (base.author !== null && $('#f_author')) { store.set('author', base.author); $('#author').value = base.author; }
+  const arr = (!it.id && it.type === 'item')
+    ? text.split('\n').map(s => s.trim()).filter(Boolean).map(s => ({ ...base, text: s }))
+    : [{ ...base, text }];
+  const btn = $('#f_save'); btn.disabled = true; btn.textContent = '저장 중…';
+  try {
+    await api('saveItems', arr);
+    const back = S.back; S.back = null; closeModal();
+    await load(); if (back) back();
+  } catch(e) { $('#f_err').textContent = '저장하지 못했어요: ' + msg(e); btn.disabled = false; btn.textContent = '저장'; }
+}
+
+async function remove(id){
+  try {
+    await api('deleteItem', id);
+    const back = S.back; S.back = null; closeModal();
+    await load(); if (back) back();
+  } catch(e) { $('#f_err').textContent = '삭제하지 못했어요: ' + msg(e); }
+}
+
+function openDayLabel(k, back){ openEdit({ ...(dayLabel(k) || blank('day', '', k)) }, back); }
+
+function openDay(k){
+  const l = dayLabel(k);
+  let h = `<h3>${fmtDay(k)} ${l ? `<span class="lbl">${esc(l.text)}</span>` : ''}<button class="ib" data-mday="${k}">날짜 표시</button><button class="x" data-close>×</button></h3><div class="dlist">`;
+  CONFIG.DEPTS.forEach(dp => {
+    const its = pick('item', dp.name, k);
+    h += `<div class="dl"><div class="n" style="--c:${dp.color}">${esc(dp.name)}</div><div class="v" data-madd="item|${esc(dp.name)}|${k}">${its.map(x => itemHtml(x, 'medit')).join('') || '<span class="empty">—</span>'}</div><button class="a" data-madd="item|${esc(dp.name)}|${k}" title="추가">+</button></div>`;
+  });
+  showModal(h + '</div>');
+  S.ctx = () => openDay(k);
+}
+
+function openList(key){
+  const [type, dept, date] = key.split('|');
+  if (type === 'day') return openDay(date);
+  if (type === 'wk') {             // 교감·교장 한 줄 칸: 이번 주 전체
+    const m0 = mondayOf(parse(date)), wd = [0,1,2,3,4].map(i => ymd(addDays(m0, i)));
+    showModal(`<h3>${esc(dept)} · 이번 주<button class="x" data-close>×</button></h3><div class="dlist" style="padding:6px 0">${wkList(dept, wd, date).map(x => itemHtml(x, 'medit')).join('')}</div>`
+            + `<button class="btn pri addrow" data-madd="${esc('item|' + dept + '|' + date)}">+ 추가</button>`);
+    S.ctx = () => openList(key); return;
+  }
+  const its = pick(type, type === 'notice' ? null : dept, date);
+  const title = type === 'item' ? `${dept} · ${fmtDay(date)}` : type === 'note' ? `${dept} · 이번 주 비고` : '이번 주 공지사항';
+  showModal(`<h3>${esc(title)}<button class="x" data-close>×</button></h3><div class="dlist" style="padding:6px 0">${its.map(x => itemHtml(x, 'medit')).join('')}</div>`
+          + `<button class="btn pri addrow" data-madd="${esc(key)}">+ 추가</button>`);
+  S.ctx = () => openList(key);
+}
+
+/* ---------- 이벤트 ---------- */
+$('#view').addEventListener('click', e => {
+  const t = e.target;
+  let el;
+  if ((el = t.closest('[data-more]'))) return openList(el.dataset.more);
+  if ((el = t.closest('[data-edit]'))) { const it = S.items.find(x => x.id === el.dataset.edit); if (it) openEdit({ ...it }); return; }
+  if ((el = t.closest('[data-tab]'))) { S.tab = +el.dataset.tab; return render(); }
+  if ((el = t.closest('[data-chip]'))) {
+    const n = el.dataset.chip;
+    if (n === '*') S.off.clear(); else S.off.has(n) ? S.off.delete(n) : S.off.add(n);
+    store.set('offDepts', JSON.stringify([...S.off])); return render();
+  }
+  if ((el = t.closest('[data-day]'))) return openDayLabel(el.dataset.day);
+  if ((el = t.closest('[data-open]'))) return openDay(el.dataset.open);
+  if ((el = t.closest('[data-add]'))) { const [ty, dp, dt] = el.dataset.add.split('|'); return openEdit(blank(ty, dp, dt)); }
+});
+$('#modal').addEventListener('click', e => {
+  const t = e.target;
+  let el;
+  if (t.closest('[data-close]')) return closeModal();
+  if (t.closest('[data-cancel]')) return cancelModal();
+  if ((el = t.closest('[data-medit]'))) { const it = S.items.find(x => x.id === el.dataset.medit); if (it) openEdit({ ...it }, S.ctx); return; }
+  if ((el = t.closest('[data-mday]'))) { const k = el.dataset.mday; return openDayLabel(k, () => openDay(k)); }
+  if ((el = t.closest('[data-madd]'))) { const [ty, dp, dt] = el.dataset.madd.split('|'); return openEdit(blank(ty, dp, dt), S.ctx); }
+});
+$('#mask').addEventListener('mousedown', e => { if (e.target.id === 'mask') closeModal(); });
+
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  const m = b.dataset.mode; if (m === S.mode) return;
+  const today = new Date();
+  if (m === 'month') { const ref = addDays(S.cur, 3); S.cur = new Date(ref.getFullYear(), ref.getMonth(), 1); }
+  else {
+    const f = S.cur;
+    S.cur = (today.getFullYear() === f.getFullYear() && today.getMonth() === f.getMonth()) ? mondayOf(today)
+          : mondayOf(f.getDay() === 0 ? addDays(f, 1) : f.getDay() === 6 ? addDays(f, 2) : f);
+  }
+  S.mode = m; S.tab = null; S.items = []; render(); load();
+});
+function move(n){
+  S.cur = S.mode === 'week' ? addDays(S.cur, 7*n) : new Date(S.cur.getFullYear(), S.cur.getMonth() + n, 1);
+  S.tab = null; S.items = []; render(); load();
+}
+$('#prev').onclick = () => move(-1);
+$('#next').onclick = () => move(1);
+$('#today').onclick = () => { const t = new Date(); S.cur = S.mode === 'week' ? mondayOf(t) : new Date(t.getFullYear(), t.getMonth(), 1); S.tab = null; load(); };
+$('#reload').onclick = () => load();
+$('#logout').onclick = logout;
+$('#print').onclick = () => { $('#fmenu').open = false; window.print(); };
+$('#fmenu').addEventListener('toggle', () => { $('#xdl').textContent = S.mode === 'week' ? '(지금 보는 주)' : '(지금 보는 달)'; });
+$('#xdown').onclick = () => { $('#fmenu').open = false; try { S.mode === 'week' ? exportWeek() : exportMonth(); } catch (e) { toast('엑셀을 만들지 못했어요: ' + msg(e)); } };
+$('#xup').onclick = () => { $('#fmenu').open = false; $('#xfile').value = ''; $('#xfile').click(); };
+$('#xfile').onchange = e => { const f = e.target.files[0]; if (f) importFile(f); };
+document.addEventListener('click', e => { if (!e.target.closest('#fmenu')) $('#fmenu').open = false; });
+$('#author').value = store.get('author') || '';
+$('#author').onchange = e => store.set('author', e.target.value.trim());
+window.addEventListener('beforeprint', () => { S.printing = true; render(); });
+window.addEventListener('afterprint', () => { S.printing = false; render(); });
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (S.pw) render(); }, 150); });
+document.addEventListener('keydown', e => {
+  if (modalOpen()) {
+    if (e.key === 'Escape') cancelModal();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && $('#f_save')) $('#f_save').click();
+    return;
+  }
+  if (!S.pw || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') move(-1);
+  if (e.key === 'ArrowRight') move(1);
+});
+$('#lform').onsubmit = e => { e.preventDefault(); const pw = $('#lpw').value; if (pw) tryLogin(pw, $('#lrem').checked); };
+setInterval(() => { if (S.pw && !modalOpen() && document.visibilityState === 'visible') load(true); }, CONFIG.REFRESH_SEC * 1000);
+
+/* ======================= 엑셀(xlsx) 내려받기·올리기 =======================
+   외부 프로그램·라이브러리 없이 브라우저에서 바로 만들고 읽습니다. 학교 양식(주간: 부서×요일, 월간: 날짜×부서)과 같은 모양입니다. */
+/* Apps Script가 "<" + "?" 와 "?" + ">" 글자 묶음, 제어 문자 이스케이프를 바꿔 버리는 경우가 있어 조합해서 만듭니다. */
+const XMLH = '<' + '?xml version="1.0" encoding="UTF-8" standalone="yes"?' + '>';
+const NS = 'http:' + '/' + '/schemas.openxmlformats.org/';   // 빗금 두 개(//)를 붙여 쓰면 앱스 스크립트가 주석으로 잘라 버려서 나눠 씀
+const RED = String.fromCharCode(1);                      // 엑셀에서 읽은 빨간 줄 표시
+const stripCtl = s => [...String(s)].filter(ch => { const c = ch.charCodeAt(0); return c >= 32 || c === 9 || c === 10 || c === 13; }).join('');
+const XL = (() => {
+  const enc = new TextEncoder();
+  let crcT = null;
+  function crc32(u8){
+    if (!crcT) { crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcT[n] = c >>> 0; } }
+    let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zip(files){
+    const parts = [], cd = []; let off = 0, cdSize = 0; const d = new Date();
+    const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(f => {
+      const nm = enc.encode(f.name), data = enc.encode(f.text), len = data.length, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true);
+      h.setUint32(14, crc, true); h.setUint32(18, len, true); h.setUint32(22, len, true); h.setUint16(26, nm.length, true);
+      parts.push(h.buffer, nm, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true);
+      c.setUint32(16, crc, true); c.setUint32(20, len, true); c.setUint32(24, len, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cd.push(c.buffer, nm); off += 30 + nm.length + len; cdSize += 46 + nm.length;
+    });
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cd, [e.buffer]), { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const xe = s => stripCtl(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const FONT = '<sz val="10"/><rFont val="맑은 고딕"/>';
+  /* 칸: {v: '글자' 또는 [{t:'한 줄', red:true}, …], s: 모양 번호} */
+  function cellXml(r, c, cell){
+    if (!cell) return '';
+    const ref = col(c) + (r + 1), s = cell.s || 0;
+    const runs = Array.isArray(cell.v) ? cell.v : [{ t: cell.v ?? '' }];
+    const text = runs.map(x => x.t).join('\n');
+    if (!text) return `<c r="${ref}" s="${s}"/>`;
+    let is;
+    if (runs.some(x => x.red)) is = runs.map((x, i) => `<r><rPr>${x.red ? '<b/><color rgb="FFD00000"/>' : ''}${FONT}</rPr><t xml:space="preserve">${xe(x.t + (i < runs.length - 1 ? '\n' : ''))}</t></r>`).join('');
+    else is = `<t xml:space="preserve">${xe(text)}</t>`;
+    return `<c r="${ref}" s="${s}" t="inlineStr"><is>${is}</is></c>`;
+  }
+  function sheetXml(sh){
+    const rows = sh.rows.map((row, r) => `<row r="${r + 1}"${sh.heights && sh.heights[r] ? ` ht="${sh.heights[r]}" customHeight="1"` : ''}>${row.map((cell, c) => cellXml(r, c, cell)).join('')}</row>`).join('');
+    return XMLH + ''
+      + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships">'
+      + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
+      + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freeze || 2}" topLeftCell="A${(sh.freeze || 2) + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      + '<cols>' + sh.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>'
+      + `<sheetData>${rows}</sheetData>`
+      + (sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '')
+      + '<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
+      + `<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="${sh.fitHeight ? 1 : 0}"/></worksheet>`;
+  }
+  const STYLES = XMLH + '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main">'
+    + '<fonts count="5"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'
+    + '<font><b/><sz val="16"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'
+    + '<font><b/><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'
+    + '<font><b/><sz val="10"/><color rgb="FFD00000"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'
+    + '<font><sz val="10"/><color rgb="FFD00000"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts>'
+    + '<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + ['FFF2CC', 'FBF7EA', 'F8CBAD', 'C6EFCE', 'EAD7F5'].map(c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('') + '</fills>'
+    + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+    + '<border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
+    + '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'
+    + '<xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  function book(sheets){
+    const files = [
+      { name: '[Content_Types].xml', text: XMLH + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>' },
+      { name: '_rels/.rels', text: XMLH + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', text: XMLH + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets>'
+        + sheets.map((s, i) => `<sheet name="${xe(s.name.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', text: XMLH + '<Relationships xmlns="' + NS + 'package/2006/relationships">'
+        + sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+        + `<Relationship Id="rId${sheets.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: 'xl/styles.xml', text: STYLES }
+    ].concat(sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, text: sheetXml(s) })));
+    return zip(files);
+  }
+
+  /* ---- 읽기 ---- */
+  function zipIndex(buf){
+    const u8 = new Uint8Array(buf), dv = new DataView(buf); let i = u8.length - 22; const stop = Math.max(0, u8.length - 65557);
+    while (i >= stop && dv.getUint32(i, true) !== 0x06054b50) i--;
+    if (i < stop) throw new Error('엑셀(xlsx) 파일이 아니거나 손상된 파일입니다.');
+    const cnt = dv.getUint16(i + 10, true); let p = dv.getUint32(i + 16, true); const files = {};
+    for (let k = 0; k < cnt; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+      const name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nlen));
+      files[name] = { method, start: lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true), csize };
+      p += 46 + nlen + elen + clen;
+    }
+    return files;
+  }
+  async function inflate(u8){
+    if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저에서는 엑셀 파일을 읽을 수 없어요. 크롬이나 엣지 최신 버전을 써 주세요.');
+    return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  /* 빨간 글씨(중요)도 읽습니다: 줄 전체가 빨간색이면 그 줄 앞에 RED 표시 */
+  const isRed = c => { if (!c) return null; const rgb = c.getAttribute('rgb'), ix = c.getAttribute('indexed');
+    if (rgb) { const h = rgb.slice(-6), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return r >= 170 && g <= 100 && b <= 100; }
+    return ix === '2' || ix === '10' ? true : false; };
+  const runsOfSi = el => !el ? [] : [...el.childNodes].map(n => n.nodeName === 't' ? { t: n.textContent, red: null }
+    : n.nodeName === 'r' ? { t: [...n.getElementsByTagName('t')].map(t => t.textContent).join(''), red: (() => { const pr = n.getElementsByTagName('rPr')[0]; return pr ? isRed(pr.getElementsByTagName('color')[0]) : null; })() } : null).filter(Boolean);
+  function cellText(runs, cellRed){
+    const lines = [{ t: '', red: true, any: false }];
+    runs.forEach(r => { const red = r.red == null ? cellRed : r.red;
+      r.t.replace(/\r/g, '').split('\n').forEach((part, i) => { if (i) lines.push({ t: '', red: true, any: false });
+        const L = lines[lines.length - 1]; L.t += part; if (part.trim()) { L.any = true; if (!red) L.red = false; } }); });
+    return lines.map(L => (L.any && L.red ? RED : '') + L.t).join('\n');
+  }
+  const colIdx = ref => { const m = /^([A-Z]+)/i.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1].toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  /* 첫 번째 시트를 [[칸 글자]] 로 */
+  async function read(file){
+    const buf = await file.arrayBuffer(), b = new Uint8Array(buf);
+    if (b[0] === 0xD0 && b[1] === 0xCF) throw new Error('옛 엑셀 형식(.xls)은 읽을 수 없어요. 엑셀에서 열어 [다른 이름으로 저장 → Excel 통합 문서(*.xlsx)]로 저장한 뒤 올려 주세요.');
+    const files = zipIndex(buf);
+    const get = async name => { const f = files[name]; if (!f) return null; const raw = b.subarray(f.start, f.start + f.csize); return new TextDecoder('utf-8').decode(f.method === 0 ? raw : await inflate(raw)); };
+    const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+    const ss = []; const sx = await get('xl/sharedStrings.xml');
+    if (sx) [...xml(sx).getElementsByTagName('si')].forEach(si => ss.push(runsOfSi(si)));
+    let redXf = []; const sty = await get('xl/styles.xml');
+    if (sty) { const d = xml(sty), fe = d.getElementsByTagName('fonts')[0], xe2 = d.getElementsByTagName('cellXfs')[0];
+      const fonts = fe ? [...fe.getElementsByTagName('font')].map(f => !!isRed(f.getElementsByTagName('color')[0])) : [];
+      redXf = xe2 ? [...xe2.getElementsByTagName('xf')].map(x => !!fonts[+x.getAttribute('fontId') || 0]) : []; }
+    let first = 'xl/worksheets/sheet1.xml';
+    const wb = await get('xl/workbook.xml'), rel = await get('xl/_rels/workbook.xml.rels');
+    if (wb && rel) {
+      const s1 = xml(wb).getElementsByTagName('sheet')[0], rid = s1 && (s1.getAttribute('r:id') || s1.getAttributeNS('' + NS + 'officeDocument/2006/relationships', 'id'));
+      const r = rid && [...xml(rel).getElementsByTagName('Relationship')].find(x => x.getAttribute('Id') === rid);
+      if (r) first = 'xl/' + r.getAttribute('Target').replace(new RegExp('^/?xl/'), '').replace(new RegExp('^/'), '');
+    }
+    const sheet = await get(first) || await get(Object.keys(files).find(n => /^xl\/worksheets\/[^\/]+\.xml$/.test(n)) || '');
+    if (!sheet) throw new Error('엑셀 파일에서 표를 찾지 못했어요.');
+    const rows = [];
+    [...xml(sheet).getElementsByTagName('row')].forEach(re => {
+      const ri = (+re.getAttribute('r') || rows.length + 1) - 1, arr = [];
+      [...re.getElementsByTagName('c')].forEach(c => {
+        let ci = colIdx(c.getAttribute('r')); if (ci < 0) ci = arr.length;
+        const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], red = !!redXf[+c.getAttribute('s') || 0];
+        arr[ci] = t === 's' && v ? cellText(ss[+v.textContent] || [], red) : t === 'inlineStr' ? cellText(runsOfSi(c.getElementsByTagName('is')[0]), red)
+                : v ? cellText([{ t: v.textContent, red: null }], red) : '';
+      });
+      for (let q = 0; q < arr.length; q++) if (arr[q] == null) arr[q] = '';
+      rows[ri] = arr;
+    });
+    for (let q = 0; q < rows.length; q++) if (!rows[q]) rows[q] = [];
+    return rows;
+  }
+  return { book, read };
+})();
+
+/* ---------- 내려받기: 지금 보고 있는 주/달을 학교 양식으로 ---------- */
+const lineOf = x => (x.time ? x.time + ' ' : '') + x.text;
+const runsOf = list => list.map(x => ({ t: lineOf(x), red: x.important === '1' }));
+const estH = (cells, widths) => {            // 줄 수로 행 높이 어림 (엑셀이 자동으로 맞추지 않을 때 대비)
+  let n = 1;
+  cells.forEach((cell, i) => { if (!cell || !widths[i]) return;
+    const lines = (Array.isArray(cell.v) ? cell.v.map(x => x.t) : String(cell.v ?? '').split('\n'));
+    const per = Math.max(4, widths[i] * 0.9);
+    n = Math.max(n, lines.reduce((s, l) => s + Math.max(1, Math.ceil([...l].reduce((w, ch) => w + (ch.charCodeAt(0) > 255 ? 2 : 1), 0) / per)), 0));
+  });
+  return Math.min(409, Math.max(22, n * 14 + 6));
+};
+function saveBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function exportWeek(){
+  const days = [0,1,2,3,4].map(i => addDays(S.cur, i)), dk = days.map(ymd), mon = dk[0], m = S.cur;
+  const title = `${m.getFullYear()}. 주간업무추진계획(${m.getMonth()+1}-${Math.ceil(m.getDate()/7)}주)`;
+  const W = [12, 30, 30, 30, 30, 30, 26];
+  const head = [{ v: '요일\n부서', s: 2 }].concat(days.map((d, i) => { const l = dayLabel(dk[i]); const red = l && l.important === '1';
+    return { v: `${DOW[d.getDay()]}\n${d.getMonth()+1}월 ${d.getDate()}일` + (l ? '\n' + l.text : ''), s: red ? 5 : 2 }; }), [{ v: '비고', s: 2 }]);
+  const rows = [[{ v: title, s: 1 }], head], heights = [30, 46];
+  const mg = [];
+  CONFIG.DEPTS.forEach(dp => {
+    if (PAIR && dp.name === PAIR[1]) return;
+    let r;
+    if (PAIR && dp.name === PAIR[0]) {          // 학교 양식: 교감(월~화 병합) | 교장 | 교장 내용(목~금 병합)
+      const n = rows.length + 1;
+      r = [{ v: dp.name, s: 6 }, { v: runsOf(wkList(PAIR[0], dk, dk[0])), s: 3 }, { s: 3 }, { v: PAIR[1], s: 6 }, { v: runsOf(wkList(PAIR[1], dk, dk[3])), s: 3 }, { s: 3 }, { v: runsOf(pick('note', dp.name, mon)), s: 3 }];
+      mg.push(`B${n}:C${n}`, `E${n}:F${n}`);
+    } else r = [{ v: dp.name, s: dp.admin ? 6 : 4 }].concat(dk.map(k => ({ v: runsOf(pick('item', dp.name, k)), s: 3 })), [{ v: runsOf(pick('note', dp.name, mon)), s: 3 }]);
+    rows.push(r); heights.push(estH(r, W));
+  });
+  const nr = [{ v: '공지사항', s: 7 }, { v: runsOf(pick('notice', null, mon)), s: 3 }, { s: 3 }, { s: 3 }, { s: 3 }, { s: 3 }, { s: 3 }];
+  rows.push(nr); heights.push(estH([null, { v: nr[1].v }], [0, 150]));
+  const last = rows.length;
+  saveBlob(XL.book([{ name: '주간업무', rows, cols: W, heights, merges: ['A1:G1', ...mg, `B${last}:G${last}`], fitHeight: true }]),
+           `주간업무추진계획_${mon}.xlsx`);
+}
+function exportMonth(){
+  const { f, l } = monthRange(), W = [5, 5].concat(CONFIG.DEPTS.map(() => 16));
+  const title = `${f.getFullYear()}. ${f.getMonth()+1}월 월중행사계획`;
+  const rows = [[{ v: title, s: 1 }], [{ v: '일', s: 10 }, { v: '요일', s: 10 }].concat(CONFIG.DEPTS.map(d => ({ v: d.name, s: 10 })))], heights = [30, 30];
+  for (let d = new Date(f); d <= l; d = addDays(d, 1)) {
+    const k = ymd(d), lb = dayLabel(k), red = d.getDay() === 0 || (lb && lb.important === '1');
+    const r = [{ v: String(d.getDate()), s: red ? 9 : 8 }, { v: DOW[d.getDay()], s: red ? 9 : 8 }].concat(CONFIG.DEPTS.map((dp, i) => {
+      const runs = runsOf(pick('item', dp.name, k));
+      if (i === 0 && lb) runs.unshift({ t: '[' + lb.text + ']', red: lb.important === '1' });
+      return { v: runs, s: 3 };
+    }));
+    rows.push(r); heights.push(estH(r, W));
+  }
+  saveBlob(XL.book([{ name: `${f.getMonth()+1}월`, rows, cols: W, heights, merges: [`A1:${String.fromCharCode(65 + Math.min(25, W.length - 1))}1`], freeze: 2 }]),
+           `월중행사계획_${f.getFullYear()}-${pad(f.getMonth()+1)}.xlsx`);
+}
+
+/* ---------- 올리기: 학교 주간/월간 엑셀을 읽어 한 번에 등록 ---------- */
+const norm = s => String(s || '').replace(new RegExp('[\\s' + RED + ']+', 'g'), '').replace(/\(.*?\)/g, '');
+function deptFrom(label){
+  const n = norm(label); if (!n) return null;
+  const hit = CONFIG.DEPTS.find(d => norm(d.name) === n) || CONFIG.DEPTS.find(d => n.startsWith(norm(d.name)) || norm(d.name).startsWith(n))
+    || (n.includes('학년') ? CONFIG.DEPTS.find(d => norm(d.name).includes('학년')) : null);
+  return hit ? hit.name : null;
+}
+const SKIP = s => /^(없음|-|ㅡ|—|해당\s*없음)$/.test(s) || (/없음$/.test(s) && s.length <= 10);   // "없음", "2학년부 없음" 등은 건너뜀
+function linesToItems(text, base){
+  return String(text || '').replace(/\r/g, '').split('\n').map(s => s.trim()).filter(s => s.split(RED).join('').trim()).map(s => {
+    const imp = s.charAt(0) === RED; s = s.split(RED).join('').trim();
+    if (SKIP(s)) return null;
+    const m = /^(\d{1,2}:\d{2}\s*~?\s*(?:\d{1,2}:\d{2})?)\s+(.+)$/.exec(s);
+    return { ...base, time: m ? m[1].replace(/\s+/g, '') : '', text: (m ? m[2] : s).slice(0, 500), important: imp ? '1' : '' };
+  }).filter(Boolean);
+}
+function parseImport(rows){
+  const txt = rows.slice(0, 3).flat().join(' ');                   // 제목 줄에서 연도 찾기
+  const yM = /(\d{4})\s*\.?\s*(?:년)?/.exec(txt), year0 = yM ? +yM[1] : new Date().getFullYear();
+  const fix = (mm, dd, refMonth) => { let y = year0; if (refMonth && refMonth >= 11 && mm <= 2) y++; return ymd(new Date(y, mm - 1, dd)); };
+  const unknown = new Set();
+  /* 주간: 날짜(11월 16일)가 3칸 이상 있는 줄 */
+  let hr = -1, dateCol = {};
+  rows.forEach((r, i) => { if (hr >= 0) return;
+    const found = {}; r.forEach((c, j) => { const m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(c || ''); if (m) found[j] = [+m[1], +m[2]]; });
+    if (Object.keys(found).length >= 3) { hr = i; dateCol = found; } });
+  if (hr >= 0) {
+    const firstM = Object.values(dateCol)[0][0], out = [];
+    const cols = Object.keys(dateCol).map(Number), dates = {}; cols.forEach(j => dates[j] = fix(dateCol[j][0], dateCol[j][1], firstM));
+    const monK = ymd(mondayOf(parse(dates[cols[0]])));
+    let noteCol = -1; for (let i = Math.max(0, hr - 2); i <= hr; i++) (rows[i] || []).forEach((c, j) => { if (norm(c) === '비고') noteCol = j; });
+    cols.forEach(j => { const parts = String(rows[hr][j] || '').split(RED).join('').split('\n').map(s => s.trim()).filter(Boolean);       // 이 프로그램이 만든 파일: 3번째 줄 = 날짜 표시
+      const extra = parts.filter(p => !/^[월화수목금토일]$/.test(p) && !/(\d{1,2})\s*월\s*(\d{1,2})\s*일/.test(p));
+      if (extra.length) out.push({ type: 'day', dept: '', date: dates[j], text: extra.join(' '), time: '', important: '1' }); });
+    for (let i = hr + 1; i < rows.length; i++) {
+      const r = rows[i] || [], labelCol = r.findIndex(c => String(c || '').trim()); if (labelCol < 0) continue;
+      if (labelCol >= Math.min(...cols)) continue;
+      const label = String(r[labelCol]).split(RED).join('');
+      if (/공지/.test(norm(label))) { const t = r.slice(labelCol + 1).filter(Boolean).join('\n'); out.push(...linesToItems(t, { type: 'notice', dept: '', date: monK })); continue; }
+      const dept = deptFrom(label);
+      const hasAny = cols.some(j => String(r[j] || '').trim()) || (noteCol >= 0 && String(r[noteCol] || '').trim());
+      if (!dept) { if (hasAny) unknown.add(String(label).trim()); continue; }
+      /* 한 줄에 부서가 둘 있는 양식(예: 교감 | 내용 | 교장 | 내용): 날짜 칸에 부서 이름만 있으면 그 오른쪽부터는 그 부서 내용 */
+      let cur = dept;
+      cols.forEach(j => { const c = String(r[j] || '').split(RED).join('').trim();
+        const sw = c && !c.includes('\n') ? CONFIG.DEPTS.find(d => norm(d.name) === norm(c)) : null;
+        if (sw) { cur = sw.name; return; }
+        out.push(...linesToItems(r[j], { type: 'item', dept: cur, date: dates[j] })); });
+      if (noteCol >= 0) out.push(...linesToItems(r[noteCol], { type: 'note', dept, date: monK }));
+    }
+    const dl = cols.map(j => dates[j]).sort();
+    return { kind: 'week', from: monK, to: ymd(addDays(parse(monK), 6)), items: out, unknown: [...unknown], range: [dl[0], dl[dl.length - 1]] };
+  }
+  /* 월간: 부서 이름이 3칸 이상 있는 머리줄 + 첫 칸이 날짜(1~31)인 줄 */
+  let mh = -1, deptCol = {};
+  rows.forEach((r, i) => { if (mh >= 0) return; const f = {}; r.forEach((c, j) => { const d = deptFrom(c); if (d && norm(c).length >= 2) f[j] = d; });
+    if (Object.keys(f).length >= 3) { mh = i; deptCol = f; } });
+  if (mh >= 0) {
+    const mM = /(\d{1,2})\s*월/.exec(rows.slice(0, mh + 1).flat().join(' ')); if (!mM) throw new Error('몇 월 계획인지 찾지 못했어요. 제목에 "11월"처럼 월이 있어야 해요.');
+    const mon = +mM[1], out = [], dcol = Math.min(...Object.keys(deptCol).map(Number));
+    (rows[mh] || []).forEach((c, j) => { if (j >= dcol && String(c || '').trim() && !deptCol[j]) unknown.add(String(c).trim()); });
+    for (let i = mh + 1; i < rows.length; i++) {
+      const r = rows[i] || [], d0 = String(r[0] || '').split(RED).join('').trim(), dn = +d0;
+      if (!(dn >= 1 && dn <= 31) || !/^\d{1,2}$/.test(d0)) continue;
+      const k = fix(mon, dn);
+      Object.keys(deptCol).forEach(j => {
+        let t = String(r[j] || '');
+        const lab = new RegExp('^\\s*' + RED + '?\\[(.+?)\\]\\s*(\\n|$)').exec(t);                    // 이 프로그램이 만든 파일: [날짜 표시]
+        if (lab) { out.push({ type: 'day', dept: '', date: k, text: lab[1], time: '', important: '1' }); t = t.slice(lab[0].length); }
+        out.push(...linesToItems(t, { type: 'item', dept: deptCol[j], date: k }));
+      });
+    }
+    const last = new Date(year0, mon, 0).getDate();
+    return { kind: 'month', from: fix(mon, 1), to: fix(mon, last), items: out, unknown: [...unknown], month: mon, year: year0 };
+  }
+  throw new Error('주간(부서 × 요일, 날짜가 "11월 16일"처럼 적힌 표) 또는 월간(날짜 × 부서) 양식을 찾지 못했어요.');
+}
+async function importFile(file){
+  let res;
+  try { res = parseImport(await XL.read(file)); }
+  catch (e) { return showModal(`<h3>엑셀 올리기<button class="x" data-close>×</button></h3><p class="err" style="min-height:0">${esc(e.message)}</p><div class="foot"><button class="btn" data-close>닫기</button></div>`); }
+  const cnt = t => res.items.filter(x => x.type === t).length;
+  const by = {}; res.items.filter(x => x.type === 'item').forEach(x => by[x.dept] = (by[x.dept] || 0) + 1);
+  const range = res.kind === 'week' ? `주간 · ${fmtDay(res.range[0])} ~ ${fmtDay(res.range[1])}` : `월간 · ${res.year}년 ${res.month}월`;
+  let h = `<h3>📥 엑셀에서 가져오기<button class="x" data-close>×</button></h3>`
+    + `<p style="font-weight:700;margin-bottom:6px">${esc(range)}</p>`
+    + `<p class="hint" style="margin:0 0 8px">업무 ${cnt('item')}건` + (cnt('note') ? ` · 비고 ${cnt('note')}건` : '') + (cnt('notice') ? ` · 공지 ${cnt('notice')}건` : '') + (cnt('day') ? ` · 날짜 표시 ${cnt('day')}건` : '') + `</p>`
+    + `<div class="dlist" style="margin-bottom:10px">${CONFIG.DEPTS.filter(d => by[d.name]).map(d => `<div class="dl" style="grid-template-columns:110px 1fr"><div class="n" style="--c:${d.color}">${esc(d.name)}</div><div class="v" style="cursor:default">${by[d.name]}건</div></div>`).join('')}</div>`
+    + (res.unknown.length ? `<p class="hint" style="color:#c0601a">⚠ 부서 목록에 없는 줄은 건너뜁니다: ${esc(res.unknown.join(', '))}</p>` : '')
+    + `<label class="chk"><input type="radio" name="imode" value="replace" checked> 이 기간의 기존 내용을 지우고 엑셀 내용으로 바꾸기</label>`
+    + `<label class="chk"><input type="radio" name="imode" value="add"> 기존 내용은 두고 추가하기 (똑같은 내용은 건너뜀)</label>`
+    + `<p class="hint">🔒 학생 이름 등 개인정보가 들어 있지 않은지 확인해 주세요.</p>`
+    + `<div class="err" id="f_err"></div><div class="foot"><button class="btn" data-close>취소</button><button class="btn pri" id="i_go">등록하기</button></div>`;
+  if (!res.items.length) h = `<h3>📥 엑셀에서 가져오기<button class="x" data-close>×</button></h3><p>${esc(range)} 양식은 찾았지만 등록할 내용이 없어요.</p><div class="foot"><button class="btn" data-close>닫기</button></div>`;
+  showModal(h);
+  if (!res.items.length) return;
+  $('#i_go').onclick = async () => {
+    const mode = document.querySelector('input[name=imode]:checked').value, btn = $('#i_go');
+    btn.disabled = true; btn.textContent = '등록 중…';
+    try {
+      const author = store.get('author') || '';
+      let items = res.items.map(x => ({ ...x, author }));
+      if (mode === 'replace') {
+        const types = res.kind === 'week' ? ['item', 'note', 'notice', 'day'] : ['item', 'day'];
+        await api('replaceRange', res.from, res.to, types, items);
+      } else {
+        const have = await api('getRange', res.from, res.to);
+        const key = x => [x.type, x.date, x.dept, (x.time || ''), x.text].join('|');
+        const seen = new Set(have.map(key));
+        items = items.filter(x => !seen.has(key(x)));
+        if (items.length) await api('saveItems', items);
+      }
+      closeModal();
+      S.mode = res.kind; S.cur = res.kind === 'week' ? parse(res.from) : new Date(+res.from.slice(0, 4), +res.from.slice(5, 7) - 1, 1);
+      S.tab = null; await load();
+      toast2(`${items.length}건을 등록했어요.`);
+    } catch (e) { $('#f_err').textContent = '등록하지 못했어요: ' + msg(e); btn.disabled = false; btn.textContent = '등록하기'; }
+  };
+}
+function toast2(t){ const d = document.createElement('div'); d.className = 'toast'; d.style.background = '#1f9d5f'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+
+/* ---------- 미리보기(데모) : 구글 시트 없이 열었을 때만 사용 ---------- */
+const Demo = {
+  items: (() => {
+    const m = mondayOf(new Date()), D = i => ymd(addDays(m, i)); let n = 0;
+    const I = (type, date, dept, text, o = {}) => ({ id:'d' + String(n++).padStart(4, '0'), type, date, dept, text, time:o.time || '',
+      important:o.imp ? '1' : '', author:o.a || '', updatedAt:o.fresh ? new Date().toISOString() : '2026-01-01T00:00:00Z' });
+    return [
+      I('item',D(0),'교무운영부','재량휴업일 41조 연수 상신 안내'),
+      I('item',D(2),'교무운영부','일과운영시간 조정 운영',{imp:1}),
+      I('item',D(2),'교무운영부','교육활동보호교육(6교시)'),
+      I('item',D(2),'교무운영부','유예학생 가정방문',{time:'15:30~'}),
+      I('item',D(2),'교무운영부','부장교사 협의회',{time:'17:00~'}),
+      I('day', D(3),'','재량휴업일',{imp:1}),
+      I('item',D(4),'교무운영부','부장모임(1교시)'),
+      I('item',D(4),'교무운영부','2027. 학사일정 협의'),
+      I('item',D(0),'인성안전부','지각학생 학년별 특별 지도 중'),
+      I('item',D(0),'인성안전부','학폭예방 승진가산점 신청 희망교원 실적 자료 제출 마감'),
+      I('item',D(2),'인성안전부','학폭예방 승진가산점 선정위 개최 예정'),
+      I('note',D(0),'인성안전부','운동장 체육활동 후 복도·계단에서 신발 모래 털기 금지 (운동장에서 털고 입장)'),
+      I('item',D(0),'학력향상부','2학기 2차 시험(1,2학년) 교과 점검(도서관)',{time:'15:30~'}),
+      I('item',D(0),'학력향상부','(3학년) 2학기말 성적 통지표 발송'),
+      I('item',D(1),'학력향상부','2학기 2차 시험(1,2학년) 원안 및 문항정보표 제출',{fresh:1}),
+      I('item',D(0),'학년부','3학년 내신성적 비교과 마감'),
+      I('item',D(2),'학년부','3학년 내신성적 교과 마감',{imp:1}),
+      I('item',D(0),'행정실','12월·2월 급식용 입찰공고'),
+      I('item',D(1),'교감','휴직자 복무점검',{time:'10:00'}),
+      I('notice',D(0),'','2027학년도 업무분장 희망서는 다음 주 월요일까지 교무실로 제출',{fresh:1}),
+      I('item',D(-7),'교육과정부','2027 교육과정 편성 설문'),
+      I('item',D(-5),'진로교육부','3학년 고입 원서 접수 안내'),
+      I('item',D(8),'문화환경부','교실 환경 점검'),
+      I('item',D(9),'교육정보부','스마트기기 회수 점검'),
+      I('item',D(10),'연구장학부','수업나눔 협의회',{time:'16:00~'})
+    ];
+  })(),
+  wait: () => new Promise(r => setTimeout(r, 120)),
+  auth(pw){ if (pw !== '1234') throw new Error('AUTH'); },
+  async login(pw){ await this.wait(); this.auth(pw); return { school: CONFIG.SCHOOL + ' (미리보기)' }; },
+  async getRange(pw, f, t){ await this.wait(); this.auth(pw); return this.items.filter(x => x.date >= f && x.date <= t).map(x => ({ ...x })); },
+  async saveItems(pw, arr){ await this.wait(); this.auth(pw);
+    arr.forEach(it => { const o = { ...it, updatedAt: new Date().toISOString() };
+      if (!o.id) o.id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const i = this.items.findIndex(x => x.id === o.id); if (i >= 0) this.items[i] = o; else this.items.push(o); });
+    return true; },
+  async deleteItem(pw, id){ await this.wait(); this.auth(pw); this.items = this.items.filter(x => x.id !== id); return true; },
+  async replaceRange(pw, from, to, types, arr){ await this.wait(); this.auth(pw);
+    this.items = this.items.filter(x => !(types.includes(x.type) && x.date >= from && x.date <= to));
+    return this.saveItems(pw, arr); }
+};
+
+/* ---------- 시작 ---------- */
+if (!IS_GAS) { $('#demoNote').classList.remove('hide'); $('#lschool').textContent = CONFIG.SCHOOL; }
+else google.script.run.withSuccessHandler(n => { if (n) { $('#lschool').textContent = n; document.title = n + ' 주간·월간 업무'; } }).schoolName();   // 학교 이름은 Code.gs에서만 고치면 됩니다
+const savedPw = store.get('pw');
+if (savedPw) { $('#lrem').checked = true; tryLogin(savedPw, true, true); }
+$('#lpw').focus();
+
+/* ---------- 쌤 노트 왼쪽 검색창과 연결 (쌤 노트 v2.7) ----------
+   쌤 노트(ssam-tools.github.io) 학교 업무판 화면 안에 이 업무판을 띄웠을 때, 왼쪽 검색창에 적은 글자가 든 업무를 칠하고
+   몇 곳인지·어디인지 쌤 노트 화면에만 알려 줍니다(다른 사이트에는 보내지 않음). Enter·▲▼로 다음·이전 업무로 이동. */
+(function () {
+  const HOST = 'https://ssam-tools.github.io';
+  if (window.top === window) return;
+  let Q = '', L = [], I = -1, linked = false, mt = 0;
+  const up = o => { try { window.top.postMessage(o, HOST); } catch (e) {} };
+  function where(e) {
+    const c = e.closest('[data-key]'), k = c ? c.dataset.key.split('|') : [], dt = k[2] || '';
+    const dp = k[1] || String(e.getAttribute('title') || '').split(' · ')[0];
+    return (dp ? dp + ' · ' : '') + (/^\d{4}-\d{2}-\d{2}$/.test(dt) ? fmtDay(dt) : '');
+  }
+  function mark() {
+    document.querySelectorAll('.ttq,.ttqc').forEach(e => e.classList.remove('ttq', 'ttqc'));
+    const v = document.getElementById('view'); if (v) v.classList.toggle('ttfind', !!Q);
+    L = []; if (!Q) return;
+    document.querySelectorAll('#view [data-edit]').forEach(e => { if (e.textContent.replace(/\s+/g, '').toLowerCase().includes(Q)) { e.classList.add('ttq'); L.push(e); } });
+  }
+  function reply() { up({ tt: 'ttfound', n: L.length, i: I + 1, rows: L.slice(0, 40).map(e => ({ t: e.textContent.trim().slice(0, 80), d: where(e) })) }); }
+  function goTo(k) {
+    if (!L.length) { reply(); return; }
+    I = (k + L.length) % L.length; L.forEach(e => e.classList.remove('ttqc'));
+    const e = L[I]; e.classList.add('ttqc'); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); reply();
+  }
+  window.addEventListener('message', ev => {
+    if (ev.origin !== HOST || !ev.data || typeof ev.data !== 'object') return;
+    const d = ev.data; linked = true;
+    if (d.tt === 'ttfind') { Q = String(d.q || '').replace(/\s+/g, '').toLowerCase(); I = -1; mark(); if (L.length) goTo(0); else reply(); }
+    else if (d.tt === 'ttstep') goTo(I + (d.d < 0 ? -1 : 1));
+    else if (d.tt === 'ttgo') goTo(+d.k || 0);
+  });
+  document.addEventListener('keydown', e => {           // 쌤 노트 안에서는 Ctrl+F → 왼쪽 검색창
+    if (!linked || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || !(e.key === 'f' || e.key === 'F')) return;
+    e.preventDefault(); up({ tt: 'ttctrlf' });
+  }, true);
+  new MutationObserver(() => {                          // 화면을 다시 그리면(새로고침·주 넘김) 다시 칠함
+    if (!Q) return; clearTimeout(mt);
+    mt = setTimeout(() => { const keep = I; mark(); I = Math.min(keep, L.length - 1); if (I >= 0) L[I].classList.add('ttqc'); reply(); }, 150);
+  }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+  up({ tt: 'ttboard-ready' });
+})();
+
+/* ---------- 쌤 노트 숨은 정보 ⑧: 주간 날짜 칸에 마우스를 올리면 그날 출장·연수·부재 ---------- */
+(function () {
+  const RE = /출장|연수|부재|공가|병가|연가|조퇴|외출|협의회 참석/;
+  function trips() {
+    document.querySelectorAll('#view .hc.day[data-day]').forEach(h => {
+      const k = h.dataset.day, L = S.items.filter(x => x.type === 'item' && x.date === k && RE.test(x.text || ''));
+      h.title = L.length ? '🚗 출장·연수·부재 (' + L.length + ')\n' + L.map(x => '· ' + (x.dept ? x.dept + ' ' : '') + (x.time ? x.time + ' ' : '') + x.text).join('\n') + '\n(눌러서 날짜 표시)' : '눌러서 휴업일 등 날짜 표시';
+    });
+  }
+  let tt = 0;
+  new MutationObserver(() => { clearTimeout(tt); tt = setTimeout(trips, 120); }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>
