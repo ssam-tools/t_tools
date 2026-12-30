@@ -51,6 +51,7 @@
   if(!url || !id){ msg("🤔", "설문 주소가 이상해요", "QR을 다시 찍거나 선생님께 알려 주세요."); return; }
   if(P.get("v") === "1"){ voteMode(); return; }
   if(P.get("v") === "2"){ assignMode(); return; }
+  if(P.get("v") === "3"){ bookMode(); return; }
   try{ if(localStorage.getItem(DONE)){ msg("✅", "이미 답했어요", "고마워요! 이 기기에서는 한 번만 답할 수 있어요."); return; } }catch(e){}
   post({action: "pollget", id: id}).then(function(r){
     D = r; document.title = r.title + " · 설문";
@@ -169,6 +170,55 @@
       }).catch(function(e){ er.textContent = e.message; });
     }
     bt.onclick = show; if(no) show();
+  }
+  /* 상담 신청 (v2.236, PLAN_상담예약) — 내 번호 → 시간 → 이야기 종류(칩) → 신청. 이름·상담 내용은 보내지 않아요. 바꾸기·취소는 처음 신청한 이 기기에서만 */
+  function BKT(){ return {"학습": "공부·성적", "생활": "학교생활", "진로": "진로·진학", "교우": "친구 관계", "기타": "그냥 이야기하고 싶어요"}; }   /* 변수가 아니라 함수: v=3 은 아래 var 줄이 실행되기 전에 불려요 */
+  function BKS(){ return {wait: "선생님이 확인하는 중이에요", ok: "확정됐어요", no: "선생님이 이 시간은 어렵대요. 다른 시간으로 다시 신청해 주세요"}; }
+  function bdev(){ var d = ""; try{ d = localStorage.getItem("ttb_dev") || ""; }catch(e){} if(!/^[a-z0-9]{12,40}$/.test(d)){ d = ""; for(var i = 0; i < 24; i++) d += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); try{ localStorage.setItem("ttb_dev", d); }catch(e){} } return d; }
+  function bpost(op, o){ o = o || {}; o.action = "book"; o.op = op; o.id = id; o.dev = bdev(); return post(o); }
+  function bday(s){ var d = new Date(s.slice(0, 10) + "T12:00:00"); return (+s.slice(5, 7)) + "/" + (+s.slice(8, 10)) + "(" + "일월화수목금토".charAt(d.getDay()) + ")"; }
+  function bwhen(s){ return bday(s) + " " + s.slice(11, 16); }
+  function bookMode(){
+    bpost("get").then(function(r){
+      document.title = r.title + " · 상담 신청"; var me = 0; try{ me = +localStorage.getItem("ttb_" + id) || 0; }catch(e){}
+      if(r.closed){ msg("", "신청이 끝났어요", "선생님께 물어보세요."); return; }
+      if(me) bStatus(r, me); else bForm(r, 0, null);
+    }).catch(function(e){ msg("", "상담 신청을 열 수 없어요", /찾지 못/.test(e.message) ? "지워졌거나 주소가 달라요." : "인터넷 연결을 확인하고 다시 시도해 주세요."); });
+  }
+  function bHelp(){ var p = el("div", "priv", "이야기 내용은 여기에 적지 않아요. 만나서 말해요. 나와 선생님만 알고, 신청 기록은 상담한 다음 날 지워져요."); var q = el("div", "priv", "지금 너무 힘들면 기다리지 말고 선생님께 바로 말해요 · 청소년상담전화 1388"); q.style.fontWeight = "700"; var f = document.createDocumentFragment(); f.appendChild(p); f.appendChild(q); return f; }
+  function bForm(r, me, old){
+    w.textContent = ""; w.appendChild(el("h1", "", r.title)); w.appendChild(el("div", "sub", "선생님과 이야기할 시간을 골라요 · 이름은 보내지 않아요"));
+    var sel = {t: me, s: old ? old.s : "", tp: old ? old.tp.slice() : [], day: old ? old.s.slice(0, 10) : ""}, er = el("div", "err");
+    var days = []; r.slots.forEach(function(x){ if(days.indexOf(x.s.slice(0, 10)) < 0) days.push(x.s.slice(0, 10)); }); if(!sel.day) sel.day = days[0];
+    var b1 = el("div", "q"); b1.appendChild(el("b", "", "1. 내 번호")); var g1 = el("div", "o vgrid"); b1.appendChild(g1);
+    var b2 = el("div", "q"); b2.appendChild(el("b", "", "2. 시간")); var dr = el("div", "o"), g2 = el("div", "o"); g2.style.marginTop = "8px"; b2.appendChild(dr); b2.appendChild(g2);
+    var b3 = el("div", "q"); b3.appendChild(el("b", "", "3. 어떤 이야기? (고르지 않아도 돼요)")); var g3 = el("div", "o"); b3.appendChild(g3);
+    function paint(){
+      g1.textContent = ""; for(var i = 1; i <= r.N; i++){ (function(n){ var b = el("button", "", String(n)); b.type = "button"; b.setAttribute("aria-pressed", sel.t === n ? "true" : "false"); if(me && n !== me) b.disabled = true; b.onclick = function(){ sel.t = n; paint(); }; g1.appendChild(b); })(i); }
+      dr.textContent = ""; days.forEach(function(d){ var b = el("button", "", bday(d)); b.type = "button"; b.setAttribute("aria-pressed", sel.day === d ? "true" : "false"); b.onclick = function(){ sel.day = d; paint(); }; dr.appendChild(b); });
+      g2.textContent = ""; r.slots.filter(function(x){ return x.s.slice(0, 10) === sel.day; }).forEach(function(x){ var mineSlot = old && old.s === x.s, dis = (x.full || x.off) && !mineSlot; var b = el("button", "", x.s.slice(11, 16) + (x.full && !mineSlot ? " (찼어요)" : x.off && !mineSlot ? " (마감)" : "")); b.type = "button"; b.disabled = dis; b.setAttribute("aria-pressed", sel.s === x.s ? "true" : "false"); b.onclick = function(){ sel.s = x.s; paint(); }; g2.appendChild(b); });
+    }
+    r.topics.forEach(function(t){ var b = el("button", "", BKT()[t] || t); b.type = "button"; b.setAttribute("aria-pressed", sel.tp.indexOf(t) >= 0 ? "true" : "false"); b.onclick = function(){ var k = sel.tp.indexOf(t); if(k >= 0) sel.tp.splice(k, 1); else sel.tp.push(t); b.setAttribute("aria-pressed", k < 0 ? "true" : "false"); }; g3.appendChild(b); });
+    w.appendChild(b1); w.appendChild(b2); if(r.topics.length) w.appendChild(b3); paint();
+    var ln = null; if(r.line){ var b4 = el("div", "q"); b4.appendChild(el("b", "", "선생님께 한 줄 (선택)")); ln = el("input"); ln.maxLength = 20; ln.setAttribute("aria-label", "선생님께 한 줄"); ln.placeholder = "20자까지 · 전화번호는 적지 마세요"; ln.style.cssText = "font:inherit;width:100%;border:2px solid #cfd8e3;border-radius:12px;padding:10px"; if(old && old.line) ln.value = old.line; b4.appendChild(ln); w.appendChild(b4); }
+    var go = el("button", "go", old ? "바꾸기" : "신청하기"); go.type = "button"; w.appendChild(er); w.appendChild(go); w.appendChild(bHelp());
+    go.onclick = function(){
+      if(!sel.t){ er.textContent = "내 번호를 눌러 주세요."; return; } if(!sel.s){ er.textContent = "시간을 골라 주세요."; return; }
+      go.disabled = true; go.textContent = "보내는 중…"; er.textContent = "";
+      bpost("put", {t: sel.t, s: sel.s, tp: sel.tp, line: ln ? ln.value : ""}).then(function(){ try{ localStorage.setItem("ttb_" + id, String(sel.t)); }catch(e){} return bpost("get").then(function(r2){ bStatus(r2, sel.t); }); })
+        .catch(function(e){ go.disabled = false; go.textContent = old ? "바꾸기" : "신청하기"; er.textContent = e.message || "보내지 못했어요. 다시 눌러 주세요."; });
+    };
+  }
+  function bStatus(r, me){
+    bpost("mine", {t: me}).then(function(x){
+      w.textContent = ""; w.appendChild(el("h1", "", me + "번 상담 신청")); var box = el("div", "q");
+      if(!x.has){ try{ localStorage.removeItem("ttb_" + id); }catch(e){} bForm(r, 0, null); return; }
+      if(!x.mine){ box.appendChild(el("b", "", "이 번호는 이미 신청했어요")); box.appendChild(el("div", "sub", "처음 신청한 기기에서 확인하거나, 선생님께 말씀드려요.")); w.appendChild(box); var o2 = el("button", "vback", "내 번호가 아니에요 · 번호 다시 고르기"); o2.type = "button"; o2.onclick = function(){ try{ localStorage.removeItem("ttb_" + id); }catch(e){} bForm(r, 0, null); }; w.appendChild(o2); return; }
+      box.appendChild(el("b", "", bwhen(x.s))); box.appendChild(el("div", "sub", BKS()[x.st] || "")); if(x.tp && x.tp.length) box.appendChild(el("div", "sub", "이야기: " + x.tp.map(function(t){ return BKT()[t] || t; }).join(" · "))); w.appendChild(box);
+      var ch = el("button", "go", x.st === "no" ? "다른 시간 고르기" : "시간 바꾸기"); ch.type = "button"; ch.onclick = function(){ bForm(r, me, x); }; w.appendChild(ch);
+      var cn = el("button", "vback", "신청 취소하기"); cn.type = "button"; cn.onclick = function(){ if(cn.dataset.sure !== "1"){ cn.dataset.sure = "1"; cn.textContent = "정말 취소할까요? 한 번 더 누르면 취소돼요"; return; } bpost("cancel", {t: me}).then(function(){ try{ localStorage.removeItem("ttb_" + id); }catch(e){} bpost("get").then(function(r2){ bForm(r2, 0, null); }); }).catch(function(e){ cn.textContent = e.message; }); }; w.appendChild(cn);
+      var rf = el("button", "vback", "새로 고침"); rf.type = "button"; rf.onclick = function(){ bpost("get").then(function(r2){ bStatus(r2, me); }); }; w.appendChild(rf); w.appendChild(bHelp());
+    }).catch(function(e){ msg("", "불러오지 못했어요", e.message); });
   }
   function draw(){
     w.textContent = ""; w.appendChild(el("h1", "", D.title)); w.appendChild(el("div", "sub", "이름은 묻지 않아요 · 모든 문항에 답해 주세요"));
