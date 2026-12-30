@@ -90,7 +90,7 @@ var TT_TOOLS = [
   {id:"remote", icon:"📱", cat:"teach", menu:"class", group:"teach", noRail:true, short:"리모컨", name:"수업 리모컨", desc:"휴대폰으로 교실 화면의 교과서를 넘기고 확대·단계·타이머·번호 뽑기·목표 띄우기 (보관함 연결 필요).", href:"apps/remote/", ready:true},
   {id:"journal",icon:"📒", cat:"teach", menu:"class", group:"teach", short:"수업 기록", name:"수업 기록", old:"수업 기록장", desc:"수업 진도와 학생 활동을 반별로 기록합니다.", href:"apps/journal/", ready:true, room:true},
   {id:"ci",           icon:"👩‍🏫", cat:"teach", menu:"class", group:"teach", short:"학급 정보", name:"학급 정보", desc:"수업 들어가는 반의 자리·명렬표·지금 자리에 없는 학생을 담임에게 묻지 않고 봐요 — 담임이 열어 둔 반만, 오늘 수업 끝까지(링크 없이 자동).", href:"apps/classinfo/", ready:true},
-  {id:"hw", icon:"📦", cat:"teach", menu:"class", group:"teach", short:"과제 제출", name:"과제 제출", desc:"수업 들어가는 반 학생이 과제·학습지를 냈는지 번호로 체크하고 미제출자만 모아 봅니다 (학생 제출물 확인과 같은 도구 · 이 기기에만 · 칠판에서는 번호만 · 체크는 이 기기에만 남음).", href:"apps/submit/?as=hw", ready:true, room:true},
+  {id:"hw", icon:"📦", cat:"teach", menu:"class", group:"teach", short:"제출물", name:"제출물 확인", old:"과제 제출", aka:"과제 제출·학생 제출물 확인·제출물 체크", desc:"수업 들어가는 반 학생이 과제·학습지를 냈는지 번호로 체크하고 미제출자만 모아 봅니다 (우리 반 메뉴의 제출물 확인과 같은 도구 · 이 기기에만 · 칠판에서는 번호만 · 체크는 이 기기에만 남음).", href:"apps/submit/?as=hw", ready:true, room:true},
   {id:"class", pc:true,  icon:"🧰", cat:"teach", menu:"class", group:"teach", short:"교실 도구", name:"교실 도구", old:"수업 도구", desc:"칠판(모눈·좌표평면) · 뽑기 · 타이머 · 모둠 점수 · 소음 신호등.", href:"apps/class/", ready:true, room:true},
   {id:"group", pc:true,  icon:"🧩", cat:"teach", menu:"class", group:"teach", short:"모둠 편성", name:"모둠 편성", old:"조 편성", desc:"반만 고르면 명단·오늘 결석은 저절로 · 무작위·고르게·수준별 · 역할 돌리기 · 칠판에 띄우기 · 정한 모둠은 교실 도구·교과서·수행평가·수업 기록에서 함께.", href:"apps/group/", ready:true, room:true, months:[3], season:["start"]},
   /* ── 수업 · 평가 ── */
@@ -104,7 +104,7 @@ var TT_TOOLS = [
   {id:"photo", pc:true,  icon:"📷", cat:"life", menu:"homeroom", group:"room",  short:"사진", in:"roster", name:"사진 파일명", old:"나이스 사진 이름", desc:"반 사진을 명렬표 순서대로 이름(번호)로 바꾸고 용량도 줄입니다.", href:"apps/photo/", ready:true, home:true, season:["start"]},
   {id:"tardy",  icon:"🧭", cat:"life", menu:"homeroom", group:"room",  short:"출결", name:"출결·결석계", desc:"무단지각 확인, 결석 사유와 결석신고서(한글 파일·인쇄).", href:"apps/tardy/", ready:true, home:true},
   {id:"parent", icon:"✉️", cat:"life", menu:"homeroom", group:"room",  short:"문자", name:"학부모 문자", desc:"상황별 학부모 안내 문자를 빠르게 만듭니다.", href:"apps/parent/", ready:true},
-  {id:"submit", icon:"📦", cat:"life", menu:"homeroom", group:"room",  short:"학생 제출물", name:"학생 제출물 확인", old:"제출물 체크", desc:"동의서·회신·신청서를 학생별로 체크하고 미제출자만 모아 봅니다.", href:"apps/submit/", ready:true},
+  {id:"submit", icon:"📦", cat:"life", menu:"homeroom", group:"room",  short:"제출물", name:"제출물 확인", old:"학생 제출물 확인", aka:"과제 제출·학생 제출물 확인·제출물 체크", desc:"동의서·회신·신청서를 학생별로 체크하고 미제출자만 모아 봅니다.", href:"apps/submit/", ready:true},
   {id:"council", pc:true, icon:"🎖️", cat:"life", menu:"homeroom", group:"room",  short:"졸업·진급", name:"졸업·진급 자료", old:"심의회 자료 진급·졸업 심의회", desc:"나이스 출결상황 파일로 졸업·진급 양식의 개근·정근·출석 미달을 채웁니다.", href:"apps/council/", ready:true, home:true, months:[12,1,2], season:["end"]},
   {id:"bonus", pc:true,  icon:"🏅", cat:"life", menu:"homeroom", group:"room",  short:"가산점", name:"가산점 계산", old:"가산점 자동 입력", desc:"수상경력·창체 파일을 올리면 가산점 양식을 자동으로 채웁니다.", href:"apps/bonus/", ready:true, home:true, months:[10,11], season:["end"]},
   {id:"duty", icon:"🧹", cat:"life", menu:"homeroom", group:"room",  short:"1인 1역", name:"1인 1역·당번", desc:"역할을 정하면 주마다 학생이 자동으로 돌아갑니다. 전자칠판에 띄워 씁니다.", href:"apps/duty/", ready:true, room:true, home:true, months:[3], season:["start"]},

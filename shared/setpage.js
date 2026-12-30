@@ -36,7 +36,7 @@
 
   /* ── ① 화면과 쌤비 ── */
   var CARDS = [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]];
-  function hidCards(){ try{ var a = JSON.parse(ls("sb_full_hide", "[]")); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function hidCards(){ try{ var v = ls("sb_full_hide", null); if(v == null) return TT.school.homeHide(); var a = JSON.parse(v); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   function screenCard(){
     var L = TT.look, cur = L.get(), hv = ls("sb_home_view", "brief") === "full" ? "full" : "brief", hd = hidCards();
     var joyOn = !!(TT.joy && TT.joy.on()), hidOn = !((TT.store.get("tt_ui_v1", {}) || {}).hidOff);

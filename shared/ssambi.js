@@ -396,7 +396,7 @@
     var w = t.replace(/\s*(열어\s*줘|열어|켜\s*줘|켜|보여\s*줘|보여|띄워\s*줘|띄워|가자|가\s*줘)\s*$/, "").replace(/\s/g, "");
     if(w.length < 2 || typeof TT_TOOLS === "undefined") return null;
     var hit = TT_TOOLS.filter(function(x){ return x.ready && x.href && (typeof ttToolShown !== "function" || ttToolShown(x)) &&
-      [x.name, x.short, x.old].some(function(n){ return n && n.replace(/\s/g, "") === w; }); })[0];
+      [x.name, x.short, x.old].concat((x.aka || "").split(/\s*[,·]\s*|\s{2,}/)).some(function(n){ return n && n.replace(/\s/g, "") === w; }); })[0];
     return hit ? hit.href : null;
   }
   function find(q){ close(); if(window.TT_FIND) TT_FIND.open(q || ""); else if(window.TT_SBAR && /\/apps\//.test(location.pathname) && document.getElementById("sbRq") && TT_SBAR.focusSearch(q || "")) return; else go("?sb=find" + (q ? "&q=" + encodeURIComponent(q) : "")); }   // v2.7: 도구 화면은 왼쪽 검색창에서 (보고 있는 화면 안에서 찾음)

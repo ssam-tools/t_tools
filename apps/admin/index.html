@@ -223,16 +223,46 @@
         + '<label>나이스 학교 코드<input type="text" value="' + esc((sc.neisA || "") + " " + (sc.neisS || "")) + '" disabled></label>'
         + '<label>컴시간 변동 함께 받기<select data-f="cshare" style="font:inherit;height:36px"><option value="">켜기 (선생님 기기에 저절로 반영)</option><option value="off"' + (sc.cshare === "off" ? " selected" : "") + ">끄기</option></select></label>"
         + '<p id="cshSt" style="margin:0;grid-column:1/-1;font-size:12.5px;color:var(--sub)">컴시간알리미와 도우미가 있는 PC 한 대가 바뀐 시간표를 잠가 올리면, 다른 선생님은 설치 없이 받아요.' + cshSt() + "</p></div></div>"
+        + defaultsHTML(sc.defaults || {})
         + '<div class="foot"><span class="msg" id="fm">고친 뒤 [올리기]를 누르면 선생님 기기에 저절로 반영돼요.</span><button type="button" class="btn primary" id="up"><i class=tti data-ic=cloud></i>올리기</button></div>';
-      Array.prototype.forEach.call($("body").querySelectorAll("[data-f]"), function(i){ i.oninput = function(){ dirty = true; }; });
+      Array.prototype.forEach.call($("body").querySelectorAll("[data-f],[data-adf]"), function(i){ i.oninput = i.onchange = function(){ dirty = true; }; });
       $("up").onclick = function(){
         var A = JSON.parse(JSON.stringify(S.A)), ch = [];
         A.school = A.school || {};
         Array.prototype.forEach.call($("body").querySelectorAll("[data-f]"), function(i){ var v = i.value.trim(); if((A.school[i.dataset.f] || "") !== v){ ch.push(i.previousSibling.textContent.trim()); A.school[i.dataset.f] = v; } });
+        var nd = readDefaults(); if(JSON.stringify(nd) !== JSON.stringify(A.school.defaults || {})){ ch.push("선생님 기본 화면"); A.school.defaults = nd; }
         if(!ch.length){ $("fm").textContent = "바뀐 것이 없어요."; return; }
         upload(this, function(){ return putA(A, "학교 정보: " + ch.join("·")).then(function(r){ if(A.school.cshare === "off" && window.TTShare) TTShare.wipe().catch(function(){}); return r; }); });
       };
     }, function(e){ fail(e, secSchool); });
+  }
+  /* v2.252 선생님 기본 화면: 담임·교과별로 첫 화면에서 기본으로 숨길 카드와 수업 메뉴 '자주 쓰는' 3개.
+     선생님이 설정에서 직접 바꾼 적이 없을 때만 쓰이고, 직접 바꾼 것은 덮지 않아요. (shared/tt.js TT.school.homeHide·quick) */
+  var ADF_CARDS = [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]];
+  var ADF_TOOLS = [["book", "교과서"], ["mgen", "문항 생성"], ["timetable", "내 시간표"], ["journal", "수업 기록"], ["ci", "학급 정보"], ["group", "모둠 편성"], ["class", "교실 도구"], ["hw", "제출물 확인"], ["mcheck", "형성평가"], ["assess", "수행평가"]];
+  var ADF_ROLE = [["homeroom", "담임 선생님"], ["subject", "교과만 맡은 선생님"]], ADF_DEF = {homeroom: ["book", "mgen", "timetable"], subject: ["book", "mgen", "timetable"]};
+  function defaultsHTML(D){
+    return '<div class="scr" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:15px">선생님 기본 화면</h3><p style="margin:0 0 10px;font-size:12.5px;color:var(--sub)">처음 쓰는 선생님에게 먼저 보일 모습이에요. 선생님이 설정에서 직접 바꾼 것은 그대로 지켜요.</p>'
+      + ADF_ROLE.map(function(r){
+        var d = D[r[0]] || {}, hide = d.hide || [], q = (d.quick && d.quick.length ? d.quick : ADF_DEF[r[0]]).slice(0, 3);
+        return '<fieldset data-adf-role="' + r[0] + '" style="border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px 12px;max-width:760px"><legend style="font-weight:700;font-size:13.5px;padding:0 6px">' + r[1] + '</legend>'
+          + '<div style="font-size:12.5px;color:var(--sub);margin-bottom:4px">첫 화면에 보일 카드 (끄면 기본으로 숨겨요)</div><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px">'
+          + ADF_CARDS.map(function(c){ return '<label style="flex-direction:row;align-items:center;gap:5px;color:var(--ink)"><input type="checkbox" data-adf="card" value="' + c[0] + '"' + (hide.indexOf(c[0]) < 0 ? " checked" : "") + ' style="height:auto"> ' + c[1] + "</label>"; }).join("") + "</div>"
+          + '<div style="font-size:12.5px;color:var(--sub);margin-bottom:4px">수업 메뉴의 \'자주 쓰는\' 3개 (많이 쓰면 선생님 기기에서 저절로 바뀌어요)</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
+          + [0, 1, 2].map(function(i){ return '<select data-adf="quick" style="font:inherit;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 6px">' + ADF_TOOLS.map(function(t){ return '<option value="' + t[0] + '"' + (q[i] === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select>"; }).join("")
+          + "</div></fieldset>";
+      }).join("") + "</div>";
+  }
+  function readDefaults(){
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-adf-role]"), function(f){
+      var k = f.getAttribute("data-adf-role"), hide = [], quick = [];
+      Array.prototype.forEach.call(f.querySelectorAll('[data-adf="card"]'), function(c){ if(!c.checked) hide.push(c.value); });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-adf="quick"]'), function(c){ if(quick.indexOf(c.value) < 0) quick.push(c.value); });
+      var def = JSON.stringify(quick) === JSON.stringify(ADF_DEF[k]);
+      if(hide.length || !def) out[k] = {hide: hide, quick: def ? [] : quick};   // 처음 그대로면 저장하지 않음
+    });
+    return out;
   }
   function cshSt(){
     var s = window.TTShare ? TTShare.state() : {}; if(!s.fileAt) return " 이 기기에서 받은 자료는 아직 없어요.";

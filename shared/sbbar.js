@@ -363,7 +363,8 @@
   function useCount(me){ if(useDone || !me || !me.id) return; useDone = true; try{ var u = useGet(), k = me.railAs || me.id; if(CG.some(function(g){ return g[3].indexOf(k) >= 0; })){ u[k] = (u[k] || 0) + 1; localStorage.setItem(UK, JSON.stringify(u)); } }catch(e){} }
   function quickRow(L, me){
     var u = useGet(), ids = Object.keys(u).filter(function(k){ return u[k] >= 2; }).sort(function(a, b){ return u[b] - u[a]; });
-    UDEF.forEach(function(k){ if(ids.indexOf(k) < 0) ids.push(k); });
+    var dq = window.TT && TT.school && TT.school.quick ? TT.school.quick() : null;   // v2.252 담당자가 정한 기본 3개(없으면 교과서·문항 생성·내 시간표)
+    (dq || UDEF).forEach(function(k){ if(ids.indexOf(k) < 0) ids.push(k); });
     var Q = []; ids.forEach(function(k){ var t = L.filter(function(x){ return x.id === k; })[0]; if(t && Q.length < 3) Q.push(t); });
     if(!Q.length) return "";
     return '<div class="sbQk" role="group" aria-label="자주 쓰는 수업 도구"><b class="sbQh"><i class=tti data-ic=star></i>자주 쓰는</b>' + Q.map(function(t){ return tiHTML(t, null); }).join("") + "</div>";
@@ -741,7 +742,7 @@
         return {ic: "🧑‍🎓", tx: esc(x.s.name) + " <small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small>", sub: "학생 카드", go: function(){ location.href = BASE + "apps/stucard/?c=" + encodeURIComponent(x.c.id) + "&no=" + encodeURIComponent(x.s.no); }};
       });
       var T = (typeof TT_TOOLS === "undefined" ? [] : TT_TOOLS).filter(function(t){
-        return t.ready && t.href && (!CRM || t.room) && (typeof ttToolShown !== "function" || ttToolShown(t)) && (t.name + " " + (t.short || "") + " " + (t.old || "") + " " + (t.desc || "") + " " + t.id).toLowerCase().indexOf(low) >= 0;
+        return t.ready && t.href && (!CRM || t.room) && (typeof ttToolShown !== "function" || ttToolShown(t)) && (t.name + " " + (t.short || "") + " " + (t.old || "") + " " + (t.aka || "") + " " + (t.desc || "") + " " + t.id).toLowerCase().indexOf(low) >= 0;
       }).slice(0, 5).map(function(t){ return {ic: (window.ttIconHtml ? ttIconHtml(t, 16) : ""), tx: esc(t.name), sub: "도구", go: function(){ location.href = BASE + t.href; }}; });
       if(!window.TT_LIBD && !libdTried){ libdTried = true; var s = document.createElement("script"); s.src = BASE + "shared/libd.js?v=" + (TT.VERSION || ""); s.onload = function(){ if(F.q()) F.refresh(); }; document.head.appendChild(s); }
       var E = !CRM && window.TT_LIBD ? TT_LIBD.extCached().filter(function(x){ return (x.n + " " + x.d + " " + (x.m || "")).toLowerCase().indexOf(low) >= 0 || x.t === qq; }).slice(0, 4).map(function(x){
