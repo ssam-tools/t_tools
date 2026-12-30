@@ -131,7 +131,7 @@
     if(!L.length) return t;                                              // PC: 모두 빼면 줄이 사라짐 (설정 → 꾸미기 → 바로가기)
     return '<nav class="shRow" aria-label="내 바로가기">' + L.map(function(it){
       return '<button type="button" class="sh" data-sk="' + esc(it.id) + '" title="' + esc(it.t) + '"><span>' + ico(it, 17) + "</span><b>" + esc(it.t) + "</b>" + badge(it.id) + "</button>";
-    }).join("") + '<button type="button" class="sh ed" data-shedit title="바로가기 바꾸기" aria-label="바로가기 바꾸기">✏️</button></nav>' + t;
+    }).join("") + '<button type="button" class="sh ed" data-shedit title="바로가기 바꾸기" aria-label="바로가기 바꾸기"><i class=tti data-ic=pencil></i></button></nav>' + t;
   }
   function go(id){
     var it = item(id); if(!it) return;

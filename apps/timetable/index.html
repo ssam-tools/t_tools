@@ -84,7 +84,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🕘 내 시간표</h1>
+    <h1><i class=tti data-ic=clock></i>내 시간표</h1>
   </div>
   <div class="bar">
     <div class="seg vseg" id="vseg" role="tablist"><button type="button" data-v="base" aria-pressed="true">기본</button><button type="button" data-v="0" aria-pressed="false">이번 주<small id="w0"></small></button><button type="button" data-v="1" aria-pressed="false">다음 주<small id="w1"></small></button></div>
@@ -107,8 +107,8 @@
   </div>
   <div class="side">
     <div class="cauAuto" id="cauAuto" hidden></div>
-    <h2 id="sTitle">📋 컴시간에서 가져오기</h2>
-    <div class="comci"><button type="button" class="btn primary" id="cOpen" title="컴시간교사.kr을 화면 왼쪽 절반 창으로 엽니다">🌐 컴시간 열기</button><button type="button" class="btn" id="cCode" title="컴시간 학교 코드를 복사합니다">📋 코드 복사</button></div>
+    <h2 id="sTitle"><i class=tti data-ic=list></i>컴시간에서 가져오기</h2>
+    <div class="comci"><button type="button" class="btn primary" id="cOpen" title="컴시간교사.kr을 화면 왼쪽 절반 창으로 엽니다"><i class=tti data-ic=globe></i>컴시간 열기</button><button type="button" class="btn" id="cCode" title="컴시간 학교 코드를 복사합니다"><i class=tti data-ic=list></i>코드 복사</button></div>
     <ol id="sHow"></ol>
     <div class="pend" id="pend" hidden><span id="pendTxt"></span><span style="margin-left:auto"></span><button type="button" class="btn" id="pNo">취소</button><button type="button" class="btn primary" id="pOk">반영</button></div>
     <textarea class="paste" id="paste" placeholder="여기에 붙여 넣기 (Ctrl+V)" aria-label="컴시간 시간표 붙여 넣기"></textarea>
@@ -119,7 +119,7 @@
 
 <footer>
   <span>첫 화면의 <b>오늘 수업</b>과 <b>수업 기록장</b>이 이 시간표를 씁니다.</span>
-  <span class="priv">🔒 이 기기에만 저장 · 붙여 넣은 내용만 읽음</span>
+  <span class="priv"><i class=tti data-ic=lock></i>이 기기에만 저장 · 붙여 넣은 내용만 읽음</span>
 </footer>
 
 <script src="../../shared/tt.js"></script>
@@ -182,7 +182,7 @@
   /* ---------- 컴시간 자동 반영 상태 (shared/ttcomci.js, 확장 0.7.0 이상) ---------- */
   function cauShow(){
     var el = $("cauAuto"), A = window.TTComciAuto; if(!el || !A) return;
-    var L = A.last(), v = String(L.ext || "").split("."), has = +v[0] > 0 || +v[1] >= 7, h = "<b>🔄 컴시간 자동 반영</b> ";
+    var L = A.last(), v = String(L.ext || "").split("."), has = +v[0] > 0 || +v[1] >= 7, h = "<b><i class=tti data-ic=refresh></i>컴시간 자동 반영</b> ";
     function when(x){ var d = new Date(x); return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
     if(!has){
       if(L.fileAt) h += "<br>다른 화면에서 마지막으로 맞춘 컴시간 자료: " + when(L.fileAt);
@@ -327,8 +327,8 @@
     if(pending) $("pendTxt").textContent = (pending.odd ? "⚠ 다른 선생님 시간표 같아요 · " : "") + md(pending.mon) + " 주 바뀐 교시 " + pending.keys.length + "개 (노란 칸)";
     $("sTitle").textContent = wk ? "🔁 수업 교체 반영 (" + md(mon) + "~" + md(mon, 4) + ")" : "📋 기본 시간표 가져오기";
     $("sHow").innerHTML = wk
-      ? "<li><b>🌐 컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>컴시간 화면 아무 곳이나 누르고 <b>Ctrl+A → Ctrl+C</b> (통째로)</li><li>아래 칸에 <b>Ctrl+V</b> → 바뀐 교시만 노랗게 → <b>[반영]</b></li>"
-      : "<li><b>🌐 컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>시간표 표를 끌어서 고르거나 <b>Ctrl+A</b> → <b>Ctrl+C</b></li><li>아래 칸에 <b>Ctrl+V</b> → 자동으로 채워집니다.</li>";
+      ? "<li><b><i class=tti data-ic=globe></i>컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>컴시간 화면 아무 곳이나 누르고 <b>Ctrl+A → Ctrl+C</b> (통째로)</li><li>아래 칸에 <b>Ctrl+V</b> → 바뀐 교시만 노랗게 → <b>[반영]</b></li>"
+      : "<li><b><i class=tti data-ic=globe></i>컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>시간표 표를 끌어서 고르거나 <b>Ctrl+A</b> → <b>Ctrl+C</b></li><li>아래 칸에 <b>Ctrl+V</b> → 자동으로 채워집니다.</li>";
     $("sTip").textContent = wk ? "이 주에만 적용되고 기본 시간표는 그대로입니다. 칸을 누르면 이 주만 고칩니다(반 단추 한 번). 첫 화면 다음 수업 · 수업 기록장 · 진도·시수에 함께 반영됩니다."
       : "칸을 누르면 반 단추로 바로 고치고, 교시 번호를 누르면 시작 시각을 바꿉니다. 수업 교체는 위에서 '이번 주'나 '다음 주'를 고르세요.";
   }

@@ -120,7 +120,7 @@
     if(!P.nL) return hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>에 차시 목록을 넣으면 지난 진도가 나옵니다.');
     return '<div class="tdl"><span class="ls">' + (P.last ? "지난 " + esc(P.last) + " → " : "") + "이번 <b>" + esc(P.now) + "</b></span></div>";
   }
-  function memoLine(P){ return P && P.memo ? '<div class="tdl"><span class="ls">📝 ' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : ""; }
+  function memoLine(P){ return P && P.memo ? '<div class="tdl"><span class="ls"><i class=tti data-ic=pencil></i>' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : ""; }
   /* 개편: 다음 수업 칸 맨 위에 지금 시각을 크게 + 다음 교시까지 남은 분 */
   function clockHead(cur, nx, weekday, m){
     var d = new Date(), H = d.getHours(), left = "";
@@ -152,11 +152,11 @@
     var d = new Date(), w = d.getDay(), weekday = w >= 1 && w <= 5, h = "", td = ymd(d), m = d.getHours() * 60 + d.getMinutes();
     var clk = '<span class="tds tck">' + (d.getHours() < 12 ? "오전 " : "오후 ") + ((d.getHours() % 12) || 12) + ":" + pad(d.getMinutes()) + "</span>";
     if(!TTT.has()) return card(cid, "🕘", "다음 수업", "", '<div class="tnone"><p>' + TN("timetable", "", "내 시간표") + TP("timetable", "를", "를") + " 넣으면 다음 수업의 <b>반 · 단원 · 지난 기록</b>이 여기에 나옵니다.</p>"
-      + '<a class="tbtn p" href="apps/timetable/">🕘 시간표 넣기 →</a></div>' + strip([], m, false), "", clk + closeTag());
+      + '<a class="tbtn p" href="apps/timetable/"><i class=tti data-ic=clock></i>시간표 넣기 →</a></div>' + strip([], m, false), "", clk + closeTag());
     var cur = weekday ? TTT.now() : null, nx = weekday ? TTT.next() : null, J = journal(), today = weekday ? TTT.day(d) : [];
     var miss = weekday && J ? today.filter(function(s){ return s.end <= m && !(J.taught || {})[td + "|" + s.n]; }) : [];
     var focus = cur || nx;
-    function chg(s){ return s.chg ? ' <small title="수업 교체로 이번 주에만 바뀐 수업" class="chg">🔁 바뀜</small>' : ""; }   // 14단계
+    function chg(s){ return s.chg ? ' <small title="수업 교체로 이번 주에만 바뀐 수업" class="chg"><i class=tti data-ic=refresh></i>바뀜</small>' : ""; }   // 14단계
     if(focus){
       var left = cur ? "끝까지 " + (cur.end - m) + "분" : (nx.start - m <= 180 ? (nx.start - m) + "분 뒤" : nx.t);
       h += '<div class="tgrid"><div class="tinfo">';   // 넓은 카드: 왼쪽 수업 정보 · 오른쪽 단추 세로(index.html .tgrid)
@@ -168,18 +168,18 @@
       h += '<div class="tun"><span>📘 단원</span> ' + (un ? "<b>" + esc(un) + "</b>" : '<span class="ls">' + (J ? "차시 목록에 # 단원 이름을 넣으면 나옵니다" : "수업 기록을 쓰면 나옵니다") + "</span>")
         + (bl ? ' <small class="ls">· 📖 p.' + bl.p + "</small>" : "") + "</div>";
       if(P && P.done) h += '<div class="tla ok">✔ 이 교시 진행 완료 · ' + esc(P.done) + "</div>";
-      else if(P && P.nL) h += '<div class="tla"><span class="ls">지난 기록</span> ' + (P.last ? esc(P.last) : "처음") + ' <span class="ls">→ 이번</span> <b>' + esc(P.now) + "</b></div>" + (P.memo ? '<div class="tla tmemo"><span class="ls">📝 ' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : "");
+      else if(P && P.nL) h += '<div class="tla"><span class="ls">지난 기록</span> ' + (P.last ? esc(P.last) : "처음") + ' <span class="ls">→ 이번</span> <b>' + esc(P.now) + "</b></div>" + (P.memo ? '<div class="tla tmemo"><span class="ls"><i class=tti data-ic=pencil></i>' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : "");
       else h += '<div class="tla"><span class="ls">' + (J ? "수업 기록에 차시 목록을 넣으면 지난 기록이 나옵니다." : "수업 기록을 쓰면 지난 진도와 메모가 나옵니다.") + "</span></div>";
       var c0 = +focus.cls > 100 ? +focus.cls : 0;
       h += '</div><div class="tbtns">'   // 순서: 📖 자료 열기 → ✏️ 수업 기록(초록)
-        + (c0 && !TT.classroom ? '<a class="tbtn p" href="apps/book/?c=' + c0 + '" title="교과서 · 개념 정리 · 교과서 문제 · 도전 문제">📖 자료 열기' + (bl ? " <small>p." + bl.p + "부터</small>" : "") + "</a>" : "")
-        + '<a class="tbtn rec" href="apps/journal/">✏️ ' + TN("journal", "", "수업 기록") + "</a></div></div>";
+        + (c0 && !TT.classroom ? '<a class="tbtn p" href="apps/book/?c=' + c0 + '" title="교과서 · 개념 정리 · 교과서 문제 · 도전 문제"><i class=tti data-ic=open></i>자료 열기' + (bl ? " <small>p." + bl.p + "부터</small>" : "") + "</a>" : "")
+        + '<a class="tbtn rec" href="apps/journal/"><i class=tti data-ic=pencil></i>' + TN("journal", "", "수업 기록") + "</a></div></div>";
     }else{
       h += '<div class="tnone"><p>' + (weekday ? (today.length ? (miss.length ? "오늘 수업이 끝났어요. 기록을 확인해 주세요." : "✔ 오늘 수업 끝" + (J ? " · 기록 완료" : "")) : "오늘은 수업이 없습니다.") : "주말입니다. 아래는 월요일 수업이에요.") + "</p></div>";
     }
     if(miss.length){
       var f = miss[miss.length - 1];
-      h += '<div class="tmiss"><a href="apps/journal/" title="' + TN("journal", "", "수업 기록") + '에서 확인하기">✏️ ' + f.n + "교시 " + esc(clsName(f)) + " 기록 안 함" + (miss.length > 1 ? " <small>외 " + (miss.length - 1) + "개</small>" : "") + "</a>"
+      h += '<div class="tmiss"><a href="apps/journal/" title="' + TN("journal", "", "수업 기록") + '에서 확인하기"><i class=tti data-ic=pencil></i>' + f.n + "교시 " + esc(clsName(f)) + " 기록 안 함" + (miss.length > 1 ? " <small>외 " + (miss.length - 1) + "개</small>" : "") + "</a>"
         + (typeof TTFollow !== "undefined" ? '<button type="button" class="tdc" title="이번 차시를 진행 완료로 기록" onclick="TTFollow.plusOneNow(' + (+f.n) + ')">진도 +1</button>' : "") + "</div>";
     }
     var mon = new Date(d); if(!weekday) mon.setDate(d.getDate() + (w === 6 ? 2 : 1));
@@ -363,9 +363,9 @@
     }
     if(k === "week"){ var nw = nextWeekEv(); if(nw) L.push({ic: "📅", t: "다음 주 " + nw.t, n: md2(nw.d), href: "", lv: "dd", tip: "다음 주 학사일정"}); }
     var evs = TT.cal.days(t, t).map(function(e){ return e.t + (e.from !== e.to ? " (" + TT.cal.when({d: e.from, to: e.to}, {dow: false}) + ")" : ""); });   // v2.61 같은 날 중복 없이
-    var head = evs.length ? '<div class="tev" title="오늘 학사일정">📌 ' + esc(evs.join(" · ")) + "</div>" : "";
+    var head = evs.length ? '<div class="tev" title="오늘 학사일정"><i class=tti data-ic=pin></i>' + esc(evs.join(" · ")) + "</div>" : "";
     var A = lastAuto = window.TTAuto ? TTAuto.ready() : [];               // 15단계 "준비됨" (shared/auto.js)
-    var rd = A.length ? '<button type="button" class="tdrd" data-auto="' + (A.length === 1 ? 0 : "more") + '" title="쌤 노트가 준비해 둔 일 · 눌러서 확인 → 복사·인쇄·저장"><span class="k">✨ 준비됨 ' + A.length + '</span><span class="t">'
+    var rd = A.length ? '<button type="button" class="tdrd" data-auto="' + (A.length === 1 ? 0 : "more") + '" title="쌤 노트가 준비해 둔 일 · 눌러서 확인 → 복사·인쇄·저장"><span class="k"><i class=tti data-ic=sparkle></i>준비됨 ' + A.length + '</span><span class="t">'
       + esc(A.slice(0, 3).map(function(x){ return x.o.name || x.r.name; }).join(" · ")) + (A.length > 3 ? " 외 " + (A.length - 3) : "") + '</span><span class="go">확인 ›</span></button>' : "";
     /* 한 목록: 급한 일 → 종례 바구니 → 지났거나 오늘인 할 일 → 보통 → 내일 할 일 → 일정(D-day) → 날짜 없는 할 일 */
     var cd = closeDay(), lim = k === "close" ? tmr : ymd(addDays(new Date(), 1));
@@ -388,7 +388,7 @@
     var nU = hi.length + BG.length + myNow.length;
     var list = rows.length ? '<div class="tlist">' + rows.join("") + "</div>" : '<div class="tlist"><div class="tdl ok">✔ 지금 챙길 일이 없습니다</div></div>';
     var inp = '<form class="tdin" autocomplete="off"><input id="tdInp" maxlength="120" placeholder="할 일 적고 Enter · &quot;종례: 가정통신문 회수&quot; · 날짜 말(내일, 11/20)도 됨" aria-label="할 일이나 종례 때 전할 말 적기"><button type="submit" title="넣기">＋</button></form>';
-    var side = '<button type="button" class="tdn all" data-todo="all" title="내 할 일 전체 (끝낸 일·고치기)">📝 전체' + (myLater > 0 ? " +" + myLater : "") + "</button>";
+    var side = '<button type="button" class="tdn all" data-todo="all" title="내 할 일 전체 (끝낸 일·고치기)"><i class=tti data-ic=pencil></i>전체' + (myLater > 0 ? " +" + myLater : "") + "</button>";
     return card("tdCheck", "📋", "오늘 챙길 것", "", head + rd + list + inp, nU ? "급한 일 " + nU : (rows.length ? rows.length + "건" : ""), side);
   }
   function weekMiss(){
@@ -435,11 +435,11 @@
     var b = e.target.closest("[data-pop]"); if(!b) return;
     if(popEl && popEl.dataset.k === b.dataset.pop){ closePop(); return; }
     if(b.dataset.pop === "stu"){
-      openPop(b, "<h4>👀 이번 주 신경 쓸 학생 " + lastStu.length + "명</h4>"
+      openPop(b, "<h4><i class=tti data-ic=eye></i>이번 주 신경 쓸 학생 " + lastStu.length + "명</h4>"
         + lastStu.map(function(s){ return '<div class="r"><a href="apps/tardy/"><b>' + esc(s.no) + "번 " + esc(s.name) + "</b><span>" + esc(s.why) + "</span></a></div>"; }).join("")
         + '<div class="ft">지각·결석(이번 주), 미제출, 상담 후속 중 두 가지 이상 겹친 학생입니다. 이 기기 안에서만 계산합니다.</div>');
     }else{
-      openPop(b, "<h4>📋 오늘 챙길 것</h4>" + lastItems.map(function(x){
+      openPop(b, "<h4><i class=tti data-ic=list></i>오늘 챙길 것</h4>" + lastItems.map(function(x){
         var row = "<b>" + x.ic + " " + esc(x.t) + "</b><span>" + esc(x.n) + (x.tip ? " · " + esc(x.tip) : "") + "</span>";
         return '<div class="r">' + (x.href ? '<a href="' + x.href + '">' + row + "</a>" : row) + "</div>";
       }).join(""));
@@ -456,7 +456,7 @@
     var lim = k === "close" ? tmr : t;
     var L = all.filter(function(x){ return x.date <= lim; }).sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     var h = "";
-    if(k === "free" && md.miss) h += '<a class="tdl miss" href="apps/journal/">✏️ 밀린 수업 기록 ' + md.miss + "개</a>";
+    if(k === "free" && md.miss) h += '<a class="tdl miss" href="apps/journal/"><i class=tti data-ic=pencil></i>밀린 수업 기록 ' + md.miss + "개</a>";
     var B = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; }), room = h ? 2 : 3;
     if(k === "morning") B = [];                                         // 조회 전에는 할 일만
     var bs = B.slice(0, k === "close" ? room : Math.min(room, 2));
@@ -495,8 +495,8 @@
     var nt = all.filter(function(x){ return x.date >= a && x.date <= b; }).length;
     var bg = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; });
     var h = (bg.length ? '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(bg[0].id) + '" title="전했어요 (지우기)">✓</button> 📣 ' + esc(bg[0].text) + (bg.length > 1 ? " <small>외 " + (bg.length - 1) + "건</small>" : "") + "</div>" : "")
-      + (miss ? '<a class="tdl miss" href="apps/journal/">✏️ 이번 주 기록 안 한 수업 ' + miss + "개</a>" : (J ? '<div class="tdl ok">✔ 이번 주 수업 기록 완료</div>' : hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>' + TP("journal", "을", "을") + ' 쓰면 이번 주 빠진 기록이 나옵니다.')))
-      + '<div class="tdl"><span class="ls">📝 남은 할 일 <b>' + left + "건</b> · 📅 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
+      + (miss ? '<a class="tdl miss" href="apps/journal/"><i class=tti data-ic=pencil></i>이번 주 기록 안 한 수업 ' + miss + "개</a>" : (J ? '<div class="tdl ok">✔ 이번 주 수업 기록 완료</div>' : hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>' + TP("journal", "을", "을") + ' 쓰면 이번 주 빠진 기록이 나옵니다.')))
+      + '<div class="tdl"><span class="ls"><i class=tti data-ic=pencil></i>남은 할 일 <b>' + left + "건</b> · 📅 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
       + (nt ? " · 할 일 " + nt + "건" : "") + "</span></div>";
     if(bg.length && !miss && !J) h = h.replace(/<p class="tdx">[\s\S]*?<\/p>/, "");      // 칸이 좁으니 안내 문구는 뺌
     return card("tdTodo", "🗓️", "주간 정리", "", h, miss ? "기록 " + miss : "");
@@ -866,15 +866,15 @@
     if(id === "class") return lesson("mnLesson");
     if(id === "homeroom"){
       var A = attToday(), B = bagNow();
-      h += '<div class="mng"><div class="mnc"><div class="mnk">🧭 오늘 출결</div>' + (A ? '<div class="mnv"><b>' + esc(A.name) + "</b> " + A.n + "명 · 결석 <b>" + A.abs + "</b> · 지각·조퇴 <b>" + A.late + '</b></div><a class="tbtn" href="apps/tardy/">출결 적기 →</a>'
+      h += '<div class="mng"><div class="mnc"><div class="mnk"><i class=tti data-ic=compass></i>오늘 출결</div>' + (A ? '<div class="mnv"><b>' + esc(A.name) + "</b> " + A.n + "명 · 결석 <b>" + A.abs + "</b> · 지각·조퇴 <b>" + A.late + '</b></div><a class="tbtn" href="apps/tardy/">출결 적기 →</a>'
         : '<div class="mnv ls">' + (typeof ttIsSubjectOnly === "function" && ttIsSubjectOnly() ? "교과만 맡은 설정입니다." : "명렬표에서 ★로 우리 반을 지정하면 나옵니다.") + '</div><a class="tbtn" href="apps/roster/">명렬표 →</a>') + "</div>"
-        + '<div class="mnc"><div class="mnk">📣 종례 때 전할 말 <small>' + dLabel(closeDay()) + "</small></div>"
+        + '<div class="mnc"><div class="mnk"><i class=tti data-ic=megaphone></i>종례 때 전할 말 <small>' + dLabel(closeDay()) + "</small></div>"
         + (B.length ? '<div class="mnl">' + B.slice(0, 4).map(function(x){ return '<div class="ti">' + tag("close") + '<span class="tx">' + esc(x.text) + '</span><button type="button" class="ck" data-cdone="' + esc(x.id) + '" title="전했어요">✓</button></div>'; }).join("") + (B.length > 4 ? '<div class="tdm">+' + (B.length - 4) + "건 더</div>" : "") + "</div>" : '<div class="mnv ls">아직 없습니다.</div>')
         + '<form class="tdin mnbag" autocomplete="off"><input maxlength="120" placeholder="종례 때 전할 말 적고 Enter" aria-label="종례 때 전할 말"><button type="submit">＋</button></form></div></div>';
       return card("mnHome", "🌱", "오늘 우리 반", "", h);
     }
     if(id === "student"){
-      h += '<div class="mnc"><div class="mnk">🔎 학생 이름으로 찾기 → 학생 카드</div><input class="mnstu" type="search" placeholder="학생 이름 (두 글자부터)" aria-label="학생 이름" autocomplete="off"><div class="mnres"></div></div>';
+      h += '<div class="mnc"><div class="mnk"><i class=tti data-ic=search></i>학생 이름으로 찾기 → 학생 카드</div><input class="mnstu" type="search" placeholder="학생 이름 (두 글자부터)" aria-label="학생 이름" autocomplete="off"><div class="mnres"></div></div>';
       var cm = d.getMonth() + 1;
       if([6, 7, 11, 12].indexOf(cm) >= 0) h += '<div class="mnv"><span class="ls">생기부 시기 ·</span> <button type="button" class="tbtn sm" data-libq="기재요령">📑 생활기록부 기재요령 찾기</button></div>';
       return card("mnStu", "🤝", "학생 찾기", "", h);
@@ -1023,7 +1023,7 @@
     if(x.kind === "auto"){ if(window.TTAuto && lastAuto[x.i]) TTAuto.open(lastAuto[x.i]); return; }
     if(x.kind === "todo"){ var dl = document.getElementById("dlgTodo"); if(dl){ window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "open"})); dl.showModal(); } return; }
     if(x.pop === "stu" && anchor){
-      openPop(anchor, "<h4>👀 이번 주 신경 쓸 학생 " + lastStu.length + "명</h4>"
+      openPop(anchor, "<h4><i class=tti data-ic=eye></i>이번 주 신경 쓸 학생 " + lastStu.length + "명</h4>"
         + lastStu.map(function(s){ return '<div class="r"><a href="apps/tardy/"><b>' + esc(s.no) + "번 " + esc(s.name) + "</b><span>" + esc(s.why) + "</span></a></div>"; }).join("")
         + '<div class="ft">지각·결석(이번 주), 미제출, 상담 후속 중 두 가지 이상 겹친 학생입니다. 이 기기 안에서만 계산합니다.</div>');
       popEl.dataset.k = "stu"; return;

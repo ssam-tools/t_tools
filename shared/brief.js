@@ -187,21 +187,21 @@
     return '<label class="f">알림에서 뺄 할 일 (체크하면 안 보냄)</label><div class="skip">' + L.map(function(x){ return '<label class="ck"><input type="checkbox" data-skip="' + esc(x.id) + '"' + (c.skip[x.id] ? " checked" : "") + "> " + esc(x.text) + "</label>"; }).join("") + "</div>";
   }
   function draw(){
-    var c = load(), head = '<div class="bh"><b>🔔 브리핑 알림</b><small>평일 출근·퇴근 쌤비 브리핑을 내 텔레그램으로</small><button type="button" class="btn" data-b="x">✕</button></div>';
+    var c = load(), head = '<div class="bh"><b><i class=tti data-ic=bell></i>브리핑 알림</b><small>평일 출근·퇴근 쌤비 브리핑을 내 텔레그램으로</small><button type="button" class="btn" data-b="x">✕</button></div>';
     if(view === "how"){
       dlg.innerHTML = head + '<div style="padding:4px 18px 16px;display:flex;flex-direction:column;gap:10px"><ol class="how">'
         + "<li>텔레그램에서 <b>@BotFather</b> 검색 → <code>/newbot</code> → 이름을 정하면 <b>토큰</b>이 나와요.</li>"
         + "<li>방금 만든 내 봇을 열고 <b>[시작]</b>을 눌러요.</li>"
         + "<li><b>개인</b> 구글 계정으로 script.google.com → 새 프로젝트 → 있던 글을 지우고 아래 <b>[코드 복사]</b> 한 것을 붙여 넣고 저장.</li>"
-        + "<li>⚙ 프로젝트 설정 → <b>스크립트 속성</b> → 속성 <code>BOT_TOKEN</code>, 값에 토큰.</li>"
+        + "<li><i class=tti data-ic=settings></i>프로젝트 설정 → <b>스크립트 속성</b> → 속성 <code>BOT_TOKEN</code>, 값에 토큰.</li>"
         + "<li>편집기에서 함수 <b>설치</b> 선택 → [실행] → 권한 허용. 텔레그램에 '준비 완료'가 오고, 실행 기록에 <b>연결 열쇠</b>가 나와요.</li>"
         + "<li><b>배포 → 새 배포 → 웹 앱</b> · 실행: 나 · 액세스: 모든 사용자 → <b>웹 앱 URL</b> 복사.</li>"
         + "<li>쌤 노트로 돌아와 URL과 연결 열쇠를 넣고 <b>[연결 시험]</b>.</li></ol>"
-        + '<p class="msg">⚠ 토큰·연결 열쇠는 다른 사람에게 보내지 마세요. 학교 공용 업무판 스크립트에는 넣지 않아요.</p>'
-        + '<div class="r"><button type="button" class="btn primary" data-b="code">📋 코드 복사</button><a class="btn" href="brief/Brief.gs" target="_blank" rel="noopener">코드 열어 보기</a><span style="flex:1"></span><button type="button" class="btn" data-b="main">← 설정으로</button></div></div>';
+        + '<p class="msg"><i class=tti data-ic=warn></i>토큰·연결 열쇠는 다른 사람에게 보내지 마세요. 학교 공용 업무판 스크립트에는 넣지 않아요.</p>'
+        + '<div class="r"><button type="button" class="btn primary" data-b="code"><i class=tti data-ic=list></i>코드 복사</button><a class="btn" href="brief/Brief.gs" target="_blank" rel="noopener">코드 열어 보기</a><span style="flex:1"></span><button type="button" class="btn" data-b="main">← 설정으로</button></div></div>';
       return;
     }
-    dlg.innerHTML = head + '<div class="ptabs seg"><button type="button" class="btn" data-p="set">⚙ 설정</button><button type="button" class="btn" data-p="pv">👀 미리 보기</button></div><div class="bb">'
+    dlg.innerHTML = head + '<div class="ptabs seg"><button type="button" class="btn" data-p="set"><i class=tti data-ic=settings></i>설정</button><button type="button" class="btn" data-p="pv"><i class=tti data-ic=eye></i>미리 보기</button></div><div class="bb">'
       + '<div class="col setc"><label class="f">웹 앱 주소<input type="text" id="brfUrl" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>'
       + '<label class="f">연결 열쇠<input type="password" id="brfKey" value="' + esc(c.key) + '" autocomplete="off"></label>'
       + '<div class="r"><button type="button" class="btn primary" data-b="test">🧪 연결 시험(지금 보내기)</button><button type="button" class="btn" data-b="how">처음 연결하는 법</button></div>'
@@ -211,7 +211,7 @@
       + '<div class="r"><button type="button" class="btn primary" data-b="on">' + (c.on ? "💾 저장하고 다시 올리기" : "🔔 알림 켜기") + "</button>" + (connected(c) ? '<button type="button" class="btn" data-b="off">연결 끊기</button>' : "") + "</div>"
       + '<p class="msg">' + esc(stText(c)) + "</p></div>"
       + '<div class="col pvc"><div class="r seg"><button type="button" class="btn" data-s="am" aria-pressed="' + (slot === "am") + '">🌅 출근</button><button type="button" class="btn" data-s="pm" aria-pressed="' + (slot === "pm") + '">🌇 퇴근</button></div>'
-      + '<div class="pv">만드는 중…</div><p class="msg">🔒 이름·번호·전화번호는 가려 보내요. 완벽하지는 않으니 민감한 내용은 할 일에 적지 마세요.' + (c.titles && !hasNames() ? " 지금은 명렬표가 없어 제목 대신 건수만 보내요." : "") + " 쌤 노트 홈을 열 때마다 새 내용이 올라가요.</p></div></div>";
+      + '<div class="pv">만드는 중…</div><p class="msg"><i class=tti data-ic=lock></i>이름·번호·전화번호는 가려 보내요. 완벽하지는 않으니 민감한 내용은 할 일에 적지 마세요.' + (c.titles && !hasNames() ? " 지금은 명렬표가 없어 제목 대신 건수만 보내요." : "") + " 쌤 노트 홈을 열 때마다 새 내용이 올라가요.</p></div></div>";
     preview();
   }
   function read(){

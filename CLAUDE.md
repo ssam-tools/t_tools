@@ -42,5 +42,6 @@
 - 선생님 화면의 단추·칩·머리줄·메뉴·안내 글머리에는 이모지(🧩📝🔒✅⚠️ 등)를 쓰지 않습니다. `TT_SBART.icon(이름, 크기)` 선 아이콘을 쓰고, 없으면 `shared/sbart.js` 의 `ICONS` 에 굵기 1.8로 더합니다. 자세한 기준은 스킬 ssam-note-ui-style 5번.
 - 허용: 사용자가 적은 글 안의 이모지, 인쇄물·학생 놀이 본문(그 줄 끝에 `emoji-ok`).
 - 자동 점검: `python3 .github/scripts/emoji_check.py` (PR마다 Actions 실행). 파일별 개수가 `.github/emoji_baseline.json` 보다 늘면 실패합니다. 옛 이모지를 선 아이콘으로 바꾼 뒤에는 `--update` 로 기준표를 낮춥니다(올리지 않기).
-- 학생 프로그램·수학 놀이터·교실 칠판은 아직 점검 밖(바꿀지 지당 결정 대기).
+- 화면 글(innerHTML·HTML) 속에서는 이모지 대신 `<i class=tti data-ic=이름></i>` 자리표를 씁니다(shared/icfill.js 가 선 아이콘으로 채움 · 따옴표 없이 어느 문자열에도 안전). 옛 이모지를 한꺼번에 바꿀 때는 `python3 .github/scripts/emoji_to_icon.py 파일…`.
+- 교실 칠판(교실 화면)도 점검에 포함됩니다(2026-12-30 지당 결정). 학생 프로그램·수학 놀이터는 점검 밖(그대로 두기로 함).
 - 새 화면을 만들기 전에 이 절과 ui-style 스킬을 먼저 읽습니다. 만든 뒤에는 위 점검을 돌려 통과해야 합니다.

@@ -103,21 +103,21 @@
     var items = (linked && st.data && st.data.items) || [], mine = myItems();
     var focus = Math.max(0, Math.min(4, Math.round((new Date(new Date().toDateString()) - mon) / 864e5)));
     var status = !linked ? "" : st.loading ? "불러오는 중…"
-      : st.err ? '<span class="err">⚠ ' + esc(st.err.text) + "</span>" + (st.at ? " (" + stamp(st.at) + " 내용)" : "")
+      : st.err ? '<span class="err"><i class=tti data-ic=warn></i>' + esc(st.err.text) + "</span>" + (st.at ? " (" + stamp(st.at) + " 내용)" : "")
       : st.at ? stamp(st.at) + " 확인" : "";
-    var h = '<div class="bh"><b>📅 ' + (weekend ? "다음 주 · 그다음 주" : "이번 주 · 다음 주") + "</b>"
+    var h = '<div class="bh"><b><i class=tti data-ic=calendar></i>' + (weekend ? "다음 주 · 그다음 주" : "이번 주 · 다음 주") + "</b>"
       + (linked ? '<span class="sm">' + esc((st.data && st.data.school) || c.school || "") + "</span>" : '<span class="sm">학교 업무판 미연결</span>')
       + '<span class="bst">' + status + "</span>"
       + (st.err && st.err.auth ? '<button type="button" class="bk due" data-act="setup">비밀번호 다시 입력</button>' : "")
       + (linked && st.err && !st.err.auth ? '<button type="button" class="bk" data-act="retry">다시 시도</button>' : "")
       + '<span class="sp"></span>' + (TT.classroom ? '' : '<span class="bhint">빈 곳을 누르면 📝 내 할 일 추가</span>') + ''
       + (linked ? '<a class="btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">업무판 열기 ↗</a>'
-                  + '<button type="button" class="bk" data-act="setup" title="업무판 설정" aria-label="업무판 설정">⚙</button>'
+                  + '<button type="button" class="bk" data-act="setup" title="업무판 설정" aria-label="업무판 설정"><i class=tti data-ic=settings></i></button>'
                 : '<button type="button" class="btn primary" data-act="setup">업무판 연결</button><button type="button" class="bk" data-act="hide" title="이 칸 숨기기">숨기기</button>')
       + "</div>";
     if(window.matchMedia && window.matchMedia("(max-width:760px)").matches){   // 개편 5단계: 휴대폰은 이번 주 한 줄(건수만) · 누르면 그날 내용
       var tot = 0, nmob = !document.documentElement.hasAttribute("data-mob"), sel = st.day != null ? st.day : (nmob && mon <= new Date() ? tk : "");   // 화면 개편 4단계: 새 휴대폰 화면은 오늘 업무를 처음부터 펼침
-      h = '<div class="bline"><b>📅 ' + (weekend ? "다음 주" : "이번 주") + "</b>";
+      h = '<div class="bline"><b><i class=tti data-ic=calendar></i>' + (weekend ? "다음 주" : "이번 주") + "</b>";
       for(var j = 0; j < 5; j++){
         var dj = add(mon, j), kj = ymd(dj), nj = items.filter(function(x){ return x.type === "item" && x.date === kj; }).length + mine.filter(function(x){ return x.date === kj; }).length;
         var hj = items.filter(function(x){ return x.type === "day" && x.date === kj && x.important === "1"; }).length; tot += nj;
@@ -160,7 +160,7 @@
     }
     h += "</div>";
     var notice = items.filter(function(x){ return x.type === "notice" && x.date === ymd(mon); });
-    if(notice.length) h += '<div class="bn" title="' + esc(notice.map(function(x){ return x.text; }).join("\n")) + '">📢 ' + esc(notice.map(function(x){ return x.text; }).join("  ·  ")) + "</div>";
+    if(notice.length) h += '<div class="bn" title="' + esc(notice.map(function(x){ return x.text; }).join("\n")) + '"><i class=tti data-ic=megaphone></i>' + esc(notice.map(function(x){ return x.text; }).join("  ·  ")) + "</div>";
     box.className = "board";
     box.innerHTML = h;
     requestAnimationFrame(fit);

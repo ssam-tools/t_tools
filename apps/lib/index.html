@@ -142,10 +142,10 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🔎 학교 자료실</h1>
+    <h1><i class=tti data-ic=search></i>학교 자료실</h1>
   </div>
   <div class="bar">
-    <form class="sbox" id="sf"><input id="q" type="search" placeholder="찾을 말 (예: 교외 수상, 결석 처리, 체험학습 신청)" autocomplete="off"><button type="submit" class="btn primary">찾기</button><button type="button" class="btn" id="ask" hidden title="찾은 쪽만 근거로 AI가 답합니다">🤖 물어보기</button></form>
+    <form class="sbox" id="sf"><input id="q" type="search" placeholder="찾을 말 (예: 교외 수상, 결석 처리, 체험학습 신청)" autocomplete="off"><button type="submit" class="btn primary">찾기</button><button type="button" class="btn" id="ask" hidden title="찾은 쪽만 근거로 AI가 답합니다"><i class=tti data-ic=robot></i>물어보기</button></form>
     <button type="button" class="btn primary" id="upBtn">＋ 자료 올리기</button>
     <details class="more" id="more"><summary aria-label="더 보기">⋯</summary><div class="menu"><a href="../admin/#lib" style="display:block;padding:8px 12px;text-decoration:none;color:inherit">🛡️ 관리 화면</a><button type="button" id="mAdmin">관리자 모드</button><button type="button" id="mReload">목록 새로 고침</button></div></details>
   </div>
@@ -156,7 +156,7 @@
 </main>
 <footer>
   <span id="info">누구나 올리고 내려받습니다 · 내용까지 찾아 몇 쪽인지 보여 줍니다</span>
-  <span class="priv">🔒 개인정보가 담긴 자료는 올리지 마세요 · 우리 학교 공용 비밀번호를 아는 구성원만</span>
+  <span class="priv"><i class=tti data-ic=lock></i>개인정보가 담긴 자료는 올리지 마세요 · 우리 학교 공용 비밀번호를 아는 구성원만</span>
 </footer>
 <script>if(window.top !== window) document.documentElement.classList.add("inframe");</script>
 <script src="../../shared/tt.js"></script>
@@ -196,7 +196,7 @@
   function load(){
     var shown = false, sig = "";
     var uid = new URLSearchParams(location.search).get("id"); if(uid && !opened) fetchFile(uid).catch(function(){});
-    $("body").innerHTML = '<div class="empty"><div class="big">⏳</div><div>자료 목록을 불러오는 중…</div></div>';
+    $("body").innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=hourglass></i></div><div>자료 목록을 불러오는 중…</div></div>';
     TT_LIBC.listGet("lib").then(function(v){
       if(!v || shown || items.length) return;
       items = v.items; sig = JSON.stringify(items); shown = true; drawNav(); drawList(); openFromUrl(true);
@@ -209,14 +209,14 @@
       items = fresh;
       if(shown && $("q").value.trim()) return;                    // 찾기 결과를 보고 있으면 그대로 둠(다음에 반영)
       shown = true; drawNav(); drawList(); openFromUrl();
-    }).catch(function(e){ if(!shown) $("body").innerHTML = '<div class="empty"><div class="big">⚠️</div><div><b>자료실을 열지 못했습니다.</b><br>' + esc(err(e)) + "</div></div>"; else TT.ui.toast("자료 목록을 새로 확인하지 못했어요 — 저장해 둔 목록입니다."); });
+    }).catch(function(e){ if(!shown) $("body").innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=warn></i></div><div><b>자료실을 열지 못했습니다.</b><br>' + esc(err(e)) + "</div></div>"; else TT.ui.toast("자료 목록을 새로 확인하지 못했어요 — 저장해 둔 목록입니다."); });
     post({action: "aiinfo"}).then(function(r){ canAsk = !!r.enabled; $("ask").hidden = !canAsk; }).catch(function(){});
     setTimeout(function(){ TT_LIBC.warmViewer(TT.BASE); }, 1500);
   }
   function drawNav(){
     var c = {"전체": 0}; items.forEach(function(x){ if(onlyNew && !x.latest) return; c["전체"]++; c[x.cat] = (c[x.cat] || 0) + 1; });
     $("nav").innerHTML = ["전체"].concat(CATS).map(function(k){ return '<button type="button" data-c="' + esc(k) + '" aria-current="' + (k === cat) + '">' + esc(k) + "<small>" + (c[k] || 0) + "</small></button>"; }).join("")
-      + (window.TT_OFFICIAL ? '<button type="button" data-c="__off" class="offNav" aria-current="' + (cat === "__off") + '" title="교육부·교육청·법령 누리집의 지침 — 올리지 않고 바로 찾아 써요">🌐 공식 자료<small>' + TT_OFFICIAL.items().length + "</small></button>" : "")
+      + (window.TT_OFFICIAL ? '<button type="button" data-c="__off" class="offNav" aria-current="' + (cat === "__off") + '" title="교육부·교육청·법령 누리집의 지침 — 올리지 않고 바로 찾아 써요"><i class=tti data-ic=globe></i>공식 자료<small>' + TT_OFFICIAL.items().length + "</small></button>" : "")
       + '<label><input type="checkbox" id="onlyNew" ' + (onlyNew ? "checked" : "") + "> 최신 판만</label>";
     $("onlyNew").onchange = function(){ onlyNew = this.checked; drawNav(); drawList(); };
   }
@@ -229,9 +229,9 @@
   function offHTML(q){
     if(!window.TT_OFFICIAL) return "";
     var M = TT_OFFICIAL.match(q).slice(0, 5), o = TT_OFFICIAL.office();
-    return '<div class="offSec"><h3>🌐 공식 자료에서 <small>교육부 · ' + esc(o ? o.name : "교육청") + " · 법령 — 올리지 않아도 돼요</small></h3>"
+    return '<div class="offSec"><h3><i class=tti data-ic=globe></i>공식 자료에서 <small>교육부 · ' + esc(o ? o.name : "교육청") + " · 법령 — 올리지 않아도 돼요</small></h3>"
       + (M.length ? '<div class="olist">' + M.map(offRow).join("") + "</div>" : "")
-      + '<a class="btn offAll" href="' + esc(TT_OFFICIAL.searchUrl(q, "both")) + '" target="_blank" rel="noopener noreferrer">🔎 교육부·' + esc(o ? o.name : "교육청") + " 누리집에서 '" + esc(q) + "' 찾기 ↗</a></div>";
+      + '<a class="btn offAll" href="' + esc(TT_OFFICIAL.searchUrl(q, "both")) + '" target="_blank" rel="noopener noreferrer"><i class=tti data-ic=search></i>교육부·' + esc(o ? o.name : "교육청") + " 누리집에서 '" + esc(q) + "' 찾기 ↗</a></div>";
   }
   function drawOff(){
     var L = TT_OFFICIAL.items(), G = [], by = {};
@@ -246,7 +246,7 @@
     var base = TT.BASE || "../../", W = String(q).toLowerCase().split(/\s+/).filter(Boolean);
     var M = TT_GUIDES.filter(function(g){ var t = (g.t + " " + g.d + " " + g.kind + " " + g.who + " " + (g.kw || "") + " 쌤 노트 안내서").toLowerCase(); return g.ready && W.every(function(w){ return t.indexOf(w) >= 0; }); }).slice(0, 4);
     if(!M.length) return "";
-    return '<div class="offSec"><h3>📖 쌤 노트 안내서에서 <small>설정 → 도움말에도 있어요</small></h3><div class="olist">'
+    return '<div class="offSec"><h3><i class=tti data-ic=open></i>쌤 노트 안내서에서 <small>설정 → 도움말에도 있어요</small></h3><div class="olist">'
       + M.map(function(g){ var nt = /\.mp4$|\?demo=1/.test(g.href) ? ' target="_blank" rel="noopener"' : "";
         return '<div class="it off"><span class="ic">' + g.ic + '</span><div class="mn"><div class="tt">' + esc(g.t) + '</div><div class="mt"><span class="chip">' + esc(g.who + " · " + g.kind) + "</span><span>" + esc(g.d) + '</span></div></div><a class="btn" href="' + esc(base + g.href) + '"' + nt + ">열기 ›</a></div>"; }).join("") + "</div></div>";
   }
@@ -254,8 +254,8 @@
     if(cat === "__off" && window.TT_OFFICIAL){ drawOff(); return; }
     var my = mine().mine, L = items.filter(function(x){ return (cat === "전체" || x.cat === cat) && (!onlyNew || x.latest); }).sort(function(a, b){ return a.at < b.at ? 1 : -1; });
     $("body").innerHTML = L.length ? '<div class="list">' + L.map(function(x){
-      return '<div class="it"><span class="ic">' + icon(x.name) + '</span><div class="mn"><div class="tt" title="' + esc(x.name) + '">' + esc(x.title) + '</div><div class="mt"><span class="chip">' + esc(x.cat) + "</span>" + (x.latest ? '<span class="chip new">최신</span>' : '<span class="chip old">보관</span>') + (x.pages ? '<span class="chip idx">내용 검색' + (/\.pdf$/i.test(x.name) ? " " + x.pages + "쪽" : "") + "</span>" : '<span class="chip">이름으로만 검색</span>') + "<span>" + esc(x.by || "") + "</span><span>" + esc(day(x.at)) + "</span><span>" + kb(x.size) + "</span>" + (x.desc ? '<span class="ds" title="' + esc(x.desc) + '">' + esc(x.desc) + "</span>" : "") + '</div></div>' + (star()[x.id] ? '<button type="button" class="btn star on" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에서 빼기" aria-pressed="true">★</button>' : '<button type="button" class="btn star" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에 넣기 (학교 배치도·교육계획서·규정집 등)" aria-pressed="false">☆</button>') + (isPdf(x.name) ? '<button type="button" class="btn" data-view="' + x.id + '">👁 보기</button>' : "") + '<button type="button" class="btn" data-get="' + x.id + '">⬇ 내려받기</button>' + (my[x.id] || admin ? '<button type="button" class="btn" data-edit="' + x.id + '" title="자료 이름·갈래·설명 고치기">✏️ 고치기</button>' : "") + (my[x.id] || admin ? '<button type="button" class="btn" data-del="' + x.id + '" title="' + (my[x.id] ? "내가 올린 자료" : "관리자") + '">🗑</button>' : "") + "</div>";
-    }).join("") + "</div>" : '<div class="empty"><div class="big">🔎</div><div><b>' + (items.length ? "이 갈래에 자료가 없습니다." : "아직 올라온 자료가 없습니다.") + '</b><br>규정집, 교육계획서, 자주 쓰는 서식처럼<br><b>우리 학교에서 만든 문서</b>를 올려 주세요. 기재요령·법령 같은 기관 지침은 왼쪽 🌐 공식 자료에서 바로 찾아요. PDF·HWPX·워드·엑셀은 내용까지 찾을 수 있어요.</div><button type="button" class="btn primary" id="up2">＋ 자료 올리기</button></div>';
+      return '<div class="it"><span class="ic">' + icon(x.name) + '</span><div class="mn"><div class="tt" title="' + esc(x.name) + '">' + esc(x.title) + '</div><div class="mt"><span class="chip">' + esc(x.cat) + "</span>" + (x.latest ? '<span class="chip new">최신</span>' : '<span class="chip old">보관</span>') + (x.pages ? '<span class="chip idx">내용 검색' + (/\.pdf$/i.test(x.name) ? " " + x.pages + "쪽" : "") + "</span>" : '<span class="chip">이름으로만 검색</span>') + "<span>" + esc(x.by || "") + "</span><span>" + esc(day(x.at)) + "</span><span>" + kb(x.size) + "</span>" + (x.desc ? '<span class="ds" title="' + esc(x.desc) + '">' + esc(x.desc) + "</span>" : "") + '</div></div>' + (star()[x.id] ? '<button type="button" class="btn star on" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에서 빼기" aria-pressed="true">★</button>' : '<button type="button" class="btn star" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에 넣기 (학교 배치도·교육계획서·규정집 등)" aria-pressed="false">☆</button>') + (isPdf(x.name) ? '<button type="button" class="btn" data-view="' + x.id + '">👁 보기</button>' : "") + '<button type="button" class="btn" data-get="' + x.id + '">⬇ 내려받기</button>' + (my[x.id] || admin ? '<button type="button" class="btn" data-edit="' + x.id + '" title="자료 이름·갈래·설명 고치기"><i class=tti data-ic=pencil></i>고치기</button>' : "") + (my[x.id] || admin ? '<button type="button" class="btn" data-del="' + x.id + '" title="' + (my[x.id] ? "내가 올린 자료" : "관리자") + '"><i class=tti data-ic=trash></i></button>' : "") + "</div>";
+    }).join("") + "</div>" : '<div class="empty"><div class="big"><i class=tti data-ic=search></i></div><div><b>' + (items.length ? "이 갈래에 자료가 없습니다." : "아직 올라온 자료가 없습니다.") + '</b><br>규정집, 교육계획서, 자주 쓰는 서식처럼<br><b>우리 학교에서 만든 문서</b>를 올려 주세요. 기재요령·법령 같은 기관 지침은 왼쪽 🌐 공식 자료에서 바로 찾아요. PDF·HWPX·워드·엑셀은 내용까지 찾을 수 있어요.</div><button type="button" class="btn primary" id="up2">＋ 자료 올리기</button></div>';
     var u2 = $("up2"); if(u2) u2.onclick = upload;
     $("info").textContent = "자료 " + items.filter(function(x){ return x.latest; }).length + "개 (보관 " + items.filter(function(x){ return !x.latest; }).length + ") · 누구나 올리고 내려받습니다";
   }
@@ -343,7 +343,7 @@
     var d = document.createElement("dialog"); d.className = "pv";
     d.innerHTML = '<div class="pvh"><b id="pvT"></b><span class="pvf"><input id="pvQ" type="search" placeholder="이 문서에서 찾기 (Ctrl+F)" aria-label="이 문서에서 찾기" autocomplete="off"><span id="pvQc"></span><button type="button" class="btn" id="pvQp" title="이전 (Shift+Enter)">▲</button><button type="button" class="btn" id="pvQn" title="다음 (Enter)">▼</button><div id="pvQl" hidden></div></span><button type="button" class="btn" id="pvPrev" title="이전 쪽">▲</button><span class="pn"><input id="pvN" inputmode="numeric" aria-label="쪽 번호"> / <span id="pvC">0</span>쪽</span><button type="button" class="btn" id="pvNext" title="다음 쪽">▼</button>'
       + '<button type="button" class="btn" id="pvOut" title="작게">－</button><span class="pn" id="pvZ" style="min-width:44px">100%</span><button type="button" class="btn" id="pvIn" title="크게">＋</button><button type="button" class="btn" id="pvPage" title="한 쪽이 화면에 다 들어오게">한 쪽 맞춤</button><button type="button" class="btn" id="pvFit" title="화면 폭에 맞춰 크게">폭 맞춤</button>'
-      + '<button type="button" class="btn" id="pvLink" title="지금 보는 쪽으로 바로 열리는 주소를 복사합니다(학교 업무판 비밀번호가 있는 선생님만 열림)">🔗 이 쪽 링크</button><button type="button" class="btn" id="pvDl">⬇ 내려받기</button><button type="button" class="btn primary" id="pvX">닫기 ✕</button></div><div class="pvb" id="pvB"></div>';
+      + '<button type="button" class="btn" id="pvLink" title="지금 보는 쪽으로 바로 열리는 주소를 복사합니다(학교 업무판 비밀번호가 있는 선생님만 열림)"><i class=tti data-ic=link></i>이 쪽 링크</button><button type="button" class="btn" id="pvDl">⬇ 내려받기</button><button type="button" class="btn primary" id="pvX">닫기 ✕</button></div><div class="pvb" id="pvB"></div>';
     document.body.appendChild(d);
     PV = {d: d, B: d.querySelector("#pvB"), doc: null, w: 0, h: 0, z: 1, fit: 1, wraps: [], io: null, task: 0};
     var q = function(s){ return d.querySelector(s); };
@@ -427,11 +427,11 @@
     var x = items.filter(function(i){ return i.id === id; })[0] || {}, P = pvBox(), task = ++P.task;
     P.d.querySelector("#pvT").textContent = "📕 " + (x.title || "자료");
     P.d.querySelector("#pvC").textContent = x.pages || "…"; P.d.querySelector("#pvN").value = "";
-    P.B.innerHTML = '<div class="pvmsg">⏳ 자료를 받는 중…</div>'; P.wraps = []; P.z = 1;
+    P.B.innerHTML = '<div class="pvmsg"><i class=tti data-ic=hourglass></i>자료를 받는 중…</div>'; P.wraps = []; P.z = 1;
     if(!P.d.open) P.d.showModal();
     fetchFile(id, function(g, t){ if(task === P.task){ var m = P.B.querySelector(".pvmsg"); if(m) m.textContent = TT_LIBC.progText(g, t); } }).then(async function(f){
       if(task !== P.task) return;
-      P.B.innerHTML = '<div class="pvmsg">⏳ 쪽을 준비하는 중…</div>';
+      P.B.innerHTML = '<div class="pvmsg"><i class=tti data-ic=hourglass></i>쪽을 준비하는 중…</div>';
       var base = new URL("../../shared/vendor/pdfjs/", location.href).href;
       var pdfjs = await import(base + "pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
       var lt = pdfjs.getDocument({data: f.u8.slice(), cMapUrl: base + "cmaps/", cMapPacked: true, isEvalSupported: false}), doc = await lt.promise;
@@ -452,7 +452,7 @@
       dfReady();
     }).catch(function(e){
       if(task !== P.task) return;
-      P.B.innerHTML = '<div class="pvmsg">⚠️ 열지 못했습니다: ' + esc(err(e)) + "<br><br>⬇ 내려받기로 받아서 열어 보세요.</div>";
+      P.B.innerHTML = '<div class="pvmsg"><i class=tti data-ic=warn></i>열지 못했습니다: ' + esc(err(e)) + "<br><br>⬇ 내려받기로 받아서 열어 보세요.</div>";
     });
   }
   window.addEventListener("resize", function(){ if(PV && PV.d.open && PV.doc){ var k = curPage(); PV.fit = fitP(); layout(); go(k); } });
@@ -602,7 +602,7 @@
     var x = items.filter(function(i){ return i.id === id; })[0]; if(!x) return;
     var d = document.createElement("dialog"); d.className = "up"; var f = document.createElement("form"); d.appendChild(f); document.body.appendChild(d);
     d.addEventListener("close", function(){ d.remove(); });
-    f.innerHTML = '<h2>✏️ 자료 고치기</h2><p>파일은 그대로 두고 이름·갈래·설명만 바꿉니다. <small class="muted">(' + esc(x.name) + ")</small></p>"
+    f.innerHTML = '<h2><i class=tti data-ic=pencil></i>자료 고치기</h2><p>파일은 그대로 두고 이름·갈래·설명만 바꿉니다. <small class="muted">(' + esc(x.name) + ")</small></p>"
       + '<label class="f">자료 이름<input type="text" id="eT" maxlength="80"></label>'
       + '<div class="g2"><label class="f">갈래<select id="eC">' + CATS.map(function(c){ return "<option>" + esc(c) + "</option>"; }).join("") + '</select></label><label class="f">올린 사람<input type="text" id="eB" maxlength="30"></label></div>'
       + '<label class="f">한 줄 설명 (선택)<input type="text" id="eD" maxlength="200"></label>'
@@ -648,16 +648,16 @@
   }
   $("sf").onsubmit = function(e){
     e.preventDefault(); var q = $("q").value.trim(); if(!q){ drawList(); return; }
-    $("body").innerHTML = '<div class="empty"><div class="big">🔎</div><div>찾는 중…</div></div>';
+    $("body").innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=search></i></div><div>찾는 중…</div></div>';
     post({action: "libsearch", q: q}).then(function(r){ r.hits = (r.hits || []).filter(function(h){ return !/^ttbook__/.test(String(h.name || "")) && !/^교과서 조각/.test(String(h.title || "")); }); $("body").innerHTML = showHits(r.hits, q); $("body").insertAdjacentHTML("beforeend", offHTML(q) + guideHTML(q)); $("info").textContent = "'" + q + "' " + (r.hits || []).length + "곳 · 최신 판을 먼저 보여 줍니다"; }).catch(function(e2){ $("body").innerHTML = '<div class="offWrap"><p class="offErr">학교 자료실: ' + esc(err(e2)) + "</p>" + offHTML(q) + guideHTML(q) + "</div>"; });
   };
   $("ask").onclick = function(){
     var q = $("q").value.trim(); if(!q){ TT.ui.toast("물어볼 말을 찾기 칸에 적어 주세요. (예: 체험학습 신청 기한)"); return; }
     var keys = q.split(/\s+/).map(function(w){ return w.replace(/[?？.!,]+$/, "").replace(/(인가요|하나요|되나요|나요|까요|에서는|에서|에게|으로|은요|는요|은|는|이|가|을|를|에|의|도|로|와|과|요)$/, ""); })
       .filter(function(t){ return t.length >= 2 && !/^(어떻게|언제|무엇|뭐|왜|어디|얼마|있|하|되)/.test(t); }).slice(0, 3).join(" ") || q;
-    $("body").innerHTML = '<div class="empty"><div class="big">🤖</div><div>자료실에서 찾고 답을 쓰는 중… (10~40초)</div></div>';
+    $("body").innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=robot></i></div><div>자료실에서 찾고 답을 쓰는 중… (10~40초)</div></div>';
     post({action: "libask", q: keys, question: q}).then(function(r){
-      $("body").innerHTML = showHits(r.hits || [], keys, '<div class="ans"><h3>🤖 자료실 근거로 쓴 답 (꼭 원문을 확인하세요)</h3>' + esc(r.text || "") + "</div>");
+      $("body").innerHTML = showHits(r.hits || [], keys, '<div class="ans"><h3><i class=tti data-ic=robot></i>자료실 근거로 쓴 답 (꼭 원문을 확인하세요)</h3>' + esc(r.text || "") + "</div>");
     }).catch(function(e){ $("body").innerHTML = '<div class="empty"><div>' + esc(err(e)) + "</div></div>"; });
   };
 
@@ -777,7 +777,7 @@
   $("mAdmin").onclick = function(){ closeMenu(); TT.ui.prompt("관리자 비밀번호 (업무판 스크립트 속성 LIB_ADMIN)", "", "브라우저 창을 닫으면 잊습니다", function(v){ admin = v; sessionStorage.setItem("tt_lib_admin", v); drawList(); TT.ui.toast("관리자 모드: 모든 자료에 ✏️ 고치기 · 🗑이 보입니다. 맞는 비밀번호일 때만 지워집니다."); }); };
 
   if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)){
-    $("body").innerHTML = '<div class="empty"><div class="big">📅</div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>자료실 파일은 학교 업무판 계정의 구글 드라이브에 저장됩니다.<br>⚙️ 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣으세요.</div><a class="btn primary" href="../../#settings">설정 열기</a></div>';
+    $("body").innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=calendar></i></div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>자료실 파일은 학교 업무판 계정의 구글 드라이브에 저장됩니다.<br><i class=tti data-ic=settings></i>설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣으세요.</div><a class="btn primary" href="../../#settings">설정 열기</a></div>';
     $("upBtn").disabled = true; drawNav();
   } else load();
 })();

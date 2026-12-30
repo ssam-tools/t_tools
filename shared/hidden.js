@@ -69,7 +69,7 @@
     /* v2.12.3 고침: 저장해 둔 급식은 답이 바로(같은 순간에) 와서 '불러오는 중…'이 덮어써 멈춰 있던 문제
        → 바로 온 답은 바로 보여 주고, 인터넷이 늦으면 8초 뒤 '불러오지 못했어요' */
     var out = [], left = days.length, sync = true, done = false;
-    function fin(){ return "<h4>🍚 급식<small>학교 급식 · 나이스</small></h4>" + out.join("<hr>"); }
+    function fin(){ return "<h4><i class=tti data-ic=meal></i>급식<small>학교 급식 · 나이스</small></h4>" + out.join("<hr>"); }
     days.forEach(function(x, i){
       TTMeal.day(x[0], function(v){
         if(done || out[i]) return;
@@ -79,8 +79,8 @@
     });
     sync = false;
     if(done) return fin();
-    setTimeout(function(){ if(done) return; done = true; if(cur === el) show(el, "meal", '<h4>🍚 급식</h4><div class="m">급식을 불러오지 못했어요. 인터넷 연결을 확인하거나, 날짜를 눌러 급식 창에서 다시 보세요.</div>'); }, 8000);
-    return '<h4>🍚 급식</h4><div class="m">불러오는 중…</div>';
+    setTimeout(function(){ if(done) return; done = true; if(cur === el) show(el, "meal", '<h4><i class=tti data-ic=meal></i>급식</h4><div class="m">급식을 불러오지 못했어요. 인터넷 연결을 확인하거나, 날짜를 눌러 급식 창에서 다시 보세요.</div>'); }, 8000);
+    return '<h4><i class=tti data-ic=meal></i>급식</h4><div class="m">불러오는 중…</div>';
   }
   /* ── ①-2 학교 연락처 (v2.12.4 맨 위 학교 이름에 올리면) — 대표전화 · 행정실 · 교무실 · 팩스 + 주소
      v2.12.5 보건실·교장실·사람 이름은 빼고, 주소가 설정에 없으면 나이스 학교 정보에서 한 번 받아 둠 */
@@ -102,7 +102,7 @@
   }
   function schoolHTML(el){
     var s = {}; try{ s = TT.school.load() || {}; }catch(e){}
-    var h = "<h4>🏫 " + esc(s.name || "우리 학교") + "<small>학교 연락처</small></h4>", rows = [], seen = {};
+    var h = "<h4><i class=tti data-ic=school></i>" + esc(s.name || "우리 학교") + "<small>학교 연락처</small></h4>", rows = [], seen = {};
     function r(k, v){ if(!v || seen[v]) return; seen[v] = 1; rows.push('<div class="r"><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>"); }
     var OFF = /대표|행정실|교무실|팩스|FAX|fax/;
     r("📞 대표전화", s.tel);
@@ -118,15 +118,15 @@
   }
   /* ── ② 교시 ── */
   function timeHTML(){
-    var P = periods(); if(!P.length) return '<h4>🕘 오늘 교시</h4><div class="m">학기초 세팅에 전체 교사 시간표(교시 시각)가 들어오면 보여요.</div>';
-    var N = nowPeriod(), h = "<h4>🕘 " + (N && N.p ? N.p + "교시 · 끝까지 " + N.left + "분" : N && N.next ? N.next + "교시까지 " + N.inMin + "분" : N && N.after ? "오늘 수업 끝" : "오늘 교시") + "</h4><ul>";
+    var P = periods(); if(!P.length) return '<h4><i class=tti data-ic=clock></i>오늘 교시</h4><div class="m">학기초 세팅에 전체 교사 시간표(교시 시각)가 들어오면 보여요.</div>';
+    var N = nowPeriod(), h = "<h4><i class=tti data-ic=clock></i>" + (N && N.p ? N.p + "교시 · 끝까지 " + N.left + "분" : N && N.next ? N.next + "교시까지 " + N.inMin + "분" : N && N.after ? "오늘 수업 끝" : "오늘 교시") + "</h4><ul>";
     P.forEach(function(p){ h += "<li" + (N && N.p === p.n ? ' class="on"' : "") + ">" + p.n + "교시 " + hm(p.s).replace(/^오[전후] /, "") + "~" + hm(p.s + LEN).replace(/^오[전후] /, "") + "</li>"; });
     return h + '</ul><div class="m">하교(마지막 교시 끝) ' + hm(P[P.length - 1].s + LEN) + "</div>";
   }
   /* ── ③ 선생님 ── */
   function staffHTML(st){
-    var A = allTT(), t = A ? A.teachers.filter(function(x){ return x.name === st.name; })[0] : null, d = new Date().getDay(), N = nowPeriod(), h = "<h4>👩‍🏫 " + esc(st.name) + " 선생님<small>" + esc([st.dept, st.subj].filter(Boolean).join(" · ")) + "</small></h4>";
-    if(st.tel) h += '<div class="r"><span>📞 내선</span><b>' + esc(st.tel) + "</b></div>";
+    var A = allTT(), t = A ? A.teachers.filter(function(x){ return x.name === st.name; })[0] : null, d = new Date().getDay(), N = nowPeriod(), h = "<h4><i class=tti data-ic=teacher></i>" + esc(st.name) + " 선생님<small>" + esc([st.dept, st.subj].filter(Boolean).join(" · ")) + "</small></h4>";
+    if(st.tel) h += '<div class="r"><span><i class=tti data-ic=phone></i>내선</span><b>' + esc(st.tel) + "</b></div>";
     if(st.pos) h += '<div class="m">' + esc(st.pos) + "</div>";
     if(t && d >= 1 && d <= 5){
       var P = periods(), now = N && N.p ? slot(t, d, N.p) : null;
@@ -140,7 +140,7 @@
   /* ── ④ 반 ── */
   function clsHTML(k){
     var g = k.split("-"), home = staffList().filter(function(s){ return new RegExp("^\\s*" + g[0] + "\\s*-\\s*" + g[1] + "\\s*담임").test(s.pos || "") || new RegExp(g[0] + "\\s*-\\s*" + g[1] + "\\s*담임").test(s.pos || ""); })[0];
-    var h = "<h4>🏫 " + g[0] + "학년 " + g[1] + "반</h4>";
+    var h = "<h4><i class=tti data-ic=school></i>" + g[0] + "학년 " + g[1] + "반</h4>";
     if(home) h += '<div class="r"><span>담임</span><b>' + esc(home.name) + (home.tel ? " · 📞 " + esc(home.tel) : "") + "</b></div>";
     var A = allTT(), d = new Date().getDay(), N = nowPeriod();
     if(A && N && N.p && d >= 1 && d <= 5){
@@ -150,7 +150,7 @@
     if(!classDev()){                                                   // ⑦ 내 수업 기록 한 줄 (이 기기 자료)
       var J = TT.store.get("tt_journal_v1", null), recs = J && Array.isArray(J.records) ? J.records.filter(function(r){ return clsKey(r.cls) === k && (r.text || (r.tags || []).length); }) : [];
       if(recs.length){ recs.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }); var r = recs[0];
-        h += '<hr><div class="m">📖 최근 수업 기록' + (r.ts ? " · " + (new Date(r.ts).getMonth() + 1) + "/" + new Date(r.ts).getDate() : "") + "</div><div>" + esc(((r.tags || []).join(" ") + " " + (r.text || "")).trim().slice(0, 60)) + "</div>"; }
+        h += '<hr><div class="m"><i class=tti data-ic=open></i>최근 수업 기록' + (r.ts ? " · " + (new Date(r.ts).getMonth() + 1) + "/" + new Date(r.ts).getDate() : "") + "</div><div>" + esc(((r.tags || []).join(" ") + " " + (r.text || "")).trim().slice(0, 60)) + "</div>"; }
     }
     return h;
   }
@@ -161,7 +161,7 @@
     h += '<div class="r"><span>오늘 학사일정</span><b>' + (today.length ? esc(today.join(", ")) : "없음") + "</b></div>";
     var B = TT.store.get("tt_board_cache_v1", null), its = [];
     try{ its = ((B && B.data && B.data.items) || []).filter(function(x){ return x.type === "item" && (x.important === "1" || x.time) && x.date >= t; }).sort(function(a, b){ return (a.date + a.time).localeCompare(b.date + b.time); }).slice(0, 3); }catch(e){}
-    if(its.length) h += '<hr><div class="m">📅 이번 주 업무판 주요 일</div><ul>' + its.map(function(x){ return "<li>" + esc(x.date.slice(5).replace("-", "/")) + " " + esc(x.text).slice(0, 40) + "</li>"; }).join("") + "</ul>";
+    if(its.length) h += '<hr><div class="m"><i class=tti data-ic=calendar></i>이번 주 업무판 주요 일</div><ul>' + its.map(function(x){ return "<li>" + esc(x.date.slice(5).replace("-", "/")) + " " + esc(x.text).slice(0, 40) + "</li>"; }).join("") + "</ul>";
     var dd = TT.joy && TT.joy.dday ? TT.joy.dday() : null;
     if(dd && dd.d){
       var off = {}; ev.forEach(function(e){ if(/휴업|방학|공휴|휴일|대체/.test(e.t || "") || e.k === "holiday") off[e.d] = 1; });

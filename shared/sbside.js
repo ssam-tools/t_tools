@@ -339,8 +339,8 @@
   function autoLine(){
     if(!window.TTNeis || !TTNeis.ready()) return "";
     var M = TTNeis.last() || {}, W = (M.weeks || []).filter(function(w){ return w.list && w.list.length; });
-    if(!M.at) return '<div class="sdA">🔄 나이스 시간표 자동 반영 켜짐</div>';
-    return '<div class="sdA' + (M.ok === false ? " warn" : "") + '" title="' + esc(W.map(function(w){ return w.mon.slice(5).replace("-", "/") + " 주: " + w.list.join(", "); }).join("\n")) + '">🔄 ' + esc(M.ok === false ? M.msg : "나이스 자동 반영 · " + ago(M.at))
+    if(!M.at) return '<div class="sdA"><i class=tti data-ic=refresh></i>나이스 시간표 자동 반영 켜짐</div>';
+    return '<div class="sdA' + (M.ok === false ? " warn" : "") + '" title="' + esc(W.map(function(w){ return w.mon.slice(5).replace("-", "/") + " 주: " + w.list.join(", "); }).join("\n")) + '"><i class=tti data-ic=refresh></i>' + esc(M.ok === false ? M.msg : "나이스 자동 반영 · " + ago(M.at))
       + W.map(function(w){ return ' <button type="button" data-nundo="' + esc(w.mon) + '">' + esc(w.mon.slice(5).replace(/^0/, "").replace("-", "/")) + " 주 " + w.list.length + "곳 되돌리기</button>"; }).join("") + "</div>";
   }
 
@@ -565,7 +565,7 @@
       + (N ? '<div class="sdN' + (N.ok ? " ok" : "") + '"><p>' + esc(N.msg) + "</p>" + (N.list ? "<ul>" + N.list.slice(0, 8).map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + (N.list.length > 8 ? "<li>… " + (N.list.length - 8) + "개 더</li>" : "") + "</ul>" : "")
         + (N.key ? '<div class="nk"><input id="sdKey" type="text" inputmode="latin" autocomplete="off" spellcheck="false" maxlength="40" placeholder="인증키 붙여넣기" aria-label="나이스 인증키"><button type="button" class="p" data-nkey>저장</button></div>'
           + '<small class="nh">open.neis.go.kr → 마이페이지 → 인증키 (무료) · 설정 → 시작 세팅 → 내 정보에서도 바꿀 수 있어요</small>' : "")
-        + (N.school ? '<div class="nk"><button type="button" class="p" data-nsch>🍚 우리 학교 찾기</button></div>' : "")
+        + (N.school ? '<div class="nk"><button type="button" class="p" data-nsch><i class=tti data-ic=meal></i>우리 학교 찾기</button></div>' : "")
         + '<div class="na">' + (N.apply ? '<button type="button" class="p" data-napply>이번 주에 반영</button>' : "") + (st.busy ? "" : '<button type="button" data-nclose>닫기</button>') + "</div></div>" : "")
       + "</section>"
       + '<section class="sdC sdK" aria-label="달력">' + calHTML() + "</section>";

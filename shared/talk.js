@@ -338,8 +338,8 @@
     if(dlg.showModal && !dlg.open) dlg.showModal();
   }
   function draw(tab, preset){
-    var B = board(), h = '<div class="hd"><h2>📣 쌤비 이야기</h2><button type="button" class="btn" data-x>닫기</button></div>'
-      + '<div class="tkTabs"><button type="button" data-tab="send"' + (tab === "send" ? ' class="on"' : "") + '>📢 학교 소식 보내기</button><button type="button" data-tab="cats"' + (tab === "cats" ? ' class="on"' : "") + ">🦉 들을 이야기 고르기</button></div>";
+    var B = board(), h = '<div class="hd"><h2><i class=tti data-ic=megaphone></i>쌤비 이야기</h2><button type="button" class="btn" data-x>닫기</button></div>'
+      + '<div class="tkTabs"><button type="button" data-tab="send"' + (tab === "send" ? ' class="on"' : "") + '><i class=tti data-ic=megaphone></i>학교 소식 보내기</button><button type="button" data-tab="cats"' + (tab === "cats" ? ' class="on"' : "") + ">🦉 들을 이야기 고르기</button></div>";
     if(tab === "cats"){
       var o = cfg();
       h += '<p class="m" style="margin:0 0 8px">쌤비가 한가할 때 전해 줄 이야기 종류예요. 끄면 그 이야기는 나오지 않아요.</p><div class="cats">'
@@ -376,7 +376,7 @@
     post({action: "talk"}).then(function(j){
       ls(SK, {at: Date.now(), notices: (j.notices || []).slice(0, 30), news: (j.news || []).slice(0, 12)});
       var N = j.notices || [];
-      L.innerHTML = N.length ? '<p class="m" style="margin:0 0 4px">지금 전하고 있는 소식</p>' + N.map(function(n){ return "<div><span>" + esc(n.text) + "</span><small>" + esc((n.from || "").slice(5).replace("-", "/") + "~" + (n.to || "").slice(5).replace("-", "/") + (n.by ? " · " + n.by : "")) + '</small><button type="button" data-del="' + esc(n.id) + '" title="지우기" aria-label="지우기">🗑</button></div>'; }).join("") : '<p class="m">지금 전하고 있는 소식이 없어요.</p>';
+      L.innerHTML = N.length ? '<p class="m" style="margin:0 0 4px">지금 전하고 있는 소식</p>' + N.map(function(n){ return "<div><span>" + esc(n.text) + "</span><small>" + esc((n.from || "").slice(5).replace("-", "/") + "~" + (n.to || "").slice(5).replace("-", "/") + (n.by ? " · " + n.by : "")) + '</small><button type="button" data-del="' + esc(n.id) + '" title="지우기" aria-label="지우기"><i class=tti data-ic=trash></i></button></div>'; }).join("") : '<p class="m">지금 전하고 있는 소식이 없어요.</p>';
     }, function(e){ L.innerHTML = '<p class="m">' + esc(errMsg(e)) + "</p>"; });
   }
   function send(){

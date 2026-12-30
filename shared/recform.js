@@ -112,14 +112,14 @@
 
   /* ── 가져오기 창 세 번째 칸 · 아래 한 줄 ── */
   function box(){
-    return '<div class="rcmBox rcfBox"><span class="ic">🗳️</span><b>구글 설문</b><small>학생 응답이 저절로 쌓여요</small>'
-      + '<span class="rcfTwo"><button type="button" class="btn primary" data-rcf="make">✨ 설문 만들기</button><button type="button" class="btn" data-rcf="link">🔗 시트 연결</button></span>'
+    return '<div class="rcmBox rcfBox"><span class="ic"><i class=tti data-ic=ballot></i></span><b>구글 설문</b><small>학생 응답이 저절로 쌓여요</small>'
+      + '<span class="rcfTwo"><button type="button" class="btn primary" data-rcf="make"><i class=tti data-ic=sparkle></i>설문 만들기</button><button type="button" class="btn" data-rcf="link"><i class=tti data-ic=link></i>시트 연결</button></span>'
       + '<label class="rcfFileL">응답 파일로 넣기<input type="file" class="rcmFile" data-f accept=".xlsx,.csv"></label></div>';
   }
   function line(){
     var L = list(); if(!L.length) return "";
     var n = L.reduce(function(a, x){ return a + (x.n || 0); }, 0), c = pending();
-    return '<div class="rcfLine"><span>🗳️ 연결된 설문 <b>' + L.length + "</b>개 · 응답 <b>" + n + "</b>" + (c ? ' · <b class="rcfWarn">확인 ' + c + "</b>" : "") + '</span><button type="button" class="btn" data-rcf="list">관리</button></div>';
+    return '<div class="rcfLine"><span><i class=tti data-ic=ballot></i>연결된 설문 <b>' + L.length + "</b>개 · 응답 <b>" + n + "</b>" + (c ? ' · <b class="rcfWarn">확인 ' + c + "</b>" : "") + '</span><button type="button" class="btn" data-rcf="list">관리</button></div>';
   }
 
   /* ── 창 안 화면: make · qr · link · list ── */
@@ -135,7 +135,7 @@
     function areaChips(cur){ return '<div class="rcfChips" role="group" aria-label="영역">' + TT.notes.AREAS.map(function(a){ return '<button type="button" class="btn" data-ar="' + a[0] + '" aria-pressed="' + (a[0] === cur) + '">' + esc(a[1]) + "</button>"; }).join("") + "</div>"; }
     function make(){
       var D = S.draft;
-      return '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b>✨ 설문 만들기</b><span class="muted">학교 업무판이 구글 설문을 만들어요</span></div>'
+      return '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b><i class=tti data-ic=sparkle></i>설문 만들기</b><span class="muted">학교 업무판이 구글 설문을 만들어요</span></div>'
         + '<div class="rcfMk"><div class="rcfL">'
         + '<label class="rcfF"><span>영역</span>' + areaChips(D.area) + "</label>"
         + '<label class="rcfF"><span>제목</span><input id="rcfT" maxlength="60" value="' + esc(D.title) + '" aria-label="설문 제목"></label>'
@@ -144,7 +144,7 @@
         + '</div><div class="rcfR"><span class="rcfQh">문항 <small class="muted">' + (D.hak ? "학번" : "번호") + " + 4문항 · 고쳐 써도 돼요</small></span>"
         + D.qs.map(function(q, i){ return '<input class="rcfQ" data-q="' + i + '" maxlength="80" value="' + esc(q) + '" aria-label="' + (i + 1) + '번 문항">'; }).join("") + "</div></div>"
         + (S.err ? '<p class="err" role="alert">' + esc(S.err) + "</p>" : "")
-        + '<div class="rcfGo"><span class="muted">🔒 이름·이메일은 받지 않아요 · 설문은 학교 업무판 계정 드라이브에 만들어져요</span><button type="button" class="btn primary" data-rcf="mk"' + (S.busy ? " disabled" : "") + ">" + (S.busy ? "만드는 중…" : "만들고 QR 띄우기") + "</button></div>";
+        + '<div class="rcfGo"><span class="muted"><i class=tti data-ic=lock></i>이름·이메일은 받지 않아요 · 설문은 학교 업무판 계정 드라이브에 만들어져요</span><button type="button" class="btn primary" data-rcf="mk"' + (S.busy ? " disabled" : "") + ">" + (S.busy ? "만드는 중…" : "만들고 QR 띄우기") + "</button></div>";
     }
     function qr(){
       var sv = list().filter(function(x){ return x.id === S.cur; })[0]; if(!sv){ S.mode = "list"; return lst(); }
@@ -153,11 +153,11 @@
         + '<div class="rcfQr"><div class="rcfQi' + (S.big ? " big" : "") + '" data-rcf="big" title="눌러서 크게·작게">' + svg + '</div><div class="rcfQt">'
         + '<p class="rcfUrl">' + esc(String(sv.url || "").replace(/^https:\/\//, "")) + "</p>"
         + '<div class="row"><button type="button" class="btn primary" data-rcf="copy">주소 복사</button><button type="button" class="btn" data-rcf="big">' + (S.big ? "작게" : "크게 보기") + "</button></div>"
-        + '<ol class="rcfSteps"><li>학생이 QR을 찍어 ' + (sv.hak ? "학번" : "번호") + "과 4문항을 내요.</li><li>생기부 도우미를 열 때마다 새 응답이 <b>🙋 자기평가</b>로 저절로 들어와요.</li><li>수업에서 본 것과 맞으면 근거 목록에서 <b>✔ 확인함</b> → 초안·준비 신호등에 쓰여요.</li></ol>"
+        + '<ol class="rcfSteps"><li>학생이 QR을 찍어 ' + (sv.hak ? "학번" : "번호") + "과 4문항을 내요.</li><li>생기부 도우미를 열 때마다 새 응답이 <b><i class=tti data-ic=hand></i>자기평가</b>로 저절로 들어와요.</li><li>수업에서 본 것과 맞으면 근거 목록에서 <b>✔ 확인함</b> → 초안·준비 신호등에 쓰여요.</li></ol>"
         + '<p class="muted">' + (sv.until ? hm(sv.until) + "에 저절로 마감" : "마감할 때까지 받아요") + " · 응답 " + (sv.n || 0) + "건</p></div></div>";
     }
     function link(){
-      return '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b>🔗 응답 시트 연결</b><span class="muted">이미 만든 구글 설문을 한 번만 연결해요</span></div>'
+      return '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b><i class=tti data-ic=link></i>응답 시트 연결</b><span class="muted">이미 만든 구글 설문을 한 번만 연결해요</span></div>'
         + '<label class="rcfF"><span>응답 시트 주소</span><input id="rcfU" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" value="' + esc(S.url || "") + '" aria-label="응답 시트 주소"></label>'
         + '<div class="rcfF"><span>영역</span>' + areaChips(S.draft.area) + "</div>"
         + (S.need === "admin" ? '<label class="rcfF"><span>관리자 비밀번호</span><input id="rcfA" type="password" autocomplete="off" aria-label="업무판 관리자 비밀번호"><small class="muted">업무판 계정이 가진 시트라서 관리자 확인이 한 번 필요해요</small></label>' : "")
@@ -168,8 +168,8 @@
     }
     function lst(){
       var L = list().slice().reverse();
-      var h = '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b>🗳️ 연결된 설문</b><span class="sp"></span><button type="button" class="btn" data-rcf="now"' + (S.busy ? " disabled" : "") + ">" + (S.busy ? "가져오는 중…" : "↻ 지금 새 응답 가져오기") + "</button></div>";
-      if(!L.length) return h + '<div class="rcfEmpty">아직 연결된 설문이 없어요.<div class="row"><button type="button" class="btn primary" data-rcf="make">✨ 설문 만들기</button><button type="button" class="btn" data-rcf="link">🔗 시트 연결</button></div></div>';
+      var h = '<div class="rcfHead"><button type="button" class="btn" data-rcf="back">← 돌아가기</button><b><i class=tti data-ic=ballot></i>연결된 설문</b><span class="sp"></span><button type="button" class="btn" data-rcf="now"' + (S.busy ? " disabled" : "") + ">" + (S.busy ? "가져오는 중…" : "↻ 지금 새 응답 가져오기") + "</button></div>";
+      if(!L.length) return h + '<div class="rcfEmpty">아직 연결된 설문이 없어요.<div class="row"><button type="button" class="btn primary" data-rcf="make"><i class=tti data-ic=sparkle></i>설문 만들기</button><button type="button" class="btn" data-rcf="link"><i class=tti data-ic=link></i>시트 연결</button></div></div>';
       var per = 5, pages = Math.ceil(L.length / per); S.pg = Math.min(S.pg || 0, pages - 1);
       h += '<ul class="rcfList">' + L.slice(S.pg * per, S.pg * per + per).map(function(sv){
         var st = sv.kind === "link" ? "🔗 연결한 시트" : sv.open === false ? "🔴 마감" : "🟢 받는 중";

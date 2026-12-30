@@ -64,16 +64,16 @@
 <header>
   <div>
     <a class="back" href="../../#student">← 쌤 노트</a>
-    <h1>⚡ 지도·상담</h1>
+    <h1><i class=tti data-ic=bolt></i>지도·상담</h1>
   </div>
   <div class="bar">
-    <span class="tabs2" id="tabs"><button data-t="guide">⚡ 빠른 지도</button><button data-t="counsel">🗣️ 상담 일지</button></span>
+    <span class="tabs2" id="tabs"><button data-t="guide"><i class=tti data-ic=bolt></i>빠른 지도</button><button data-t="counsel"><i class=tti data-ic=chat></i>상담 일지</button></span>
     <select id="clsSel" aria-label="학급"></select>
     <input type="date" id="day" aria-label="날짜" style="font:inherit;border:1px solid var(--line);border-radius:10px;padding:6px 8px">
   </div>
 </header>
 <main class="panel sg" id="m"></main>
-<footer><span class="priv">🔒 번호로 이 기기(와 내 보관함)에만 저장 · 교실 화면에는 띄우지 마세요</span><span id="info"></span></footer>
+<footer><span class="priv"><i class=tti data-ic=lock></i>번호로 이 기기(와 내 보관함)에만 저장 · 교실 화면에는 띄우지 마세요</span><span id="info"></span></footer>
 <dialog id="dlg"></dialog>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
@@ -169,11 +169,11 @@
     var D = data(), L = D.cs.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; });
     $("m").innerHTML = '<div class="row"><b>' + esc(cls.name) + " 상담 " + L.length + '건</b><span style="flex:1"></span><button class="btn primary" id="newCs">＋ 상담 쓰기</button></div>'
       + '<div class="list">' + (L.length ? L.map(function(c){ var s = stuOf(c.no); return '<div class="it"><div class="w">' + c.no + "번 " + esc(s.name) + "<small>" + esc(c.date) + "</small></div><div class=\"t\">" + (c.topic ? '<span class="pill">' + esc(c.topic) + "</span>" : "") + (c.next ? '<span class="pill">' + (c.done ? "✔ 확인함" : "후속 " + md(c.next)) + "</span>" : "") + "\n" + esc(c.content) + (c.act ? "\n→ " + esc(c.act) : "") + '</div><button class="btn" data-ed="' + c.id + '">고치기</button><button class="x" data-csdel="' + c.id + '">✕</button></div>'; }).join("") : '<p class="note">아직 상담 기록이 없어요. [＋ 상담 쓰기]를 누르세요.</p>') + "</div>"
-      + '<p class="note">🔒 상담 내용은 이 상담 일지에만 남고, 생기부 도우미로는 넘어가지 않아요.' + (isHome() ? " 우리 반은 출결·결석계의 상담 탭과 같은 기록이에요." : "") + "</p>";
+      + '<p class="note"><i class=tti data-ic=lock></i>상담 내용은 이 상담 일지에만 남고, 생기부 도우미로는 넘어가지 않아요.' + (isHome() ? " 우리 반은 출결·결석계의 상담 탭과 같은 기록이에요." : "") + "</p>";
   }
   function csDlg(id){
     var D = data(), c = id ? D.cs.filter(function(x){ return x.id === id; })[0] : null, dl = $("dlg");
-    dl.innerHTML = "<h2>🗣️ " + (c ? "상담 고치기" : "상담 쓰기") + " · " + esc(cls.name) + "</h2>"
+    dl.innerHTML = "<h2><i class=tti data-ic=chat></i>" + (c ? "상담 고치기" : "상담 쓰기") + " · " + esc(cls.name) + "</h2>"
       + '<div class="row"><div style="flex:1"><label>학생</label><select id="cNo">' + cls.students.map(function(s){ return '<option value="' + s.no + '"' + (c && +c.no === +s.no ? " selected" : "") + ">" + s.no + "번 " + esc(s.name) + "</option>"; }).join("") + '</select></div><div style="flex:1"><label>날짜</label><input type="date" id="cDate" value="' + esc(c ? c.date : $("day").value) + '"></div><div style="flex:1"><label>주제</label><select id="cTop">' + TOPICS.map(function(t){ return "<option" + (c && c.topic === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></div></div>"
       + '<label>상담 내용</label><textarea id="cTxt" maxlength="1000">' + esc(c ? c.content : "") + "</textarea>"
       + '<label>지도·약속</label><input id="cAct" maxlength="200" value="' + esc(c ? c.act : "") + '">'

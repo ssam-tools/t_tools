@@ -48,7 +48,7 @@ var TTAutoBk = window.TTAutoBk || (function(){
     if(askEl || !document.body) return;
     askEl = document.createElement("div"); askEl.className = "ttbk-ask"; askEl.setAttribute("role", "status");
     askEl.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;background:var(--t-card,#fff);color:var(--t-text,#222);border:1px solid var(--t-line,#ddd);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.12);display:flex;gap:8px;align-items:center";
-    askEl.innerHTML = '<span>💾 오늘 자동 백업을 하려면 폴더 허락이 필요해요</span><button type="button" style="border:0;border-radius:999px;padding:4px 12px;background:var(--t-accent,#2563eb);color:#fff;font:inherit;cursor:pointer">허락</button><button type="button" aria-label="닫기" style="border:0;background:transparent;font:inherit;cursor:pointer;color:var(--t-sub,#666)">✕</button>';
+    askEl.innerHTML = '<span><i class=tti data-ic=save></i>오늘 자동 백업을 하려면 폴더 허락이 필요해요</span><button type="button" style="border:0;border-radius:999px;padding:4px 12px;background:var(--t-accent,#2563eb);color:#fff;font:inherit;cursor:pointer">허락</button><button type="button" aria-label="닫기" style="border:0;background:transparent;font:inherit;cursor:pointer;color:var(--t-sub,#666)">✕</button>';
     var b = askEl.querySelectorAll("button");
     b[0].onclick = function(){ dir.requestPermission({mode: "readwrite"}).then(function(p){ if(p === "granted") return write(dir).then(function(){ TT.ui.toast("💾 오늘 자동 백업을 저장했어요"); }); }).catch(function(){}); };
     b[1].onclick = hideAsk;

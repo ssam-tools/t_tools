@@ -28,12 +28,12 @@
     if(!cats.length) cats = [CATS[0]];
     if(!tab || !cats.some(function(c){ return c[0] === tab; })){ var pin = L.filter(function(x){ return x.pin; })[0]; tab = pin && cats.some(function(c){ return c[0] === pin.c; }) ? pin.c : cats[0][0]; }
     var S = L.filter(function(x){ return x.c === tab; }).sort(function(a, b){ return (b.pin ? 1 : 0) - (a.pin ? 1 : 0); });
-    pop.innerHTML = (cats.length > 1 ? '<div class="ft" role="tablist">' + cats.map(function(c){ return '<button type="button" role="tab" data-t="' + c[0] + '" aria-selected="' + (c[0] === tab) + '"' + (c[0] === tab ? ' class="on"' : "") + ">" + c[1] + "</button>"; }).join("") + "</div>" : '<div class="fh">📚 수업 사이트</div>')
+    pop.innerHTML = (cats.length > 1 ? '<div class="ft" role="tablist">' + cats.map(function(c){ return '<button type="button" role="tab" data-t="' + c[0] + '" aria-selected="' + (c[0] === tab) + '"' + (c[0] === tab ? ' class="on"' : "") + ">" + c[1] + "</button>"; }).join("") + "</div>" : '<div class="fh"><i class=tti data-ic=class></i>수업 사이트</div>')
       + (S.length ? '<div class="fg">' + S.slice(0, 16).map(function(x){
           var done = ids.indexOf(x.id) >= 0;
           return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer" data-id="' + esc(x.id) + '" title="' + esc(x.t) + " · " + esc(host(x.u)) + (done ? " · 오늘 열어 봄" : "") + '"><i style="--c:' + (COL[x.c] || COL.work) + '">' + esc(letter(x.t)) + (done ? '<s aria-label="오늘 열어 봄">✓</s>' : "") + (x.pin ? '<u aria-hidden="true"></u>' : "") + "</i><span>" + esc(x.t) + "</span></a>";
         }).join("") + "</div>" : '<p class="fe">' + (TT.classroom ? "수업용 사이트가 없어요" : "아직 없어요") + "</p>")
-      + (TT.classroom ? "" : '<a class="fm" href="' + esc(BASE + "apps/sites/") + '">✏️ 넣기·고치기</a>');
+      + (TT.classroom ? "" : '<a class="fm" href="' + esc(BASE + "apps/sites/") + '"><i class=tti data-ic=pencil></i>넣기·고치기</a>');
   }
   function btn(){ return document.getElementById("sbFav"); }
   function open(){

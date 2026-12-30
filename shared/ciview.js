@@ -65,7 +65,7 @@
     ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function(e){ document.addEventListener(e, bump, true); });
     setInterval(function(){
       if(!getD() || on || Date.now() - at < 5 * 60000) return; on = true;
-      var d = document.createElement("div"); d.className = "ciidle"; d.innerHTML = '<div style="font-size:38px">🔒</div><b>화면을 가렸어요</b><div style="color:var(--sub);font-size:14px">한참 만지지 않아서 이름을 숨겼어요.</div><button type="button">다시 보기</button>';
+      var d = document.createElement("div"); d.className = "ciidle"; d.innerHTML = '<div style="font-size:38px"><i class=tti data-ic=lock></i></div><b>화면을 가렸어요</b><div style="color:var(--sub);font-size:14px">한참 만지지 않아서 이름을 숨겼어요.</div><button type="button">다시 보기</button>';
       d.querySelector("button").onclick = function(){ d.remove(); on = false; bump(); reload(); }; document.body.appendChild(d);
     }, 15000);
   }

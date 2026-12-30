@@ -137,11 +137,11 @@
   </div>
   <div class="bar">
     <div class="seg" role="tablist">
-      <button type="button" id="tLoad" aria-pressed="true">📥 세팅 받기 <small>(선생님)</small></button>
+      <button type="button" id="tLoad" aria-pressed="true"><i class=tti data-ic=inbox></i>세팅 받기 <small>(선생님)</small></button>
       <button type="button" id="tMake" aria-pressed="false">📤 세팅 만들기·올리기 <small>(담당자)</small></button>
       <button type="button" id="tMap" aria-pressed="false" title="어디에 무엇이 저장되나">🗺️ 내 자료 지도</button>
-      <button type="button" id="tAI" title="내 Gemini API 키를 이 기기에 연결">🤖 내 AI 연결</button>
-      <button type="button" id="tGcal" title="구글 캘린더 일정을 이 기기에서만 읽기 · 학교 일정을 구글로 내보내기">📅 일정 연결</button>
+      <button type="button" id="tAI" title="내 Gemini API 키를 이 기기에 연결"><i class=tti data-ic=robot></i>내 AI 연결</button>
+      <button type="button" id="tGcal" title="구글 캘린더 일정을 이 기기에서만 읽기 · 학교 일정을 구글로 내보내기"><i class=tti data-ic=calendar></i>일정 연결</button>
     </div>
   </div>
 </header>
@@ -153,13 +153,13 @@
       <div class="step" id="s1">
         <h2><i>1</i>학교 세팅 받기</h2>
         <div class="cloud" id="cBox">
-          <div class="dev" role="radiogroup" aria-label="이 기기"><label><input type="radio" name="dev" value="me" checked><b>💻 내 기기</b><small>교무실 PC · 휴대폰</small></label><label><input type="radio" name="dev" value="room"><b>🏫 교실 기기</b><small>전자칠판 · 교실 PC</small></label></div>
+          <div class="dev" role="radiogroup" aria-label="이 기기"><label><input type="radio" name="dev" value="me" checked><b>💻 내 기기</b><small>교무실 PC · 휴대폰</small></label><label><input type="radio" name="dev" value="room"><b><i class=tti data-ic=school></i>교실 기기</b><small>전자칠판 · 교실 PC</small></label></div>
           <label class="field">업무판 공용 비밀번호 <small id="cSch"></small><input type="password" id="cPw" autocomplete="off"></label>
           <button type="button" class="btn primary" id="cGo">☁ 인터넷으로 받기</button>
           <div class="msg" id="cMsg"></div>
         </div>
-        <details id="fWay"><summary>📂 또는 세팅 파일로 <small>(인터넷이 안 될 때)</small></summary>
-        <div class="drop" id="drop" tabindex="0" role="button"><b>📂 학교 세팅 파일 고르기</b>담당 선생님께 받은 파일(.json)을 고르거나 여기에 끌어다 놓으세요.</div>
+        <details id="fWay"><summary><i class=tti data-ic=lib></i>또는 세팅 파일로 <small>(인터넷이 안 될 때)</small></summary>
+        <div class="drop" id="drop" tabindex="0" role="button"><b><i class=tti data-ic=lib></i>학교 세팅 파일 고르기</b>담당 선생님께 받은 파일(.json)을 고르거나 여기에 끌어다 놓으세요.</div>
         <p class="sm" id="fName"></p>
         <label class="field">비밀 문구 <small>(담당 선생님께 따로 받은 것)</small><input type="password" id="lPass" autocomplete="off"></label>
         <button type="button" class="btn" id="lOpen" disabled>🔓 열기</button>
@@ -189,17 +189,17 @@
     <div class="done" id="lDone" hidden>
       <div class="big">🎉</div>
       <div id="lDoneTxt"></div>
-      <div class="row" style="display:flex;gap:8px"><a class="btn primary" href="../../">🍎 첫 화면으로</a><a class="btn" href="../timetable/">🕘 내 시간표 보기</a></div>
+      <div class="row" style="display:flex;gap:8px"><a class="btn primary" href="../../">🍎 첫 화면으로</a><a class="btn" href="../timetable/"><i class=tti data-ic=clock></i>내 시간표 보기</a></div>
     </div>
   </section>
 
   <!-- ───── 담당자: 만들기 ───── -->
   <section class="view" id="vMake" hidden>
     <div class="mk">
-    <div class="drop wdrop" id="mDrop" tabindex="0" role="button"><span class="ic">📂</span><span><b>학교 원본 파일 한꺼번에 넣기</b><small>학생 명렬(엑셀) · 교직원 명렬 · 내선번호·좌석배치도 · 주간시간표 · 학사일정(한글 .hwpx) — 여기에 끌어다 놓거나 누르세요</small></span><span class="msg" id="mDropMsg"></span></div>
+    <div class="drop wdrop" id="mDrop" tabindex="0" role="button"><span class="ic"><i class=tti data-ic=lib></i></span><span><b>학교 원본 파일 한꺼번에 넣기</b><small>학생 명렬(엑셀) · 교직원 명렬 · 내선번호·좌석배치도 · 주간시간표 · 학사일정(한글 .hwpx) — 여기에 끌어다 놓거나 누르세요</small></span><span class="msg" id="mDropMsg"></span></div>
     <div class="tiles">
       <div class="tile on sch">
-        <h2>🏷️ 학교 정보<button type="button" class="btn sedit" id="schEdit" hidden>✏️ 고치기</button></h2>
+        <h2>🏷️ 학교 정보<button type="button" class="btn sedit" id="schEdit" hidden><i class=tti data-ic=pencil></i>고치기</button></h2>
         <div class="schsum" id="schS" hidden></div>
         <div class="schf" id="schF">
         <div class="two"><label class="field">학교 이름<input type="text" id="mName" maxlength="20" placeholder="예: 마산서중학교" autocomplete="off"></label>
@@ -208,38 +208,38 @@
         <div class="two"><label class="field">대표 전화<input type="text" id="mTel" maxlength="20" placeholder="055-000-0000" autocomplete="off"></label>
         <label class="field" title="컴시간 교사용 시간표를 볼 때 넣는 번호">컴시간 학교 코드<input type="text" id="mComci" maxlength="12" inputmode="numeric" autocomplete="off"></label></div>
         <div class="field">
-          <div class="nrow" title="나이스 급식 — 한 번 연결하면 세팅 파일로 모든 선생님께 적용"><span class="nl">🍚 급식</span><span class="nst" id="mNeisSt"></span><button type="button" class="btn" id="mNeisFind">🔎 학교 찾기</button></div>
+          <div class="nrow" title="나이스 급식 — 한 번 연결하면 세팅 파일로 모든 선생님께 적용"><span class="nl"><i class=tti data-ic=meal></i>급식</span><span class="nst" id="mNeisSt"></span><button type="button" class="btn" id="mNeisFind"><i class=tti data-ic=search></i>학교 찾기</button></div>
           <div class="nres" id="mNeisL" hidden></div>
-          <label class="nrow" title="학교 업무판(앱스 스크립트) 주소 — 업무판·자료실이 이 주소를 씀. 비밀번호는 따로 알려 주세요."><span class="nl">🗂️ 업무판</span><input type="url" id="mBoardUrl" placeholder="업무판 주소 (…/exec)" autocomplete="off" spellcheck="false"></label></div>
+          <label class="nrow" title="학교 업무판(앱스 스크립트) 주소 — 업무판·자료실이 이 주소를 씀. 비밀번호는 따로 알려 주세요."><span class="nl"><i class=tti data-ic=lib></i>업무판</span><input type="url" id="mBoardUrl" placeholder="업무판 주소 (…/exec)" autocomplete="off" spellcheck="false"></label></div>
         </div>
-        <div class="field" id="mHid"><span title="화면에는 안 보이고 마우스를 올리면(휴대폰은 누르면) 나오는 말풍선 · 켠 것만 선생님들께 적용">🧭 숨은 정보 <small>(올려 보면 나오는 말풍선)</small></span>
+        <div class="field" id="mHid"><span title="화면에는 안 보이고 마우스를 올리면(휴대폰은 누르면) 나오는 말풍선 · 켠 것만 선생님들께 적용"><i class=tti data-ic=compass></i>숨은 정보 <small>(올려 보면 나오는 말풍선)</small></span>
           <div id="mHidL" class="hidL"></div></div>
       </div>
       <div class="tile" id="tRos">
-        <h2>👥 학생 명렬<label><input type="checkbox" id="iRos" checked> 넣기</label></h2>
+        <h2><i class=tti data-ic=group></i>학생 명렬<label><input type="checkbox" id="iRos" checked> 넣기</label></h2>
         <div class="st" id="stRos"></div>
         <div class="row"><a class="btn" href="../roster/">명렬표에서 나이스 파일 올리기</a></div>
       </div>
       <div class="tile" id="tStaff">
         <h2>🧑‍🏫 교직원 명렬<label><input type="checkbox" id="iStaff" checked> 넣기</label></h2>
         <div class="st" id="stStaff"></div>
-        <div class="row"><button type="button" class="btn" id="staffFile">📂 파일 올리기</button><button type="button" class="btn" id="staffPaste">📋 붙여 넣기</button></div>
+        <div class="row"><button type="button" class="btn" id="staffFile"><i class=tti data-ic=lib></i>파일 올리기</button><button type="button" class="btn" id="staffPaste"><i class=tti data-ic=list></i>붙여 넣기</button></div>
       </div>
       <div class="tile" id="tCal">
-        <h2>📌 학사일정<label><input type="checkbox" id="iCal" checked> 넣기</label></h2>
+        <h2><i class=tti data-ic=pin></i>학사일정<label><input type="checkbox" id="iCal" checked> 넣기</label></h2>
         <div class="st" id="stCal"></div>
         <div class="row"><a class="btn" href="../year/">연간 업무에서 학사일정 붙여 넣기</a></div>
       </div>
       <div class="tile" id="tAll">
-        <h2>🕘 전체 교사 시간표<label><input type="checkbox" id="iAll" checked> 넣기</label></h2>
+        <h2><i class=tti data-ic=clock></i>전체 교사 시간표<label><input type="checkbox" id="iAll" checked> 넣기</label></h2>
         <div class="st" id="stAll"></div>
         <label class="field">교시 시작 시각 <small>(띄어 쓰기로)</small><input type="text" id="mTimes" autocomplete="off"></label>
-        <div class="row"><button type="button" class="btn" id="allFile">📂 컴시간 엑셀 올리기</button></div>
+        <div class="row"><button type="button" class="btn" id="allFile"><i class=tti data-ic=lib></i>컴시간 엑셀 올리기</button></div>
       </div>
     </div>
     </div>
     <div class="side">
-      <h2>🔒 잠가서 보내기</h2>
+      <h2><i class=tti data-ic=lock></i>잠가서 보내기</h2>
       <p>학교 업무판에는 <b>잠긴 글자만</b> 올라가요. 학생 명렬은 아래 <b>비밀 문구</b>로 한 번 더 잠급니다. 비밀 문구는 따로(회의·쿨메신저) 알려 주세요.</p>
       <div class="two"><label class="field" title="8자 이상">학생 명렬 비밀 문구<input type="password" id="mPass" placeholder="8자 이상" autocomplete="new-password"></label>
       <label class="field">한 번 더<input type="password" id="mPass2" placeholder="같게 한 번 더" autocomplete="new-password"></label></div>
@@ -250,7 +250,7 @@
       <div class="row2"><button type="button" class="btn primary" id="mUp">☁ 학교 세팅 올리기</button><button type="button" class="btn" id="mExport" title="인터넷이 안 될 때: 파일로 내보내기">📤 파일로</button></div>
       <div class="msg" id="mMsg"></div>
       <div class="upst" id="mUpSt">올라간 학교 세팅 확인 중…</div>
-      <div class="links"><button type="button" class="btn" id="mEdit">✏️ 바뀐 것만 고치기</button><button type="button" class="btn" id="mInv">🔗 초대 링크</button><button type="button" class="btn" id="mQR">🏫 교실 기기 QR</button><button type="button" class="btn ghost" id="mWipe">🗑 서버 세팅 지우기</button></div>
+      <div class="links"><button type="button" class="btn" id="mEdit"><i class=tti data-ic=pencil></i>바뀐 것만 고치기</button><button type="button" class="btn" id="mInv"><i class=tti data-ic=link></i>초대 링크</button><button type="button" class="btn" id="mQR"><i class=tti data-ic=school></i>교실 기기 QR</button><button type="button" class="btn ghost" id="mWipe"><i class=tti data-ic=trash></i>서버 세팅 지우기</button></div>
       <p class="sm" style="margin-top:auto">학기 중에 바뀌면 고치고 다시 [올리기]만 하면, 선생님 기기에 저절로 반영돼요(바뀐 점 요약도 저절로).</p>
     </div>
   </section>
@@ -258,7 +258,7 @@
 
 <footer>
   <span>초대 링크 → 공용 비밀번호 → 내 이름 고르기, 세 번이면 명렬 · 학사일정 · 시간표 · 학교 정보가 모든 도구에 함께 쓰입니다.</span>
-  <span class="priv">🔒 기기 안에서 잠그고 엶 · 서버에는 잠긴 글자만</span>
+  <span class="priv"><i class=tti data-ic=lock></i>기기 안에서 잠그고 엶 · 서버에는 잠긴 글자만</span>
 </footer>
 
 <script src="../../shared/tt.js"></script>
@@ -717,15 +717,15 @@
   };
   $("mQR").onclick = function(){
     var link = inviteLink(true); if(!link){ TT.ui.toast("먼저 업무판 주소를 넣어 주세요."); return; }
-    var d = sdialog('<h2>🏫 교실 기기 한 번에 세팅</h2><div class="qrbox">' + TTQR.svg(link) + '<p>전자칠판 카메라로 찍거나 아래 주소를 열면 <b>교실 기기</b>로 세팅돼요.<br>① 공용 비밀번호 넣기 → ② 기기 이름(예: 3-2 교실) → 끝<br>· 수업에 필요한 자료만 받고, <b>학생 명렬 비밀 문구는 기억하지 않아요.</b><br>· 선생님은 지금처럼 이름을 누르고 숫자 6자리로 수업을 시작해요.<br><code>' + esc(link) + '</code></p></div><div class="acts"><button type="button" class="btn" data-x="copy">🔗 주소 복사</button><button type="button" class="btn primary" data-x="close">닫기</button></div>');
+    var d = sdialog('<h2><i class=tti data-ic=school></i>교실 기기 한 번에 세팅</h2><div class="qrbox">' + TTQR.svg(link) + '<p>전자칠판 카메라로 찍거나 아래 주소를 열면 <b>교실 기기</b>로 세팅돼요.<br>① 공용 비밀번호 넣기 → ② 기기 이름(예: 3-2 교실) → 끝<br>· 수업에 필요한 자료만 받고, <b>학생 명렬 비밀 문구는 기억하지 않아요.</b><br>· 선생님은 지금처럼 이름을 누르고 숫자 6자리로 수업을 시작해요.<br><code>' + esc(link) + '</code></p></div><div class="acts"><button type="button" class="btn" data-x="copy"><i class=tti data-ic=link></i>주소 복사</button><button type="button" class="btn primary" data-x="close">닫기</button></div>');
     d.querySelector("[data-x=close]").onclick = function(){ d.close(); };
     d.querySelector("[data-x=copy]").onclick = function(){ try{ navigator.clipboard.writeText(link).then(function(){ TT.ui.toast("주소를 복사했어요."); }); }catch(e){ prompt("주소", link); } };
   };
 
   /* ================= 5단계: 바뀐 것만 고치기 (학생 · 일정 · 교직원) ================= */
   $("mEdit").onclick = function(){
-    var d = sdialog('<h2>✏️ 바뀐 것만 고치기 <small style="font-size:13px;color:var(--sub);font-weight:400">고친 뒤 [☁ 학교 세팅 올리기]를 누르면 모든 선생님께 반영돼요</small></h2>'
-      + '<div class="tabs"><button type="button" class="btn" data-t="stu" aria-pressed="true">👥 학생</button><button type="button" class="btn" data-t="cal" aria-pressed="false">📌 일정</button><button type="button" class="btn" data-t="staff" aria-pressed="false">🧑‍🏫 교직원</button></div>'
+    var d = sdialog('<h2><i class=tti data-ic=pencil></i>바뀐 것만 고치기 <small style="font-size:13px;color:var(--sub);font-weight:400">고친 뒤 [☁ 학교 세팅 올리기]를 누르면 모든 선생님께 반영돼요</small></h2>'
+      + '<div class="tabs"><button type="button" class="btn" data-t="stu" aria-pressed="true"><i class=tti data-ic=group></i>학생</button><button type="button" class="btn" data-t="cal" aria-pressed="false"><i class=tti data-ic=pin></i>일정</button><button type="button" class="btn" data-t="staff" aria-pressed="false">🧑‍🏫 교직원</button></div>'
       + '<div class="pane"></div><div class="acts"><span class="msg" data-m></span><button type="button" class="btn primary" data-x="close">다 고쳤어요</button></div>');
     var P = d.querySelector(".pane"), M = d.querySelector("[data-m]"), cur = "stu";
     function note(t){ M.className = "msg ok"; M.textContent = t; drawMake(); }
@@ -742,7 +742,7 @@
       var S = C.students.filter(function(s){ return s.no === selS; })[0];
       P.innerHTML = '<div class="lst">' + C.students.map(function(s){ return '<button type="button" class="btn" data-no="' + s.no + '" aria-pressed="' + (s.no === selS) + '">' + s.no + "번 " + esc(s.name) + "</button>"; }).join("") + '</div>'
         + '<div class="frm"><label class="field">반<select data-c>' + opts + '</select></label>'
-        + '<b style="font-size:13px">➕ 전입생 넣기</b><div class="two"><label class="field">번호<input type="number" data-ano min="1" max="99" value="' + (C.students.reduce(function(a, s){ return Math.max(a, s.no); }, 0) + 1) + '"></label><label class="field">이름<input type="text" data-anm maxlength="20"></label></div><button type="button" class="btn" data-x="add">넣기</button>'
+        + '<b style="font-size:13px"><i class=tti data-ic=plus></i>전입생 넣기</b><div class="two"><label class="field">번호<input type="number" data-ano min="1" max="99" value="' + (C.students.reduce(function(a, s){ return Math.max(a, s.no); }, 0) + 1) + '"></label><label class="field">이름<input type="text" data-anm maxlength="20"></label></div><button type="button" class="btn" data-x="add">넣기</button>'
         + (S ? '<b style="font-size:13px;margin-top:6px">선택: ' + S.no + "번 " + esc(S.name) + '</b><div class="two"><label class="field">옮길 반<select data-mc>' + opts + '</select></label><label class="field">새 번호<input type="number" data-mno min="1" max="99"></label></div><div class="row2"><button type="button" class="btn" data-x="mv">반 옮기기</button><button type="button" class="btn" data-x="out" style="color:var(--danger)">전출</button></div>' : '<p class="sm">학생을 누르면 반 옮기기·전출을 할 수 있어요.</p>')
         + '</div>';
       P.querySelector("[data-c]").onchange = function(){ selC = this.value; selS = null; stu(); };
@@ -774,7 +774,7 @@
       var C = TT.store.get("tt_calendar_v1", null) || {v: 1, events: []}, ev = (C.events || []).filter(function(e){ return e.src !== "neis"; }), t0 = new Date().toISOString().slice(0, 10);
       var up = ev.map(function(e, i){ return {e: e, i: i}; }).filter(function(x){ return x.e.d >= t0; }).slice(0, 80);
       P.innerHTML = '<div class="lst">' + (up.length ? up.map(function(x){ return '<div style="display:flex;gap:6px;align-items:center"><span style="flex:none;width:86px;color:var(--sub)">' + x.e.d.slice(5).replace("-", "/") + '</span><span style="flex:1">' + esc(x.e.t) + '</span><button type="button" class="btn" data-del="' + esc(x.e.d + "|" + x.e.t) + '" title="지우기">✕</button></div>'; }).join("") : '<p class="sm">앞으로의 일정이 없어요.</p>') + '</div>'
-        + '<div class="frm"><b style="font-size:13px">➕ 일정 한 줄 넣기</b><label class="field">날짜<input type="date" data-d value="' + t0 + '"></label><label class="field">내용<input type="text" data-t maxlength="40" placeholder="예: 2학기 1차 지필평가"></label><button type="button" class="btn" data-x="add">넣기</button>'
+        + '<div class="frm"><b style="font-size:13px"><i class=tti data-ic=plus></i>일정 한 줄 넣기</b><label class="field">날짜<input type="date" data-d value="' + t0 + '"></label><label class="field">내용<input type="text" data-t maxlength="40" placeholder="예: 2학기 1차 지필평가"></label><button type="button" class="btn" data-x="add">넣기</button>'
         + '<p class="sm">나이스 학사일정이 연결된 학교는 나이스 일정이 저절로 들어와요. 여기에는 나이스에 없는 학교 일정만 넣으면 돼요.</p></div>';
       function saveC(){ C.events.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); C.at = Date.now(); TT.store.set("tt_calendar_v1", C); }
       P.querySelector("[data-x=add]").onclick = function(){
@@ -817,20 +817,20 @@
     keys.forEach(function(k){ bytes += (localStorage.getItem(k) || "").length; });
     var mine = keys.filter(function(k){ return /^tt_(guide|tardy|journal|notes|record|seat|duty|book|stucard|submit|mytodo|voice)/.test(k); }).length;
     var d = sdialog('<h2>🗺️ 내 자료 지도 <small style="font-size:13px;color:var(--sub);font-weight:400">어디에 무엇이 저장되나</small></h2><div class="map">'
-      + '<section><h3>📱 이 기기 ' + (room ? "(교실 기기)" : "(내 기기)") + '</h3><ul>'
-      + '<li>🏫 학교 세팅: <b>' + (S.ver ? new Date(S.ver).toLocaleDateString("ko-KR") + " 판" : "받지 않음") + '</b></li>'
-      + '<li>👥 학생 명렬: <b>' + r.n + "개 반 " + r.s + '명</b></li><li>🧑‍🏫 교직원: <b>' + st.length + '명</b> · 📌 일정 <b>' + c.n + '개</b></li>'
-      + '<li>📝 내 기록(출결·상담·수업 등): <b>' + mine + '가지</b></li><li>💾 모두 합쳐 약 <b>' + Math.max(1, Math.round(bytes / 1024)) + 'KB</b> · 이 브라우저 안</li></ul>'
+      + '<section><h3><i class=tti data-ic=phone></i>이 기기 ' + (room ? "(교실 기기)" : "(내 기기)") + '</h3><ul>'
+      + '<li><i class=tti data-ic=school></i>학교 세팅: <b>' + (S.ver ? new Date(S.ver).toLocaleDateString("ko-KR") + " 판" : "받지 않음") + '</b></li>'
+      + '<li><i class=tti data-ic=group></i>학생 명렬: <b>' + r.n + "개 반 " + r.s + '명</b></li><li>🧑‍🏫 교직원: <b>' + st.length + '명</b> · 📌 일정 <b>' + c.n + '개</b></li>'
+      + '<li><i class=tti data-ic=pencil></i>내 기록(출결·상담·수업 등): <b>' + mine + '가지</b></li><li><i class=tti data-ic=save></i>모두 합쳐 약 <b>' + Math.max(1, Math.round(bytes / 1024)) + 'KB</b> · 이 브라우저 안</li></ul>'
       + '<p class="sm" style="margin-top:6px">' + (room ? "교실 기기는 수업이 끝나면 선생님 자료를 지워요." : "전체 백업(설정 → 백업·새 학년 → 전체 백업 저장)으로 파일 하나에 담을 수 있어요.") + '</p></section>'
       + '<section><h3>☁ 학교 업무판 <small>(학교 구글 드라이브)</small></h3><ul>'
-      + '<li>🏫 학교 정보·교직원·일정·시간표<br><small>→ <b>공용 비밀번호</b>로 잠긴 글자</small></li>'
-      + '<li>👥 학생 명렬<br><small>→ <b>학생 명렬 비밀 문구</b>로 한 번 더 잠김 (업무판 담당자도 못 엶)</small></li>'
+      + '<li><i class=tti data-ic=school></i>학교 정보·교직원·일정·시간표<br><small>→ <b>공용 비밀번호</b>로 잠긴 글자</small></li>'
+      + '<li><i class=tti data-ic=group></i>학생 명렬<br><small>→ <b>학생 명렬 비밀 문구</b>로 한 번 더 잠김 (업무판 담당자도 못 엶)</small></li>'
       + '<li>☁️ 내 보관함 ' + (vc && vc.id ? "<b>(연결됨: " + esc(vc.id) + ")</b>" : "(연결 안 함)") + '<br><small>→ <b>내 비밀 문구</b>로 잠김 (나만 엶)</small></li>'
       + '<li>🔐 학교 금고 (공용 계정·연락처·보안 안내)<br><small>→ <b>금고 문구</b>로 잠긴 글자 · 교실 기기에는 안 내려옴</small></li>'
       + '<li>🤝 학년부장이 받은 반 연락처<br><small>→ 번호는 <b>저장하지 않고</b> 열 때마다 받음 · 받는 열쇠만 학년부장 비밀번호로 이 기기에 · 담임이 끝내거나 기간이 지나면 사라짐</small></li>'
-      + '<li>📝 학부모·학생 연락 기록<br><small>→ 날짜·누구·방법·한 줄 메모(<b>번호는 담지 않음</b>) · 이 기기·전체 백업·내 보관함</small></li>'
+      + '<li><i class=tti data-ic=pencil></i>학부모·학생 연락 기록<br><small>→ 날짜·누구·방법·한 줄 메모(<b>번호는 담지 않음</b>) · 이 기기·전체 백업·내 보관함</small></li>'
       + '<li>🧑‍🎓 우리 반 학생·보호자 연락처<br><small>→ <b>담임 비밀번호</b>로 잠긴 글자 · 이 기기에 (☁ 맞추기를 켠 경우에만 내 보관함에도 · 백업 파일에는 안 들어감)</small></li>'
-      + '<li>📚 자료실 · 주간업무<br><small>→ 학교 공용 자료 (개인정보 없음)</small></li></ul></section>'
+      + '<li><i class=tti data-ic=class></i>자료실 · 주간업무<br><small>→ 학교 공용 자료 (개인정보 없음)</small></li></ul></section>'
       + '<section><h3>🔑 여는 열쇠</h3><ul>'
       + '<li>공용 비밀번호: <b>' + (B.pw ? "이 기기에 있음" : "없음") + '</b></li>'
       + '<li>학생 명렬 비밀 문구: <b>' + (room ? "기억 안 함(교실 기기)" : S.bk ? "이 기기가 기억함" : "기억 안 함") + '</b></li>'

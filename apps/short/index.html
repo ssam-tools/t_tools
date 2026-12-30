@@ -134,9 +134,9 @@
 <main class="panel" id="m"></main>
 <footer>
   <span>긴 주소를 짧게 · QR로 칠판에 띄우기 · 간단 설문 만들고 결과 보기</span>
-  <span class="priv">🔒 짧은 이름과 원래 주소만 학교 업무판에 저장돼요 · 학생 개인정보가 든 주소는 만들지 마세요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>짧은 이름과 원래 주소만 학교 업무판에 저장돼요 · 학생 개인정보가 든 주소는 만들지 마세요</span>
 </footer>
-<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">📺 교실 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때">🖥️ 이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
+<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">📺 교실 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때"><i class=tti data-ic=board></i>이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
 <script src="../../shared/attkind.js"></script>
@@ -226,7 +226,7 @@
   }
   function draw(){
     if(!B.url || !B.pw){
-      m.innerHTML = '<div class="empty"><div class="big">🔗</div><div>먼저 학교 업무판을 연결해 주세요.<br><small>설정 → 학교 업무판 연결 (짧은 주소 목록은 업무판에 저장돼요)</small></div><a class="btn primary" href="../../#settings">설정 열기</a></div>';
+      m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=link></i></div><div>먼저 학교 업무판을 연결해 주세요.<br><small>설정 → 학교 업무판 연결 (짧은 주소 목록은 업무판에 저장돼요)</small></div><a class="btn primary" href="../../#settings">설정 열기</a></div>';
       return;
     }
     var P = prefix();
@@ -240,7 +240,7 @@
     $("tabc").innerHTML = '<div class="two"><section class="box"><h2>새 짧은 주소</h2>'
       + '<label>긴 주소<input id="url" type="url" placeholder="https://… (구글 설문, 패들렛, 유튜브 등)" autocomplete="off"></label>'
       + '<label>짧은 이름 <span class="hint">비워 두면 4글자로 정해 줘요</span><div class="pre"><span>' + esc(shown(P).replace(/^ssam-tools\.github\.io/, "…")) + '</span><input id="code" maxlength="24" placeholder="수학1" autocomplete="off"></div></label>'
-      + '<label>누구에게 <span class="hint">목록에서 구분돼요 (칠판엔 학생용만 먼저)</span><select id="aud" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><option value="학생">👩‍🎓 학생용</option><option value="교사">👩‍🏫 선생님용</option><option value="개인">🙋 나만 쓰는 것</option></select></label>'
+      + '<label>누구에게 <span class="hint">목록에서 구분돼요 (칠판엔 학생용만 먼저)</span><select id="aud" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><option value="학생">👩‍🎓 학생용</option><option value="교사"><i class=tti data-ic=teacher></i>선생님용</option><option value="개인"><i class=tti data-ic=hand></i>나만 쓰는 것</option></select></label>'
       + '<label>무엇인지 <span class="hint">목록에서 알아보기 쉽게</span><input id="title" maxlength="40" placeholder="예: 3학년 수학 수행평가 설문"></label>'
       + '<div class="err" id="err"></div><div class="go"><button class="btn" type="button" id="qonly" title="짧은 주소를 만들지 않고, 긴 주소 그대로 QR 그림만 만들어요">QR만 보기</button><button class="btn" type="button" id="mkq" title="짧은 주소를 만들고 QR을 바로 크게 띄워요">만들고 QR 띄우기</button><button class="btn primary" type="button" id="mk">만들기</button></div>'
       + '<div id="res"></div></section>'
