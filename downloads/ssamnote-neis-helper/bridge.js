@@ -7,13 +7,13 @@
   function results() {   // 나이스에 넣은 결과를 쌤 노트에 돌려줌
     chrome.storage.local.get('results', o => { const R = o.results || {}; Object.keys(R).forEach(d => send({ type: 'result', res: R[d] })); });
   }
-  function comci() {   // 컴시간 화면에서 읽어 둔 시간표(교시·반·과목 표)를 쌤 노트에 전달
-    chrome.storage.local.get(['comci', 'comciTry'], o => {
-      const c = o.comci || {}, t = o.comciTry || {};
-      if (c.html || t.at) send({ type: 'comci', html: String(c.html || '').slice(0, 300000), at: +c.at || 0, tryAt: +t.at || 0, ok: t.ok !== false });
-    });
+  /* 컴시간알리미 파일(이 PC)에서 내 시간표 읽기: 기본 시간표의 반 번호만 배경 파일(bg.js)에 넘기고 내 수업 칸만 받음 */
+  function comci(m) {
+    const base = {}, S = m.base && typeof m.base === 'object' ? m.base : {};
+    Object.keys(S).slice(0, 80).forEach(k => { if (/^[1-5]-[1-8]$/.test(k) && +S[k] > 100 && +S[k] < 1000) base[k] = +S[k]; });
+    if (!D10.test(String(m.from || ''))) return;
+    try { chrome.runtime.sendMessage({ type: 'comci-read', base, from: m.from }, r => { if (!chrome.runtime.lastError && r) send(Object.assign({}, r, { type: 'comci' })); }); } catch (e) { }
   }
-  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch.comci || ch.comciTry)) comci(); });
   /* 출장 자료 검사: 정해진 칸만, 정해진 모양만 (모르는 칸은 버림) */
   const KINDS = ['in', 'out', 'abroad', 'train'], D10 = /^\d{4}-\d{2}-\d{2}$/, T5 = /^([01]\d|2[0-3]):[0-5]\d$/;
   const str = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -28,7 +28,8 @@
   window.addEventListener('message', e => {
     if (e.source !== window || !e.data || e.data.src !== 'ssamnote') return;
     const m = e.data;
-    if (m.type === 'ping') { send({ type: 'pong', v: V }); results(); comci(); }
+    if (m.type === 'ping') { send({ type: 'pong', v: V }); results(); }
+    if (m.type === 'comci-read') comci(m);
     if (m.type === 'put' && m.data && Array.isArray(m.data.list)) {
       const d = m.data;   // 번호·구분·교시·사유만 (이름 없음)
       chrome.storage.local.set({ put: d }, () => send({ type: 'put-ok', date: d.date, n: d.list.length }));

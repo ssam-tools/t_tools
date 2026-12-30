@@ -1,72 +1,85 @@
-/* 쌤 노트 v2.233 · 컴시간 변동 시간표 자동 반영 (쌤 노트 도우미 확장 0.6.0 이상)
-   - Chrome에 컴시간 웹 화면(컴시간교사.kr)을 열어 두면(시작 페이지로 등록 추천) 확장이 그 화면의 표를 읽어 이 기기 안에서 쌤 노트로 넘깁니다.
-   - 컴시간 서버에 쌤 노트가 접속하지 않습니다. 선생님 이름은 저장하지 않고 교시·반·과목 칸만 씁니다. 기록은 이 기기 "tt_ttcomci_v1"에만.
-   - 내 시간표가 아닌 것 같으면(내 수업과 30% 미만 일치) 반영하지 않고 알립니다. 반영하면 [되돌리기]가 남습니다.
-   TTComciAuto.last()  → {at, tryAt, ok, msg, ext, weeks:[{mon, n, at, prev}]}
-   TTComciAuto.undo(mon) */
+/* 쌤 노트 v2.234 · 컴시간 변동 시간표 자동 반영 (쌤 노트 도우미 확장 0.7.0 이상, 컴시간알리미가 깔린 PC)
+   - 컴시간알리미가 이 PC에 저장해 둔 시간표 파일을 확장이 읽어, 내 수업 칸만 넘겨줍니다. 컴시간 서버에는 접속하지 않습니다.
+   - 확장에는 내 기본 시간표의 반 번호만 보내고, 확장은 그것과 가장 잘 맞는 시간표를 내 것으로 봅니다(교사 이름은 읽지 않음). 애매하면 반영하지 않습니다.
+   - 학교에 수업이 하나도 없는 요일(공휴일 등)과 기본 시간표의 반이 아닌 칸(동아리 등)은 그대로 둡니다.
+   - 반영한 뒤 선생님이 직접 고친 칸은 다시 바꾸지 않습니다. 기록은 이 기기 "tt_ttcomci_v1"에만.
+   TTComciAuto.last() → {at, fileAt, ok, why, msg, ext, weeks:[{mon, n, list, prev, done}]} · undo(mon) · ask() */
 var TTComciAuto = window.TTComciAuto || (function(){
   "use strict";
   if(!window.TT || TT.classroom) return null;
-  var KEY = "tt_ttcomci_v1", ext = "";
+  var KEY = "tt_ttcomci_v1", GAP = 5 * 60000, DOW = "일월화수목금토", ext = "";
+  var WHY = {perm: "크롬 확장 설정에서 '파일 URL에 대한 액세스 허용'을 켜 주세요.", none: "이 PC에서 컴시간알리미 시간표를 찾지 못했어요.",
+    base: "기본 시간표에 반(예: 304)이 4칸 이상 있어야 내 시간표를 찾을 수 있어요.", match: "컴시간에서 내 시간표를 확실히 찾지 못해 반영하지 않았어요. 기본 시간표가 지금과 맞는지 봐 주세요.",
+    format: "컴시간알리미의 저장 방식이 바뀐 것 같아 반영을 멈췄어요. 컴시간에서 직접 확인해 주세요.", error: "컴시간 시간표를 읽다가 문제가 생겼어요."};
   function meta(){ return TT.store.get(KEY, null) || {}; }
-  function put(o){ var M = meta(); Object.keys(o).forEach(function(k){ M[k] = o[k]; }); TT.store.set(KEY, M); try{ window.dispatchEvent(new Event("tt-comci-state")); }catch(e){} return M; }
-  function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
-  function pad(n){ return (n < 10 ? "0" : "") + n; }
-  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function dayMon(dates){   // 표 머리의 날짜(월 "11-16")로 그 주 월요일을 정함. 없으면 이번 주(주말이면 다음 주)
-    var d = Object.keys(dates || {})[0], now = new Date();
-    if(d == null){ var w = now.getDay(); return TT.timetable.monday(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (w === 0 ? 1 : w === 6 ? 2 : 0))); }
-    var a = dates[d].split("-"), y = now.getFullYear(), dt = new Date(y, +a[0] - 1, +a[1]);
-    if(dt - now > 200 * 86400000) dt.setFullYear(y - 1); else if(now - dt > 200 * 86400000) dt.setFullYear(y + 1);
-    dt.setDate(dt.getDate() - (+d)); return ymd(dt);
-  }
-  function keysDiff(a, b){ var u = {}; Object.keys(a).concat(Object.keys(b)).forEach(function(k){ if(!TT.timetable.same(a[k], b[k])) u[k] = 1; }); return Object.keys(u); }
+  function save(M){ TT.store.set(KEY, M); try{ window.dispatchEvent(new Event("tt-comci-state")); }catch(e){} }
   function fire(){ try{ window.dispatchEvent(new Event("tt-home-change")); window.dispatchEvent(new Event("tt-timetable-auto")); }catch(e){} }
+  function thisMon(){ var d = new Date(), w = d.getDay(); d.setDate(d.getDate() + (w === 0 ? 1 : w === 6 ? 2 : 0)); return TT.timetable.monday(d); }   // 주말이면 다음 주
+  function name(s){ return !s ? "공강" : +s.cls > 100 ? Math.floor(s.cls / 100) + "-" + (s.cls % 100) : String(s.code || ""); }
+  function same(a, b){ return TT.timetable.same(a, b); }
+  function put(slots, k, v){ if(v) slots[k] = v; else delete slots[k]; }
+
+  function plan(w, t, old){
+    var cur = TT.timetable.week(w.mon), next = {}, done = {}, list = [], on = {};
+    (w.days || []).forEach(function(d){ on[d] = 1; });
+    Object.keys(cur).forEach(function(k){ next[k] = cur[k]; });
+    t.periods.forEach(function(p){ for(var d = 1; d <= 5; d++){
+      if(!on[d]) continue;
+      var k = d + "-" + p.n, was = cur[k] || null, c = w.slots[k], b = t.slots[k];
+      if(was && !(+was.cls > 100) && !c) continue;                          // 동아리·창체 등 반이 아닌 칸
+      var want = !c ? null : was && +was.cls === c.cls ? was : b && +b.cls === c.cls ? b : {code: String(c.cls), cls: c.cls, subj: c.subj || ""};
+      if(want && want !== was && want !== b){                               // 과목 이름은 기본 시간표에서 쓰던 말로
+        Object.keys(t.slots).some(function(x){ var s = t.slots[x]; if(+s.cls === c.cls && s.subj){ want.subj = s.subj; return true; } return false; });
+      }
+      done[k] = want;
+      if(same(want, was)) continue;
+      if(old && k in old && !same(old[k], was)){ done[k] = old[k]; continue; }   // 지난번 반영 뒤 직접 고친 칸은 지킴
+      put(next, k, want); list.push(DOW[d] + " " + p.n + "교시 " + name(was) + " → " + name(want));
+    } });
+    return {mon: w.mon, next: next, prev: cur, done: done, list: list};
+  }
 
   function apply(m){
-    var h = hash(m.html), M = meta();
-    if(M.hash === h && M.ok){ put({at: m.at || Date.now()}); return; }
-    if(!window.TTComci) return setTimeout(function(){ apply(m); }, 800);
-    var rows = null, r = null;
-    try{ rows = TTComci.grid(m.html, ""); r = rows ? TTComci.toSlots(rows) : null; }catch(e){}
-    if(!r || !r.count){ put({ok: false, hash: "", at: m.at, msg: "컴시간 화면에서 내 수업 칸을 찾지 못했어요. 컴시간에서 학교와 내 이름이 골라진 화면인지 확인해 주세요."}); return; }
-    var base = TT.timetable.load();
-    if(!base || !Object.keys(base.slots).length){   // 처음이면 기본 시간표로 가져옴 (붙여 넣기와 같은 규칙)
-      TT.store.set(TT.timetable.KEY, {periods: r.periods, slots: r.slots, weeks: {}, hand: {}});
-      put({ok: true, hash: h, at: m.at, msg: "컴시간에서 기본 시간표 " + r.count + "시간을 가져왔어요"}); fire();
-      TT.ui.toast("✔ 컴시간에서 시간표를 가져왔어요"); return;
-    }
-    var mon = dayMon(rows.dates), thisMon = TT.timetable.monday(new Date());
-    if(mon < ymd(new Date(new Date(thisMon).getTime() - 7 * 86400000)) || mon > ymd(new Date(new Date(thisMon).getTime() + 21 * 86400000))){
-      put({ok: true, hash: h, at: m.at, msg: "컴시간 화면이 지난주나 먼 주라 건너뛰었어요"}); return; }
-    var n = Object.keys(r.slots).length, mine = Object.keys(r.slots).filter(function(k){ return TT.timetable.same(r.slots[k], base.slots[k]); }).length;
-    if(n >= 4 && mine / n < 0.3){ put({ok: false, hash: "", at: m.at, msg: "컴시간 화면이 내 시간표가 아닌 것 같아 반영하지 않았어요. 컴시간에서 내 이름을 골라 주세요."}); return; }
-    var prev = JSON.parse(JSON.stringify(TT.timetable.week(mon))), d = keysDiff(r.slots, prev);
-    if(!d.length){ put({ok: true, hash: h, at: m.at, msg: "컴시간과 같아요"}); return; }
-    TT.timetable.setWeek(mon, r.slots, {hand: true});
-    var W = (M.weeks || []).filter(function(x){ return x.mon !== mon; }); W.push({mon: mon, n: d.length, at: Date.now(), prev: prev}); W = W.slice(-4);
-    put({ok: true, hash: h, at: m.at, msg: "컴시간 변동 " + d.length + "곳을 반영했어요", weeks: W}); fire();
-    TT.ui.toast("🔄 컴시간 변동 " + d.length + "곳을 반영했어요", function(){ undo(mon); }, "되돌리기", 8000);
+    var M = meta(), t = TT.timetable.load();
+    M.at = Date.now();
+    if(!m.ok || !t || !Array.isArray(m.weeks)){ M.ok = false; M.why = m.why || "error"; M.msg = WHY[M.why] || WHY.error; save(M); return; }
+    M.ok = true; M.why = ""; M.fileAt = +m.fileAt || 0;
+    var W = (M.weeks || []).filter(function(x){ return x.mon >= thisMon(); }), n = 0, back = [];
+    m.weeks.forEach(function(w){
+      if(!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.mon) || !w.slots || !(w.days || []).length) return;
+      var o = W.filter(function(x){ return x.mon === w.mon; })[0], r = plan(w, t, o && o.done);
+      if(r.list.length || !o) TT.timetable.setWeek(w.mon, r.next, {hand: Object.keys(r.done)});   // 나이스(늦게 바뀜)가 다시 덮지 않게
+      if(r.list.length){ n += r.list.length; back.push(w.mon); }
+      W = W.filter(function(x){ return x.mon !== w.mon; });
+      W.push(r.list.length ? {mon: w.mon, n: r.list.length, list: r.list, at: Date.now(), prev: r.prev, done: r.done} : {mon: w.mon, n: o ? o.n : 0, list: o ? o.list : [], at: o ? o.at : 0, prev: o ? o.prev : null, done: r.done});
+    });
+    M.weeks = W; M.msg = !m.weeks.length ? "컴시간에 이번 주 시간표가 아직 없어요" : n ? "컴시간 변동 " + n + "곳을 반영했어요" : "컴시간과 맞춰 두었어요"; save(M);
+    if(n){ fire(); TT.ui.toast("🔄 " + M.msg, function(){ back.forEach(undo); }, "되돌리기", 8000); }
   }
+
+  /* 되돌리기: 반영 전 시간표로. 되돌린 칸은 직접 고친 칸으로 보아 다시 바꾸지 않음 */
   function undo(mon){
     var M = meta(), w = (M.weeks || []).filter(function(x){ return x.mon === mon; })[0]; if(!w || !w.prev) return false;
-    var cur = TT.timetable.week(mon);
-    TT.timetable.setWeek(mon, w.prev, {hand: keysDiff(cur, w.prev)});
-    M.weeks = M.weeks.filter(function(x){ return x.mon !== mon; }); M.hash = ""; TT.store.set(KEY, M); fire();
+    TT.timetable.setWeek(mon, w.prev, {hand: Object.keys(w.done || {})});
+    w.prev = null; w.n = 0; w.list = []; save(M); fire();
     TT.ui.toast("컴시간 자동 반영을 되돌렸어요 (그 칸은 다시 바꾸지 않아요)"); return true;
   }
 
+  function post(m){ m.src = "ssamnote"; try{ window.postMessage(m, location.origin); }catch(e){} }
+  function ask(){
+    var t = TT.timetable.load(), b = {}; if(!t) return;
+    Object.keys(t.slots).forEach(function(k){ var c = +(t.slots[k] && t.slots[k].cls); if(c > 100) b[k] = c; });
+    post({type: "comci-read", base: b, from: thisMon()});
+  }
+  var asked = 0;
+  function auto(){ if(document.visibilityState !== "visible" || Date.now() - asked < 20000) return; asked = Date.now(); ask(); }
   window.addEventListener("message", function(e){
     if(e.source !== window || !e.data || e.data.src !== "ssamnote-ext") return;
-    var m = e.data;
-    if(m.type === "pong"){ ext = String(m.v || ""); try{ window.dispatchEvent(new Event("tt-comci-state")); }catch(x){} return; }
-    if(m.type !== "comci") return;
-    if(typeof m.html === "string" && m.html.length > 50 && m.html.length <= 300000){ try{ apply(m); }catch(x){ put({ok: false, msg: "컴시간 시간표를 읽다가 문제가 생겼어요"}); } }
-    else if(m.ok === false) put({ok: false, tryAt: m.tryAt, msg: "컴시간 화면에서 시간표 표를 찾지 못했어요"});
-    if(m.tryAt) put({tryAt: m.tryAt});
+    if(e.data.type === "pong"){ ext = String(e.data.v || ""); try{ window.dispatchEvent(new Event("tt-comci-state")); }catch(x){} auto(); }
+    if(e.data.type === "comci" && "ok" in e.data && !("html" in e.data)) apply(e.data);
   });
-  function ping(){ try{ window.postMessage({src: "ssamnote", type: "ping"}, location.origin); }catch(e){} }
-  ping(); setTimeout(ping, 1500); document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") ping(); }); setInterval(ping, 5 * 60000);
-
-  return {KEY: KEY, undo: undo, ping: ping, last: function(){ var M = meta(); M.ext = ext; return M; }};
+  setTimeout(function(){ post({type: "ping"}); }, 1500);
+  document.addEventListener("visibilitychange", auto);
+  setInterval(auto, GAP);
+  return {KEY: KEY, undo: undo, ask: ask, last: function(){ var M = meta(); M.ext = ext; return M; }};
 })();

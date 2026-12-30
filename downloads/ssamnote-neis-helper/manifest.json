@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "쌤 노트 나이스 도우미",
   "short_name": "쌤노트 나이스",
-  "version": "0.6.0",
-  "description": "쌤 노트에서 입력한 우리 반 출결과 출장 신청 내용을 나이스 화면에 넣어 줍니다. 저장·마감·승인요청은 선생님이 직접 누릅니다. (jidangmath가 Claude와 함께 제작)",
+  "version": "0.7.0",
+  "description": "쌤 노트에서 입력한 출결·출장을 나이스 화면에 넣어 주고, 이 PC의 컴시간알리미 시간표를 쌤 노트에 보여 줍니다. 저장·마감·승인요청은 선생님이 직접 누릅니다. (jidangmath가 Claude와 함께 제작)",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -13,16 +13,6 @@
     "storage"
   ],
   "content_scripts": [
-    {
-      "matches": [
-        "http://comci.net:4082/*"
-      ],
-      "js": [
-        "comci.js"
-      ],
-      "all_frames": true,
-      "run_at": "document_idle"
-    },
     {
       "matches": [
         "https://ssam-tools.github.io/t_tools/*",
@@ -68,5 +58,11 @@
         "https://*.neis.go.kr/*"
       ]
     }
+  ],
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "host_permissions": [
+    "file:///*"
   ]
 }
