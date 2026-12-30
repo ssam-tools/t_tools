@@ -2561,3 +2561,7 @@ body.crhOn #sbHero{margin-bottom:6px;gap:0}
 
 #sbRail .sbQk{display:flex;flex-direction:column;gap:1px;padding-bottom:3px;border-bottom:1px dashed var(--t-line,#d8e1ec);margin-bottom:2px}
 #sbRail .sbQh{font-size:11.5px;font-weight:800;color:var(--t-faint);padding:2px 8px 0}
+
+/* v2.236.0 이모지 → 선 아이콘: 무대 탭·칩·메모 머리줄 안의 선 그림 줄 맞춤 */
+.stlTabs>button svg,.stgChip svg,.stgNote svg,.stgPop h3 svg,.stgLgM svg,.stmxH svg{vertical-align:-2px;flex:none}
+.stgSt .stlGz svg{display:block;color:#B7791F}
