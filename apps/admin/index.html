@@ -126,7 +126,7 @@
 </main>
 <footer>
   <span id="info">관리자가 학교 공용 자료를 넣고·고치고·지우는 곳 · 올리면 선생님 기기에 저절로 반영돼요</span>
-  <span class="priv">🔒 서버에는 잠긴 글자만 · 관리자 모드는 30분 · 교실 기기에서는 쓸 수 없어요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>서버에는 잠긴 글자만 · 관리자 모드는 30분 · 교실 기기에서는 쓸 수 없어요</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/schoolset.js"></script>
@@ -189,8 +189,8 @@
   AD.on(function(s){ if(!s) { dirty = false; SF.close(); drawLock(); } });
   window.addEventListener("beforeunload", function(e){ if(dirty){ e.preventDefault(); e.returnValue = ""; } });
   function head(t, sub, right){ return '<div class="head"><h2>' + t + "</h2>" + (right || "") + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div>"; }
-  function busy(t){ $("body").innerHTML = '<div class="lockbox"><div class="bi">⏳</div><small>' + esc(t) + "</small></div>"; }
-  function fail(e, retry){ $("body").innerHTML = '<div class="lockbox"><div class="bi">⚠️</div><small>' + esc(AD.errText(e)) + '</small>' + (retry ? '<button type="button" class="btn" id="rt">다시</button>' : "") + "</div>"; if(retry) $("rt").onclick = retry; }
+  function busy(t){ $("body").innerHTML = '<div class="lockbox"><div class="bi"><i class=tti data-ic=hourglass></i></div><small>' + esc(t) + "</small></div>"; }
+  function fail(e, retry){ $("body").innerHTML = '<div class="lockbox"><div class="bi"><i class=tti data-ic=warn></i></div><small>' + esc(AD.errText(e)) + '</small>' + (retry ? '<button type="button" class="btn" id="rt">다시</button>' : "") + "</div>"; if(retry) $("rt").onclick = retry; }
 
   /* ───────── 학교 세팅 A 묶음 받기·올리기 ───────── */
   function loadA(force){
@@ -335,19 +335,19 @@
               if(c[0] === "ok") return '<td class="c-ok"><label><input type="checkbox" data-c="ok"' + (x.ok ? " checked" : "") + ' aria-label="번호 공유 동의" title="번호 공유에 동의함"><span>동의</span></label></td>';
               if(c[0] === "ph") return '<td class="c-ph"><input type="tel" placeholder="휴대폰" data-c="ph" value="' + esc(x.ph || "") + '" maxlength="20" autocomplete="off" aria-label="휴대폰"></td>';
               return '<td class="c-' + c[0] + '"><input type="text" data-c="' + c[0] + '" placeholder="' + c[1] + '" value="' + esc(x[c[0]] || "") + '" maxlength="30" aria-label="' + c[1] + '"></td>'; }).join("")
-            + '<td class="c-del"><button type="button" class="ib" data-del title="지우기 (전출)">🗑</button></td></tr>';
+            + '<td class="c-del"><button type="button" class="ib" data-del title="지우기 (전출)"><i class=tti data-ic=trash></i></button></td></tr>';
         }).join("") || '<tr><td colspan="8" style="color:var(--sub);padding:12px">찾는 교직원이 없어요.</td></tr>';
         counts();
       }
       function phoneBar(){
-        if(P.st === "open") return '<div class="pbar"><span>📱 휴대폰은 <b>금고 문구로 따로 잠가</b> 올려요 · <b>동의</b>에 표시한 번호만 저장돼요</span>' + (P.err ? '<span class="er">' + esc(P.err) + "</span>" : "") + "</div>";
-        if(P.st === "none") return '<div class="pbar"><span>📱 휴대폰 칸은 금고를 만든 뒤에 나와요 (최고 관리자 → <a href="#safe" data-go="safe">🔐 금고</a>)</span></div>';
-        return '<form class="pbar" id="pf" autocomplete="off">📱 휴대폰 칸 열기 <input type="password" id="pp" placeholder="금고 문구" aria-label="금고 문구"><label><input type="checkbox" id="pr"> 이 기기에 기억</label><button type="submit" class="btn">열기</button><span class="er" id="pe">' + esc(P.err) + "</span></form>";
+        if(P.st === "open") return '<div class="pbar"><span><i class=tti data-ic=phone></i>휴대폰은 <b>금고 문구로 따로 잠가</b> 올려요 · <b>동의</b>에 표시한 번호만 저장돼요</span>' + (P.err ? '<span class="er">' + esc(P.err) + "</span>" : "") + "</div>";
+        if(P.st === "none") return '<div class="pbar"><span><i class=tti data-ic=phone></i>휴대폰 칸은 금고를 만든 뒤에 나와요 (최고 관리자 → <a href="#safe" data-go="safe">🔐 금고</a>)</span></div>';
+        return '<form class="pbar" id="pf" autocomplete="off"><i class=tti data-ic=phone></i>휴대폰 칸 열기 <input type="password" id="pp" placeholder="금고 문구" aria-label="금고 문구"><label><input type="checkbox" id="pr"> 이 기기에 기억</label><button type="submit" class="btn">열기</button><span class="er" id="pe">' + esc(P.err) + "</span></form>";
       }
       function paintFrame(){
         var C = cols(), focusQ = q;
         $("body").innerHTML = head("👥 교직원", "이름·부서·직위(담임 반은 '3-2 담임'처럼)·교과·내선·휴대폰. 선생님 기기의 📇 연락처·숨은 정보·자동 세팅에 쓰여요.",
-            '<button type="button" class="btn" id="paste">📋 명렬 붙여넣기</button><input type="search" id="sq" placeholder="찾기" value="' + esc(focusQ) + '" style="font:inherit;height:34px;border:1px solid var(--line);border-radius:999px;padding:0 12px;width:130px"><span id="cnt" class="tag"></span>')
+            '<button type="button" class="btn" id="paste"><i class=tti data-ic=list></i>명렬 붙여넣기</button><input type="search" id="sq" placeholder="찾기" value="' + esc(focusQ) + '" style="font:inherit;height:34px;border:1px solid var(--line);border-radius:999px;padding:0 12px;width:130px"><span id="cnt" class="tag"></span>')
           + phoneBar()
           + '<div class="scr"><table class="ed staff"><thead><tr>' + C.map(function(c){ return '<th style="width:' + c[2] + '%">' + c[1] + "</th>"; }).join("") + '<th style="width:4%"></th></tr></thead><tbody id="tb"></tbody></table></div>'
           + '<div class="foot"><button type="button" class="btn" id="add">＋ 한 명 넣기</button><span class="msg' + (lastOk ? " ok" : "") + '" id="fm">' + (lastOk ? esc(lastOk) : "대표번호: " + esc(main || "없음")) + '</span><button type="button" class="btn primary" id="up">☁ 올리기</button></div>';
@@ -369,7 +369,7 @@
       }
       function pasteDlg(){
         var d = document.createElement("dialog"); d.className = "tt-dlg"; d.style.cssText = "border:0;border-radius:16px;padding:18px;width:min(640px,94vw)";
-        d.innerHTML = '<h3 style="margin:0 0 6px">📋 명렬 붙여넣기</h3><p style="margin:0 0 8px;font-size:13px;color:var(--sub);line-height:1.6">엑셀에서 <b>제목 줄까지</b> 골라 복사해 붙여 넣으세요. 알아보는 제목: 이름 · 부서 · 직위 · 담임 · 교과 · 내선 · 휴대폰 · 동의(O)<br>빈칸은 지금 값을 그대로 두고, 값이 있는 칸만 바꿔요.</p>'
+        d.innerHTML = '<h3 style="margin:0 0 6px"><i class=tti data-ic=list></i>명렬 붙여넣기</h3><p style="margin:0 0 8px;font-size:13px;color:var(--sub);line-height:1.6">엑셀에서 <b>제목 줄까지</b> 골라 복사해 붙여 넣으세요. 알아보는 제목: 이름 · 부서 · 직위 · 담임 · 교과 · 내선 · 휴대폰 · 동의(O)<br>빈칸은 지금 값을 그대로 두고, 값이 있는 칸만 바꿔요.</p>'
           + '<textarea id="pt" spellcheck="false" autocomplete="off" aria-label="명렬 붙여넣기" style="width:100%;box-sizing:border-box;height:190px;font:13px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre;color:var(--ink);background:var(--card,#fff)"></textarea>'
           + '<label style="display:block;font-size:13.5px;margin-top:8px"><input type="checkbox" id="pa"> 휴대폰이 적힌 분은 모두 <b>번호 공유 동의서</b>를 받았어요</label>'
           + '<label style="display:block;font-size:13.5px;margin-top:4px"><input type="checkbox" id="px"> 이 명단에 없는 사람은 지워요 (학기초에 전체 명단을 넣을 때)</label>'
@@ -483,14 +483,14 @@
     function paint(){
       dirty = JSON.stringify(rows) !== base;
       $("body").innerHTML = head("🛠️ 부탁함 담당", "선생님이 남긴 부탁이 누구에게 가는지 정해요. 이름과 담당 구분만 넣어요 — 부탁 화면에 담당 이름이 보이고, 담당 선생님 쌤 노트 홈에 '나에게 온 부탁'이 떠요.",
-          '<a class="btn" href="../ask/desk.html" target="_blank" rel="noopener">🧰 담당 화면 열기</a>')
+          '<a class="btn" href="../ask/desk.html" target="_blank" rel="noopener"><i class=tti data-ic=toolbox></i>담당 화면 열기</a>')
         + '<div class="scr"><div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">' + PT.map(function(p){
           var L = rows.map(function(x, i){ return {x: x, i: i}; }).filter(function(o){ return o.x.part === p[0]; });
           return '<div class="card"><h3>' + p[1] + " " + p[0] + ' <small style="color:var(--sub);font-weight:600">' + L.length + "명</small></h3>"
             + (L.length ? L.map(function(o){ return '<div class="pw" style="margin:4px 0"><input type="text" data-i="' + o.i + '" list="askNames" maxlength="20" value="' + esc(o.x.name) + '" aria-label="' + p[0] + ' 담당 이름" style="font:inherit;font-size:14px;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:0"><button type="button" class="ib" data-del="' + o.i + '" title="빼기">✕</button></div>'; }).join("") : '<p>아직 없어요 — 이 구분의 부탁은 담당 화면에서 누구나 맡을 수 있어요.</p>')
             + '<button type="button" class="btn" data-add="' + p[0] + '" style="margin-top:6px">＋ 담당 넣기</button></div>';
         }).join("") + '</div><datalist id="askNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>"
-        + '<div class="foot"><span class="msg" id="fm">' + (dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : "🔒 전화번호·개인 연락처는 넣지 않아요. 담당 화면 링크는 부탁함 → 🧰 담당 화면에서 복사해요.") + '</span><button type="button" class="btn primary" id="up">💾 저장</button></div>';
+        + '<div class="foot"><span class="msg" id="fm">' + (dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : "🔒 전화번호·개인 연락처는 넣지 않아요. 담당 화면 링크는 부탁함 → 🧰 담당 화면에서 복사해요.") + '</span><button type="button" class="btn primary" id="up"><i class=tti data-ic=save></i>저장</button></div>';
       var B = $("body");
       B.oninput = function(e){ var i = e.target.dataset.i; if(i == null) return; rows[+i].name = e.target.value; dirty = JSON.stringify(rows) !== base; $("fm").textContent = dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : ""; };
       B.onclick = function(e){
@@ -527,15 +527,15 @@
       var t = ymd(new Date()), L = (CPL || []).slice().sort(function(a, b){ return (a.until || "").localeCompare(b.until || ""); });
       $("body").innerHTML = head("📱 교실 기기 · 📢 전체 알림 · 📌 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'에 모든 반(또는 학년·반)으로 한 번에 — 긴급 전달·공지(QR)·게시물. 기기 목록·원격 해제·보내기 기록도 여기서.")
         + '<div class="scr"><div class="grid2">'
-        + '<div class="card"><h3>📌 공통 게시물 올리기</h3><div class="form" style="grid-template-columns:1fr 1fr">'
+        + '<div class="card"><h3><i class=tti data-ic=pin></i>공통 게시물 올리기</h3><div class="form" style="grid-template-columns:1fr 1fr">'
         + '<label>제목<input type="text" id="cT" maxlength="30" placeholder="예: 일과 운영 시간표"></label>'
         + '<label>대상<select id="cG" style="font:inherit;height:38px;border:1px solid var(--line);border-radius:10px"><option value="0">모든 반</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></label>'
         + '<label>게시 기한 (비우면 이번 학기 끝)<input type="date" id="cU"></label>'
         + '<label>잘 보일 때<select id="cS" style="font:inherit;height:38px;border:1px solid var(--line);border-radius:10px">' + SL.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("") + "</select></label></div>"
-        + '<p><label class="btn primary" style="cursor:pointer">📄 PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
-        + '<div class="card"><h3>📋 게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기">🗑</button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
+        + '<p><label class="btn primary" style="cursor:pointer"><i class=tti data-ic=doc></i>PDF·그림 고르고 올리기<input type="file" id="cF" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp" hidden></label></p><p class="msg" id="cm">PDF는 앞 6쪽까지 · 학생 이름이 들어 있지 않은지 꼭 확인해 주세요.</p></div>'
+        + '<div class="card"><h3><i class=tti data-ic=list></i>게시 중 · 지난 것</h3><ul class="log">' + (CPL == null ? '<li style="color:var(--sub)">불러오는 중…</li>' : L.length ? L.map(function(p){ var on = (p.until || "9999") >= t; return '<li' + (on ? "" : ' style="opacity:.55"') + "><b>" + esc(p.t) + '</b><span class="tag">' + (+p.g ? p.g + "학년" : "모든 반") + '</span><time>' + (p.n > 1 ? p.n + "쪽 · " : "") + "~" + md(p.until) + (on ? "" : " 끝남") + '</time><span style="flex:1"></span>' + (on ? "" : '<button type="button" class="ib" data-cr="' + esc(p.id) + '" title="이번 학기 끝까지 다시">↩</button>') + '<button type="button" class="ib" data-cd="' + esc(p.id) + '" title="지우기"><i class=tti data-ic=trash></i></button></li>'; }).join("") : '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>"
         + castCards()
-        + '<div class="card"><h3>🔢 선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/">🖥️ 교실 칠판</a></p></div>'
+        + '<div class="card"><h3><i class=tti data-ic=numbers></i>선생님별 6자리 번호</h3><p>공용 기기에서 이름 + 숫자 6자리로 내 수업 환경을 여는 방법이에요. 교실 화면 연결은 전자칠판에서 <b>교실 화면 만들기</b> → 학년·반 → 담임 휴대폰 승인.</p><p><a class="btn" href="../../#settings">설정 열기</a> <a class="btn" href="../room/"><i class=tti data-ic=board></i>교실 칠판</a></p></div>'
         + "</div></div>";
       wireCast();
       $("cF").onchange = function(){ var f = this.files && this.files[0]; this.value = ""; if(f) up(f); };
@@ -573,7 +573,7 @@
     function castCards(){
       var C = CC && CC.until > Date.now() ? CC : null, L = (RD && RD.list || []).slice().sort(function(a, b){ return (a.cls || 0) - (b.cls || 0); });
       var tg = L.filter(function(d){ return C && inTgt(C.tgt, d.cls); }), ok = tg.filter(function(d){ return d.ack && d.ack.i === C.id; });
-      return '<div class="card"><h3>📢 전체 알림 띄우기</h3><div class="stabs" id="rk" style="margin-bottom:6px"><button type="button" data-k="urg" class="' + (ck === "urg" ? "on" : "") + '">📢 긴급 전달</button><button type="button" data-k="note" class="' + (ck === "note" ? "on" : "") + '">📣 공지 (QR)</button></div>'
+      return '<div class="card"><h3><i class=tti data-ic=megaphone></i>전체 알림 띄우기</h3><div class="stabs" id="rk" style="margin-bottom:6px"><button type="button" data-k="urg" class="' + (ck === "urg" ? "on" : "") + '"><i class=tti data-ic=megaphone></i>긴급 전달</button><button type="button" data-k="note" class="' + (ck === "note" ? "on" : "") + '"><i class=tti data-ic=megaphone></i>공지 (QR)</button></div>'
         + '<div class="form" style="grid-template-columns:1fr">' + '<label>글 (칠판 전체 화면에 크게)<input type="text" id="rT" maxlength="60" placeholder="' + (ck === "urg" ? "예: 3학년 학생은 모두 강당으로 모여요" : "예: 학교 생활 설문에 참여해 주세요") + '"></label>'
         + (ck === "note" ? '<label>링크 (QR로 보여요 · https://)<input type="url" id="rU" maxlength="300" placeholder="https://forms.gle/…"></label>' : "") + "</div>"
         + '<p style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px">대상 <span class="stabs" id="rg">' + [["all", "모든 반"], ["1", "1학년"], ["2", "2학년"], ["3", "3학년"], ["cls", "반 고르기"]].map(function(x){ return '<button type="button" data-g="' + x[0] + '" class="' + (rg === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("") + "</span>"
@@ -582,11 +582,11 @@
         + '<p><button type="button" class="btn primary" id="rS">' + (ck === "urg" ? "📢 칠판에 띄우기" : "📣 칠판에 공지 띄우기") + '</button> <span class="msg" id="rm">교실 화면은 15초 안에 받아요 · 학생 이름은 쓰지 말아 주세요</span></p>'
         + (C ? '<div class="ugst" style="margin-top:6px;border-radius:10px;padding:8px 10px;background:' + (ok.length && ok.length === tg.length ? "#e2f4e9" : "#fff3d6") + ';font-size:13.5px;display:flex;gap:8px;align-items:center"><span>' + (C.k === "note" ? "📣" : "📢") + " 지금 떠 있음 · ‘" + esc(C.t) + "’ · " + tgtText(C.tgt) + " · 확인한 교실 <b>" + ok.length + "/" + tg.length + '</b></span><span style="flex:1"></span><button type="button" class="btn" id="rX" style="padding:3px 10px">내리기</button></div>' : "")
         + "</div>"
-        + '<div class="card"><h3 style="display:flex;align-items:center;gap:6px">🖥️ 교실 기기 <span style="flex:1"></span><button type="button" class="ib" id="rR" title="새로 보기">⟳</button></h3>'
+        + '<div class="card"><h3 style="display:flex;align-items:center;gap:6px"><i class=tti data-ic=board></i>교실 기기 <span style="flex:1"></span><button type="button" class="ib" id="rR" title="새로 보기">⟳</button></h3>'
         + (RD == null ? '<p>불러오는 중…</p>' : RD.err ? '<p class="er">' + esc(RD.err) + "</p>" : !L.length ? "<p>아직 연결된 교실 화면이 없어요. 전자칠판이 켜져 있으면 10분 안에 여기에 나와요.</p>"
           : '<ul class="log">' + L.map(function(d){ var live = d.seen && Date.now() - d.seen < 20 * 60000; return '<li><b>' + (live ? "🟢 " : "⚪ ") + esc(d.label || (Math.floor(d.cls / 100) + "-" + (d.cls % 100))) + '</b><time>' + ago(d.seen) + '</time><span class="tag">v' + esc(d.v || "?") + "</span>" + (C && inTgt(C.tgt, d.cls) ? '<span class="tag" style="background:' + (d.ack && d.ack.i === C.id ? "#e2f4e9;color:#1a6a43" : "#fff3d6;color:#7a5200") + '">' + (d.ack && d.ack.i === C.id ? "✔ 확인" : "⏳ 아직") + "</span>" : "") + '<span style="flex:1"></span><button type="button" class="ib" data-ro="' + d.h + '" title="원격 해제 — 그 칠판이 15초 안에 반 열쇠를 지우고 연결 화면으로">해제</button><button type="button" class="ib" data-rdl="' + d.h + '" title="목록에서만 지우기">✕</button></li>'; }).join("") + "</ul>")
         + '<p style="font-size:12px">칠판을 바꾸거나 잃어버렸을 때 [해제] — 반 열쇠를 지우고 연결 화면으로 돌아가요. 다시 쓰려면 담임 선생님이 새로 연결해요.</p></div>'
-        + '<div class="card"><h3>🕘 보내기 기록</h3><ul class="log">' + ((RD && RD.log || []).slice(0, 8).map(function(x){ return "<li><time>" + hmm(x.at) + "</time><b>" + esc(x.by) + "</b><span>" + esc(x.w) + "</span></li>"; }).join("") || '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>";
+        + '<div class="card"><h3><i class=tti data-ic=clock></i>보내기 기록</h3><ul class="log">' + ((RD && RD.log || []).slice(0, 8).map(function(x){ return "<li><time>" + hmm(x.at) + "</time><b>" + esc(x.by) + "</b><span>" + esc(x.w) + "</span></li>"; }).join("") || '<li style="color:var(--sub)">아직 없어요</li>') + "</ul></div>";
     }
     function keep(){ if($("rT")) rv.t = $("rT").value; if($("rU")) rv.u = $("rU").value; if($("rC")) rv.c = $("rC").value; }
     function wireCast(){
@@ -687,7 +687,7 @@
     var d = SF.data(); if(!d){ secSafe(); return; }
     SD = JSON.parse(JSON.stringify(d)); dirty = false;
     $("body").innerHTML = head("🔐 금고", "넣은 내용은 이 기기에서 금고 문구로 잠가 올려요. 5분 동안 쓰지 않으면 다시 잠겨요.",
-        '<div class="stabs" id="st"></div><button type="button" class="btn" id="lk" title="지금 잠그기">🔒 잠그기</button>')
+        '<div class="stabs" id="st"></div><button type="button" class="btn" id="lk" title="지금 잠그기"><i class=tti data-ic=lock></i>잠그기</button>')
       + '<div class="scr"><table class="ed"><thead id="th"></thead><tbody id="tb"></tbody></table></div>'
       + '<div class="foot"><button type="button" class="btn" id="add">＋ 한 줄 넣기</button><span class="msg" id="fm"></span><button type="button" class="btn primary" id="up">☁ 올리기</button></div>';
     $("lk").onclick = function(){ if(dirty && !confirm("올리지 않은 고친 내용이 사라져요. 잠글까요?")) return; dirty = false; SF.close(); secSafe(); };
@@ -721,7 +721,7 @@
         if(f[3] === "check") return '<td style="text-align:center"><input type="checkbox" data-f="' + f[0] + '"' + (v ? " checked" : "") + ' aria-label="' + f[1] + '" title="연락처 공개에 동의함"></td>';
         if(f[3] === "pw") return '<td><span class="pw"><input type="password" data-f="' + f[0] + '" value="' + esc(v) + '" autocomplete="new-password" aria-label="' + f[1] + '"><button type="button" class="ib" data-x="eye" title="10초 보기">👁</button>' + (sub === "acc" ? '<button type="button" class="ib" data-x="gen" title="새 비밀번호 만들기">🎲</button>' : "") + "</span></td>";
         return '<td><input type="' + (f[3] === "url" ? "url" : f[3] === "tel" ? "tel" : "text") + '" data-f="' + f[0] + '" value="' + esc(v) + '" maxlength="' + (f[0] === "url" || f[0] === "memo" ? 200 : 60) + '" aria-label="' + f[1] + '"></td>';
-      }).join("") + '<td><button type="button" class="ib" data-x="del" title="지우기">🗑</button></td></tr>';
+      }).join("") + '<td><button type="button" class="ib" data-x="del" title="지우기"><i class=tti data-ic=trash></i></button></td></tr>';
     }).join("") || '<tr><td colspan="7" style="color:var(--sub);padding:14px">아직 없어요. [＋ 한 줄 넣기]로 넣어 주세요.' + (sub === "ppl" ? " 교직원 휴대폰은 👥 교직원에서 넣어요. 여기는 명렬에 없는 연락처를 넣는 곳이에요 (동의한 분만)." : "") + "</td></tr>";
     sumMsg();
   }
@@ -812,7 +812,7 @@
         '<button type="button" class="btn" id="fbRe">↻ 새로 받기</button>')
       + '<div class="stabs">' + tabs + "</div>"
       + '<div class="fbBar"><div class="stabs">' + fil + '</div><span class="sp"></span><input type="search" id="fbQ" placeholder="🔍 내용·이름 찾기" value="' + esc(fbQ) + '"></div>'
-      + '<div class="scr"><div class="fbl">' + (fbTab === "gym" && FB.gymErr ? '<div class="card"><p>⚠ 공부 Gym 건의함 시트를 열지 못했어요: ' + esc(FB.gymErr) + "</p><p>업무판 Apps Script 편집기에서 <b>의견함_시험</b>을 한 번 실행해 다른 시트 열기를 허락해 주세요.</p></div>" : "")
+      + '<div class="scr"><div class="fbl">' + (fbTab === "gym" && FB.gymErr ? '<div class="card"><p><i class=tti data-ic=warn></i>공부 Gym 건의함 시트를 열지 못했어요: ' + esc(FB.gymErr) + "</p><p>업무판 Apps Script 편집기에서 <b>의견함_시험</b>을 한 번 실행해 다른 시트 열기를 허락해 주세요.</p></div>" : "")
       + (rows.map(fbRow).join("") || '<div class="card"><p>' + (fbF === "n" ? "🎉 새 글이 없어요." : "해당하는 글이 없어요.") + "</p></div>") + "</div></div>"
       + '<div class="foot"><span class="msg" id="fbMsg">답변·처리·공개를 바꾸면 바로 저장되고 🕘 변경 기록에 요약이 남아요.</span></div>';
     $("fbRe").onclick = function(){ secFb(true); };
@@ -823,8 +823,8 @@
     var g = fbTab === "gym", k = stOf(x), lab = {n: "새 글", d: "처리 중", c: "완료"}[k];
     var who = g ? "🧑‍🎓 " + esc(x.nick || "별명 없음") : "👩‍🏫 " + esc(x.name || "이름 없이");
     var meta = '<span class="st ' + k + '">' + lab + "</span><span>" + esc(x.at) + "</span><b>" + who + "</b>"
-      + (g ? "<span>" + esc(GK[x.type] || x.type || "") + "</span>" + (x.stars && Number(x.stars) ? "<span>" + "★".repeat(Math.min(5, Number(x.stars))) + "</span>" : "") + (x.wk ? "<span>" + esc(x.wk) + "주차</span>" : "") + (x.wish ? "<span>🙋 공개 희망</span>" : "")
-           : "<span>📍 " + esc(x.page || "") + "</span><span>v" + esc(x.ver || "") + "</span>" + (x.mine ? "" : '<span title="예전 판에서 보낸 글이라 답변이 그 선생님께 저절로 가지 않아요">✉ 직접 전달</span>'));
+      + (g ? "<span>" + esc(GK[x.type] || x.type || "") + "</span>" + (x.stars && Number(x.stars) ? "<span>" + "★".repeat(Math.min(5, Number(x.stars))) + "</span>" : "") + (x.wk ? "<span>" + esc(x.wk) + "주차</span>" : "") + (x.wish ? "<span><i class=tti data-ic=hand></i>공개 희망</span>" : "")
+           : "<span>📍 " + esc(x.page || "") + "</span><span>v" + esc(x.ver || "") + "</span>" + (x.mine ? "" : '<span title="예전 판에서 보낸 글이라 답변이 그 선생님께 저절로 가지 않아요"><i class=tti data-ic=mail></i>직접 전달</span>'));
     var sel = '<select data-fst="' + x.row + '" aria-label="처리">' + [["", "새 글"], ["처리 중", "처리 중"], ["완료", "완료"]].map(function(o){ var on = o[0] ? String(x.st || "") === o[0] : !x.st; return '<option value="' + o[0] + '"' + (on ? " selected" : "") + ">" + o[1] + "</option>"; }).join("")
       + (x.st && !/^(처리 중|완료)$/.test(x.st) ? '<option selected value="' + esc(x.st) + '">' + esc(x.st) + "</option>" : "") + "</select>";
     var ct = '<div class="ct">' + (g ? '<button type="button" class="pub' + (x.pub ? " on" : "") + '" data-fpub="' + x.row + '" title="공부 Gym 건의함에서 모두에게 보이기">' + (x.pub ? "👁 공개" : "공개 안 함") + "</button>" : "") + sel
@@ -832,7 +832,7 @@
     return '<div class="fbi' + (k === "n" ? " new" : "") + '" data-row="' + x.row + '"><div class="mt">' + meta + "</div>" + ct + '<div class="tx">' + esc(x.text) + "</div>"
       + (g && x.q ? '<div class="q">🚩 ' + esc(x.qid ? x.qid + " · " : "") + esc(x.q) + "</div>" : "")
       + (fbOpen === x.row ? '<div class="wr"><textarea maxlength="1000" placeholder="' + (g ? "학생에게 보낼 답변 (학생 이름·개인정보는 적지 않기)" : "선생님께 보낼 답변") + '">' + esc(x.reply || "") + '</textarea><button type="button" class="btn" data-fx="1">취소</button><button type="button" class="btn primary" data-fsave="' + x.row + '">보내기</button></div>'
-         : x.reply ? '<div class="rp">💬 ' + esc(x.reply) + "</div>" : "") + "</div>";
+         : x.reply ? '<div class="rp"><i class=tti data-ic=chat></i>' + esc(x.reply) + "</div>" : "") + "</div>";
   }
   function fbFind(row){ return FB[fbTab].filter(function(x){ return x.row === Number(row); })[0]; }
   function fbSave(x, ch, okTxt){

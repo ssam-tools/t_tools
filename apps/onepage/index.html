@@ -149,11 +149,11 @@
 </head>
 <body>
 <header>
-  <div><a class="back" href="../../">← 쌤 노트</a><h1>📄 한 장 수업 <span class="lead" style="display:inline">한 시간 수업을 한 장에 · 넣고 빼고 옮기기 자유롭게</span></h1></div>
+  <div><a class="back" href="../../">← 쌤 노트</a><h1><i class=tti data-ic=doc></i>한 장 수업 <span class="lead" style="display:inline">한 시간 수업을 한 장에 · 넣고 빼고 옮기기 자유롭게</span></h1></div>
   <div class="bar">
     <select id="op1board" aria-label="차시 고르기" title="차시 고르기"></select>
     <button class="btn" type="button" id="op1boardMenu" title="차시 새로 만들기·복사·이름 바꾸기·빼기">차시 ▾</button>
-    <button class="btn" type="button" id="op1dockBtn" aria-pressed="false" title="학생 의견 칸 열기·닫기">💬 학생 의견<span class="n" id="op1dockN" hidden>0</span></button>
+    <button class="btn" type="button" id="op1dockBtn" aria-pressed="false" title="학생 의견 칸 열기·닫기"><i class=tti data-ic=chat></i>학생 의견<span class="n" id="op1dockN" hidden>0</span></button>
     <span class="op1clock" id="op1clock"></span>
   </div>
 </header>
@@ -162,7 +162,7 @@
   <section class="op1stage" id="op1stage"></section>
   <aside class="op1dockp" id="op1dock" hidden></aside>
 </main>
-<footer><span>← → 또는 발표용 리모컨으로 다음 활동 · ✥ 누르고 다른 칸을 누르면 그 자리로 옮겨요</span><span class="priv">🔒 이 기기에 저장 · 의견판은 이름을 받지 않아요</span></footer>
+<footer><span>← → 또는 발표용 리모컨으로 다음 활동 · ✥ 누르고 다른 칸을 누르면 그 자리로 옮겨요</span><span class="priv"><i class=tti data-ic=lock></i>이 기기에 저장 · 의견판은 이름을 받지 않아요</span></footer>
 <dialog class="op1dlg" id="op1dlg"></dialog>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
@@ -309,7 +309,7 @@
   function renderStage(){
     cleanup();
     var st = $("op1stage"), b = curB(), L = blocks();
-    if(!b){ st.innerHTML = '<div class="op1empty"><div class="ic">📄</div><div>흐름에 활동을 넣으면 여기 크게 떠요.<br><small>예: "x²=9의 해는?", 유튜브 주소, "5분", "의견판"</small></div></div>'; return; }
+    if(!b){ st.innerHTML = '<div class="op1empty"><div class="ic"><i class=tti data-ic=doc></i></div><div>흐름에 활동을 넣으면 여기 크게 떠요.<br><small>예: "x²=9의 해는?", 유튜브 주소, "5분", "의견판"</small></div></div>'; return; }
     var K = KIND[b.k] || KIND.memo, i = bd().cur, nx = L[i + 1];
     st.innerHTML = '<div class="op1sh"><span class="op1kind">' + K[0] + " " + K[1] + '</span><span class="op1title">' + esc(b.t || K[1]) + "</span>"
       + '<span class="op1next">' + (nx ? "다음: " + (KIND[nx.k] || KIND.memo)[0] + " " + esc(nx.t || "") : "마지막 활동") + "</span>"
@@ -350,19 +350,19 @@
         if(curB() !== b || !host.isConnected) return;
         if(f){
           blobURL = URL.createObjectURL(f);
-          host.innerHTML = '<iframe class="op1frame white" src="' + blobURL + '" title="PDF"></iframe><div class="op1foot" style="margin-top:6px"><small>📂 ' + esc(b.file || "PDF") + " · 이 기기에만 있어요</small><span class=\"sp\"></span><button type=\"button\" class=\"btn\" id=\"op1pf\">다른 파일로</button></div>";
+          host.innerHTML = '<iframe class="op1frame white" src="' + blobURL + '" title="PDF"></iframe><div class="op1foot" style="margin-top:6px"><small><i class=tti data-ic=lib></i>' + esc(b.file || "PDF") + " · 이 기기에만 있어요</small><span class=\"sp\"></span><button type=\"button\" class=\"btn\" id=\"op1pf\">다른 파일로</button></div>";
           $("op1pf").onclick = function(){ choosePdf(b); };
           return;
         }
-        if(http(b.url)){ empty(host, "📄", "이 주소의 PDF는 새 창에서 열어요.<br><small>구글 드라이브 주소나 파일을 고르면 여기 바로 떠요</small>", '<button type="button" class="btn primary" id="op1ow">새 창으로 열기</button><button type="button" class="btn" id="op1pf">📂 파일 고르기</button>'); $("op1ow").onclick = function(){ openWin(b.url); }; }
-        else empty(host, "📄", "PDF 파일을 고르거나 구글 드라이브 주소를 넣어 주세요.<br><small>한글·PPT 파일은 PDF로 저장해서 넣어 주세요 · 고른 파일은 이 기기에만 저장돼요</small>", '<button type="button" class="btn primary" id="op1pf">📂 파일 고르기</button><button type="button" class="btn" id="op1fx">✎ 주소 넣기</button>');
+        if(http(b.url)){ empty(host, "📄", "이 주소의 PDF는 새 창에서 열어요.<br><small>구글 드라이브 주소나 파일을 고르면 여기 바로 떠요</small>", '<button type="button" class="btn primary" id="op1ow">새 창으로 열기</button><button type="button" class="btn" id="op1pf"><i class=tti data-ic=lib></i>파일 고르기</button>'); $("op1ow").onclick = function(){ openWin(b.url); }; }
+        else empty(host, "📄", "PDF 파일을 고르거나 구글 드라이브 주소를 넣어 주세요.<br><small>한글·PPT 파일은 PDF로 저장해서 넣어 주세요 · 고른 파일은 이 기기에만 저장돼요</small>", '<button type="button" class="btn primary" id="op1pf"><i class=tti data-ic=lib></i>파일 고르기</button><button type="button" class="btn" id="op1fx">✎ 주소 넣기</button>');
         var pf = $("op1pf"); if(pf) pf.onclick = function(){ choosePdf(b); };
         var fx = $("op1fx"); if(fx) fx.onclick = function(){ edit(bd().cur); };
       });
     },
     link: function(host, b){
       if(!http(b.url)){ empty(host, "🔗", "열 주소를 넣어 주세요.", '<button type="button" class="btn primary" id="op1fx">✎ 주소 넣기</button>'); $("op1fx").onclick = function(){ edit(bd().cur); }; return; }
-      host.innerHTML = '<div class="op1big">' + qrBox(b.url, 260) + '<div class="op1url">' + esc(b.url.replace(/^https?:\/\//, "")) + '</div><button type="button" class="btn primary" id="op1ow">🔗 새 창으로 열기</button></div>';
+      host.innerHTML = '<div class="op1big">' + qrBox(b.url, 260) + '<div class="op1url">' + esc(b.url.replace(/^https?:\/\//, "")) + '</div><button type="button" class="btn primary" id="op1ow"><i class=tti data-ic=link></i>새 창으로 열기</button></div>';
       $("op1ow").onclick = function(){ openWin(b.url); };
     },
     qr: function(host, b){
@@ -438,7 +438,7 @@
       if(!b.pid){
         var ok = !!(BRD.url && BRD.pw);
         empty(host, "💬", ok ? "학생들이 휴대폰으로 QR을 찍고 한 줄씩 의견을 적어요. 이름은 받지 않아요.<br><b>" + esc(b.t || "") + "</b>" : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.<br><small>설정 → 학교 업무판 연결</small>",
-          ok ? '<button type="button" class="btn primary" id="op1mk">💬 의견판 열기</button><button type="button" class="btn" id="op1fx">✎ 질문 고치기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>');
+          ok ? '<button type="button" class="btn primary" id="op1mk"><i class=tti data-ic=chat></i>의견판 열기</button><button type="button" class="btn" id="op1fx">✎ 질문 고치기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>');
         var mk = $("op1mk"); if(mk) mk.onclick = function(){ mk.disabled = true; mk.textContent = "여는 중…"; opCreate(b).then(function(){ render(); }, function(x){ mk.disabled = false; mk.textContent = "💬 의견판 열기"; TT.ui.toast(opErr(x)); }); };
         var fx = $("op1fx"); if(fx) fx.onclick = function(){ edit(bd().cur); };
         return;
@@ -545,9 +545,9 @@
     var b = activeOp();
     if(!b){
       var ok = !!(BRD.url && BRD.pw);
-      d.innerHTML = '<div class="op1dh">💬 학생 의견<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
-        + '<div class="op1empty" style="font-size:14px"><div class="ic">💬</div><div>' + (ok ? "이 차시에 열린 의견판이 없어요.<br>질문을 적고 열면 학생 의견이 여기 계속 떠요." : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.") + "</div>"
-        + (ok ? '<input id="op1dqi" maxlength="80" placeholder="예: 오늘 가장 헷갈린 단계는?" style="width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px"><button type="button" class="btn primary" id="op1dmk">💬 의견판 열기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>') + "</div>";
+      d.innerHTML = '<div class="op1dh"><i class=tti data-ic=chat></i>학생 의견<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
+        + '<div class="op1empty" style="font-size:14px"><div class="ic"><i class=tti data-ic=chat></i></div><div>' + (ok ? "이 차시에 열린 의견판이 없어요.<br>질문을 적고 열면 학생 의견이 여기 계속 떠요." : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.") + "</div>"
+        + (ok ? '<input id="op1dqi" maxlength="80" placeholder="예: 오늘 가장 헷갈린 단계는?" style="width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid var(--line);border-radius:10px"><button type="button" class="btn primary" id="op1dmk"><i class=tti data-ic=chat></i>의견판 열기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>') + "</div>";
       var mk = $("op1dmk"); if(mk) mk.onclick = function(){
         var q = ($("op1dqi").value || "").trim() || "오늘 수업에서 궁금한 점은?", nb = {id: uid(), k: "op", t: q}, L = blocks(), at = L.length ? (bd().cur || 0) + 1 : 0;
         mk.disabled = true; mk.textContent = "여는 중…";
@@ -556,7 +556,7 @@
       return;
     }
     var u = opLink(b), R = OPR[b.pid];
-    d.innerHTML = '<div class="op1dh">💬 학생 의견 <span id="op1dc">' + (R ? R.n : "…") + '</span>명<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
+    d.innerHTML = '<div class="op1dh"><i class=tti data-ic=chat></i>학생 의견 <span id="op1dc">' + (R ? R.n : "…") + '</span>명<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
       + '<div class="op1dq">' + qrBox(u, 74) + "<div>" + esc(b.t) + "<small>" + esc(u.replace(/^https:\/\//, "")) + "</small></div></div>"
       + '<div class="op1notes" id="op1dn"></div>'
       + '<div class="op1foot"><button type="button" class="btn" id="op1dbig">크게 보기</button><span class="sp"></span><button type="button" class="btn" id="op1dps">' + (b.closed ? "▶ 다시 받기" : "⏸ 멈춤") + "</button></div>";

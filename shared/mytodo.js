@@ -42,7 +42,7 @@
   function render(){
     var d = load(), open = d.items.filter(function(x){ return !x.done; }), done = d.items.filter(function(x){ return x.done; });
     var list = showDone ? done.sort(function(a, b){ return b.doneAt - a.doneAt; }) : sorted(open);
-    var h = '<div class="th"><b>📝 내 할 일</b><span class="lock" title="이 기기 브라우저에만 저장되고 다른 사람에게 보이지 않습니다">🔒 나만 보기</span><span class="sp"></span>'
+    var h = '<div class="th"><b><i class=tti data-ic=pencil></i>내 할 일</b><span class="lock" title="이 기기 브라우저에만 저장되고 다른 사람에게 보이지 않습니다"><i class=tti data-ic=lock></i>나만 보기</span><span class="sp"></span>'
       + (done.length || showDone ? '<button type="button" class="bk" data-act="toggle">' + (showDone ? "← 할 일" : "끝낸 일 " + done.length) + "</button>" : "") + "</div>";
     if(!showDone) h += '<form class="tin" autocomplete="off"><input id="tdText" maxlength="120" placeholder="할 일을 적고 Enter" aria-label="할 일">'
       + '<input id="tdDate" type="date" title="날짜 (선택)" aria-label="날짜"></form>';

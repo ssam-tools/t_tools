@@ -191,12 +191,12 @@
     return head("쌤비 <small style='font-weight:500;color:var(--sub,#5b6775)'>· " + hi + "</small>")
       + '<div class="g2">'
       + '<button type="button" class="bt p" data-a="listen" autofocus><i>🎤</i><span>말로 입력<small>"12번 지각"</small></span></button>'
-      + '<button type="button" class="bt" data-a="find"><i>🔎</i><span>찾기<small>학생·도구·자료</small></span></button>'
+      + '<button type="button" class="bt" data-a="find"><i><i class=tti data-ic=search></i></i><span>찾기<small>학생·도구·자료</small></span></button>'
       + '<button type="button" class="bt" data-a="brief"><i>☀️</i><span>오늘 브리핑<small>수업·챙길 일</small></span></button>'
-      + '<button type="button" class="bt" data-a="run"><i>⚡</i><span>바로 실행<small>자주 하는 일</small></span></button>'
+      + '<button type="button" class="bt" data-a="run"><i><i class=tti data-ic=bolt></i></i><span>바로 실행<small>자주 하는 일</small></span></button>'
       + "</div>"
       + ('<button type="button" class="bt" data-a="voice" style="width:100%;margin-top:6px"><i>🎙️</i><span>말로 기록<small>상담 · 학부모 상담 · 회의 · 수업 관찰 · 할 일</small></span></button>')
-      + '<p class="nt">🔒 기록은 이 기기 안에만 저장돼요.<br>⌨️ 단축키: <b>Alt+B</b> 쌤비 · <b>Ctrl+K</b> 찾기</p>';
+      + '<p class="nt"><i class=tti data-ic=lock></i>기록은 이 기기 안에만 저장돼요.<br>⌨️ 단축키: <b>Alt+B</b> 쌤비 · <b>Ctrl+K</b> 찾기</p>';
   };
   V.listen = function(a){
     a = a || {};
@@ -207,7 +207,7 @@
       + '<button type="button" class="bt p" data-a="typed" style="flex:none;min-height:40px">확인</button></div>'
       + '<div class="row">' + (noSR ? "" : '<button type="button" class="bt" data-a="relisten">🎤 다시 듣기</button>') + "</div>"
       + '<div class="ex" style="margin-top:8px">이렇게 말해 보세요<br><b>12번 지각</b> · <b>5번 결석</b> · <b>3번 휴대폰 지도</b> · <b>3반 5번 칠판 풀이</b> · <b>12번 진학</b> · <b>종례 내일 체육복</b> · <b>할 일 금요일 공문 회신</b> · <b>결석신고서 열어</b> · <b>찾아 줘 교복</b> · <b>기재요령에서 봉사활동 찾아 줘</b> · <b>브리핑</b></div>'
-      + '<p class="nt">🔒 음성 인식은 브라우저 회사 서버를 거칠 수 있어요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.</p>';
+      + '<p class="nt"><i class=tti data-ic=lock></i>음성 인식은 브라우저 회사 서버를 거칠 수 있어요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.</p>';
   };
   V.confirm = function(c){
     return head("✔ 확인해 주세요", true)
@@ -220,9 +220,9 @@
     if(!B){ if(!HOME){ setTimeout(function(){ go("?sb=brief"); }, 0); return head("☀️ 오늘 브리핑", true) + '<div class="say ph">첫 화면으로 가서 브리핑을 열어요…</div>'; }
       return head("☀️ 오늘 브리핑", true) + '<div class="say ph">브리핑을 불러오지 못했어요.</div>'; }
     var d = new Date(), DOW = "일월화수목금토", m = d.getHours() * 60 + d.getMinutes(), h = "";
-    h += '<div class="sec">📅 ' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")" + (B.weekday && B.close ? " · 종례 " + hm(B.close) : "") + "</div>";
+    h += '<div class="sec"><i class=tti data-ic=calendar></i>' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")" + (B.weekday && B.close ? " · 종례 " + hm(B.close) : "") + "</div>";
     if(!B.weekday) h += '<div class="ex">주말이에요. 푹 쉬세요!</div>';
-    else if(!B.hasTT) h += '<div class="ex"><a href="apps/timetable/" style="color:#0F6E56;font-weight:700">🕘 시간표를 넣으면</a> 오늘 수업이 나와요.</div>';
+    else if(!B.hasTT) h += '<div class="ex"><a href="apps/timetable/" style="color:#0F6E56;font-weight:700"><i class=tti data-ic=clock></i>시간표를 넣으면</a> 오늘 수업이 나와요.</div>';
     else if(!B.lessons.length) h += '<div class="ex">오늘은 수업이 없어요.</div>';
     else{
       var left = B.lessons.filter(function(x){ return x.end > m; }).length;
@@ -230,15 +230,15 @@
         + '<div class="ex" style="margin-top:3px">수업 ' + B.lessons.length + "시간 · 남은 수업 " + left + "시간</div>";
     }
     var it = B.items.slice(0, 5);
-    h += '<div class="sec">✅ 챙길 일' + (B.items.length ? " " + B.items.length + "가지" : "") + "</div>";
+    h += '<div class="sec"><i class=tti data-ic=check></i>챙길 일' + (B.items.length ? " " + B.items.length + "가지" : "") + "</div>";
     h += it.length ? "<ul>" + it.map(function(x){ var inner = '<span>' + x.ic + '</span><span class="t">' + esc(x.t) + '</span><span class="n' + (x.lv === "hi" ? " hi" : "") + '">' + esc(x.n) + "</span>";
       return "<li>" + (x.href ? '<a href="' + esc(x.href) + '">' + inner + "</a>" : inner) + "</li>"; }).join("") + "</ul>" : '<div class="ex">급한 일이 없어요. 👍</div>';
     var att = B.att;
-    h += '<div class="sec">🌱 우리 반 · 종례 · 할 일</div><ul>'
-      + (att ? '<li><a href="apps/tardy/"><span>🧭</span><span class="t">오늘 출결 (' + esc(att.name || "우리 반") + ")</span><span class=\"n\">" + (att.abs || att.late ? "결석 " + att.abs + " · 지각 " + att.late : "모두 출석") + "</span></a></li>" : "")
-      + (window.TTMeal && TTMeal.todayText() ? '<li><a href="#" onclick="TTMeal.open();return false"><span>🍚</span><span class="t">' + esc(TTMeal.todayText()) + "</span></a></li>" : "")
-      + '<li><span>📣</span><span class="t">' + (B.bag.length ? esc(B.bag.slice(0, 2).join(" · ")) : "종례 바구니가 비어 있어요") + '</span>' + (B.bag.length ? '<span class="n">' + B.bag.length + "건</span>" : "") + "</li>"
-      + '<li><span>📝</span><span class="t">' + (B.todoDue.length ? "오늘까지: " + esc(B.todoDue.slice(0, 2).join(" · ")) : "오늘까지 할 일 없음") + '</span><span class="n' + (B.todoDue.length ? " hi" : "") + '">' + B.todo + "건</span></li></ul>";
+    h += '<div class="sec"><i class=tti data-ic=sprout></i>우리 반 · 종례 · 할 일</div><ul>'
+      + (att ? '<li><a href="apps/tardy/"><span><i class=tti data-ic=compass></i></span><span class="t">오늘 출결 (' + esc(att.name || "우리 반") + ")</span><span class=\"n\">" + (att.abs || att.late ? "결석 " + att.abs + " · 지각 " + att.late : "모두 출석") + "</span></a></li>" : "")
+      + (window.TTMeal && TTMeal.todayText() ? '<li><a href="#" onclick="TTMeal.open();return false"><span><i class=tti data-ic=meal></i></span><span class="t">' + esc(TTMeal.todayText()) + "</span></a></li>" : "")
+      + '<li><span><i class=tti data-ic=megaphone></i></span><span class="t">' + (B.bag.length ? esc(B.bag.slice(0, 2).join(" · ")) : "종례 바구니가 비어 있어요") + '</span>' + (B.bag.length ? '<span class="n">' + B.bag.length + "건</span>" : "") + "</li>"
+      + '<li><span><i class=tti data-ic=pencil></i></span><span class="t">' + (B.todoDue.length ? "오늘까지: " + esc(B.todoDue.slice(0, 2).join(" · ")) : "오늘까지 할 일 없음") + '</span><span class="n' + (B.todoDue.length ? " hi" : "") + '">' + B.todo + "건</span></li></ul>";
     return head("☀️ 오늘 브리핑", true) + h
       + '<div class="row"><button type="button" class="bt" data-a="speak">🔊 읽어 주기</button><button type="button" class="bt" data-a="listen">🎤 말로 입력</button></div>'
       + '<p class="nt">🔊 읽어 주기는 숫자만 읽고 학생 이름은 읽지 않아요.</p>';
@@ -298,7 +298,7 @@
         + "</div>";
     };
     var listen0 = V.listen;                                             // 심플: 예시는 한 줄로, 안내 문구는 짧게
-    V.listen = function(a){ return listen0(a).replace(/<div class="ex"[^>]*>[\s\S]*?<\/div>/, '<div class="ex" style="margin-top:6px">예: 12번 지각 · 종례: 내일 체육복</div>').replace(/<p class="nt">[\s\S]*?<\/p>/, '<p class="nt">🔒 이름 대신 번호로 말해 주세요.</p>'); };
+    V.listen = function(a){ return listen0(a).replace(/<div class="ex"[^>]*>[\s\S]*?<\/div>/, '<div class="ex" style="margin-top:6px">예: 12번 지각 · 종례: 내일 체육복</div>').replace(/<p class="nt">[\s\S]*?<\/p>/, '<p class="nt"><i class=tti data-ic=lock></i>이름 대신 번호로 말해 주세요.</p>'); };
   }
 
   /* ── 음성 인식 ── */

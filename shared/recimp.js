@@ -305,7 +305,7 @@
       return '<div class="rcmHead"><button type="button" class="btn" data-back>← 전체</button><b>' + (x.cls !== cls ? esc(x.cls.name) + " " : "") + x.s.no + "번 " + esc(x.s.name || "") + '</b><span class="muted">' + L.length + "줄</span></div>"
         + '<ul class="rcmRows">' + L.slice(S.rpage * PER_ROWS, S.rpage * PER_ROWS + PER_ROWS).map(function(it){
           var i = S.R.items.indexOf(it), t = ST[it.st] || ST.ok, lock = it.st === "bad" || (it.need && !filled(it.body)), bank;
-          return '<li class="' + (it.on ? "on" : "") + '"><input type="checkbox" data-on="' + i + '"' + (it.on ? " checked" : "") + (lock ? " disabled" : "") + ' aria-label="가져오기"><span class="d">' + esc(it.date.slice(5).replace("-", "/")) + '</span><span class="tag">' + esc(N.area(it.area)) + "</span>" + (it.self ? '<span class="tag rcmSelf">🙋 자기평가</span>' : "") + (it.ref ? '<span class="tag rc">참고</span>' : "")
+          return '<li class="' + (it.on ? "on" : "") + '"><input type="checkbox" data-on="' + i + '"' + (it.on ? " checked" : "") + (lock ? " disabled" : "") + ' aria-label="가져오기"><span class="d">' + esc(it.date.slice(5).replace("-", "/")) + '</span><span class="tag">' + esc(N.area(it.area)) + "</span>" + (it.self ? '<span class="tag rcmSelf"><i class=tti data-ic=hand></i>자기평가</span>' : "") + (it.ref ? '<span class="tag rc">참고</span>' : "")
             + '<span class="t">' + (it.need ? (it.act ? "[" + esc(it.act) + "] " : "") + (it.score ? '<span class="muted">점수 ' + esc(it.score) + " · </span>" : "") + '<input type="text" class="rcmFill" data-fill="' + i + '" maxlength="300" value="' + esc(it.body) + '" placeholder="본 것을 한 줄로" aria-label="한 줄 적기">'
               + ((bank = it.need && !clean(it.body) ? starters(it.area, it.act) : []).length ? '<span class="rcmBank" aria-label="문장 은행에서 시작하기">' + bank.map(function(b){ return '<button type="button" data-bank="' + i + '" data-t="' + esc(b) + '">' + esc(b.length > 24 ? b.slice(0, 24) + "…" : b) + "</button>"; }).join("") + "</span>" : "") : esc(it.text))
             + ' <span class="src">· ' + esc(it.src) + "</span>" + (it.why ? ' <span class="rcmWhy ' + t[0] + '">' + esc(it.why) + "</span>" : "") + "</span></li>";
@@ -317,20 +317,20 @@
         + "<li><b>기록 모으기 양식</b>(⬇ 빈 양식 받기)에 번호·날짜·영역·활동명·관찰 내용·출처를 적어 넣어요. 이름은 적지 않아도 돼요.</li>"
         + "<li>쓰던 <b>활동지·채점표·나이스 누가기록</b> 표는 그대로 넣거나, 표를 골라 복사해 [표 붙여넣기]에 Ctrl+V 해요. 열 이름이 다르면 위 칩에서 바꿔요.</li>"
         + "<li><b>학생 설문</b>: [✨ 설문 만들기]를 누르면 학번만 받는 구글 설문과 QR이 바로 생겨요. 이미 만든 설문은 [🔗 시트 연결]로 응답 시트를 한 번만 이어 두면 돼요. 그다음부터는 생기부 도우미를 열 때마다 새 응답이 저절로 들어와요(학교 업무판 필요).</li>"
-        + "<li>학생 설문은 <b>🙋 자기평가</b>로 들어가요. 수업에서 본 것과 맞는지 보고 근거 목록에서 [✔ 확인함]을 눌러야 준비 신호등·초안에 쓰여요.</li></ol>"
-        + '<p class="muted">🔒 설문은 이메일 수집을 끄고, 응답 시트를 내려받은 뒤 구글 드라이브의 응답은 지워 주세요. 넣은 파일은 이 기기 안에서만 읽고 저장하지 않아요.</p>'
+        + "<li>학생 설문은 <b><i class=tti data-ic=hand></i>자기평가</b>로 들어가요. 수업에서 본 것과 맞는지 보고 근거 목록에서 [✔ 확인함]을 눌러야 준비 신호등·초안에 쓰여요.</li></ol>"
+        + '<p class="muted"><i class=tti data-ic=lock></i>설문은 이메일 수집을 끄고, 응답 시트를 내려받은 뒤 구글 드라이브의 응답은 지워 주세요. 넣은 파일은 이 기기 안에서만 읽고 저장하지 않아요.</p>'
         + '<div class="row"><a class="btn" href="' + base + GS + '" download="student_survey_form.gs">⬇ 설문 만들기 스크립트</a><button type="button" class="btn" data-help>돌아가기</button></div></div>';
     }
     function draw(){
-      var h = '<form method="dialog"><div class="rcmTop"><h2>📥 기록 가져오기 <small class="muted">' + esc(cls ? cls.name : "") + (S.name ? " · " + esc(S.name.slice(0, 30)) : "") + '</small></h2><span class="sp"></span><button type="button" class="btn rcmQ" data-help aria-label="도움말" title="도움말">?</button></div>';
+      var h = '<form method="dialog"><div class="rcmTop"><h2><i class=tti data-ic=inbox></i>기록 가져오기 <small class="muted">' + esc(cls ? cls.name : "") + (S.name ? " · " + esc(S.name.slice(0, 30)) : "") + '</small></h2><span class="sp"></span><button type="button" class="btn rcmQ" data-help aria-label="도움말" title="도움말">?</button></div>';
       if(S.help) h += helpView();
       else if(S.mode && RF) h += '<div class="rcfHost" id="rcfHost"></div>';
       else if(!S.R){
         h += '<p class="muted" style="margin:0">손에 있는 자료를 넣으면 학생마다 근거로 쌓여요. 번호(또는 학번)만 있으면 되고, 열 맞추기·같은 기록 걸러내기는 쌤 노트가 해요.</p>'
           + '<div class="rcmIn" id="rcmDrop">'
-          + '<label class="rcmBox"><span class="ic">📂</span><b>파일 고르기</b><small>기록 모으기 양식 · 채점표 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv,.xls,.html,.htm,.txt"></label>'
-          + '<label class="rcmBox rcmPaste"><span class="ic">📋</span><b>표 붙여넣기</b><small>엑셀·구글 시트·나이스 화면에서 복사</small><textarea id="rcmP" aria-label="표 붙여넣기" placeholder="여기를 누르고 Ctrl+V"></textarea></label>'
-          + (RF ? RF.box() : '<label class="rcmBox"><span class="ic">🗳️</span><b>설문 응답</b><small>구글 설문 응답 시트 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv"></label>') + "</div>"
+          + '<label class="rcmBox"><span class="ic"><i class=tti data-ic=lib></i></span><b>파일 고르기</b><small>기록 모으기 양식 · 채점표 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv,.xls,.html,.htm,.txt"></label>'
+          + '<label class="rcmBox rcmPaste"><span class="ic"><i class=tti data-ic=list></i></span><b>표 붙여넣기</b><small>엑셀·구글 시트·나이스 화면에서 복사</small><textarea id="rcmP" aria-label="표 붙여넣기" placeholder="여기를 누르고 Ctrl+V"></textarea></label>'
+          + (RF ? RF.box() : '<label class="rcmBox"><span class="ic"><i class=tti data-ic=ballot></i></span><b>설문 응답</b><small>구글 설문 응답 시트 (xlsx·csv)</small><input type="file" class="rcmFile" data-f accept=".xlsx,.csv"></label>') + "</div>"
           + '<p class="rcmDropTip muted">파일을 이 창으로 끌어 놓아도 돼요.</p>'
           + (S.busy ? '<p class="muted" role="status">' + esc(S.busy.slice(0, 30)) + " 읽는 중…</p>" : "")
           + (S.err ? '<p class="err" role="alert">' + esc(S.err) + "</p>" : "")
@@ -343,7 +343,7 @@
       }
       var c2 = S.R ? counts() : null;
       h += '<div class="acts"><span class="muted">' + (S.mode && !S.help ? "🔒 학생 이름·이메일은 받지 않아요 · 응답은 🙋 자기평가로 들어가요" : "🔒 파일은 이 기기 안에서만 읽고 저장하지 않아요") + '</span><span class="r">' + (S.R ? '<button type="button" class="btn" data-reset>다른 자료</button>' : "") + '<button type="submit" class="btn">닫기</button>'
-        + (S.R ? '<button type="button" class="btn primary" data-go' + (c2.on ? "" : " disabled") + ">🌱 " + c2.on + "건 가져오기</button>" : "") + "</span></div></form>";
+        + (S.R ? '<button type="button" class="btn primary" data-go' + (c2.on ? "" : " disabled") + "><i class=tti data-ic=sprout></i>" + c2.on + "건 가져오기</button>" : "") + "</span></div></form>";
       d.innerHTML = h; wire();
       var host = d.querySelector("#rcfHost"); if(host){ rfx.state = rfx.state || {mode: S.mode}; rfx.state.mode = rfx.state.mode || S.mode; RF.mount(host, rfx); }
     }

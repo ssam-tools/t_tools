@@ -460,7 +460,7 @@ function slotCard(k,p,c){
     badge='<span class="pill ok">진행 완료</span>';
     line='<p class="lesson"><span class="lbl">진행</span>'+(ls?lessonLine(ls):'—')+'</p>';
     if(S.prog[c]&&S.prog[c].lastMemo&&!S.prog[c].memo)line+='<p class="lesson" style="opacity:.7"><span class="lbl">지난 메모</span>'+esc(S.prog[c].lastMemo)+'</p>';
-    if(tg.book)line+='<p class="lesson"><span class="lbl">수업 모드</span>📖 p.'+esc(tg.book.p)+(tg.book.u?' '+esc(tg.book.u):'')+(tg.book.ch&&tg.book.ch.length?' · 🔥 도전 '+tg.book.ch.map(id=>esc(String(id).replace('-','년 ').replace(/년 0/,'년 '))+'번').join(', '):'')+'</p>';   // 수업 6단계
+    if(tg.book)line+='<p class="lesson"><span class="lbl">수업 모드</span><i class=tti data-ic=open></i>p.'+esc(tg.book.p)+(tg.book.u?' '+esc(tg.book.u):'')+(tg.book.ch&&tg.book.ch.length?' · 🔥 도전 '+tg.book.ch.map(id=>esc(String(id).replace('-','년 ').replace(/년 0/,'년 '))+'번').join(', '):'')+'</p>';   // 수업 6단계
     acts=(CRM?'':'<button class="btn sm primary" data-act="min1" '+ref+' title="눈에 띈 학생만 눌러 생기부 근거로">⏱️ 1분 기록</button>')+'<button class="btn sm ghost" data-act="slotUndo" '+ref+'>되돌리기</button>';
   }else{
     const ls=L[progN(c)],pf=past&&prefillOn()&&ls;          /* v2.70 오늘 진도 미리 채우기: 끝난 수업은 다음 차시를 채워 두고 ✓만 */
@@ -559,9 +559,9 @@ function vRecord(){
   if(!ro.length)return h+emptyRoster(c);
   const todayK=dkey(new Date()),cnt={};let total=0;
   S.records.forEach(r=>{if(r.cls===c&&r.date===todayK){cnt[r.no]=(cnt[r.no]||0)+1;total++;}});
-  h+='<div class="rec-bar"><span class="meta">오늘 기록 '+total+'건</span><span>'+(seatFromTool(c)?'<button class="btn sm ghost" data-act="seatFromTool" title="자리 배치 도구에서 정한 자리표 쓰기">🪑 자리표 가져오기</button> ':'')+'<button class="btn sm '+(ui.swap?'primary':'')+'" data-act="swapToggle" aria-pressed="'+ui.swap+'">'+(ui.swap?'자리 바꾸기 끝내기':'자리 바꾸기')+'</button></span></div>';
+  h+='<div class="rec-bar"><span class="meta">오늘 기록 '+total+'건</span><span>'+(seatFromTool(c)?'<button class="btn sm ghost" data-act="seatFromTool" title="자리 배치 도구에서 정한 자리표 쓰기"><i class=tti data-ic=seats></i>자리표 가져오기</button> ':'')+'<button class="btn sm '+(ui.swap?'primary':'')+'" data-act="swapToggle" aria-pressed="'+ui.swap+'">'+(ui.swap?'자리 바꾸기 끝내기':'자리 바꾸기')+'</button></span></div>';
   const G0=jGroups(c);   // v2.77 🧩 모둠 기록: 태그를 고르고 모둠을 누르면 모둠원 모두에게 한 번에
-  if(G0)h+='<div class="chips-scroll" role="group" aria-label="모둠 한 번에 기록" style="margin:4px 0 6px"><span class="meta" style="align-self:center;flex:none">🧩 모둠 한 번에</span>'+G0.groups.map((g,i)=>'<button class="chip" data-act="grec" data-g="'+i+'" style="border-color:'+TT.groups.color(i)+';color:'+TT.groups.color(i)+';font-weight:700" title="'+esc(g.map(n=>n+'번').join(', '))+'">'+TT.groups.name(i)+' <small style="margin-left:4px;color:var(--muted,#777)">'+g.length+'명</small></button>').join('')+'</div>';
+  if(G0)h+='<div class="chips-scroll" role="group" aria-label="모둠 한 번에 기록" style="margin:4px 0 6px"><span class="meta" style="align-self:center;flex:none"><i class=tti data-ic=game></i>모둠 한 번에</span>'+G0.groups.map((g,i)=>'<button class="chip" data-act="grec" data-g="'+i+'" style="border-color:'+TT.groups.color(i)+';color:'+TT.groups.color(i)+';font-weight:700" title="'+esc(g.map(n=>n+'번').join(', '))+'">'+TT.groups.name(i)+' <small style="margin-left:4px;color:var(--muted,#777)">'+g.length+'명</small></button>').join('')+'</div>';
   const seats=S.seats[c]||[];
   h+='<div class="paper"><div class="board" aria-hidden="true">칠판</div><div class="seats" style="--cols:'+colsOf(c)+'">'+seats.map((no,i)=>{
     const st=ro.find(x=>x.no===no);
@@ -673,7 +673,7 @@ function sClass(){
 function packUnits(g){try{const id=(TT.school.load().pack)||'math',P=(window.TT_PACKS||[]).find(p=>p.id===id)||(window.TT_PACKS||[])[0];return P&&P.units&&P.units[g]?P.units[g]:[];}catch(e){return [];}}
 function sCur(){
   const pu=packUnits(ui.sheet.g);
-  const b=(pu.length?'<div class="tool"><button class="btn sm" data-act="curFromPack">📚 교과 팩 단원으로 뼈대 채우기 ('+pu.length+'단원)</button></div>':'')+'<div class="field"><label for="cur">차시 목록</label><textarea class="tall" id="cur" data-draft="cur" rows="12" spellcheck="false">'+esc(ui.draft.cur)+'</textarea></div><p class="hint">한 줄에 한 차시를 적어요. #으로 시작하는 줄은 단원 이름이에요. 예시 목록이므로 사용하는 교과서에 맞게 바꿔 주세요.</p><div class="foot"><button class="btn" data-act="closeSheet">취소</button><button class="btn primary" data-act="saveCur">저장</button></div>';
+  const b=(pu.length?'<div class="tool"><button class="btn sm" data-act="curFromPack"><i class=tti data-ic=class></i>교과 팩 단원으로 뼈대 채우기 ('+pu.length+'단원)</button></div>':'')+'<div class="field"><label for="cur">차시 목록</label><textarea class="tall" id="cur" data-draft="cur" rows="12" spellcheck="false">'+esc(ui.draft.cur)+'</textarea></div><p class="hint">한 줄에 한 차시를 적어요. #으로 시작하는 줄은 단원 이름이에요. 예시 목록이므로 사용하는 교과서에 맞게 바꿔 주세요.</p><div class="foot"><button class="btn" data-act="closeSheet">취소</button><button class="btn primary" data-act="saveCur">저장</button></div>';
   return shell(ui.sheet.g+'학년 차시 목록','같은 학년의 반이 같은 목록을 써요',b,true);
 }
 function sMemo(){

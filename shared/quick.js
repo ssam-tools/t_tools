@@ -119,7 +119,7 @@
   function drawAtt(){
     var home = null; try{ home = TT.roster.home(); }catch(e){}
     var G = guide(), td = ymd(new Date()), d = new Date();
-    var h = '<div class="hd"><button type="button" class="x" data-q="back">← 뒤로</button><h3>🕘 지각·결석 <small style="font-weight:600;font-size:13px">' + (d.getMonth() + 1) + "/" + d.getDate() + " 오늘</small></h3>"
+    var h = '<div class="hd"><button type="button" class="x" data-q="back">← 뒤로</button><h3><i class=tti data-ic=clock></i>지각·결석 <small style="font-weight:600;font-size:13px">' + (d.getMonth() + 1) + "/" + d.getDate() + " 오늘</small></h3>"
       + '<a class="x" href="apps/tardy/" style="display:inline-flex;align-items:center;text-decoration:none">출결 열기</a></div>';
     if(!home || !home.students || !home.students.length){ inn.innerHTML = h + '<p class="msg">먼저 <a href="apps/roster/">명렬표</a>에서 우리 반(★)을 정해 주세요.</p>'; return; }
     if(!G){ inn.innerHTML = h + '<p class="msg"><a href="apps/tardy/">출결</a>을 한 번 열어 주세요. 그다음부터 여기서 바로 넣을 수 있어요.</p>'; return; }

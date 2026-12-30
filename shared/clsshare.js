@@ -193,7 +193,7 @@
     var L = mem.d.list; if(!L.some(function(x){ return x.cred.id === pick; })) pick = L[0] ? L[0].cred.id : "";
     box.innerHTML = '<div class="cl"><div class="clh">' + (L.length ? L.map(function(x){ return '<button type="button" class="btn btn-sm shc' + (x.cred.id === pick && !q ? " on" : "") + '" data-h="cls" data-id="' + esc(x.cred.id) + '">' + esc(x.label) + "</button>"; }).join("") : "<b>받은 반</b>")
       + '<span class="sp"></span>' + (L.length ? '<input type="search" class="clq" placeholder="🔎 이름·뒷번호 4자리" aria-label="받은 반에서 찾기" autocomplete="off" value="' + esc(q) + '">' : "")
-      + '<button type="button" class="btn btn-sm" data-h="get" title="반 받기">＋<span class="ft"> 반 받기</span></button><button type="button" class="btn btn-sm" data-h="set" title="받은 반 관리">⚙</button><button type="button" class="btn btn-sm" data-h="lock" title="잠그기">🔒<span class="ft"> 잠그기</span></button></div>'
+      + '<button type="button" class="btn btn-sm" data-h="get" title="반 받기">＋<span class="ft"> 반 받기</span></button><button type="button" class="btn btn-sm" data-h="set" title="받은 반 관리"><i class=tti data-ic=settings></i></button><button type="button" class="btn btn-sm" data-h="lock" title="잠그기"><i class=tti data-ic=lock></i><span class="ft"> 잠그기</span></button></div>'
       + notes.map(function(n){ return '<div class="clf">ℹ️ ' + esc(n) + "</div>"; }).join("")
       + '<div class="clb"><div class="clg"></div><div class="clc empty"></div></div></div>';
     notes = [];
@@ -215,7 +215,7 @@
     if(!p){ var o = live[pick]; el.className = "clc empty"; el.innerHTML = '<p class="m">🦉 학생을 고르면 번호가 보여요.</p>' + (o && o.list ? '<p class="m">' + esc((o.from ? o.from + " 담임 · " : "") + md(o.until) + "까지 · " + (o.st ? "학생+보호자" : "보호자만")) + "</p>" : ""); return; }
     var K = H_.keysOf(p.e).sort(function(a, b){ return (b === p.e.first) - (a === p.e.first); });
     el.className = "clc"; el.innerHTML = "<h3><span>" + esc(p.c.label + " · " + p.no + "번 " + p.name) + '</span><button type="button" class="btn btn-sm x" data-h="shut" aria-label="닫기">✕</button></h3>'
-      + (K.length ? K.map(function(k){ var l = H_.roleName(p.e, k); return '<div class="r"><i>' + (p.e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(H_.numOf(p.e, k)) + '</b><span class="go">' + (ph ? '<button type="button" data-h="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화">📞</button><button type="button" data-h="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자">💬</button>' : '<button type="button" data-h="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사">📋</button>') + "</span></div>"; }).join("") + (ph ? '<p class="m">통화·문자 내역은 이 휴대폰에 남아요.</p>' : "") : '<p class="m">번호가 없어요.</p>');
+      + (K.length ? K.map(function(k){ var l = H_.roleName(p.e, k); return '<div class="r"><i>' + (p.e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(H_.numOf(p.e, k)) + '</b><span class="go">' + (ph ? '<button type="button" data-h="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화"><i class=tti data-ic=phone></i></button><button type="button" data-h="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자"><i class=tti data-ic=chat></i></button>' : '<button type="button" data-h="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사"><i class=tti data-ic=list></i></button>') + "</span></div>"; }).join("") + (ph ? '<p class="m">통화·문자 내역은 이 휴대폰에 남아요.</p>' : "") : '<p class="m">번호가 없어요.</p>');
   }
   function onClick(ev){
     touch();
@@ -258,7 +258,7 @@
     }).catch(function(x){ E.textContent = err(x); });
   }
   function settings(){
-    var d = mk("<h3>⚙ 받은 반</h3><div id='shl'></div><div class='acts'><span class='sp er'></span><button type='button' class='btn' data-w='x'>닫기</button></div>"); dlgs.push(d);
+    var d = mk("<h3><i class=tti data-ic=settings></i>받은 반</h3><div id='shl'></div><div class='acts'><span class='sp er'></span><button type='button' class='btn' data-w='x'>닫기</button></div>"); dlgs.push(d);
     function list(){ d.querySelector("#shl").innerHTML = mem.d.list.length ? mem.d.list.map(function(x){ var o = live[x.cred.id]; return '<div class="shr"><span><b>' + esc(x.label) + "</b><small>" + esc((x.by ? x.by + " · " : "") + (o && o.until ? md(o.until) + "까지" : "")) + '</small></span><button type="button" class="btn" data-w="del" data-id="' + esc(x.cred.id) + '">받기 그만</button></div>'; }).join("") : "<p>받은 반이 없어요.</p>"; }
     list();
     d.onclick = function(ev){ touch(); var w = ev.target.closest("[data-w]"); if(!w) return; if(w.dataset.w === "x") d.close(); else if(mem && confirm("이 반을 목록에서 지울까요? 다시 보려면 담임께 새로 받아야 해요.")){ mem.d.list = mem.d.list.filter(function(x){ return x.cred.id !== w.dataset.id; }); delete live[w.dataset.id]; save().then(function(){ list(); draw(); }); } };

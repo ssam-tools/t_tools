@@ -72,12 +72,12 @@
   function todayHTML(){
     var d = new Date(), td = ymd(d), m = d.getHours() * 60 + d.getMinutes(), h = "";
     var T = []; try{ T = TT.timetable.day(); }catch(e){}
-    h += "<h4>🕘 내 수업</h4>";
+    h += "<h4><i class=tti data-ic=clock></i>내 수업</h4>";
     h += T.length ? '<div class="ls">' + T.map(function(s){ var on = m >= s.start && m < s.end; return '<div class="r' + (on ? " on" : "") + '"><i>' + s.n + "</i><span>" + esc(cls(s)) + " " + esc(s.subj || "") + (s.chg ? " <em>교체</em>" : "") + "</span><small>" + esc(s.t) + "</small></div>"; }).join("") + "</div>"
       : none(TT.timetable.has() ? "오늘은 수업이 없어요." : "내 시간표가 아직 없어요.");
-    h += '<h4>🍚 급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div>";
+    h += '<h4><i class=tti data-ic=meal></i>급식</h4><div class="ml">' + (window.TTMeal ? "불러오는 중…" : "급식은 학교 설정 뒤에 보여요.") + "</div>";
     var E = K.list(td).slice(0, 5);
-    h += "<h4>📅 다가오는 일정</h4>" + (E.length ? evList(E, td, myGrades(), false) : none("학사일정이 아직 없어요."));
+    h += "<h4><i class=tti data-ic=calendar></i>다가오는 일정</h4>" + (E.length ? evList(E, td, myGrades(), false) : none("학사일정이 아직 없어요."));
     return h;
   }
   function openToday(){
@@ -350,7 +350,7 @@
       MO = MO.filter(function(x){ return x && !x.del; }).sort(function(a, b){ return (!!b.pin - !!a.pin) || (b.at - a.at); });
       if(MO.length && HID.indexOf("memo") < 0) h += '<section data-fc="memo" class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
         + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
-            return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i>📌</i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
+            return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i><i class=tti data-ic=pin></i></i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
     if(FH) return h + extraCards(HID) + "</div>";
     /* ④ 바로가기 */

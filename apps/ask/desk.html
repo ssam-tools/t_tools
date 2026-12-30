@@ -79,7 +79,7 @@
 </head>
 <body>
 <header>
-  <h1>🧰 부탁함 <span style="font-weight:700;color:var(--sub);font-size:15px">담당</span></h1>
+  <h1><i class=tti data-ic=toolbox></i>부탁함 <span style="font-weight:700;color:var(--sub);font-size:15px">담당</span></h1>
   <div class="seg" id="pt" hidden></div>
   <span class="sp"></span>
   <span class="who" id="who"></span>
@@ -87,7 +87,7 @@
   <button type="button" class="btn" id="dn" hidden>✔ 최근 완료</button>
 </header>
 <main id="m"></main>
-<footer><span>🔥 급함 → 📅 기한까지 → 🧺 모아서 — 같은 곳은 모아서 한 번에</span><span>🔒 학교 공용 비밀번호로만 열려요 · jidangmath가 Claude와 함께 제작</span></footer>
+<footer><span>🔥 급함 → 📅 기한까지 → 🧺 모아서 — 같은 곳은 모아서 한 번에</span><span><i class=tti data-ic=lock></i>학교 공용 비밀번호로만 열려요 · jidangmath가 Claude와 함께 제작</span></footer>
 <div id="toast" role="status"><span></span></div>
 <script src="../../g/schools.js"></script>
 <script>
@@ -136,8 +136,8 @@
   function login(msg){
     var o = D();
     $("pt").hidden = $("rf").hidden = $("dn").hidden = true; $("who").textContent = "";
-    if(!URL0){ m.innerHTML = '<div class="login"><h2>🔗 업무판 주소가 없어요</h2><p class="muted">부탁함 담당 링크를 다시 받아 주세요.</p></div>'; return; }
-    m.innerHTML = '<form class="login" id="lf"><h2>🧰 부탁함 담당 화면</h2><p class="muted">선생님들이 남긴 수리·협조 부탁을 확인하고 처리 상태를 바꿔요. 쌤 노트를 깔지 않아도 이 링크 하나면 돼요.</p>'
+    if(!URL0){ m.innerHTML = '<div class="login"><h2><i class=tti data-ic=link></i>업무판 주소가 없어요</h2><p class="muted">부탁함 담당 링크를 다시 받아 주세요.</p></div>'; return; }
+    m.innerHTML = '<form class="login" id="lf"><h2><i class=tti data-ic=toolbox></i>부탁함 담당 화면</h2><p class="muted">선생님들이 남긴 수리·협조 부탁을 확인하고 처리 상태를 바꿔요. 쌤 노트를 깔지 않아도 이 링크 하나면 돼요.</p>'
       + '<label>학교 공용 비밀번호<input type="password" id="pw" autocomplete="current-password" required value="' + esc(boardPw()) + '"></label>'
       + '<label>내 이름 <span style="font-weight:600">(맡을 때 선생님께 보여요)</span><input type="text" id="nm" maxlength="20" placeholder="예: 김주무관" value="' + esc(o.who || "") + '" required></label>' + '<div class="chips" id="sc" hidden></div>'
       + '<label>내 담당<div class="seg" id="lp">' + PARTS.map(function(p){ return '<button type="button" data-p="' + p[0] + '" aria-pressed="' + ((o.part || "") === p[0]) + '">' + p[1] + "</button>"; }).join("") + "</div></label>"
@@ -170,16 +170,16 @@
   /* ---------- 목록 ---------- */
   function load(quiet){
     if(busy) return Promise.resolve(); busy = true;
-    if(!quiet && !all) m.innerHTML = '<div class="none" style="margin:auto">⏳ 불러오는 중…</div>';
+    if(!quiet && !all) m.innerHTML = '<div class="none" style="margin:auto"><i class=tti data-ic=hourglass></i>불러오는 중…</div>';
     return post({action: "askall"}).then(function(r){ all = r.items || []; busy = false; draw(); })
-      .catch(function(e){ busy = false; if(/비밀번호/.test(err(e))){ var o = D(); delete o.pw; setD(o); login(err(e)); } else if(!quiet) m.innerHTML = '<div class="none" style="margin:auto">⚠️ ' + esc(err(e)) + ' <button type="button" class="btn" id="re">다시</button></div>', $("re").onclick = function(){ load(); }; });
+      .catch(function(e){ busy = false; if(/비밀번호/.test(err(e))){ var o = D(); delete o.pw; setD(o); login(err(e)); } else if(!quiet) m.innerHTML = '<div class="none" style="margin:auto"><i class=tti data-ic=warn></i>' + esc(err(e)) + ' <button type="button" class="btn" id="re">다시</button></div>', $("re").onclick = function(){ load(); }; });
   }
   function card(it, inGroup){
     return '<div class="card' + (it.st === "처리 중" ? " s1" : "") + '" data-id="' + esc(it.id) + '"><div class="t1">' + (inGroup ? "" : '<span class="pl">📍 ' + esc(it.place || "위치 없음") + "</span>") + dTag(it) + "</div>"
       + '<div class="tx">' + esc(it.text) + "</div>"
       + '<div class="mt">' + esc(it.by) + " · " + esc(String(it.at).slice(5, 16).replace("-", "/")) + (it.part ? " · " + esc(it.part) : "") + "</div>"
-      + (it.memo ? '<div class="mm">💬 ' + esc(it.memo) + "</div>" : "")
-      + '<div class="bt">' + (it.photo ? '<button type="button" class="btn" data-a="pic">📷</button>' : "") + '<button type="button" class="btn" data-a="memo" title="처리 메모 (부탁한 선생님께 보여요)">💬</button>'
+      + (it.memo ? '<div class="mm"><i class=tti data-ic=chat></i>' + esc(it.memo) + "</div>" : "")
+      + '<div class="bt">' + (it.photo ? '<button type="button" class="btn" data-a="pic"><i class=tti data-ic=camera></i></button>' : "") + '<button type="button" class="btn" data-a="memo" title="처리 메모 (부탁한 선생님께 보여요)"><i class=tti data-ic=chat></i></button>'
       + (it.st === "접수" ? '<button type="button" class="btn" data-a="take">▶ 맡기</button>' : "") + '<button type="button" class="btn primary" data-a="done">✔ 완료</button></div></div>';
   }
   function draw(){
@@ -199,7 +199,7 @@
     GO.sort(function(a, b){ return G[b].length - G[a].length || (a < b ? -1 : 1); });
     m.innerHTML = '<div class="cols">'
       + '<section class="col hot' + (hot.length ? "" : " empty") + '"><h2>🔥 급함 <small>' + hot.length + "개</small></h2><div class=\"lst\">" + (hot.map(function(x){ return card(x); }).join("") || '<div class="none">급한 부탁이 없어요 🙂</div>') + "</div></section>"
-      + '<section class="col' + (due.length ? "" : " empty") + '"><h2>📅 기한까지 <small>가까운 순 · ' + due.length + "개</small></h2><div class=\"lst\">" + (due.map(function(x){ return card(x); }).join("") || '<div class="none">기한 있는 부탁이 없어요</div>') + "</div></section>"
+      + '<section class="col' + (due.length ? "" : " empty") + '"><h2><i class=tti data-ic=calendar></i>기한까지 <small>가까운 순 · ' + due.length + "개</small></h2><div class=\"lst\">" + (due.map(function(x){ return card(x); }).join("") || '<div class="none">기한 있는 부탁이 없어요</div>') + "</div></section>"
       + '<section class="col' + (lump.length ? "" : " empty") + '"><h2>🧺 모아서 <small>위치별 · ' + lump.length + "개</small></h2><div class=\"lst\">" + (GO.map(function(k){
           return '<div class="grp"><div class="gh">📍 ' + esc(k) + ' <span class="muted">' + G[k].length + "개</span>" + (G[k].length > 1 ? '<button type="button" class="btn" data-g="' + esc(k) + '">✔ 여기 모두 완료</button>' : "") + "</div>" + G[k].map(function(x){ return card(x, true); }).join("") + "</div>";
         }).join("") || '<div class="none">모아서 할 일이 없어요</div>') + "</div></section></div>";

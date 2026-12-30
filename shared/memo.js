@@ -111,13 +111,13 @@
     if(dlg) return dlg;
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     dlg = document.createElement("dialog"); dlg.className = "ttm"; dlg.setAttribute("aria-label", "내 메모");
-    dlg.innerHTML = '<div class="mh"><b>📝 내 메모</b><span class="n"></span><span class="lock" title="이 기기와 내 기기 동기화에만 — 교실 기기·다른 선생님에게는 보이지 않아요">🔒 나만 보기</span><span class="sp"></span>'
-      + '<input class="mq" type="search" placeholder="메모 찾기" aria-label="메모 찾기"><button type="button" class="ib" data-m="trash" aria-pressed="false">🗑️ <span></span></button><button type="button" class="ib x" data-m="x" title="닫기 (Esc)" aria-label="닫기">✕</button></div>'
+    dlg.innerHTML = '<div class="mh"><b><i class=tti data-ic=pencil></i>내 메모</b><span class="n"></span><span class="lock" title="이 기기와 내 기기 동기화에만 — 교실 기기·다른 선생님에게는 보이지 않아요"><i class=tti data-ic=lock></i>나만 보기</span><span class="sp"></span>'
+      + '<input class="mq" type="search" placeholder="메모 찾기" aria-label="메모 찾기"><button type="button" class="ib" data-m="trash" aria-pressed="false"><i class=tti data-ic=trash></i><span></span></button><button type="button" class="ib x" data-m="x" title="닫기 (Esc)" aria-label="닫기">✕</button></div>'
       + '<form class="mi" autocomplete="off"><textarea placeholder="떠오른 생각을 적고 Enter (줄 바꿈은 Shift+Enter)" aria-label="새 메모" maxlength="2000"></textarea>'
       + '<button type="button" class="mic" data-m="rec" title="말로 메모 — 받아쓴 글과 소리를 함께 남겨요 (1분까지)" aria-label="말로 메모">🎙️</button><button class="p" type="submit">남기기</button></form>'
       + '<div class="mr" hidden><span class="dot"></span><span class="tm">0:00</span><span class="lv">말씀하세요…</span><button type="button" data-m="stop">■ 멈추고 남기기</button></div>'
       + '<ul class="ml"></ul>'
-      + '<div class="mfoot"><span>⚡ 어디서나 검색창에 <b>- 생각</b> 하고 Enter면 바로 메모</span><span>📌 고정 · ✅ 할 일로 보내기</span><span>🔒 소리는 이 기기에만 · 지운 메모는 ' + TRASH_DAYS + '일 동안 휴지통에</span></div>';
+      + '<div class="mfoot"><span><i class=tti data-ic=bolt></i>어디서나 검색창에 <b>- 생각</b> 하고 Enter면 바로 메모</span><span><i class=tti data-ic=pin></i>고정 · ✅ 할 일로 보내기</span><span><i class=tti data-ic=lock></i>소리는 이 기기에만 · 지운 메모는 ' + TRASH_DAYS + '일 동안 휴지통에</span></div>';
     document.body.appendChild(dlg);
     var ta = dlg.querySelector(".mi textarea");
     function grow(){ ta.style.height = "42px"; ta.style.height = Math.min(120, ta.scrollHeight + 2) + "px"; }
@@ -175,8 +175,8 @@
     if(mode === "trash") ft += '<button type="button" data-m="back">↩ 되살리기</button><button type="button" class="dx" data-m="gone">아주 지우기</button>';
     else if(ed) ft += '<button type="button" data-m="cancel">그만</button><button type="button" data-m="save"><b>저장</b> (Ctrl+Enter)</button>';
     else ft += (x.au ? '<button type="button" data-m="play" title="녹음 듣기">▶ 듣기</button>' : "")
-      + '<button type="button" class="pn" data-m="pin" aria-pressed="' + !!x.pin + '" title="' + (x.pin ? "고정 풀기" : "맨 앞에 고정") + '">📌</button>'
-      + '<button type="button" data-m="todo" title="내 할 일로 보내기 (날짜 말이 있으면 날짜도)">✅ 할 일로</button>'
+      + '<button type="button" class="pn" data-m="pin" aria-pressed="' + !!x.pin + '" title="' + (x.pin ? "고정 풀기" : "맨 앞에 고정") + '"><i class=tti data-ic=pin></i></button>'
+      + '<button type="button" data-m="todo" title="내 할 일로 보내기 (날짜 말이 있으면 날짜도)"><i class=tti data-ic=check></i>할 일로</button>'
       + '<button type="button" class="dx" data-m="del" title="지우기 (휴지통 ' + TRASH_DAYS + '일)">✕</button>';
     return '<li data-id="' + esc(x.id) + '" class="' + (x.pin && mode !== "trash" ? "pin" : "") + (on ? " on" : "") + '">' + body + ft + "</div></li>";
   }

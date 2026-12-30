@@ -200,13 +200,13 @@
       var sub = N.prog ? (N.prog.done ? "✔ 이 교시 진행 완료 · " + N.prog.done : N.prog.skip ? "수업 없음 · " + N.prog.skip : (N.prog.last ? "지난 " + N.prog.last + " → " : "") + "이번 " + N.prog.now) : (N.unit ? "단원 " + N.unit : "");
       h += '<div class="sbNow' + (N.cur ? " cur" : "") + '"><div class="nb"><div class="k">' + esc(k) + (N.chg ? ' <span class="chg">수업 교체</span>' : "") + "</div>"
         + '<div class="tt">' + N.n + "교시 " + esc(N.cls) + (N.subj ? " " + esc(N.subj) : "") + "</div>"
-        + '<div class="sb">' + esc(sub) + (N.page ? " · p." + esc(N.page) : "") + "</div>" + (N.memo ? '<div class="sb memo">📝 ' + esc(N.memo) + "</div>" : "") + "</div>"
+        + '<div class="sb">' + esc(sub) + (N.page ? " · p." + esc(N.page) : "") + "</div>" + (N.memo ? '<div class="sb memo"><i class=tti data-ic=pencil></i>' + esc(N.memo) + "</div>" : "") + "</div>"
         + '<div class="acts">' + (N.book ? '<a class="sbBtn p" href="' + esc(N.book) + '">자료 열기</a><a class="sbBtn" href="apps/journal/">수업 기록</a>' : '<a class="sbBtn p" href="apps/journal/">수업 기록</a>') + "</div></div>";
     }else{
       var msg = !N.weekday ? "주말이에요" : !N.count ? "오늘은 수업이 없어요" : N.miss ? "오늘 수업 끝 · 기록 확인" : "✔ 오늘 수업 끝";
       h += '<div class="sbNow none"><div class="nb"><div class="k">지금</div><div class="tt">' + esc(msg) + '</div></div><div class="acts"><a class="sbBtn" href="apps/journal/">수업 기록</a></div></div>';
     }
-    if(N.miss) h += '<div class="sbMiss"><a href="apps/journal/">✏️ ' + N.miss.n + "교시 " + esc(N.miss.cls) + " 기록 안 함" + (N.miss.count > 1 ? " 외 " + (N.miss.count - 1) + "개" : "") + "</a>"
+    if(N.miss) h += '<div class="sbMiss"><a href="apps/journal/"><i class=tti data-ic=pencil></i>' + N.miss.n + "교시 " + esc(N.miss.cls) + " 기록 안 함" + (N.miss.count > 1 ? " 외 " + (N.miss.count - 1) + "개" : "") + "</a>"
       + (window.TTFollow ? '<button type="button" class="sbBtn sm" data-plus="' + N.miss.n + '">진도 +1</button>' : "") + "</div>";
     return h;
   }

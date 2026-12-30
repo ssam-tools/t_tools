@@ -581,7 +581,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     <p class="lead"><span id="leadTxt"></span><a class="home" id="homeChip" href="apps/roster/" hidden></a><span id="alerts"></span></p>
   </div>
   <div class="bar">
-    <button type="button" class="qrec" id="qFind" hidden title="학생·도구 찾기, 한 줄로 할 일·종례 바구니·학생 기록 넣기 (Ctrl+K)">🔎<span class="ql"> 찾기·입력 <small style="opacity:.6">Ctrl+K</small></span></button>
+    <button type="button" class="qrec" id="qFind" hidden title="학생·도구 찾기, 한 줄로 할 일·종례 바구니·학생 기록 넣기 (Ctrl+K)"><i class=tti data-ic=search></i><span class="ql"> 찾기·입력 <small style="opacity:.6">Ctrl+K</small></span></button>
     <button type="button" class="qrec" id="qRec" title="학생을 골라 본 것·한 것을 한 줄 남깁니다 (생기부 자료)">✍️<span class="ql"> 학생 기록 <small style="opacity:.6">Alt+N</small></span></button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
@@ -630,7 +630,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 
 <div id="tbar" class="tbar">
 <div class="gh" id="gridHead">
-  <div class="gtab" role="tablist"><button type="button" data-v="fav">⭐ 자주 쓰는 도구</button><button type="button" data-v="all">🗂️ 전체 도구 <small id="gAllN"></small></button></div>
+  <div class="gtab" role="tablist"><button type="button" data-v="fav"><i class=tti data-ic=star></i>자주 쓰는 도구</button><button type="button" data-v="all"><i class=tti data-ic=lib></i>전체 도구 <small id="gAllN"></small></button></div>
   <span class="ghr" id="ghRec"></span>
   <span class="ghh" id="ghHint"></span>
 </div>
@@ -638,7 +638,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 </div>
 
 <footer>
-  <span class="priv">🔒 입력한 자료는 이 기기의 브라우저에만 저장되며, 밖으로 전송되지 않습니다.</span>
+  <span class="priv"><i class=tti data-ic=lock></i>입력한 자료는 이 기기의 브라우저에만 저장되며, 밖으로 전송되지 않습니다.</span>
   <span><button type="button" class="bk" id="bkChip" hidden></button> <span id="count"></span></span>
 </footer>
 
@@ -654,7 +654,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     <label class="f" id="sPackL">교과 칸 <small>(수업 메뉴의 교과 전용 도구 · 팩이 없는 교과는 '교과 자료 연결'만)</small><select id="sPack"></select></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="sPackOnly"> 교과 칸에 내 교과만 보기 <small>(끄면 수학·국어 등 모든 교과 도구를 교과마다 묶어 보여 줌)</small></label>
     <label class="f">나이스 인증키 <small>(시간표 ↻ 교체 확인 · 급식 · <a href="https://open.neis.go.kr" target="_blank" rel="noopener">open.neis.go.kr</a> → 마이페이지 → 인증키, 무료)</small><input type="text" id="sNeisKey" maxlength="40" autocomplete="off" spellcheck="false" placeholder="인증키 붙여넣기"></label>
-    <div class="f neisS"><span id="sNeisSch"></span><button type="button" class="btn" id="sNeisFind">🍚 나이스 학교 찾기</button></div>
+    <div class="f neisS"><span id="sNeisSch"></span><button type="button" class="btn" id="sNeisFind"><i class=tti data-ic=meal></i>나이스 학교 찾기</button></div>
     <label class="f">학교 로고 <small>(선택 · 제목 옆에 보여요. 흰 바탕은 자동으로 투명하게)</small></label>
     <div class="logo"><img id="sLogoImg" alt="" hidden><span class="none" id="sLogoNone">없음</span><input type="file" id="sLogo" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="btn" id="sLogoPick">🖼️ 그림 고르기</button><button type="button" class="btn" id="sLogoDel" hidden>지우기</button></div>
     <p class="muted" id="sPrev"></p>
@@ -670,13 +670,13 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 
 <dialog id="dlgLinks">
   <form id="fLinks">
-    <h2>🔗 교과 자료 연결</h2>
+    <h2><i class=tti data-ic=link></i>교과 자료 연결</h2>
     <p class="muted" id="lkLead"></p>
     <div id="lkPack"></div>
     <h3>내 링크 <small>(이 기기에만 저장 · 한 줄에 하나: 이름 | 주소)</small></h3>
     <ul id="lkMine"></ul>
     <textarea id="lkEdit" rows="4" placeholder="예) 출판사 교사 자료실 | https://…&#10;예) 우리 교과 공유 폴더 | https://drive.google.com/…" spellcheck="false" hidden></textarea>
-    <div class="acts"><button type="button" class="btn" id="lkEditBtn">✏️ 내 링크 고치기</button><div class="r"><button type="button" class="btn" id="lkClose">닫기</button><button type="submit" class="btn primary" id="lkSave" hidden>저장</button></div></div>
+    <div class="acts"><button type="button" class="btn" id="lkEditBtn"><i class=tti data-ic=pencil></i>내 링크 고치기</button><div class="r"><button type="button" class="btn" id="lkClose">닫기</button><button type="submit" class="btn primary" id="lkSave" hidden>저장</button></div></div>
   </form>
 </dialog>
 
@@ -689,7 +689,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
       <li><b>메뉴</b>(PC 왼쪽 · 휴대폰 아래 탭): 홈 · 수업 · 우리 반 · 학생 · 학교 · 도구함 · 설정. 누르면 대표 도구가 바로 열려요. 순서대로 <b>Alt+1~6</b>, 설정은 <b>Alt+0</b>.</li>
       <li><b>오늘 할 일</b>: 입력한 자료에서 저절로 생기고, 끝내면 사라져요. 급한 일이 없으면 오후에 <b>퇴근 도장</b> 쾅!</li>
     </ol>
-    <p style="margin-top:10px">🔒 학생 자료는 이 기기의 브라우저에만 저장됩니다. 여러 기기에서 쓰려면 설정 → 시작 세팅 → <b>내 기기 연결</b>(내 비밀 문구로 잠근 뒤에만 맞춰져요). 한 달에 한 번은 설정 → 백업·새 학년 → <b>전체 백업 저장</b>.</p>
+    <p style="margin-top:10px"><i class=tti data-ic=lock></i>학생 자료는 이 기기의 브라우저에만 저장됩니다. 여러 기기에서 쓰려면 설정 → 시작 세팅 → <b>내 기기 연결</b>(내 비밀 문구로 잠근 뒤에만 맞춰져요). 한 달에 한 번은 설정 → 백업·새 학년 → <b>전체 백업 저장</b>.</p>
     <p style="margin-top:6px">📲 설정 → 도움말 → <b>앱 설치하기</b> · ⌨️ 단축키는 <b>?</b> · 더 자세히는 <a href="apps/guide/">📘 쌤 노트 안내서</a></p>
     <div class="acts"><span></span><div class="r"><button type="submit" class="btn primary" autofocus>확인</button></div></div>
   </form>
@@ -697,11 +697,11 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 
 <dialog id="dlgFb">
   <form id="fFb">
-    <h2>💬 의견 보내기</h2>
+    <h2><i class=tti data-ic=chat></i>의견 보내기</h2>
     <p>불편한 점·오류·아이디어를 적어 주세요. 학교 업무판의 '의견' 시트로 담당 선생님께 갑니다.</p>
     <label class="field" style="margin-top:10px">내용<textarea id="fbText" rows="5" maxlength="1000" placeholder="예: 출결 화면에서 ○○를 누르면 … / ○○ 기능이 있으면 좋겠어요"></textarea></label>
     <label class="field" style="margin-top:8px">이름 <small>(선택 · 답을 받고 싶을 때)</small><input type="text" id="fbName" maxlength="20" autocomplete="off"></label>
-    <p class="sm" style="margin-top:8px">🔒 학생 이름 등 개인정보는 적지 말아 주세요. 함께 가는 것: 쌤 노트 버전 · 보고 있던 화면 이름</p>
+    <p class="sm" style="margin-top:8px"><i class=tti data-ic=lock></i>학생 이름 등 개인정보는 적지 말아 주세요. 함께 가는 것: 쌤 노트 버전 · 보고 있던 화면 이름</p>
     <p class="bErr" id="fbErr"></p>
     <div id="fbMine" class="fbMine" hidden></div>
     <div class="acts"><span></span><div class="r"><button type="button" class="btn" id="fbCancel">취소</button><button type="submit" class="btn primary" id="fbOk">보내기</button></div></div>
@@ -709,15 +709,15 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 </dialog>
 <dialog id="dlgBoard">
   <form id="fBoard">
-    <h2>📅 학교 주간 업무판 연결</h2>
+    <h2><i class=tti data-ic=calendar></i>학교 주간 업무판 연결</h2>
     <p>학교에서 쓰는 주간·월간 업무판의 <b>주소</b>와 <b>공용 비밀번호</b>를 넣으면 첫 화면에 이번 주 업무가 보입니다. 주소는 업무판을 만든 선생님께 받으세요.</p>
     <label class="field" style="margin-top:12px">업무판 주소
       <input type="url" id="bUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
     <label class="field" style="margin-top:10px">공용 비밀번호
       <input type="password" id="bPw" autocomplete="off"></label>
-    <p class="sm" style="margin-top:8px">🔒 주소와 비밀번호는 이 기기 브라우저에만 저장됩니다. 업무판에는 날짜와 비밀번호만 보내고, 학생 자료는 보내지 않습니다. 업무판 내용은 읽기만 합니다(입력은 업무판에서).</p>
+    <p class="sm" style="margin-top:8px"><i class=tti data-ic=lock></i>주소와 비밀번호는 이 기기 브라우저에만 저장됩니다. 업무판에는 날짜와 비밀번호만 보내고, 학생 자료는 보내지 않습니다. 업무판 내용은 읽기만 합니다(입력은 업무판에서).</p>
     <p class="bErr" id="bErr"></p>
-    <p class="sm" id="bInvWrap" hidden style="margin-top:8px">🔗 <button type="button" class="btn" id="bInvite" style="padding:4px 10px;font-size:13px">선생님 초대 링크 복사</button> 받은 선생님은 링크를 누르면 학교 이름·업무판 주소가 저절로 들어가요. <b>비밀번호는 링크에 넣지 않으니</b> 따로 알려 주세요.</p>
+    <p class="sm" id="bInvWrap" hidden style="margin-top:8px"><i class=tti data-ic=link></i><button type="button" class="btn" id="bInvite" style="padding:4px 10px;font-size:13px">선생님 초대 링크 복사</button> 받은 선생님은 링크를 누르면 학교 이름·업무판 주소가 저절로 들어가요. <b>비밀번호는 링크에 넣지 않으니</b> 따로 알려 주세요.</p>
     <div class="acts"><button type="button" class="btn" id="bOff">이 기능 쓰지 않기</button>
       <div class="r"><button type="button" class="btn" id="bCancel">취소</button><button type="submit" class="btn primary" id="bOk">연결 확인</button></div></div>
   </form>
@@ -1034,7 +1034,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     var G = menuGroups(m), u = TT.store.get(UIK, {}) || {}, tab = (u.mtab || {})[cur] || "all";
     if(tab !== "all" && !G.some(function(x){ return x.g.id === tab; })) tab = "all";
     mv.setAttribute("data-menu", cur); mv.className = "mview mf";
-    var h = '<div class="mfh"><a class="back" href="#">← 홈</a><h2><span>' + (m.icon === "⋯" ? "⚙️" : m.icon) + "</span> " + m.name + "</h2>" + (cur === "settings" ? "" : '<span class="msea">📅 ' + SEASON_N[season()] + " 순서</span>") + "</div>"
+    var h = '<div class="mfh"><a class="back" href="#">← 홈</a><h2><span>' + (m.icon === "⋯" ? "⚙️" : m.icon) + "</span> " + m.name + "</h2>" + (cur === "settings" ? "" : '<span class="msea"><i class=tti data-ic=calendar></i>' + SEASON_N[season()] + " 순서</span>") + "</div>"
       + '<div class="mnow">' + (window.TT_TODAY && TT_TODAY.menuNow ? TT_TODAY.menuNow(cur) : "") + "</div>"
       + '<div class="mtabs" role="tablist">' + (G.length > 1 ? '<button type="button" role="tab" data-tab="all">전체</button>' : "")
       + G.map(function(x){ return '<button type="button" role="tab" data-tab="' + x.g.id + '">' + x.g.name + " <small>" + x.items.length + "</small></button>"; }).join("") + "</div>"
@@ -1243,7 +1243,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   /* 교과 자료 연결: 교과 팩의 공개 링크 + 내 링크("tt_subject_links_v1", 이 기기에만) */
   var LKK = "tt_subject_links_v1";
   function myLinks(){ var o = TT.store.get(LKK, null); return o && Array.isArray(o.list) ? o.list : []; }
-  function linkLi(x){ var li = document.createElement("li"), a = document.createElement("a"); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = "<span>🔗</span><b></b><small></small>"; a.querySelector("b").textContent = x.n; a.querySelector("small").textContent = x.u.replace(/^https?:\/\//, ""); li.appendChild(a);
+  function linkLi(x){ var li = document.createElement("li"), a = document.createElement("a"); a.href = x.u; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = "<span><i class=tti data-ic=link></i></span><b></b><small></small>"; a.querySelector("b").textContent = x.n; a.querySelector("small").textContent = x.u.replace(/^https?:\/\//, ""); li.appendChild(a);
     var qb = document.createElement("a"); qb.className = "lkqr"; qb.textContent = "📱 QR"; qb.title = "학생에게 큰 QR로 보여 주기"; qb.target = "_blank"; qb.rel = "noopener";
     qb.href = "apps/qr/?u=" + encodeURIComponent(x.u) + "&n=" + encodeURIComponent(x.n); li.appendChild(qb); return li; }
   function okUrl(u){ return /^https?:\/\/[^\s]+$/i.test(u); }
@@ -1301,21 +1301,21 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
             else{ cur = {k: k, start: d, end: d}; if(!rep[no + "|" + d]) reps++; }
           });
         });
-        if(need) h += '<a class="al" href="apps/tardy/" title="무단지각 기준에 걸렸는데 상담일지가 없는 학생">🗣️ 상담 필요 ' + need + "명</a>";
-        if(follow) h += '<a class="al mid" href="apps/tardy/" title="상담 후속 확인일이 된 학생">🔁 후속 확인 ' + follow + "건</a>";
-        if(reps) h += '<a class="al mid" href="apps/tardy/" title="아직 만들지 않은 결석신고서">📄 결석신고서 ' + reps + "건</a>";
+        if(need) h += '<a class="al" href="apps/tardy/" title="무단지각 기준에 걸렸는데 상담일지가 없는 학생"><i class=tti data-ic=chat></i>상담 필요 ' + need + "명</a>";
+        if(follow) h += '<a class="al mid" href="apps/tardy/" title="상담 후속 확인일이 된 학생"><i class=tti data-ic=refresh></i>후속 확인 ' + follow + "건</a>";
+        if(reps) h += '<a class="al mid" href="apps/tardy/" title="아직 만들지 않은 결석신고서"><i class=tti data-ic=doc></i>결석신고서 ' + reps + "건</a>";
       }
       var M = TT.store.get("tt_mytodo_v1", null), ymd = (function(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); })(new Date());
       var late = M && Array.isArray(M.items) ? M.items.filter(function(x){ return !x.done && x.date && x.date <= ymd; }).length : 0;
-      if(late) h += '<button type="button" class="al mid" id="alTodo" title="오늘까지인 내 할 일">📝 할 일 ' + late + "건</button>";
+      if(late) h += '<button type="button" class="al mid" id="alTodo" title="오늘까지인 내 할 일"><i class=tti data-ic=pencil></i>할 일 ' + late + "건</button>";
       var Sb = TT.store.get("tt_submit_v1", null), cl = TT.roster.classes(), over = 0;          // 마감이 지났는데 미제출이 남은 제출물
       if(Sb && Array.isArray(Sb.items)) Sb.items.forEach(function(it){ if(!it.due || it.due >= ymd) return; var c = cl.filter(function(x){ return x.id === it.cls; })[0]; if(!c) return; var mk = (Sb.m || {})[it.id] || {}; if(c.students.some(function(s){ return !mk[s.no]; })) over++; });
-      if(over) h += '<a class="al" href="apps/submit/" title="마감이 지났는데 미제출 학생이 있는 제출물">📦 미제출 ' + over + "건</a>";
+      if(over) h += '<a class="al" href="apps/submit/" title="마감이 지났는데 미제출 학생이 있는 제출물"><i class=tti data-ic=box></i>미제출 ' + over + "건</a>";
       var Yr = TT.store.get("tt_year_v1", null), t0 = new Date(), ay = t0.getMonth() >= 2 ? t0.getFullYear() : t0.getFullYear() - 1, cm = t0.getMonth() + 1;   // 연간 업무: 이번 달 남은 일
       var ym = Yr && Array.isArray(Yr.items) ? Yr.items.filter(function(it){ return it.m === cm && !(Yr.done || {})[ay + "|" + it.id]; }).length : 0;
       if(ym) h += '<a class="al mid" href="apps/year/" title="' + TN("year", "", "연간 업무") + ': 이번 달에 남은 일">📆 ' + TN("year", "", "연간 업무") + " " + ym + "건 남음</a>";
       var Pc = TT.store.get("tt_mpace_v1", null);                                         // 진도·시수: 목표일까지 진도가 모자란 반
-      if(Pc && Pc.short > 0 && Pc.to && Pc.to >= ymd) h += '<a class="al" href="apps/journal/?tab=progress" title="시험 범위까지 남은 수업이 모자란 반">⏳ 진도 부족 ' + Pc.short + "반</a>";
+      if(Pc && Pc.short > 0 && Pc.to && Pc.to >= ymd) h += '<a class="al" href="apps/journal/?tab=progress" title="시험 범위까지 남은 수업이 모자란 반"><i class=tti data-ic=hourglass></i>진도 부족 ' + Pc.short + "반</a>";
     }catch(err){}
     box.innerHTML = h;
     var t = $("alTodo"); if(t) t.onclick = function(){ var i = document.getElementById("tdText"); if(i) i.focus(); };
@@ -1412,7 +1412,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
       box.hidden = false;
       box.innerHTML = '<b>📬 내가 보낸 의견</b>' + o.list.slice(0, 6).map(function(x){
         return '<div class="fm' + (x.reply ? " got" : "") + '"><small>' + new Date(x.at).toLocaleDateString("ko-KR", {month: "numeric", day: "numeric"}) + (x.st ? " · " + esc(x.st) : "") + "</small><span>" + esc(x.t) + (x.t.length >= 60 ? "…" : "") + "</span>"
-          + (x.reply ? '<p>💬 ' + esc(x.reply) + "</p>" : '<em>답변 기다리는 중</em>') + "</div>"; }).join("");
+          + (x.reply ? '<p><i class=tti data-ic=chat></i>' + esc(x.reply) + "</p>" : '<em>답변 기다리는 중</em>') + "</div>"; }).join("");
       o.list.forEach(function(x){ if(x.reply) x.seen = true; }); save(o);
     }
     return {add: add, unseen: unseen, check: check, paint: paint, load: load};

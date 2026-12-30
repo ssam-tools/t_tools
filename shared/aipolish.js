@@ -181,12 +181,12 @@
     var S = sentences(o.D, o.k, o.area, o.draft);
     var add = {sc: -1, kw: []}, obs = {}, obsOpen = true, kept = "", mat = null, res = null, cur = 0, texts = [], busy = false;
     var d = document.createElement("dialog"); d.className = "pk pol"; d.dataset.v = "in";
-    d.innerHTML = '<form autocomplete="off"><div class="top"><h2>✨ AI로 다듬기 · ' + o.no + "번 " + esc(o.name || "") + " · " + esc(o.areaName) + '</h2><span class="sp"></span><div class="seg tabs"><button type="button" data-tab="in" aria-pressed="true">① 보내기</button><button type="button" data-tab="out" aria-pressed="false">② 결과</button></div><button type="button" class="btn" data-x="close">닫기</button></div>'
+    d.innerHTML = '<form autocomplete="off"><div class="top"><h2><i class=tti data-ic=sparkle></i>AI로 다듬기 · ' + o.no + "번 " + esc(o.name || "") + " · " + esc(o.areaName) + '</h2><span class="sp"></span><div class="seg tabs"><button type="button" data-tab="in" aria-pressed="true">① 보내기</button><button type="button" data-tab="out" aria-pressed="false">② 결과</button></div><button type="button" class="btn" data-x="close">닫기</button></div>'
       + '<div class="cols"><section class="pane in"><h3>① 재료 <small>이름과 구체적인 말은 가려서 보내요</small></h3><div class="mat"></div>'
       + '<h3>보낼 글 <small data-mask></small></h3><textarea data-q aria-label="보낼 글" spellcheck="false"></textarea><details data-rule><summary>함께 보내는 작성 규칙 보기</summary><div></div></details>'
       + '<p class="note">보낸 글은 AI 회사에 전달돼요. <b>무료 키로 보낸 글은 구글이 제품 개선에 쓰고 사람이 볼 수 있어요.</b> 누구인지 짐작되는 말은 지우고 보내세요.</p>'
       + '<div class="btns" data-pwrow hidden><input type="password" data-pw placeholder="AI 잠금 비밀번호" autocomplete="off" style="max-width:240px"></div>'
-      + '<div class="btns go">' + (room ? "" : '<button type="button" class="btn primary" data-x="send">✨ 내 AI로 보내기</button>') + '<button type="button" class="btn" data-x="copy">📋 Claude용 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>' + (room ? "" : '<button type="button" class="btn" data-x="set">🤖 연결 설정</button>') + '<button type="button" class="btn" data-x="docs">✒️ 문서 도우미</button></div><p class="msg" role="status" data-msg></p></section>'
+      + '<div class="btns go">' + (room ? "" : '<button type="button" class="btn primary" data-x="send"><i class=tti data-ic=sparkle></i>내 AI로 보내기</button>') + '<button type="button" class="btn" data-x="copy"><i class=tti data-ic=list></i>Claude용 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>' + (room ? "" : '<button type="button" class="btn" data-x="set"><i class=tti data-ic=robot></i>연결 설정</button>') + '<button type="button" class="btn" data-x="docs">✒️ 문서 도우미</button></div><p class="msg" role="status" data-msg></p></section>'
       + '<section class="pane out"><h3>② 결과 <small>읽고 고른 뒤 선생님 문장으로 고쳐 확정해요</small></h3>'
       + '<textarea data-paste aria-label="AI 답 붙여 넣기" placeholder="내 AI로 보내면 여기에 안이 나와요.&#10;Claude를 쓸 때는 [Claude용 복사] → Claude에 붙여 넣기 → 받은 답 전체를 여기에 붙여 넣으세요."></textarea>'
       + '<div class="opts seg" role="group" aria-label="안 고르기" hidden></div><textarea data-a aria-label="고른 안" hidden></textarea><ul class="chk" hidden></ul><details data-src hidden><summary>원래 재료 나란히 보기</summary><div></div></details><details data-note hidden><summary>AI의 기재요령 의견 (참고)</summary><div></div></details>'
@@ -207,7 +207,7 @@
     function obsBox(){
       var subj = o.area === "subj";
       var P = {unit: subj ? "예: 일차함수" : "예: 환경 정리", when: "개인·모둠·발표", seen: subj ? "무엇을 질문했는지, 어떤 방법을 시도했는지" : "무엇을 어떻게 했는지", feel: "선택"};
-      return '<details data-obs' + (obsOpen ? " open" : "") + '><summary>👀 실제 관찰한 장면 <small>본 것만 · 적을수록 글이 풍부해져요</small></summary><div class="obs">'
+      return '<details data-obs' + (obsOpen ? " open" : "") + '><summary><i class=tti data-ic=eye></i>실제 관찰한 장면 <small>본 것만 · 적을수록 글이 풍부해져요</small></summary><div class="obs">'
         + OBS.map(function(f){ var k = f[0], nm = k === "unit" && !subj ? "활동·주제" : f[1]; return '<input data-ob="' + k + '"' + (k === "seen" ? ' class="wide"' : "") + ' aria-label="' + nm + '" maxlength="' + (k === "seen" ? 300 : 120) + '" value="' + esc(obs[k] || "") + '" placeholder="' + esc(nm + " (" + P[k] + ")") + '"' + (k === "when" ? ' list="polWhen"' : "") + ">"; }).join("")
         + '<datalist id="polWhen"><option value="개인 활동"><option value="모둠 활동"><option value="발표"><option value="질문 시간"></datalist>'
         + '<button type="button" class="btn" data-x="memo"' + (memoText() && memoText() !== kept ? "" : " disabled") + ">기록에 남기기</button></div></details>";

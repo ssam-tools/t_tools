@@ -447,7 +447,7 @@
   function yearState(){ var e = raw(); if(!e) return ""; var now = new Date(); if(e.yr && e.yr < schoolYear(now.getTime())) return "old"; return now.getMonth() === 1 ? "soon" : ""; }
   function yearBand(open_){
     var y = yearState(); if(!y) return "";
-    return '<div class="clf cly"><span>📅 ' + (y === "old" ? "<b>지난 학년 연락처</b>예요. 다 썼으면 지워 주세요." : "2월 말에 학년이 끝나요. 새 학년 전에 마무리해 주세요.") + "</span>"
+    return '<div class="clf cly"><span><i class=tti data-ic=calendar></i>' + (y === "old" ? "<b>지난 학년 연락처</b>예요. 다 썼으면 지워 주세요." : "2월 말에 학년이 끝나요. 새 학년 전에 마무리해 주세요.") + "</span>"
       + (open_ ? '<button type="button" data-c="finish">🧹 학년 마무리</button>' + (y === "old" ? '<button type="button" data-c="keep">올해 것이 맞아요</button>' : "") : " (열면 마무리할 수 있어요)") + "</div>";
   }
   function stopShares(){ var d = data(); if(!d || !d.shares.some(function(x){ return !x.off; })) return Promise.resolve(); if(!window.TT_CLSH) return Promise.reject(new Error("NOSTOP2")); return TT_CLSH.stopAll(); }
@@ -514,7 +514,7 @@
     box.innerHTML = '<div class="cl"><div class="clh"><b>' + esc(H ? H.name : mem.d.cls || "우리 반") + '</b><small>' + L.length + "명 · 번호 있음 " + n + (nOut ? " · 명렬에 없음 " + nOut : "") + (flash ? " · " + esc(flash) : "") + '</small><span class="sp"></span>'
       + (syncOn() ? '<button type="button" class="btn btn-sm clsy" data-c="sync" aria-label="보관함과 맞추기">' + syncText() + "</button>" : "")
       + '<input type="search" class="clq" placeholder="🔎 이름·뒷번호 4자리" aria-label="이름이나 번호 뒷자리로 찾기" autocomplete="off" value="' + esc(fq) + '">'
-      + '<button type="button" class="btn btn-sm" data-c="paste" title="붙여넣기·파일">📋<span class="pl"> 붙여넣기</span><span class="ft">·파일</span></button><button type="button" class="btn btn-sm" data-c="add">＋</button><button type="button" class="btn btn-sm" data-c="set" title="비밀번호·지우기">⚙</button><button type="button" class="btn btn-sm" data-c="lock" aria-label="잠그기">🔒<span class="ft"> 잠그기</span></button></div>'
+      + '<button type="button" class="btn btn-sm" data-c="paste" title="붙여넣기·파일"><i class=tti data-ic=list></i><span class="pl"> 붙여넣기</span><span class="ft">·파일</span></button><button type="button" class="btn btn-sm" data-c="add">＋</button><button type="button" class="btn btn-sm" data-c="set" title="비밀번호·지우기"><i class=tti data-ic=settings></i></button><button type="button" class="btn btn-sm" data-c="lock" aria-label="잠그기"><i class=tti data-ic=lock></i><span class="ft"> 잠그기</span></button></div>'
       + yearBand(true) + '<div class="clf" hidden></div><div class="clb"><div class="clg">' + (L.map(function(p){ return '<button type="button" data-p="' + esc(p.key) + '" class="' + [p.key === sel ? "on" : "", has(p.e) ? "" : "none", p.out ? "out" : "", q && p.name.indexOf(q) >= 0 ? "hit" : ""].join(" ").trim() + '"' + (p.out ? ' title="지금 우리 반 명렬에 없어요"' : "") + "><i>" + (p.no || "") + "</i><span>" + esc(p.name) + "</span></button>"; }).join("")
         || '<div class="msg" style="grid-column:1/-1">[📋 붙여넣기·파일]로 넣어 주세요. 명렬표에서 <b>우리 반(★)</b>을 정해 두면 이름이 자동으로 맞춰져요.</div>') + "</div>" + card(L) + "</div></div>";
     flash = "";
@@ -551,16 +551,16 @@
       return '<form class="clc" autocomplete="off"><h3><span>' + (p.key === "+" ? "한 명 넣기" : p.no + " " + esc(p.name)) + "</span></h3>"
         + (p.key === "+" ? '<span class="two"><input name="no" inputmode="numeric" placeholder="번호" maxlength="2" aria-label="번호"><input name="name" placeholder="이름" maxlength="20" aria-label="이름"></span>' : "")
         + '<label>학생 휴대폰<input type="tel" name="s" value="' + esc(e.s) + '" maxlength="20"></label>' + g(0) + g(1)
-        + '<label>⭐ 먼저 연락<select name="first">' + [["", "정하지 않음"], ["s", "학생"], ["g0", "보호자 1"], ["g1", "보호자 2"]].map(function(o){ return '<option value="' + o[0] + '"' + (e.first === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>"
+        + '<label><i class=tti data-ic=star></i>먼저 연락<select name="first">' + [["", "정하지 않음"], ["s", "학생"], ["g0", "보호자 1"], ["g1", "보호자 2"]].map(function(o){ return '<option value="' + o[0] + '"' + (e.first === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>"
         + '<span class="er" id="cle"></span><span class="acts"><button type="submit" class="btn primary">저장</button><button type="button" class="btn" data-c="cancel">취소</button></span></form>';
     }
     var ph = phone(), K = keysOf(p.e).sort(function(a, b){ return (b === e.first) - (a === e.first); });   // ⭐ 먼저 연락이 맨 위
     var row = function(k){ var lbl = roleName(e, k); return '<div class="r"><i>' + (e.first === k ? "⭐ " : "") + esc(lbl) + "</i><b>" + esc(numOf(e, k)) + "</b>"
-      + (ph ? '<span class="go"><button type="button" data-go="tel" data-k="' + k + '" aria-label="' + esc(lbl) + ' 전화">📞</button><button type="button" data-go="sms" data-k="' + k + '" aria-label="' + esc(lbl) + ' 문자">💬</button></span>' : "") + "</div>"; };
+      + (ph ? '<span class="go"><button type="button" data-go="tel" data-k="' + k + '" aria-label="' + esc(lbl) + ' 전화"><i class=tti data-ic=phone></i></button><button type="button" data-go="sms" data-k="' + k + '" aria-label="' + esc(lbl) + ' 문자"><i class=tti data-ic=chat></i></button></span>' : "") + "</div>"; };
     return '<div class="clc"><h3><span>' + p.no + " " + esc(p.name) + '</span><button type="button" class="btn btn-sm x" data-c="shut" aria-label="닫기">✕</button></h3>'
-      + (p.out ? '<p class="m">⚠ 지금 우리 반 명렬에 없어요. 전출했다면 바로 지워 주세요.</p>' : "")
+      + (p.out ? '<p class="m"><i class=tti data-ic=warn></i>지금 우리 반 명렬에 없어요. 전출했다면 바로 지워 주세요.</p>' : "")
       + (has(p.e) ? K.map(row).join("") + (ph ? '<p class="m">통화·문자 내역은 이 휴대폰에 남아요.</p>' : "") : '<p class="m">아직 번호가 없어요.</p>')
-      + '<span class="acts"><button type="button" class="btn" data-c="edit">✏️ ' + (has(p.e) ? "고치기" : "넣기") + "</button>" + (p.e ? '<button type="button" class="btn" data-c="del" style="color:var(--danger)">지우기</button>' : "") + "</span></div>";
+      + '<span class="acts"><button type="button" class="btn" data-c="edit"><i class=tti data-ic=pencil></i>' + (has(p.e) ? "고치기" : "넣기") + "</button>" + (p.e ? '<button type="button" class="btn" data-c="del" style="color:var(--danger)">지우기</button>' : "") + "</span></div>";
   }
   function onClick(ev){
     touch();
@@ -614,10 +614,10 @@
   }
   function paste(){
     var H = home(), S = H ? H.students : [], res = null;
-    var d = dialog('<h3>📋 우리 반 연락처 붙여넣기</h3><p>엑셀에서 <b>제목 줄까지</b> 복사해 붙여 넣거나 파일을 고르세요. 알아보는 제목: <b>번호 · 이름 · 학생휴대폰 · 부 · 모</b> (또는 <b>보호자1 관계 · 보호자1 · 보호자2 관계 · 보호자2</b>) · 먼저연락<br>'
+    var d = dialog('<h3><i class=tti data-ic=list></i>우리 반 연락처 붙여넣기</h3><p>엑셀에서 <b>제목 줄까지</b> 복사해 붙여 넣거나 파일을 고르세요. 알아보는 제목: <b>번호 · 이름 · 학생휴대폰 · 부 · 모</b> (또는 <b>보호자1 관계 · 보호자1 · 보호자2 관계 · 보호자2</b>) · 먼저연락<br>'
       + (S.length ? esc(H.name) + " 명렬(" + S.length + "명)과 이름을 맞춰요. " : "⚠ 명렬표에 우리 반(★)이 없어 번호·이름을 그대로 받아요. ") + "빈칸은 지금 값을 그대로 둬요. 파일은 이 기기 안에서만 읽어요.</p>"
       + '<textarea spellcheck="false" autocomplete="off" aria-label="연락처 붙여넣기"></textarea><div class="tb"></div>'
-      + '<div class="acts"><label class="btn btn-sm">📂 파일<input type="file" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="sp er"></span><button type="button" class="btn" data-w="x">취소</button><button type="button" class="btn primary" data-w="ok" disabled>저장</button></div>');
+      + '<div class="acts"><label class="btn btn-sm"><i class=tti data-ic=lib></i>파일<input type="file" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="sp er"></span><button type="button" class="btn" data-w="x">취소</button><button type="button" class="btn primary" data-w="ok" disabled>저장</button></div>');
     var ta = d.querySelector("textarea"), tb = d.querySelector(".tb"), ok = d.querySelector("[data-w=ok]"), E = d.querySelector(".er");
     function preview(rows){
       var r = parse(rows); res = match(r.list, S);
@@ -645,7 +645,7 @@
     };
   }
   function settings(){
-    var d = dialog('<h3>⚙ 우리 반 연락처</h3><p>잠긴 글자로만 저장해요. 전체 백업 파일에는 들어가지 않아요. 학년이 끝나면 지워 주세요.</p>'
+    var d = dialog('<h3><i class=tti data-ic=settings></i>우리 반 연락처</h3><p>잠긴 글자로만 저장해요. 전체 백업 파일에는 들어가지 않아요. 학년이 끝나면 지워 주세요.</p>'
       + '<div id="csy" class="cwa" style="border-top:0;margin:0 0 10px;padding:0"></div>'
       + '<details class="cpw"><summary>🔑 비밀번호 바꾸기</summary><div><input type="password" id="co" placeholder="지금 비밀번호" autocomplete="off"><input type="password" id="c1" placeholder="새 비밀번호 (' + MINPW + '자 이상)" autocomplete="off"><input type="password" id="c2" placeholder="새 비밀번호 한 번 더" autocomplete="off"><button type="button" class="btn primary" data-w="pw">바꾸기</button></div></details><div id="cwa" class="cwa"></div>'
       + '<div class="acts"><button type="button" class="btn" data-w="wipe" style="color:var(--danger)">이 기기에서 지우기</button>' + (syncOn() ? '<button type="button" class="btn" data-w="wipeall" style="color:var(--danger)">보관함에서도 지우기</button>' : "") + '<span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button></div>');
@@ -720,16 +720,16 @@
     function head(t){ return "<h3>" + t + " " + esc(o.no) + " " + esc(o.name) + "</h3>"; }
     function logsHtml(){
       var L = logsOf(cid, o.no, o.name);
-      return L.length ? '<div class="clog"><b>📝 최근 연락 ' + L.length + "건</b>" + L.slice(0, 3).map(function(r){ return "<div><span>" + esc(logLine(r)) + '</span><button type="button" data-x="del" data-id="' + esc(r.id) + '" aria-label="이 기록 지우기">✕</button></div>'; }).join("") + "</div>" : "";
+      return L.length ? '<div class="clog"><b><i class=tti data-ic=pencil></i>최근 연락 ' + L.length + "건</b>" + L.slice(0, 3).map(function(r){ return "<div><span>" + esc(logLine(r)) + '</span><button type="button" data-x="del" data-id="' + esc(r.id) + '" aria-label="이 기록 지우기">✕</button></div>'; }).join("") + "</div>" : "";
     }
     function foot(extra){ return '<div class="acts">' + (extra || "") + '<span class="sp er"></span><button type="button" class="btn" data-x="close">닫기</button></div>'; }
     function draw2(v){
       if(v) view = v;
       if(view !== "rec") view = !raw() ? "none" : !mem ? "lock" : "open";
-      if(view === "none"){ d.innerHTML = head("📞") + "<p>이 기기에는 아직 우리 반 연락처가 없어요. 학교 → 📇 연락처에서 만들거나 ☁ 가져오세요.</p>" + logsHtml() + foot('<a class="btn primary" href="' + link() + '">연락처 열기</a><button type="button" class="btn" data-x="rec">📝 기록만</button>'); return; }
+      if(view === "none"){ d.innerHTML = head("📞") + "<p>이 기기에는 아직 우리 반 연락처가 없어요. 학교 → 📇 연락처에서 만들거나 ☁ 가져오세요.</p>" + logsHtml() + foot('<a class="btn primary" href="' + link() + '">연락처 열기</a><button type="button" class="btn" data-x="rec"><i class=tti data-ic=pencil></i>기록만</button>'); return; }
       if(view === "lock"){
         d.innerHTML = head("📞") + (waInfo() ? '<button type="button" class="btn primary clw" data-x="wa">👆 지문·기기 잠금으로 열기</button>' : "")
-          + '<form autocomplete="off"><input type="password" placeholder="우리 반 연락처 비밀번호" aria-label="우리 반 연락처 비밀번호" autocomplete="off"><button type="submit" class="btn primary">열기</button></form>' + logsHtml() + foot('<button type="button" class="btn" data-x="rec">📝 기록만</button>');
+          + '<form autocomplete="off"><input type="password" placeholder="우리 반 연락처 비밀번호" aria-label="우리 반 연락처 비밀번호" autocomplete="off"><button type="submit" class="btn primary">열기</button></form>' + logsHtml() + foot('<button type="button" class="btn" data-x="rec"><i class=tti data-ic=pencil></i>기록만</button>');
         var i = d.querySelector("input"); if(!waInfo()) i.focus();
         d.querySelector("form").onsubmit = function(ev){ ev.preventDefault(); if(!i.value) return; var E = d.querySelector(".er"); E.textContent = "여는 중…"; open(i.value).then(after, function(x){ E.textContent = errText(x); }); };
         return;
@@ -737,12 +737,12 @@
       if(view === "open"){
         var e = entry(), ph = phone(), K = keysOf(e).sort(function(a, b){ return (b === e.first) - (a === e.first); });
         d.innerHTML = head("📞") + (K.length ? K.map(function(k){ var l = roleName(e, k); return '<div class="cr"><i>' + (e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(numOf(e, k)) + "</b>"
-              + (ph ? '<button type="button" data-x="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화">📞</button><button type="button" data-x="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자">💬</button>'
-                    : '<button type="button" data-x="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사">📋</button>') + "</div>"; }).join("")
+              + (ph ? '<button type="button" data-x="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화"><i class=tti data-ic=phone></i></button><button type="button" data-x="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자"><i class=tti data-ic=chat></i></button>'
+                    : '<button type="button" data-x="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사"><i class=tti data-ic=list></i></button>') + "</div>"; }).join("")
             + (o.text ? '<div style="white-space:pre-wrap;font-size:13px;line-height:1.5;background:#f3f5f9;border-radius:8px;padding:8px 10px;margin:6px 0;max-height:120px;overflow:auto" aria-label="보낼 문자 미리보기">' + esc(o.text) + "</div>" : "")
             + (ph ? "<p>" + (o.text ? "💬를 누르면 만든 문자가 담긴 채 문자 앱이 열려요. " : "") + "통화·문자 내역은 이 휴대폰에 남아요.</p>" : "")
             : '<p>아직 번호가 없어요. <a href="' + link() + '">연락처에서 넣기</a></p>')
-          + logsHtml() + foot((o.text && !ph ? '<button type="button" class="btn" data-x="msg">📋 문자 내용 복사</button>' : "") + '<button type="button" class="btn primary" data-x="rec">📝 연락 기록</button>');
+          + logsHtml() + foot((o.text && !ph ? '<button type="button" class="btn" data-x="msg"><i class=tti data-ic=list></i>문자 내용 복사</button>' : "") + '<button type="button" class="btn primary" data-x="rec"><i class=tti data-ic=pencil></i>연락 기록</button>');
         return;
       }
       /* 기록 남기기: 번호가 없는 화면이라 잠겨도 그대로 */

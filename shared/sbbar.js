@@ -144,7 +144,7 @@
       + (acts ? '<div class="acts">' + acts + "</div>" : "")
       + (CRM ? "" : '<div class="bfoot">' + (b.next ? '<div class="bl nx"><span class="k">다음</span><span class="v">' + esc(b.next) + "</span></div>" : "")
       + '<div class="bl"><span class="k">놓친 것</span><span class="v chips">' + miss + "</span></div>"
-      + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '">🖥️ ' + esc(b.room[0]) + "</button></span></div>" : "")
+      + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '"><i class=tti data-ic=board></i>' + esc(b.room[0]) + "</button></span></div>" : "")
       + (b.due ? '<div class="bl"><span class="k">생기부</span><span class="v chips"><button type="button" class="chip" style="white-space:normal;height:auto;text-align:left;line-height:1.4" data-bmiss="' + b.due[1] + '">' + esc(b.due[0]) + "</button></span></div>" : "")
       + (b.ask && b.ask.length ? '<div class="bl"><span class="k">부탁</span><span class="v chips">' + b.ask.map(function(x){ return '<button type="button" class="chip" data-bmiss="' + x[1] + '">' + esc(x[0]) + "</button>"; }).join("") + "</span></div>" : "") + "</div>") + "</div>";
   }
@@ -152,7 +152,7 @@
     var p = P(), d = new Date(), s = (TT.school && TT.school.load ? TT.school.load() : {}) || {};
     if(p.brief) return '<button type="button" class="owl" id="sbBarOwl" title="쌤비 — 오늘 상황 · 말로 기록 (Alt+B)" aria-label="쌤비 열기 (Alt+B)">' + owlSvg(132) + "</button>" + briefHTML(p);
     return '<button type="button" class="owl" id="sbBarOwl" title="쌤비 — 오늘 상황 · 말로 기록 (Alt+B)" aria-label="쌤비 열기 (Alt+B)">' + owlSvg(132) + "</button>"
-      + '<div class="bub' + (p.talk ? " talk" : "") + '" role="status"><div class="b0"' + (p.talk ? ' title="누르면 다음 이야기"' : "") + ">" + (p.ev ? '<div class="when"><span class="ev">📌 ' + esc(p.ev) + "</span></div>" : "") + (p.tag ? '<span class="ttag">' + esc(p.tag) + "</span>" : "") + "<p>" + esc(p.line || "") + "</p>" + (p.sub ? "<small>" + esc(p.sub) + "</small>" : "") + "</div>"
+      + '<div class="bub' + (p.talk ? " talk" : "") + '" role="status"><div class="b0"' + (p.talk ? ' title="누르면 다음 이야기"' : "") + ">" + (p.ev ? '<div class="when"><span class="ev"><i class=tti data-ic=pin></i>' + esc(p.ev) + "</span></div>" : "") + (p.tag ? '<span class="ttag">' + esc(p.tag) + "</span>" : "") + "<p>" + esc(p.line || "") + "</p>" + (p.sub ? "<small>" + esc(p.sub) + "</small>" : "") + "</div>"
       + (p.acts && p.acts.length ? '<div class="acts">' + p.acts.map(function(a){ return '<button type="button" data-tact="' + esc(a[0]) + '">' + esc(a[1]) + "</button>"; }).join("") + "</div>" : "") + "</div>";   // v2.13 쌤비 이야기: 꼬리표 · 단추
   }
   function wxTag(sep){ var c = window.TT_WX ? TT_WX.chip() : ""; return c ? sep + '<span data-hid="wx" class="wx">' + esc(c) + "</span>" : ""; }   // v2.12 날씨 (올리면 자세히)
@@ -365,7 +365,7 @@
     UDEF.forEach(function(k){ if(ids.indexOf(k) < 0) ids.push(k); });
     var Q = []; ids.forEach(function(k){ var t = L.filter(function(x){ return x.id === k; })[0]; if(t && Q.length < 3) Q.push(t); });
     if(!Q.length) return "";
-    return '<div class="sbQk" role="group" aria-label="자주 쓰는 수업 도구"><b class="sbQh">⭐ 자주 쓰는</b>' + Q.map(function(t){ return tiHTML(t, null); }).join("") + "</div>";
+    return '<div class="sbQk" role="group" aria-label="자주 쓰는 수업 도구"><b class="sbQh"><i class=tti data-ic=star></i>자주 쓰는</b>' + Q.map(function(t){ return tiHTML(t, null); }).join("") + "</div>";
   }
   function clsGroups(L, me){
     var meG = me ? cgOf(me) : "", openG = cgOpenNow(me), just = cgJust; cgJust = "";
@@ -457,17 +457,17 @@
     var c = nCfg(), L = nItems();
     if(nSet){
       var ck = function(k, t){ return '<label><input type="checkbox" data-ntk="' + k + '"' + (c.off[k] ? "" : " checked") + "> " + t + "</label>"; };
-      return '<div class="sbNote set" aria-label="쌤비 쪽지 고르기"><div class="nh"><b>📌 받을 쪽지</b><button type="button" class="na" data-nt="set" title="닫기" aria-label="닫기">✓</button></div>'
+      return '<div class="sbNote set" aria-label="쌤비 쪽지 고르기"><div class="nh"><b><i class=tti data-ic=pin></i>받을 쪽지</b><button type="button" class="na" data-nt="set" title="닫기" aria-label="닫기">✓</button></div>'
         + '<div class="nck">' + ck("tip", "업무 팁") + ck("info", "알아두면 좋은 것") + ck("quote", "오늘의 한 줄") + "</div></div>";
     }
-    if(!L.length) return '<div class="sbNote fold"><div class="nh"><button type="button" class="nt" data-nt="set" title="받을 쪽지 고르기">📌 쌤비 쪽지 꺼 둠</button><button type="button" class="na" data-nt="set" aria-label="쪽지 고르기">⚙</button></div></div>';
+    if(!L.length) return '<div class="sbNote fold"><div class="nh"><button type="button" class="nt" data-nt="set" title="받을 쪽지 고르기"><i class=tti data-ic=pin></i>쌤비 쪽지 꺼 둠</button><button type="button" class="na" data-nt="set" aria-label="쪽지 고르기"><i class=tti data-ic=settings></i></button></div></div>';
     nIdx = (nIdx % L.length + L.length) % L.length;
     var it = L[nIdx], body = (it.ev ? "<b>" + esc(it.ev) + "</b> · " : "") + esc(it.t), fold = !!c.fold, tip = (it.ev ? esc(it.ev) + " · " : "") + esc(it.t);   // v2.50.1 일정 이름은 잘리지 않게 본문 첫머리에
     var txt = it.href ? '<a class="nb" href="' + esc(it.href) + '" title="' + tip + '">' + body + "</a>" : '<p class="nb" title="' + tip + '">' + body + "</p>";
     return '<div class="sbNote k-' + it.k + (it.ev ? " ev" : "") + (fold ? " fold" : "") + '" aria-label="쌤비 쪽지"><div class="nh">'
-      + '<button type="button" class="nt" data-nt="fold" title="' + esc(it.tag) + " · " + (fold ? "펼치기" : "접기") + '" aria-expanded="' + !fold + '">📌 <span>' + esc(it.tag) + "</span></button>"
+      + '<button type="button" class="nt" data-nt="fold" title="' + esc(it.tag) + " · " + (fold ? "펼치기" : "접기") + '" aria-expanded="' + !fold + '"><i class=tti data-ic=pin></i><span>' + esc(it.tag) + "</span></button>"
       + (L.length > 1 ? '<button type="button" class="na" data-nt="prev" aria-label="이전 쪽지" title="이전 (' + (nIdx + 1) + "/" + L.length + ')">‹</button><button type="button" class="na" data-nt="next" aria-label="다음 쪽지" title="다음 (' + (nIdx + 1) + "/" + L.length + ')">›</button>' : "")
-      + '<button type="button" class="na ng" data-nt="set" title="받을 쪽지 고르기" aria-label="받을 쪽지 고르기">⚙</button></div>' + txt + "</div>";
+      + '<button type="button" class="na ng" data-nt="set" title="받을 쪽지 고르기" aria-label="받을 쪽지 고르기"><i class=tti data-ic=settings></i></button></div>' + txt + "</div>";
   }
   function urgentNow(){ var p = P(); return !!(p && p.item === "alarm"); }   // 급한 일은 쌤비가 말하므로 쪽지는 잠시 숨김
   function rbHTML(){ return '<div class="nw"' + (urgentNow() && !window.TT_POCKET ? " hidden" : "") + ">" + noteHTML() + "</div>" + miniBtn(); }   // v2.75 주머니는 급한 일 때도 보임(쌤비가 말하는 할 일만 빼고)

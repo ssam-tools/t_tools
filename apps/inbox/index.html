@@ -87,17 +87,17 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📥 학교 제출함</h1>
+    <h1><i class=tti data-ic=inbox></i>학교 제출함</h1>
   </div>
   <div class="bar">
-    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">📮 낼 것</button><button type="button" data-m="own" aria-pressed="false">🗂️ 내가 받는 것</button></div>
+    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">📮 낼 것</button><button type="button" data-m="own" aria-pressed="false"><i class=tti data-ic=lib></i>내가 받는 것</button></div>
     <button type="button" class="btn primary" id="newBtn">＋ 새 취합</button>
   </div>
 </header>
 <main class="panel" id="m"></main>
 <footer>
   <span id="foot">파일·확인·짧은 답을 한 곳에서 — 끌어다 놓거나 사진으로 내기</span>
-  <span class="priv">🔒 낸 파일은 만든 선생님만 열람 · 마감 뒤 정리해 주세요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>낸 파일은 만든 선생님만 열람 · 마감 뒤 정리해 주세요</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script>
@@ -121,7 +121,7 @@
   function PH(){ return (typeof ttIsPhone === "function" && ttIsPhone()) || window.matchMedia("(max-width:760px)").matches; }
   function staff(){ try{ return TT.staff.load() || []; }catch(e){ return []; } }
   function myName(){ var o = L(); if(o.me) return o.me; var s = TT.school.load() || {}; return s.teacher || ""; }
-  function wait(t){ m.innerHTML = '<div class="empty"><div class="big">⏳</div><div>' + esc(t || "불러오는 중…") + "</div></div>"; }
+  function wait(t){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=hourglass></i></div><div>' + esc(t || "불러오는 중…") + "</div></div>"; }
   function post(o){
     return fetch(B.url, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({pw: B.pw}, o))})
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
@@ -147,7 +147,7 @@
   function meView(){
     var me = myName();
     if(!me){ askName(); return; }
-    if(!list){ wait(); load().then(meView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big">⚠️</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
+    if(!list){ wait(); load().then(meView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=warn></i></div><div>' + esc(err(e)) + "</div></div>"; }); return; }
     var L0 = list.filter(function(x){ return x.forMe && !x.closed; }).sort(function(a, b){ return (!!a.mine - !!b.mine) || ((a.due || "9") < (b.due || "9") ? -1 : 1); });
     var left = L0.filter(function(x){ return !x.mine; }).length;
     if(!pick || !L0.some(function(x){ return x.id === pick; })) pick = (L0.filter(function(x){ return !x.mine; })[0] || L0[0] || {}).id || "train";
@@ -155,7 +155,7 @@
     m.innerHTML = '<div class="two"><div class="box"><h2>📮 낼 것 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2><div class="list" id="lst"></div>'
       + '<p class="muted">' + (left ? "아직 낼 것 <b>" + left + "</b>개" : "모두 냈어요 🎉") + " · 새로 온 취합은 쌤비 주머니에도 떠요</p></div><div class=\"box\" id=\"det\"></div></div>";
     $("chg").onclick = function(e){ e.preventDefault(); askName(); };
-    var h = '<a class="it" href="../train/" title="의무연수 취합 화면으로"><span class="ic">📜</span><b>법정의무연수 이수증</b><small>꾸러미 이수증 · 이수번호 — 의무연수 취합에서 내기</small><span class="tag n">열기 ›</span></a>';
+    var h = '<a class="it" href="../train/" title="의무연수 취합 화면으로"><span class="ic"><i class=tti data-ic=doc></i></span><b>법정의무연수 이수증</b><small>꾸러미 이수증 · 이수번호 — 의무연수 취합에서 내기</small><span class="tag n">열기 ›</span></a>';
     h += L0.map(function(x){
       var n = dLeft(x.due), tg = x.mine ? '<span class="tag ok">✔ 냄</span>' : '<span class="tag ' + (n != null && n < 0 ? "late" : "no") + '">' + esc(dTag(x.due) || "아직") + "</span>";
       return '<button type="button" class="it' + (x.mine ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === pick) + '"><span class="ic">' + KINDS[x.kind][0] + "</span><b>" + esc(x.title) + "</b><small>" + esc(dLab(x.due) + " · " + (x.owner || "") + " · " + KINDS[x.kind][1]) + "</small>" + tg + "</button>";
@@ -166,14 +166,14 @@
   }
   function detail(x){
     var d = $("det");
-    if(!x){ d.innerHTML = '<div class="empty"><div class="big">📜</div><div>의무연수 이수증은 <b>의무연수 취합</b>에서 내요.<br>나에게 온 다른 취합이 생기면 여기에 보여요.</div><a class="btn primary" href="../train/">📜 의무연수 취합 열기</a></div>'; return; }
+    if(!x){ d.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=doc></i></div><div>의무연수 이수증은 <b>의무연수 취합</b>에서 내요.<br>나에게 온 다른 취합이 생기면 여기에 보여요.</div><a class="btn primary" href="../train/"><i class=tti data-ic=doc></i>의무연수 취합 열기</a></div>'; return; }
     var lateN = dLeft(x.due);
     var h = '<div class="ttl">' + KINDS[x.kind][0] + " " + esc(x.title) + '</div><div class="meta"><span>마감 <b>' + esc(dLab(x.due)) + "</b>" + (x.due ? " · " + esc(dTag(x.due)) : "") + "</span><span>· 받는 분 <b>" + esc(x.owner || "—") + "</b></span></div>"
       + (x.memo ? '<div class="memo">' + esc(x.memo) + "</div>" : "")
       + '<div class="st ' + (x.mine ? "ok" : "no") + '">' + (x.mine ? "✔ 냈어요 (" + esc(x.mine.at) + ")" + (x.mine.file ? " · " + esc(x.mine.file) : "") + (x.mine.text && x.kind === "text" ? " · " + esc(x.mine.text) : "") + (x.mine.late ? " · 늦게 냄" : "") + " · 다시 내면 앞의 것으로 바뀌어요" : (lateN != null && lateN < 0 ? "⏰ 마감이 지났어요 — 지금이라도 내면 '늦게 냄'으로 들어가요" : "아직 내지 않았어요")) + "</div>";
-    if(x.kind === "file") h += '<label class="drop" id="drop"><input type="file" id="f" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,image/*" hidden>' + (PH() ? '<b>📷 사진 찍기 · 파일 고르기</b><span>종이 서류는 사진으로 내도 돼요 (10MB까지)</span>' : '<b>📄 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (10MB까지) · 휴대폰에서는 사진으로도 낼 수 있어요</span>') + '</label>';
+    if(x.kind === "file") h += '<label class="drop" id="drop"><input type="file" id="f" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,image/*" hidden>' + (PH() ? '<b><i class=tti data-ic=camera></i>사진 찍기 · 파일 고르기</b><span>종이 서류는 사진으로 내도 돼요 (10MB까지)</span>' : '<b><i class=tti data-ic=doc></i>파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기 (10MB까지) · 휴대폰에서는 사진으로도 낼 수 있어요</span>') + '</label>';
     else if(x.kind === "text") h += '<label class="f">답<textarea id="ans" rows="3" maxlength="500" placeholder="짧게 적어 주세요">' + esc(x.mine ? x.mine.text : "") + "</textarea></label>";
-    h += '<div class="go">' + (x.kind === "check" ? '<button type="button" class="btn primary" id="send">✅ ' + (x.mine ? "다시 완료 표시" : "완료했어요") + "</button>" : '<button type="button" class="btn primary" id="send"' + (x.kind === "file" ? " disabled" : "") + ">📤 내기</button>") + "</div>";
+    h += '<div class="go">' + (x.kind === "check" ? '<button type="button" class="btn primary" id="send"><i class=tti data-ic=check></i>' + (x.mine ? "다시 완료 표시" : "완료했어요") + "</button>" : '<button type="button" class="btn primary" id="send"' + (x.kind === "file" ? " disabled" : "") + ">📤 내기</button>") + "</div>";
     d.innerHTML = h;
     var file = null, drop = $("drop");
     function take(f){ if(!f) return; if(f.size > 10 * 1024 * 1024){ TT.ui.toast("10MB보다 큰 파일은 낼 수 없어요."); return; } file = f; drop.classList.add("on"); drop.querySelector("b").textContent = "✔ " + f.name; drop.querySelector("span").textContent = Math.max(1, Math.round(f.size / 1024)) + "KB · 다른 파일로 바꾸려면 누르기"; $("send").disabled = false; }
@@ -213,12 +213,12 @@
   /* ================= 🗂️ 내가 받는 것 ================= */
   function ownView(){
     var o = L(), ids = Object.keys(o.keys);
-    if(!list){ wait(); load().then(ownView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big">⚠️</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
+    if(!list){ wait(); load().then(ownView).catch(function(e){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=warn></i></div><div>' + esc(err(e)) + "</div></div>"; }); return; }
     var mine = list.filter(function(x){ return x.own; });
     ids.forEach(function(id){ if(!mine.some(function(x){ return x.id === id; })){ delete o.keys[id]; } }); S(o);   // 지워진 취합의 열쇠 정리
-    if(!mine.length){ m.innerHTML = '<div class="empty"><div class="big">🗂️</div><div><b>내가 만든 취합이 없어요.</b><br>이수증·인수인계서·완료 확인처럼 여러 선생님께 받을 것이 있으면 만들어 보세요.<br><span class="muted">만든 기기에서 현황을 볼 수 있어요.</span></div><button type="button" class="btn primary" id="mk">＋ 새 취합 만들기</button></div>'; $("mk").onclick = newView; return; }
+    if(!mine.length){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=lib></i></div><div><b>내가 만든 취합이 없어요.</b><br>이수증·인수인계서·완료 확인처럼 여러 선생님께 받을 것이 있으면 만들어 보세요.<br><span class="muted">만든 기기에서 현황을 볼 수 있어요.</span></div><button type="button" class="btn primary" id="mk">＋ 새 취합 만들기</button></div>'; $("mk").onclick = newView; return; }
     if(!ownPick || !mine.some(function(x){ return x.id === ownPick; })) ownPick = mine[0].id;
-    m.innerHTML = '<div class="two"><div class="box"><h2>🗂️ 내가 받는 것</h2><div class="list" id="lst"></div></div><div class="box" id="det"></div></div>';
+    m.innerHTML = '<div class="two"><div class="box"><h2><i class=tti data-ic=lib></i>내가 받는 것</h2><div class="list" id="lst"></div></div><div class="box" id="det"></div></div>';
     $("lst").innerHTML = mine.map(function(x){
       return '<button type="button" class="it' + (x.closed ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === ownPick) + '"><span class="ic">' + KINDS[x.kind][0] + "</span><b>" + esc(x.title) + "</b><small>" + esc(dLab(x.due)) + (x.closed ? " · 닫힘" : "") + '</small><span class="tag ' + (x.done >= x.n ? "ok" : "n") + '">' + x.done + "/" + x.n + "</span></button>";
     }).join("");
@@ -228,7 +228,7 @@
   function ownArgs(id){ return {id: id, key: L().keys[id]}; }
   function ownDetail(){
     var d = $("det");
-    if(!A || A.item.id !== ownPick){ d.innerHTML = '<div class="empty"><div>⏳ 현황을 불러오는 중…</div></div>'; var id = ownPick;
+    if(!A || A.item.id !== ownPick){ d.innerHTML = '<div class="empty"><div><i class=tti data-ic=hourglass></i>현황을 불러오는 중…</div></div>'; var id = ownPick;
       post(Object.assign({action: "sbadm"}, ownArgs(id))).then(function(r){ if(id !== ownPick) return; A = r; ownDetail(); }).catch(function(e){ d.innerHTML = '<div class="empty"><div class="big">🔑</div><div>' + esc(err(e)) + "</div></div>"; }); return; }
     var it = A.item, sub = {}; (A.subs || []).forEach(function(s){ sub[s.name] = s; });
     var R = it.who.map(function(n){ return {n: n, x: sub[n] || null}; }), done = R.filter(function(r){ return r.x; }).length, miss = R.length - done;
@@ -236,10 +236,10 @@
     d.innerHTML = '<div class="row"><div class="ttl">' + KINDS[it.kind][0] + " " + esc(it.title) + '</div><span class="sp"></span><span class="cnt">' + done + " / " + R.length + (miss ? ' <span class="r">(미제출 ' + miss + ")</span>" : " 🎉") + "</span></div>"
       + '<div class="meta"><span>마감 <b>' + esc(dLab(it.due)) + "</b>" + (it.due ? " · " + esc(dTag(it.due)) : "") + "</span>" + (it.closed ? "<span>· <b>닫힘</b></span>" : "") + "</div>"
       + '<div class="row"><div class="seg" id="ft"><button type="button" data-f="all">전체</button><button type="button" data-f="miss">미제출</button><button type="button" data-f="done">제출</button></div><span class="sp"></span>'
-      + '<button type="button" class="btn" id="cp">📋 미제출자 문구</button>'
-      + (it.kind === "file" ? '<button type="button" class="btn" id="pdf">📄 PDF 하나로</button><button type="button" class="btn" id="zip">📦 모두 받기</button>' : '<button type="button" class="btn" id="csv">📥 표로 받기</button>')
+      + '<button type="button" class="btn" id="cp"><i class=tti data-ic=list></i>미제출자 문구</button>'
+      + (it.kind === "file" ? '<button type="button" class="btn" id="pdf"><i class=tti data-ic=doc></i>PDF 하나로</button><button type="button" class="btn" id="zip"><i class=tti data-ic=box></i>모두 받기</button>' : '<button type="button" class="btn" id="csv"><i class=tti data-ic=inbox></i>표로 받기</button>')
       + '<details class="omore" id="om" style="position:relative"><summary class="btn" style="list-style:none" title="마감 바꾸기 · 닫기 · 지우기">⋯</summary><div style="position:absolute;right:0;top:110%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 6px 20px rgba(0,0,0,.12)">'
-      + '<button type="button" class="btn" id="due">📅 마감 바꾸기</button><button type="button" class="btn" id="cls">' + (it.closed ? "🔓 다시 열기" : "🔒 마감·닫기") + '</button><button type="button" class="btn" id="msg">📣 처음 안내 문구</button><button type="button" class="btn danger" id="del">🗑 지우기</button></div></details></div>'
+      + '<button type="button" class="btn" id="due"><i class=tti data-ic=calendar></i>마감 바꾸기</button><button type="button" class="btn" id="cls">' + (it.closed ? "🔓 다시 열기" : "🔒 마감·닫기") + '</button><button type="button" class="btn" id="msg"><i class=tti data-ic=megaphone></i>처음 안내 문구</button><button type="button" class="btn danger" id="del"><i class=tti data-ic=trash></i>지우기</button></div></details></div>'
       + '<div class="tbl"><table><thead><tr><th>부서</th><th>이름</th><th>상태</th><th>' + (it.kind === "file" ? "파일" : it.kind === "text" ? "답" : "") + "</th></tr></thead><tbody id=\"tb\"></tbody></table></div>";
     Array.prototype.forEach.call($("ft").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === filt)); b.onclick = function(){ filt = b.dataset.f; ownDetail(); }; });
     var V = R.filter(function(r){ return filt === "all" || (filt === "miss" ? !r.x : !!r.x); });
@@ -301,14 +301,14 @@
   /* ================= ＋ 새 취합 ================= */
   function newView(){
     var st = staff(), me = myName(), D = {};
-    if(!st.length){ m.innerHTML = '<div class="empty"><div class="big">👥</div><div><b>교직원 명렬이 필요해요.</b><br>대상 선생님을 고르려면 설정 → 시작 세팅에서 학교 세팅(교직원 명렬)을 받아 주세요.</div></div>'; return; }
+    if(!st.length){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=group></i></div><div><b>교직원 명렬이 필요해요.</b><br>대상 선생님을 고르려면 설정 → 시작 세팅에서 학교 세팅(교직원 명렬)을 받아 주세요.</div></div>'; return; }
     st.forEach(function(s){ var k = s.dept || s.pos || "기타"; (D[k] = D[k] || []).push(s.name); });
     var due = new Date(); due.setDate(due.getDate() + 7); var dueS = due.getFullYear() + "-" + pad(due.getMonth() + 1) + "-" + pad(due.getDate());
     m.innerHTML = '<div class="box" style="flex:1"><div class="row"><h2>＋ 새 취합</h2><span class="sp"></span><span class="muted">자주 쓰는 틀</span><div class="tpl" id="tpl">' + TPL.map(function(t, i){ return '<button type="button" data-t="' + i + '">' + t[0] + " " + esc(t[1]) + "</button>"; }).join("") + "</div></div>"
       + '<div class="newgrid"><div><label class="f">제목<input type="text" id="tt" maxlength="60" placeholder="예: 2학기 업무 인수인계서"></label>'
-      + '<div class="row"><label class="f" style="flex:1">마감<input type="date" id="dd" value="' + dueS + '"></label><label class="f" style="flex:1.3">받는 형식<div class="seg" id="kd"><button type="button" data-k="file" aria-pressed="true">📄 파일</button><button type="button" data-k="check" aria-pressed="false">✅ 완료</button><button type="button" data-k="text" aria-pressed="false">✍️ 짧은 답</button></div></label></div>'
+      + '<div class="row"><label class="f" style="flex:1">마감<input type="date" id="dd" value="' + dueS + '"></label><label class="f" style="flex:1.3">받는 형식<div class="seg" id="kd"><button type="button" data-k="file" aria-pressed="true"><i class=tti data-ic=doc></i>파일</button><button type="button" data-k="check" aria-pressed="false"><i class=tti data-ic=check></i>완료</button><button type="button" data-k="text" aria-pressed="false">✍️ 짧은 답</button></div></label></div>'
       + '<label class="f" style="flex:1">안내 (선택)<textarea id="mm" maxlength="300" placeholder="예: 한글 또는 PDF로 내 주세요." style="flex:1;min-height:70px"></textarea></label>'
-      + '<p class="muted">🔒 낸 파일은 이 기기(만든 사람)에서만 열어 볼 수 있어요. 다른 기기에서 관리하려면 같은 기기에서 열어 주세요.</p></div>'
+      + '<p class="muted"><i class=tti data-ic=lock></i>낸 파일은 이 기기(만든 사람)에서만 열어 볼 수 있어요. 다른 기기에서 관리하려면 같은 기기에서 열어 주세요.</p></div>'
       + '<div><div class="row"><b style="font-size:13px;color:var(--sub)">대상 선생님</b><span class="sp"></span><span class="muted" id="wc"></span><button type="button" class="btn" id="wa">전체</button><button type="button" class="btn" id="wn">비우기</button></div><div class="who" id="who">'
       + Object.keys(D).map(function(k){ return '<div class="dp"><b><label><input type="checkbox" data-dept="' + esc(k) + '" checked> ' + esc(k) + "</label></b>" + D[k].map(function(n){ return '<label><input type="checkbox" data-n="' + esc(n) + '"' + (n === me ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div>"; }).join("")
       + '</div></div></div><div class="go"><button type="button" class="btn" id="cx">취소</button><button type="button" class="btn primary" id="mk">📮 만들고 안내 문구 복사</button></div></div>';
@@ -341,7 +341,7 @@
   window.TT_POCKET_TAKE = function(files){ var f = files && files[0]; if(!f) return false; window.__inboxFile = f; setMode("me"); if(list){ var x = list.filter(function(y){ return y.forMe && !y.closed && y.kind === "file" && !y.mine; })[0]; if(x) pick = x.id; } route(); return true; };
   setMode(mode);
   if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url)){
-    m.innerHTML = '<div class="empty"><div class="big">📅</div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>낸 파일은 학교 업무판 계정의 구글 드라이브 비공개 폴더에 저장됩니다.<br><span class="muted">설정 → 시작 세팅 → 업무판 연결</span></div><a class="btn" href="../train/">📜 의무연수 취합 열기</a></div>';
+    m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=calendar></i></div><div><b>학교 업무판을 먼저 연결해 주세요.</b><br>낸 파일은 학교 업무판 계정의 구글 드라이브 비공개 폴더에 저장됩니다.<br><span class="muted">설정 → 시작 세팅 → 업무판 연결</span></div><a class="btn" href="../train/"><i class=tti data-ic=doc></i>의무연수 취합 열기</a></div>';
     $("mode").hidden = true; $("newBtn").hidden = true;
   } else route();
 })();

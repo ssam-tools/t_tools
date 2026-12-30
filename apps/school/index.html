@@ -126,7 +126,7 @@
 </head>
 <body>
 <header>
-  <div class="hl"><a class="back" href="../../">← 쌤 노트</a><h1>🏫 학교 업무판</h1></div>
+  <div class="hl"><a class="back" href="../../">← 쌤 노트</a><h1><i class=tti data-ic=school></i>학교 업무판</h1></div>
   <nav class="tabs2" id="tabs" aria-label="학교 업무판 칸"></nav>
 </header>
 <main class="pane" id="pane" aria-live="polite"></main>
@@ -278,8 +278,8 @@
     var KEYS = {acc: ["site", "user", "owner", "memo"], ppl: ["name", "dept"], info: ["t", "memo"]};
     if(q && !sm){ var best = SFK.map(function(s){ return [s[0], d[s[0]].filter(function(x){ return hit(x, KEYS[s[0]]); }).length]; }).sort(function(a, b){ return b[1] - a[1]; })[0]; if(best[1] && !d[SFsub].some(function(x){ return hit(x, KEYS[SFsub]); })) SFsub = best[0]; sub = SFsub; }
     $("sfh").innerHTML = (sm ? '<span class="sfn">교직원 휴대폰 ' + d.ppl.length + "명</span>" : SFK.map(function(s){ return '<button type="button" data-sfs="' + s[0] + '"' + (s[0] === SFsub ? ' class="on"' : "") + ">" + s[1] + " " + d[s[0]].length + "</button>"; }).join(""))
-      + '<span class="sp"></span>' + (window.TT_ADMIN && TT_ADMIN.state() ? '<a class="btn btn-sm" href="../admin/#safe">✏️ 고치기</a>' : "")
-      + '<button type="button" data-sfa="set" title="이 기기 설정">⚙</button><button type="button" data-sfa="lock">🔒 잠그기</button>';
+      + '<span class="sp"></span>' + (window.TT_ADMIN && TT_ADMIN.state() ? '<a class="btn btn-sm" href="../admin/#safe"><i class=tti data-ic=pencil></i>고치기</a>' : "")
+      + '<button type="button" data-sfa="set" title="이 기기 설정"><i class=tti data-ic=settings></i></button><button type="button" data-sfa="lock"><i class=tti data-ic=lock></i>잠그기</button>';
     var L = d[sub].slice().sort(function(a, b){ return (hit(b, KEYS[sub]) ? 1 : 0) - (hit(a, KEYS[sub]) ? 1 : 0); });
     var row = function(lbl, v, k, secret){ return '<div class="r"><i>' + lbl + "</i><code" + (secret ? ' data-sec="' + k + '"' : "") + ">" + esc(secret ? mask(v) : v || "—") + "</code>" + (v && secret ? '<button type="button" data-hold="' + k + '" title="누르고 있는 동안 보기">👁</button>' : "") + (v ? '<button type="button" data-cp="' + k + '">복사</button>' : "") + "</div>"; };
     $("sfl").className = "sfl" + (sub === "ppl" ? " ppl" : "");
@@ -289,7 +289,7 @@
         + row("아이디", x.user, "user") + row("비밀번호", x.pw, "pw", true) + (x.memo || x.owner ? '<div class="m">' + esc([x.memo, x.owner ? "담당 " + x.owner : ""].filter(Boolean).join(" · ")) + "</div>" : "") + "</div>";
       if(sub === "ppl"){ var can = x.ok && x.phone;
         return '<div class="' + cls + ' sfp" data-id="' + id + '"><div class="t"><span>' + esc(x.name || "") + '</span><a style="color:var(--sub)">' + esc(x.dept || "") + "</a></div>"
-          + (can ? '<button type="button" class="dl" data-dial="tel" aria-label="' + esc(x.name) + ' 전화">' + dlIc("phone") + '전화</button><button type="button" class="dl" data-dial="sms" aria-label="' + esc(x.name) + ' 문자">' + dlIc("chat") + "문자</button>" + row("휴대폰", x.phone, "phone", true) : '<div class="m">📨 쿨메신저로 연락해 주세요</div>') + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>"; }
+          + (can ? '<button type="button" class="dl" data-dial="tel" aria-label="' + esc(x.name) + ' 전화">' + dlIc("phone") + '전화</button><button type="button" class="dl" data-dial="sms" aria-label="' + esc(x.name) + ' 문자">' + dlIc("chat") + "문자</button>" + row("휴대폰", x.phone, "phone", true) : '<div class="m"><i class=tti data-ic=mail></i>쿨메신저로 연락해 주세요</div>') + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>"; }
       return '<div class="' + cls + '" data-id="' + id + '"><div class="t"><span>' + esc(x.t || "") + "</span></div>" + row("값", x.v, "v", true) + (x.memo ? '<div class="m">' + esc(x.memo) + "</div>" : "") + "</div>";
     }).join("") || '<div class="msg">아직 없어요. 관리자가 🛡️ 관리 → ' + (sm ? "👥 교직원의 휴대폰 칸" : "🔐 금고") + "에서 넣어요.</div>";
     $("sfn").textContent = "🔒 누르고 있는 동안만 보여요 · 복사한 값은 30초 뒤 클립보드에서 지워져요 · 5분 쓰지 않으면 잠겨요 · 화면을 찍거나 다른 사람에게 보여 주지 마세요";
@@ -346,7 +346,7 @@
     var K = room() ? [["ext", "☎ 내선·대표"]] : [["all", "📇 전체"], ["class", "🧑‍🎓 우리 반"], ["head", "🤝 학년"], ["staff", "👥 교직원"], ["ext", "☎ 내선·대표"]];
     if(!K.some(function(k){ return k[0] === XS; })){ XS = "ext"; setProv(); }
     P.innerHTML = '<div class="ctb"><div class="cth" role="tablist" aria-label="연락처 갈래">' + K.map(function(k){ return '<button type="button" role="tab" data-xs="' + k[0] + '"' + (k[0] === XS ? ' class="on" aria-selected="true"' : "") + ">" + k[1] + "</button>"; }).join("")
-      + '<span class="sp"></span>' + (XS === "ext" && extOpen() && extPw().url ? '<button type="button" class="lk2" data-xlock>🔒 잠그기</button>' : "") + '</div><div class="ctx" id="ctx"></div></div>';
+      + '<span class="sp"></span>' + (XS === "ext" && extOpen() && extPw().url ? '<button type="button" class="lk2" data-xlock><i class=tti data-ic=lock></i>잠그기</button>' : "") + '</div><div class="ctx" id="ctx"></div></div>';
     var X = $("ctx");
     if(XS === "all"){ drawAll(X); return; }
     if(XS === "staff"){ drawSafe(X); return; }

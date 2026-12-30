@@ -320,23 +320,23 @@
     d.addEventListener("close", function(){ d.remove(); if(done) done(); });
     function draw(){
       var o = gEv(), link = hasLink();
-      d.innerHTML = '<div class="bx"><h2>📅 일정 연결</h2>'
+      d.innerHTML = '<div class="bx"><h2><i class=tti data-ic=calendar></i>일정 연결</h2>'
         + '<p>구글 캘린더 일정을 <b>쌤 노트 달력에서 읽기만</b> 해요(쌤 노트가 구글 일정을 고치거나 지우지 않아요). 가져온 일정은 <b>이 기기에만</b> 두고 백업·교실 화면·텔레그램·AI로 보내지 않아요. 제목에 우리 반 학생 이름이 있으면 [학생]으로 가려 저장해요.</p>'
         + '<p class="st">' + (o ? "✅ 지금 <b>" + o.items.length + "개</b> 일정 · 마지막 " + esc(when(o.at)) + (o.how === "relay" ? " (자동)" : " (파일)") : "아직 연결 안 함") + "</p>"
         + '<h3>① 구글 일정 파일(.ics) 불러오기 — 가장 간단해요</h3>'
         + '<p>구글 캘린더 → ⚙️ 설정 → <b>가져오기/내보내기 → 내보내기</b>로 받은 압축 파일을 풀고, 안의 <b>.ics</b> 파일을 고르세요. (바뀐 일정은 다시 불러오면 새로 바뀌어요)</p>'
         + '<input type="file" data-f accept=".ics,text/calendar">'
         + '<details' + (link ? " open" : "") + '><summary>② 저절로 새로 받기 (선생님 본인 구글 앱스 스크립트)</summary><div class="bx" style="margin-top:6px">'
-        + (link ? '<p>🔒 중계 주소가 이 기기에 잠겨 있어요. ' + (unlocked() ? "지금 열려 있어요 — 이 브라우저를 닫을 때까지(최대 8시간) 홈을 열 때마다 저절로 새로 받아요." : "비밀번호를 한 번 넣으면 이 브라우저를 닫을 때까지 저절로 새로 받아요.") + '</p><label>잠금 비밀번호<input type="password" data-pw autocomplete="current-password"></label><div class="acts"><button type="button" class="btn primary" data-go>↻ 지금 새로 받기</button><button type="button" class="btn" data-off>연결 끊기·일정 지우기</button></div>'
+        + (link ? '<p><i class=tti data-ic=lock></i>중계 주소가 이 기기에 잠겨 있어요. ' + (unlocked() ? "지금 열려 있어요 — 이 브라우저를 닫을 때까지(최대 8시간) 홈을 열 때마다 저절로 새로 받아요." : "비밀번호를 한 번 넣으면 이 브라우저를 닫을 때까지 저절로 새로 받아요.") + '</p><label>잠금 비밀번호<input type="password" data-pw autocomplete="current-password"></label><div class="acts"><button type="button" class="btn primary" data-go>↻ 지금 새로 받기</button><button type="button" class="btn" data-off>연결 끊기·일정 지우기</button></div>'
           : '<p>구글의 비공개 주소는 브라우저가 직접 읽을 수 없어서, <b>내 구글 계정의 작은 중계</b>를 한 번 만들어요. 제목·날짜만 보내요.</p>'
             + '<ol style="margin:0 0 0 18px;font-size:13px;line-height:1.6"><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">script.google.com ↗</a> 에서 새 프로젝트를 만들고 아래 글을 붙여 넣어요. <b>\'여기에-나만의-비밀문구\'</b>는 나만 아는 문구로 바꿔요.</li><li>배포 → 새 배포 → 유형 <b>웹 앱</b> → 실행: <b>나</b> / 액세스: <b>모든 사용자</b> → 배포(권한 허용)</li><li>나온 <b>웹 앱 URL</b>과 비밀문구를 아래에 넣어요.</li></ol>'
             + '<textarea readonly data-code></textarea><button type="button" class="btn" data-cp>스크립트 글 복사</button>'
             + '<label>웹 앱 URL (…/exec)<input type="text" data-u autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label><label>비밀문구<input type="password" data-k autocomplete="off"></label>'
             + '<div class="two"><label>잠금 비밀번호 (' + MINPW + '자 이상)<input type="password" data-p1 autocomplete="new-password"></label><label>한 번 더<input type="password" data-p2 autocomplete="new-password"></label></div>'
-            + '<p>🔒 주소와 비밀문구는 비밀번호로 잠가 이 기기에만 둬요. 학교 구글 계정은 관리자가 막았을 수 있어 <b>개인 계정</b>을 권해요.</p><div class="acts"><button type="button" class="btn primary" data-con>연결 시험 · 일정 받기</button></div>')
+            + '<p><i class=tti data-ic=lock></i>주소와 비밀문구는 비밀번호로 잠가 이 기기에만 둬요. 학교 구글 계정은 관리자가 막았을 수 있어 <b>개인 계정</b>을 권해요.</p><div class="acts"><button type="button" class="btn primary" data-con>연결 시험 · 일정 받기</button></div>')
         + '</div></details>'
-        + '<h3>③ 학교 일정을 내 구글 캘린더에 넣기</h3><p>학사일정을 .ics 파일로 내려받아 구글 캘린더 → 설정 → <b>가져오기</b>에서 올려요. 일정 한 줄마다는 달력의 <b>📅+</b> 단추로 바로 넣어요.</p>'
-        + '<div class="acts"><button type="button" class="btn" data-sch>🏫 학교 일정 .ics 내려받기</button><button type="button" class="btn" data-x>닫기</button></div>'
+        + '<h3>③ 학교 일정을 내 구글 캘린더에 넣기</h3><p>학사일정을 .ics 파일로 내려받아 구글 캘린더 → 설정 → <b>가져오기</b>에서 올려요. 일정 한 줄마다는 달력의 <b><i class=tti data-ic=calendar></i>+</b> 단추로 바로 넣어요.</p>'
+        + '<div class="acts"><button type="button" class="btn" data-sch><i class=tti data-ic=school></i>학교 일정 .ics 내려받기</button><button type="button" class="btn" data-x>닫기</button></div>'
         + '<div class="msg" role="status"></div></div>';
       var $ = function(q){ return d.querySelector(q); }, msg = $(".msg");
       function say(t, ok){ msg.className = "msg" + (ok ? " ok" : ""); msg.textContent = t; }

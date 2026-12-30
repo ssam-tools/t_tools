@@ -156,7 +156,7 @@
   }
   function fill(){
     var s = sch(), o = opt(), has = s.neisA && s.neisS;
-    var h = '<div class="row2" style="justify-content:space-between"><h2>🍚 급식' + (o.sname ? ' <small class="muted">' + esc(o.sname) + "</small>" : "") + '</h2><button type="button" class="btn" data-m="x">닫기</button></div>';
+    var h = '<div class="row2" style="justify-content:space-between"><h2><i class=tti data-ic=meal></i>급식' + (o.sname ? ' <small class="muted">' + esc(o.sname) + "</small>" : "") + '</h2><button type="button" class="btn" data-m="x">닫기</button></div>';
     if(has){
       h += '<div class="row2"><button type="button" class="btn" data-m="prev">◀ 지난주</button><b>' + (shownMon.getMonth() + 1) + "/" + shownMon.getDate() + ' 주</b><button type="button" class="btn" data-m="next">다음 주 ▶</button>'
         + '<label style="margin-left:auto"><input type="checkbox" id="mAll"' + (o.allergy ? " checked" : "") + "> 알레르기 번호 보기</label></div><div id=\"mBody\"></div>";

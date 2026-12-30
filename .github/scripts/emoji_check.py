@@ -11,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BASE = os.path.join(ROOT, ".github", "emoji_baseline.json")
 EMO = re.compile("[\U0001F300-\U0001FAFF\u2600-\u2604\u2607-\u26FF\u2705\u274C\u274E\u2728\u2753-\u2757\u2795-\u2797\u2B50\u2B1B\u2B1C\u231A\u231B\u23E9-\u23FF\u2764]")
 SKIP_DIR = ("history", "downloads", ".git", ".github", "node_modules", "assets", "board",
-            "apps/gym", "apps/kread", "apps/mstudy", "apps/hmath", "apps/play", "apps/room", "apps/guide",
+            "apps/gym", "apps/kread", "apps/mstudy", "apps/hmath", "apps/play", "apps/guide",
             "apps/mguide/data.js", "apps/escape", "apps/voice", "g", "h1", "p", "sing", "ssambi", "brief")
 def skipped(rel):
     return any(rel == s or rel.startswith(s + "/") for s in SKIP_DIR)

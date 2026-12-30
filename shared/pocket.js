@@ -129,7 +129,7 @@
   function memoBtn(){
     var M = window.TT_MEMO; if(!M || M.room) return "";
     var n = M.list().length;
-    return '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + n + '개 — 누르면 메모장 · 검색창에 - 하고 적으면 바로 메모">📝 <span>메모' + (n ? " <b>" + n + "</b>" : "") + "</span></button>";
+    return '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + n + '개 — 누르면 메모장 · 검색창에 - 하고 적으면 바로 메모"><i class=tti data-ic=pencil></i><span>메모' + (n ? " <b>" + n + "</b>" : "") + "</span></button>";
   }
   function fat(){ var n = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0; return n >= 30 ? 1.3 : n >= 15 ? 1.2 : n >= 6 ? 1.12 : n >= 1 ? 1.05 : 1; }   // 메모가 쌓일수록 주머니가 불룩
   window.addEventListener("tt-memo-change", function(){ redraw(); });
@@ -138,7 +138,7 @@
      숨기는 순서: 4~6번째 항목 → 3번째 → 머리글 → 2번째 → 파일 놓는 띠 (첫 항목은 늘 보임) */
   function html(tips, opt){
     if(CRM) return "";
-    if(dragOn) return '<div class="sbNote sbPk drop" data-pkdrop aria-label="쌤비 주머니 — 파일 놓는 곳"><b>📥 여기 놓으세요</b><small>쌤비가 알아보고 맞는 도구에 넣어요</small></div>';
+    if(dragOn) return '<div class="sbNote sbPk drop" data-pkdrop aria-label="쌤비 주머니 — 파일 놓는 곳"><b><i class=tti data-ic=inbox></i>여기 놓으세요</b><small>쌤비가 알아보고 맞는 도구에 넣어요</small></div>';
     if(pend) return pendHTML();
     if(document.documentElement.hasAttribute("data-stage")){   // v2.138 시간표 무대: 주머니는 파일 던지기 + 메모 개수 통로만 (나머지는 가운데 브리핑이 맡음) · v2.151 PC 넓은 화면은 홈·수업·우리 반·학생·학교·자료실·설정 모두 같게
       last = []; var A = window.TT_SBART, nm0 = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0;
@@ -155,7 +155,7 @@
         var tip = esc(x.t + (x.s ? " · " + x.s : ""));
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
       }).join("")
-      + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요">📥 <span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
+      + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><i class=tti data-ic=inbox></i><span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
       + '<div class="sbCtfSlot" data-ctslot data-pri="8"></div>'
       + "</div>";
   }

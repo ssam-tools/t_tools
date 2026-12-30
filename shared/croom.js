@@ -312,8 +312,8 @@
       wz.innerHTML = '<div class="bx"><div class="st">연결 도우미</div><h1>🔌 칠판 연결이 안 될 때</h1>'
         + '<p>' + (offline ? "지금은 오늘 받아 둔 자료로 보여 주고 있어요. 아래 순서대로 해 보세요." : lastSync ? "마지막으로 받은 때: " + hmT(lastSync) + " · 칠판이 늦게 바뀌면 아래를 눌러 보세요." : "아래를 눌러 연결을 확인해 보세요.") + "</p>"
         + '<ul class="ck">' + row(R.net || "wt", "인터넷", R.netT || "확인하는 중…") + row(R.srv || "wt", "학교 업무판", R.srvT || "확인하는 중…") + row(R.key || "wt", "우리 반 연결", R.keyT || "확인하는 중…") + "</ul>"
-        + '<div class="acts"><button class="b p" data-h="retry">🔁 지금 다시 시도</button><button class="b s" data-h="reload">🔄 화면 새로 고침</button><button class="b s" data-h="fresh">🧹 새 버전 받고 새로 고침</button></div>'
-        + '<div class="acts"><button class="b s" data-h="reset">🔗 처음부터 다시 연결</button><button class="b s" data-h="close">닫기</button></div>'
+        + '<div class="acts"><button class="b p" data-h="retry"><i class=tti data-ic=refresh></i>지금 다시 시도</button><button class="b s" data-h="reload"><i class=tti data-ic=refresh></i>화면 새로 고침</button><button class="b s" data-h="fresh">🧹 새 버전 받고 새로 고침</button></div>'
+        + '<div class="acts"><button class="b s" data-h="reset"><i class=tti data-ic=link></i>처음부터 다시 연결</button><button class="b s" data-h="close">닫기</button></div>'
         + '<p class="tip">위에서부터 하나씩 해 보세요. 처음부터 다시 연결은 담임 선생님 휴대폰 승인이 필요해요.</p></div>';
       wz.querySelectorAll("[data-h]").forEach(function(b){ b.onclick = function(){
         var h = b.dataset.h;
@@ -365,7 +365,7 @@
   function resetAsk(){
     if(!root || opt.preview || document.querySelector(".crm-wz")) return;
     var wz = document.createElement("div"); wz.className = "crm-wz"; host().appendChild(wz);
-    wz.innerHTML = '<div class="bx"><h1>🔄 이 칠판 연결을 처음부터 다시 할까요?</h1><p>이 기기의 반 연결만 지우고 6자리 숫자 화면으로 돌아가요.<br>담임 선생님 휴대폰에서 다시 승인하면 이어져요. (담임 선생님만 누르세요)</p><div class="acts"><button class="b p" data-a="ok">처음부터 다시 연결</button><button class="b s" data-a="no">취소</button></div></div>';
+    wz.innerHTML = '<div class="bx"><h1><i class=tti data-ic=refresh></i>이 칠판 연결을 처음부터 다시 할까요?</h1><p>이 기기의 반 연결만 지우고 6자리 숫자 화면으로 돌아가요.<br>담임 선생님 휴대폰에서 다시 승인하면 이어져요. (담임 선생님만 누르세요)</p><div class="acts"><button class="b p" data-a="ok">처음부터 다시 연결</button><button class="b s" data-a="no">취소</button></div></div>';
     wz.querySelector("[data-a=no]").onclick = function(){ wz.remove(); };
     wz.querySelector("[data-a=ok]").onclick = function(){ wz.remove(); unlinked("reset"); };
   }
@@ -392,7 +392,7 @@
     var S = snap(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(), c = cred() || {};
     var lab = (S && S.label) || c.label || "우리 반", N = nowInfo(S), ph = phase(N, m), B = postsNow(S, ph);
     var top = '<div class="k-top"><span class="k-cl">' + esc(lab) + '</span><span>' + (S && S.school ? esc(S.school) + " · " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일 · <b class="k-tm">' + hm(m) + '</b></span>'
-      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in">🔒 선생님 들어가기</button></div>';
+      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in"><i class=tti data-ic=lock></i>선생님 들어가기</button></div>';
     root.innerHTML = '<div class="k-stg">' + top + '<div class="k-bd"><div class="k-col">' + board(B, S, N) + "</div>"
       + '<div class="k-col">' + bubble(S, N, m) + absCard(S, N) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
     fit(); fitNotes(); paintQR();
@@ -424,7 +424,7 @@
     var item = "", lb = "", big = "", lf = "", sm = "", pg = -1, soon = false;
     function sub(p){ return p && p.who ? "<small>" + esc(teacher(p.who, true)) + "</small>" : ""; }
     function who(p){ return p.who ? '<span class="k-w">' + esc(teacher(p.who, true)) + "</span>" : ""; }
-    function mvc(p){ var w = p && moveOf(S, p.subj); return w ? '<span class="k-chp k-mv">🚶 ' + esc(w) + ro(w) + " 이동</span>" : ""; }
+    function mvc(p){ var w = p && moveOf(S, p.subj); return w ? '<span class="k-chp k-mv"><i class=tti data-ic=walk></i>' + esc(w) + ro(w) + " 이동</span>" : ""; }
     function nxt(p, g){ return '<span class="k-g">' + (g || "다음") + "</span><b>" + p.n + "교시 " + esc(p.subj || "수업") + "</b>" + who(p) + mvc(p); }
     function list(L){ return L.map(function(x){ return x.n + " " + esc(x.subj); }).join(" · "); }
     if(!S){ lb = "우리 반 화면"; big = "선생님이 곧 채워 줄 거예요"; sm = '<span class="k-g">담임 선생님 쌤 노트에서 [교실 칠판]을 열면 시간표·알림장이 와요</span>'; }
@@ -462,7 +462,7 @@
       h += li(n.pin ? "k-pin" : "", n.pin ? "📌" : '<span style="color:var(--t-accent,#2F6FB5)">✔</span>', esc(n.t), ch);
     });
     if(S && S.duty && S.duty.w === monday(new Date()) && S.duty.nos && S.duty.nos.length) h += li("k-dt", "🙋", "이번 주 주번: " + S.duty.nos.map(function(n){ return +n + "번"; }).join(", "));   // v2.84 번호만
-    return '<div class="k-cd k-nt"><h3>📋 오늘 알림</h3>' + (h ? "<ul>" + h + "</ul>" : '<div class="k-none">오늘 알림이 아직 없어요</div>') + "</div>";
+    return '<div class="k-cd k-nt"><h3><i class=tti data-ic=list></i>오늘 알림</h3>' + (h ? "<ul>" + h + "</ul>" : '<div class="k-none">오늘 알림이 아직 없어요</div>') + "</div>";
   }
   /* v2.182 학급 정보: 지금 교시 번호 (조회 0 · 1~7교시 · 종례 8). 쉬는 시간은 다음 교시 기준 */
   function periodNow(N){ return N.cur ? N.cur.n : N.before ? 0 : N.after ? 8 : N.brk && N.next ? N.next.n : -1; }
@@ -474,7 +474,7 @@
     var L = absNow(S, N); if(L === null || N.off) return "";
     var lab = N.cur ? N.cur.n + "교시" : N.before ? "조회" : N.after ? "종례" : N.lunch ? "점심시간" : "쉬는 시간";
     var tot = +(S.abs && S.abs.n) || (S.seat && S.seat.s ? S.seat.s.filter(Boolean).length : 0);
-    return '<div class="k-cd k-ab"><h3>👥 지금 자리에 없는 번호 <b class="k-abc">' + L.length + '명</b><span class="k-sp"></span><span class="k-hm">' + (tot ? "현원 " + (tot - L.length) + " / " + tot + "명 · " : "") + lab + '</span></h3>'
+    return '<div class="k-cd k-ab"><h3><i class=tti data-ic=group></i>지금 자리에 없는 번호 <b class="k-abc">' + L.length + '명</b><span class="k-sp"></span><span class="k-hm">' + (tot ? "현원 " + (tot - L.length) + " / " + tot + "명 · " : "") + lab + '</span></h3>'
       + (L.length ? '<div class="k-abn">' + L.map(function(n){ return "<b>" + n + "</b>"; }).join("") + "</div>" : '<div class="k-abs">지금은 모두 자리에 있어요</div>')
       + "</div>";
   }
@@ -491,7 +491,7 @@
     var L = G.slice(0, 6);
     if(!L.length) return "";
     function dw(s){ var p = s.split("-"); return DOW[new Date(+p[0], p[1] - 1, +p[2]).getDay()]; }
-    return '<div class="k-cd k-ev"><h3>📅 이번 주 행사</h3><ul>' + L.map(function(e){
+    return '<div class="k-cd k-ev"><h3><i class=tti data-ic=calendar></i>이번 주 행사</h3><ul>' + L.map(function(e){
       var dd = dday(e.d), span = e.to !== e.d ? "~" + (e.to.slice(0, 7) === e.d.slice(0, 7) ? +e.to.slice(8) : md(e.to)) + "(" + dw(e.to) + ")" : "";
       return '<li class="k-' + e.k + (dd === 0 ? " k-today" : "") + '"><b>' + md(e.d) + "(" + dw(e.d) + ")" + span + "</b><span>" + esc(e.t) + "</span><em>" + (dd === 0 ? "오늘" : dd < 0 ? "진행 중" : "D-" + dd) + "</em></li>";
     }).join("") + "</ul></div>";
@@ -499,25 +499,25 @@
   function t24(m){ return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
   function table(S, N){
     var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-v="day" aria-pressed="' + (view === "day") + '">오늘</button><button type="button" data-v="wk" aria-pressed="' + (view === "wk") + '">이번 주</button>' + (S && S.seat ? '<button type="button" data-v="seat" aria-pressed="' + (view === "seat") + '">자리</button>' : "") + '</span>';
-    if(view === "seat" && S && S.seat) return '<div class="k-cd k-tt"><h3>🪑 자리' + seg + "</h3>" + seatView(S, N) + "</div>";
-    if(!S) return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-empty">아직 시간표가 없어요</div></div>';
+    if(view === "seat" && S && S.seat) return '<div class="k-cd k-tt"><h3><i class=tti data-ic=seats></i>자리' + seg + "</h3>" + seatView(S, N) + "</div>";
+    if(!S) return '<div class="k-cd k-tt"><h3><i class=tti data-ic=clock></i>시간표' + seg + '</h3><div class="k-empty">아직 시간표가 없어요</div></div>';
     if(view === "wk"){                                                   // 이번 주: 칸마다 과목(크게) + 담당 선생님 이름 전체(작게, 과목 밑)
       var P = periods(S), d = new Date(), W = (S.wk || {})[monday(d)] || {}, w0 = d.getDay();
       var h = '<div class="k-wk"><div></div>' + [1, 2, 3, 4, 5].map(function(i){ return '<div class="k-h' + (i === w0 ? " k-td" : "") + '">' + DOW[i] + "</div>"; }).join("");
       P.forEach(function(p){ h += '<div class="k-pn">' + p.n + "</div>" + [1, 2, 3, 4, 5].map(function(i){ var x = W[i + "-" + p.n];
         return '<div class="k-x' + (i === w0 ? " k-td" : "") + (x && x.c ? " k-c" : "") + (x && moveOf(S, x.s) ? " k-mv" : "") + '">' + (x ? "<b>" + esc(x.s) + "</b>" + (x.t ? "<small>" + esc(x.t) + "</small>" : "") : "") + "</div>"; }).join(""); });
-      return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + "</h3>" + h + "</div></div>";
+      return '<div class="k-cd k-tt"><h3><i class=tti data-ic=clock></i>시간표' + seg + "</h3>" + h + "</div></div>";
     }
     var L = daySlots(S), m = new Date().getHours() * 60 + new Date().getMinutes(), rows = "", prevE = null;
-    if(!L.length) return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-empty">오늘은 수업이 없어요</div></div>';
+    if(!L.length) return '<div class="k-cd k-tt"><h3><i class=tti data-ic=clock></i>시간표' + seg + '</h3><div class="k-empty">오늘은 수업이 없어요</div></div>';
     L.forEach(function(p){
-      if(prevE != null && p.s - prevE >= 30) rows += '<div class="k-lu">🍚 점심시간 ' + t24(prevE) + " – " + t24(p.s) + "</div>";
+      if(prevE != null && p.s - prevE >= 30) rows += '<div class="k-lu"><i class=tti data-ic=meal></i>점심시간 ' + t24(prevE) + " – " + t24(p.s) + "</div>";
       prevE = p.e;
       var now = N.cur && N.cur.n === p.n;
       rows += '<div class="k-r' + (now ? " k-now" : m >= p.e ? " k-past" : "") + '"><span class="k-n">' + p.n + '</span><span class="k-s">' + (p.subj ? esc(p.subj) : "—") + "</span>" + (p.who ? '<span class="k-w">' + esc(teacher(p.who, true)) + "</span>" : "")
         + (p.chg ? '<span class="k-tg k-c">교체</span>' : moveOf(S, p.subj) && m < p.e ? '<span class="k-tg k-m">' + esc(moveOf(S, p.subj)) + "</span>" : "") + '<span class="k-tm">' + esc(p.t) + "</span></div>";
     });
-    return '<div class="k-cd k-tt"><h3>🕘 시간표' + seg + '</h3><div class="k-rows">' + rows + "</div></div>";
+    return '<div class="k-cd k-tt"><h3><i class=tti data-ic=clock></i>시간표' + seg + '</h3><div class="k-rows">' + rows + "</div></div>";
   }
   var mealBusy = false;
   function meal(S, ph){
@@ -525,7 +525,7 @@
     if(S && S.neis && (!M || M.d !== t) && !mealBusy && !offline) loadMeal(S.neis, t);
     var L = M && M.d === t ? M.L : null;
     var lgb = lgBlock();
-    return '<div class="k-cd k-ml' + (ph === "lunch" ? " k-hl" : "") + (lgb ? " k-hasl" : "") + '"><h3>🍚 오늘 급식</h3><div class="k-mm">' + (L ? (L.length ? L.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join("") : '<span class="k-empty">오늘은 급식이 없어요</span>') : '<span class="k-empty">' + (S && S.neis ? "불러오는 중…" : "급식 정보가 없어요") + "</span>") + '</div>' + lgb + '<div class="k-mf">나이스 급식 정보 · 매일 아침 저절로</div></div>';
+    return '<div class="k-cd k-ml' + (ph === "lunch" ? " k-hl" : "") + (lgb ? " k-hasl" : "") + '"><h3><i class=tti data-ic=meal></i>오늘 급식</h3><div class="k-mm">' + (L ? (L.length ? L.map(function(x){ return "<span>" + esc(x) + "</span>"; }).join("") : '<span class="k-empty">오늘은 급식이 없어요</span>') : '<span class="k-empty">' + (S && S.neis ? "불러오는 중…" : "급식 정보가 없어요") + "</span>") + '</div>' + lgb + '<div class="k-mf">나이스 급식 정보 · 매일 아침 저절로</div></div>';
   }
   /* ---------- v2.180 🍚 급식 순서·급식소 상황 (급식 지도) — 메뉴는 위, 순서는 아래 · 우리 반 앞쪽만 ---------- */
   var lgLoad = false, lgVer = (function(){ var R = J(LS(LK)); return R && +R.ver || 0; })();
@@ -547,7 +547,7 @@
     else if(w.ph === "out") t = "<em>내려갔어요</em> · 급식소로 출발!";
     else if(w.ph === "go") t = "<em>우리 반 차례예요!</em> 줄 서서 내려가요";
     else t = "우리 반은 <em>" + w.pos + "번째</em> · 앞에 <em>" + w.left + "반</em> 남았어요";
-    return '<div class="k-lg"><div class="k-lh">' + head + '</div><div class="k-ll">' + t + "</div>" + (w.ph === "in" || w.ph === "out" ? "" : lgChips(w, 5)) + (w.msg ? '<div class="k-lm">📣 ' + esc(w.msg) + "</div>" : "") + "</div>";
+    return '<div class="k-lg"><div class="k-lh">' + head + '</div><div class="k-ll">' + t + "</div>" + (w.ph === "in" || w.ph === "out" ? "" : lgChips(w, 5)) + (w.msg ? '<div class="k-lm"><i class=tti data-ic=megaphone></i>' + esc(w.msg) + "</div>" : "") + "</div>";
   }
   /* 큰 알림: 앞 2반 남음(노랑) → 우리 반 차례(주황) → 내려보냄(초록 45초). 선생님 긴급 전달·시험·끄기·QR이 있으면 양보 */
   function lgPaint(){
@@ -558,9 +558,9 @@
     if(lgEl.dataset.k !== key){
       lgEl.dataset.k = key; lgEl.className = "crm-lg" + (w.ph === "go" ? " go" : w.ph === "out" ? " out" : "");
       var front = w.near.filter(function(x){ return x.st !== "in"; }), who = w.g + "학년 " + w.c + "반";
-      lgEl.innerHTML = w.ph === "soon" ? '<div class="lt">🍚 급식 순서 · ' + who + " · " + w.pos + '번째</div><div class="lb">앞에 ' + w.left + '반 남았어요</div><div class="ls">줄 설 준비를 해요!</div><div class="lc">' + front.map(function(x){ return "<span class=\"" + (x.st === "me" ? "me" : "") + "\">" + (x.st === "me" ? "우리 " : "") + x.c + "반</span>"; }).join("") + '</div>'
-        : w.ph === "go" ? '<div class="lt">🍚 ' + who + '</div><div class="lb">우리 반 차례예요!</div><div class="ls">조용히 줄을 서요 · 선생님 신호를 기다려요</div>'
-        : '<div class="lt">🍚 ' + who + '</div><div class="lb">출발! 🚶</div><div class="ls">줄 맞춰 조용히 급식소로 가요</div>';
+      lgEl.innerHTML = w.ph === "soon" ? '<div class="lt"><i class=tti data-ic=meal></i>급식 순서 · ' + who + " · " + w.pos + '번째</div><div class="lb">앞에 ' + w.left + '반 남았어요</div><div class="ls">줄 설 준비를 해요!</div><div class="lc">' + front.map(function(x){ return "<span class=\"" + (x.st === "me" ? "me" : "") + "\">" + (x.st === "me" ? "우리 " : "") + x.c + "반</span>"; }).join("") + '</div>'
+        : w.ph === "go" ? '<div class="lt"><i class=tti data-ic=meal></i>' + who + '</div><div class="lb">우리 반 차례예요!</div><div class="ls">조용히 줄을 서요 · 선생님 신호를 기다려요</div>'
+        : '<div class="lt"><i class=tti data-ic=meal></i>' + who + '</div><div class="lb">출발! 🚶</div><div class="ls">줄 맞춰 조용히 급식소로 가요</div>';
       if(lgSeen !== key){ lgSeen = key; if(!(snap() && snap().mute) && !opt.preview) beep(w.ph === "soon"); }
     }
     if(lgEl.hidden) lgEl.hidden = false;
@@ -601,11 +601,11 @@
   /* v2.229 🔗 링크 게시물: 쪽 그림 없이 제목·QR·짧은 주소로 A4 한 장 (https 주소만) */
   function okLink(u){ return typeof u === "string" && u.length <= 500 && /^https:\/\/[^\s"'<>\\]+$/i.test(u); }
   function shortLink(u){ var x = String(u).replace(/^https:\/\//i, "").replace(/\/index\.html?(?=$|[?#])/i, "/").replace(/\/(?=$|[?#])/, ""); return x.length > 52 ? x.slice(0, 50) + "…" : x; }
-  function linkPage(p){ return '<div class="k-pg4 k-lk"><div class="k-ph"><b>' + esc(p.t) + '</b><span>휴대폰 카메라로 QR을 찍어 열어요</span></div><div class="k-lkq" data-qr="' + esc(p.url) + '"></div><div class="k-lku">' + esc(shortLink(p.url)) + '</div><div class="k-lkh">🔗 칠판에서는 아래 [열기]를 눌러요</div></div>'; }
+  function linkPage(p){ return '<div class="k-pg4 k-lk"><div class="k-ph"><b>' + esc(p.t) + '</b><span>휴대폰 카메라로 QR을 찍어 열어요</span></div><div class="k-lkq" data-qr="' + esc(p.url) + '"></div><div class="k-lku">' + esc(shortLink(p.url)) + '</div><div class="k-lkh"><i class=tti data-ic=link></i>칠판에서는 아래 [열기]를 눌러요</div></div>'; }
   /* v2.85 게시물이 하나도 없을 때: 교시 시각(학기초 세팅)으로 '일과 운영 시간표' A4 한 장을 저절로 — 게시판 칸은 늘 보임 */
   function autoPage(S, N){
     var P = S ? periods(S) : [], rows = "", prevE = null;
-    if(!P.length) return '<div class="k-a4" style="cursor:default"><div class="k-ld">📌 게시물이 아직 없어요<br><small style="font-weight:500">담임 선생님이 쌤 노트에서 PDF를 올리면<br>여기에 A4 한 장으로 크게 보여요</small></div></div>';
+    if(!P.length) return '<div class="k-a4" style="cursor:default"><div class="k-ld"><i class=tti data-ic=pin></i>게시물이 아직 없어요<br><small style="font-weight:500">담임 선생님이 쌤 노트에서 PDF를 올리면<br>여기에 A4 한 장으로 크게 보여요</small></div></div>';
     P.forEach(function(p){
       var e = p.s + LEN;
       if(prevE != null && p.s - prevE >= 30) rows += '<div class="k-pr k-lu"><b>점심시간</b><span>' + t24(prevE) + " – " + t24(p.s) + "</span></div>";
@@ -632,33 +632,33 @@
   /* 게시판 [목록]의 학생 프로그램 줄 — QR 그림은 누르기 전에는 띄우지 않음(눈부심 방지) */
   function spItems(){
     var L = spList().filter(spUrl); if(!L.length) return "";
-    return '<li style="cursor:default;background:none;border:0;padding:6px 4px 0;font-size:15px;color:var(--t-sub,#5B6370)">🎒 학생 프로그램 · 누르면 QR이 크게 떠요</li>' + L.map(function(x){
+    return '<li style="cursor:default;background:none;border:0;padding:6px 4px 0;font-size:15px;color:var(--t-sub,#5B6370)"><i class=tti data-ic=suitcase></i>학생 프로그램 · 누르면 QR이 크게 떠요</li>' + L.map(function(x){
       return '<li data-spg="' + esc(x.id) + '"><b>' + esc(x.ic + " " + x.n) + '</b><small>휴대폰 QR</small><em>학생 프로그램</em></li>';
     }).join("");
   }
   function spBig(x, seg){
     var u = spUrl(x); curA4 = null; curP = null;
-    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><div class="k-a4" title="누르면 목록으로">' + linkPage({t: x.ic + " " + x.n, url: u}) + "</div>"
-      + '<div class="k-bf"><button type="button" class="k-lko" data-lk="' + esc(u) + '">🔗 열기</button><b>🎒 ' + esc(x.n) + '</b><span class="k-sp"></span><span>학생 프로그램 · 1분 뒤 목록으로</span></div></div>';
+    return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3><div class="k-a4" title="누르면 목록으로">' + linkPage({t: x.ic + " " + x.n, url: u}) + "</div>"
+      + '<div class="k-bf"><button type="button" class="k-lko" data-lk="' + esc(u) + '"><i class=tti data-ic=link></i>열기</button><b><i class=tti data-ic=suitcase></i>' + esc(x.n) + '</b><span class="k-sp"></span><span>학생 프로그램 · 1분 뒤 목록으로</span></div></div>';
   }
   function board(B, S, N){
     var sp = spNow();
     if(sp) return spBig(sp, '<span class="k-sp"></span><span class="k-hm">학생 프로그램</span>');
     var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-b="a4" aria-pressed="' + (bView === "a4") + '">A4 보기</button><button type="button" data-b="list" aria-pressed="' + (bView === "list") + '">목록</button></span>';
     if(!B.all.length){
-      if(bView === "list") return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><ul class="k-pl">' + spItems() + '</ul></div>';
-      return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3>' + autoPage(S, N) + '<div class="k-bf"><span>게시물이 없을 때 보여 주는 쪽</span><span class="k-sp"></span><span>학생 프로그램은 [목록]에서</span></div></div>';
+      if(bView === "list") return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3><ul class="k-pl">' + spItems() + '</ul></div>';
+      return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3>' + autoPage(S, N) + '<div class="k-bf"><span>게시물이 없을 때 보여 주는 쪽</span><span class="k-sp"></span><span>학생 프로그램은 [목록]에서</span></div></div>';
     }
     if(bView === "list"){
-      return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><ul class="k-pl">' + B.all.map(function(p){
+      return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3><ul class="k-pl">' + B.all.map(function(p){
         return '<li data-pid="' + esc(p.id) + '" data-src="' + p.src + '" class="' + (p.pin ? "k-pn" : "") + '">' + (p.pin ? "📌" : p.url ? "🔗" : "📄") + "<b>" + esc(p.t) + "</b><small>" + (p.n > 1 ? p.n + "쪽 · " : "") + (p.until ? "~" + md(p.until) : "") + "</small><em>" + (p.src === "sch" ? "학교 공통" : "우리 반") + "</em></li>";
       }).join("") + spItems() + "</ul></div>";
     }
     var P = B.pages, n = P.length, k = n ? ((bIdx % n) + n) % n : 0, cur = P[k], nxt = n > 1 ? P[(k + 1) % n] : null;
     curA4 = cur ? cur.p.src + "/" + cur.p.id + "/" + cur.pg : null; curP = cur ? cur.p : null;
-    var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '">🔗 열기</button>' : "") + "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
+    var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '"><i class=tti data-ic=link></i>열기</button>' : "") + "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
       + (B.pin ? "<span>고정</span>" : B.seq.length > 1 ? "<span>" + (B.seq.indexOf(cur.p) + 1) + "/" + B.seq.length + (nxt && nxt.p !== cur.p ? " · 다음: " + esc(nxt.p.t) : "") + " · 20초마다</span>" : "") : "";
-    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
+    return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3><div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
   }
   /* 쪽 그림: 메모리(그림 요소) → 이 기기 캐시 → 업무판 순서로. 그림 요소를 다시 붙여 깜빡임 없이 */
   var IMGEL = {}, wantQ = [], wanting = false, failAt = {}, inFlight = "";
@@ -736,12 +736,12 @@
   function dqCard(S, N, m){
     if(!S || N.off) return "";
     var P = dqPick(S); if(!P) return "";
-    if(P.wait) return '<div class="k-cd k-dq"><div class="k-dqb"><h3>🧩 오늘의 한 문제</h3><div class="k-empty">불러오는 중…</div></div></div>';
+    if(P.wait) return '<div class="k-cd k-dq"><div class="k-dqb"><h3><i class=tti data-ic=game></i>오늘의 한 문제</h3><div class="k-empty">불러오는 중…</div></div></div>';
     var rv = revealed(S, N, m), ans = null;
     if(rv){ if(P.own) ans = {a: +P.a, e: P.e}; else if(window.TT_CQA){ var z = TT_CQA[P.id]; if(z) ans = {a: z[0], e: z[1]}; } else if(!cqaWait){ cqaWait = true; needJs("shared/cqa.js", function(){ return !!window.TT_CQA; }, function(){ if(root) render(); }); } }
     var cnt = dqCnt.d === today() && dqCnt.n > 0 ? '<span class="k-cnt">우리 반 오늘 ' + dqCnt.n + "명 도전!</span>" : "";
     var url = P.own || !dqCode ? "" : new URL(BASE + "apps/gym/?dq=" + encodeURIComponent(P.id) + "&dc=" + dqCode, location.href).href;
-    return '<div class="k-cd k-dq"><div class="k-dqb"><h3>🧩 오늘의 한 문제</h3>'
+    return '<div class="k-cd k-dq"><div class="k-dqb"><h3><i class=tti data-ic=game></i>오늘의 한 문제</h3>'
       + '<div class="k-q">' + uline(P.q) + (P.ask ? ' <span class="k-ask">' + esc(P.ask) + "</span>" : "") + "</div>"
       + (P.c.length ? "<ol>" + P.c.map(function(c, i){ return '<li class="' + (ans && ans.a === i ? "k-ok" : "") + '"><b>' + "①②③④⑤⑥"[i] + "</b>" + esc(c) + "</li>"; }).join("") + "</ol>" : "")
       + (ans ? '<div class="k-ex">✔ ' + (ans.a >= 0 ? "정답 " + "①②③④⑤⑥"[ans.a] + (ans.e ? " · " : "") : "") + (ans.e ? esc(ans.e) : ans.a >= 0 ? "" : "함께 풀어 봐요") + "</div>" : '<div class="k-ft">' + (P.own ? "선생님 문제" : DQR[P.room]) + " · 종례 때 정답 공개" + cnt + "</div>") + "</div>"
@@ -789,8 +789,8 @@
     if(root.hidden){ mdEl.hidden = true; return; }                     // 선생님 수업 화면이 열려 있을 때는 덮지 않음
     if(!M){ mdEl.hidden = true; return; }
     mdEl.hidden = false; mdEl.className = "crm-md " + M.k;
-    var inB = '<button type="button" class="in" style="position:fixed;right:1.4vw;top:1.4vh;font:inherit;font-size:13px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:.35em 1em;cursor:pointer;opacity:.6">🔒 선생님</button>';
-    if(M.k === "off"){ mdEl.innerHTML = '<div>🌙 화면이 잠시 꺼져 있어요 · 선생님이 켜면 다시 보여요</div>' + inB; return; }
+    var inB = '<button type="button" class="in" style="position:fixed;right:1.4vw;top:1.4vh;font:inherit;font-size:13px;border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:.35em 1em;cursor:pointer;opacity:.6"><i class=tti data-ic=lock></i>선생님</button>';
+    if(M.k === "off"){ mdEl.innerHTML = '<div><i class=tti data-ic=moon></i>화면이 잠시 꺼져 있어요 · 선생님이 켜면 다시 보여요</div>' + inB; return; }
     var d = new Date(), left = Math.max(0, Math.ceil((M.until - Date.now()) / 60000)), all = Math.max(1, (M.until - M.at) / 60000);
     var lab = (cred() || {}).label || "", end = new Date(M.until);
     mdEl.innerHTML = '<div class="k-ex2">' + (lab ? '<div class="k-xh"><b>' + esc(lab) + "</b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일</div>" : "")
@@ -951,11 +951,11 @@
     function close(){ alive = false; clearTimeout(waitT); if(code) V().then(function(Vt){ Vt.pairStop({code: code}); }); wz.remove(); }
     function box(h){ wz.innerHTML = '<div class="bx">' + h + "</div>"; var x = wz.querySelector("[data-a=cancel]"); if(x) x.onclick = function(){ close(); if(o.cancel) o.cancel(); }; return wz.querySelector(".bx"); }
     function intro(){
-      var b = box('<div class="ow">' + owl({item: "homeroom", open: true}) + '</div><h1>🖥️ 이 기기를 우리 반 화면으로</h1>'
+      var b = box('<div class="ow">' + owl({item: "homeroom", open: true}) + '</div><h1><i class=tti data-ic=board></i>이 기기를 우리 반 화면으로</h1>'
         + (o.gone ? '<p style="color:#b3261e;font-weight:800">' + (o.admin ? "관리자" : "담임 선생님") + '이 이 기기의 연결을 해제했어요. 다시 연결하려면 아래를 눌러 주세요.</p>' : "")
         + '<p>교실 전자칠판에 우리 반 시간표·알림장·급식·행사가 늘 보이고,<br>담임 선생님이 휴대폰에서 적으면 바로 바뀌어요.</p>'
-        + '<p style="font-size:.85em">🌐 반 연결은 <b>지금 이 브라우저</b>에만 저장돼요. 엣지에서 연결했다면 늘 엣지로 열어 주세요(크롬·웨일은 따로).</p>'
-        + '<p style="font-size:.85em">🔒 이 기기는 교실 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
+        + '<p style="font-size:.85em"><i class=tti data-ic=globe></i>반 연결은 <b>지금 이 브라우저</b>에만 저장돼요. 엣지에서 연결했다면 늘 엣지로 열어 주세요(크롬·웨일은 따로).</p>'
+        + '<p style="font-size:.85em"><i class=tti data-ic=lock></i>이 기기는 교실 칠판에 보낸 것만 읽는 ‘반 열쇠’만 가져요. 선생님 기록·학생 정보는 이 기기로 오지 않아요.</p>'
         + '<div class="acts"><button class="b p" data-a="go">시작하기</button>' + (o.cancel ? '<button class="b s" data-a="cancel">나중에</button>' : "") + "</div>");
       b.querySelector("[data-a=go]").onclick = pick;
       needArt(function(){ var w = wz.querySelector(".ow"); if(w && !w.innerHTML) w.innerHTML = owl({item: "homeroom", open: true}); });
@@ -973,7 +973,7 @@
       var lab = g + "학년 " + c + "반";
       var b = box('<div class="st">2 / 3 · 담임 선생님 승인</div><h1>' + lab + ' 담임 선생님, 휴대폰으로 찍어 주세요</h1>'
         + '<div class="pair"><div class="qr">QR 만드는 중…</div><div><p>또는 쌤 노트 <b>교실 칠판</b>에서 숫자 입력</p><div class="code">······</div><p style="font-size:.8em">학생이 마음대로 다른 반으로 바꿀 수 없게, 담임 선생님이 승인해야 연결돼요.</p></div></div>'
-        + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button><button class="b s" data-a="new">🔢 새 숫자 받기</button><button class="b s" data-a="reload">🔄 새로 고침</button></div>'
+        + '<div class="err"></div><div class="acts"><button class="b s" data-a="back">← 반 다시 고르기</button><button class="b s" data-a="new"><i class=tti data-ic=numbers></i>새 숫자 받기</button><button class="b s" data-a="reload"><i class=tti data-ic=refresh></i>새로 고침</button></div>'
         + '<p class="tip">숫자를 넣어도 안 되면 [새 숫자 받기]를, 숫자가 안 나오면 [새로 고침]을 눌러 보세요.</p>');
       function stopOld(){ clearTimeout(waitT); if(code){ var old = code; V().then(function(Vt){ Vt.pairStop({code: old}); }).catch(function(){}); } code = ""; }
       b.querySelector("[data-a=back]").onclick = function(){ stopOld(); pick(); };
@@ -1018,8 +1018,8 @@
     function auto(tab){
       tab = tab || (/Android/i.test(navigator.userAgent) ? "and" : "win");
       var url = new URL(BASE, location.href).href;
-      var b = box((o.step === "auto" ? '<div class="st">교실 기기 · 켜면 바로 실행</div><h1>⚡ 이 기기를 켜면 우리 반 화면이 바로 뜨게</h1>' : '<div class="st">3 / 3 · 켜면 바로 실행</div><h1>✅ 연결됐어요! 켜면 바로 뜨게 할까요?</h1>')
-        + '<div class="tabs"><button class="b s' + (tab === "win" ? " p" : "") + '" data-t="win">🪟 Windows 전자칠판</button><button class="b s' + (tab === "and" ? " p" : "") + '" data-t="and">🤖 안드로이드 전자칠판</button></div>'
+      var b = box((o.step === "auto" ? '<div class="st">교실 기기 · 켜면 바로 실행</div><h1><i class=tti data-ic=bolt></i>이 기기를 켜면 우리 반 화면이 바로 뜨게</h1>' : '<div class="st">3 / 3 · 켜면 바로 실행</div><h1><i class=tti data-ic=check></i>연결됐어요! 켜면 바로 뜨게 할까요?</h1>')
+        + '<div class="tabs"><button class="b s' + (tab === "win" ? " p" : "") + '" data-t="win">🪟 Windows 전자칠판</button><button class="b s' + (tab === "and" ? " p" : "") + '" data-t="and"><i class=tti data-ic=robot></i>안드로이드 전자칠판</button></div>'
         + (tab === "win" ? '<ol><li>아래 <b>[⬇ 자동 실행 설치 파일]</b>을 누르세요.</li><li>내려받은 파일을 <b>더블클릭</b>하면 끝! 폴더를 찾아 옮길 필요가 없어요.<br><small>파란 ‘Windows의 PC 보호’ 창이 뜨면 <b>추가 정보 → 실행</b>을 누르세요.</small></li><li>다음에 켜면 우리 반 화면이 <b>최대화된 창</b>으로 바로 열려요. 같은 파일을 다시 실행하면 <b>U</b>(새 설정으로 바꾸기) · <b>R</b>(해제)을 고를 수 있어요.</li></ol>'
           + '<p style="font-size:.85em">파일을 받을 수 없는 기기라면: 엣지 ⋯ → <b>앱 → 이 사이트를 앱으로 설치</b> → 주소창에 <b>edge://apps</b> → 쌤 노트 ⋯ → <b>장치 로그인 시 자동 시작</b> 켜기</p>'
           : '<ol><li>브라우저(크롬) 메뉴 ⋮ → <b>홈 화면에 추가</b>(앱 설치)를 누르세요.</li><li>전자칠판 <b>설정 → 부팅 시 앱 실행</b>(제조사마다 이름이 달라요: 시작 앱·자동 실행)에서 <b>쌤 노트</b>를 고르세요.</li><li>설정 메뉴가 없으면 켤 때 홈 화면의 쌤 노트 아이콘을 한 번 눌러 주세요.</li></ol>')

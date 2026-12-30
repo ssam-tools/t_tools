@@ -56,7 +56,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1 id="ttl">📦 학생 제출물 확인</h1>
+    <h1 id="ttl"><i class=tti data-ic=box></i>학생 제출물 확인</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
@@ -74,7 +74,7 @@
 </main>
 <footer>
   <span>학생을 누르면 제출 ✔ → 해당 없음 → 미제출 순으로 바뀝니다</span>
-  <span class="priv">🔒 이 기기(와 내 보관함)에만 저장</span>
+  <span class="priv"><i class=tti data-ic=lock></i>이 기기(와 내 보관함)에만 저장</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script>
@@ -110,15 +110,15 @@
   function drawRight(){
     var R = $("right"), it = S.items.filter(function(x){ return x.id === cur; })[0];
     if(!cls){ TT.ui.needRoster(R); return; }
-    if(!it){ R.innerHTML = '<div class="empty"><div class="big">📦</div><div><b>제출물을 만들어 주세요.</b><br>동의서, 가정통신문 회신, 신청서처럼 학생별로 받는 것을 체크합니다.<br>마감일을 넣으면 첫 화면 달력에도 보입니다.</div></div>'; return; }
+    if(!it){ R.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=box></i></div><div><b>제출물을 만들어 주세요.</b><br>동의서, 가정통신문 회신, 신청서처럼 학생별로 받는 것을 체크합니다.<br>마감일을 넣으면 첫 화면 달력에도 보입니다.</div></div>'; return; }
     var mk = marks(it.id), miss = missing(it), yes = cls.students.filter(function(s){ return mk[s.no] === "y"; }).length;
     var list = cls.students.filter(function(s){ return view === "all" || !mk[s.no]; });
     R.innerHTML = '<div class="head"><h2>' + esc(it.title) + '</h2><span class="muted">' + (it.due ? "마감 " + md(it.due) + " · " : "") + "제출 " + yes + " · 미제출 <b class=\"miss\">" + miss.length + "</b></span><span class=\"sp\"></span>"
       + '<div class="seg"><button type="button" data-v="all" aria-pressed="' + (view === "all") + '">모두</button><button type="button" data-v="miss" aria-pressed="' + (view === "miss") + '">미제출만</button></div>'
-      + '<button type="button" class="btn" data-a="copy">미제출 번호 복사</button><button type="button" class="btn" data-a="allY">남은 학생 모두 제출</button><button type="button" class="btn" data-a="edit">✎</button><button type="button" class="btn" data-a="del">🗑</button></div>'
+      + '<button type="button" class="btn" data-a="copy">미제출 번호 복사</button><button type="button" class="btn" data-a="allY">남은 학생 모두 제출</button><button type="button" class="btn" data-a="edit">✎</button><button type="button" class="btn" data-a="del"><i class=tti data-ic=trash></i></button></div>'
       + '<div class="grid" style="--gc:' + (list.length <= 16 ? 4 : list.length <= 40 ? 5 : 6) + '">' + list.map(function(s){ var v = mk[s.no] || "n"; return '<button type="button" class="st ' + v + '" data-no="' + s.no + '"><i>' + s.no + "</i><b>" + (TT.classroom ? "" : esc(s.name || "")) + '</b><span class="mk">' + (v === "y" ? "✔ 냄" : v === "x" ? "해당 없음" : "") + "</span></button>"; }).join("") + "</div>"
-      + (TT.classroom ? '<div class="muted">🔒 교실 칠판이라 번호만 보여요 · 여기서 체크한 것은 로그아웃하면 사라져요 (기록은 선생님 기기에서)</div>' : "")
-      + (miss.length && !TT.classroom ? '<div class="muted">미제출 학생 안내 문자: ' + miss.slice(0, 12).map(function(s){ return '<a class="btn" style="padding:2px 8px;font-size:12px" href="../parent/?' + new URLSearchParams({k: "sub", no: String(s.no), d: it.due || ymd(), x: it.title, c: cls.id}).toString() + '">✉️ ' + s.no + "</a>"; }).join(" ") + (miss.length > 12 ? " …" : "") + "</div>" : "");
+      + (TT.classroom ? '<div class="muted"><i class=tti data-ic=lock></i>교실 칠판이라 번호만 보여요 · 여기서 체크한 것은 로그아웃하면 사라져요 (기록은 선생님 기기에서)</div>' : "")
+      + (miss.length && !TT.classroom ? '<div class="muted">미제출 학생 안내 문자: ' + miss.slice(0, 12).map(function(s){ return '<a class="btn" style="padding:2px 8px;font-size:12px" href="../parent/?' + new URLSearchParams({k: "sub", no: String(s.no), d: it.due || ymd(), x: it.title, c: cls.id}).toString() + '"><i class=tti data-ic=mail></i>' + s.no + "</a>"; }).join(" ") + (miss.length > 12 ? " …" : "") + "</div>" : "");
     R.querySelector(".seg").onclick = function(e){ var b = e.target.closest("button"); if(b){ view = b.dataset.v; drawRight(); } };
     R.querySelector(".grid").onclick = function(e){
       var b = e.target.closest(".st"); if(!b) return; var no = b.dataset.no, v = mk[no];
