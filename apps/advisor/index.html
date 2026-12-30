@@ -485,8 +485,8 @@ function recoHtml(st){
 
 /* =============== 렌더링 =============== */
 /* PLAN_다듬기 3단계: 탭 한 줄. 학급 표·자세한 분석·추천 표는 '우리 반 한눈에' 안의 보기 바꾸기 */
-const TABS=[['room','🏫 우리 반 한눈에'],['stu','🧑‍🎓 학생 한 명'],['cmp','⚖️ 학교 비교'],['input','📥 성적 넣기'],['schools','🏫 학교 정보'],['settings','⚙ 설정·백업']];
-const VIEWS=[['room','🗂 카드'],['class','📋 학급 표'],['analysis','📈 자세한 분석'],['reco','🎯 추천 표']];
+const TABS=[['room','<i class=tti data-ic=school></i>우리 반 한눈에'],['stu','<i class=tti data-ic=student></i>학생 한 명'],['cmp','<i class=tti data-ic=scale></i>학교 비교'],['input','<i class=tti data-ic=inbox></i>성적 넣기'],['schools','<i class=tti data-ic=school></i>학교 정보'],['settings','<i class=tti data-ic=settings></i>설정·백업']];
+const VIEWS=[['room','<i class=tti data-ic=lib></i>카드'],['class','<i class=tti data-ic=list></i>학급 표'],['analysis','<i class=tti data-ic=chart></i>자세한 분석'],['reco','<i class=tti data-ic=target></i>추천 표']];
 const isView=t=>VIEWS.some(x=>x[0]===t);
 const isSub=t=>['input','schools','settings','class','analysis','reco'].includes(t);
 function renderNav(){const cur=isView(S.tab)?'room':S.tab;$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${cur===k?'on':''}" data-tab="${k}">${l}</button>`).join('');$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab==='room'?(S.lastView||'room'):b.dataset.tab;save();render()});
@@ -1015,9 +1015,9 @@ function viewStu(){
   const i=L.indexOf(st),r=recommend2(st,ui2.w),an=r.an,cp=compass(st),W=Object.assign({},W_NEW,ui2.w||S.weights),ex=sortedExams();
   let h=`<div class="top2"><button class="btn sec sm" data-mv="-1" ${i?'':'disabled'}>◀</button><select id="pick2" class="hide-c">${L.map(s=>`<option value="${s.id}" ${s.id===st.id?'selected':''}>${esc(dispName2(s))}</option>`).join('')}</select><b class="hide-c" style="font-size:18px">${esc(nameOf(st))}</b><button class="btn sec sm" data-mv="1" ${i<L.length-1?'':'disabled'}>▶</button>
     <span class="pillx" style="background:${TRACK_COLOR[r.track.track]}22;color:${TRACK_COLOR[r.track.track]}">${esc(r.track.track)}</span><span class="muted">${esc(r.track.reason)}</span><span class="sp"></span>
-    <button class="btn ${ui2.cmode?'':'sec'} sm" id="cmode">${ui2.cmode?'상담 모드 끄기':'🗣 상담 모드'}</button><button class="btn sec sm hide-c" data-go="report" data-one="1"><i class=tti data-ic=print></i>이 학생 인쇄</button></div>`;
+    <button class="btn ${ui2.cmode?'':'sec'} sm" id="cmode">${ui2.cmode?'상담 모드 끄기':'<i class=tti data-ic=chat></i>상담 모드'}</button><button class="btn sec sm hide-c" data-go="report" data-one="1"><i class=tti data-ic=print></i>이 학생 인쇄</button></div>`;
   // 왼쪽: 성적
-  let L1=`<div class="card"><h2>📈 성적</h2>`;
+  let L1=`<div class="card"><h2><i class=tti data-ic=chart></i>성적</h2>`;
   if(!an.examAvgs.length)L1+=`<p class="muted">성적이 없어요. [📥 일람표 넣기]로 넣어 주세요.</p>`;
   else{
     const ser=[{name:'평균',color:'#111827',bold:true,vals:ex.map(e=>examAvg(st,e))}];an.strengths.slice(0,2).forEach((s,k)=>ser.push({name:s.name,color:COLORS[k],vals:s.ser}));
@@ -1085,7 +1085,7 @@ function bindStu(st,L){
 function viewCmp(){
   const sel=ui2.cmp,need=[...new Set([].concat(...Object.keys(NEEDS).map(t=>Object.keys(needsOf(t)||{}))))];
   const al=S.alumni||[];
-  let h=`<div class="top2"><b style="font-size:17px">⚖️ 마산 2학군 8개교</b><span class="muted">두 학교를 누르면 나란히 비교해요</span><span class="sp"></span><button class="btn sec sm" id="toSchools">학교 정보 고치기·선택과목 등록 →</button></div><div class="scards">`;
+  let h=`<div class="top2"><b style="font-size:17px"><i class=tti data-ic=scale></i>마산 2학군 8개교</b><span class="muted">두 학교를 누르면 나란히 비교해요</span><span class="sp"></span><button class="btn sec sm" id="toSchools">학교 정보 고치기·선택과목 등록 →</button></div><div class="scards">`;
   h+=S.schools.map(sc=>{const Y=Object.values(sc.electives||{}).filter(v=>v==='Y').length,K=Object.keys(sc.electives||{}).length,n=al.filter(a=>a.school===sc.id).length;
     return `<div class="scard ${sel.includes(sc.id)?'sel':''}" data-sc="${sc.id}"><h4>${esc(sc.name)}<span class="muted">${sc.type==='public'?'공립':'사립'}·${({boys:'남',girls:'여',co:'공학'})[sc.gender]}</span></h4>
       <div><span class="k">유형</span> ${esc(sc.kind||'일반고')} · <span class="k">학력</span> ${'●'.repeat(5-(sc.level||3))}${'○'.repeat((sc.level||3)-1)}</div>
