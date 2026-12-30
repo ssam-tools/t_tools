@@ -41,6 +41,7 @@ PC = {"home": "index.html", "timetable": "apps/timetable/", "book": "apps/book/"
       "tardy": "apps/tardy/", "report": "apps/tardy/?tab=report", "stucard": "apps/stucard/", "counsel": "apps/tardy/?tab=counsel",
       "voice": "apps/voice/", "record": "apps/record/", "school": "apps/school/", "lib": "apps/lib/", "settings": "index.html#settings",
       "lunch": "apps/lunch/", "vote": "apps/short/?tab=assign", "mgen": "apps/mgen/",
+      "concept": "apps/concept/", "roster": "apps/roster/", "council": "apps/council/", "bonus": "apps/bonus/", "advisor": "apps/advisor/", "inbox": "apps/inbox/", "ai": "apps/ai/",
       "a-admin": "apps/admin/", "a-setup": "apps/setup/?make"}
 ACT = {"mgen": "(function(){var t=document.querySelector('#types input,#types button,#types label');if(t)t.click();var s=document.getElementById('pgsel');s.value='6';s.dispatchEvent(new Event('change'));})()",
        "group": "document.getElementById('make').click(); setTimeout(function(){ document.getElementById('save').click(); }, 300)"}   # 그림 찍기 전에 누를 것
