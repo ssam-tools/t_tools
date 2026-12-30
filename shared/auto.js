@@ -19,7 +19,7 @@
 var TTAuto = (function(){
   "use strict";
   var TN = function(id, j, fb){ return typeof ttTool === "function" && ttTool(id) ? ttName(id, j) : fb; };   // 도구 이름은 shared/tools.js 한 곳에서 (개편 0단계)
-  var TL = function(id, fb, sh){ var t = typeof ttTool === "function" && ttTool(id); return t ? t.icon + " " + (sh ? t.short || t.name : t.name) : fb; };   // sh: 짧은 이름
+  var TL = function(id, fb, sh){ var t = typeof ttTool === "function" && ttTool(id); return t ? (sh ? t.short || t.name : t.name) : fb; };   // sh: 짧은 이름
   var KEY = "tt_auto_v1", DOW = "일월화수목금토";
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -131,7 +131,7 @@ var TTAuto = (function(){
       read: function(c, o){ return {ev: o.ev, end: spanEnd(c, o.ev)}; },
       make: function(d, o, c){
         var span = d.end > d.ev.d ? md(d.ev.d) + "~" + md(d.end) : md(d.ev.d);
-        return {title: "상담 주간 준비 · " + span, links: [{href: "apps/tardy/?tab=counsel", label: "🗣️ 상담 열기"}, {href: "apps/roster/", label: "📇 학생 카드"}],
+        return {title: "상담 주간 준비 · " + span, links: [{href: "apps/tardy/?tab=counsel", label: "상담 열기"}, {href: "apps/roster/", label: "학생 카드"}],
           text: "[" + (c.sch.name || "학교") + "] " + who(c) + " 학부모님께\n" + span + "은 " + d.ev.t + "입니다.\n상담을 원하시면 편하신 날짜와 시간(대면·전화)을 " + md(ymd(add(parse(d.ev.d), -2))) + "까지 답장으로 알려 주세요.\n" + sign(c) + " 드림"
             + "\n\n─ 준비할 것 ─\n□ 학생 카드(상담·지각·미제출 기록) 살펴보기\n□ 상담 일정표 만들기\n□ 위 안내 문자 보내기"};
       },
@@ -142,7 +142,7 @@ var TTAuto = (function(){
       when: function(c, days){ return firstOf(c, null, days, "exam").map(function(e){ return {key: e.d + "|" + e.t, due: e.d, n: "D-" + diff(e.d, c.td), ev: e}; }); },
       read: function(c, o){ var P = TT.store.get("tt_mpace_v1", null); return {ev: o.ev, short: P && P.short > 0 ? P.short : 0}; },
       make: function(d){
-        return {title: d.ev.t + " 준비 · " + md(d.ev.d), links: [{href: "apps/mblue/", label: TL("mblue", "🎯 분류표", 1)}, {href: "apps/journal/?tab=progress", label: TL("mpace", "⏳ 진도·시수", 1)}],
+        return {title: d.ev.t + " 준비 · " + md(d.ev.d), links: [{href: "apps/mblue/", label: TL("mblue", "분류표", 1)}, {href: "apps/journal/?tab=progress", label: TL("mpace", "진도·시수", 1)}],
           text: d.ev.t + " (" + md(d.ev.d) + ")까지 " + diff(d.ev.d, ymd(new Date())) + "일\n\n□ 이원목적분류표 만들기 (성취기준·난이도·배점)\n□ 시험 범위까지 반별 진도 점검" + (d.short ? " — 진도 부족 " + d.short + "반" : "") + "\n□ 출제·검토 일정 확인\n□ 수행평가 점수 정리"};
       },
       end: ["done", "copy"] },
@@ -152,7 +152,7 @@ var TTAuto = (function(){
       when: function(c, days){ return firstOf(c, /방학/, days, "off").map(function(e){ return {key: e.d, due: e.d, n: "D-" + diff(e.d, c.td), ev: e}; }); },
       read: function(c, o){ var N = TT.store.get("tt_notes_v1", null), n = N && Array.isArray(N.recs) ? N.recs.length : 0; return {ev: o.ev, recs: n}; },
       make: function(d){
-        return {title: "학기말 생기부 마감 점검 · " + d.ev.t + " " + md(d.ev.d), links: [{href: "apps/record/?neis=1", label: "🔍 나이스 기재 점검"}, {href: "apps/record/", label: TL("record", "📑 생기부 도우미")}, {href: "apps/tardy/", label: TL("tardy", "🧭 출결", 1)}],
+        return {title: "학기말 생기부 마감 점검 · " + d.ev.t + " " + md(d.ev.d), links: [{href: "apps/record/?neis=1", label: "나이스 기재 점검"}, {href: "apps/record/", label: TL("record", "생기부 도우미")}, {href: "apps/tardy/", label: TL("tardy", "출결", 1)}],
           text: d.ev.t + " (" + md(d.ev.d) + ") 전에 끝낼 것\n\n□ 교과 세특 — 글자 수·유의 낱말 점검 (모인 학생 기록 " + d.recs + "건)\n□ 행동특성 및 종합의견\n□ 창체(자율·동아리·진로) 기록\n□ 출결 마감 · 결석신고서 정리\n□ 나이스 기재 점검 — 나이스 세특·행특 파일을 넣어 빈칸·글자 수 초과·초안과 다른 학생 확인\n□ 기록 마감 점검표 확인"};
       },
       end: ["done", "copy"] },
@@ -171,7 +171,7 @@ var TTAuto = (function(){
       read: function(c, o){ return o.x; },
       make: function(x){
         var t = typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(z){ return z.id === x.it.tool && z.href; })[0] : null;
-        return {title: x.it.title + " · " + md(x.due), links: t ? [{href: t.href, label: t.icon + " " + t.short}] : [],
+        return {title: x.it.title + " · " + md(x.due), links: t ? [{href: t.href, label: t.short}] : [],
           text: x.it.title + "\n날짜: " + md(x.due) + (x.by ? " (학사일정 '" + x.by + "'에 맞춤)" : "") + (x.it.note ? "\n메모: " + x.it.note : "") + "\n\n다 했으면 [✔ 다 했어요]를 누르세요. 연간 업무에도 체크됩니다."};
       },
       done: function(o){ var Yr = TT.store.get("tt_year_v1", null); if(!Yr) return; Yr.done = Yr.done || {}; Yr.done[o.key] = 1; TT.store.set("tt_year_v1", Yr); },

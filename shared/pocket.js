@@ -150,7 +150,7 @@
     last = items(tips, opt).slice(0, 6);
     var n = last.filter(function(x){ return x.k !== "quote" && x.k !== "info" && x.k !== "tip" && x.k !== "memo"; }).length, fz = fat();
     return '<div class="sbNote sbPk full" data-pkdrop aria-label="쌤비 주머니">'
-      + '<div class="pkh" data-pri="11"><b><span class="pkbag" style="--fat:' + fz + '"' + (fz > 1 ? ' title="메모가 쌓여 불룩해졌어요"' : "") + '>👜</span> 쌤비 주머니</b>' + (n ? '<em title="챙길 것">' + n + "</em>" : "") + "</div>"
+      + '<div class="pkh" data-pri="11"><b><span class="pkbag" style="--fat:' + fz + '"' + (fz > 1 ? ' title="메모가 쌓여 불룩해졌어요"' : "") + '><i class=tti data-ic=suitcase></i></span> 쌤비 주머니</b>' + (n ? '<em title="챙길 것">' + n + "</em>" : "") + "</div>"
       + last.map(function(x, i){
         var tip = esc(x.t + (x.s ? " · " + x.s : ""));
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
@@ -378,7 +378,7 @@
   var pend = null;
   function pendHTML(){
     return '<div class="sbNote sbPk ask" aria-label="파일을 어디에 쓸까요"><span class="ah"><b><i class=tti data-ic=clip></i>' + esc(pend.files.length > 1 ? pend.files.length + "개 파일" : pend.files[0].name) + '</b><button type="button" data-pkr="x" class="x" title="그만두기" aria-label="그만두기">✕</button></span><small>어디에 쓸까요?</small><span class="pkc">'
-      + pend.opts.map(function(r){ var t = tool(r.id); return '<button type="button" data-pkr="' + r.id + '" title="' + esc(r.nm) + '">' + (t ? t.icon + " " + esc(t.short || r.nm) : esc(r.nm)) + "</button>"; }).join("") + "</span></div>";
+      + pend.opts.map(function(r){ var t = tool(r.id); return '<button type="button" data-pkr="' + r.id + '" title="' + esc(r.nm) + '">' + (t ? (window.ttIconHtml ? ttIconHtml(t, 15) : "") + esc(t.short || r.nm) : esc(r.nm)) + "</button>"; }).join("") + "</span></div>";
   }
   var DBN = "tt_pocket";
   function db(){ return new Promise(function(ok, no){ var r = indexedDB.open(DBN, 1); r.onupgradeneeded = function(){ r.result.createObjectStore("f"); }; r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ no(r.error); }; }); }

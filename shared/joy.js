@@ -344,7 +344,7 @@
     var st = Object.keys(J.stamps).filter(function(k){ return k >= from; }).length;
     var sv = J.saved.reduce(function(a, x){ return x.d >= from ? a + (+x.m || 0) : a; }, 0);
     var use = ((TT.store.get("tt_ui_v1", {}) || {}).tools || {}).use || {}, top = Object.keys(use).map(function(k){ return {id: k, n: +use[k].n || 0}; }).sort(function(a, b){ return b.n - a.n; }).slice(0, 3)
-      .map(function(x){ var t = typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(z){ return z.id === x.id; })[0] : null; return t ? t.icon + " " + (t.short || t.name) : ""; }).filter(Boolean);
+      .map(function(x){ var t = typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(z){ return z.id === x.id; })[0] : null; return t ? (t.short || t.name) : ""; }).filter(Boolean);
     var T = tree(growth()), d = document.createElement("dialog"); d.className = "joyDlg"; d.setAttribute("aria-label", "한 해 돌아보기");
     d.innerHTML = '<h2><i class=tti data-ic=owl></i>올해도 수고 많으셨어요</h2><p style="color:var(--t-sub,#5b6773);margin:0 0 10px;font-size:13px">새 학년을 시작하기 전에, 쌤 노트와 함께한 한 해를 돌아봐요.</p>'
       + '<div class="joyRow"><div><i class=tti data-ic=check></i>퇴근 도장<b>' + st + '개</b></div><div>⏱️ 아낀 시간<b>' + (sv ? hm(sv) : "0분") + '</b></div><div>' + T.ic + ' 우리 반 나무<b>' + T.nm + '</b></div></div>'

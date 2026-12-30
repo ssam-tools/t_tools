@@ -783,10 +783,10 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     var a = document.createElement(t.file ? "button" : "a"); a.className = "tb";
     if(t.file){ a.type = "button"; a.onclick = function(){ askDownload(t); }; } else a.href = t.href;
     a.innerHTML = "<span></span><b></b>" + (t.file ? '<small class="pc" title="PC 프로그램">PC</small>' : "");
-    a.firstChild.textContent = t.icon; a.childNodes[1].textContent = t.name;
+    a.firstChild.innerHTML = ttIconHtml(t, 18); a.childNodes[1].textContent = t.name;
     a.title = t.desc; a.dataset.tid = t.id; row.appendChild(a); row.appendChild(pinBtn(t.id)); N++;
     TT_TOOLS.filter(function(x){ return x.in === t.id && x.ready && (!TT.classroom || x.room); }).forEach(function(x){
-      var k = document.createElement("a"); k.className = "tbs"; k.href = x.href; k.textContent = x.icon + " " + x.short; k.title = x.name + " · " + x.desc; k.dataset.tid = x.id; row.appendChild(k); N++;
+      var k = document.createElement("a"); k.className = "tbs"; k.href = x.href; k.innerHTML = ttIconHtml(x, 14); k.appendChild(document.createTextNode(x.short)); k.title = x.name + " · " + x.desc; k.dataset.tid = x.id; row.appendChild(k); N++;
     });
     return row;
   }
@@ -794,7 +794,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     var row = document.createElement("div"); row.className = "tr";
     var a = document.createElement(href ? "a" : "button"); a.className = "tb set";
     if(href){ a.href = href; a.target = "_blank"; a.rel = "noopener"; } else { a.type = "button"; a.onclick = fn; }
-    a.innerHTML = "<span></span><b></b>" + (href ? '<small class="pc">새 창</small>' : ""); a.firstChild.textContent = icon; a.childNodes[1].textContent = name; a.title = title;
+    a.innerHTML = "<span></span><b></b>" + (href ? '<small class="pc">새 창</small>' : ""); a.firstChild.innerHTML = icon; a.childNodes[1].textContent = name; a.title = title;
     row.appendChild(a); return row;
   }
   function clickMenu(id){ return function(){ var b = $(id); if(b) b.click(); }; }
@@ -807,19 +807,19 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
           var rows = TT_TOOLS.filter(function(t){ return t.menu === m.id && inGroup(t, g) && t.ready && !t.in && (!TT.classroom || t.room) && (!t.subject || typeof ttToolShown !== "function" || ttToolShown(t)); }).map(toolRow);
           if(m.id === "school" && g.id === "board" && !TT.classroom){            // 주간·월간 업무판 (연결했을 때)
             var B0 = TT.store.get("tt_board_v1", null) || {};
-            if(B0.url && /^https:\/\/script\.google\.com\//.test(B0.url)) rows.push(plainRow("📅", "주간·월간 업무판", "학교 업무판 (새 창)", null, B0.url));
+            if(B0.url && /^https:\/\/script\.google\.com\//.test(B0.url)) rows.push(plainRow("<i class=tti data-ic=calendar></i>", "주간·월간 업무판", "학교 업무판 (새 창)", null, B0.url));
           }
-          if(m.id === "class" && g.flow === "prep") rows.push(plainRow("🔗", "교과 자료 연결", "교과 공개 자료 · 내 링크 모음", openLinks));   // v2.76
+          if(m.id === "class" && g.flow === "prep") rows.push(plainRow("<i class=tti data-ic=link></i>", "교과 자료 연결", "교과 공개 자료 · 내 링크 모음", openLinks));   // v2.76
           if(m.id === "class" && g.id === "subject"){                            // 교과 칸: 고른 교과 팩의 도구 + 교과 자료 연결 (개편 3단계)
             var pk = typeof ttPack === "function" ? ttPack() : null;
             g = {id: g.id, name: g.pack ? g.name : pk ? g.name + " · " + pk.name : g.name};
-            rows.push(plainRow("🔗", "교과 자료 연결", "교과 공개 자료 · 내 링크 모음", openLinks));
+            rows.push(plainRow("<i class=tti data-ic=link></i>", "교과 자료 연결", "교과 공개 자료 · 내 링크 모음", openLinks));
           }
           if(m.id === "settings" && !TT.classroom){                             // 설정: ⋯ 메뉴의 항목을 함께
-            rows.unshift(plainRow("🏷️", "학교·선생님 정보", "학교 이름 · 선생님 이름 · 담임/교과만 · 교과 칸", clickMenu("mSchool")),
-                         plainRow("📚", "교과 선택", "수업 메뉴 '교과 칸'에 쓸 교과", function(){ openSchool(); var e = $("sPack"); if(e) e.focus(); }));
-            rows.push(plainRow("✨", "자동 준비", "자동 준비 설정", clickMenu("mAuto")), plainRow("🎨", "화면 꾸미기", "테마 · 글꼴 · 글자 크기 · 휴대폰 화면", clickMenu("mFont")),
-                      plainRow("🔗", "업무판 연결", "학교 업무판 연결", clickMenu("mBoard")), plainRow("💾", "전체 백업", "전체 백업 저장", clickMenu("mBackup")));
+            rows.unshift(plainRow("<i class=tti data-ic=idcard></i>", "학교·선생님 정보", "학교 이름 · 선생님 이름 · 담임/교과만 · 교과 칸", clickMenu("mSchool")),
+                         plainRow("<i class=tti data-ic=class></i>", "교과 선택", "수업 메뉴 '교과 칸'에 쓸 교과", function(){ openSchool(); var e = $("sPack"); if(e) e.focus(); }));
+            rows.push(plainRow("<i class=tti data-ic=sparkle></i>", "자동 준비", "자동 준비 설정", clickMenu("mAuto")), plainRow("<i class=tti data-ic=palette></i>", "화면 꾸미기", "테마 · 글꼴 · 글자 크기 · 휴대폰 화면", clickMenu("mFont")),
+                      plainRow("<i class=tti data-ic=link></i>", "업무판 연결", "학교 업무판 연결", clickMenu("mBoard")), plainRow("<i class=tti data-ic=save></i>", "전체 백업", "전체 백업 저장", clickMenu("mBackup")));
           }
           return {g: g, rows: rows};
         }).filter(function(x){ return x.rows.length; });
@@ -832,7 +832,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
         }
         var el = document.createElement("section"); el.className = "cat mn" + (cols > 1 ? " w2" : ""); el.id = "menu-" + m.id; el.setAttribute("data-menu", m.id);
         el.innerHTML = '<div class="ch"><span class="ci"></span><div><div class="cn"></div></div></div>';
-        el.querySelector(".ci").textContent = m.icon === "⋯" ? "⚙️" : m.icon; el.querySelector(".cn").textContent = m.name;
+        el.querySelector(".ci").innerHTML = ttMenuIconHtml(m, 22); el.querySelector(".cn").textContent = m.name;
         if(m.who === "homeroom"){ var sm = document.createElement("small"); sm.textContent = "담임"; el.querySelector(".cn").appendChild(sm); }
         var box = document.createElement("div"); box.className = "mcols"; box.style.setProperty("--c", cols); el.appendChild(box);
         var C = [], H = [];
@@ -877,7 +877,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
       if(TT.classroom && id !== "home" && !TT_TOOLS.some(function(t){ return t.menu === id && t.room && t.ready; })) return;
       var a = document.createElement("a"); a.href = id === "home" ? "#" : "#" + id; a.setAttribute("data-menu", id);
       if(id === "settings"){ var sp0 = document.createElement("i"); sp0.className = "sp"; nav.appendChild(sp0); }
-      a.innerHTML = "<span></span><b></b>"; a.firstChild.textContent = m.icon === "⋯" ? "⚙️" : m.icon; a.lastChild.textContent = m.name;
+      a.innerHTML = "<span></span><b></b>"; a.firstChild.innerHTML = ttMenuIconHtml(m, 20); a.lastChild.textContent = m.name;
       if(id === cur){ a.className = "on"; a.setAttribute("aria-current", "page"); }
       a.onclick = function(ev){ ev.preventDefault(); go(id); };
       nav.appendChild(a);
@@ -1022,7 +1022,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     if(t){ el.dataset.tid = t.id; if(t.file){ el.type = "button"; el.onclick = function(){ askDownload(t); }; } else el.href = t.href; el.title = t.desc; }
     else if(x.href){ el.href = x.href; el.target = "_blank"; el.rel = "noopener"; } else { el.type = "button"; el.onclick = x.fn; }
     el.innerHTML = '<span class="mi"></span><span class="mtx"><b></b><small></small></span>' + (it.hot ? '<em class="mh">' + SEASON_N[season()] + "</em>" : "");
-    el.querySelector(".mi").textContent = t ? t.icon : x.icon; el.querySelector("b").textContent = t ? t.name : x.name;
+    if(t) el.querySelector(".mi").innerHTML = ttIconHtml(t, 20); else el.querySelector(".mi").textContent = x.icon; el.querySelector("b").textContent = t ? t.name : x.name;
     var st = t ? (window.TT_TODAY && TT_TODAY.status ? TT_TODAY.status(t.id) : "") || t.desc : x.st;
     var sm = el.querySelector("small"); sm.textContent = st; if(/^⚠/.test(st)) sm.className = "warn";
     if(t && t.home && !hasHome) el.title = "우리 반(★)을 지정하면 쓸 수 있어요 · 명렬표에서 지정";
@@ -1034,7 +1034,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     var G = menuGroups(m), u = TT.store.get(UIK, {}) || {}, tab = (u.mtab || {})[cur] || "all";
     if(tab !== "all" && !G.some(function(x){ return x.g.id === tab; })) tab = "all";
     mv.setAttribute("data-menu", cur); mv.className = "mview mf";
-    var h = '<div class="mfh"><a class="back" href="#">← 홈</a><h2><span>' + (m.icon === "⋯" ? "⚙️" : m.icon) + "</span> " + m.name + "</h2>" + (cur === "settings" ? "" : '<span class="msea"><i class=tti data-ic=calendar></i>' + SEASON_N[season()] + " 순서</span>") + "</div>"
+    var h = '<div class="mfh"><a class="back" href="#">← 홈</a><h2><span>' + ttMenuIconHtml(m, 22) + "</span> " + m.name + "</h2>" + (cur === "settings" ? "" : '<span class="msea"><i class=tti data-ic=calendar></i>' + SEASON_N[season()] + " 순서</span>") + "</div>"
       + '<div class="mnow">' + (window.TT_TODAY && TT_TODAY.menuNow ? TT_TODAY.menuNow(cur) : "") + "</div>"
       + '<div class="mtabs" role="tablist">' + (G.length > 1 ? '<button type="button" role="tab" data-tab="all">전체</button>' : "")
       + G.map(function(x){ return '<button type="button" role="tab" data-tab="' + x.g.id + '">' + x.g.name + " <small>" + x.items.length + "</small></button>"; }).join("") + "</div>"
@@ -1122,14 +1122,14 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
       if(t.home && !hasHome) w.title = "우리 반(★)을 지정하면 쓸 수 있어요 · 명렬표에서 지정";
       var a = document.createElement(t.file ? "button" : "a"); a.className = "tb"; a.dataset.tid = t.id;
       if(t.file){ a.type = "button"; a.onclick = function(){ askDownload(t); }; } else a.href = t.href;
-      a.innerHTML = "<span>" + t.icon + '</span><div class="fn"><b></b><i></i></div>' + (t.file ? '<small class="pc">PC 프로그램</small>' : "");
+      a.innerHTML = "<span>" + ttIconHtml(t, 22) + '</span><div class="fn"><b></b><i></i></div>' + (t.file ? '<small class="pc">PC 프로그램</small>' : "");
       a.querySelector("b").textContent = t.short || t.name; a.querySelector("i").textContent = t.desc; a.title = t.name + " · " + t.desc;
       w.appendChild(a); w.appendChild(pinBtn(t.id)); grid.appendChild(w);
     });
     var R = recMissing(F), rc = $("ghRec"); rc.textContent = "";
-    R.slice(0, 2).forEach(function(t){ var k = document.createElement("a"); k.className = "fv rec"; k.href = t.href; k.dataset.tid = t.id; k.title = "이달 추천 · " + t.name; k.innerHTML = "<span></span><b></b>"; k.firstChild.textContent = t.icon; k.lastChild.textContent = t.short || t.name; grid.appendChild(k); });
+    R.slice(0, 2).forEach(function(t){ var k = document.createElement("a"); k.className = "fv rec"; k.href = t.href; k.dataset.tid = t.id; k.title = "이달 추천 · " + t.name; k.innerHTML = "<span></span><b></b>"; k.firstChild.innerHTML = ttIconHtml(t, 18); k.lastChild.textContent = t.short || t.name; grid.appendChild(k); });
     if(R.length){ rc.appendChild(document.createTextNode("이달 추천 ▸"));
-      R.slice(0, 3).forEach(function(t){ var k = document.createElement("a"); k.className = "tbs"; k.href = t.href; k.dataset.tid = t.id; k.textContent = t.icon + " " + t.short; k.title = t.name + " · " + t.desc; rc.appendChild(k); }); }
+      R.slice(0, 3).forEach(function(t){ var k = document.createElement("a"); k.className = "tbs"; k.href = t.href; k.dataset.tid = t.id; k.innerHTML = ttIconHtml(t, 14); k.appendChild(document.createTextNode(t.short)); k.title = t.name + " · " + t.desc; rc.appendChild(k); }); }
     $("ghHint").textContent = P.length ? "📌 고정 " + P.length + "개 · 나머지는 많이 쓴 순서" : "많이 쓴 순서로 바뀌어요 · 📌로 고정";
   }
   function drawTools(){
@@ -1184,7 +1184,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
     Array.prototype.forEach.call(document.getElementsByName("sRole"), function(r){ r.checked = r.value === (sc.role === "subject" ? "subject" : "homeroom"); });
     var sp = $("sPack"), P = typeof TT_PACKS !== "undefined" ? TT_PACKS : [];
     var po = $("sPackOnly"); if(po) po.checked = typeof ttPackOnly === "function" && ttPackOnly();
-    sp.innerHTML = P.map(function(x){ return '<option value="' + x.id + '">' + x.icon + " " + x.name + "</option>"; }).join("") + '<option value="none">없음 · 교과 자료 연결만</option>';
+    sp.innerHTML = P.map(function(x){ return '<option value="' + x.id + '">' + x.name + "</option>"; }).join("") + '<option value="none">없음 · 교과 자료 연결만</option>';
     sp.value = typeof ttPackId === "function" ? ttPackId() : "none"; newLogo = sc.logo; showLogo(); prevSchool(); $("sNeisKey").value = sc.neisKey || ""; neisSch(); $("dlgSchool").showModal(); $("sName").focus();
   }
   function neisSch(){ var sc = TT.school.load(), n = ""; try{ n = (JSON.parse(localStorage.getItem("snmeal_v1") || "{}") || {}).sname || ""; }catch(e){}
@@ -1249,7 +1249,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
   function okUrl(u){ return /^https?:\/\/[^\s]+$/i.test(u); }
   function openLinks(){
     var pk = typeof ttPack === "function" ? ttPack() : null, box = $("lkPack"), M = myLinks();
-    $("lkLead").textContent = pk ? pk.icon + " " + pk.name + " 교과 팩의 공개 자료와 내가 넣은 링크입니다." : "고른 교과 팩이 없어 내가 넣은 링크만 모읍니다. (설정 → 시작 세팅 → 내 정보 → 교과 칸)";
+    $("lkLead").textContent = pk ? pk.name + " 교과 팩의 공개 자료와 내가 넣은 링크입니다." : "고른 교과 팩이 없어 내가 넣은 링크만 모읍니다. (설정 → 시작 세팅 → 내 정보 → 교과 칸)";
     box.textContent = "";
     if(pk && (pk.links || []).length){ var ul = document.createElement("ul"); pk.links.filter(function(x){ return okUrl(x.u); }).forEach(function(x){ ul.appendChild(linkLi(x)); }); box.appendChild(ul); }
     var mu = $("lkMine"); mu.textContent = ""; M.forEach(function(x){ mu.appendChild(linkLi(x)); });
@@ -1323,7 +1323,7 @@ html[data-ui="ssambi"]:not(.sbLate) body:not(.sbOn) > header,html[data-ui="ssamb
 
   /* PC 프로그램(실행파일) 내려받기: 무엇인지 먼저 알려 주고 받습니다. */
   function askDownload(t){
-    TT.ui.confirm(t.icon + " " + t.name + " 내려받기",
+    TT.ui.confirm(t.name + " 내려받기",
       "윈도우 컴퓨터에서 쓰는 프로그램(실행파일)입니다. 한글 파일을 합치려면 한컴오피스 한글이 설치되어 있어야 합니다. 내려받거나 처음 실행할 때 윈도우나 학교 보안 프로그램이 경고를 띄울 수 있습니다. 휴대폰에서는 쓸 수 없습니다.",
       "내려받기", function(){
         var a = document.createElement("a"); a.href = t.file; a.download = ""; document.body.appendChild(a); a.click(); a.remove();

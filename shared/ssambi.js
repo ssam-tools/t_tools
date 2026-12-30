@@ -192,16 +192,16 @@
       + '<div class="g2">'
       + '<button type="button" class="bt p" data-a="listen" autofocus><i><i class=tti data-ic=mic></i></i><span>말로 입력<small>"12번 지각"</small></span></button>'
       + '<button type="button" class="bt" data-a="find"><i><i class=tti data-ic=search></i></i><span>찾기<small>학생·도구·자료</small></span></button>'
-      + '<button type="button" class="bt" data-a="brief"><i>☀️</i><span>오늘 브리핑<small>수업·챙길 일</small></span></button>'
+      + '<button type="button" class="bt" data-a="brief"><i><i class=tti data-ic=sun></i></i><span>오늘 브리핑<small>수업·챙길 일</small></span></button>'
       + '<button type="button" class="bt" data-a="run"><i><i class=tti data-ic=bolt></i></i><span>바로 실행<small>자주 하는 일</small></span></button>'
       + "</div>"
-      + ('<button type="button" class="bt" data-a="voice" style="width:100%;margin-top:6px"><i>🎙️</i><span>말로 기록<small>상담 · 학부모 상담 · 회의 · 수업 관찰 · 할 일</small></span></button>')
+      + ('<button type="button" class="bt" data-a="voice" style="width:100%;margin-top:6px"><i><i class=tti data-ic=mic></i></i><span>말로 기록<small>상담 · 학부모 상담 · 회의 · 수업 관찰 · 할 일</small></span></button>')
       + '<p class="nt"><i class=tti data-ic=lock></i>기록은 이 기기 안에만 저장돼요.<br>⌨️ 단축키: <b>Alt+B</b> 쌤비 · <b>Ctrl+K</b> 찾기</p>';
   };
   V.listen = function(a){
     a = a || {};
     var noSR = !SR;
-    return head("🎤 말로 입력", true)
+    return head("<i class=tti data-ic=mic></i>말로 입력", true)
       + '<div class="say' + (a.text ? "" : " ph") + '" id="sbSay">' + (noSR ? (VO ? VO.fallbackHTML() : '<span class="er">이 브라우저는 음성 인식을 지원하지 않아요. 아래 칸에 글로 적어 주세요.</span>') : a.text ? esc(a.text) : "듣고 있어요… 말씀해 주세요") + "</div>"
       + '<div class="row" style="margin-top:0"><input id="sbTxt" type="text" placeholder="또는 글로: 12번 지각" style="flex:1;min-width:0;height:40px;border:1px solid var(--line,#dde3ea);border-radius:10px;padding:0 10px;font:inherit;background:var(--card,#fff);color:inherit" autocomplete="off">'
       + '<button type="button" class="bt p" data-a="typed" style="flex:none;min-height:40px">확인</button></div>'
@@ -210,15 +210,15 @@
       + '<p class="nt"><i class=tti data-ic=lock></i>음성 인식은 브라우저 회사 서버를 거칠 수 있어요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.</p>';
   };
   V.confirm = function(c){
-    return head("✔ 확인해 주세요", true)
+    return head("<i class=tti data-ic=check></i>확인해 주세요", true)
       + '<div class="say">' + c.html + "</div>"
       + '<div class="row"><button type="button" class="bt p" data-a="yes" autofocus>' + esc(c.yes || "기록하기") + '</button><button type="button" class="bt" data-a="listen">다시 말하기</button></div>'
       + (c.note ? '<p class="nt">' + c.note + "</p>" : "");
   };
   V.brief = function(){
     var B = window.TT_TODAY && TT_TODAY.brief ? TT_TODAY.brief() : null;
-    if(!B){ if(!HOME){ setTimeout(function(){ go("?sb=brief"); }, 0); return head("☀️ 오늘 브리핑", true) + '<div class="say ph">첫 화면으로 가서 브리핑을 열어요…</div>'; }
-      return head("☀️ 오늘 브리핑", true) + '<div class="say ph">브리핑을 불러오지 못했어요.</div>'; }
+    if(!B){ if(!HOME){ setTimeout(function(){ go("?sb=brief"); }, 0); return head("<i class=tti data-ic=sun></i>오늘 브리핑", true) + '<div class="say ph">첫 화면으로 가서 브리핑을 열어요…</div>'; }
+      return head("<i class=tti data-ic=sun></i>오늘 브리핑", true) + '<div class="say ph">브리핑을 불러오지 못했어요.</div>'; }
     var d = new Date(), DOW = "일월화수목금토", m = d.getHours() * 60 + d.getMinutes(), h = "";
     h += '<div class="sec"><i class=tti data-ic=calendar></i>' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")" + (B.weekday && B.close ? " · 종례 " + hm(B.close) : "") + "</div>";
     if(!B.weekday) h += '<div class="ex">주말이에요. 푹 쉬세요!</div>';
@@ -226,7 +226,7 @@
     else if(!B.lessons.length) h += '<div class="ex">오늘은 수업이 없어요.</div>';
     else{
       var left = B.lessons.filter(function(x){ return x.end > m; }).length;
-      h += '<div class="pds">' + B.lessons.map(function(x){ var c = m >= x.end ? "past" : m >= x.start ? "cur" : ""; return '<span class="' + c + '"><i>' + x.n + "교시</i>" + esc(x.c) + (x.chg ? "🔁" : "") + "</span>"; }).join("") + "</div>"
+      h += '<div class="pds">' + B.lessons.map(function(x){ var c = m >= x.end ? "past" : m >= x.start ? "cur" : ""; return '<span class="' + c + '"><i>' + x.n + "교시</i>" + esc(x.c) + (x.chg ? "<i class=tti data-ic=refresh></i>" : "") + "</span>"; }).join("") + "</div>"
         + '<div class="ex" style="margin-top:3px">수업 ' + B.lessons.length + "시간 · 남은 수업 " + left + "시간</div>";
     }
     var it = B.items.slice(0, 5);
@@ -239,25 +239,25 @@
       + (window.TTMeal && TTMeal.todayText() ? '<li><a href="#" onclick="TTMeal.open();return false"><span><i class=tti data-ic=meal></i></span><span class="t">' + esc(TTMeal.todayText()) + "</span></a></li>" : "")
       + '<li><span><i class=tti data-ic=megaphone></i></span><span class="t">' + (B.bag.length ? esc(B.bag.slice(0, 2).join(" · ")) : "종례 바구니가 비어 있어요") + '</span>' + (B.bag.length ? '<span class="n">' + B.bag.length + "건</span>" : "") + "</li>"
       + '<li><span><i class=tti data-ic=pencil></i></span><span class="t">' + (B.todoDue.length ? "오늘까지: " + esc(B.todoDue.slice(0, 2).join(" · ")) : "오늘까지 할 일 없음") + '</span><span class="n' + (B.todoDue.length ? " hi" : "") + '">' + B.todo + "건</span></li></ul>";
-    return head("☀️ 오늘 브리핑", true) + h
+    return head("<i class=tti data-ic=sun></i>오늘 브리핑", true) + h
       + '<div class="row"><button type="button" class="bt" data-a="speak"><i class=tti data-ic=volume></i>읽어 주기</button><button type="button" class="bt" data-a="listen"><i class=tti data-ic=mic></i>말로 입력</button></div>'
       + '<p class="nt"><i class=tti data-ic=volume></i>읽어 주기는 숫자만 읽고 학생 이름은 읽지 않아요.</p>';
   };
   function runList(){
     var L = [
-      ["🧭", "지각·결석 기록", "말로: 12번 지각", function(){ show("listen"); startListen(); }],
-      ["📄", "결석신고서", tname("tardy", "출결"), "apps/tardy/?tab=report", "tardy"],
-      ["📣", "종례 바구니에 넣기", "종례에 전할 말", function(){ find("종례 "); }],
-      ["📝", "할 일 넣기", "할 일: 날짜 + 내용", function(){ find("할 일: "); }],
-      ["📒", tname("journal", "수업 기록"), "오늘 진도·메모", "apps/journal/", "journal"],
-      ["📘", tname("book", "교과서 띄우기"), "수업 모드", "apps/book/", "book"],
-      ["📦", tname("submit", "제출물 확인"), "미제출 모아 보기", "apps/submit/", "submit"],
-      ["🔎", tname("lib", "자료실"), "서식·규정집", "apps/lib/", "lib"]
+      ["<i class=tti data-ic=compass></i>", "지각·결석 기록", "말로: 12번 지각", function(){ show("listen"); startListen(); }],
+      ["<i class=tti data-ic=doc></i>", "결석신고서", tname("tardy", "출결"), "apps/tardy/?tab=report", "tardy"],
+      ["<i class=tti data-ic=megaphone></i>", "종례 바구니에 넣기", "종례에 전할 말", function(){ find("종례 "); }],
+      ["<i class=tti data-ic=pencil></i>", "할 일 넣기", "할 일: 날짜 + 내용", function(){ find("할 일: "); }],
+      ["<i class=tti data-ic=notebook></i>", tname("journal", "수업 기록"), "오늘 진도·메모", "apps/journal/", "journal"],
+      ["<i class=tti data-ic=open></i>", tname("book", "교과서 띄우기"), "수업 모드", "apps/book/", "book"],
+      ["<i class=tti data-ic=box></i>", tname("submit", "제출물 확인"), "미제출 모아 보기", "apps/submit/", "submit"],
+      ["<i class=tti data-ic=search></i>", tname("lib", "자료실"), "서식·규정집", "apps/lib/", "lib"]
     ];
     return L.filter(function(x){ var t = x[4] && tool(x[4]); return !x[4] || (t && t.ready && (typeof ttToolShown !== "function" || ttToolShown(t))); });
   }
   V.run = function(){
-    return head("⚡ 바로 실행", true) + '<div class="g2">' + runList().map(function(x, i){
+    return head("<i class=tti data-ic=bolt></i>바로 실행", true) + '<div class="g2">' + runList().map(function(x, i){
       return '<button type="button" class="bt" data-r="' + i + '"><i>' + x[0] + "</i><span>" + esc(x[1]) + "<small>" + esc(x[2]) + "</small></span></button>"; }).join("") + "</div>"
       + '<p class="nt">말로도 돼요: "<b>결석신고서 열어</b>", "<b>시간표</b>"</p>';
   };
@@ -269,7 +269,7 @@
     var L = [], d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes(), T = TT.timetable;
     function cls(x){ var c = +x.cls; return c > 100 ? Math.floor(c / 100) + "-" + (c % 100) : String(x.code || ""); }
     try{
-      if(w < 1 || w > 5) L.push(["📅", "주말이에요 · 푹 쉬세요", ""]);
+      if(w < 1 || w > 5) L.push(["<i class=tti data-ic=calendar></i>", "주말이에요 · 푹 쉬세요", ""]);
       else if(!T.has()) L.push(["🕘", "시간표를 넣으면 오늘 수업이 나와요", "apps/timetable/"]);
       else{ var cur = T.now(), nx = T.next(), all = T.day(d);
         L.push(["🕘", cur ? "지금 " + cur.n + "교시 " + cls(cur) + " · 끝까지 " + (cur.end - m) + "분" : nx ? "다음 " + nx.n + "교시 " + cls(nx) + " · " + (nx.start - m <= 180 ? (nx.start - m) + "분 뒤" : nx.t) : "오늘 수업 " + all.length + "시간 · 모두 끝", "apps/journal/"]); }
@@ -279,10 +279,10 @@
     var B = null; try{ B = window.TT_TODAY && TT_TODAY.brief ? TT_TODAY.brief() : null; }catch(e){}
     if(B){
       var hi = B.items.filter(function(x){ return x.lv === "hi"; }).length, n = B.items.length + B.bag.length + B.todoDue.length;
-      L.push(["✅", n ? "챙길 일 " + n + "개" + (hi ? " · 급한 일 " + hi + "개" : "") : "지금 챙길 일이 없어요", ""]);
-      if(B.att) L.push(["🌱", B.att.abs || B.att.late ? "우리 반 결석 " + B.att.abs + " · 지각 " + B.att.late : "우리 반 모두 출석", "apps/tardy/"]);
+      L.push(["<i class=tti data-ic=check></i>", n ? "챙길 일 " + n + "개" + (hi ? " · 급한 일 " + hi + "개" : "") : "지금 챙길 일이 없어요", ""]);
+      if(B.att) L.push(["<i class=tti data-ic=sprout></i>", B.att.abs || B.att.late ? "우리 반 결석 " + B.att.abs + " · 지각 " + B.att.late : "우리 반 모두 출석", "apps/tardy/"]);
     }
-    try{ var ml = window.TTMeal ? TTMeal.todayText() : ""; if(ml) L.push(["🍚", ml, ""]); }catch(e){}
+    try{ var ml = window.TTMeal ? TTMeal.todayText() : ""; if(ml) L.push(["<i class=tti data-ic=meal></i>", ml, ""]); }catch(e){}
     return L;
   }
   if(V2){
