@@ -309,10 +309,10 @@
     function row(st, name, note){ return '<li><span class="' + st + '">' + (st === "ok" ? "✓" : st === "no" ? "!" : "…") + "</span><b>" + name + "</b><small>" + esc(note) + "</small></li>"; }
     function paint(R){
       R = R || {};
-      wz.innerHTML = '<div class="bx"><div class="st">연결 도우미</div><h1>🔌 칠판 연결이 안 될 때</h1>'
+      wz.innerHTML = '<div class="bx"><div class="st">연결 도우미</div><h1><i class=tti data-ic=link></i>칠판 연결이 안 될 때</h1>'
         + '<p>' + (offline ? "지금은 오늘 받아 둔 자료로 보여 주고 있어요. 아래 순서대로 해 보세요." : lastSync ? "마지막으로 받은 때: " + hmT(lastSync) + " · 칠판이 늦게 바뀌면 아래를 눌러 보세요." : "아래를 눌러 연결을 확인해 보세요.") + "</p>"
         + '<ul class="ck">' + row(R.net || "wt", "인터넷", R.netT || "확인하는 중…") + row(R.srv || "wt", "학교 업무판", R.srvT || "확인하는 중…") + row(R.key || "wt", "우리 반 연결", R.keyT || "확인하는 중…") + "</ul>"
-        + '<div class="acts"><button class="b p" data-h="retry"><i class=tti data-ic=refresh></i>지금 다시 시도</button><button class="b s" data-h="reload"><i class=tti data-ic=refresh></i>화면 새로 고침</button><button class="b s" data-h="fresh">🧹 새 버전 받고 새로 고침</button></div>'
+        + '<div class="acts"><button class="b p" data-h="retry"><i class=tti data-ic=refresh></i>지금 다시 시도</button><button class="b s" data-h="reload"><i class=tti data-ic=refresh></i>화면 새로 고침</button><button class="b s" data-h="fresh"><i class=tti data-ic=broom></i>새 버전 받고 새로 고침</button></div>'
         + '<div class="acts"><button class="b s" data-h="reset"><i class=tti data-ic=link></i>처음부터 다시 연결</button><button class="b s" data-h="close">닫기</button></div>'
         + '<p class="tip">위에서부터 하나씩 해 보세요. 처음부터 다시 연결은 담임 선생님 휴대폰 승인이 필요해요.</p></div>';
       wz.querySelectorAll("[data-h]").forEach(function(b){ b.onclick = function(){

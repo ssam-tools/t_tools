@@ -190,7 +190,7 @@
     var hr = new Date().getHours(), hi = hr < 5 ? "늦은 시간이에요. 푹 쉬세요." : hr < 11 ? "좋은 아침이에요!" : hr < 17 ? "무엇을 도와드릴까요?" : "오늘도 수고하셨어요.";
     return head("쌤비 <small style='font-weight:500;color:var(--sub,#5b6775)'>· " + hi + "</small>")
       + '<div class="g2">'
-      + '<button type="button" class="bt p" data-a="listen" autofocus><i>🎤</i><span>말로 입력<small>"12번 지각"</small></span></button>'
+      + '<button type="button" class="bt p" data-a="listen" autofocus><i><i class=tti data-ic=mic></i></i><span>말로 입력<small>"12번 지각"</small></span></button>'
       + '<button type="button" class="bt" data-a="find"><i><i class=tti data-ic=search></i></i><span>찾기<small>학생·도구·자료</small></span></button>'
       + '<button type="button" class="bt" data-a="brief"><i>☀️</i><span>오늘 브리핑<small>수업·챙길 일</small></span></button>'
       + '<button type="button" class="bt" data-a="run"><i><i class=tti data-ic=bolt></i></i><span>바로 실행<small>자주 하는 일</small></span></button>'
@@ -205,7 +205,7 @@
       + '<div class="say' + (a.text ? "" : " ph") + '" id="sbSay">' + (noSR ? (VO ? VO.fallbackHTML() : '<span class="er">이 브라우저는 음성 인식을 지원하지 않아요. 아래 칸에 글로 적어 주세요.</span>') : a.text ? esc(a.text) : "듣고 있어요… 말씀해 주세요") + "</div>"
       + '<div class="row" style="margin-top:0"><input id="sbTxt" type="text" placeholder="또는 글로: 12번 지각" style="flex:1;min-width:0;height:40px;border:1px solid var(--line,#dde3ea);border-radius:10px;padding:0 10px;font:inherit;background:var(--card,#fff);color:inherit" autocomplete="off">'
       + '<button type="button" class="bt p" data-a="typed" style="flex:none;min-height:40px">확인</button></div>'
-      + '<div class="row">' + (noSR ? "" : '<button type="button" class="bt" data-a="relisten">🎤 다시 듣기</button>') + "</div>"
+      + '<div class="row">' + (noSR ? "" : '<button type="button" class="bt" data-a="relisten"><i class=tti data-ic=mic></i>다시 듣기</button>') + "</div>"
       + '<div class="ex" style="margin-top:8px">이렇게 말해 보세요<br><b>12번 지각</b> · <b>5번 결석</b> · <b>3번 휴대폰 지도</b> · <b>3반 5번 칠판 풀이</b> · <b>12번 진학</b> · <b>종례 내일 체육복</b> · <b>할 일 금요일 공문 회신</b> · <b>결석신고서 열어</b> · <b>찾아 줘 교복</b> · <b>기재요령에서 봉사활동 찾아 줘</b> · <b>브리핑</b></div>'
       + '<p class="nt"><i class=tti data-ic=lock></i>음성 인식은 브라우저 회사 서버를 거칠 수 있어요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.</p>';
   };
@@ -240,8 +240,8 @@
       + '<li><span><i class=tti data-ic=megaphone></i></span><span class="t">' + (B.bag.length ? esc(B.bag.slice(0, 2).join(" · ")) : "종례 바구니가 비어 있어요") + '</span>' + (B.bag.length ? '<span class="n">' + B.bag.length + "건</span>" : "") + "</li>"
       + '<li><span><i class=tti data-ic=pencil></i></span><span class="t">' + (B.todoDue.length ? "오늘까지: " + esc(B.todoDue.slice(0, 2).join(" · ")) : "오늘까지 할 일 없음") + '</span><span class="n' + (B.todoDue.length ? " hi" : "") + '">' + B.todo + "건</span></li></ul>";
     return head("☀️ 오늘 브리핑", true) + h
-      + '<div class="row"><button type="button" class="bt" data-a="speak">🔊 읽어 주기</button><button type="button" class="bt" data-a="listen">🎤 말로 입력</button></div>'
-      + '<p class="nt">🔊 읽어 주기는 숫자만 읽고 학생 이름은 읽지 않아요.</p>';
+      + '<div class="row"><button type="button" class="bt" data-a="speak"><i class=tti data-ic=volume></i>읽어 주기</button><button type="button" class="bt" data-a="listen"><i class=tti data-ic=mic></i>말로 입력</button></div>'
+      + '<p class="nt"><i class=tti data-ic=volume></i>읽어 주기는 숫자만 읽고 학생 이름은 읽지 않아요.</p>';
   };
   function runList(){
     var L = [
@@ -291,10 +291,10 @@
       var L = briefLines();
       return head("쌤비 <small style='font-weight:500;color:var(--sub,#5b6775)'>· " + hi + "</small>")
         + '<ul class="v2b">' + L.map(function(x){ var in1 = '<span class="i">' + x[0] + "</span><span>" + esc(x[1]) + "</span>"; return '<li title="' + esc(x[1]) + '">' + (x[2] ? '<a href="' + esc(x[2]) + '">' + in1 + "</a>" : "<span>" + in1 + "</span>") + "</li>"; }).join("") + "</ul><div class=\"v2foot\">"
-        + '<button type="button" class="bt p v2talk" data-a="talk" autofocus><i>🎤</i><span>' + (md === "long" ? "눌러서 길게 기록" : "눌러서 말하기") + "<small>" + (md === "long" ? "상담 · 회의" : "예: 12번 지각") + "</small></span></button>"
+        + '<button type="button" class="bt p v2talk" data-a="talk" autofocus><i><i class=tti data-ic=mic></i></i><span>' + (md === "long" ? "눌러서 길게 기록" : "눌러서 말하기") + "<small>" + (md === "long" ? "상담 · 회의" : "예: 12번 지각") + "</small></span></button>"
         + '<div class="v2m" role="group" aria-label="말하기 방식"><button type="button" data-a="m-short"' + (md === "short" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">한마디</button>"
         + '<button type="button" data-a="m-long"' + (md === "long" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">길게 기록</button></div>"
-        + (window.TT_TODAY ? '<div class="v2r"><button type="button" class="lk" data-a="speak">🔊 읽어 주기</button><button type="button" class="lk" data-a="brief">자세히 ›</button></div>' : "")
+        + (window.TT_TODAY ? '<div class="v2r"><button type="button" class="lk" data-a="speak"><i class=tti data-ic=volume></i>읽어 주기</button><button type="button" class="lk" data-a="brief">자세히 ›</button></div>' : "")
         + "</div>";
     };
     var listen0 = V.listen;                                             // 심플: 예시는 한 줄로, 안내 문구는 짧게

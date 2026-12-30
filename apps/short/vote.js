@@ -30,7 +30,7 @@
   function form(){
     stop(); cur = null; var r = roster();
     var tg = [["cand", "후보만 뽑기"], ["cls", "우리 반 전체"], ["custom", "보기 직접 적기"]];
-    var h = '<div class="two"><section class="box votbox"><h2>🗳️ 새 투표</h2><div class="splchips" id="vTp">' + Object.keys(TPL).map(function(k){ return '<button type="button" class="btn" data-tp="' + k + '" aria-pressed="' + (D.tpl === k) + '">' + TPL[k].n + "</button>"; }).join("") + "</div>"
+    var h = '<div class="two"><section class="box votbox"><h2><i class=tti data-ic=ballot></i>새 투표</h2><div class="splchips" id="vTp">' + Object.keys(TPL).map(function(k){ return '<button type="button" class="btn" data-tp="' + k + '" aria-pressed="' + (D.tpl === k) + '">' + TPL[k].n + "</button>"; }).join("") + "</div>"
       + '<label>제목<input id="vT" maxlength="60" placeholder="예: 반장 선거" value="' + esc(D.title) + '"></label>'
       + '<label>무엇을 뽑나요<div class="splchips" id="vTg">' + tg.map(function(x){ return '<button type="button" class="btn" data-tg="' + x[0] + '" aria-pressed="' + (D.tg === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></label>";
     if(D.tg === "cand"){
@@ -45,7 +45,7 @@
     if(classes().length > 1 && D.tg !== "custom") h += '<label>반<select id="vCl">' + classes().map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === D.cid ? " selected" : "") + ">" + (c.id === homeId() ? "★ " : "") + esc(c.name) + "</option>"; }).join("") + "</select></label>";
     h += '<div class="votrow"><label>투표할 사람 수<input id="vN" type="number" min="1" max="200" value="' + D.N + '"></label><label>한 사람이 고르는 수<input id="vPk" type="number" min="1" max="5" value="' + D.picks + '"></label></div>'
       + '<div class="hint" id="vNh">👆 ' + D.N + "표까지만 받아요 · 결석한 사람이 있으면 줄여 주세요</div>"
-      + '</section><section class="box votbox"><label>한 사람 한 표 지키는 법<div class="splchips" id="vMd"><button type="button" class="btn" data-md="code" aria-pressed="' + (D.mode === "code") + '">🎫 투표 코드 (선거)</button><button type="button" class="btn" data-md="no" aria-pressed="' + (D.mode === "no") + '">🔢 내 번호 누르기 (간단)</button></div></label>'
+      + '</section><section class="box votbox"><label>한 사람 한 표 지키는 법<div class="splchips" id="vMd"><button type="button" class="btn" data-md="code" aria-pressed="' + (D.mode === "code") + '">🎫 투표 코드 (선거)</button><button type="button" class="btn" data-md="no" aria-pressed="' + (D.mode === "no") + '"><i class=tti data-ic=numbers></i>내 번호 누르기 (간단)</button></div></label>'
       + '<div class="hint" id="vMh">' + (D.mode === "code" ? "코드 " + D.N + "장을 인쇄해 한 장씩 나눠 줘요. 코드는 한 번만 써져요." : "학생이 폰에서 자기 번호를 눌러요. 친구 번호를 대신 누르는 일은 막을 수 없어요 — 가벼운 투표에 알맞아요.") + "</div>"
       + '<label class="votck"><input type="checkbox" id="vAu"' + (D.auto ? " checked" : "") + '> 표가 다 차면 바로 마감하고 개표 화면으로</label>'
       + '<label class="votck"><input type="checkbox" id="vAb"' + (D.ab ? " checked" : "") + '> 기권 단추 넣기</label>'
@@ -53,7 +53,7 @@
       + '<label>공개 방법<div class="splchips" id="vRv">' + [["rank", "순위 하나씩 공개"], ["ballots", "한 표씩 개표"], ["now", "바로 보기"]].map(function(x){ return '<button type="button" class="btn" data-rv="' + x[0] + '" aria-pressed="' + (D.rev === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></label>"
       + '<label class="votck"><input type="checkbox" id="vHd"' + (D.hide ? " checked" : "") + '> 득표수는 숨기고 상위 이름만 (추천 활동에 알맞아요)</label>'
       + '<div class="err" id="vErr"></div><div class="go"><button class="btn primary" type="button" id="vMk">만들고 시작하기</button></div>'
-      + '<p class="hint">🔒 누가 누구를 뽑았는지는 아무도 몰라요 · 결과는 마감 전에는 선생님도 못 봐요 · 학급 안에서 쓰는 투표예요(학교 공식 선거는 선관위 방식으로)</p>'
+      + '<p class="hint"><i class=tti data-ic=lock></i>누가 누구를 뽑았는지는 아무도 몰라요 · 결과는 마감 전에는 선생님도 못 봐요 · 학급 안에서 쓰는 투표예요(학교 공식 선거는 선관위 방식으로)</p>'
       + '<h2 style="margin-top:6px">내가 만든 투표</h2>' + mineHtml() + "</section></div>";
     box.innerHTML = h;
     var q = function(s){ return box.querySelectorAll(s); };
@@ -122,7 +122,7 @@
   function manage(){
     stop(); var it = cur; if(!it){ form(); return; }
     box.innerHTML = '<section class="box splres"><div class="top"><button class="btn" type="button" id="mBack">← 내 투표</button><h2 style="flex:1">' + esc(it.title) + '</h2></div><div id="mBody" class="splbody"><div class="empty">불러오는 중…</div></div>'
-      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="mStage">🖥️ 칠판 투표 화면 열기</button><button class="btn" type="button" id="mQR">📱 QR 크게</button>' + (it.mode === "code" ? '<button class="btn" type="button" id="mPr">🎫 코드 인쇄</button>' : "") + '<button class="btn" type="button" id="mAdd">＋ 한 명 더</button><button class="btn" type="button" id="mCl">지금 마감</button><button class="btn" type="button" id="mDel">지우기</button></div></section>';
+      + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="mStage"><i class=tti data-ic=board></i>칠판 투표 화면 열기</button><button class="btn" type="button" id="mQR"><i class=tti data-ic=phone></i>QR 크게</button>' + (it.mode === "code" ? '<button class="btn" type="button" id="mPr">🎫 코드 인쇄</button>' : "") + '<button class="btn" type="button" id="mAdd">＋ 한 명 더</button><button class="btn" type="button" id="mCl">지금 마감</button><button class="btn" type="button" id="mDel">지우기</button></div></section>';
     box.querySelector("#mBack").onclick = function(){ cur = null; form(); };
     box.querySelector("#mStage").onclick = function(){ openStage(it); };
     box.querySelector("#mQR").onclick = function(){ ctx.bigU(ctx.link(it.code), it.title); };
@@ -150,7 +150,7 @@
   }
   function printCodes(it){
     var p = document.getElementById("votPrint"); if(!p){ p = document.createElement("div"); p.id = "votPrint"; document.body.appendChild(p); }
-    p.innerHTML = '<div class="vpg">' + it.codes.map(function(c){ return '<div class="vsl"><small>🗳️ ' + esc(it.title) + "</small><b>" + esc(c) + "</b><small>한 번만 쓸 수 있어요 · 이름은 적지 않아요</small></div>"; }).join("") + "</div>";
+    p.innerHTML = '<div class="vpg">' + it.codes.map(function(c){ return '<div class="vsl"><small><i class=tti data-ic=ballot></i>' + esc(it.title) + "</small><b>" + esc(c) + "</b><small>한 번만 쓸 수 있어요 · 이름은 적지 않아요</small></div>"; }).join("") + "</div>";
     window.print();
   }
 
@@ -176,10 +176,10 @@
     var S2 = stage, it = S2.it, r = S2.r || {n: 0, N: it.N, state: "open"}, url = ctx.link(it.code);
     S2.el.innerHTML = '<div class="vsq"><div class="vsl1"><div class="vsqr">' + ctx.qr(url, 520) + '</div><div class="vsu">' + esc(url.replace(/^https:\/\//, "")) + "</div></div>"
       + '<div class="vsr"><h1>' + esc(it.title) + '</h1><div class="vsn"><b>' + r.n + "</b> / " + r.N + ' 명 투표 완료</div><div class="votpg big"><i style="width:' + Math.min(100, r.n / Math.max(1, r.N) * 100) + '%"></i></div>'
-      + (it.mode === "code" ? '<p class="vsh">📱 QR을 찍고 받은 <b>투표 코드 4글자</b>를 넣어요</p>' : '<p class="vsh">📱 QR을 찍고 <b>내 번호</b>를 눌러요</p>')
+      + (it.mode === "code" ? '<p class="vsh"><i class=tti data-ic=phone></i>QR을 찍고 받은 <b>투표 코드 4글자</b>를 넣어요</p>' : '<p class="vsh"><i class=tti data-ic=phone></i>QR을 찍고 <b>내 번호</b>를 눌러요</p>')
       + (it.tn && it.mode === "no" && r.used ? '<div class="votnums big">' + Array.apply(null, Array(it.tn)).map(function(_, i){ return '<span class="' + (r.used.indexOf(i + 1) >= 0 ? "on" : "") + '">' + (i + 1) + "</span>"; }).join("") + "</div>" : "")
       + (it.tg !== "x" ? '<ul class="vscd">' + it.labs.slice(0, it.k > 10 ? 0 : 10).map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "")
-      + (r.state === "full" ? '<button class="btn primary vsbtn" type="button" id="vsGo">✅ 다 모였어요 · 마감하고 개표</button>' : '<button class="btn vsbtn" type="button" id="vsGo">지금 마감하고 개표</button>')
+      + (r.state === "full" ? '<button class="btn primary vsbtn" type="button" id="vsGo"><i class=tti data-ic=check></i>다 모였어요 · 마감하고 개표</button>' : '<button class="btn vsbtn" type="button" id="vsGo">지금 마감하고 개표</button>')
       + ' <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div></div>';
     var g = S2.el.querySelector("#vsGo"); g.onclick = function(){ if(r.state !== "full" && g.dataset.sure !== "1"){ g.dataset.sure = "1"; g.textContent = r.n + "/" + r.N + "명만 했어요 · 정말 마감?"; return; } closeIt(it).then(function(){ if(stage === S2) startReveal(); }); };
     S2.el.querySelector("#vsX").onclick = closeStage;
@@ -231,7 +231,7 @@
   function lab(it, i){ return it.labs[i] || ((i + 1) + "번"); }
   function draw(){
     var S2 = stage; if(!S2) return; var it = S2.it, h = "", r = S2.r || {};
-    if(S2.phase === "done") h = '<div class="vsc"><div class="vsbig">🗳️ 투표가 끝났어요!</div><div class="vsn"><b>' + r.n + "</b> / " + r.N + "명 투표</div></div>";
+    if(S2.phase === "done") h = '<div class="vsc"><div class="vsbig"><i class=tti data-ic=ballot></i>투표가 끝났어요!</div><div class="vsn"><b>' + r.n + "</b> / " + r.N + "명 투표</div></div>";
     else if(S2.phase === "count") h = '<div class="vsc"><div class="vsq2">' + esc(it.title) + '</div><div class="vscn" key="' + S2.cn + '">' + (S2.cn > 0 ? S2.cn : "🥁") + '</div><div class="vsq2">' + (S2.cn > 0 ? "개표를 시작해요…" : "두구두구두구…") + "</div></div>";
     else if(S2.phase === "ballots"){
       var mx = Math.max(1, Math.max.apply(null, Object.keys(S2.live).map(function(k){ return S2.live[k]; }).concat([1])));
@@ -245,7 +245,7 @@
         var pc = S2.total ? Math.round(x.c / S2.total * 100) : 0;
         return '<div class="vsrow' + (x.rk === 1 && fin ? " win" : "") + '"><span class="vsl2">' + (it.hide ? (x.rk === 1 ? "🌟 " : "⭐ ") : x.rk + "위 ") + esc(lab(it, x.i)) + '</span><span class="vsbt"><i style="width:' + (it.hide ? 100 : x.c / Math.max(1, top) * 100) + '%"></i></span><span class="vsc2">' + (it.hide ? "" : x.c + "표 · " + pc + "%") + "</span></div>";
       }).join("") + (fin ? '<div class="vshint">' + (it.hide ? "" : "기권 " + S2.ab + "표 · ") + "총 " + (r.n || 0) + "명 투표" + (tie ? ' · <b>공동 1위!</b>' : "") + "</div>" : '<div class="vshint">탭 · → · 스페이스로 다음 순위</div>')
-        + (tie ? '<button class="btn primary vsbtn" type="button" id="vsRo">🔁 ' + ties.map(function(x){ return esc(lab(it, x.i).replace(/^\d+\.\s*/, "")); }).join(" · ") + ' 결선 투표 만들기</button> ' : "")
+        + (tie ? '<button class="btn primary vsbtn" type="button" id="vsRo"><i class=tti data-ic=refresh></i>' + ties.map(function(x){ return esc(lab(it, x.i).replace(/^\d+\.\s*/, "")); }).join(" · ") + ' 결선 투표 만들기</button> ' : "")
         + '<button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div>';
     }
     S2.el.innerHTML = h;

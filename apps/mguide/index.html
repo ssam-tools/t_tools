@@ -91,12 +91,12 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📖 수학 지도 길잡이 <span class="lead" style="display:inline">교사용 · 상황을 고르면 쓸 말과 활동이 바로 나와요</span></h1>
+    <h1><i class=tti data-ic=open></i>수학 지도 길잡이 <span class="lead" style="display:inline">교사용 · 상황을 고르면 쓸 말과 활동이 바로 나와요</span></h1>
   </div>
   <div class="bar">
-    <a class="btn" href="../concept/">🗺️ 개념지도</a>
-    <a class="btn" href="../play/">🎮 수학 놀이터</a>
-    <a class="btn" href="../mlab/">🧪 수학 실험실</a>
+    <a class="btn" href="../concept/"><i class=tti data-ic=map></i>개념지도</a>
+    <a class="btn" href="../play/"><i class=tti data-ic=game></i>수학 놀이터</a>
+    <a class="btn" href="../mlab/"><i class=tti data-ic=flask></i>수학 실험실</a>
   </div>
 </header>
 <main class="panel">
@@ -109,7 +109,7 @@
 </main>
 <footer>
   <span>카드를 고르면 → 💬 쓸 말 · 🎯 해 볼 활동 · 📚 근거 (학생에게 보여 줄 단계는 🖥️ 칠판에 크게)</span>
-  <span class="priv">🔒 학생 정보·상담 내용은 저장하지 않아요 · 근거는 연구 이름과 연도까지만 적은 초안이에요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>학생 정보·상담 내용은 저장하지 않아요 · 근거는 연구 이름과 연도까지만 적은 초안이에요</span>
 </footer>
 <div id="mgdBigV" aria-label="칠판에 크게"></div>
 <script src="../../shared/tt.js"></script>
@@ -135,29 +135,29 @@
   function shown(c){ return !chip.topic || !S.use || (c.use || []).indexOf(S.use) >= 0; }
   function drawList(){
     var html = chip.topic ? '<div class="mgdUse" role="group" aria-label="쓰는 곳">' + USES.map(function(u){ return '<button type="button" data-mgd-use="' + u[0] + '" aria-pressed="' + ((S.use || "") === u[0]) + '">' + u[1] + "</button>"; }).join("") + "</div>" : "";
-    html += chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b>📌 먼저 알아 둘 것</b><small>' + (chip.topic ? "난이도·설계 틀" : chip.kit ? "쓰는 법" : "고르는 순서") + "</small></button>" : "";
+    html += chip.intro ? '<button type="button" data-mgd-card="" aria-current="' + (cid === "") + '"><b><i class=tti data-ic=pin></i>먼저 알아 둘 것</b><small>' + (chip.topic ? "난이도·설계 틀" : chip.kit ? "쓰는 법" : "고르는 순서") + "</small></button>" : "";
     html += chip.cards.filter(shown).map(function(c){ return '<button type="button" data-mgd-card="' + c.id + '" aria-current="' + (c.id === cid) + '"><b>' + (c.lvl ? esc(c.lvl) + " " : "") + esc(c.t) + "</b><small>" + esc(c.sum) + "</small></button>"; }).join("");
     $("mgdList").innerHTML = html;
   }
   function ul(tag, a){ return "<" + tag + ">" + a.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</" + tag + ">"; }
   function drawView(){
     var v = $("mgdView");
-    if(cid === ""){ v.innerHTML = '<div class="mgdTop"><h1>📌 먼저 알아 둘 것</h1></div><div class="mgdBox mgdIntro">' + esc(chip.intro) + '</div><div class="mgdAsk">왼쪽에서 학생이 하는 말과 가장 비슷한 카드를 골라 보세요.</div>'; return; }
+    if(cid === ""){ v.innerHTML = '<div class="mgdTop"><h1><i class=tti data-ic=pin></i>먼저 알아 둘 것</h1></div><div class="mgdBox mgdIntro">' + esc(chip.intro) + '</div><div class="mgdAsk">왼쪽에서 학생이 하는 말과 가장 비슷한 카드를 골라 보세요.</div>'; return; }
     var c = cardOf(chip, cid);
     var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">' + (c.lvl ? "탐구 질문: " : chip.kit ? "이럴 때: " : "학생 말: ") + esc(c.say) + "</span></div>";
     if(c.lvl) html += '<div class="mgdMeta"><span class="lv">' + esc(c.lvl) + "</span><span>" + esc(c.field) + "</span>" + (c.use || []).map(function(u){ return "<span>" + esc(useLabel(u)) + "</span>"; }).join("") + "</div>";
     html += '<div class="mgdSum">' + esc(c.sum) + "</div><div class=\"mgdGrid\">";
     if(c.core) html += '<div class="mgdBox wide"><h3>' + (chip.kit ? "📋 개요" : "🔎 핵심 아이디어 <small style=\"font-weight:600;color:var(--sub)\">교사가 알아 둘 정확한 수학</small>") + "</h3>" + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
-    if(c.words && c.words.length) html += '<div class="mgdBox say"><h3>💬 이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
-    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>' + (chip.kit ? "📅 회차·구성" : "🪜 학생에게 보여 줄 단계") + '<button type="button" class="mgdBig" id="mgdBigGo">🖥️ 칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
-    if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3>🎯 해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
+    if(c.words && c.words.length) html += '<div class="mgdBox say"><h3><i class=tti data-ic=chat></i>이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
+    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>' + (chip.kit ? "📅 회차·구성" : "🪜 학생에게 보여 줄 단계") + '<button type="button" class="mgdBig" id="mgdBigGo"><i class=tti data-ic=board></i>칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
+    if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3><i class=tti data-ic=target></i>해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
     if(c.more) html += '<div class="mgdBox"><h3>🚀 더 나아가기</h3>' + esc(c.more) + "</div>";
-    if(c.out) html += '<div class="mgdBox"><h3>📄 산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
-    if(c.note) html += '<div class="mgdBox warn wide"><h3>⚠️ 조심할 점</h3>' + esc(c.note) + "</div>";
-    if(c.why) html += '<div class="mgdBox why wide"><h3>📚 근거</h3>' + esc(c.why) + "</div>";
-    var tools = '<button type="button" id="mgdPrintGo">🖨 이 카드 인쇄</button>';
-    if(c.sheets) tools += c.sheets.map(function(x){ return '<a href="sheets.html?s=' + x[0] + '" target="_blank" rel="noopener">🖨 학생 활동지 · ' + esc(x[1]) + "</a>"; }).join("");
-    if(c.lvl) tools += '<a href="sheets.html?s=report&t=' + c.id + '" target="_blank" rel="noopener">🖨 탐구 보고서 양식</a>';
+    if(c.out) html += '<div class="mgdBox"><h3><i class=tti data-ic=doc></i>산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
+    if(c.note) html += '<div class="mgdBox warn wide"><h3><i class=tti data-ic=warn></i>조심할 점</h3>' + esc(c.note) + "</div>";
+    if(c.why) html += '<div class="mgdBox why wide"><h3><i class=tti data-ic=class></i>근거</h3>' + esc(c.why) + "</div>";
+    var tools = '<button type="button" id="mgdPrintGo"><i class=tti data-ic=print></i>이 카드 인쇄</button>';
+    if(c.sheets) tools += c.sheets.map(function(x){ return '<a href="sheets.html?s=' + x[0] + '" target="_blank" rel="noopener"><i class=tti data-ic=print></i>학생 활동지 · ' + esc(x[1]) + "</a>"; }).join("");
+    if(c.lvl) tools += '<a href="sheets.html?s=report&t=' + c.id + '" target="_blank" rel="noopener"><i class=tti data-ic=print></i>탐구 보고서 양식</a>';
     v.innerHTML = html + '</div><div class="mgdTools">' + tools + "</div>";
     v.scrollTop = 0;
     $("mgdPrintGo").addEventListener("click", function(){ printCard(c); });

@@ -56,7 +56,7 @@
       .then(function(){ return markOff(L.map(function(s){ return s.cred.id; })); }, function(){ throw new Error("NOSTOP"); });
   }
   function manage(){
-    var d = H_.dialog("<h3>🤝 학년부장과 나누기</h3><div id='shb'></div>"), B = d.querySelector("#shb"), found = null, days = 0;
+    var d = H_.dialog("<h3><i class=tti data-ic=group></i>학년부장과 나누기</h3><div id='shb'></div>"), B = d.querySelector("#shb"), found = null, days = 0;
     function list(){
       var L = active(C.data());
       B.innerHTML = (L.length ? L.map(function(s){ return '<div class="shr"><span><b>' + esc(s.to) + "</b><small>" + md(s.until) + "까지 · " + (s.st ? "학생+보호자" : "보호자만") + '</small></span><button type="button" class="btn" data-w="stop" data-id="' + esc(s.cred.id) + '">나눔 끝내기</button></div>'; }).join("") : "<p>지금 나누고 있는 사람이 없어요.</p>")
@@ -161,7 +161,7 @@
   }
   function fresh(){
     var T = ""; try{ T = TT.school.load().teacher || ""; }catch(e){}
-    box.innerHTML = '<form class="lock" autocomplete="off"><b>🤝 학년 연락처 (학년부장)</b><span class="note">담임이 허락한 반의 연락처를 열 때마다 받아 봐요. 이 기기에 번호를 저장하지 않아요.</span>'
+    box.innerHTML = '<form class="lock" autocomplete="off"><b><i class=tti data-ic=group></i>학년 연락처 (학년부장)</b><span class="note">담임이 허락한 반의 연락처를 열 때마다 받아 봐요. 이 기기에 번호를 저장하지 않아요.</span>'
       + '<input id="hn" maxlength="14" placeholder="받는 사람 (예: 3학년부장 ○○○)" aria-label="받는 사람" value="' + esc(T) + '">'
       + '<input type="password" id="h1" placeholder="새 학년 연락처 비밀번호 (' + MINPW + '자 이상)" autocomplete="off"><input type="password" id="h2" placeholder="한 번 더" autocomplete="off">'
       + '<span class="er"></span><button type="submit" class="btn primary">만들기</button></form>';
@@ -173,7 +173,7 @@
     };
   }
   function locked(){
-    box.innerHTML = '<form class="lock" autocomplete="off"><b>🤝 학년 연락처</b>' + (pend.length ? '<span class="note">새로 받은 반이 있어요. 비밀번호를 넣으면 저장돼요.</span>' : "")
+    box.innerHTML = '<form class="lock" autocomplete="off"><b><i class=tti data-ic=group></i>학년 연락처</b>' + (pend.length ? '<span class="note">새로 받은 반이 있어요. 비밀번호를 넣으면 저장돼요.</span>' : "")
       + '<input type="password" placeholder="학년 연락처 비밀번호" aria-label="학년 연락처 비밀번호" autocomplete="off"><span class="er"></span><button type="submit" class="btn primary">열기</button><span class="note">3분 쓰지 않으면 다시 잠겨요</span><button type="button" class="btn btn-sm" data-h="forget">비밀번호를 잊었어요</button></form>';
     var i = box.querySelector("input"); i.focus();
     box.querySelector("form").onsubmit = function(ev){ ev.preventDefault(); if(!i.value) return; var E = box.querySelector(".er"); E.textContent = "여는 중…"; open(i.value).then(function(){ draw(); load(); }, function(x){ E.textContent = err(x); }); };
@@ -212,7 +212,7 @@
   }
   function card(P){
     var el = box.querySelector(".clc"); if(!el) return; var p = P.filter(function(y){ return y.key === sel; })[0], ph = H_.phone();
-    if(!p){ var o = live[pick]; el.className = "clc empty"; el.innerHTML = '<p class="m">🦉 학생을 고르면 번호가 보여요.</p>' + (o && o.list ? '<p class="m">' + esc((o.from ? o.from + " 담임 · " : "") + md(o.until) + "까지 · " + (o.st ? "학생+보호자" : "보호자만")) + "</p>" : ""); return; }
+    if(!p){ var o = live[pick]; el.className = "clc empty"; el.innerHTML = '<p class="m"><i class=tti data-ic=owl></i>학생을 고르면 번호가 보여요.</p>' + (o && o.list ? '<p class="m">' + esc((o.from ? o.from + " 담임 · " : "") + md(o.until) + "까지 · " + (o.st ? "학생+보호자" : "보호자만")) + "</p>" : ""); return; }
     var K = H_.keysOf(p.e).sort(function(a, b){ return (b === p.e.first) - (a === p.e.first); });
     el.className = "clc"; el.innerHTML = "<h3><span>" + esc(p.c.label + " · " + p.no + "번 " + p.name) + '</span><button type="button" class="btn btn-sm x" data-h="shut" aria-label="닫기">✕</button></h3>'
       + (K.length ? K.map(function(k){ var l = H_.roleName(p.e, k); return '<div class="r"><i>' + (p.e.first === k ? "⭐ " : "") + esc(l) + "</i><b>" + esc(H_.numOf(p.e, k)) + '</b><span class="go">' + (ph ? '<button type="button" data-h="tel" data-k="' + k + '" aria-label="' + esc(l) + ' 전화"><i class=tti data-ic=phone></i></button><button type="button" data-h="sms" data-k="' + k + '" aria-label="' + esc(l) + ' 문자"><i class=tti data-ic=chat></i></button>' : '<button type="button" data-h="copy" data-k="' + k + '" aria-label="' + esc(l) + ' 번호 복사"><i class=tti data-ic=list></i></button>') + "</span></div>"; }).join("") + (ph ? '<p class="m">통화·문자 내역은 이 휴대폰에 남아요.</p>' : "") : '<p class="m">번호가 없어요.</p>');

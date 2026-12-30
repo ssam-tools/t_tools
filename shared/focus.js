@@ -75,7 +75,7 @@
   }
   function draw(){
     var L = list();
-    dlg.innerHTML = '<div class="fcHd"><b>🧹 치운 것 ' + L.length + '</b><button type="button" data-fx aria-label="닫기">✕</button></div>'
+    dlg.innerHTML = '<div class="fcHd"><b><i class=tti data-ic=broom></i>치운 것 ' + L.length + '</b><button type="button" data-fx aria-label="닫기">✕</button></div>'
       + (L.length ? '<ul>' + L.map(function(x){ return "<li><span>" + esc(x.label) + (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + '</span><button type="button" data-fs="' + esc(x.key) + '">되살리기</button></li>'; }).join("") + "</ul>"
         + '<div class="fcFt"><button type="button" data-fall>모두 되살리기</button></div>' : '<p>치운 것이 없어요.</p>')
       + '<small class="fcNote">원본은 지우지 않았어요. 새 건이 생기거나 시험·마감 전날에는 다시 보여요.</small>';

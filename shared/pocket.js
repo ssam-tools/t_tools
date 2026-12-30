@@ -377,7 +377,7 @@
   }
   var pend = null;
   function pendHTML(){
-    return '<div class="sbNote sbPk ask" aria-label="파일을 어디에 쓸까요"><span class="ah"><b>📎 ' + esc(pend.files.length > 1 ? pend.files.length + "개 파일" : pend.files[0].name) + '</b><button type="button" data-pkr="x" class="x" title="그만두기" aria-label="그만두기">✕</button></span><small>어디에 쓸까요?</small><span class="pkc">'
+    return '<div class="sbNote sbPk ask" aria-label="파일을 어디에 쓸까요"><span class="ah"><b><i class=tti data-ic=clip></i>' + esc(pend.files.length > 1 ? pend.files.length + "개 파일" : pend.files[0].name) + '</b><button type="button" data-pkr="x" class="x" title="그만두기" aria-label="그만두기">✕</button></span><small>어디에 쓸까요?</small><span class="pkc">'
       + pend.opts.map(function(r){ var t = tool(r.id); return '<button type="button" data-pkr="' + r.id + '" title="' + esc(r.nm) + '">' + (t ? t.icon + " " + esc(t.short || r.nm) : esc(r.nm)) + "</button>"; }).join("") + "</span></div>";
   }
   var DBN = "tt_pocket";

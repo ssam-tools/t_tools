@@ -93,52 +93,52 @@
 <header>
   <div>
     <a class="back" href="../../#class">← 쌤 노트</a>
-    <h1>🧩 모둠 편성</h1>
+    <h1><i class=tti data-ic=game></i>모둠 편성</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="반 고르기"></select>
     <select id="sz" class="sz" aria-label="모둠 인원" title="한 모둠 인원"></select>
     <span class="seg" id="mode" role="group" aria-label="편성 방식">
-      <button type="button" data-m="rand" aria-pressed="true" title="뽑기처럼 공정하게 섞어요">🎲 무작위</button>
+      <button type="button" data-m="rand" aria-pressed="true" title="뽑기처럼 공정하게 섞어요"><i class=tti data-ic=dice></i>무작위</button>
       <button type="button" data-m="mix" aria-pressed="false" title="모둠마다 상·중·하가 골고루 — 성적이 필요해요(저장하지 않음)">⚖️ 고르게</button>
-      <button type="button" data-m="lvl" aria-pressed="false" title="비슷한 수준끼리 — 수준별 과제에 · 성적이 필요해요(저장하지 않음)">🎯 수준별</button>
+      <button type="button" data-m="lvl" aria-pressed="false" title="비슷한 수준끼리 — 수준별 과제에 · 성적이 필요해요(저장하지 않음)"><i class=tti data-ic=target></i>수준별</button>
     </span>
     <label class="ck" title="남녀를 모둠마다 고르게 (성별 표시가 있을 때)"><input type="checkbox" id="oSex"> 남녀 고르게</label>
     <label class="ck" title="최근 3번의 모둠에서 같은 모둠이었던 친구와 덜 겹치게"><input type="checkbox" id="oAvoid" checked> 지난 모둠 피하기</label>
     <label class="ck" title="이끔이·기록이·발표이·지킴이를 돌아가며 — 지난번과 다른 역할로"><input type="checkbox" id="oRole" checked> 역할</label>
-    <button class="btn primary" id="make" title="모둠 만들기 (Enter)">🧩 모둠 만들기</button>
+    <button class="btn primary" id="make" title="모둠 만들기 (Enter)"><i class=tti data-ic=game></i>모둠 만들기</button>
   </div>
 </header>
 <main class="panel">
   <aside class="side">
     <section class="box" style="flex:1;min-height:0">
-      <h3>👥 <span id="clsName">반</span><small id="cnt"></small></h3>
+      <h3><i class=tti data-ic=group></i><span id="clsName">반</span><small id="cnt"></small></h3>
       <p class="muted" id="kidHelp">번호를 누르면 이번 편성에서 빼기 · 다시 누르면 넣기</p>
       <div class="kids" id="kids"></div>
       <div style="display:flex;gap:6px"><button type="button" class="btn" id="sexMode" style="flex:1;font-size:12.5px;padding:6px" title="명렬표에 성별이 없으면 한 번만 눌러 표시 — 번호만 저장">👫 성별 표시</button><button type="button" class="btn" id="allIn" style="font-size:12.5px;padding:6px" title="빠진 학생 모두 넣기">모두 넣기</button></div>
     </section>
     <section class="box src">
-      <h3>📊 성적 <small>고르게·수준별에만 · 저장 안 함</small></h3>
+      <h3><i class=tti data-ic=chart></i>성적 <small>고르게·수준별에만 · 저장 안 함</small></h3>
       <select id="srcSel" aria-label="성적 가져올 곳"></select>
-      <label class="drop" id="drop" title="나이스 → 성적 → 학급별일람표 엑셀 (쌤비 주머니에 던져도 돼요)">📥 나이스 성적일람표를 여기로<input type="file" id="srcFile" accept=".xlsx,.xls,.csv,.tsv,.txt,.html,.htm" hidden></label>
+      <label class="drop" id="drop" title="나이스 → 성적 → 학급별일람표 엑셀 (쌤비 주머니에 던져도 돼요)"><i class=tti data-ic=inbox></i>나이스 성적일람표를 여기로<input type="file" id="srcFile" accept=".xlsx,.xls,.csv,.tsv,.txt,.html,.htm" hidden></label>
       <select id="subjSel" aria-label="과목" hidden></select>
     </section>
   </aside>
   <section class="stage">
     <div class="grid" id="grid" hidden></div>
-    <div class="empty" id="empty"><div class="big">🧩</div><b>반을 고르고 [🧩 모둠 만들기]</b><span>명단·오늘 결석은 쌤 노트가 알아서 · 만든 뒤 두 학생을 차례로 누르면 자리를 바꿔요</span></div>
+    <div class="empty" id="empty"><div class="big"><i class=tti data-ic=game></i></div><b>반을 고르고 [🧩 모둠 만들기]</b><span>명단·오늘 결석은 쌤 노트가 알아서 · 만든 뒤 두 학생을 차례로 누르면 자리를 바꿔요</span></div>
     <div class="foot">
       <span class="st" id="st"></span>
-      <button class="btn" id="copy" title="모둠 명단을 글로 복사 (쿨메신저·한글에 붙여 넣기)">📋 복사</button>
-      <button class="btn" id="print">🖨 인쇄</button>
+      <button class="btn" id="copy" title="모둠 명단을 글로 복사 (쿨메신저·한글에 붙여 넣기)"><i class=tti data-ic=list></i>복사</button>
+      <button class="btn" id="print"><i class=tti data-ic=print></i>인쇄</button>
       <button class="btn" id="show" title="교실 화면에 크게 — 한 명씩 공개">📺 칠판에 띄우기</button>
-      <button class="btn primary" id="save" title="이 모둠을 이 반의 지금 모둠으로 — 교실 도구·교과서·수행평가·수업 기록에서 함께 써요">✅ 이 모둠으로</button>
+      <button class="btn primary" id="save" title="이 모둠을 이 반의 지금 모둠으로 — 교실 도구·교과서·수행평가·수업 기록에서 함께 써요"><i class=tti data-ic=check></i>이 모둠으로</button>
     </div>
   </section>
 </main>
 <div id="board" hidden></div>
 <div id="pr"></div>
-<footer><span class="priv">🔒 모둠은 번호만 이 기기에 저장돼요 · 성적은 계산에만 쓰고 저장하지 않아요</span><span id="info"></span></footer>
+<footer><span class="priv"><i class=tti data-ic=lock></i>모둠은 번호만 이 기기에 저장돼요 · 성적은 계산에만 쓰고 저장하지 않아요</span><span id="info"></span></footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
 <script>
@@ -383,7 +383,7 @@
   $("show").onclick = function(){
     var B = $("board"), n = res.groups.length, mask = false; try{ var J0 = TT.store.get("tt_journal_v1", null); mask = !!(J0 && J0.hideNames); }catch(e){}
     B.className = mask ? "nm" : ""; B.hidden = false;
-    B.innerHTML = '<div class="bt"><h2>🧩 ' + esc(cls.name) + ' 모둠</h2><button class="btn" id="bSkip">⏩ 바로 보기</button><button class="btn" id="bX">닫기 (Esc)</button></div><div class="bg" style="--gc:' + (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5) + '">'
+    B.innerHTML = '<div class="bt"><h2><i class=tti data-ic=game></i>' + esc(cls.name) + ' 모둠</h2><button class="btn" id="bSkip">⏩ 바로 보기</button><button class="btn" id="bX">닫기 (Esc)</button></div><div class="bg" style="--gc:' + (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5) + '">'
       + res.groups.map(function(g, i){ return '<div class="bc" style="--gcol:' + G.color(i) + '"><h3>' + esc(G.name(i)) + "</h3>" + g.map(function(no){ return "<div><b>" + esc(no) + "</b><span>" + esc(nm(no)) + "</span>" + (res.roles[no] ? "<small>" + esc(res.roles[no]) + "</small>" : "") + "</div>"; }).join("") + "</div>"; }).join("") + "</div>";
     var L = Array.prototype.slice.call(B.querySelectorAll(".bc div")), order = [], mx = Math.max.apply(null, res.groups.map(function(g){ return g.length; }));
     for(var r = 0; r < mx; r++) res.groups.forEach(function(g, i){ var el = B.querySelectorAll(".bc")[i].querySelectorAll("div")[r]; if(el) order.push(el); });   // 모둠마다 한 명씩 돌아가며

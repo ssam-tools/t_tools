@@ -138,14 +138,14 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🗺️ 개념지도·도전 문제</h1>
+    <h1><i class=tti data-ic=map></i>개념지도·도전 문제</h1>
   </div>
   <div class="bar">
-    <button class="btn" id="bSheet" title="영역별 기출 12문항 안팎: 문제지·정답표·해설지 인쇄">🖨 학습지 만들기</button>
-    <button class="btn" id="bList" title="세부 개념 51개를 한 장에">📋 개념 목록</button>
-    <button class="btn" id="bImg">📂 기출 그림 불러오기</button>
-    <button class="btn" id="bFix">🛠 고친 단원 불러오기</button>
-    <a class="btn" href="../journal/">📒 수업 기록장</a>
+    <button class="btn" id="bSheet" title="영역별 기출 12문항 안팎: 문제지·정답표·해설지 인쇄"><i class=tti data-ic=print></i>학습지 만들기</button>
+    <button class="btn" id="bList" title="세부 개념 51개를 한 장에"><i class=tti data-ic=list></i>개념 목록</button>
+    <button class="btn" id="bImg"><i class=tti data-ic=lib></i>기출 그림 불러오기</button>
+    <button class="btn" id="bFix"><i class=tti data-ic=wrench></i>고친 단원 불러오기</button>
+    <a class="btn" href="../journal/"><i class=tti data-ic=notebook></i>수업 기록장</a>
   </div>
 </header>
 <main class="panel">
@@ -154,12 +154,12 @@
 </main>
 <footer>
   <span>카드를 누르면 큰 글씨 개념 정리 → 🔥 도전 문제 → 그림을 누를 때마다 문제 → 정답 → 해설 (키보드 ← → · 스페이스 · Esc)</span>
-  <span class="priv">🔒 기출 그림은 이 기기에만 (재배포 금지 자료)</span>
+  <span class="priv"><i class=tti data-ic=lock></i>기출 그림은 이 기기에만 (재배포 금지 자료)</span>
 </footer>
 <div class="card" id="card"></div>
 <div id="clist" aria-label="세부 개념 목록"></div>
 <div id="sheet" aria-label="학습지 만들기"></div>
-<div id="wsview" aria-label="학습지 인쇄 미리 보기"><div class="top"><span id="wsT"></span><button class="go" id="wsP">🖨 인쇄</button><button class="x" id="wsX">✕ 닫기</button></div><div id="wsdoc"></div></div>
+<div id="wsview" aria-label="학습지 인쇄 미리 보기"><div class="top"><span id="wsT"></span><button class="go" id="wsP"><i class=tti data-ic=print></i>인쇄</button><button class="x" id="wsX">✕ 닫기</button></div><div id="wsdoc"></div></div>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/exam-data.js"></script>
 <script src="../../shared/challenge.js"></script>
@@ -190,7 +190,7 @@
       h += '<div class="col" style="--c:' + AREA[a][0] + ";--c-bg:" + AREA[a][1] + '"><h2>' + a + "</h2>";
       C.units.filter(function(u){ return u.area === a; }).sort(function(x, y){ return x.g - y.g; }).forEach(function(u){
         var n = C.count(u.c);
-        h += '<div class="cc' + (G && u.g !== G ? " dim" : "") + '" data-u="' + u.c + '" role="button" tabindex="0"><span class="g">' + u.g + '</span><span class="n">' + esc(u.name) + "<small>개념 " + TC.byUnit(u.c).length + "</small>" + '</span><span class="f' + (n ? "" : " z") + '" data-f="' + u.c + '" title="도전 문제 바로 보기">🔥' + n + "</span></div>";
+        h += '<div class="cc' + (G && u.g !== G ? " dim" : "") + '" data-u="' + u.c + '" role="button" tabindex="0"><span class="g">' + u.g + '</span><span class="n">' + esc(u.name) + "<small>개념 " + TC.byUnit(u.c).length + "</small>" + '</span><span class="f' + (n ? "" : " z") + '" data-f="' + u.c + '" title="도전 문제 바로 보기"><i class=tti data-ic=flame></i>' + n + "</span></div>";
       });
       h += "</div>";
     });
@@ -210,12 +210,12 @@
     var d = tab ? TC.get(tab) : null, l = d ? conList(d) : C.list(code);
     var body = d ? "<ul>" + d.p.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" + (d.t ? '<p class="tip"><b>문제를 만나면</b> ' + esc(d.t) + "</p>" : "")
                  : "<ul>" + K.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>";
-    var tabs = DL.length ? '<div class="tabs" role="group" aria-label="세부 개념"><button type="button" data-t="" aria-pressed="' + !d + '">📌 단원 요약</button>'
-      + DL.map(function(x){ return '<button type="button" data-t="' + x.id + '" aria-pressed="' + (d && d.id === x.id) + '" title="중' + x.g + ' · 기출 ' + x.ex.length + '문항">' + esc(x.n) + (x.g !== u.g ? "<i>중" + x.g + "</i>" : "") + "<i>🔥" + x.ex.length + "</i></button>"; }).join("") + "</div>" : "";
+    var tabs = DL.length ? '<div class="tabs" role="group" aria-label="세부 개념"><button type="button" data-t="" aria-pressed="' + !d + '"><i class=tti data-ic=pin></i>단원 요약</button>'
+      + DL.map(function(x){ return '<button type="button" data-t="' + x.id + '" aria-pressed="' + (d && d.id === x.id) + '" title="중' + x.g + ' · 기출 ' + x.ex.length + '문항">' + esc(x.n) + (x.g !== u.g ? "<i>중" + x.g + "</i>" : "") + "<i><i class=tti data-ic=flame></i>" + x.ex.length + "</i></button>"; }).join("") + "</div>" : "";
     var h = '<div class="top"><span class="tag">' + u.g + "학년 · " + esc(u.area) + '</span><span class="id">' + cardId(u) + (d ? " · " + d.id : "") + '</span><button class="x" id="cx">✕ 닫기</button></div>'
       + "<h1>" + esc(d ? d.n : u.name) + "</h1>" + tabs + body
-      + '<div class="ch"><button class="go" id="cgo"' + (l.length ? "" : " disabled") + ">🔥 " + (d ? "이 개념 기출 " : "도전 문제 ") + l.length + "개</button>"
-      + (d && d.mg ? '<a class="mg" href="../mgen/?c=' + d.id + '" title="문항 생성기에서 이 개념 연습 문제를 만듭니다">🔢 연습 문제</a>' : "") + "<div class=\"chips\">"
+      + '<div class="ch"><button class="go" id="cgo"' + (l.length ? "" : " disabled") + "><i class=tti data-ic=flame></i>" + (d ? "이 개념 기출 " : "도전 문제 ") + l.length + "개</button>"
+      + (d && d.mg ? '<a class="mg" href="../mgen/?c=' + d.id + '" title="문항 생성기에서 이 개념 연습 문제를 만듭니다"><i class=tti data-ic=numbers></i>연습 문제</a>' : "") + "<div class=\"chips\">"
       + l.map(function(it, i){ return '<button data-i="' + i + '" class="p' + it.pt + (C.seen(it.id) ? " seen" : "") + '" title="' + esc(C.label(it)) + '">' + it.y + "년 " + it.n + "번</button>"; }).join("") + "</div></div>";
     var c = $("card"); c.style.setProperty("--c", col); c.innerHTML = h; c.classList.add("on");
     $("cx").onclick = closeCard;
@@ -226,10 +226,10 @@
   function closeCard(){ $("card").classList.remove("on"); open = null; tab = ""; draw(); }
   /* 📋 개념 목록: 51개를 영역별 다섯 칸에 한 장으로 → 누르면 그 개념 카드 */
   function showList(){
-    var h = '<div class="top"><h1>📋 세부 개념 ' + TC.DETAIL.length + '개</h1><span class="muted">🔥 = 이 개념이 쓰인 고1 3월 기출 수 · 누르면 개념 카드</span><button class="x" id="lx">✕ 닫기</button></div><div class="cols">';
+    var h = '<div class="top"><h1><i class=tti data-ic=list></i>세부 개념 ' + TC.DETAIL.length + '개</h1><span class="muted"><i class=tti data-ic=flame></i>= 이 개념이 쓰인 고1 3월 기출 수 · 누르면 개념 카드</span><button class="x" id="lx">✕ 닫기</button></div><div class="cols">';
     AREAS.forEach(function(a){
       var L = TC.DETAIL.filter(function(d){ var u = C.unit(d.u[0]); return u && u.area === a && (!G || d.g === G); });
-      h += '<div class="cl" style="--c:' + AREA[a][0] + ";--c-bg:" + AREA[a][1] + '"><h2>' + a + "</h2>" + L.map(function(d){ return '<button type="button" data-c="' + d.id + '"><span class="g">' + d.g + '</span><span class="t">' + esc(d.n) + '</span><span class="f">🔥' + d.ex.length + "</span></button>"; }).join("") + "</div>";
+      h += '<div class="cl" style="--c:' + AREA[a][0] + ";--c-bg:" + AREA[a][1] + '"><h2>' + a + "</h2>" + L.map(function(d){ return '<button type="button" data-c="' + d.id + '"><span class="g">' + d.g + '</span><span class="t">' + esc(d.n) + '</span><span class="f"><i class=tti data-ic=flame></i>' + d.ex.length + "</span></button>"; }).join("") + "</div>";
     });
     var el = $("clist"); el.innerHTML = h + "</div>"; el.classList.add("on");
     $("lx").onclick = function(){ el.classList.remove("on"); };
@@ -246,11 +246,11 @@
     var el = $("sheet"), done = sheetDone(), l = pool(SH.area, SH.lv), k = rounds(l); if(SH.r > k) SH.r = 1;
     var key = SH.area + "|" + SH.lv + "|", got = 0; for(var i = 1; i <= k; i++) if(done[key + i]) got++;
     el.style.setProperty("--c", AREA[SH.area][0]);
-    el.innerHTML = '<div class="top"><h1>🖨 학습지 만들기</h1><span class="muted">고1 3월 모의고사 기출 · A4 · 이름 칸은 빈칸으로 인쇄</span><button class="x" id="shX">✕ 닫기</button></div>'
+    el.innerHTML = '<div class="top"><h1><i class=tti data-ic=print></i>학습지 만들기</h1><span class="muted">고1 3월 모의고사 기출 · A4 · 이름 칸은 빈칸으로 인쇄</span><button class="x" id="shX">✕ 닫기</button></div>'
       + '<div><h2>① 영역</h2><div class="row areas">' + AREAS.map(function(a){ return '<button type="button" style="--c:' + AREA[a][0] + ";--c-bg:" + AREA[a][1] + '" data-a="' + a + '" aria-pressed="' + (a === SH.area) + '">' + a + "<small>" + pool(a, "all").length + "문항</small></button>"; }).join("") + "</div></div>"
       + '<div><h2>② 난이도</h2><div class="row lv">' + LV.map(function(v){ var n = pool(SH.area, v[0]).length; return '<button type="button" data-l="' + v[0] + '" aria-pressed="' + (v[0] === SH.lv) + '"' + (n ? "" : " disabled") + ">" + v[1] + " · " + n + "</button>"; }).join("") + "</div></div>"
       + '<div><h2>③ 회차 — 🚩 영역 정복 ' + got + "/" + k + (got === k ? " 🎉" : "") + '</h2><div class="row rd">' + Array.apply(null, Array(k)).map(function(x, i){ return '<button type="button" data-r="' + (i + 1) + '" aria-pressed="' + (SH.r === i + 1) + '">' + (done[key + (i + 1)] ? "🚩 " : "") + (i + 1) + "회</button>"; }).join("") + '</div><p class="muted">이번 회 ' + pick().length + "문항 · 🚩 = 이 기기에서 문제지를 인쇄한 회</p></div>"
-      + '<div class="row pr"><button type="button" class="main" data-p="q">📄 문제지</button><button type="button" data-p="a">✅ 정답표</button><button type="button" data-p="s">📘 해설지</button></div>';
+      + '<div class="row pr"><button type="button" class="main" data-p="q"><i class=tti data-ic=doc></i>문제지</button><button type="button" data-p="a"><i class=tti data-ic=check></i>정답표</button><button type="button" data-p="s"><i class=tti data-ic=open></i>해설지</button></div>';
     $("shX").onclick = function(){ el.classList.remove("on"); };
     [].forEach.call(el.querySelectorAll("[data-a]"), function(b){ b.onclick = function(){ SH.area = b.dataset.a; SH.r = 1; drawSheet(); }; });
     [].forEach.call(el.querySelectorAll("[data-l]"), function(b){ b.onclick = function(){ SH.lv = b.dataset.l; SH.r = 1; drawSheet(); }; });

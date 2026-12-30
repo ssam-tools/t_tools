@@ -83,13 +83,13 @@
 <header>
   <div>
     <a class="back" href="index.html">← 문항 생성기</a>
-    <h1>🧩 종합·심화 학습지</h1>
+    <h1><i class=tti data-ic=game></i>종합·심화 학습지</h1>
   </div>
   <div class="bar">
     <a class="btn" id="cxwback" href="index.html" style="text-decoration:none" title="이전 화면으로 돌아가기">← 이전</a>
-    <button type="button" class="btn" id="cxwseed" title="숫자를 모두 새로 뽑습니다">🎲 새 숫자</button>
-    <button type="button" class="btn primary" id="cxwps" title="고른 단계대로 앞면·뒷면 (A4 한 장, 양면)">🖨 학습지 인쇄</button>
-    <button type="button" class="btn" id="cxwpa" title="교사용 정답·풀이">🖨 정답지 인쇄</button>
+    <button type="button" class="btn" id="cxwseed" title="숫자를 모두 새로 뽑습니다"><i class=tti data-ic=dice></i>새 숫자</button>
+    <button type="button" class="btn primary" id="cxwps" title="고른 단계대로 앞면·뒷면 (A4 한 장, 양면)"><i class=tti data-ic=print></i>학습지 인쇄</button>
+    <button type="button" class="btn" id="cxwpa" title="교사용 정답·풀이"><i class=tti data-ic=print></i>정답지 인쇄</button>
     <button type="button" class="btn" id="cxwclose" title="이 화면 닫기">✕ 닫기</button>
   </div>
 </header>
@@ -103,12 +103,12 @@
     <span class="cxwn" data-cxl="x"><span class="chk">심화</span> <select id="cxwnx" aria-label="심화 문제 수"><option value="1">1문제</option><option value="2">2문제</option><option value="3">3문제</option></select></span>
     <label class="chk" title="마지막 쪽 아래에 QR — 다 풀고 찍어 스스로 채점, 심화는 힌트부터 열림 (이름 등 개인정보는 담기지 않음)"><input type="checkbox" id="cxwqr"> QR 정답</label>
     <span class="chk">개념 칩</span><select id="cxwch" aria-label="개념 칩" title="어떤 개념을 쓰는 문제인지 문제 위에 알려 주는 파란 글씨 · 숨기면 개념을 스스로 찾아야 해서 더 어려워요"><option value="b">기초에만 표시</option><option value="a">모두 표시</option><option value="n">모두 숨기기</option></select>
-    <button type="button" class="btn" id="cxwauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다">📚 진도표에서</button>
+    <button type="button" class="btn" id="cxwauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다"><i class=tti data-ic=class></i>진도표에서</button>
   </div>
   <div class="cxwnote" id="cxwnote"></div>
   <div class="cxwview" id="cxwview"></div>
 </main>
-<footer><span id="info"></span><span class="priv">🔒 학생 이름·점수는 저장하지 않아요</span></footer>
+<footer><span id="info"></span><span class="priv"><i class=tti data-ic=lock></i>학생 이름·점수는 저장하지 않아요</span></footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/mathgen.js"></script>
 <script src="../../shared/mathgen_combo.js"></script>
@@ -128,7 +128,7 @@
     if(S.u >= L.length) S.u = -1;
     $("cxwu").value = S.u;
   }
-  function chips(o){ return o.c && o.c.length ? '<div class="chp">🔗 ' + o.c.map(esc).join(" + ") + "</div>" : ""; }
+  function chips(o){ return o.c && o.c.length ? '<div class="chp"><i class=tti data-ic=link></i>' + o.c.map(esc).join(" + ") + "</div>" : ""; }
   function has(k){ return S.md.indexOf(k) >= 0; }
   function counts(){ return {b: has("b") ? S.nb : 0, d: has("d") ? S.nd : 0, x: has("x") ? S.nx : 0}; }
   var LVN = {b: "기초", d: "기본", x: "심화"};

@@ -112,7 +112,7 @@
     EX.filter(function(x){ return OFF.test(x.n || "") || (!x.n && OFF.test(x.d || "")); }).slice(0, 6).forEach(function(x){ r(x.n || x.d, x.t); });
     var ad = s.addr || neisAddr(s, el);
     if(rows.length) h += rows.join("");
-    if(ad) h += (rows.length ? "<hr>" : "") + '<div class="m">📍 ' + esc(ad) + "</div>";
+    if(ad) h += (rows.length ? "<hr>" : "") + '<div class="m"><i class=tti data-ic=pin></i>' + esc(ad) + "</div>";
     if(!rows.length && !ad) h += '<div class="m">설정 → 학교·선생님 설정에서 대표전화·주소를 넣으면 여기에 보여요.</div>';
     return h;
   }
@@ -156,7 +156,7 @@
   }
   /* ── ⑤ 쌤비 ── */
   function owlHTML(){
-    var t = ymd(new Date()), C = TT.store.get("tt_calendar_v1", null), ev = C && Array.isArray(C.events) ? C.events : [], h = "<h4>🦉 오늘 · 이번 주</h4>";
+    var t = ymd(new Date()), C = TT.store.get("tt_calendar_v1", null), ev = C && Array.isArray(C.events) ? C.events : [], h = "<h4><i class=tti data-ic=owl></i>오늘 · 이번 주</h4>";
     var today = TT.cal.days(t, t).map(function(e){ return e.t; });   // v2.61 같은 날 중복 없이
     h += '<div class="r"><span>오늘 학사일정</span><b>' + (today.length ? esc(today.join(", ")) : "없음") + "</b></div>";
     var B = TT.store.get("tt_board_cache_v1", null), its = [];
@@ -178,7 +178,7 @@
     var home = null; try{ home = TT.roster.home(); }catch(e){}
     var G = guide(), t = ymd(new Date()), h = "";
     list.slice(0, 3).forEach(function(x, i){
-      h += (i ? "<hr>" : "") + "<h4>🧑‍🎓 " + esc(x.s.name) + "<small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small></h4>";
+      h += (i ? "<hr>" : "") + "<h4><i class=tti data-ic=student></i>" + esc(x.s.name) + "<small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small></h4>";
       if(home && home.id === x.c.id){
         var a = (G.att && G.att[t] || {})[String(x.s.no)], at = a == null ? "" : typeof a === "object" ? (ATT[a.t] || a.t || "기록") + (a.why ? " · " + a.why : "") : (ATT[a] || String(a));
         h += '<div class="r"><span>오늘 출결</span><b>' + (at ? esc(at) : "출석") + "</b></div>";

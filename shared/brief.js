@@ -204,7 +204,7 @@
     dlg.innerHTML = head + '<div class="ptabs seg"><button type="button" class="btn" data-p="set"><i class=tti data-ic=settings></i>설정</button><button type="button" class="btn" data-p="pv"><i class=tti data-ic=eye></i>미리 보기</button></div><div class="bb">'
       + '<div class="col setc"><label class="f">웹 앱 주소<input type="text" id="brfUrl" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>'
       + '<label class="f">연결 열쇠<input type="password" id="brfKey" value="' + esc(c.key) + '" autocomplete="off"></label>'
-      + '<div class="r"><button type="button" class="btn primary" data-b="test">🧪 연결 시험(지금 보내기)</button><button type="button" class="btn" data-b="how">처음 연결하는 법</button></div>'
+      + '<div class="r"><button type="button" class="btn primary" data-b="test"><i class=tti data-ic=flask></i>연결 시험(지금 보내기)</button><button type="button" class="btn" data-b="how">처음 연결하는 법</button></div>'
       + '<div class="r"><label class="f">🌅 출근<input type="time" id="brfAm" value="' + esc(c.am) + '"></label><label class="f">🌇 퇴근<input type="time" id="brfPm" value="' + esc(c.pm) + '"></label></div>'
       + '<div class="r"><label class="ck"><input type="checkbox" id="brfTi"' + (c.titles ? " checked" : "") + '> 할 일 제목</label><label class="ck"><input type="checkbox" id="brfMe"' + (c.meal ? " checked" : "") + '> 급식</label><label class="ck"><input type="checkbox" id="brfQu"' + (c.quote ? " checked" : "") + "> 쌤비 한마디</label>" + (window.TTLayers && TTLayers.hasGoogle() ? '<label class="ck" title="기본은 보내지 않아요 · 켜면 구글 일정 제목(이름은 가림)이 텔레그램으로 가요"><input type="checkbox" id="brfGg"' + (c.gg ? " checked" : "") + "> 구글 일정 제목</label>" : "") + "</div>"
       + skipList(c)

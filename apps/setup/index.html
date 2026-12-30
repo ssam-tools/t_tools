@@ -133,13 +133,13 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🧳 학기초 세팅</h1>
+    <h1><i class=tti data-ic=suitcase></i>학기초 세팅</h1>
   </div>
   <div class="bar">
     <div class="seg" role="tablist">
       <button type="button" id="tLoad" aria-pressed="true"><i class=tti data-ic=inbox></i>세팅 받기 <small>(선생님)</small></button>
-      <button type="button" id="tMake" aria-pressed="false">📤 세팅 만들기·올리기 <small>(담당자)</small></button>
-      <button type="button" id="tMap" aria-pressed="false" title="어디에 무엇이 저장되나">🗺️ 내 자료 지도</button>
+      <button type="button" id="tMake" aria-pressed="false"><i class=tti data-ic=upload></i>세팅 만들기·올리기 <small>(담당자)</small></button>
+      <button type="button" id="tMap" aria-pressed="false" title="어디에 무엇이 저장되나"><i class=tti data-ic=map></i>내 자료 지도</button>
       <button type="button" id="tAI" title="내 Gemini API 키를 이 기기에 연결"><i class=tti data-ic=robot></i>내 AI 연결</button>
       <button type="button" id="tGcal" title="구글 캘린더 일정을 이 기기에서만 읽기 · 학교 일정을 구글로 내보내기"><i class=tti data-ic=calendar></i>일정 연결</button>
     </div>
@@ -153,16 +153,16 @@
       <div class="step" id="s1">
         <h2><i>1</i>학교 세팅 받기</h2>
         <div class="cloud" id="cBox">
-          <div class="dev" role="radiogroup" aria-label="이 기기"><label><input type="radio" name="dev" value="me" checked><b>💻 내 기기</b><small>교무실 PC · 휴대폰</small></label><label><input type="radio" name="dev" value="room"><b><i class=tti data-ic=school></i>교실 기기</b><small>전자칠판 · 교실 PC</small></label></div>
+          <div class="dev" role="radiogroup" aria-label="이 기기"><label><input type="radio" name="dev" value="me" checked><b><i class=tti data-ic=board></i>내 기기</b><small>교무실 PC · 휴대폰</small></label><label><input type="radio" name="dev" value="room"><b><i class=tti data-ic=school></i>교실 기기</b><small>전자칠판 · 교실 PC</small></label></div>
           <label class="field">업무판 공용 비밀번호 <small id="cSch"></small><input type="password" id="cPw" autocomplete="off"></label>
-          <button type="button" class="btn primary" id="cGo">☁ 인터넷으로 받기</button>
+          <button type="button" class="btn primary" id="cGo"><i class=tti data-ic=cloud></i>인터넷으로 받기</button>
           <div class="msg" id="cMsg"></div>
         </div>
         <details id="fWay"><summary><i class=tti data-ic=lib></i>또는 세팅 파일로 <small>(인터넷이 안 될 때)</small></summary>
         <div class="drop" id="drop" tabindex="0" role="button"><b><i class=tti data-ic=lib></i>학교 세팅 파일 고르기</b>담당 선생님께 받은 파일(.json)을 고르거나 여기에 끌어다 놓으세요.</div>
         <p class="sm" id="fName"></p>
         <label class="field">비밀 문구 <small>(담당 선생님께 따로 받은 것)</small><input type="password" id="lPass" autocomplete="off"></label>
-        <button type="button" class="btn" id="lOpen" disabled>🔓 열기</button>
+        <button type="button" class="btn" id="lOpen" disabled><i class=tti data-ic=unlock></i>열기</button>
         <div class="msg" id="lMsg"></div>
         </details>
       </div>
@@ -180,7 +180,7 @@
           <div class="chk"><label><input type="radio" name="scope" value="mine" checked> 내 수업 반 + 우리 반만</label><label><input type="radio" name="scope" value="all"> 전체 학급</label></div></div>
         <div class="field">함께 넣을 것<div class="chk" id="lWhat"></div></div>
         <div class="field" id="bWrap" hidden>학생 명렬 비밀 문구 <small>(담당 선생님께 따로 받은 것)</small>
-          <div class="nrow"><input type="password" id="lBk" autocomplete="off"><button type="button" class="btn" id="lBkGo">🔓 열기</button></div>
+          <div class="nrow"><input type="password" id="lBk" autocomplete="off"><button type="button" class="btn" id="lBkGo"><i class=tti data-ic=unlock></i>열기</button></div>
           <label class="keep"><input type="checkbox" id="lBkKeep" checked> 이 기기에서 기억 <small>(바뀐 명렬도 저절로)</small></label></div>
         <p class="sm" id="lNote"></p>
         <button type="button" class="btn primary" id="lApply">✔ 이대로 세팅하기</button>
@@ -221,7 +221,7 @@
         <div class="row"><a class="btn" href="../roster/">명렬표에서 나이스 파일 올리기</a></div>
       </div>
       <div class="tile" id="tStaff">
-        <h2>🧑‍🏫 교직원 명렬<label><input type="checkbox" id="iStaff" checked> 넣기</label></h2>
+        <h2><i class=tti data-ic=teacher></i>교직원 명렬<label><input type="checkbox" id="iStaff" checked> 넣기</label></h2>
         <div class="st" id="stStaff"></div>
         <div class="row"><button type="button" class="btn" id="staffFile"><i class=tti data-ic=lib></i>파일 올리기</button><button type="button" class="btn" id="staffPaste"><i class=tti data-ic=list></i>붙여 넣기</button></div>
       </div>
@@ -247,7 +247,7 @@
       <label class="keep" id="mKeepW" title="교무실 PC처럼 나만 쓰는 기기에서만 · 백업·동기화에는 들어가지 않아요"><input type="checkbox" id="mKeep"> 🔑 이 기기에서 두 비밀번호 기억 <small>(다음엔 바로 올리기)</small></label>
       <div class="opts"><label title="내 사이트 목록의 업무용·수업용 사이트와 ★ 자주 보는 문서를 학교 추천으로 함께 보냄 (선생님이 고친 것이 우선)"><input type="checkbox" id="mRec" checked> ⭐ 내 추천 사이트·★ 문서</label>
         <label title="선생님 PC·전자칠판이 쉬는 동안 내 교과·내 학년 교과서를 학교 드라이브에서 받아 둠 (와이파이일 때만, 휴대폰은 안 받음)"><input type="checkbox" id="mBooks" checked> 📘 교과서 자동 받기</label></div>
-      <div class="row2"><button type="button" class="btn primary" id="mUp">☁ 학교 세팅 올리기</button><button type="button" class="btn" id="mExport" title="인터넷이 안 될 때: 파일로 내보내기">📤 파일로</button></div>
+      <div class="row2"><button type="button" class="btn primary" id="mUp"><i class=tti data-ic=cloud></i>학교 세팅 올리기</button><button type="button" class="btn" id="mExport" title="인터넷이 안 될 때: 파일로 내보내기"><i class=tti data-ic=upload></i>파일로</button></div>
       <div class="msg" id="mMsg"></div>
       <div class="upst" id="mUpSt">올라간 학교 세팅 확인 중…</div>
       <div class="links"><button type="button" class="btn" id="mEdit"><i class=tti data-ic=pencil></i>바뀐 것만 고치기</button><button type="button" class="btn" id="mInv"><i class=tti data-ic=link></i>초대 링크</button><button type="button" class="btn" id="mQR"><i class=tti data-ic=school></i>교실 기기 QR</button><button type="button" class="btn ghost" id="mWipe"><i class=tti data-ic=trash></i>서버 세팅 지우기</button></div>
@@ -521,7 +521,7 @@
   $("mDrop").ondrop = function(e){ e.preventDefault(); this.style.background = ""; takeFiles(e.dataTransfer.files); };
   $("staffFile").onclick = function(){ pick(".xlsx,.csv,.htm,.html,.txt", function(f){ TT.file.toRows(f).then(function(rows){ takeStaff(staffFrom(rows)); }).catch(function(e){ TT.ui.toast(e.userMsg || "파일을 읽지 못했습니다."); }); }); };
   $("staffPaste").onclick = function(){
-    var d = document.createElement("dialog"); d.innerHTML = '<form><h2>🧑‍🏫 교직원 명렬 붙여 넣기</h2><p>엑셀·한글의 교직원 명렬 표를 제목 줄(성명 · 부서 · 직위 · 교과)까지 골라 복사한 뒤 붙여 넣으세요.</p><textarea rows="8" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea><div class="acts"><span></span><div class="r"><button type="button" class="btn">취소</button><button type="submit" class="btn primary">넣기</button></div></div></form>';
+    var d = document.createElement("dialog"); d.innerHTML = '<form><h2><i class=tti data-ic=teacher></i>교직원 명렬 붙여 넣기</h2><p>엑셀·한글의 교직원 명렬 표를 제목 줄(성명 · 부서 · 직위 · 교과)까지 골라 복사한 뒤 붙여 넣으세요.</p><textarea rows="8" placeholder="여기에 붙여 넣기 (Ctrl+V)"></textarea><div class="acts"><span></span><div class="r"><button type="button" class="btn">취소</button><button type="submit" class="btn primary">넣기</button></div></div></form>';
     document.body.appendChild(d); var ta = d.querySelector("textarea"), html = "";
     ta.addEventListener("paste", function(e){ html = (e.clipboardData && e.clipboardData.getData("text/html")) || ""; });
     d.querySelector("button.btn:not(.primary)").onclick = function(){ d.close(); };
@@ -613,7 +613,7 @@
     var el = $("mUpSt");
     if(!m){ el.innerHTML = "학교 업무판이 연결되어 있지 않아요 · 설정 → 시작 세팅 → 학교 연결"; return; }
     el.innerHTML = m.ver ? "☁ 올라간 판: <b>" + new Date(m.ver).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "</b>" + (m.sum ? "<br>" + esc(m.sum) : "") + (m.hasB ? "" : "<br>학생 명렬 없음")
-        + '<br><button type="button" class="btn" id="mPull" title="올라간 학교 세팅으로 이 화면의 칸을 모두 채움 (다른 기기에서 이어서 고칠 때)">☁ 올라간 세팅 불러와 채우기</button>'
+        + '<br><button type="button" class="btn" id="mPull" title="올라간 학교 세팅으로 이 화면의 칸을 모두 채움 (다른 기기에서 이어서 고칠 때)"><i class=tti data-ic=cloud></i>올라간 세팅 불러와 채우기</button>'
       : "아직 올린 학교 세팅이 없어요. 칸을 채우고 [☁ 학교 세팅 올리기]를 누르세요.";
     var pb = $("mPull"); if(pb) pb.onclick = pullFill;
   }
@@ -725,7 +725,7 @@
   /* ================= 5단계: 바뀐 것만 고치기 (학생 · 일정 · 교직원) ================= */
   $("mEdit").onclick = function(){
     var d = sdialog('<h2><i class=tti data-ic=pencil></i>바뀐 것만 고치기 <small style="font-size:13px;color:var(--sub);font-weight:400">고친 뒤 [☁ 학교 세팅 올리기]를 누르면 모든 선생님께 반영돼요</small></h2>'
-      + '<div class="tabs"><button type="button" class="btn" data-t="stu" aria-pressed="true"><i class=tti data-ic=group></i>학생</button><button type="button" class="btn" data-t="cal" aria-pressed="false"><i class=tti data-ic=pin></i>일정</button><button type="button" class="btn" data-t="staff" aria-pressed="false">🧑‍🏫 교직원</button></div>'
+      + '<div class="tabs"><button type="button" class="btn" data-t="stu" aria-pressed="true"><i class=tti data-ic=group></i>학생</button><button type="button" class="btn" data-t="cal" aria-pressed="false"><i class=tti data-ic=pin></i>일정</button><button type="button" class="btn" data-t="staff" aria-pressed="false"><i class=tti data-ic=teacher></i>교직원</button></div>'
       + '<div class="pane"></div><div class="acts"><span class="msg" data-m></span><button type="button" class="btn primary" data-x="close">다 고쳤어요</button></div>');
     var P = d.querySelector(".pane"), M = d.querySelector("[data-m]"), cur = "stu";
     function note(t){ M.className = "msg ok"; M.textContent = t; drawMake(); }
@@ -816,22 +816,22 @@
     var r = rosterInfo(), st = TT.staff.load(), c = calInfo(), keys = TT.store.keys(), bytes = 0;
     keys.forEach(function(k){ bytes += (localStorage.getItem(k) || "").length; });
     var mine = keys.filter(function(k){ return /^tt_(guide|tardy|journal|notes|record|seat|duty|book|stucard|submit|mytodo|voice)/.test(k); }).length;
-    var d = sdialog('<h2>🗺️ 내 자료 지도 <small style="font-size:13px;color:var(--sub);font-weight:400">어디에 무엇이 저장되나</small></h2><div class="map">'
+    var d = sdialog('<h2><i class=tti data-ic=map></i>내 자료 지도 <small style="font-size:13px;color:var(--sub);font-weight:400">어디에 무엇이 저장되나</small></h2><div class="map">'
       + '<section><h3><i class=tti data-ic=phone></i>이 기기 ' + (room ? "(교실 기기)" : "(내 기기)") + '</h3><ul>'
       + '<li><i class=tti data-ic=school></i>학교 세팅: <b>' + (S.ver ? new Date(S.ver).toLocaleDateString("ko-KR") + " 판" : "받지 않음") + '</b></li>'
-      + '<li><i class=tti data-ic=group></i>학생 명렬: <b>' + r.n + "개 반 " + r.s + '명</b></li><li>🧑‍🏫 교직원: <b>' + st.length + '명</b> · 📌 일정 <b>' + c.n + '개</b></li>'
+      + '<li><i class=tti data-ic=group></i>학생 명렬: <b>' + r.n + "개 반 " + r.s + '명</b></li><li><i class=tti data-ic=teacher></i>교직원: <b>' + st.length + '명</b> · 📌 일정 <b>' + c.n + '개</b></li>'
       + '<li><i class=tti data-ic=pencil></i>내 기록(출결·상담·수업 등): <b>' + mine + '가지</b></li><li><i class=tti data-ic=save></i>모두 합쳐 약 <b>' + Math.max(1, Math.round(bytes / 1024)) + 'KB</b> · 이 브라우저 안</li></ul>'
       + '<p class="sm" style="margin-top:6px">' + (room ? "교실 기기는 수업이 끝나면 선생님 자료를 지워요." : "전체 백업(설정 → 백업·새 학년 → 전체 백업 저장)으로 파일 하나에 담을 수 있어요.") + '</p></section>'
-      + '<section><h3>☁ 학교 업무판 <small>(학교 구글 드라이브)</small></h3><ul>'
+      + '<section><h3><i class=tti data-ic=cloud></i>학교 업무판 <small>(학교 구글 드라이브)</small></h3><ul>'
       + '<li><i class=tti data-ic=school></i>학교 정보·교직원·일정·시간표<br><small>→ <b>공용 비밀번호</b>로 잠긴 글자</small></li>'
       + '<li><i class=tti data-ic=group></i>학생 명렬<br><small>→ <b>학생 명렬 비밀 문구</b>로 한 번 더 잠김 (업무판 담당자도 못 엶)</small></li>'
-      + '<li>☁️ 내 보관함 ' + (vc && vc.id ? "<b>(연결됨: " + esc(vc.id) + ")</b>" : "(연결 안 함)") + '<br><small>→ <b>내 비밀 문구</b>로 잠김 (나만 엶)</small></li>'
-      + '<li>🔐 학교 금고 (공용 계정·연락처·보안 안내)<br><small>→ <b>금고 문구</b>로 잠긴 글자 · 교실 기기에는 안 내려옴</small></li>'
-      + '<li>🤝 학년부장이 받은 반 연락처<br><small>→ 번호는 <b>저장하지 않고</b> 열 때마다 받음 · 받는 열쇠만 학년부장 비밀번호로 이 기기에 · 담임이 끝내거나 기간이 지나면 사라짐</small></li>'
+      + '<li><i class=tti data-ic=cloud></i>내 보관함 ' + (vc && vc.id ? "<b>(연결됨: " + esc(vc.id) + ")</b>" : "(연결 안 함)") + '<br><small>→ <b>내 비밀 문구</b>로 잠김 (나만 엶)</small></li>'
+      + '<li><i class=tti data-ic=lock></i>학교 금고 (공용 계정·연락처·보안 안내)<br><small>→ <b>금고 문구</b>로 잠긴 글자 · 교실 기기에는 안 내려옴</small></li>'
+      + '<li><i class=tti data-ic=group></i>학년부장이 받은 반 연락처<br><small>→ 번호는 <b>저장하지 않고</b> 열 때마다 받음 · 받는 열쇠만 학년부장 비밀번호로 이 기기에 · 담임이 끝내거나 기간이 지나면 사라짐</small></li>'
       + '<li><i class=tti data-ic=pencil></i>학부모·학생 연락 기록<br><small>→ 날짜·누구·방법·한 줄 메모(<b>번호는 담지 않음</b>) · 이 기기·전체 백업·내 보관함</small></li>'
-      + '<li>🧑‍🎓 우리 반 학생·보호자 연락처<br><small>→ <b>담임 비밀번호</b>로 잠긴 글자 · 이 기기에 (☁ 맞추기를 켠 경우에만 내 보관함에도 · 백업 파일에는 안 들어감)</small></li>'
+      + '<li><i class=tti data-ic=student></i>우리 반 학생·보호자 연락처<br><small>→ <b>담임 비밀번호</b>로 잠긴 글자 · 이 기기에 (☁ 맞추기를 켠 경우에만 내 보관함에도 · 백업 파일에는 안 들어감)</small></li>'
       + '<li><i class=tti data-ic=class></i>자료실 · 주간업무<br><small>→ 학교 공용 자료 (개인정보 없음)</small></li></ul></section>'
-      + '<section><h3>🔑 여는 열쇠</h3><ul>'
+      + '<section><h3><i class=tti data-ic=key></i>여는 열쇠</h3><ul>'
       + '<li>공용 비밀번호: <b>' + (B.pw ? "이 기기에 있음" : "없음") + '</b></li>'
       + '<li>학생 명렬 비밀 문구: <b>' + (room ? "기억 안 함(교실 기기)" : S.bk ? "이 기기가 기억함" : "기억 안 함") + '</b></li>'
       + '<li>내 비밀 문구: <b>어디에도 저장 안 함</b></li>'
@@ -979,7 +979,7 @@
     $("steps").hidden = true; $("lDone").hidden = false;
     $("lDoneTxt").innerHTML = "<b>" + esc(me) + " 선생님, 세팅이 끝났습니다.</b><br>" + esc(done.join(" · ")) + (home ? "<br>★ 우리 반: " + esc(home.replace("-", "학년 ") + "반") : "")
       + (CLOUD && CLOUD.hasB && !(DATA.roster || []).length ? "<br><small>학생 명렬은 비밀 문구를 받으면 여기서 다시 열 수 있어요.</small>" : "")
-      + (CLOUD ? "<br><small>🦉 앞으로 바뀐 내용은 쌤 노트를 켤 때 저절로 반영돼요. 잠시 뒤 쌤비 홈으로 갑니다…</small>" : "");
+      + (CLOUD ? "<br><small><i class=tti data-ic=owl></i>앞으로 바뀐 내용은 쌤 노트를 켤 때 저절로 반영돼요. 잠시 뒤 쌤비 홈으로 갑니다…</small>" : "");
     if(CLOUD) setTimeout(function(){ location.href = "../../"; }, 3500);
   };
 
