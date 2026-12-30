@@ -3,6 +3,7 @@
    - 확장에는 내 기본 시간표의 반 번호만 보내고, 확장은 그것과 가장 잘 맞는 시간표를 내 것으로 봅니다(시간표로 못 찾으면 이름으로 확인, 0.9). 애매하면 반영하지 않습니다.
    - 학교에 수업이 하나도 없는 요일(공휴일 등)과 기본 시간표의 반이 아닌 칸(동아리 등)은 그대로 둡니다.
    - 반영한 뒤 선생님이 직접 고친 칸은 다시 바꾸지 않습니다. 기록은 이 기기 "tt_ttcomci_v1"에만.
+   - v2.248: 컴시간알리미가 없는 기기는 학교 업무판에서 받은 묶음(shared/ttshare.js)을 같은 방식으로 반영합니다. 받은 때(fileAt)가 더 옛것이면 덮지 않습니다.
    TTComciAuto.last() → {at, fileAt, ok, why, msg, ext, weeks:[{mon, n, list, prev, done}]} · undo(mon) · ask() */
 var TTComciAuto = window.TTComciAuto || (function(){
   "use strict";
@@ -19,8 +20,8 @@ var TTComciAuto = window.TTComciAuto || (function(){
   function same(a, b){ return TT.timetable.same(a, b); }
   function put(slots, k, v){ if(v) slots[k] = v; else delete slots[k]; }
 
-  function plan(w, t, old){
-    var cur = TT.timetable.week(w.mon), next = {}, done = {}, list = [], on = {};
+  function plan(w, t, old, shared){
+    var kept = [], H = shared && !old ? TT.timetable.hand(w.mon) : {}, cur = TT.timetable.week(w.mon), next = {}, done = {}, list = [], on = {};
     (w.days || []).forEach(function(d){ on[d] = 1; });
     Object.keys(cur).forEach(function(k){ next[k] = cur[k]; });
     t.periods.forEach(function(p){ for(var d = 1; d <= 5; d++){
@@ -33,35 +34,46 @@ var TTComciAuto = window.TTComciAuto || (function(){
       }
       done[k] = want;
       if(same(want, was)) continue;
-      if(old && k in old && !same(old[k], was)){ done[k] = old[k]; continue; }   // 지난번 반영 뒤 직접 고친 칸은 지킴
+      if(old && k in old && !same(old[k], was)){ done[k] = old[k]; kept.push(DOW[d] + " " + p.n + "교시(컴시간은 " + name(want) + ")"); continue; }   // 지난번 반영 뒤 직접 고친 칸은 지킴
+      if(H[k]){ kept.push(DOW[d] + " " + p.n + "교시(컴시간은 " + name(want) + ")"); continue; }   // 처음 함께 받을 때 이미 직접 고쳐 둔 칸도 지킴
       put(next, k, want); list.push(DOW[d] + " " + p.n + "교시 " + name(was) + " → " + name(want));
     } });
-    return {mon: w.mon, next: next, prev: cur, done: done, list: list};
+    return {mon: w.mon, next: next, prev: cur, done: done, list: list, kept: kept};
   }
 
-  function apply(m){
+  function LS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function LSset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
+  function older(at, had){ return !!(had && had < Date.now() + 3600000 && (+at || 0) < had); }     // 이미 더 새 자료로 맞췄으면 옛 자료는 무시
+
+  /* src "board" = 업무판에서 함께 받은 것 */
+  function apply(m, src){
     var M = meta(), t = TT.timetable.load();
+    if(src !== "board"){
+      LSset("ttshr_loc", m.ok ? null : m.why || "error");
+      if(!m.ok && !LS("ttshr_pc") && M.ok && Date.now() - (M.fileAt || 0) < 4 * 86400000){ save(M); return; }   // 컴시간알리미가 없는 PC: 함께 받은 것을 그대로 씀
+    }
+    if(m.ok && M.ok && older(m.fileAt, M.fileAt)) return;
     M.at = Date.now();
     if(!m.ok || !t || !Array.isArray(m.weeks)){ M.ok = false; M.why = m.why || "error"; M.msg = WHY[M.why] || WHY.error; save(M); return; }
-    M.ok = true; M.why = ""; M.fileAt = +m.fileAt || 0;
+    M.ok = true; M.why = ""; M.src = src || "pc"; M.fileAt = +m.fileAt || 0;
     var W = (M.weeks || []).filter(function(x){ return x.mon >= thisMon(); }), n = 0, back = [];
     m.weeks.forEach(function(w){
       if(!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.mon) || !w.slots || !(w.days || []).length) return;
-      var o = W.filter(function(x){ return x.mon === w.mon; })[0], r = plan(w, t, o && o.done);
+      var o = W.filter(function(x){ return x.mon === w.mon; })[0], r = plan(w, t, o && o.done, src === "board");
       if(r.list.length || !o) TT.timetable.setWeek(w.mon, r.next, {hand: Object.keys(r.done)});   // 나이스(늦게 바뀜)가 다시 덮지 않게
       if(r.list.length){ n += r.list.length; back.push(w.mon); }
       W = W.filter(function(x){ return x.mon !== w.mon; });
-      W.push(r.list.length ? {mon: w.mon, n: r.list.length, list: r.list, at: Date.now(), prev: r.prev, done: r.done} : {mon: w.mon, n: o ? o.n : 0, list: o ? o.list : [], at: o ? o.at : 0, prev: o ? o.prev : null, done: r.done});
+      W.push(r.list.length ? {mon: w.mon, n: r.list.length, list: r.list, at: Date.now(), prev: r.prev, done: r.done, kept: r.kept} : {mon: w.mon, n: o ? o.n : 0, list: o ? o.list : [], at: o ? o.at : 0, prev: o ? o.prev : null, done: r.done, kept: r.kept});
     });
     M.weeks = W; M.msg = !m.weeks.length ? "컴시간에 이번 주 시간표가 아직 없어요" : n ? "컴시간 변동 " + n + "곳을 반영했어요" : "컴시간과 맞춰 두었어요"; save(M);
-    if(n){ fire(); TT.ui.toast("🔄 " + M.msg, function(){ back.forEach(undo); }, "되돌리기", 8000); }
+    if(n){ fire(); TT.ui.toast(M.msg, function(){ back.forEach(undo); }, "되돌리기", 8000); }
   }
 
   /* 되돌리기: 반영 전 시간표로. 되돌린 칸은 직접 고친 칸으로 보아 다시 바꾸지 않음 */
   function undo(mon){
     var M = meta(), w = (M.weeks || []).filter(function(x){ return x.mon === mon; })[0]; if(!w || !w.prev) return false;
     TT.timetable.setWeek(mon, w.prev, {hand: Object.keys(w.done || {})});
-    w.prev = null; w.n = 0; w.list = []; save(M); fire();
+    w.prev = null; w.n = 0; w.list = []; w.kept = []; save(M); fire();
     TT.ui.toast("컴시간 자동 반영을 되돌렸어요 (그 칸은 다시 바꾸지 않아요)"); return true;
   }
 
@@ -80,6 +92,7 @@ var TTComciAuto = window.TTComciAuto || (function(){
   function applyAll(m){
     var a = m.all; if(!a || !Array.isArray(a.mons) || !a.t) return;
     var C = TT.store.get(CHG, null) || {weeks: {}, days: {}}, mn = thisMon(), got = {};
+    if(older(m.fileAt, C.fileAt)) return;
     Object.keys(C.weeks || {}).forEach(function(w){ if(w < mn) delete C.weeks[w]; });
     Object.keys(C.days || {}).forEach(function(w){ if(w < mn) delete C.days[w]; });
     a.mons.forEach(function(w){ C.weeks[w] = {}; C.days[w] = (a.days && a.days[w]) || []; });
@@ -87,7 +100,8 @@ var TTComciAuto = window.TTComciAuto || (function(){
       var nm = names[+i]; if(!nm) return; got[nm] = 1;
       Object.keys(a.t[i]).forEach(function(w){ if(C.weeks[w]) C.weeks[w][nm] = a.t[i][w]; });
     });
-    C.at = Date.now(); C.fileAt = +m.fileAt || 0; C.n = Object.keys(got).length; C.of = names.length; C.names = Object.keys(got);
+    LSset("ttshr_pc", String(+m.fileAt || 0));                              // 이 PC가 컴시간알리미를 읽는 PC (ttshare.js가 업무판에 올림)
+    C.src = "pc"; C.at = Date.now(); C.fileAt = +m.fileAt || 0; C.n = Object.keys(got).length; C.of = names.length; C.names = Object.keys(got);
     TT.store.set(CHG, C); try{ window.dispatchEvent(new Event("tt-comci-all")); }catch(e){}
   }
   function ask(){
@@ -106,5 +120,5 @@ var TTComciAuto = window.TTComciAuto || (function(){
   setTimeout(function(){ post({type: "ping"}); }, 1500);
   document.addEventListener("visibilitychange", auto);
   setInterval(auto, GAP);
-  return {KEY: KEY, undo: undo, ask: ask, last: function(){ var M = meta(); M.ext = ext; return M; }};
+  return {KEY: KEY, CHG: CHG, apply: apply, older: older, thisMon: thisMon, undo: undo, ask: ask, last: function(){ var M = meta(); M.ext = ext; return M; }};
 })();

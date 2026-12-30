@@ -184,17 +184,25 @@
     var el = $("cauAuto"), A = window.TTComciAuto; if(!el || !A) return;
     var L = A.last(), v = String(L.ext || "").split("."), has = +v[0] > 0 || +v[1] >= 7, h = "<b><i class=tti data-ic=refresh></i>컴시간 자동 반영</b> ";
     function when(x){ var d = new Date(x); return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-    if(!has){
-      if(L.fileAt) h += "<br>다른 화면에서 마지막으로 맞춘 컴시간 자료: " + when(L.fileAt);
-      else h += "<br>컴시간알리미가 깔린 PC에서 쌤 노트 도우미(0.7.0 이상)를 켜면 바뀐 수업이 저절로 들어와요. <a href=\"../../downloads/ssamnote-neis-helper.zip\" download>도우미 내려받기</a>";
+    var S = {}, loc = null, pc = null; try{ S = JSON.parse(localStorage.getItem("ttshr_st") || "null") || {}; loc = localStorage.getItem("ttshr_loc"); pc = localStorage.getItem("ttshr_pc"); }catch(e){}
+    var off = TT.school.load().cshare === "off", at = Math.max(L.fileAt || 0, off ? 0 : S.fileAt || 0);
+    function stale(x){ var w = new Date().getDay(); return x && w > 0 && w < 6 && new Date(x).toDateString() !== new Date().toDateString() ? '<br><span class="cauBad">오늘 컴시간 자료를 아직 받지 못했어요. 오늘 바뀐 수업이 빠졌을 수 있어요.</span>' : ""; }
+    if(!pc && at){                                                       // 컴시간알리미가 없는 기기: 학교에서 함께 받기 (shared/ttshare.js)
+      if(S.why && !off) h += '<span class="cauBad">확인 필요</span><br>' + esc(S.msg);
+      else h += '<span class="cauOk">켜짐</span><br>' + esc(L.msg || "학교에서 함께 받고 있어요") + " · 컴시간 자료 " + when(at) + stale(at);
+      if(loc === "perm") h += "<br>이 PC에 컴시간알리미가 있으면 크롬 확장 설정에서 '파일 URL에 대한 액세스 허용'을 켜 주세요.";
+    }
+    else if(!has){
+      h += "<br>학교 업무판이 연결되어 있으면 바뀐 수업이 저절로 들어와요. 아직 아무도 올리지 않았다면 컴시간알리미가 깔린 PC 한 대에 쌤 노트 도우미(0.9.0)를 켜 주세요. <a href=\"../../downloads/ssamnote-neis-helper.zip\" download>도우미 내려받기</a>";
     }
     else if(!L.at) h += "<br>확인하는 중이에요.";
     else if(L.ok === false) h += '<span class="cauBad">확인 필요</span><br>' + esc(L.msg);
     else {
-      var old = L.fileAt && new Date(L.fileAt).toDateString() !== new Date().toDateString(), w = new Date().getDay();
       h += '<span class="cauOk">켜짐</span><br>' + esc(L.msg) + (L.fileAt ? " · 컴시간알리미가 받은 때 " + when(L.fileAt) : "")
-        + (old && w > 0 && w < 6 ? '<br><span class="cauBad">컴시간알리미가 오늘 아직 켜지지 않았어요. 오늘 바뀐 수업이 빠졌을 수 있어요.</span>' : "");
+        + stale(L.fileAt) + (S.up && !off ? "<br>학교 선생님들과 함께 쓰도록 업무판에 올렸어요 (" + when(S.up) + ")" : "");
     }
+    var kept = []; (L.weeks || []).forEach(function(x){ (x.kept || []).forEach(function(k){ kept.push(k); }); });
+    if(kept.length) h += "<br>직접 고친 칸이라 그대로 둔 곳: " + esc(kept.join(", "));
     el.hidden = false; el.innerHTML = h;
   }
   window.addEventListener("tt-comci-state", cauShow);

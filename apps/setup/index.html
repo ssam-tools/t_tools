@@ -539,7 +539,7 @@
     var name = $("mName").value.trim();
     if(!name) return {err: "학교 이름을 넣어 주세요."};
     var sc = {name: name, principal: $("mPrin").value.trim(), addr: $("mAddr").value.trim(), tel: $("mTel").value.trim(), comci: $("mComci").value.trim(), hid: hidVal()};
-    var sc0 = TT.school.load(); ["neisA", "neisS", "neisKey", "wx"].forEach(function(k){ if(sc0[k]) sc[k] = sc0[k]; });   // 급식·학사일정 학교 코드 · 날씨 위치도 함께
+    var sc0 = TT.school.load(); ["neisA", "neisS", "neisKey", "wx", "cshare"].forEach(function(k){ if(sc0[k]) sc[k] = sc0[k]; });   // 급식·학사일정 학교 코드 · 날씨 위치도 함께
     TT.school.save(sc);                                                   // 담당자 기기에도 저장
     var bu = $("mBoardUrl").value.trim();
     if(bu && !BOARD_RE.test(bu)) return {err: "학교 업무판 주소가 올바르지 않아요 (https://script.google.com/…/exec)."};

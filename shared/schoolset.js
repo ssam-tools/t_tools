@@ -101,6 +101,7 @@ var TTSet = (function(){
     if(what.school && D.school){
       ["name", "principal", "addr", "tel", "comci"].forEach(function(k){ if(D.school[k] != null) sc[k] = D.school[k]; });
       ["neisA", "neisS", "neisKey", "wx"].forEach(function(k){ if(D.school[k]) sc[k] = D.school[k]; });   // v2.68 wx = 날씨 위치
+      sc.cshare = D.school.cshare || "";                                          // v2.248 "off" = 컴시간 변동 함께 받기 끔 (관리 → 학교 정보)
       if(D.school.hid) sc.hid = D.school.hid;                                    // 숨은 정보 (담당자가 정한 대로)
       if(D.school.neisS && !up) done.push("급식");
     }

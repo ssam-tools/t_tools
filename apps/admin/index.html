@@ -130,6 +130,7 @@
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/schoolset.js"></script>
+<script src="../../shared/ttshare.js"></script>
 <script src="../../shared/admin.js"></script>
 <script src="../../shared/safe.js"></script>
 <script>
@@ -219,7 +220,9 @@
       var sc = S.A.school || {}, F = [["name", "학교 이름"], ["principal", "학교장"], ["addr", "주소"], ["tel", "대표 전화"], ["comci", "컴시간 학교 코드"]];
       $("body").innerHTML = head("<i class=tti data-ic=school></i>학교 정보", "결석신고서·문자·첫 화면에 쓰이는 학교 정보예요. 나이스 코드는 학기초 세팅에서 학교를 찾아 넣어요.")
         + '<div class="scr"><div class="form">' + F.map(function(f){ return '<label>' + f[1] + '<input type="text" data-f="' + f[0] + '" value="' + esc(sc[f[0]] || "") + '" maxlength="60"></label>'; }).join("")
-        + '<label>나이스 학교 코드<input type="text" value="' + esc((sc.neisA || "") + " " + (sc.neisS || "")) + '" disabled></label></div></div>'
+        + '<label>나이스 학교 코드<input type="text" value="' + esc((sc.neisA || "") + " " + (sc.neisS || "")) + '" disabled></label>'
+        + '<label>컴시간 변동 함께 받기<select data-f="cshare" style="font:inherit;height:36px"><option value="">켜기 (선생님 기기에 저절로 반영)</option><option value="off"' + (sc.cshare === "off" ? " selected" : "") + ">끄기</option></select></label>"
+        + '<p class="sub" id="cshSt" style="margin:0">컴시간알리미와 도우미가 있는 PC 한 대가 바뀐 시간표를 잠가 올리면, 다른 선생님은 설치 없이 받아요.' + cshSt() + "</p></div></div>"
         + '<div class="foot"><span class="msg" id="fm">고친 뒤 [올리기]를 누르면 선생님 기기에 저절로 반영돼요.</span><button type="button" class="btn primary" id="up"><i class=tti data-ic=cloud></i>올리기</button></div>';
       Array.prototype.forEach.call($("body").querySelectorAll("[data-f]"), function(i){ i.oninput = function(){ dirty = true; }; });
       $("up").onclick = function(){
@@ -227,9 +230,13 @@
         A.school = A.school || {};
         Array.prototype.forEach.call($("body").querySelectorAll("[data-f]"), function(i){ var v = i.value.trim(); if((A.school[i.dataset.f] || "") !== v){ ch.push(i.previousSibling.textContent.trim()); A.school[i.dataset.f] = v; } });
         if(!ch.length){ $("fm").textContent = "바뀐 것이 없어요."; return; }
-        upload(this, function(){ return putA(A, "학교 정보: " + ch.join("·")); });
+        upload(this, function(){ return putA(A, "학교 정보: " + ch.join("·")).then(function(r){ if(A.school.cshare === "off" && window.TTShare) TTShare.wipe().catch(function(){}); return r; }); });
       };
     }, function(e){ fail(e, secSchool); });
+  }
+  function cshSt(){
+    var s = window.TTShare ? TTShare.state() : {}; if(!s.fileAt) return " 이 기기에서 받은 자료는 아직 없어요.";
+    var d = new Date(s.fileAt); return " 지금 자료: " + (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + " · 선생님 " + (s.n || 0) + "/" + (s.of || 0) + "명";
   }
   function upload(btn, job){
     btn.disabled = true; $("fm").className = "msg"; $("fm").textContent = "잠가서 올리는 중…";
