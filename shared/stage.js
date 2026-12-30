@@ -236,6 +236,7 @@
     if(!B) return "";
     var nl = mode && /^(les|free|end|post)$/.test(mode) ? neisLeft() : 0;
     var ch = (nl ? ['<a class="chip" href="apps/tardy/?tab=neis" title="나이스 출결 미리보기·넣기">나이스 출결 ' + nl + "</a>"] : []).concat((B.miss || []).filter(function(x){ return !(noRec && /기록 안 한 수업|교시 .* 기록$/.test(x[0])); }).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; }));
+    (B.gn || []).forEach(function(x){ if(mode === "hr" && /^조회 학/.test(x[0]) || mode === "end" && /^종례 학/.test(x[0])) return; ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + ic("megaphone", 14) + " " + esc(x[0]) + "</button>"); });   // v2.253
     [B.room, B.due].forEach(function(x){ if(x) ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     (B.book || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"); });
     (B.ask || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
@@ -763,6 +764,7 @@
     else if(mode === "pre") work = panePre(M, H);
     else if(mode === "post") work = panePost(M, H);
     else work = paneOff(M, H);
+    if((mode === "hr" || mode === "end") && window.TT_GNOTE) try{ work = TT_GNOTE.card(V.vd, mode, V.rel) + work; }catch(e){}   // v2.253 학년부 전달: 조회·종례 칸 맨 위에 따로 한 장
     var tl = M ? timelineHTML(M, selId) : !TT.timetable.has() ? '<div class="stgNoTl"><span>시간표를 넣으면 하루 흐름이 여기에 나와요</span>' + noTtActs().join("") + "</div>" : V.why ? offTl(V) : '<div class="stgNoTl"><span>이 날은 수업이 없어요</span></div>';
     S.follow = !!(S.lock && b && V.st === "live");
     var html = '<div class="stg" data-mode="' + mode + '" data-rel="' + V.rel + '" data-st="' + V.st + '">' + '<div class="stgTlW">' + tl + "</div>"

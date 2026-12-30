@@ -19,7 +19,7 @@
   "use strict";
   if(window.TT_CROOM) return;
   var BASE = (window.TT && TT.BASE) || "./", DOW = "일월화수목금토", LEN = 45;
-  var CK = "ttv_cboard", SK = "ttcb_snap", AK = "ttcb_ack", MK = "ttcb_meal", HK = "ttcb_sch", CACHE = "ttcb-post-v1", RK = "ttcb_cast", DK = "ttcb_md", LK = "ttcb_lg";
+  var CK = "ttv_cboard", SK = "ttcb_snap", AK = "ttcb_ack", MK = "ttcb_meal", HK = "ttcb_sch", CACHE = "ttcb-post-v1", RK = "ttcb_cast", DK = "ttcb_md", LK = "ttcb_lg", GK = "ttcb_gn", GX = "ttcb_gnx";
   function J(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
   function LS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function LSset(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
@@ -157,6 +157,7 @@
     /* 긴급 전달 */
     /* v2.180 급식 큰 알림: 앞 2반 남음(노랑) · 우리 반 차례(주황) · 출발(초록) */
     + ".crm-lg{position:fixed;inset:0;z-index:2260;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center;padding:4vh 4vw;font-family:var(--t-font,'Noto Sans KR','Malgun Gothic',sans-serif);color:#2b2100;background:#FFE680}"
+    + ".crm-gn.crm-gn{position:fixed;inset:0;z-index:2240;visibility:visible!important}.crm-gn.crm-gn[hidden]{display:none}.crm .k-gnb{font:inherit;font-weight:800;border:2px solid var(--t-accent,#2f6fb5);background:var(--t-card,#fff);color:var(--t-accent,#2f6fb5);border-radius:999px;padding:.25em .9em;margin-right:14px;cursor:pointer}"
     + ".crm-lg[hidden]{display:none}.crm-lg.go{background:#FFB45A;color:#3a1c00}.crm-lg.out{background:#7BD59B;color:#06301a}.crm-lg>*{flex:none}"
     + ".crm-lg .lt{font-size:clamp(22px,4.2vh,56px);font-weight:800}.crm-lg .lb{font-size:clamp(60px,15vh,230px);font-weight:900;line-height:1.1;letter-spacing:-3px;word-break:keep-all}"
     + ".crm-lg .ls{font-size:clamp(24px,5vh,70px);font-weight:800}.crm-lg .lc{display:flex;gap:1.6vw;justify-content:center;align-items:center}.crm-lg .lc span{font-size:clamp(28px,6.4vh,90px);font-weight:900;min-width:2.2em;padding:.1em .5em;border-radius:999px;background:rgba(255,255,255,.55)}"
@@ -249,7 +250,7 @@
 
   /* ---------- 교실 화면 ---------- */
   var bView = "a4", bIdx = 0, bPick = null, bPh = "", PV = null;   // PV: 선생님 기기 미리 보기(학교 공통 목록·쪽 그림 받는 길)
-  var seatAt = 0, root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx", lgEl = null, lgSeen = "";
+  var seatAt = 0, root = null, ug = null, opt = {}, view = "day", tick = null, loops = [], offline = false, lastSync = 0, remVer = 0, snapVer = 0, curUrg = null, curQ = null, qEl = null, QX = "ttcb_qx", lgEl = null, lgSeen = "", gnEl = null, gnKey = "", gnPg = 0, gnAt = 0, gnOpen = 0, gnBeep = "";
   function show(o){
     opt = o || {}; css();
     if(!cred()) return false;
@@ -259,9 +260,11 @@
     qEl = document.createElement("div"); qEl.className = "crm-qd"; qEl.hidden = true; host().appendChild(qEl);
     ug = document.createElement("div"); ug.className = "crm-ug"; ug.hidden = true; ug.setAttribute("role", "alertdialog"); host().appendChild(ug);
     lgEl = document.createElement("div"); lgEl.className = "crm-lg"; lgEl.hidden = true; lgEl.setAttribute("role", "alert"); host().appendChild(lgEl);
+    gnEl = document.createElement("div"); gnEl.className = "crm-gn"; gnEl.hidden = true; gnEl.setAttribute("role", "region"); gnEl.setAttribute("aria-label", "학년부 전달"); host().appendChild(gnEl);
     root.addEventListener("click", function(e){
       var b = e.target.closest("button");
       if(!b) return;
+      if(b.classList.contains("k-gnb")){ gnOpen = Date.now(); gnPg = 0; gnKey = ""; gnPaint(); return; }
       if(b.dataset.v){ view = b.dataset.v; seatAt = Date.now(); render(); }
       if(b.dataset.b){ bView = b.dataset.b; render(); }
       if(b.classList.contains("k-in")) teacherIn();
@@ -392,7 +395,7 @@
     var S = snap(), d = new Date(), m = d.getHours() * 60 + d.getMinutes(), c = cred() || {};
     var lab = (S && S.label) || c.label || "우리 반", N = nowInfo(S), ph = phase(N, m), B = postsNow(S, ph);
     var top = '<div class="k-top"><span class="k-cl">' + esc(lab) + '</span><span>' + (S && S.school ? esc(S.school) + " · " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + '요일 · <b class="k-tm">' + hm(m) + '</b></span>'
-      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span><button type="button" class="k-in"><i class=tti data-ic=lock></i>선생님 들어가기</button></div>';
+      + '<span class="k-sy' + (offline ? " k-off" : "") + '">' + (offline ? "연결 끊김 — 오늘 자료로 보여 주는 중 · 다시 연결하는 중" + (failN > 1 ? " (" + failN + "번째)" : "") + " · 눌러서 도우미" : lastSync ? "⟳ " + hmT(lastSync) : "") + '</span><span class="k-sp"></span>' + gnBtn() + '<button type="button" class="k-in"><i class=tti data-ic=lock></i>선생님 들어가기</button></div>';
     root.innerHTML = '<div class="k-stg">' + top + '<div class="k-bd"><div class="k-col">' + board(B, S, N) + "</div>"
       + '<div class="k-col">' + bubble(S, N, m) + absCard(S, N) + notes(S, N, m) + row2(events(S), dqCard(S, N, m)) + '</div><div class="k-col">' + table(S, N) + meal(S, ph) + "</div></div></div>";
     fit(); fitNotes(); paintQR();
@@ -566,6 +569,41 @@
     if(lgEl.hidden) lgEl.hidden = false;
   }
   function gotLg(x){ if(!x) return; LSset(LK, JSON.stringify({ver: x.ver, cfg: x.cfg || null, day: x.day || null})); lgVer = x.ver; render(); lgPaint(); }
+  /* ---------- v2.253 학년부 전달 (PLAN_학년부전달) ----------
+     조회(첫 수업 30분 전 ~ 첫 수업)·종례(마지막 수업 뒤 30분)에만 전용 한 장으로 앞에 뜸. 담임이 쌤 노트에서 [전했어요]를 모두 누르거나 [작게 접기]를 누르면 접힘.
+     '급함'은 보낸 뒤 20분 동안 바로 뜸. 그 밖의 시간에는 위쪽 '학년부 전달' 단추로만 다시 봄(1분 뒤 저절로 접힘). '담임에게만' 글은 서버가 여기로 보내지 않음 */
+  var gnLoad = false, gnTick = 0, gnFixed = null;
+  function gnData(){ if(gnFixed) return gnFixed; var R = J(LS(GK)); return R && R.d === today() ? R : null; }
+  function gnG(){ return Math.floor((+(cred() || {}).cls || 0) / 100); }
+  function gnArg(){ var R = gnData(); return gnG() ? {ver: R && +R.ver || 0, d: R && R.d || "", g: gnG()} : null; }
+  function gnNeed(){ if(window.TT_GNOTE) return true; if(!gnLoad){ gnLoad = true; needJs("shared/gnote.js", function(){ return !!window.TT_GNOTE; }, function(){ gnKey = ""; if(root){ render(); gnPaint(); } }); } return false; }
+  function gnList(w){ var R = gnData(), c = +(cred() || {}).cls || 0; return R && R.items && R.items.length && c && gnNeed() ? TT_GNOTE.pick(R, {cls: c, day: today(), w: w}).filter(function(x){ return x.to !== "t"; }) : []; }
+  function gnDone(x){ return !!TT_GNOTE.ackOf(gnData(), today(), x.id, +(cred() || {}).cls || 0)[0]; }
+  function gnSlot(){ var N = nowInfo(snap()), d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if(N.off) return ""; return N.before && m >= N.firstS - 30 ? "hr" : N.after && m < N.lastE + 30 ? "end" : ""; }
+  function gnBtn(){ var L = gnList(""); return L.length ? '<button type="button" class="k-gnb"><i class=tti data-ic=megaphone></i>학년부 전달 ' + L.length + "</button>" : ""; }
+  function gnSig(L){ return today() + "|" + L.map(function(x){ return x.id + (x.ed || ""); }).join(","); }
+  function gnFolded(sig){ return (J(LS(GX)) || []).indexOf(sig) >= 0; }
+  function gnFold(sig){ LSset(GX, JSON.stringify((J(LS(GX)) || []).concat([sig]).slice(-12))); gnOpen = 0; gnPaint(); }
+  function gnHide(){ if(gnEl && !gnEl.hidden){ gnEl.hidden = true; gnEl.innerHTML = ""; } gnKey = ""; }
+  function gnPaint(){
+    if(!gnEl || !root) return;
+    if(root.hidden || mdNow() || (ug && !ug.hidden) || (qEl && !qEl.hidden) || (lgEl && !lgEl.hidden) || !gnList("").length) return gnHide();
+    var all = gnList(""), hot = all.filter(function(x){ return x.hot && !gnDone(x) && Date.now() - (x.ed || x.at) < 20 * 60000; }), slot = gnSlot(), L = [], w = slot, isHot = false, sig;
+    if(hot.length && !gnFolded("hot|" + gnSig(hot))){ L = hot; isHot = true; sig = "hot|" + gnSig(hot); }
+    else if(gnOpen && Date.now() - gnOpen < 60000){ var d = new Date(); w = slot || (nowInfo(snap()).before || d.getHours() < 12 ? "hr" : "end"); L = gnList(w); if(!L.length){ w = w === "hr" ? "end" : "hr"; L = gnList(w); } sig = "open"; }
+    else if(slot){ L = gnList(slot); sig = slot + "|" + gnSig(L); if(!L.length || L.every(gnDone) || gnFolded(sig)) L = []; }
+    if(!L.length) return gnHide();
+    var key = sig + w + L.map(function(x){ return gnDone(x) ? 1 : 0; }).join("") + window.innerWidth + "x" + window.innerHeight;
+    var auto = gnPgs > 1 && Date.now() - gnAt > 20000;                  // 여러 쪽이면 20초마다 저절로 넘김
+    if(auto && gnKey === key){ gnPg = (gnPg + 1) % gnPgs; gnKey = ""; }
+    if(gnKey === key) return;
+    if(gnKey && gnKey.split("|")[0] !== key.split("|")[0] || gnEl.hidden) gnPg = 0;
+    gnKey = key; gnAt = Date.now(); gnEl.hidden = false;
+    gnPgs = TT_GNOTE.paint(gnEl, {L: L, slot: w, day: today(), lab: (cred() || {}).label || "", hot: isHot, page: gnPg, done: gnDone, onPage: function(n){ gnPg = n; gnKey = ""; if(gnOpen) gnOpen = Date.now(); gnPaint(); }, onFold: function(){ if(sig === "open"){ gnOpen = 0; if(slot){ return gnFold(slot + "|" + gnSig(gnList(slot))); } return gnPaint(); } gnFold(sig); }});
+    if(gnBeep !== sig && sig !== "open"){ gnBeep = sig; if(!(snap() && snap().mute) && !opt.preview) beep(!isHot); }
+  }
+  var gnPgs = 0;
+  function gotGn(x){ if(!x || !x.items) return; LSset(GK, JSON.stringify({ver: x.ver, d: x.d, items: x.items, ack: x.ack || {}})); render(); gnPaint(); }
   function lgWindow(){ var d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return d.getDay() > 0 && d.getDay() < 6 && m >= 11 * 60 && m < 14 * 60 + 30; }
   function loadMeal(N, t){
     mealBusy = true;
@@ -896,13 +934,15 @@
   var lastN = 0, castTick = 0;
   function pullFast(){
     var c = cred(); if(!c) return Promise.resolve();
-    return V().then(function(Vt){ return (Vt.cbPullFast ? Vt.cbPullFast(c, remVer, castVer, lgVer) : Vt.cbPull(c, "tt_remote_v1", remVer)).then(function(x){
+    return V().then(function(Vt){ return (Vt.cbPullFast ? Vt.cbPullFast(c, remVer, castVer, lgVer, gnArg()) : Vt.cbPull(c, "tt_remote_v1", remVer)).then(function(x){
       if(x.gone) return unlinked();
       if(x.off) return revoked(Vt, c);                                  // v2.84 관리자가 원격 해제
       if(x.error){ if(!offline){ offline = true; failAt = Date.now(); render(); if(!healT) healT = setTimeout(retryNow, 10000); } return; }
       if(offline) healed();
       if(x.lg) gotLg(x.lg);
       else if(!x.lgOk && lgWindow() && Vt.lgGet) Vt.lgGet(lgVer).then(function(y){ if(y && y.ok && y.lg) gotLg(y.lg); });   // 빠른 길에 급식 판이 없는 업무판: 점심때만 따로
+      if(x.gn) gotGn(x.gn);
+      else if(!x.gnOk && gnG() && gnSlot() && Vt.gnGet && gnTick++ % 4 === 0) Vt.gnGet(gnG()).then(function(y){ if(y && y.ok) gotGn(y); });   // 빠른 길에 학년부 전달이 없는 업무판: 조회·종례 때만 1분마다
       if(x.cast) gotCast(x.cast);
       else if(!x.castOk && Vt.castGet && ++castTick % 4 === 1) Vt.castGet(castVer).then(function(y){ if(y && y.ok && y.ver > castVer) gotCast(y); });   // 빠른 길에 전체 알림이 없는 업무판: 1분마다
       if(!x.obj) return;
@@ -921,6 +961,7 @@
     loops.push(setInterval(function(){ if(nPgs > 1 && !document.hidden){ nPg = (nPg + 1) % nPgs; render(); } }, 12000));   // v2.210.3 알림이 많아 쪽으로 나뉜 때만 12초마다 넘김
     loops.push(setInterval(qPaint, 1000));
     loops.push(setInterval(lgPaint, 1000));                      // 급식 큰 알림(v2.180)                       // QR 안내: 남은 시간·저절로 내림
+    loops.push(setInterval(gnPaint, 1000));                      // 학년부 전달(v2.253)
     loops.push(setInterval(pullFast, 15000));                    // 긴급 전달·새로 받기 신호: 15초
     loops.push(setInterval(pullSnap, 5 * 60000));                // 묶음: 5분 (신호가 오면 바로)
     loops.push(setInterval(function(){ report(); }, 10 * 60000)); // 마지막 접속
@@ -928,9 +969,9 @@
   function unlinked(why){
     loops.forEach(clearInterval); loops = []; clearInterval(tick); clearTimeout(healT); healT = null; offline = false; failN = 0;
     if(hpEl){ hpEl.remove(); hpEl = null; }
-    [CK, SK, AK, MK, HK, RK, DK, "ttcb_state", LK].forEach(function(k){ LSset(k, null); });
+    [CK, SK, AK, MK, HK, RK, DK, "ttcb_state", LK, GK, GX].forEach(function(k){ LSset(k, null); });
     IMGEL = {}; try{ if(window.caches) caches.delete(CACHE); }catch(e){}
-    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); if(lgEl) lgEl.remove(); root = ug = mdEl = qEl = lgEl = null; curQ = null; LSset(QX, null); dqCode = "";
+    if(root) root.remove(); if(ug) ug.remove(); if(mdEl) mdEl.remove(); if(qEl) qEl.remove(); if(lgEl) lgEl.remove(); if(gnEl) gnEl.remove(); root = ug = mdEl = qEl = lgEl = gnEl = null; gnKey = ""; curQ = null; LSset(QX, null); dqCode = "";
     wizard({gone: why !== "reset", admin: why === "admin", done: opt.onDone});
   }
   function keepAwake(){

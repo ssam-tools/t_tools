@@ -68,6 +68,7 @@ function doPost(e) {
                  lunch: () => lgRoute_(req),   // v2.180 급식 지도 — LunchGate.gs
                  ci: () => ciRoute_(req),   // v2.183 교과 선생님용 학급 정보 — ClassInfo.gs
                  rf: () => rfRoute_(req),   // v2.189 생기부 도우미 구글 설문 — RecForm.gs
+                 gnote: () => gnRoute_(req),   // v2.253 학년부 전달 — GradeNote.gs
                   book: () => bkRoute_(req),   // v2.236 상담 예약 — Booking.gs
                  fb2: () => fbSend_(req), fbmine: () => fbMine_(req), fblist: () => fbList_(req), fbset: () => fbSet_(req),   // v2.54 의견함 — Feedback.gs
                  vltver: () => vltVer_(req), vltget: () => vltGet_(req), vltput: () => vltPut_(req), vltwipe: () => vltWipe_(req),   // v2.52 학교 금고 — Admin.gs

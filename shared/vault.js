@@ -635,11 +635,11 @@
     /* ---------- v2.84 PLAN_교실화면 5단계: 관리자 전체 알림 · 교실 기기 목록 (board/RoomCast.gs) ----------
        · 교실 화면 빠른 길(15초) 한 번에: 긴급 전달 칸(tt_remote_v1) + 학교 전체 알림 판(cast) + 원격 해제 여부(off)
        · 전체 알림은 공용 비밀번호 열쇠로 잠가 둠(이름 'rcast') — 받을 반(대상)도 잠긴 글자 안에 */
-    cbPullFast: async function (cred, since, castVer, lgVer) {
+    cbPullFast: async function (cred, since, castVer, lgVer, gn) {
       if (!cred || !cred.id || !cred.k) return { error: 'cred' };
       try {
-        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: { tt_remote_v1: since || 0 }, keys: ['tt_remote_v1'], cast: castVer || 0, lg: lgVer == null ? undefined : lgVer || 0 });
-        var out = { ok: true, ver: since || 0, off: !!j.off, castOk: !!j.castOk, lgOk: !!j.lgOk };
+        var j = await call('vpull', { id: cred.id, auth: cred.auth, since: { tt_remote_v1: since || 0 }, keys: ['tt_remote_v1'], cast: castVer || 0, lg: lgVer == null ? undefined : lgVer || 0, gn: gn ? gn.ver || 0 : undefined, gg: gn ? gn.g : undefined, gd: gn ? gn.d : undefined });
+        var out = { gnOk: !!j.gnOk, gn: j.gn && j.gn.items ? j.gn : null, ok: true, ver: since || 0, off: !!j.off, castOk: !!j.castOk, lgOk: !!j.lgOk };
         if (j.lg && +j.lg.ver > (lgVer || 0) && j.lg.cfg !== undefined) out.lg = j.lg;   // v2.180 급식 지도 판(설정+오늘 입장) — 서버 LunchGate.gs
         var it = (j.items || []).filter(function (x) { return x.key === 'tt_remote_v1'; })[0];
         if (it && it.ver > (since || 0)) { var o = J(await unseal(cred, 'tt_remote_v1', it.data)); out.ver = it.ver; out.obj = o && o.v ? J(o.v) : null; }
@@ -652,6 +652,8 @@
       try { var j = await call('lunch', { op: 'get' }); return { ok: true, lg: +j.ver > (lgVer || 0) ? { ver: +j.ver, cfg: j.cfg, day: j.day } : null, ver: +j.ver || 0 }; }
       catch (e) { return { error: errText(e) }; }
     },
+    /* v2.253 학년부 전달: 빠른 길에 안 실려 오는 업무판(RoomCast.gs 옛 버전)용 따로 받기 · 사진 */
+    gnGet: async function (g) { try { return Object.assign({ ok: true }, await call('gnote', { op: 'get', g: g })); } catch (e) { return { error: errText(e) }; } },
     castGet: async function (castVer) {
       try { var j = await call('rcget', {}); if (!(+j.ver > (castVer || 0))) return { ok: true, ver: castVer || 0 };
         return { ok: true, ver: +j.ver, obj: j.data ? await castOpen(j.data) : null };

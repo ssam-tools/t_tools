@@ -168,6 +168,8 @@
         else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
         if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
       } }catch(e){}
+    /* v2.253 학년부 전달 한 줄: 아직 안 전한 수 · 담당이면 확인 전인 반 → 누르면 학년부 전달 */
+    try{ var GN = window.TT_GNOTE ? TT_GNOTE.brief() : null; if(GN) b.gn = GN.map(function(t){ BC.push(function(){ location.href = "apps/gnote/"; }); return [t, BC.length - 1]; }); }catch(e){}
     /* v2.245 상담 예약 한 줄: 확인할 신청 n · 오늘 상담 (번호·시간만, 이름은 이 기기 명렬표에서) → 누르면 상담 예약 */
     try{ var BK = window.TT_POCKET && TT_POCKET.book ? TT_POCKET.book() : null;
       if(BK){ b.book = [];
@@ -177,7 +179,7 @@
     /* 📅 생기부 마감 한 줄: 기록 적은 학생 · 남은 날 → 누르면 생기부 도우미 [마감] */
     try{ var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;
       if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : ""), BC.length - 1]; } }catch(e){}
-    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; b.book = null; }
+    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; b.book = null; b.gn = null; }
     return b;
   }
 

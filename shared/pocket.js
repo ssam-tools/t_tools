@@ -316,9 +316,16 @@
       if(hereId() === "ask" && window.TT_ASK_DRAFT) window.TT_ASK_DRAFT(); else location.href = BASE + at.href;
     }};
   }
+  /* v2.253 "학년: 내일 3교시 체육관 집합" → 학년부 전달 화면에 채워서 열기 (담당 열쇠가 있는 선생님만) */
+  function gnRow(t){
+    var m = /^학년\s*(?:부)?\s*(?:전달)?\s*[:：]\s*(.+)$/.exec(t), at = tool("gnote"); if(!m || !at || !(TT.store.get("tt_gnote_v1", null) || {}).code && !(window.TT_DEMO && TT_DEMO.on)) return null;
+    return {ic: "<i class=tti data-ic=megaphone></i>", tx: "학년부 전달 · <b>" + esc(m[1].slice(0, 50)) + "</b>", sub: "담임 선생님과 교실 칠판에 · 누르면 채워진 채로 열려요. [보내기]만 누르세요", ask: 1, go: function(){
+      try{ sessionStorage.setItem("tt_gnote_draft", m[1]); }catch(e){} after(); if(hereId() === "gnote" && window.TT_GNOTE_DRAFT) TT_GNOTE_DRAFT(); else location.href = BASE + at.href; }};
+  }
   function rec(q){
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
+    var gr = gnRow(t); if(gr) return [gr];
     if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
     var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 교실 칠판에 · 칠판 긴급 (PLAN_교실화면)
     if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
