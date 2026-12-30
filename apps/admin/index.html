@@ -142,7 +142,7 @@
   function toast(t){ if(TT.ui && TT.ui.toast) TT.ui.toast(t); }
   var SEC = [
     ["school", "<i class=tti data-ic=school></i>", "학교 정보"], ["staff", "<i class=tti data-ic=group></i>", "교직원"], ["roster", "<i class=tti data-ic=student></i>", "학생 명렬"], ["cal", "<i class=tti data-ic=calendar></i>", "학사일정"],
-    ["safe", "<i class=tti data-ic=lock></i>", "금고"], ["lib", "<i class=tti data-ic=class></i>", "자료실·짧은 주소"], ["room", "<i class=tti data-ic=phone></i>", "교실 기기"], ["ask", "<i class=tti data-ic=wrench></i>", "부탁함 담당"], ["fb", "<i class=tti data-ic=chat></i>", "의견함"], ["keys", "<i class=tti data-ic=key></i>", "비밀번호·열쇠", true], ["log", "<i class=tti data-ic=clock></i>", "변경 기록"]
+    ["safe", "<i class=tti data-ic=lock></i>", "금고"], ["lib", "<i class=tti data-ic=class></i>", "자료실·짧은 주소"], ["room", "<i class=tti data-ic=phone></i>", "교실 기기"], ["ask", "<i class=tti data-ic=wrench></i>", "부탁함 담당"], ["gnote", "<i class=tti data-ic=megaphone></i>", "학년부 담당"], ["fb", "<i class=tti data-ic=chat></i>", "의견함"], ["keys", "<i class=tti data-ic=key></i>", "비밀번호·열쇠", true], ["log", "<i class=tti data-ic=clock></i>", "변경 기록"]
   ];
   var cur = (location.hash || "").replace(/^#/, "") || sessionStorage.getItem("ttadm_sec") || "staff";
   var SA = null;          // 학교 세팅 A 묶음 {A, ver, books, hasB}
@@ -180,7 +180,7 @@
     try{ sessionStorage.setItem("ttadm_sec", cur); }catch(e){}
     if(!FB && !fbAsked && cur !== "fb"){ fbAsked = true; AD.call("fblist").then(fbKeep, function(){}); }   // 새 의견 수만 살짝
     $("body").onclick = null;
-    ({school: secSchool, staff: secStaff, roster: secRoster, cal: secCal, safe: secSafe, lib: secLib, room: secRoom, ask: secAsk, fb: secFb, keys: secKeys, log: secLog})[cur]();
+    ({school: secSchool, staff: secStaff, roster: secRoster, cal: secCal, safe: secSafe, lib: secLib, room: secRoom, ask: secAsk, gnote: secGnote, fb: secFb, keys: secKeys, log: secLog})[cur]();
   }
   $("nav").addEventListener("click", function(e){
     var b = e.target.closest("[data-s]"); if(!b) return;
@@ -543,6 +543,37 @@
         }
       };
     }
+  }
+
+  /* ───────── v2.253 학년부 전달 담당 (PLAN_학년부전달) — 이름·학년만. 여덟 글자 열쇠는 만들 때 한 번만 보임 (업무판 GradeNote.gs) ───────── */
+  function secGnote(){
+    var st = [], n = {}, shown = null, names = []; try{ var tl = TT.staff.load(); names = (Array.isArray(tl) ? tl : (tl && tl.list) || []).map(function(x){ return x.name; }).filter(Boolean); }catch(e){}
+    busy("학년부 담당을 받는 중…");
+    AD.api("gnote", {op: "staff"}).then(function(r){ st = r.staff || []; n = r.n || {}; paint(); },
+      function(e){ fail(/지원하지 않는/.test(String(e && e.message || e)) ? new Error("학교 업무판에 학년부 전달(GradeNote.gs)이 아직 없어요. BOARD_SETUP.md의 v2.253 차례대로 넣고 새 버전으로 배포해 주세요.") : e, secGnote); });
+    function link(){ return new URL("../gnote/", location.href).href; }
+    function paint(msg, er){
+      $("body").innerHTML = head("<i class=tti data-ic=megaphone></i>학년부 담당", "여기에 넣은 선생님만 학년부 전달을 적을 수 있어요. 담임 선생님과 교실 칠판은 따로 할 일이 없어요.", '<a class="btn" href="../gnote/" target="_blank" rel="noopener">학년부 전달 열기</a>')
+        + '<div class="scr"><div class="grid2">'
+        + (shown ? '<div class="card" style="border-color:var(--accent);grid-column:1/-1"><h3>' + esc(shown.name) + ' 선생님 열쇠</h3><p style="font-size:30px;font-weight:900;letter-spacing:4px;margin:6px 0" id="gnKey">' + esc(shown.code.slice(0, 4) + " " + shown.code.slice(4)) + '</p><p>지금 한 번만 보여요. 학교 → 학년부 전달에서 한 번 넣으면 그 기기에 기억돼요.</p><button type="button" class="btn primary" data-g="copy">안내 문구 복사</button></div>' : "")
+        + '<div class="card"><h3>담당 넣기</h3><div style="display:flex;flex-direction:column;gap:8px"><input type="text" id="gnName" list="gnNames" maxlength="20" placeholder="선생님 이름" aria-label="선생님 이름" style="font:inherit;font-size:15px;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px"><datalist id="gnNames">' + names.map(function(x){ return '<option value="' + esc(x) + '">'; }).join("") + '</datalist>'
+        + '<input type="text" id="gnLab" maxlength="12" placeholder="보이는 이름 (비우면 3학년부 · 다른 부서는 교무부처럼)" aria-label="보이는 이름" style="font:inherit;font-size:15px;height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px"><div>' + [1, 2, 3].map(function(g){ return '<label style="margin-right:14px"><input type="checkbox" data-gg="' + g + '"> ' + g + "학년</label>"; }).join("") + '</div><button type="button" class="btn primary" data-g="add">넣고 열쇠 만들기</button></div></div>'
+        + '<div class="card"><h3>지금 담당 ' + st.length + '명</h3>' + (st.length ? st.map(function(s){ return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)"><b>' + esc(s.name) + '</b><span style="color:var(--sub);flex:1">' + esc(s.lab) + " · " + s.gs.join("·") + '학년</span><button type="button" class="btn" data-g="renew" data-id="' + esc(s.id) + '">열쇠 새로</button><button type="button" class="btn" data-g="del" data-id="' + esc(s.id) + '">빼기</button></div>'; }).join("") : "<p>아직 없어요. 왼쪽에서 학년부장 선생님을 넣어 주세요.</p>") + "</div>"
+        + '<div class="card"><h3>학년별 반 수</h3><p>확인 전인 반을 세는 데 써요.</p><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' + [1, 2, 3].map(function(g){ return "<label>" + g + '학년 <input type="number" min="1" max="20" data-gc="' + g + '" value="' + (n[g] || 6) + '" style="width:58px;font:inherit;height:34px;border:1px solid var(--line);border-radius:9px;text-align:center"></label>'; }).join("") + '<button type="button" class="btn" data-g="n">저장</button></div></div></div></div>'
+        + '<div class="foot"><span class="msg' + (msg ? er ? " er" : " ok" : "") + '" id="fm">' + esc(msg || "이름과 맡은 학년만 업무판에 저장돼요.") + "</span></div>";
+      $("body").oninput = null;
+      $("body").onclick = function(e){
+        var b = e.target.closest("[data-g]"); if(!b) return; var a = b.dataset.g, B = $("body"), o = {op: "staffset", act: a}, nm = "";
+        if(a === "copy"){ var tx = "[학년부 전달] " + shown.name + " 선생님 열쇠: " + shown.code + "\n" + link() + " 을 열고 열쇠를 한 번 넣으면 바로 적을 수 있어요."; navigator.clipboard.writeText(tx).then(function(){ TT.ui.toast("복사했어요. 본인에게만 보내 주세요"); }, function(){ TT.ui.toast("복사하지 못했어요"); }); return; }
+        if(a === "add"){ nm = o.name = B.querySelector("#gnName").value.trim(); o.lab = B.querySelector("#gnLab").value.trim(); o.gs = [].slice.call(B.querySelectorAll("[data-gg]:checked")).map(function(x){ return +x.dataset.gg; }); if(!nm || !o.gs.length) return paintMsg("이름과 학년을 넣어 주세요"); }
+        if(a === "n"){ o.n = {}; [].forEach.call(B.querySelectorAll("[data-gc]"), function(x){ o.n[x.dataset.gc] = +x.value; }); }
+        if(b.dataset.id){ o.id = b.dataset.id; nm = (st.filter(function(s){ return s.id === o.id; })[0] || {}).name; }
+        var go = function(){ b.disabled = true; AD.call("gnote", o).then(function(r){ st = r.staff || []; n = r.n || n; shown = r.code ? {name: nm, code: r.code} : null; paint(a === "add" ? "넣었어요" : a === "del" ? "뺐어요" : a === "renew" ? "새 열쇠를 만들었어요. 예전 열쇠는 이제 쓸 수 없어요" : "저장했어요"); }, function(er){ b.disabled = false; paintMsg(AD.errText(er)); }); };
+        if(a === "del") return TT.ui.confirm("담당에서 뺄까요?", nm + " 선생님은 더 이상 적을 수 없어요. 이미 보낸 전달은 남아요.", "빼기", go);
+        go();
+      };
+    }
+    function paintMsg(t){ $("fm").className = "msg er"; $("fm").textContent = t; }
   }
 
   /* ───────── 🧑‍🎓 학생 명렬 · 📅 학사일정 · 📱 교실 기기 (지금 있는 화면으로) ───────── */

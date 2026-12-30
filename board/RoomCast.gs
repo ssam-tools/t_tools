@@ -37,6 +37,9 @@ function rcFast_(req) {
   if (req.lg != null && typeof lgCur_ === 'function') {   // v2.180 급식 지도(LunchGate.gs): 급식소 상황도 같은 15초 길에 실어 보냄
     try { const g = lgCur_(); r.lg = Number(g.ver || 0) > Number(req.lg || 0) ? g : { ver: Number(g.ver || 0) }; r.lgOk = true; } catch (e) {}
   }
+  if (req.gn != null && typeof gnFast_ === 'function') {   // v2.253 학년부 전달(GradeNote.gs): 같은 15초 길에 우리 학년 오늘 전달을 실어 보냄
+    try { const n = gnFast_(req); if (n) { r.gn = n; r.gnOk = true; } } catch (e) {}
+  }
   return r;
 }
 /* 관리자: 띄우기(data = 잠긴 글자) · 내리기(data = '') */
