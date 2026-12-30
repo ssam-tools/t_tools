@@ -11,7 +11,7 @@
   var nav = document.getElementById("mnav"); if(!nav) return;
   var KEYG = "tt_guide_v1", KEYQ = "tt_quick_v1";
   /* v2.146 출결 구분 (shared/attkind.js): 무단지각(⚡지도) · 지각(질병) · 조퇴(질병) · 결석 · 인정결 — 교시는 지금 시각으로 */
-  var KINDS = [{k: "U", name: "교내", ic: "⏰"}, {k: "L", name: "지각", ic: "🕘"}, {k: "E", name: "조퇴", ic: "🚪"}, {k: "A", name: "결석", ic: "🤒"}, {k: "R", name: "인정결", ic: "📄"}];
+  var KINDS = [{k: "U", name: "교내", ic: "<i class=tti data-ic=alarm></i>"}, {k: "L", name: "지각", ic: "<i class=tti data-ic=clock></i>"}, {k: "E", name: "조퇴", ic: "<i class=tti data-ic=arrow></i>"}, {k: "A", name: "결석", ic: "<i class=tti data-ic=warn></i>"}, {k: "R", name: "인정결", ic: "<i class=tti data-ic=doc></i>"}];
   var KN = {U: "지각(교내 지도)", L: "질병지각", E: "질병조퇴", X: "결과", A: "결석", R: "인정결"}, KS = {U: "교", L: "지", E: "조", X: "과", A: "결", R: "인"};
   var WHY = {U: ["늦잠", "교통·이동", "가정 사정", "기타"], L: ["병원 진료", "두통·복통", "감기", "생리통", "가정 사정", "기타"], E: ["병원 진료", "두통·복통", "보건실 확인", "생리통", "가정 사정", "기타"], A: ["감기·몸살", "복통·장염", "두통", "병원 진료", "가정 사정", "연락 없음"], R: ["교외체험학습", "경조사", "법정 감염병", "학교 대표 활동", "기타 인정 사유"]};
   function isNew(){ return !document.documentElement.hasAttribute("data-mob"); }
@@ -77,12 +77,12 @@
   window.addEventListener("keydown", function(e){ if(e.key === "Escape" && !sh.hidden) close(); });
   function close(){ sh.hidden = true; inn.innerHTML = ""; document.body.classList.remove("qopen"); }
   var TILES = [
-    {id: "att", ic: "🕘", b: "지각·결석", s: "번호 한 번 누르면 저장"},
+    {id: "att", ic: "<i class=tti data-ic=clock></i>", b: "지각·결석", s: "번호 한 번 누르면 저장"},
     {id: "rec", ic: "✍️", b: "빠른 기록", s: "장면 · 한 일 눌러서"},
-    {id: "cns", ic: "💬", b: "상담일지", s: "출결 · 상담"},
+    {id: "cns", ic: "<i class=tti data-ic=chat></i>", b: "상담일지", s: "출결 · 상담"},
     {id: "jrn", ic: "✏️", b: "수업 기록", s: "진도 · 메모"},
-    {id: "todo", ic: "📝", b: "할 일", s: "오늘 챙길 것에"},
-    {id: "voice", ic: "🎙️", b: "말로 기록", s: "상담·회의 녹음"}
+    {id: "todo", ic: "<i class=tti data-ic=pencil></i>", b: "할 일", s: "오늘 챙길 것에"},
+    {id: "voice", ic: "<i class=tti data-ic=mic></i>", b: "말로 기록", s: "상담·회의 녹음"}
   ];
   function open(){
     if(!isNew()) return;
