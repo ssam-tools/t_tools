@@ -8,7 +8,7 @@
   "use strict";
   if(!window.TT || window.TT_POCKET) return;
   var BASE = TT.BASE || "./", CRM = !!TT.classroom, DOW = "일월화수목금토";
-  if(!CRM && !window.TT_MEMO && !document.querySelector('script[src*="shared/memo.js"]')){ var mms = document.createElement("script"); mms.src = BASE + "shared/memo.js?v=" + (TT.VERSION || ""); mms.onload = function(){ redraw(); }; document.head.appendChild(mms); }   // v2.80 📝 내 메모
+  if(!CRM && !window.TT_MEMO && !document.querySelector('script[src*="shared/memo.js"]')){ var mms = document.createElement("script"); mms.src = BASE + "shared/memo.js?v=" + (TT.VERSION || ""); mms.onload = function(){ redraw(); }; document.head.appendChild(mms); }   // v2.80 내 메모
   if(!CRM && !window.TT_RAILCT && !document.querySelector('script[src*="shared/railct.js"]')){ var rcs = document.createElement("script"); rcs.src = BASE + "shared/railct.js?v=" + (TT.VERSION || ""); document.head.appendChild(rcs); }   // v2.191 왼쪽 메뉴 연락처 찾기
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -143,10 +143,10 @@
     if(ib && ib.k === "late") L.push(ib);
     if(t) L.push(t);
     if(ib && ib.k !== "late") L.push(ib);
-    var aq = askInfo();                                                   // v2.88 🧰 나에게 온 부탁 · ✔ 끝난 내 부탁
+    var aq = askInfo();                                                   // v2.88 나에게 온 부탁 · ✔ 끝난 내 부탁
     if(aq && aq.desk) L.push({ic: "🧰", t: "나에게 온 부탁 " + aq.desk.n + "개", s: aq.desk.part + (aq.desk.urg ? " · 🔥 급함 " + aq.desk.urg : aq.desk.newN ? " · 새로 " + aq.desk.newN : ""), href: BASE + "apps/ask/desk.html", k: aq.desk.urg ? "late" : "todo"});
     if(aq && aq.done.length) L.push({ic: "✔", t: (aq.done[0].place ? aq.done[0].place + " " : "") + aq.done[0].text + " 끝났어요", s: "부탁함" + (aq.done.length > 1 ? " · 그 밖에 " + (aq.done.length - 1) + "개" : ""), href: BASE + tool("ask").href, k: "todo"});
-    var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;   // 📅 생기부 마감: 일주일 안이면 앞쪽에
+    var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;   // 생기부 마감: 일주일 안이면 앞쪽에
     if(du){ var di = {ic: "📑", t: "기록 적은 학생 " + du.few + "명 · " + du.dday, s: "생기부 " + du.cls.name + " " + TT.notes.area(du.area) + " · 확정까지 " + du.left + "명" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : "") + " (마감일: " + du.date + ")", href: BASE + "apps/record/#tab=due", k: du.days <= 7 ? "late" : "todo"}; if(du.days <= 7) L.splice(s ? 1 : 0, 0, di); else L.push(di); }
     var mo = memoItem(); if(mo) L.push(mo);
     (tips || []).forEach(function(n){ L.push({ic: n.k === "quote" ? "💬" : n.k === "info" ? "💡" : "📌", t: (n.ev ? n.ev + " · " : "") + n.t, s: n.tag, href: n.href || "", k: n.k}); });
@@ -207,7 +207,7 @@
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("#sbRail [data-pk]"); if(b){
       e.preventDefault(); var x = last[+b.getAttribute("data-pk")]; if(!x) return;
-      if(x.drop){ TT.ui.toast("📥 파일을 쌤비 주머니로 끌어다 놓으세요 — 알맞은 곳에 넣어 드려요"); return; }
+      if(x.drop){ TT.ui.toast("파일을 쌤비 주머니로 끌어다 놓으세요 — 알맞은 곳에 넣어 드려요"); return; }
       if(x.memo){ if(window.TT_MEMO) TT_MEMO.open(); return; }
       if(x.href) location.href = x.href; else if(x.s) TT.ui.toast(x.t + " · " + x.s);
       return;
@@ -252,7 +252,7 @@
       var before = T[no] ? JSON.parse(JSON.stringify(T[no])) : null;
       T[no] = k === "L" ? {t: "L"} : k === "A" ? {t: "A", k: "sick"} : {t: "A", k: "ok"};
       if(!TT.store.set("tt_guide_v1", G2)){ TT.ui.toast("저장하지 못했어요"); return; }
-      TT.ui.toast("🧭 " + no + "번 " + AN[k] + " 저장", function(){ var G3 = TT.store.get("tt_guide_v1", null); if(!G3) return; var T3 = (G3.att = G3.att || {})[td] = G3.att[td] || {}; if(before) T3[no] = before; else delete T3[no]; TT.store.set("tt_guide_v1", G3); window.dispatchEvent(new Event("tt-home-change")); });
+      TT.ui.toast("" + no + "번 " + AN[k] + " 저장", function(){ var G3 = TT.store.get("tt_guide_v1", null); if(!G3) return; var T3 = (G3.att = G3.att || {})[td] = G3.att[td] || {}; if(before) T3[no] = before; else delete T3[no]; TT.store.set("tt_guide_v1", G3); window.dispatchEvent(new Event("tt-home-change")); });
       after();
     }};
   }
@@ -274,7 +274,7 @@
         var area = /진로|희망|꿈|진학/.test(rest) ? "career" : /동아리/.test(rest) ? "club" : /발표|질문|수업|과제|탐구|풀이/.test(rest) ? "subj" : /배려|봉사|친구|태도|청소|도움/.test(rest) ? "beh" : "etc";
         var r = TT.notes.add({k: TT.notes.key(x.c, x.s), n: x.s.name, text: rest, area: area, src: "찾기"});
         if(!r){ TT.ui.toast("저장하지 못했어요"); return; }
-        TT.ui.toast("📝 " + nm(x.s.name) + " 기록 저장 · " + TT.notes.area(area), function(){ TT.notes.remove(r.id); });
+        TT.ui.toast("" + nm(x.s.name) + " 기록 저장 · " + TT.notes.area(area), function(){ TT.notes.remove(r.id); });
         after();
       }});
     });
@@ -320,7 +320,7 @@
     if(CRM) return [];
     var t = String(q || "").trim().replace(/\s+/g, " ");
     if(/^(-|메모\s*[:：])/.test(t)){ var mr = window.TT_MEMO && TT_MEMO.rowFor(t); return mr ? [mr] : []; }   // v2.80 "- 생각" → 바로 메모
-    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 🏫 교실 칠판에 · 📢 칠판 긴급 (PLAN_교실화면)
+    var cb = window.TT_CBOARD ? TT_CBOARD.rows(t) : [];                       // v2.82 교실 칠판에 · 칠판 긴급 (PLAN_교실화면)
     if(cb.length && /^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t)) return cb;
     if(t.length < 3 || /^[+:]/.test(t) || /^(종례|할\s*일|todo|소식)\s*[:：]/i.test(t)) return cb;
     var ak = askRow(t); if(ak && /^부탁\s*[:：]/.test(t)) return [ak];               // v2.88 '부탁:'으로 쓰면 부탁만
@@ -386,7 +386,7 @@
   }
   async function route(files){
     var L = Array.prototype.slice.call(files || []); if(!L.length) return;
-    TT.ui.toast("🦉 파일을 살펴보는 중…");
+    TT.ui.toast("파일을 살펴보는 중…");
     var R = [];
     for(var i = 0; i < L.length; i++){ var r = byName(L[i]) || await byContent(L[i]); R.push(r); }
     if(hereId() === "group") R = R.map(function(r){ return r && r.id === "advisor" ? RT("group") : r; });   // v2.77
@@ -436,7 +436,7 @@
       take().then(function(v){
         try{ history.replaceState(null, "", location.pathname + location.search.replace(/([?&])pocket=1&?/, "$1").replace(/[?&]$/, "") + location.hash); }catch(e){}
         if(!v || !v.files || Date.now() - v.at > 60000 || v.id !== hereId()) return;
-        setTimeout(function(){ if(deliver(v.files)) TT.ui.toast("🦉 쌤비가 파일 " + v.files.length + "개를 넣었어요"); }, 350);
+        setTimeout(function(){ if(deliver(v.files)) TT.ui.toast("쌤비가 파일 " + v.files.length + "개를 넣었어요"); }, 350);
       }).catch(function(){});
     };
     if(document.readyState === "complete") arrive(); else window.addEventListener("load", arrive);

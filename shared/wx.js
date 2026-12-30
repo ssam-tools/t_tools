@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.12 · 날씨 (TT_WX) — 학교 위치(g/sites.js TT_SCHOOL_WX)의 날씨·미세먼지
    · Open-Meteo(가입·키 없음)에서 30분마다 한 번만 받아 이 기기에 잠깐 둠(sn_wx_v1, 동기화·백업 안 함). 보내는 것은 학교 좌표뿐.
-   · 첫 화면 날짜 옆 "☀ 12°" (올리면/누르면 자세히 — shared/hidden.js "wx"), 쌤비 소품(우산·마스크·목도리)과 한마디(shared/sbhome.js). */
+   · 첫 화면 날짜 옆 "12°" (올리면/누르면 자세히 — shared/hidden.js "wx"), 쌤비 소품(우산·마스크·목도리)과 한마디(shared/sbhome.js). */
 (function(){
   "use strict";
   if(!window.TT || window.TT_WX) return;   // v2.46 도구 화면 맨 위 줄에도 (모든 화면 같은 모양)
@@ -109,7 +109,7 @@
   function hh(h){ return h === 12 ? "낮 12시" : h > 12 ? "오후 " + (h - 12) + "시" : "오전 " + h + "시"; }
   function chip(){ var D = data(); return D && isFinite(D.temp) ? D.now.ic + " " + D.temp + "°" : ""; }
   function html(){
-    var D = data(); if(!D) return "<h4>🌤 날씨</h4><p class='m'>날씨를 받아 오는 중이에요.</p>";
+    var D = data(); if(!D) return "<h4>날씨</h4><p class='m'>날씨를 받아 오는 중이에요.</p>";
     var h = "<h4>" + D.now.ic + " " + D.now.tx + " " + D.temp + "°<small>" + (D.name ? D.name + " · " : "") + new Date(D.t).getHours() + ":" + ("0" + new Date(D.t).getMinutes()).slice(-2) + " 기준</small></h4>";
     h += '<div class="r"><span>최저 / 최고</span><b>' + D.min + "° / " + D.max + "°</b></div>";
     h += '<div class="r"><span>비</span><b>' + (D.raining ? "지금 와요" : D.rain != null ? hh(D.rain) + "쯤 (" + Math.max.apply(null, D.hours.map(function(x){ return x.p || 0; })) + "%)" : "소식 없음") + "</b></div>";

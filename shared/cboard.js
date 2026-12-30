@@ -10,7 +10,7 @@
               stay:{"301":{d,add:[번호],skip:[번호]}} · stayRule:{"301":"today"|"week2"|"off"}(종례 후 남기) · move:{"301":{과목:장소}}(이동 수업) · bell:{"301":true}(수업 5분 전 알림음)
         v2.84 mode:{"301":{k:"off"|"exam",t,at,until}}(화면 끄기·시험 모드, 빠른 길로) · dq:{"301":{off,skip,own:{d,q,ask,c,a,e},rv}}(오늘의 한 문제) · duty:{"301":true}(주번 한 줄)
               알림장 낼 것: notes[].col = {n: 전체, got:[번호]} → 칠판에는 "18/25 냄" 숫자만}
-   · 화면: apps/room/ (교실 칠판) · 검색창 칩 [🏫 교실 칠판에]·[📢 칠판 긴급] (shared/pocket.js) · 수업 리모컨 [📢 긴급 전달] */
+   · 화면: apps/room/ (교실 칠판) · 검색창 칩 [교실 칠판에]·[칠판 긴급] (shared/pocket.js) · 수업 리모컨 [긴급 전달] */
 (function(){
   "use strict";
   if(window.TT_CBOARD || !window.TT || TT.classroom) return;
@@ -402,7 +402,7 @@
     var hits = nameHits(text);
     if(!hits.length) return go(text);
     var fixed = toNumbers(text);
-    TT.ui.confirm("🦉 칠판에 이름이 보여요", "‘" + hits.map(function(s){ return s.name; }).join(", ") + "’ — 칠판은 학생 모두가 보는 화면이라 번호로 바꿔 보낼게요.\n→ " + fixed, "번호로 바꿔 보내기", function(){ go(fixed); });
+    TT.ui.confirm("칠판에 이름이 보여요", "‘" + hits.map(function(s){ return s.name; }).join(", ") + "’ — 칠판은 학생 모두가 보는 화면이라 번호로 바꿔 보낼게요.\n→ " + fixed, "번호로 바꿔 보내기", function(){ go(fixed); });
   }
 
   /* ── 알림장 ── */
@@ -421,7 +421,7 @@
     var o = load(), L = (o.notes[cls] || []).filter(alive);
     if(opt.pin) L.forEach(function(n){ n.pin = false; });                    // 고정은 반마다 1개
     var nn = {id: uid(), t: text, pin: !!opt.pin, until: opt.until || untilOf(text), at: Date.now()};
-    if(opt.col){ var hh = home(); nn.col = {n: hh && hh.students ? hh.students.length : 0, got: []}; }   // v2.84 📥 낼 것
+    if(opt.col){ var hh = home(); nn.col = {n: hh && hh.students ? hh.students.length : 0, got: []}; }   // v2.84 낼 것
     L.push(nn);
     o.notes[cls] = L.slice(-12); save(o);
     return publish(cls, true);
@@ -483,8 +483,8 @@
     wT = setTimeout(function(){
       state(cls).then(function(s){
         var o = load(), x = o.urg[cls]; if(!x || x.id !== u.id) return;
-        if(x.ack){ TT.ui.toast("📢 " + short(cls) + " 칠판: " + hm(x.ack) + " 확인됨 ✔", null, null, 10000); window.dispatchEvent(new Event("tt-cboard")); return; }
-        if(Date.now() - x.at > 10 * 60000 && !x.w10){ x.w10 = 1; save(o); TT.ui.toast("⏰ " + short(cls) + " 칠판 긴급 전달을 아직 아무도 확인하지 않았어요 — ‘" + x.t + "’", function(){ location.href = TT.BASE + "apps/room/"; }, "칠판 보기", 15000); }
+        if(x.ack){ TT.ui.toast("" + short(cls) + " 칠판: " + hm(x.ack) + " 확인됨 ✔", null, null, 10000); window.dispatchEvent(new Event("tt-cboard")); return; }
+        if(Date.now() - x.at > 10 * 60000 && !x.w10){ x.w10 = 1; save(o); TT.ui.toast("" + short(cls) + " 칠판 긴급 전달을 아직 아무도 확인하지 않았어요 — ‘" + x.t + "’", function(){ location.href = TT.BASE + "apps/room/"; }, "칠판 보기", 15000); }
         watch();
       });
     }, document.hidden ? 45000 : 15000);
@@ -525,7 +525,7 @@
     if(/남(기|아|을|겨|김)/.test(t) && /\d{1,2}\s*번/.test(t)){                 // v2.83 "7번, 12번 종례 후 남기" → 번호만
       var nos = (t.match(/\d{1,2}(?=\s*번)/g) || []).map(Number).filter(function(n){ return n > 0 && n < 100; });
       if(nos.length) return [{ic: "🕒", tx: "종례 후 남기 · <b>" + nos.map(function(n){ return n + "번"; }).join(", ") + "</b>", sub: short(cls) + " 칠판 · 번호만 · 종례 30분 전부터 방과 후 1시간까지 보여요", rec: 1,
-        go: function(){ addStay(nos).then(done("🕒 " + short(cls) + " 칠판: 종례 후 남기에 " + nos.join(", ") + "번")); }}];
+        go: function(){ addStay(nos).then(done("" + short(cls) + " 칠판: 종례 후 남기에 " + nos.join(", ") + "번")); }}];
     }
     var urg = /^(긴급|칠판\s*긴급)\s*[:：]/.test(t), pre = /^(칠판|알림장|우리\s*반\s*칠판)\s*[:：]/.test(t);
     var body = t.replace(/^(긴급|칠판\s*긴급|칠판|알림장|우리\s*반\s*칠판)\s*[:：]\s*/, "");

@@ -4,7 +4,7 @@
                     "더 가릴 말"(쉼표로 구분, 학부모 이름·별명 등) → 이름처럼 [학생N]
    받은 답의 [학생N]은 unmask()로 원래 이름으로 되돌립니다(되돌린 글은 밖으로 보내지 않기).
    쓰는 법: var r = TTMask.mask(글, "더 가릴 말1, 말2");  r.text, r.map({"[학생1]":"홍길동"}), r.cnt({name, phone, etc})
-            TTMask.unmask(답, r.map) · TTMask.info(r.cnt) → "🔒 가림: 이름 2 · 연락처 1" */
+            TTMask.unmask(답, r.map) · TTMask.info(r.cnt) → "가림: 이름 2 · 연락처 1" */
 (function(){
   "use strict";
   function names(extra){
@@ -60,7 +60,7 @@
   }
   function info(c){
     var tot = c.name + c.phone + c.etc;
-    return tot ? "🔒 가림: 이름 " + c.name + " · 연락처 " + c.phone + (c.etc ? " · 기타 " + c.etc : "") : "🔒 가릴 개인정보 없음";
+    return tot ? "가림: 이름 " + c.name + " · 연락처 " + c.phone + (c.etc ? " · 기타 " + c.etc : "") : "가릴 개인정보 없음";
   }
   window.TTMask = {mask: mask, unmask: unmask, info: info, names: names};
 })();

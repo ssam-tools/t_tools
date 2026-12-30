@@ -80,8 +80,8 @@
     ].map(function(a){ return {name: a[0], dept: a[1], pos: a[2], subj: a[3], tel: a[4]}; });
     put("tt_staff_v1", {v: 1, list: staff, main: [], at: Date.now()});
     put("tt_inbox_v1", {me: ME, keys: {sd3: "demo"}, cache: {at: Date.now(), items: [{id: "sd1", title: "2학기 업무 인수인계서", due: ymd(addD(T0, 5)), kind: "file", done: false}, {id: "sd2", title: "가정통신문 배부 완료", due: ymd(addD(T0, 1)), kind: "check", done: true}]}});
-    put("tt_ask_v1", {me: ME, keys: {ad1: "demo", ad2: "demo", ad3: "demo"}, places: ["3-3 교실", "3학년 교무실"]});   // v2.86 🛠️ 부탁함 견본
-    put("tt_askdesk_v1", {who: "김주무관", part: ""});   // v2.87 🧰 부탁함 담당 화면 견본
+    put("tt_ask_v1", {me: ME, keys: {ad1: "demo", ad2: "demo", ad3: "demo"}, places: ["3-3 교실", "3학년 교무실"]});   // v2.86 부탁함 견본
+    put("tt_askdesk_v1", {who: "김주무관", part: ""});   // v2.87 부탁함 담당 화면 견본
     var subjs = {"최국어":"국어","정영어":"영어","강과학":"과학","조사회":"사회","윤체육":"체육"}, teachers = [{name: ME, slots: slots}];
     Object.keys(subjs).forEach(function(t, ti){
       var sl = {}; for(var d = 1; d <= 5; d++) for(var p = 1; p <= 7; p++){ if((d * 3 + p + ti * 2) % 3 === 0){ var cc = 300 + ((d + p + ti) % 6) + 1; sl[d + "-" + p] = {code: String(cc), cls: cc, subj: subjs[t]}; } }

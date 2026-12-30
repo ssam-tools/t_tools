@@ -1,15 +1,15 @@
 /* 쌤 노트 · 마스코트 챗봇 "쌤비" (쌤의 비서, 안경 쓴 부엉이) — v1.1 (v1.10.2: 모든 화면 오른쪽 아래에 떠 있는 둥근 쌤비 + 첫 화면 위쪽 단추, Alt+B)
    휴대폰은 오른쪽 아래, 넓은 화면은 왼쪽 메뉴 막대 부엉이를 누르면(또는 Alt+B) 창이 열립니다. 한 화면(스크롤 없이)에 네 가지:
-   ① 🎤 말로 입력 — 브라우저 음성 인식(크롬·엣지·삼성 인터넷). 알아들은 말을 이렇게 나눕니다.
+   ① 말로 입력 — 브라우저 음성 인식(크롬·엣지·삼성 인터넷). 알아들은 말을 이렇게 나눕니다.
         "12번 지각" / "홍길동 결석" → 우리 반 오늘 출결에 기록 (확인 단추를 눌러야 저장)
         "종례 내일 체육복" → 종례 바구니 · "할 일 금요일 공문 회신" → 내 할 일
         "찾아 줘 ○○" → 찾기 · "결석신고서" "시간표" 같은 도구 이름 → 바로 열기 · "브리핑" → 오늘 브리핑
         그 밖의 말은 찾기 창(Ctrl+K)에 넣어 고르게 합니다(학생 기록·할 일·종례 바구니).
-   ② 🔎 찾기 — 기존 찾기 창(shared/today.js TT_FIND)을 엽니다.
-   ③ ☀️ 오늘 브리핑 — 오늘 수업 · 챙길 일 · 종례 바구니 · 내 할 일 · 우리 반 출결. 🔊 읽어 주기는 숫자만 읽음(학생 이름 X).
-   ④ ⚡ 바로 실행 — 자주 하는 일 단추.
+   ② 찾기 — 기존 찾기 창(shared/today.js TT_FIND)을 엽니다.
+   ③ 오늘 브리핑 — 오늘 수업 · 챙길 일 · 종례 바구니 · 내 할 일 · 우리 반 출결. 읽어 주기는 숫자만 읽음(학생 이름 X).
+   ④ 바로 실행 — 자주 하는 일 단추.
    (v1.2) 음성 인식은 공통 엔진 shared/voice.js(TTVoice)로 옮겼습니다.
-   🔒 자료는 이 기기 안에서만 읽고 씁니다. 단, 음성 인식은 브라우저 회사(구글 등) 서버를 거칠 수 있어
+   자료는 이 기기 안에서만 읽고 씁니다. 단, 음성 인식은 브라우저 회사(구글 등) 서버를 거칠 수 있어
       학생 이름 대신 번호로 말하기를 권합니다(창 아래 안내). 교실 기기(전자칠판) 모드에서는 쌤비를 숨깁니다. */
 (function(){
   "use strict";
@@ -418,7 +418,7 @@
     var rc = recCmd(t);
     if(rc && rc.err){ if(say) say.innerHTML = '<span class="er">' + rc.err + "</span>"; return; }
     if(rc){
-      pend = function(){ close(); TT.ui.toast(saveRec(rc) ? "🦉 " + Math.floor(rc.c / 100) + "-" + (rc.c % 100) + " " + rc.no + "번 · " + rc.tag + " 기록했어요" : "저장하지 못했어요."); };
+      pend = function(){ close(); TT.ui.toast(saveRec(rc) ? "" + Math.floor(rc.c / 100) + "-" + (rc.c % 100) + " " + rc.no + "번 · " + rc.tag + " 기록했어요" : "저장하지 못했어요."); };
       show("confirm", {html: "<b>" + Math.floor(rc.c / 100) + "-" + (rc.c % 100) + " " + rc.no + "번 " + esc(rc.name) + "</b><br><span class=\"ok\">" + esc(rc.tag) + "</span> 수업 기록으로 남길까요?", yes: "기록", note: "메모·★는 수업 기록장 › 학생에서 붙일 수 있어요."});
       return;
     }
@@ -553,7 +553,7 @@
       var B = TT_TODAY.brief(), hi = B.items.filter(function(x){ return x.lv === "hi"; }).length;
       var msg = hi ? "챙길 일이 " + B.items.length + "가지 있어요. 눌러서 확인!" : B.weekday && B.lessons.length ? "오늘 수업 " + B.lessons.length + "시간! 브리핑 볼까요?" : "";
       if(!msg) return;
-      tip.textContent = "🦉 " + msg; place(); tip.hidden = false; U.tip = td; TT.store.set(KEYU, U);
+      tip.textContent = "" + msg; place(); tip.hidden = false; U.tip = td; TT.store.set(KEYU, U);
       setTimeout(function(){ tip.hidden = true; }, 7000);
     }catch(e){}
   }, 1500);

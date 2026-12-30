@@ -46,7 +46,7 @@
     var C = checks(), n = C.filter(function(c){ return c.ok; }).length, all = n === C.length;
     var h = '<section class="sdC sdS" aria-label="준비 점검"><div class="sdH"><b>준비 점검</b><span class="sdCnt' + (all ? " ok" : "") + '">' + n + " / " + C.length + "</span></div>"
       + '<span class="sdBar" aria-hidden="true"><i style="width:' + Math.round(n / C.length * 100) + '%"></i></span>'
-      + (all ? '<p class="sdAll">🎉 모두 준비됐어요!</p>' : "")
+      + (all ? '<p class="sdAll">모두 준비됐어요!</p>' : "")
       + '<div class="sdChk">' + C.map(function(c){
           var tag = c.href ? 'a href="' + esc(c.href) + '"' : 'button type="button" data-act="' + c.act + '"';
           return "<" + tag + ' class="ck' + (c.ok ? " ok" : "") + '" title="' + esc(c.hint) + '"><i>' + (c.ok ? "✓" : "!") + "</i><span><b>" + esc(c.t) + "</b>" + (c.ok ? "" : "<small>" + esc(c.hint) + "</small>") + "</span>" + (c.ok ? "" : "<em>넣기 ›</em>") + "</" + (c.href ? "a" : "button") + ">";

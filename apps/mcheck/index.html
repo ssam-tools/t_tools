@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -20,8 +20,8 @@
 <!--
   형성평가 빠른 채점 + 보충 루프
   · 칸을 누르면 ✔(맞음) → ✗(틀림) → 빈칸. "모두 ✔" 뒤 틀린 칸만 누르면 빠릅니다.
-  · 문항별 정답률 → 60% 아래는 "다시 설명할 문항"(📒 수업 기록장 메모로)
-  · 틀린 학생 → 🔁 보충 학습지(틀린 유형만, 학생별 다른 숫자) 인쇄 → 📦 제출물로 회수 · 🎒 공부 Gym으로 복습(학생 프로그램 QR)
+  · 문항별 정답률 → 60% 아래는 "다시 설명할 문항"(수업 기록장 메모로)
+  · 틀린 학생 → 보충 학습지(틀린 유형만, 학생별 다른 숫자) 인쇄 → 제출물로 회수 · 공부 Gym으로 복습(학생 프로그램 QR)
   · v2.78 정답률 60% 아래 문항은 다음 시간 교과서 수업 길 ① 다시 꺼내기 맨 앞에 저절로 나옵니다(최근 3주)
     → "보충 후 확인"에서 해결한 문항을 누르면 학생 기록(교과 세특)에 "보충 학습 뒤 스스로 해결" 근거가 남습니다.
   · 저장 "tt_mcheck_v1" {list:[{id,name,date,lv,seed,items:[{type,q,a,std}]}], res:{평가id:{학급id:{번호:{r:{문항:1|0}, fix:{문항:1}, ab}}}}}
@@ -135,7 +135,7 @@
     var m = $("m"); m.textContent = "";
     if(!cls){ TT.ui.needRoster(m); return; }
     var q = Q();
-    if(!q){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=check></i></div><div><b>형성평가를 만들어 주세요.</b><br><i class=tti data-ic=numbers></i>문항 생성기에서 문항을 만들고 "✅ 형성평가로"를 누르거나,<br>여기서 ＋ 새 형성평가로 문항 수만 정해 시작할 수 있어요(종이 문항지를 쓸 때).</div><a class="btn primary" href="../mgen/"><i class=tti data-ic=numbers></i>문항 생성기 열기</a></div>'; return; }
+    if(!q){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=check></i></div><div><b>형성평가를 만들어 주세요.</b><br><i class=tti data-ic=numbers></i>문항 생성기에서 문항을 만들고 "형성평가로"를 누르거나,<br>여기서 ＋ 새 형성평가로 문항 수만 정해 시작할 수 있어요(종이 문항지를 쓸 때).</div><a class="btn primary" href="../mgen/"><i class=tti data-ic=numbers></i>문항 생성기 열기</a></div>'; return; }
     var B = box(), st = stats();
     var head = "<tr><th>번호</th><th>이름</th>" + q.items.map(function(it, i){ return '<th title="' + esc(label(it, i)) + '">' + (i + 1) + "</th>"; }).join("") + "<th>점수</th><th>결시</th><th></th></tr>";
     var rows = cls.students.map(function(s){
@@ -224,7 +224,7 @@
     var id = TT.util.uid(), mk = {}, tgt = {}; wrong.forEach(function(w){ tgt[w.s.no] = 1; });
     cls.students.forEach(function(s){ if(!tgt[s.no]) mk[s.no] = "x"; });
     Sb.items.push({id: id, cls: cls.id, title: ("보충 학습지 · " + q.name).slice(0, 40), due: "", at: ymd()}); Sb.m[id] = mk; TT.store.set("tt_submit_v1", Sb);
-    TT.ui.toast("📦 제출물 체크에 '보충 학습지' 항목을 만들었습니다 (대상 " + wrong.length + "명).");
+    TT.ui.toast("제출물 체크에 '보충 학습지' 항목을 만들었습니다 (대상 " + wrong.length + "명).");
   }
 
   /* 새 형성평가 (종이 문항지용): 문항 수와 문항마다 유형(선택) */
@@ -232,7 +232,7 @@
     var d = document.createElement("dialog"), f = document.createElement("form"); d.appendChild(f); document.body.appendChild(d); d.style.width = "min(560px,94vw)";
     d.addEventListener("close", function(){ d.remove(); });
     var opts = '<option value="">유형 없음</option>' + MG.T.map(function(t){ return '<option value="' + t.id + '">중' + t.g + " " + esc(t.n) + "</option>"; }).join("");
-    f.innerHTML = '<h2>＋ 새 형성평가</h2><p>종이 문항지로 본 형성평가도 문항 수만 정하면 채점할 수 있어요. 문항마다 유형을 고르면 틀린 학생에게 같은 유형의 보충 학습지를 만들어 줍니다. 🔢 문항 생성기에서 만들면 문항과 정답이 함께 들어와요.</p>'
+    f.innerHTML = '<h2>＋ 새 형성평가</h2><p>종이 문항지로 본 형성평가도 문항 수만 정하면 채점할 수 있어요. 문항마다 유형을 고르면 틀린 학생에게 같은 유형의 보충 학습지를 만들어 줍니다. 문항 생성기에서 만들면 문항과 정답이 함께 들어와요.</p>'
       + '<label class="f">이름<input id="nN" maxlength="40" style="width:100%" placeholder="예: 인수분해 형성평가"></label><label class="f">문항 수 <input id="nK" type="number" min="1" max="30" value="5" style="width:80px"></label><div class="its" id="its"></div>'
       + '<div class="acts"><span></span><div class="r"><button type="button" class="btn" id="nX">취소</button><button type="submit" class="btn primary">만들기</button></div></div>';
     function its(){ var k = Math.max(1, Math.min(30, +f.querySelector("#nK").value || 1)), h = ""; for(var i = 0; i < k; i++) h += "<div>" + (i + 1) + '번 <select data-t="' + i + '">' + opts + '</select><input data-s="' + i + '" placeholder="성취기준·내용 (선택)" style="flex:1"></div>'; f.querySelector("#its").innerHTML = h; }

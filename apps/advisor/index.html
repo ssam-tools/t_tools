@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -493,7 +493,7 @@ function renderNav(){const cur=isView(S.tab)?'room':S.tab;$('#nav').innerHTML=TA
   const sb=$('#sub');if(sb){sb.innerHTML=isView(S.tab)?'<div class="subnav vsw"><span class="vl">보기</span>'+VIEWS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')+'</div>':'';sb.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.st;S.lastView=S.tab;save();render()});}}
 function curStudent(){return S.students.find(s=>s.id===S.selected)||null}
 function studentPicker(){
-  if(!S.students.length)return '<div class="card"><p>학생이 없습니다. 📥 성적 넣기 탭에서 NEIS 일람표를 불러오거나 학생을 추가해 주세요.</p></div>';
+  if(!S.students.length)return '<div class="card"><p>학생이 없습니다. 성적 넣기 탭에서 NEIS 일람표를 불러오거나 학생을 추가해 주세요.</p></div>';
   return `<div class="card row"><label>학생 선택<select id="pick">${S.students.slice().sort((a,b)=>a.cls-b.cls||a.no-b.no).map(s=>`<option value="${s.id}" ${s.id===S.selected?'selected':''}>${esc(dispName(s))}</option>`).join('')}</select></label><button class="btn sec sm" id="pk2" title="번호 칸에서 학생 고르기">👆 번호로</button></div>`;
 }
 function bindPicker(){const p=$('#pick');if(p)p.onchange=()=>{S.selected=p.value;save();render()};const k=$('#pk2');if(k)k.onclick=()=>{const c=curStudent();let rc=null;try{const d=TT.roster.load(),h=TT.roster.home(d),g=h&&h.grade!=null?h.grade:3;rc=d.classes.find(x=>x.grade===g&&c&&+x.cls===+c.cls)}catch(e){}TT.ui.pickStudent({cls:rc&&rc.id,sel:c&&c.no,title:'진학 — 누구를 볼까요?'},r=>{const st=S.students.find(x=>+x.cls===+r.cls.cls&&+x.no===+r.no);if(!st){TT.ui.toast(r.no+'번은 아직 성적이 없어요. 📥 성적 넣기에서 넣어 주세요.');return}S.selected=st.id;save();render()})}}
@@ -506,7 +506,7 @@ function render(){
   if(S.tab==='schools'){$('#app').insertAdjacentHTML('afterbegin',bulkCard());bindBulk();}
   if(S.tab==='settings'){$('#app').insertAdjacentHTML('beforeend',extraSettings());bindExtra();}
 }
-function privacyBar(){return `<div class="priv"><i class=tti data-ic=lock></i>학생 정보는 <b>이 브라우저(이 기기)</b>에만 저장되며 외부로 전송되지 않습니다. 정확한 집 주소는 입력하지 않고 거주 동·읍·면만 선택합니다. 명렬표에 있는 학생은 이름을 따로 저장하지 않고 명렬표 이름을 보여 줍니다(없으면 가린 이름 저장). 공용 PC에서는 사용 후 ⚙ 설정·백업에서 전체 삭제를 권장합니다.</div>`}
+function privacyBar(){return `<div class="priv"><i class=tti data-ic=lock></i>학생 정보는 <b>이 브라우저(이 기기)</b>에만 저장되며 외부로 전송되지 않습니다. 정확한 집 주소는 입력하지 않고 거주 동·읍·면만 선택합니다. 명렬표에 있는 학생은 이름을 따로 저장하지 않고 명렬표 이름을 보여 줍니다(없으면 가린 이름 저장). 공용 PC에서는 사용 후 설정·백업에서 전체 삭제를 권장합니다.</div>`}
 
 /* ---- ① 입력 ---- */
 let importState=null;
@@ -822,7 +822,7 @@ function viewSettings(){
 
 /* =====================================================================
    보완 8~13단계 (v1.10.0~): 진학 = 쌤 노트의 강점 기능
-   · 화면 3개(🏫 우리 반 한눈에 · 🧑‍🎓 학생 한 명 · ⚖️ 학교 비교) + ⚙ 자료·설정(예전 화면들)
+   · 화면 3개(우리 반 한눈에 · 학생 한 명 · 학교 비교) + 자료·설정(예전 화면들)
    · 3지망 추천: 진로·선택과목 30 · 학업 적합도 25 · 통학 20 · 학교 환경 15 · 학생 희망 10 (슬라이더로 조절)
    · 배정 예측이 아니라 '학생에게 맞는 학교 순서' (마산 2학군 평준화: 지망·추첨 배정)
    ===================================================================== */
@@ -984,7 +984,7 @@ function viewRoom(){
   const cls=roomCls(),L=S.students.filter(s=>+s.cls===cls).sort((a,b)=>a.no-b.no),cs=classStats();
   let h=`<div class="top2"><b style="font-size:17px"><i class=tti data-ic=school></i>${cls}반 한눈에</b>`+(classList().length>1?`<select id="rcls">${classList().map(c=>`<option ${c===cls?'selected':''}>${c}</option>`).join('')}</select>`:'')+
     `<span class="sp"></span><button class="btn" data-go="import"><i class=tti data-ic=inbox></i>일람표 넣기</button><button class="btn sec" data-go="report"><i class=tti data-ic=print></i>상담 자료 전체 인쇄</button></div>`;
-  if(!L.length){$('#app').innerHTML=h+`<div class="card"><p><b>아직 학생 성적이 없어요.</b></p><p>나이스 → 성적 → <b>학급별일람표조회(전체교과목)</b>를 엑셀로 저장해 [📥 일람표 넣기]에 끌어다 놓으면, 반·시험을 알아서 읽어 학생이 만들어집니다. 여러 시험 파일을 한꺼번에 넣어도 됩니다.</p></div>`;bindRoom();return;}
+  if(!L.length){$('#app').innerHTML=h+`<div class="card"><p><b>아직 학생 성적이 없어요.</b></p><p>나이스 → 성적 → <b>학급별일람표조회(전체교과목)</b>를 엑셀로 저장해 [일람표 넣기]에 끌어다 놓으면, 반·시험을 알아서 읽어 학생이 만들어집니다. 여러 시험 파일을 한꺼번에 넣어도 됩니다.</p></div>`;bindRoom();return;}
   const R=L.map(st=>{const r=recommend2(st,ui2.w);return{st,r,f:finalOrTop(st,r),cp:compass(st)};});
   const tc={},fc={};let noC=0;
   R.forEach(x=>{tc[x.r.track.track]=(tc[x.r.track.track]||0)+1;const id=x.f.ids[0];if(id)fc[id]=(fc[id]||0)+1;const c=counselCount(x.st);if(c===0)noC++;});
@@ -1018,7 +1018,7 @@ function viewStu(){
     <button class="btn ${ui2.cmode?'':'sec'} sm" id="cmode">${ui2.cmode?'상담 모드 끄기':'<i class=tti data-ic=chat></i>상담 모드'}</button><button class="btn sec sm hide-c" data-go="report" data-one="1"><i class=tti data-ic=print></i>이 학생 인쇄</button></div>`;
   // 왼쪽: 성적
   let L1=`<div class="card"><h2><i class=tti data-ic=chart></i>성적</h2>`;
-  if(!an.examAvgs.length)L1+=`<p class="muted">성적이 없어요. [📥 일람표 넣기]로 넣어 주세요.</p>`;
+  if(!an.examAvgs.length)L1+=`<p class="muted">성적이 없어요. [일람표 넣기]로 넣어 주세요.</p>`;
   else{
     const ser=[{name:'평균',color:'#111827',bold:true,vals:ex.map(e=>examAvg(st,e))}];an.strengths.slice(0,2).forEach((s,k)=>ser.push({name:s.name,color:COLORS[k],vals:s.ser}));
     L1+=`<p style="margin:0 0 4px">주요교과 평균 <b>${f1(an.level)}</b> · 추세 ${trendTag(an.trendLabel)}${cp.pct!=null?` <span class="hide-c">· 반 ${cp.pct>=50?'상위 약 '+Math.max(1,Math.round(100-cp.pct)):'하위 약 '+Math.max(1,Math.round(cp.pct))}%</span>`:''}</p>`+lineChart(ex,ser);
@@ -1042,7 +1042,7 @@ function viewStu(){
     <button class="btn sm" id="finTop">추천대로 확정</button></div><input type="text" id="finNote" placeholder="추천과 다르게 정한 이유 (선택)" value="${esc(st.finalNote||'')}" style="width:100%;margin-top:6px"></div></div>`;
   // 오른쪽: 나침반 + 학생 정보
   let Rr=`<div class="card"><h2><i class=tti data-ic=compass></i>고입 나침반 <span class="muted" style="font-weight:400">참고 의견</span></h2>`+cp.lanes.map(l=>`<div class="lane"><span class="lt">${LIGHT[l.light]}</span><div><b>${esc(l.name)}</b><p>${l.why.map(esc).join(' · ')}</p><details><summary>안내</summary>${esc(l.info)}</details></div></div>`).join('')+
-    `<p class="muted" style="margin:6px 0 0">🟢 이야기해 볼 만함 · 🟡 살펴볼 만함 · ⚪ 해당 적음 — 결정이 아니라 상담 출발점이에요. 기준 확인일 ${esc(cp.checked)}</p></div>`;
+    `<p class="muted" style="margin:6px 0 0">이야기해 볼 만함 · 살펴볼 만함 · 해당 적음 — 결정이 아니라 상담 출발점이에요. 기준 확인일 ${esc(cp.checked)}</p></div>`;
   const cc=counselCount(st);
   const sumI=[(st.traits||[]).join('·'),st.job,st.style&&st.style!=='bal'?STYLES[st.style]:'',(st.wish||[]).length?'희망 '+st.wish.map(shortName).join('·'):''].filter(Boolean).join(' / ')||'특성·희망을 넣으면 추천과 나침반이 정확해져요';
   Rr+=`<details class="card hide-c" id="infoBox" ${ui2.infoOpen?'open':''}><summary><b><i class=tti data-ic=hand></i>학생 정보</b> <span class="muted">${esc(sumI)}</span></summary><div style="margin-top:6px">

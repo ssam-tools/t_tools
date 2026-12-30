@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -22,7 +22,7 @@
 <!--
   문항 생성기·학습지: 유형과 개수를 고르면 숫자만 바꾼 계산형 문항을 만들고 정답지와 함께 인쇄합니다.
   · 학생별 다른 숫자: 반을 고르면 번호마다 다른 문제지 + 한 장짜리 정답표
-  · "✅ 형성평가로" 누르면 같은 문항으로 형성평가가 만들어지고, 틀린 유형은 보충 학습지로 다시 만들 수 있습니다.
+  · "형성평가로" 누르면 같은 문항으로 형성평가가 만들어지고, 틀린 유형은 보충 학습지로 다시 만들 수 있습니다.
   · 설정 "tt_mgen_v1" {spec:[{id,n}], lv, seed, cols, names}
 -->
 <style>
@@ -129,24 +129,24 @@
 <main class="panel" id="m">
   <section class="left">
     <div class="mix" aria-label="학년별 섞어 내기">
-      <div class="mh">🔀 학년별로 섞어 내기 <button type="button" class="btn" id="clr" style="margin:0;padding:2px 8px;font-size:12px" title="고른 유형을 모두 0으로">비우기</button></div>
+      <div class="mh">학년별로 섞어 내기 <button type="button" class="btn" id="clr" style="margin:0;padding:2px 8px;font-size:12px" title="고른 유형을 모두 0으로">비우기</button></div>
       <div class="mg">
         <b>중1</b><input type="number" min="0" max="40" id="m1" aria-label="중1 문항 수"><select id="u1" aria-label="중1 범위"></select>
         <button type="button" class="btn primary" id="mixGo" title="학년별 개수만큼, 고른 범위의 여러 영역에서 고르게 뽑습니다">섞기</button>
         <b>중2</b><input type="number" min="0" max="40" id="m2" aria-label="중2 문항 수"><select id="u2" aria-label="중2 범위"></select>
         <b>중3</b><input type="number" min="0" max="40" id="m3" aria-label="중3 문항 수"><select id="u3" aria-label="중3 범위"></select>
       </div>
-      <div class="ps"><button type="button" id="pProg" title="수업 기록장 진도표에서 배운 단원까지로 범위를 맞춥니다"><i class=tti data-ic=class></i>진도까지</button><button type="button" id="pWrong" title="최근 형성평가에서 많이 틀린 영역으로 복습지">📉 오답 복습</button><button type="button" id="pHS" title="고1 3월 기출에 많이 나온 개념(개념지도 🔥) 순서로 15문항"><i class=tti data-ic=cap></i>고교 준비</button></div>
+      <div class="ps"><button type="button" id="pProg" title="수업 기록장 진도표에서 배운 단원까지로 범위를 맞춥니다"><i class=tti data-ic=class></i>진도까지</button><button type="button" id="pWrong" title="최근 형성평가에서 많이 틀린 영역으로 복습지"><i class=tti data-ic=chart></i>오답 복습</button><button type="button" id="pHS" title="고1 3월 기출에 많이 나온 개념(개념지도 🔥) 순서로 15문항"><i class=tti data-ic=cap></i>고교 준비</button></div>
     </div>
     <div class="gt" id="gt" role="group" aria-label="학년"></div>
     <section class="types" id="types" aria-label="문항 유형"></section>
   </section>
   <section class="right">
     <div class="pgb" id="pgb">
-      <label class="chk" for="pgsel">📺 화면에</label>
+      <label class="chk" for="pgsel">화면에</label>
       <select id="pgsel" aria-label="화면에 띄울 문항 수"><option value="0">전체</option><option value="1">1문제씩</option><option value="2">2문제씩</option><option value="4">4문제씩</option><option value="6">6문제씩</option></select>
       <button type="button" class="btn" id="pgp" aria-label="이전 문제">◀ 이전</button><span class="pgn" id="pgn"></span><button type="button" class="btn" id="pgx" aria-label="다음 문제">다음 ▶</button>
-      <button type="button" class="btn" id="pgf" title="전체 화면으로 — 교실 화면에 띄울 때 (←→ 키로 넘기기, Esc로 나가기)">⛶ 전체 화면</button>
+      <button type="button" class="btn" id="pgf" title="전체 화면으로 — 교실 화면에 띄울 때 (←→ 키로 넘기기, Esc로 나가기)">전체 화면</button>
     </div>
     <div class="pv" id="pv"></div>
     <div class="row">
@@ -298,7 +298,7 @@
   $("pgsel").value = String(S.pg || 0);
   $("pgsel").onchange = function(){ S.pg = +this.value; pgI = 0; save(); draw(); };
   $("pgp").onclick = function(){ pgStep(-1); }; $("pgx").onclick = function(){ pgStep(1); };
-  document.addEventListener("fullscreenchange", function(){ $("pgf").textContent = document.fullscreenElement ? "✕ 전체 화면 끄기" : "⛶ 전체 화면"; });
+  document.addEventListener("fullscreenchange", function(){ $("pgf").textContent = document.fullscreenElement ? "✕ 전체 화면 끄기" : "전체 화면"; });
   $("pgf").onclick = function(){ var r = document.querySelector(".right"); if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen(); };
   document.addEventListener("keydown", function(e){
     if(!+S.pg || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || "")) && e.target.type !== "checkbox" || $("prt")) return;
@@ -320,7 +320,7 @@
     var p = document.createElement("div"); p.id = "prt"; p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="pc">닫기</button></div>' + html;
     document.body.appendChild(p); $("pc").onclick = function(){ p.remove(); }; $("pp").onclick = function(){ window.print(); };
   }
-  function head(sub, who, stu){ var sc = TT.school.load(); return '<div class="hd"><div><h2>' + esc(S.title || "수학 학습지") + "</h2>" + esc(sc.name || "") + (stu && S.fmt === "bx" ? ' <span class="tmbox">⏱ 걸린 시간 ____분 ____초 · 맞힌 개수 ____</span>' : "") + '</div><div style="display:flex;gap:12px;align-items:flex-end">' + (stu ? qrBox(who) : "") + "<div>" + sub + "</div></div></div>"; }
+  function head(sub, who, stu){ var sc = TT.school.load(); return '<div class="hd"><div><h2>' + esc(S.title || "수학 학습지") + "</h2>" + esc(sc.name || "") + (stu && S.fmt === "bx" ? ' <span class="tmbox"><i class=tti data-ic=clock></i>걸린 시간 ____분 ____초 · 맞힌 개수 ____</span>' : "") + '</div><div style="display:flex;gap:12px;align-items:flex-end">' + (stu ? qrBox(who) : "") + "<div>" + sub + "</div></div></div>"; }
   $("pAll").onclick = function(){
     var L = items(0); if(!L.length) return;
     overlay('<div class="page">' + head("____학년 ____반 ____번 이름 ________", 0, true) + list(L, false) + '</div><div class="page">' + head("정답") + list(L, true) + "</div>");

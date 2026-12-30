@@ -91,7 +91,7 @@ var TTNeis = window.TTNeis || (function(){
         out.n = n;
         TT.store.set(KEY, out);
         if(n){ try{ window.dispatchEvent(new Event("tt-home-change")); window.dispatchEvent(new Event("tt-timetable-auto")); }catch(e){}
-          TT.ui.toast("🔄 " + out.msg, function(){ W.forEach(function(w){ if(w.list.length) undo(w.mon); }); }, "되돌리기", 8000); }
+          TT.ui.toast("" + out.msg, function(){ W.forEach(function(w){ if(w.list.length) undo(w.mon); }); }, "되돌리기", 8000); }
         return out;
       })
       .catch(function(e){ var r = {ok: false, at: Date.now(), day: ymd(new Date()), msg: e && e.message === "key" ? "나이스 인증키를 확인해 주세요" : "나이스에 연결하지 못했어요", weeks: M.weeks || []}; TT.store.set(KEY, r); return r; })

@@ -8,7 +8,7 @@
   if(window.TT_KEYS) return;
   var BASE = (function(){ var s = document.currentScript && document.currentScript.src; try{ return new URL("../", s).href; }catch(e){ return "./"; } })();
   var HOME = !/\/apps\//.test(location.pathname);
-  var MENUS = [["Digit1", "home", "🏠 홈"], ["Digit2", "class", "📚 수업"], ["Digit3", "homeroom", "🌱 우리 반"], ["Digit4", "student", "🤝 학생"], ["Digit5", "school", "🏫 학교"], ["Digit6", "kit", "🪛 도구함"], ["Digit0", "settings", "⚙️ 설정"]];
+  var MENUS = [["Digit1", "home", "홈"], ["Digit2", "class", "수업"], ["Digit3", "homeroom", "우리 반"], ["Digit4", "student", "학생"], ["Digit5", "school", "학교"], ["Digit6", "kit", "도구함"], ["Digit0", "settings", "설정"]];
   /* v2.72.1 단축키 안내 — 한 키에 한 줄, 빠짐없이. 번호 = 메뉴 순서, 글자 = 기능 첫 글자 (B 쌤비 · N 노트 · T 시간 · S 사이트)
      LIST 는 [묶음 제목, [[키, 설명, "in"(적는 글이면)], …], 묶음 id] — 왼쪽 칸 COL_L 개 묶음, 나머지는 오른쪽 칸 */
   var LIST = [
@@ -39,7 +39,7 @@
       ["?", "이 단축키 안내"],
       ["Esc", "열린 창 닫기 · 검색창 비우기"]
     ]],
-    ["📖 교과서 수업 모드", [
+    ["교과서 수업 모드", [
       ["← / →", "쪽 넘기기 (PageUp · PageDown)"],
       ["1 ~ 4", "① 따라오기 · ② 개념 정리 · ③ 교과서 문제 · ④ 도전 문제"],
       ["Shift + 1~6", "수업 길 단계로"],

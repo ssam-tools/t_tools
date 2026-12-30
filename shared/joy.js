@@ -1,13 +1,13 @@
 /* 쌤 노트 · 재미 요소 (PLAN_통일 6단계) — TT.joy
    업무를 가리지 않는 작은 즐거움. 모두 이 기기에만 저장(tt_joy_v1, 전체 백업에 포함)하고, 설정 → 꾸미기 → 도장판·배지에서 끌 수 있습니다.
    교실 기기(전자칠판) 모드에서는 아무것도 하지 않습니다.
-   ① 🦉 살아 있는 쌤비 — 계절 소품(🌸🕶️🍂🧣), 시험 기간 머리띠(📝), 시간·요일에 맞춘 한마디(첫 화면, 시간대마다 한 번)
-   ② ✅ 퇴근 도장 — '오늘 챙길 것'에 급한 일이 없으면 오후에 [🙌 퇴근 도장] → 쾅! 한 달 도장판
-   ③ ⏱️ 아껴 준 시간 — 쌤 노트가 만든 파일 내려받기·인쇄를 할 때마다 그 일을 손으로 할 때 걸리는 시간을 대략 더함, 금요일 오후 한 주 결산
-   ④ 🌳 우리 반 나무 — ⚡ 빠른 지도의 '칭찬'이 쌓이면 우리 반 메뉴의 나무가 자람
-   ⑤ 📅 D-day 한 줄 — 학사일정에서 가장 가까운 시험·방학·졸업
-   ⑥ 🏅 숨은 배지 — 처음 받기 전에는 ❔
-   ⑦ 📝 나의 지당 (PLAN_지당연계 6단계) — 교사 본인의 지당 프로젝트: 목표 한 줄 + 오늘의 지당 ✔ (도장판 안, J.jd) */
+   ① 살아 있는 쌤비 — 계절 소품(🌸🕶️🍂🧣), 시험 기간 머리띠(📝), 시간·요일에 맞춘 한마디(첫 화면, 시간대마다 한 번)
+   ② 퇴근 도장 — '오늘 챙길 것'에 급한 일이 없으면 오후에 [퇴근 도장] → 쾅! 한 달 도장판
+   ③ 아껴 준 시간 — 쌤 노트가 만든 파일 내려받기·인쇄를 할 때마다 그 일을 손으로 할 때 걸리는 시간을 대략 더함, 금요일 오후 한 주 결산
+   ④ 우리 반 나무 — 빠른 지도의 '칭찬'이 쌓이면 우리 반 메뉴의 나무가 자람
+   ⑤ D-day 한 줄 — 학사일정에서 가장 가까운 시험·방학·졸업
+   ⑥ 숨은 배지 — 처음 받기 전에는 ❔
+   ⑦ 나의 지당 (PLAN_지당연계 6단계) — 교사 본인의 지당 프로젝트: 목표 한 줄 + 오늘의 지당 ✔ (도장판 안, J.jd) */
 (function(){
   "use strict";
   if(!window.TT || TT.joy || TT.classroom) return;
@@ -98,7 +98,7 @@
     var now = Date.now(); if(lastSave[kind] && now - lastSave[kind] < 60 * 1000) return;   // 같은 일을 1분 안에 또 하면 한 번만
     lastSave[kind] = now; J = load(); J.saved.push({d: ymd(), k: kind, m: m});
     if(J.saved.length > 600) J.saved = J.saved.slice(-600);
-    save(J); if(on()){ pill("⏱️ +" + m + "분 아꼈어요"); badges(); }
+    save(J); if(on()){ pill("+" + m + "분 아꼈어요"); badges(); }
   }
   function sumSince(d0){ var a = ymd(d0); return load().saved.reduce(function(s, x){ return x.d >= a ? s + (+x.m || 0) : s; }, 0); }
   function weekSaved(){ return sumSince(monday()); }
@@ -149,12 +149,12 @@
     else if(slot === "lunch") msg = "점심시간이에요! 맛있게 드세요 🍚";
     else if(slot === "pm") msg = w === 5 ? "금요일 오후! 조금만 더 하면 주말이에요 🎉" : next ? "오후도 힘내요! 다음은 " + next.n + "교시 " + (next.code || "") + "." : "수업 끝! 오늘 챙길 것만 보면 퇴근 도장이에요 ✅";
     else msg = "오늘 하루 수고 많으셨어요. 얼른 들어가 쉬세요 🌙";
-    if(examNear()) sub = "📝 시험 기간이에요. 조금만 힘내요!";
-    else if(dd && dd.n <= 14) sub = "📅 " + dd.t + "까지 " + dd.n + "일";
+    if(examNear()) sub = "시험 기간이에요. 조금만 힘내요!";
+    else if(dd && dd.n <= 14) sub = "" + dd.t + "까지 " + dd.n + "일";
     var ws = weekSaved();
     if(w === 5 && slot !== "am0" && slot !== "am" && ws >= 10 && J.seen.week !== ymd(monday())){ msg = "이번 주 쌤 노트가 <b>" + hm(ws) + "</b> 아껴 드렸어요. 주말 잘 보내세요! 🎉"; sub = ""; J.seen.week = ymd(monday()); }
     J.seen.greet = k; if(h < 8) J.cnt.early = (J.cnt.early || 0) + 1; save(J);
-    bubble("🦉 " + msg + (sub ? "<small>" + esc(sub) + "</small>" : ""), 9000);
+    bubble("" + msg + (sub ? "<small>" + esc(sub) + "</small>" : ""), 9000);
     badges();
   }
 
@@ -183,7 +183,7 @@
     big.innerHTML = '<div class="s">참 잘했어요<small>' + (d.getMonth() + 1) + "." + d.getDate() + " 퇴근 도장</small></div>";
     document.body.appendChild(big); confetti(["🎉", "✨", "⭐", "🌟", "💮"], 26);
     setTimeout(function(){ big.style.transition = "opacity .5s"; big.style.opacity = "0"; }, 1400); setTimeout(function(){ big.remove(); }, 2000);
-    setTimeout(function(){ bubble("🦉 오늘도 수고 많으셨어요! 이번 달 도장 <b>" + monthStamps() + "</b>개" + (weekSaved() ? "<small>이번 주 아낀 시간 " + hm(weekSaved()) + "</small>" : ""), 7000); badges(); stampBtn(); }, 1500);
+    setTimeout(function(){ bubble("오늘도 수고 많으셨어요! 이번 달 도장 <b>" + monthStamps() + "</b>개" + (weekSaved() ? "<small>이번 주 아낀 시간 " + hm(weekSaved()) + "</small>" : ""), 7000); badges(); stampBtn(); }, 1500);
   }
   function confetti(set, n){
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -219,7 +219,7 @@
     if(old && h.contains(old)) return; if(old) old.remove();
     var n = growth(), T = tree(n), b = document.createElement("button"); b.type = "button"; b.className = "joyChip tr";
     b.innerHTML = T.ic + " 우리 반 " + T.nm + " <small style='font-weight:600'>칭찬·청소 " + n + "</small>";
-    b.title = "⚡ 빠른 지도의 '칭찬👍', 청소 당번 '완료'마다 자라요" + (T.next ? " · " + T.nnm + "까지 " + T.next + "번" : "");
+    b.title = "빠른 지도의 '칭찬👍', 청소 당번 '완료'마다 자라요" + (T.next ? " · " + T.nnm + "까지 " + T.next + "번" : "");
     b.onclick = function(e){ e.preventDefault(); open("tree"); }; h.appendChild(b);
   }
 
@@ -267,7 +267,7 @@
     BADGES.forEach(function(b){ if(!J.badges[b[0]]){ var ok = false; try{ ok = b[3](J); }catch(e){} if(ok){ J.badges[b[0]] = Date.now(); got.push(b); } } });
     if(!got.length) return; save(J);
     var nb = Object.keys(J.badges).length, nu = ACCS.filter(function(a){ return a[3] && a[3] <= nb && a[3] > nb - got.length; })[0];
-    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("🏅 새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 " + (window.ttJosa ? ttJosa("'" + nu[2] + "'", "이") : "'" + nu[2] + "'" + "이(가)") + " 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 7000, true); }, 600);
+    setTimeout(function(){ confetti(["🏅", "✨", "⭐"], 14); bubble("새 배지! <b>" + got.map(function(b){ return b[1] + " " + b[2]; }).join(", ") + "</b>" + (nu ? "<small>" + nu[1] + " 쌤비 소품 " + (window.ttJosa ? ttJosa("'" + nu[2] + "'", "이") : "'" + nu[2] + "'" + "이(가)") + " 열렸어요 · 설정 → 꾸미기 → 도장판·배지에서 씌워 보세요</small>" : "<small>설정 → 꾸미기 → 도장판·배지에서 모두 볼 수 있어요</small>"), 7000, true); }, 600);
   }
   function count(k){ J = load(); J.cnt[k] = (J.cnt[k] || 0) + 1; save(J); if(k === "keys" && J.cnt.keys === 30) badges(); }
   (function(){   // 하루에 쓴 도구 가짓수
@@ -280,9 +280,9 @@
   function jdBlock(){
     var jd = J.jd || {days: {}}, n = Object.keys(jd.days || {}).length, did = !!(jd.days || {})[ymd()];
     if(!jd.goal || jd.edit) return '<h3><i class=tti data-ic=pencil></i>나의 지당 <small>지금 당장, 변화의 시작! · 선생님도 100일 도전</small></h3><div style="display:flex;gap:6px"><input id="jdGoal" maxlength="60" value="' + esc(jd.goal || "") + '" placeholder="예: 매일 팔굽혀펴기 30개" style="flex:1;font:inherit;padding:6px 10px;border:1.5px solid var(--t-line,#dde3ea);border-radius:10px"><button type="button" data-jd="set" style="font:inherit;font-weight:800;border:0;border-radius:10px;padding:6px 14px;background:#FFD84D;cursor:pointer">' + (jd.goal ? "바꾸기" : "시작") + "</button></div>";
-    return '<h3><i class=tti data-ic=pencil></i>나의 지당 <small>' + n + "번째" + (n >= 100 ? " · 💯 백일 지당!" : " · 100일까지 " + (100 - n) + "번") + ' · <a href="#" data-jd="edit" style="color:inherit">목표 바꾸기</a></small></h3>'
+    return '<h3><i class=tti data-ic=pencil></i>나의 지당 <small>' + n + "번째" + (n >= 100 ? " · 백일 지당!" : " · 100일까지 " + (100 - n) + "번") + ' · <a href="#" data-jd="edit" style="color:inherit">목표 바꾸기</a></small></h3>'
       + '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:700">' + esc(jd.goal) + "</span>"
-      + (did ? '<button type="button" data-jd="undo" title="다시 누르면 취소" style="font:inherit;font-weight:800;border:2px solid #c62828;color:#c62828;background:#fff;border-radius:10px;padding:5px 12px;cursor:pointer;transform:rotate(-4deg)">✔ 오늘 지당</button>'
+      + (did ? '<button type="button" data-jd="undo" title="다시 누르면 취소" style="font:inherit;font-weight:800;border:2px solid #c62828;color:#c62828;background:#fff;border-radius:10px;padding:5px 12px;cursor:pointer;transform:rotate(-4deg)"><i class=tti data-ic=check></i>오늘 지당</button>'
         : '<button type="button" data-jd="do" style="font:inherit;font-weight:800;border:0;border-radius:10px;padding:6px 14px;background:#FFD84D;cursor:pointer">오늘 지당 ✔</button>') + "</div>";
   }
   var dlg = null;
@@ -296,7 +296,7 @@
       dlg.addEventListener("click", function(e){ var s = e.target.closest && e.target.closest("[data-stamp]"); if(s){ e.preventDefault(); dlg.close(); stamp(); } });
       dlg.addEventListener("click", function(e){ var t = e.target.closest && e.target.closest("[data-talk]"); if(t && window.TT_TALK){ dlg.close(); TT_TALK.open("cats"); } });
       dlg.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest("[data-acc]"); if(a && !a.disabled){ setAcc(a.dataset.acc); open(); } });
-      dlg.addEventListener("click", function(e){                       // 📝 나의 지당
+      dlg.addEventListener("click", function(e){                       // 나의 지당
         var a = e.target.closest && e.target.closest("[data-jd]"); if(!a) return; e.preventDefault();
         J = load(); var jd = J.jd = J.jd || {days: {}}, k = a.dataset.jd;
         if(k === "set"){ var v = ((document.getElementById("jdGoal") || {}).value || "").trim().slice(0, 60); if(!v) return; if(!jd.start) jd.start = ymd(); jd.goal = v; jd.edit = false; }
@@ -317,7 +317,7 @@
       dlg.setAttribute("aria-label", "쌤비 꾸미기");
       dlg.innerHTML = '<h2><i class=tti data-ic=owl></i>쌤비 <button type="button" class="x" data-x>닫기 Esc</button></h2>'
       + (window.TT_SBART && TT_SBART.coatPicker ? '<h3><i class=tti data-ic=owl></i>쌤비 옷장 <small>깃털 색 · 밤하늘·금빛은 배지를 모으면 열려요</small></h3>' + TT_SBART.coatPicker() : "")   // v2.48
-      + '<h3>🎀 쌤비 소품 <small>배지를 받을수록 하나씩 열려요 · 눌러서 씌우기</small></h3><div class="joyAcc2">' + ACCS.map(function(a){ var op = a[3] <= nb;
+      + '<h3>쌤비 소품 <small>배지를 받을수록 하나씩 열려요 · 눌러서 씌우기</small></h3><div class="joyAcc2">' + ACCS.map(function(a){ var op = a[3] <= nb;
           return '<button type="button" data-acc="' + a[0] + '"' + (op ? "" : " disabled") + ' class="' + (ca === a[0] ? "on" : "") + '" title="' + (op ? a[2] : "배지 " + a[3] + "개를 받으면 열려요") + '"><i>' + (op ? a[1] : "🔒") + "</i>" + (op ? esc(a[2]) : "배지 " + a[3] + "개") + "</button>"; }).join("") + "</div>"
       + '<p style="font-size:12.5px;margin:10px 0 0;color:var(--t-sub,#5b6773)"><i class=tti data-ic=compass></i>숨은 정보 <b>' + Object.keys(J.cnt.hid || {}).length + "</b>가지 찾음 · 쌤 노트 곳곳에 마우스를 올려 보세요(휴대폰은 길게 누르기)</p>"
       + '<label class="joyOff"><input type="checkbox" id="hidOn"' + (((TT.store.get("tt_ui_v1", {}) || {}).hidOff) ? "" : " checked") + "> 숨은 정보 보기 (마우스를 올리면 나오는 작은 말풍선)</label>"
@@ -325,11 +325,11 @@
       + (window.TT_TALK ? '<p style="margin:10px 0 0"><button type="button" class="btn" data-talk><i class=tti data-ic=megaphone></i>쌤비 이야기 · 들을 이야기 고르기</button></p>' : "");
     } else {
       dlg.setAttribute("aria-label", "도장판·배지");
-      dlg.innerHTML = '<h2>🎈 도장판 · 배지<button type="button" class="x" data-x>닫기 Esc</button></h2>'
-      + '<h3><i class=tti data-ic=check></i>' + (m + 1) + '월 퇴근 도장 <small>' + ms + "개" + (sk >= 2 ? " · 🔥 " + sk + "일 연속" : "") + (canStamp ? ' · <a href="#" data-stamp style="color:#c62828;font-weight:800">오늘 도장 찍기</a>' : "") + "</small></h3>"
+      dlg.innerHTML = '<h2><i class=tti data-ic=medal></i>도장판 · 배지<button type="button" class="x" data-x>닫기 Esc</button></h2>'
+      + '<h3><i class=tti data-ic=check></i>' + (m + 1) + '월 퇴근 도장 <small>' + ms + "개" + (sk >= 2 ? " · " + sk + "일 연속" : "") + (canStamp ? ' · <a href="#" data-stamp style="color:#c62828;font-weight:800">오늘 도장 찍기</a>' : "") + "</small></h3>"
       + '<div class="joyCal"><b>월</b><b>화</b><b>수</b><b>목</b><b>금</b>' + cells + "</div>"
       + jdBlock()
-      + '<div class="joyRow" style="margin-top:10px"><div>⏱️ 이번 주 아낀 시간<b>' + (ws ? hm(ws) : "0분") + "</b></div><div>🚀 지금까지<b>" + (al ? hm(al) : "0분") + "</b></div><div" + (focus === "tree" ? ' style="outline:2px solid #2f6b1f"' : "") + ">" + T.ic + " 우리 반 나무<b>" + T.nm + " · 칭찬·청소 " + n + "</b>" + (T.next ? T.nnm + "까지 " + T.next + "번" : "") + "</div></div>"
+      + '<div class="joyRow" style="margin-top:10px"><div><i class=tti data-ic=clock></i>이번 주 아낀 시간<b>' + (ws ? hm(ws) : "0분") + "</b></div><div>🚀 지금까지<b>" + (al ? hm(al) : "0분") + "</b></div><div" + (focus === "tree" ? ' style="outline:2px solid #2f6b1f"' : "") + ">" + T.ic + " 우리 반 나무<b>" + T.nm + " · 칭찬·청소 " + n + "</b>" + (T.next ? T.nnm + "까지 " + T.next + "번" : "") + "</div></div>"
       + '<h3><i class=tti data-ic=medal></i>배지 <small>' + Object.keys(J.badges).length + " / " + BADGES.length + " · 받기 전에는 숨겨져 있어요</small></h3>"
       + '<div class="joyBd">' + BADGES.map(function(b){ var g = J.badges[b[0]]; return '<div class="' + (g ? "got" : "") + '"' + (g ? ' title="' + new Date(g).toLocaleDateString("ko-KR") + '"' : "") + "><i>" + (g ? b[1] : "❔") + "</i>" + (g ? esc(b[2]) : "숨은 배지") + "</div>"; }).join("") + "</div>"
       + '<p style="font-size:12px;color:var(--t-sub,#5b6773);margin:8px 0 0;line-height:1.5">아낀 시간은 쌤 노트가 만든 파일 내려받기·인쇄 때마다 손으로 할 때 걸릴 시간을 대략 더한 값입니다. 모든 기록은 이 기기에만 있습니다.</p>';
@@ -347,7 +347,7 @@
       .map(function(x){ var t = typeof TT_TOOLS !== "undefined" ? TT_TOOLS.filter(function(z){ return z.id === x.id; })[0] : null; return t ? (t.short || t.name) : ""; }).filter(Boolean);
     var T = tree(growth()), d = document.createElement("dialog"); d.className = "joyDlg"; d.setAttribute("aria-label", "한 해 돌아보기");
     d.innerHTML = '<h2><i class=tti data-ic=owl></i>올해도 수고 많으셨어요</h2><p style="color:var(--t-sub,#5b6773);margin:0 0 10px;font-size:13px">새 학년을 시작하기 전에, 쌤 노트와 함께한 한 해를 돌아봐요.</p>'
-      + '<div class="joyRow"><div><i class=tti data-ic=check></i>퇴근 도장<b>' + st + '개</b></div><div>⏱️ 아낀 시간<b>' + (sv ? hm(sv) : "0분") + '</b></div><div>' + T.ic + ' 우리 반 나무<b>' + T.nm + '</b></div></div>'
+      + '<div class="joyRow"><div><i class=tti data-ic=check></i>퇴근 도장<b>' + st + '개</b></div><div><i class=tti data-ic=clock></i>아낀 시간<b>' + (sv ? hm(sv) : "0분") + '</b></div><div>' + T.ic + ' 우리 반 나무<b>' + T.nm + '</b></div></div>'
       + '<div class="joyRow" style="margin-top:8px"><div><i class=tti data-ic=medal></i>배지<b>' + Object.keys(J.badges).length + " / " + BADGES.length + '</b></div><div style="flex:2 1 280px"><i class=tti data-ic=toolbox></i>많이 쓴 도구<b style="font-size:15px">' + (top.length ? esc(top.join(" · ")) : "—") + "</b></div></div>"
       + '<p style="font-size:12.5px;color:var(--t-sub,#5b6773);margin:12px 0 0">다음 단계에서 지금 자료를 백업 파일로 저장한 뒤 이 기기를 비웁니다. 도장·배지·아낀 시간도 백업 파일에 들어 있어요.</p>'
       + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="x" data-c style="position:static;float:none">취소</button><button type="button" class="x" data-n style="position:static;float:none;background:var(--t-accent,#2f6fb5);color:#fff;border-color:var(--t-accent,#2f6fb5)">다음: 새 학년 시작 →</button></div>';

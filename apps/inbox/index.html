@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 낸 파일은 학교 구글 드라이브 비공개 폴더에 저장됩니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>학교 제출함 · 쌤 노트</title>
 <!--
-  📥 제출함 (PLAN_제출함, v2.75): 학교 안 파일·확인 취합을 한 곳에서 — 예전 '의무연수 취합'을 넓힌 메뉴
-  · 낼 것: 나에게 온 취합 + 📜 의무연수 이수증(apps/train) — 파일은 끌어다 놓기·사진 찍기, 확인은 [완료], 짧은 답은 적고 내기
+  제출함 (PLAN_제출함, v2.75): 학교 안 파일·확인 취합을 한 곳에서 — 예전 '의무연수 취합'을 넓힌 메뉴
+  · 낼 것: 나에게 온 취합 + 의무연수 이수증(apps/train) — 파일은 끌어다 놓기·사진 찍기, 확인은 [완료], 짧은 답은 적고 내기
   · 내가 받는 것: 내가 만든 취합의 현황(제출/미제출) · 미제출자 쿨메신저 문구 복사 · 모두 받기(압축) · PDF 하나로 합치기(에듀파인 결재 첨부용)
   · 저장(서버): 업무판 Submit.gs — 시트 '제출함_목록'·'제출함_제출', 드라이브 비공개 폴더 '쌤노트_제출함'
   · 이 기기 "tt_inbox_v1" {me: 내 이름, keys: {취합id: 관리 열쇠}, cache: {at, items:[{id,title,due,kind,done}]}}  ← 주머니·홈이 마감 알림에 씀
@@ -90,7 +90,7 @@
     <h1><i class=tti data-ic=inbox></i>학교 제출함</h1>
   </div>
   <div class="bar">
-    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true">📮 낼 것</button><button type="button" data-m="own" aria-pressed="false"><i class=tti data-ic=lib></i>내가 받는 것</button></div>
+    <div class="seg" id="mode"><button type="button" data-m="me" aria-pressed="true"><i class=tti data-ic=mail></i>낼 것</button><button type="button" data-m="own" aria-pressed="false"><i class=tti data-ic=lib></i>내가 받는 것</button></div>
     <button type="button" class="btn primary" id="newBtn">＋ 새 취합</button>
   </div>
 </header>
@@ -127,7 +127,7 @@
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
   function err(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않습니다" : /지원하지 않는 요청/.test(s) ? "업무판에 제출함(Submit.gs)이 아직 없어요 — 담당자: board/Submit.gs 붙여 넣고 새 버전으로 배포" : s; }
-  function copy(t){ navigator.clipboard.writeText(t).then(function(){ TT.ui.toast("📋 복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
+  function copy(t){ navigator.clipboard.writeText(t).then(function(){ TT.ui.toast("복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
   function save(blob, name){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800); }
   function b64(file){ return new Promise(function(ok, no){ var fr = new FileReader(); fr.onload = function(){ ok(String(fr.result).split(",")[1]); }; fr.onerror = no; fr.readAsDataURL(file); }); }
   function bytes(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -152,12 +152,12 @@
     var left = L0.filter(function(x){ return !x.mine; }).length;
     if(!pick || !L0.some(function(x){ return x.id === pick; })) pick = (L0.filter(function(x){ return !x.mine; })[0] || L0[0] || {}).id || "train";
     if(window.__inboxFile){ var fx = L0.filter(function(x){ return x.kind === "file" && !x.mine; })[0] || L0.filter(function(x){ return x.kind === "file"; })[0]; if(fx) pick = fx.id; }
-    m.innerHTML = '<div class="two"><div class="box"><h2>📮 낼 것 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2><div class="list" id="lst"></div>'
+    m.innerHTML = '<div class="two"><div class="box"><h2><i class=tti data-ic=mail></i>낼 것 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2><div class="list" id="lst"></div>'
       + '<p class="muted">' + (left ? "아직 낼 것 <b>" + left + "</b>개" : "모두 냈어요 🎉") + " · 새로 온 취합은 쌤비 주머니에도 떠요</p></div><div class=\"box\" id=\"det\"></div></div>";
     $("chg").onclick = function(e){ e.preventDefault(); askName(); };
     var h = '<a class="it" href="../train/" title="의무연수 취합 화면으로"><span class="ic"><i class=tti data-ic=doc></i></span><b>법정의무연수 이수증</b><small>꾸러미 이수증 · 이수번호 — 의무연수 취합에서 내기</small><span class="tag n">열기 ›</span></a>';
     h += L0.map(function(x){
-      var n = dLeft(x.due), tg = x.mine ? '<span class="tag ok">✔ 냄</span>' : '<span class="tag ' + (n != null && n < 0 ? "late" : "no") + '">' + esc(dTag(x.due) || "아직") + "</span>";
+      var n = dLeft(x.due), tg = x.mine ? '<span class="tag ok"><i class=tti data-ic=check></i>냄</span>' : '<span class="tag ' + (n != null && n < 0 ? "late" : "no") + '">' + esc(dTag(x.due) || "아직") + "</span>";
       return '<button type="button" class="it' + (x.mine ? " done" : "") + '" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === pick) + '"><span class="ic">' + KINDS[x.kind][0] + "</span><b>" + esc(x.title) + "</b><small>" + esc(dLab(x.due) + " · " + (x.owner || "") + " · " + KINDS[x.kind][1]) + "</small>" + tg + "</button>";
     }).join("");
     $("lst").innerHTML = h + (L0.length ? "" : '<div class="empty" style="flex:none;padding:18px 6px"><div>지금 나에게 온 취합은 없어요.</div></div>');
@@ -191,10 +191,10 @@
       var go = x.kind === "file" ? b64(file).then(function(d64){ o.data = d64; o.fileName = file.name; o.mime = file.type; }) : Promise.resolve();
       go.then(function(){ return post(o); }).then(function(r){
         x.mine = {at: "방금", file: file ? file.name : "", text: o.text || "", late: !!r.late}; cache(list);
-        d.innerHTML = '<div class="empty"><div class="cheer"><i class=tti data-ic=owl></i>📮</div><div><b>냈어요!</b> ' + esc(x.owner || "담당") + " 선생님께 전해졌어요." + (r.late ? "<br>(마감이 지나 '늦게 냄'으로 표시돼요)" : "") + '</div><button type="button" class="btn" id="nx">다음 낼 것 보기</button></div>';
+        d.innerHTML = '<div class="empty"><div class="cheer"><i class=tti data-ic=owl></i><i class=tti data-ic=mail></i></div><div><b>냈어요!</b> ' + esc(x.owner || "담당") + " 선생님께 전해졌어요." + (r.late ? "<br>(마감이 지나 '늦게 냄'으로 표시돼요)" : "") + '</div><button type="button" class="btn" id="nx">다음 낼 것 보기</button></div>';
         $("nx").onclick = function(){ pick = ""; meView(); };
         setTimeout(function(){ if($("nx")) { var keep = pick; meView(); pick = keep; } }, 2200);
-      }).catch(function(e){ TT.ui.toast("내지 못했어요: " + err(e)); btn.disabled = false; btn.textContent = "📤 내기"; });
+      }).catch(function(e){ TT.ui.toast("내지 못했어요: " + err(e)); btn.disabled = false; btn.textContent = "내기"; });
     };
   }
   function askName(){
@@ -239,7 +239,7 @@
       + '<button type="button" class="btn" id="cp"><i class=tti data-ic=list></i>미제출자 문구</button>'
       + (it.kind === "file" ? '<button type="button" class="btn" id="pdf"><i class=tti data-ic=doc></i>PDF 하나로</button><button type="button" class="btn" id="zip"><i class=tti data-ic=box></i>모두 받기</button>' : '<button type="button" class="btn" id="csv"><i class=tti data-ic=inbox></i>표로 받기</button>')
       + '<details class="omore" id="om" style="position:relative"><summary class="btn" style="list-style:none" title="마감 바꾸기 · 닫기 · 지우기">⋯</summary><div style="position:absolute;right:0;top:110%;z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:170px;box-shadow:0 6px 20px rgba(0,0,0,.12)">'
-      + '<button type="button" class="btn" id="due"><i class=tti data-ic=calendar></i>마감 바꾸기</button><button type="button" class="btn" id="cls">' + (it.closed ? "🔓 다시 열기" : "🔒 마감·닫기") + '</button><button type="button" class="btn" id="msg"><i class=tti data-ic=megaphone></i>처음 안내 문구</button><button type="button" class="btn danger" id="del"><i class=tti data-ic=trash></i>지우기</button></div></details></div>'
+      + '<button type="button" class="btn" id="due"><i class=tti data-ic=calendar></i>마감 바꾸기</button><button type="button" class="btn" id="cls">' + (it.closed ? "다시 열기" : "마감·닫기") + '</button><button type="button" class="btn" id="msg"><i class=tti data-ic=megaphone></i>처음 안내 문구</button><button type="button" class="btn danger" id="del"><i class=tti data-ic=trash></i>지우기</button></div></details></div>'
       + '<div class="tbl"><table><thead><tr><th>부서</th><th>이름</th><th>상태</th><th>' + (it.kind === "file" ? "파일" : it.kind === "text" ? "답" : "") + "</th></tr></thead><tbody id=\"tb\"></tbody></table></div>";
     Array.prototype.forEach.call($("ft").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === filt)); b.onclick = function(){ filt = b.dataset.f; ownDetail(); }; });
     var V = R.filter(function(r){ return filt === "all" || (filt === "miss" ? !r.x : !!r.x); });
@@ -249,7 +249,7 @@
     }).join("") : '<tr><td colspan="4" style="text-align:center;color:var(--sub);padding:18px">' + (filt === "miss" ? "모두 냈어요 🎉" : "아직 없어요") + "</td></tr>";
     $("tb").onclick = function(e){ var b = e.target.closest("[data-get]"); if(!b) return; b.disabled = true; getFile(b.dataset.get).then(function(f){ save(new Blob([f.bytes], {type: f.mime}), f.name); }).catch(function(e2){ TT.ui.toast(err(e2)); }).then(function(){ b.disabled = false; }); };
     $("cp").onclick = function(){ var M = R.filter(function(r){ return !r.x; }); if(!M.length){ TT.ui.toast("모두 냈어요! 🎉"); return; }
-      copy("[제출함] " + it.title + " — 아직 내지 않은 선생님 " + M.length + "명: " + M.map(function(r){ return r.n; }).join(", ") + (it.due ? " · 마감 " + dLab(it.due) : "") + " · 쌤 노트 → 학교 → 📥 제출함에서 내 주세요."); };
+      copy("[제출함] " + it.title + " — 아직 내지 않은 선생님 " + M.length + "명: " + M.map(function(r){ return r.n; }).join(", ") + (it.due ? " · 마감 " + dLab(it.due) : "") + " · 쌤 노트 → 학교 → 제출함에서 내 주세요."); };
     $("msg").onclick = function(){ copy(invite(it)); };
     if($("csv")) $("csv").onclick = function(){
       var q = function(v){ v = String(v == null ? "" : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -276,7 +276,7 @@
   }
   function safeName(s){ return String(s).replace(/[\\\/:*?"<>|]/g, " ").trim().slice(0, 40) || "제출함"; }
   function getFile(name){ return post(Object.assign({action: "sbget", name: name}, ownArgs(ownPick))).then(function(r){ return {bytes: bytes(r.data), name: r.fileName, mime: r.mime}; }); }
-  function invite(it){ return "[제출함] " + it.title + (it.due ? " · 마감 " + dLab(it.due) : "") + (it.memo ? "\n" + it.memo : "") + "\n쌤 노트 → 학교 → 📥 제출함 (또는 쌤비 주머니에 파일 던지기)에서 내 주세요."; }
+  function invite(it){ return "[제출함] " + it.title + (it.due ? " · 마감 " + dLab(it.due) : "") + (it.memo ? "\n" + it.memo : "") + "\n쌤 노트 → 학교 → 제출함 (또는 쌤비 주머니에 파일 던지기)에서 내 주세요."; }
   /* 📄 PDF 하나로: PDF는 쪽 그대로, 사진은 A4 한 쪽에 맞춰 — 이 기기 안에서(pdf-lib). 한글·엑셀 등은 따로 알려 줌 */
   function pdfLib(){ return window.PDFLib ? Promise.resolve(window.PDFLib) : new Promise(function(ok, no){ var sc = document.createElement("script"); sc.src = "../../shared/vendor/pdflib/pdf-lib.min.js"; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = function(){ no(new Error("PDF 도구를 불러오지 못했어요")); }; document.head.appendChild(sc); }); }
   function toPdf(F, title){
@@ -292,9 +292,9 @@
           } else skip.push(nm);
         }catch(e){ skip.push(nm); }
       }
-      if(!doc.getPageCount()){ TT.ui.toast("PDF로 합칠 수 있는 파일(PDF·사진)이 없어요. 📦 모두 받기를 써 주세요."); return; }
+      if(!doc.getPageCount()){ TT.ui.toast("PDF로 합칠 수 있는 파일(PDF·사진)이 없어요. 모두 받기를 써 주세요."); return; }
       save(new Blob([await doc.save()], {type: "application/pdf"}), safeName(title) + "_모음.pdf");
-      TT.ui.toast("📄 " + doc.getPageCount() + "쪽 PDF를 만들었어요 — 에듀파인 결재에 첨부하세요" + (skip.length ? " · 합치지 못한 파일 " + skip.length + "개는 📦 모두 받기로" : ""));
+      TT.ui.toast("" + doc.getPageCount() + "쪽 PDF를 만들었어요 — 에듀파인 결재에 첨부하세요" + (skip.length ? " · 합치지 못한 파일 " + skip.length + "개는 모두 받기로" : ""));
     }).catch(function(e){ TT.ui.toast(err(e)); });
   }
 
@@ -311,7 +311,7 @@
       + '<p class="muted"><i class=tti data-ic=lock></i>낸 파일은 이 기기(만든 사람)에서만 열어 볼 수 있어요. 다른 기기에서 관리하려면 같은 기기에서 열어 주세요.</p></div>'
       + '<div><div class="row"><b style="font-size:13px;color:var(--sub)">대상 선생님</b><span class="sp"></span><span class="muted" id="wc"></span><button type="button" class="btn" id="wa">전체</button><button type="button" class="btn" id="wn">비우기</button></div><div class="who" id="who">'
       + Object.keys(D).map(function(k){ return '<div class="dp"><b><label><input type="checkbox" data-dept="' + esc(k) + '" checked> ' + esc(k) + "</label></b>" + D[k].map(function(n){ return '<label><input type="checkbox" data-n="' + esc(n) + '"' + (n === me ? "" : " checked") + "> " + esc(n) + "</label>"; }).join("") + "</div>"; }).join("")
-      + '</div></div></div><div class="go"><button type="button" class="btn" id="cx">취소</button><button type="button" class="btn primary" id="mk">📮 만들고 안내 문구 복사</button></div></div>';
+      + '</div></div></div><div class="go"><button type="button" class="btn" id="cx">취소</button><button type="button" class="btn primary" id="mk"><i class=tti data-ic=mail></i>만들고 안내 문구 복사</button></div></div>';
     var kind = "file";
     function cnt(){ $("wc").textContent = m.querySelectorAll("[data-n]:checked").length + "명"; }
     $("kd").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; kind = b.dataset.k; Array.prototype.forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); }); };
@@ -330,7 +330,7 @@
       post(Object.assign({action: "sbnew"}, it)).then(function(r){
         var o = L(); o.keys[r.id] = r.key; S(o); copy(invite(it));
         list = null; A = null; ownPick = r.id; setMode("own"); ownView();
-      }).catch(function(e){ TT.ui.toast(err(e)); btn.disabled = false; btn.textContent = "📮 만들고 안내 문구 복사"; });
+      }).catch(function(e){ TT.ui.toast(err(e)); btn.disabled = false; btn.textContent = "만들고 안내 문구 복사"; });
     };
   }
 

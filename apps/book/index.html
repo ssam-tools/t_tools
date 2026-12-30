@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: file:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com blob: https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; frame-src 'self' https://www.geogebra.org https://www.desmos.com https://www.algeomath.kr; form-action 'none'; base-uri 'none'">
@@ -29,7 +29,7 @@
 <!--
   수업 4단계: 교과서 화면 + 진도표 / 수업 5단계: 수업 모드 (?lesson=1)
   · 교과서 PDF는 학년마다 처음 한 번 → 이 기기 브라우저(IndexedDB "tt_book")에만 저장. GitHub·백업에 들어가지 않음
-  · [📂 수업 자료 폴더 불러오기] 한 번: lesson_files 폴더 안의 교과서 PDF · 쪽-단원표(txt) · 기출 그림 · 고친 단원을 한꺼번에
+  · [수업 자료 폴더 불러오기] 한 번: lesson_files 폴더 안의 교과서 PDF · 쪽-단원표(txt) · 기출 그림 · 고친 단원을 한꺼번에
   · 반을 고르면 그 반이 지난 시간 [오늘 여기까지] 한 쪽에서 열림. 지금 시간표의 반을 자동으로 고름
   · 쪽-단원표(학년마다 한 번): "시작쪽 단원이름 [단원코드]" → 쪽만 넘겨도 단원·개념 카드·도전 문제가 따라 바뀜
   · v1.3.1 쪽차이 구간: PDF 중간에 쪽이 끼어 있으면 "쪽차이 2 78쪽부터" 줄을 더 넣음 (S.offs[학년] = [{p, o}])
@@ -456,7 +456,7 @@
     resChip(); toolChip(); if(RM.on) rState();
     var cm = st.c ? cmpText(st.c) : ""; if(cm) $("where").insertAdjacentHTML("beforeend", ' <small class="cmp">' + cm + "</small>");
     var n = u && u.code ? CH.count(u.code) : 0;
-    $("bCh").textContent = "🔥 도전 " + n; $("bCh").disabled = !n; $("bCon").disabled = !(u && u.code);
+    $("bCh").textContent = "도전 " + n; $("bCh").disabled = !n; $("bCon").disabled = !(u && u.code);
     if(st.lesson && (st.mode === 2 || st.mode === 4)) drawPane();
   }
 
@@ -502,11 +502,11 @@
   function turn(d){ if(!st.c) return; if(st.sc) setMode(1); /* 수업 시작 한 장을 보는 중에 쪽을 넘기면 교과서로 */ var n = st.pdfPage + d; if(n < 1 || (st.n && n > st.n)) return; st.pdfPage = n; show(); }
   function zoom(f){ st.zoom = Math.max(1, Math.min(4, Math.round(st.zoom * f * 100) / 100)); show(); }
   /* 판서 (v1.11 · 공통 엔진 shared/ink.js): 펜·곧은 형광펜·지우개·레이저·가림막·글상자·작도·각도기
-     v2.81 수업 판서 / 📌 고정 판서
+     v2.81 수업 판서 / 고정 판서
      · 수업 판서(기본): 이 반 · 이 수업에서만. 기기에 저장하지 않음(이 탭 sessionStorage "tt_bookink_tmp" — 새로 고침에만 남음)
        → [오늘 수업 끝] · ✕ 나가기 · 다른 반 · 잠그기 · 창 닫기에서 지워짐 (지운 직후 ↩ 되살리기)
-     · 📌 고정 판서: 미리 써 둔 핵심 정리 등 → 모든 반에 보임, 기기에 저장(tt_bookink_v1 · "학년-PDF쪽") · 교실 기기와 함께
-     · 예전(v2.80까지) 저장된 판서는 "tt_bookink_old"(이 기기만)로 옮겨 30일 보관 → ⚙ 설정에서 📌 고정으로 되살리기 */
+     · 고정 판서: 미리 써 둔 핵심 정리 등 → 모든 반에 보임, 기기에 저장(tt_bookink_v1 · "학년-PDF쪽") · 교실 기기와 함께
+     · 예전(v2.80까지) 저장된 판서는 "tt_bookink_old"(이 기기만)로 옮겨 30일 보관 → 설정에서 고정으로 되살리기 */
   var IK = "tt_bookink_v1", IKS = TT.store.get(IK, null) || {}, inkKey = "", inkT = null, TK = "tt_bookink_tmp", OLDK = "tt_bookink_old";
   var TMP = (function(){ try{ return JSON.parse(sessionStorage.getItem(TK)) || {c: 0, p: {}}; }catch(e){ return {c: 0, p: {}}; } })(), lastTmp = null;
   (function(){   // 예전 판서 옮기기 (한 번) · 30일 지난 것 지우기
@@ -535,7 +535,7 @@
   function inkUndo(){ if(!lastTmp) return; TMP = lastTmp; lastTmp = null; tmpSave(); inkKey = ""; show(); toast("↩ 판서를 되살렸어요"); }
   var INK = TTInk.create({onChange: saveInk});
   var pinB = document.createElement("button");
-  function pinTxt(){ var on = st.c ? pinned() : false; pinB.textContent = on ? "📌 고정됨" : "📌 고정"; pinB.classList.toggle("on", on); pinB.title = on ? "이 쪽 판서는 모든 반에 남아요 (누르면 수업 판서로 — 수업 끝에 지워짐)" : "이 쪽 판서를 모든 반에 남기기 (기본: 수업이 끝나면 지워짐)"; }
+  function pinTxt(){ var on = st.c ? pinned() : false; pinB.textContent = on ? "고정됨" : "고정"; pinB.classList.toggle("on", on); pinB.title = on ? "이 쪽 판서는 모든 반에 남아요 (누르면 수업 판서로 — 수업 끝에 지워짐)" : "이 쪽 판서를 모든 반에 남기기 (기본: 수업이 끝나면 지워짐)"; }
   (function(){
     var sv = document.createElement("button"); sv.type = "button"; sv.textContent = "🖼️"; sv.title = "이 쪽을 판서와 함께 그림으로 저장";
     sv.onclick = function(){
@@ -548,7 +548,7 @@
     pinB.onclick = function(){
       if(!st.c) return; var k = pinK(), p = String(st.pdfPage);
       if(pinned()){ TMP.p[p] = (TMP.p[p] || []).concat(IKS[k]); delete IKS[k]; toast("이 쪽 판서는 이제 수업이 끝나면 지워져요"); }
-      else { var A = TMP.p[p] || []; if(!A.length){ toast("먼저 이 쪽에 판서를 쓰고 📌를 누르세요"); return; } IKS[k] = A; delete TMP.p[p]; toast("📌 이 쪽 판서를 모든 반에 남겨요"); }
+      else { var A = TMP.p[p] || []; if(!A.length){ toast("먼저 이 쪽에 판서를 쓰고 📌를 누르세요"); return; } IKS[k] = A; delete TMP.p[p]; toast("이 쪽 판서를 모든 반에 남겨요"); }
       inkKey = ""; saveInk(); show();
     };
     INK.renderBar($("inkbarIn"), [pinB, sv, cl]);
@@ -645,7 +645,7 @@
   };
 
   /* ── 수업 기록장 연동 (6단계) ──
-     [오늘 수업 끝]·[오늘 여기까지] → 그 반의 오늘 교시를 수업 기록장에 '진행 완료'(다음 차시 1개) + 📖 쪽·🔥 도전 문제
+     [오늘 수업 끝]·[오늘 여기까지] → 그 반의 오늘 교시를 수업 기록장에 '진행 완료'(다음 차시 1개) + 쪽·도전 문제
      ✍️ 기록 → 학생 활동 한 줄(번호·꼬리표·메모)을 수업 기록장 학생 기록으로 → 학생 카드·생기부 도우미에 모임
      학생 이름은 쓰지 않고 번호만 저장합니다(이름은 이 기기의 명렬표에서만 연결). */
   var JPER = [{n:1,t:"08:50"},{n:2,t:"09:45"},{n:3,t:"10:40"},{n:4,t:"11:35"},{n:5,t:"13:30"},{n:6,t:"14:25"},{n:7,t:"15:20"}];
@@ -790,11 +790,11 @@
       + "<br>도전 문제 <b>" + r.ch.length + "개</b>" + (r.ch.length ? " <small>(" + r.ch.map(function(id){ return id.replace("-", "년 ").replace(/^(\d+년 )0?/, "$1") + "번"; }).join(", ") + ")</small>" : "")
       + "<br><i class=tti data-ic=notebook></i>수업 기록장: " + (js.ok ? "<b>" + esc(js.msg) + "</b>" : '<small style="color:#8a5a00">' + esc(js.msg) + "</small>")
       + (nrec ? "<br>✍️ 오늘 학생 기록 <b>" + nrec + "개</b>" : "")
-      + (info ? "<br>🛤️ 수업 길 <b>" + info.st.length + "/6단계</b> · ⭐ 할 수 있어요 <b>" + info.can + "/" + info.canN + "</b>" + (info.ppl.length ? " · 만난 수학자 <b>" + esc(info.ppl.join(", ")) + "</b>" : "") : "")
+      + (info ? "<br><i class=tti data-ic=map></i>수업 길 <b>" + info.st.length + "/6단계</b> · 할 수 있어요 <b>" + info.can + "/" + info.canN + "</b>" + (info.ppl.length ? " · 만난 수학자 <b>" + esc(info.ppl.join(", ")) + "</b>" : "") : "")
       + ((st.used || []).length ? "<br><i class=tti data-ic=toolbox></i>쓴 도구 <small>" + esc(st.used.map(function(x){ return x.n; }).join(", ")) + "</small>" : "")
       + (function(){ var m = window.TT_ROAD ? TT_ROAD.summary(st.c) : null; return m && m.lessons ? '<br><small style="color:#777">이번 학기 이 반: 수업 길 ' + m.lessons + "시간 · 만난 수학자 " + m.people.length + "명 · 해 보기 " + m.labs + "번</small>" : ""; })()
       + (nInk ? '<br><i class=tti data-ic=pencil></i>수업 판서 <b>' + nInk + '쪽</b> 지웠어요 <button class="btn" id="sumInk" style="padding:2px 10px">↩ 되살리기</button>' : "")
-      + '<br><small style="color:#777">다음 시간에는 이 쪽에서 이어서 열립니다</small><div class="row">' + (window.TTV_ROOM ? '<button class="btn primary" id="sumLock" style="font-size:20px;padding:10px 22px"><i class=tti data-ic=lock></i>잠그고 끝내기</button>' : "") + '<a class="btn" href="../../">🍎 쌤 노트로</a><button class="btn" id="sumBack">계속 보기</button></div></div>';
+      + '<br><small style="color:#777">다음 시간에는 이 쪽에서 이어서 열립니다</small><div class="row">' + (window.TTV_ROOM ? '<button class="btn primary" id="sumLock" style="font-size:20px;padding:10px 22px"><i class=tti data-ic=lock></i>잠그고 끝내기</button>' : "") + '<a class="btn" href="../../"><i class=tti data-ic=sprout></i>쌤 노트로</a><button class="btn" id="sumBack">계속 보기</button></div></div>';
     $("sumBack").onclick = function(){ st.shown = []; st.ended = false; setMode(1); };
     if($("sumInk")) $("sumInk").onclick = function(){ inkUndo(); this.remove(); };
     if($("sumLock")) $("sumLock").onclick = function(){ inkClear(); window.TTV_ROOM.lock(); };
@@ -807,7 +807,7 @@
     var R = $("lroad"); if(!R || !window.TT_ROAD) return;
     var el = st.t0 ? (Date.now() - st.t0) / 60000 : 0;
     var uc = curUnit(); uc = uc && uc.code ? uc.code : "";
-    R.innerHTML = '<a class="rl" href="../lessonkit/' + (uc ? "?u=" + encodeURIComponent(uc) : "") + '" target="_blank" rel="noopener" title="🛤️ 이 단원 수업 길 미리 보기 — 수업 준비·검토 (새 탭) · 수업 중에는 Shift+1~6" style="text-decoration:none;cursor:pointer">🛤️</a>' + TT_ROAD.steps.map(function(s){ return '<button data-r="' + s.id + '" class="' + (s.who === "학생" ? "st" : "te") + (st.road === s.id ? " on" : "") + '" style="flex:' + (s.m + 6) + '" title="Shift+' + s.id + '">' + s.ic + " " + s.id + " " + s.n + "<small>" + s.m + "분</small></button>"; }).join("")
+    R.innerHTML = '<a class="rl" href="../lessonkit/' + (uc ? "?u=" + encodeURIComponent(uc) : "") + '" target="_blank" rel="noopener" title="🛤️ 이 단원 수업 길 미리 보기 — 수업 준비·검토 (새 탭) · 수업 중에는 Shift+1~6" style="text-decoration:none;cursor:pointer"><i class=tti data-ic=map></i></a>' + TT_ROAD.steps.map(function(s){ return '<button data-r="' + s.id + '" class="' + (s.who === "학생" ? "st" : "te") + (st.road === s.id ? " on" : "") + '" style="flex:' + (s.m + 6) + '" title="Shift+' + s.id + '">' + s.ic + " " + s.id + " " + s.n + "<small>" + s.m + "분</small></button>"; }).join("")
       + '<span class="rt" title="수업 모드를 켠 뒤 지난 시간">' + Math.floor(el) + "분</span>" + '<i class="needle" style="left:calc(34px + (100% - 100px) * ' + Math.min(1, el / 45).toFixed(3) + ')"></i>';
   }
   function roadCtx(){
@@ -834,7 +834,7 @@
     var P = tpane(), L = toolsNow(), u = curUnit();
     P.innerHTML = '<div class="tbar"><b><i class=tti data-ic=toolbox></i>이 차시 도구</b><span class="muted">' + (u ? esc(u.name) + " · " : "") + "p." + bookP() + '</span><span class="sp"></span><button id="tRes"><i class=tti data-ic=clip></i>이 차시에 도구 넣기</button><button id="tX">✕ 닫기</button></div>'
       + (L.length ? '<div class="tcards">' + L.map(function(x, i){ return '<div class="tcard"><b>' + esc(x.ic + " " + x.n) + "</b><span>" + esc(x.how) + (x.embed ? "" : " · 새 창으로 열려요") + '</span><div class="rw"><button class="p" data-ti="' + i + '">' + (x.embed ? "▶ 안에 띄우기" : "↗ 새 창") + '</button>' + (x.embed ? '<button data-tw="' + i + '">↗ 새 창</button>' : "") + '<button data-tq="' + i + '"><i class=tti data-ic=phone></i>학생에게</button></div></div>'; }).join("") + "</div>"
-        : '<div class="muted" style="font-size:16px">이 쪽에 연결된 도구가 없어요. [📎 이 차시에 도구 넣기]로 지오지브라·데스모스 자료 주소를 넣으면 이 쪽을 펼 때마다 여기에 떠요.</div>')
+        : '<div class="muted" style="font-size:16px">이 쪽에 연결된 도구가 없어요. [이 차시에 도구 넣기]로 지오지브라·데스모스 자료 주소를 넣으면 이 쪽을 펼 때마다 여기에 떠요.</div>')
       + (function(){ var CS = classSites(); return CS.length ? '<div class="tbar" style="margin-top:14px"><b style="font-size:18px"><i class=tti data-ic=globe></i>내 수업용 사이트 <small style="font-weight:600;color:#777">' + (TT.classroom ? "공용 기기에서는 수업용만 보여요" : "사이트 메뉴에서 '수업용'으로 등록한 것") + '</small></b></div><div class="tbar">' + CS.slice(0, 16).map(function(x, i){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener" data-cs="' + i + '">↗ ' + esc(x.t || x.u) + "</a>"; }).join("") + "</div>" : ""; })()
       + '<div class="tbar" style="margin-top:14px"><b style="font-size:18px"><i class=tti data-ic=flask></i>수학 실험실 <small style="font-weight:600;color:#777">인터넷 없이 · 이 단원 실험 먼저</small></b><span class="sp"></span><a href="../mlab/" target="_blank" rel="noopener" style="font-weight:700">모든 실험 ↗</a></div><div class="tcards">'
       + (window.TT_LAB ? (function(){ var cd = u && u.code, me = TT_LAB.list.filter(function(l){ return cd && l.u === cd; })[0];   // v2.79 이 단원 실험 먼저 · 같은 학년만
@@ -903,7 +903,7 @@
           + (l ? (gap === 0 ? '<span class="lead">선두</span>' : '<span class="lag">−' + gap + "쪽</span>") : "") + "</td><td>" + ((S.given[c] || []).length || "") + "</td></tr>";
       });
     });
-    h += '</tbody></table><p class="muted">수업 끝에 [오늘 수업 끝] 또는 [✅ 오늘 여기까지]를 누르면 날짜·쪽·단원이 저장됩니다. 반을 누르면 그 반 교과서로 갑니다.</p>';
+    h += '</tbody></table><p class="muted">수업 끝에 [오늘 수업 끝] 또는 [오늘 여기까지]를 누르면 날짜·쪽·단원이 저장됩니다. 반을 누르면 그 반 교과서로 갑니다.</p>';
     dlg("<i class=tti data-ic=chart></i>진도표", h);
     [].forEach.call($("dlg").querySelectorAll("tr[data-c]"), function(tr){ tr.onclick = function(){ $("ov").classList.remove("on"); dlgOpen = ""; pick(+tr.dataset.c); }; });
     [].forEach.call($("dlg").querySelectorAll("tr.gh[data-g]"), function(tr){ tr.onclick = function(){ var g = +tr.dataset.g, my = st.c ? gOf(st.c) : GRADES[0]; PO[g] = !(PO[g] != null ? PO[g] : g === my); progDlg(); }; });
@@ -941,7 +941,7 @@
     $("sUp").onclick = function(){ if(confirm(g + "학년 교과서를 학교 드라이브에 올릴까요?\n(같은 교과 선생님들이 함께 씁니다. 전에 내가 올린 것은 바뀝니다)")) cloudRun("up", g, function(){ setDlg(g); }); };
     $("sDown").onclick = function(){ cloudRun("down", g, function(){ setDlg(g); show(); }); };
     if(hasBoard()) cSets(g).then(function(L){ var e = $("cinfo"); if(e) e.textContent = L.length ? "학교 드라이브: " + g + "학년 교과서 있음 (" + L[0].n + "조각 · " + new Date(+L[0].set).toLocaleDateString() + " 올림)" : "학교 드라이브: 아직 없음"; }, function(e){ var x = $("cinfo"); if(x) x.textContent = "학교 드라이브: " + berr(e); });
-    else $("cinfo").textContent = "학교 드라이브: 업무판을 연결하면 쓸 수 있어요 (⚙️ 설정 → 학교 업무판 연결)";
+    else $("cinfo").textContent = "학교 드라이브: 업무판을 연결하면 쓸 수 있어요 (설정 → 학교 업무판 연결)";
     $("sImg").onclick = function(){ CH.pickFolder(function(n){ $("iinfo").textContent = n + "장 저장됨"; }); };
     $("sOffB").onclick = function(){ if(!st.c || gOf(st.c) !== g){ alert(g + "학년 반을 고르고 교과서를 연 상태에서 맞춰 주세요."); return; } var v = parseInt($("sOff").value, 10); if(isNaN(v)) return; S.off[g] = st.pdfPage - v; delete S.offs[g]; save(); setDlg(g); };
     $("sSave").onclick = function(){ S.map[g] = $("sMap").value.trim(); save(); setDlg(g); };
@@ -991,7 +991,7 @@
         var k = 0;
         function next(){
           if(k >= n) return Promise.resolve();
-          var i = k++, tok = rtok(); say("☁ 올리는 중… " + (i + 1) + " / " + n + " 조각 (" + Math.round(blob.size / 1048576) + "MB)");
+          var i = k++, tok = rtok(); say("올리는 중… " + (i + 1) + " / " + n + " 조각 (" + Math.round(blob.size / 1048576) + "MB)");
           return b64of(blob.slice(i * PART, (i + 1) * PART)).then(function(data){
             return bpost({action: "libup", name: "ttbook__" + SUBJ + "__g" + g + "__" + set + "__" + (i + 1) + "of" + n + ".bin", mime: "application/octet-stream", data: data,
               title: "교과서 조각 · " + g + "학년 (" + (i + 1) + "/" + n + ")", cat: "기타", by: sc.teacher || "", desc: "쌤 노트 교과서 띄우기용 조각입니다. 지우지 마세요.", replace: "", tok: tok, pages: []});
@@ -1007,11 +1007,11 @@
   }
   function cloudDown(g, say){
     return cSets(g).then(function(L){
-      var s = L[0]; if(!s) throw new Error("학교 드라이브에 " + g + "학년 교과서가 아직 없습니다. 교무실 PC의 교과서 띄우기 ⚙에서 [☁ 학교 드라이브에 올리기]를 한 번 해 주세요");
+      var s = L[0]; if(!s) throw new Error("학교 드라이브에 " + g + "학년 교과서가 아직 없습니다. 교무실 PC의 교과서 띄우기 ⚙에서 [학교 드라이브에 올리기]를 한 번 해 주세요");
       var parts = [], k = 1;
       function next(){
         if(k > s.n) return Promise.resolve();
-        var i = k++; say("☁ 받는 중… " + i + " / " + s.n + " 조각");
+        var i = k++; say("받는 중… " + i + " / " + s.n + " 조각");
         return bpost({action: "libget", id: s.parts[i]}).then(function(r){ var bin = atob(r.data), u8 = new Uint8Array(bin.length); for(var j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j); parts.push(u8); return next(); });
       }
       return next().then(function(){
@@ -1057,7 +1057,7 @@
       var n = Math.max(1, Math.ceil(blob.size / PART)), set = String(Date.now()), k = 0;
       function next(){
         if(k >= n) return Promise.resolve();
-        var i = k++, tok = rtok(); say("☁ 쪽-단원표·기출 그림 올리는 중… " + (i + 1) + " / " + n + " 조각");
+        var i = k++, tok = rtok(); say("쪽-단원표·기출 그림 올리는 중… " + (i + 1) + " / " + n + " 조각");
         return b64of(blob.slice(i * PART, (i + 1) * PART)).then(function(data){
           return bpost({action: "libup", name: "ttpack__" + SUBJ + "__" + set + "__" + (i + 1) + "of" + n + ".bin", mime: "application/octet-stream", data: data,
             title: "수업 자료 묶음 (" + (i + 1) + "/" + n + ")", cat: "기타", by: sc.teacher || "", desc: "쌤 노트 교과서 띄우기용 수업 자료(쪽-단원표·기출 그림) 묶음입니다. 지우지 마세요.", replace: "", tok: tok, pages: []});
@@ -1075,18 +1075,18 @@
     var parts = [], k = 1;
     function next(){
       if(k > s.n) return Promise.resolve();
-      var i = k++; say("☁ 쪽-단원표·기출 그림 받는 중… " + i + " / " + s.n + " 조각");
+      var i = k++; say("쪽-단원표·기출 그림 받는 중… " + i + " / " + s.n + " 조각");
       return bpost({action: "libget", id: s.parts[i]}).then(function(r){ var bin = atob(r.data), u8 = new Uint8Array(bin.length); for(var j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j); parts.push(u8); return next(); });
     }
     return next().then(function(){ return new Blob(parts).arrayBuffer(); }).then(function(b){ return packRead(new Uint8Array(b)); });
   }
   /* 올리기: lesson_files 폴더를 고르면 이 기기에도 넣고, 바뀐 교과서 PDF + 나머지 묶음을 학교 드라이브에 */
   function folderUp(){
-    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 ⚙️ 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
+    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
     pickDir(function(items){
       if(!items.length) return;
       var pdfs = items.filter(function(x){ return /\.pdf$/i.test(x.f.name) && gradeIn(x.path); }), rest = items.filter(function(x){ return !/\.pdf$/i.test(x.f.name) && (CH.isImg(x.f) || /\.txt$/i.test(x.f.name) || /exam-unit-fix.*\.json$/i.test(x.f.name)); });
-      if(!confirm("수업 자료 폴더를 학교 드라이브에 올릴까요?\n\n📘 교과서 PDF " + pdfs.length + "개 (바뀐 것만) · 📑🔥 쪽-단원표·기출 그림 등 " + rest.length + "개\n같은 교과 선생님들이 어느 기기에서나 한 번에 받습니다. 학생 개인정보가 든 파일은 넣지 마세요.")) return;
+      if(!confirm("수업 자료 폴더를 학교 드라이브에 올릴까요?\n\n📘 교과서 PDF " + pdfs.length + "개 (바뀐 것만) · 📑쪽-단원표·기출 그림 등 " + rest.length + "개\n같은 교과 선생님들이 어느 기기에서나 한 번에 받습니다. 학생 개인정보가 든 파일은 넣지 마세요.")) return;
       busyRun(function(say){
         say("이 기기에 넣는 중…");
         return new Promise(function(res){ processFiles(items, false, res); }).then(function(rep){
@@ -1104,7 +1104,7 @@
   }
   /* 받기: 학교 드라이브의 교과서(학년마다)와 묶음을 한 번에 — 이미 받은 것은 건너뜀 */
   function folderDown(after){
-    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 ⚙️ 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
+    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
     busyRun(function(say){
       var got = [], have = {};
       return [1, 2, 3].reduce(function(pr, g){ return pr.then(function(){
@@ -1132,7 +1132,7 @@
     job(say).then(function(msg){ bx.remove(); alert(msg); after && after(); }, function(e){ bx.remove(); alert((kind === "up" ? "올리지 못했습니다.\n" : "받지 못했습니다.\n") + berr(e)); });
   }
   function cloudRun(kind, g, after){
-    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 ⚙️ 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
+    if(!hasBoard()){ alert("학교 업무판이 연결되어 있지 않습니다.\n쌤 노트 설정 → 학교 업무판 연결에서 주소와 공용 비밀번호를 넣어 주세요."); return; }
     var bx = document.createElement("div"); bx.className = "cbusy"; bx.innerHTML = '<div><b><i class=tti data-ic=cloud></i>학교 드라이브</b><span>준비 중…</span><small>창을 닫지 마세요. 큰 교과서는 몇 분 걸릴 수 있어요.</small></div>'; document.body.appendChild(bx);
     var say = function(t){ bx.querySelector("span").textContent = t; };
     (kind === "up" ? cloudUp(g, say).then(function(n){ toast(g + "학년 교과서를 학교 드라이브에 올렸습니다 (" + n + "조각)"); })
@@ -1168,7 +1168,7 @@
     var R = rosterOf(c);
     if(R){
       var SB = TT.store.get("tt_submit_v1", null), I = SB && SB.items ? SB.items.filter(function(it){ return it.cls === R.id; }) : [];
-      I.slice(-3).forEach(function(it){ var miss = R.students.filter(function(s){ return !((SB.m || {})[it.id] || {})[s.no]; }).map(function(s){ return s.no; }); if(miss.length) lines.push("📦 " + esc(it.title) + ": " + (miss.length > 12 ? miss.length + "명" : miss.join("·") + "번") + " 미제출"); });
+      I.slice(-3).forEach(function(it){ var miss = R.students.filter(function(s){ return !((SB.m || {})[it.id] || {})[s.no]; }).map(function(s){ return s.no; }); if(miss.length) lines.push("" + esc(it.title) + ": " + (miss.length > 12 ? miss.length + "명" : miss.join("·") + "번") + " 미제출"); });
       var home = TT.roster.home(); if(home && home.id === R.id){ var GD = TT.store.get("tt_guide_v1", null), A = GD && GD.att ? GD.att[today()] || {} : {}, nos = Object.keys(A).filter(function(n){ return A[n]; }); if(nos.length) lines.push("<i class=tti data-ic=compass></i>오늘 결석·지각: " + nos.join("·") + "번"); }
     }
     P.innerHTML = '<div class="sc"><div class="tag">수업 시작</div><h1>' + cname(c) + " 수업</h1><ul>" + lines.map(function(x){ return "<li>" + x + "</li>"; }).join("") + "</ul>"
@@ -1219,7 +1219,7 @@
       b.querySelector(".gbX").onclick = function(e){ e.stopPropagation(); GP = null; gpSave(); gpApply(b); };
       window.addEventListener("resize", function(){ gpApply(b); });
     }
-    b.querySelector(".gbT").textContent = "🎯 " + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t)); gpApply(b);
+    b.querySelector(".gbT").textContent = "" + t; b.classList.toggle("on", !!(st.lesson && st.goalOn && t)); gpApply(b);
     $("lgoal").classList.toggle("on", !!st.goalOn); $("lgoal").disabled = !t;
   }
 
@@ -1359,7 +1359,7 @@
   function pagePad(){
     if(!st.c) return; var g = gOf(st.c), v = "", U = parseMap(g), cu = curUnit(), L = S.last[st.c];
     var jump = (L && L.p ? '<button data-jp="' + L.p + '"><i class=tti data-ic=open></i>지난 시간 p.' + L.p + "</button>" : "")
-      + (cu ? '<button data-jp="' + cu.p + '">⏮ 이 단원 처음 p.' + cu.p + "</button>" : "")
+      + (cu ? '<button data-jp="' + cu.p + '">이 단원 처음 p.' + cu.p + "</button>" : "")
       + U.map(function(u){ return '<button data-jp="' + u.p + '"' + (cu && cu.p === u.p ? ' class="me"' : "") + ">" + esc(u.name) + " <small>p." + u.p + "</small></button>"; }).join("");
     dlg("<i class=tti data-ic=doc></i>쪽 바로 가기", '<div style="display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:18px;align-items:start"><div><div class="pgshow" id="pgV">p.' + bookP() + '</div><div class="pgpad">'
       + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function(n){ return '<button data-pk="' + n + '">' + n + "</button>"; }).join("") + '<button data-pk="b">⌫</button><button data-pk="0">0</button><button data-pk="go" class="go">이동</button></div><p class="muted">숫자를 누르고 이동 · 키보드는 숫자 + Enter</p></div>'

@@ -39,9 +39,9 @@
     function acts(btns){ var a = el("div", "acts"), r = el("div", "r"); a.appendChild(el("span")); btns.forEach(function(b){ r.appendChild(b); }); a.appendChild(r); f.appendChild(a); }
     function btn(txt, cls, fn){ var b = el("button", "btn" + (cls ? " " + cls : ""), txt); b.type = "button"; b.onclick = fn; return b; }
 
-    f.appendChild(el("h2", "", "📲 앱 설치 · 켜면 저절로 열기"));
+    f.appendChild(el("h2", "", "앱 설치 · 켜면 저절로 열기"));
     if(phone){
-      f.appendChild(html("p", "", "휴대폰은 앱이 <b>켜질 때 저절로 열리는 기능이 없어요.</b> 홈 화면의 🦉 쌤 노트 아이콘을 한 번 누르면 열려요.<br>아침 알림은 <b>텔레그램 브리핑</b>이 대신 해 줘요."));
+      f.appendChild(html("p", "", "휴대폰은 앱이 <b>켜질 때 저절로 열리는 기능이 없어요.</b> 홈 화면의 쌤 노트 아이콘을 한 번 누르면 열려요.<br>아침 알림은 <b>텔레그램 브리핑</b>이 대신 해 줘요."));
       acts([btn("알겠어요", "primary", close)]); d.showModal(); return;
     }
     var inst = o.installed || standalone();
@@ -61,12 +61,12 @@
 
     var bs = [btn(o.after ? "나중에 할게요" : "닫기", "", function(){ var s = ld(); s.asked = 1; sv(s); close(); })];
     if(how && br !== "other"){
-      var cp = btn("📋 " + adr + " 주소 복사", "", function(){ copy(adr, function(ok){ cp.textContent = ok ? "✅ 복사됨 — 새 탭에 붙여 넣기" : adr + " 를 직접 입력하세요"; }); });
+      var cp = btn("" + adr + " 주소 복사", "", function(){ copy(adr, function(ok){ cp.textContent = ok ? "복사됨 — 새 탭에 붙여 넣기" : adr + " 를 직접 입력하세요"; }); });
       bs.push(cp);
     }
     var inst2 = !inst && o.install;
     if(inst2) bs.push(btn("📲 앱 설치", "primary", function(){ o.install(function(ok){ if(ok){ li1.innerHTML = "<b>① 설치</b> ✅ 설치했어요" + (br === "edge" ? " (설치 창 체크를 못 했다면 ②로)" : ""); } }); }));
-    bs.push(btn("✔ 했어요", inst2 ? "" : "primary", function(){ var s = ld(); s.done = 1; s.asked = 1; sv(s); close(); if(window.TT && TT.ui) TT.ui.toast("🦉 다음엔 컴퓨터를 켜면 제가 먼저 인사할게요"); }));
+    bs.push(btn("✔ 했어요", inst2 ? "" : "primary", function(){ var s = ld(); s.done = 1; s.asked = 1; sv(s); close(); if(window.TT && TT.ui) TT.ui.toast("다음엔 컴퓨터를 켜면 제가 먼저 인사할게요"); }));
     acts(bs); d.showModal();
   }
 
@@ -77,7 +77,7 @@
     setTimeout(function(){
       s = ld(); if(s.done || s.asked || !window.TT || !TT.ui) return;
       s.asked = 1; sv(s);
-      TT.ui.toast("🦉 컴퓨터를 켜면 쌤 노트가 저절로 열리게 할까요?", function(){ open({installed: true}); }, "방법 보기", 15000);
+      TT.ui.toast("컴퓨터를 켜면 쌤 노트가 저절로 열리게 할까요?", function(){ open({installed: true}); }, "방법 보기", 15000);
     }, 6000);
   }
   window.TT_AUTOSTART = {open: open, nudge: nudge, browser: br};

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 자료실 파일은 학교 구글 드라이브에 있습니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
@@ -19,7 +19,7 @@
   · 올리기 전에 이 기기에서 글자를 뽑아(PDF: pdf.js, HWPX·DOCX·XLSX·PPTX: 압축 안 XML) 쪽 단위로 색인하고,
     학생 이름(명렬표)·전화번호·주민번호 꼴이 있으면 경고합니다. 개인정보가 담긴 자료는 올리지 않습니다.
   · 지우기: 올린 사람(이 기기·내 보관함에 남은 표) 또는 관리자(업무판 스크립트 속성 LIB_ADMIN).
-  · 🤖 물어보기: 업무판에 AI 키가 있으면, 찾은 쪽만 근거로 답하고 [자료 n쪽]을 붙입니다.
+  · 물어보기: 업무판에 AI 키가 있으면, 찾은 쪽만 근거로 답하고 [자료 n쪽]을 붙입니다.
   · "tt_lib_v1" {mine:{자료id: 지우기 표}}
 -->
 <style>
@@ -255,7 +255,7 @@
     var my = mine().mine, L = items.filter(function(x){ return (cat === "전체" || x.cat === cat) && (!onlyNew || x.latest); }).sort(function(a, b){ return a.at < b.at ? 1 : -1; });
     $("body").innerHTML = L.length ? '<div class="list">' + L.map(function(x){
       return '<div class="it"><span class="ic">' + icon(x.name) + '</span><div class="mn"><div class="tt" title="' + esc(x.name) + '">' + esc(x.title) + '</div><div class="mt"><span class="chip">' + esc(x.cat) + "</span>" + (x.latest ? '<span class="chip new">최신</span>' : '<span class="chip old">보관</span>') + (x.pages ? '<span class="chip idx">내용 검색' + (/\.pdf$/i.test(x.name) ? " " + x.pages + "쪽" : "") + "</span>" : '<span class="chip">이름으로만 검색</span>') + "<span>" + esc(x.by || "") + "</span><span>" + esc(day(x.at)) + "</span><span>" + kb(x.size) + "</span>" + (x.desc ? '<span class="ds" title="' + esc(x.desc) + '">' + esc(x.desc) + "</span>" : "") + '</div></div>' + (star()[x.id] ? '<button type="button" class="btn star on" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에서 빼기" aria-pressed="true">★</button>' : '<button type="button" class="btn star" data-star="' + x.id + '" title="학교 업무판의 자주 보는 문서에 넣기 (학교 배치도·교육계획서·규정집 등)" aria-pressed="false">☆</button>') + (isPdf(x.name) ? '<button type="button" class="btn" data-view="' + x.id + '"><i class=tti data-ic=eye></i>보기</button>' : "") + '<button type="button" class="btn" data-get="' + x.id + '">⬇ 내려받기</button>' + (my[x.id] || admin ? '<button type="button" class="btn" data-edit="' + x.id + '" title="자료 이름·갈래·설명 고치기"><i class=tti data-ic=pencil></i>고치기</button>' : "") + (my[x.id] || admin ? '<button type="button" class="btn" data-del="' + x.id + '" title="' + (my[x.id] ? "내가 올린 자료" : "관리자") + '"><i class=tti data-ic=trash></i></button>' : "") + "</div>";
-    }).join("") + "</div>" : '<div class="empty"><div class="big"><i class=tti data-ic=search></i></div><div><b>' + (items.length ? "이 갈래에 자료가 없습니다." : "아직 올라온 자료가 없습니다.") + '</b><br>규정집, 교육계획서, 자주 쓰는 서식처럼<br><b>우리 학교에서 만든 문서</b>를 올려 주세요. 기재요령·법령 같은 기관 지침은 왼쪽 🌐 공식 자료에서 바로 찾아요. PDF·HWPX·워드·엑셀은 내용까지 찾을 수 있어요.</div><button type="button" class="btn primary" id="up2">＋ 자료 올리기</button></div>';
+    }).join("") + "</div>" : '<div class="empty"><div class="big"><i class=tti data-ic=search></i></div><div><b>' + (items.length ? "이 갈래에 자료가 없습니다." : "아직 올라온 자료가 없습니다.") + '</b><br>규정집, 교육계획서, 자주 쓰는 서식처럼<br><b>우리 학교에서 만든 문서</b>를 올려 주세요. 기재요령·법령 같은 기관 지침은 왼쪽 공식 자료에서 바로 찾아요. PDF·HWPX·워드·엑셀은 내용까지 찾을 수 있어요.</div><button type="button" class="btn primary" id="up2">＋ 자료 올리기</button></div>';
     var u2 = $("up2"); if(u2) u2.onclick = upload;
     $("info").textContent = "자료 " + items.filter(function(x){ return x.latest; }).length + "개 (보관 " + items.filter(function(x){ return !x.latest; }).length + ") · 누구나 올리고 내려받습니다";
   }
@@ -425,7 +425,7 @@
   }
   function view(id, page, btn, side){
     var x = items.filter(function(i){ return i.id === id; })[0] || {}, P = pvBox(), task = ++P.task;
-    P.d.querySelector("#pvT").textContent = "📕 " + (x.title || "자료");
+    P.d.querySelector("#pvT").textContent = "" + (x.title || "자료");
     P.d.querySelector("#pvC").textContent = x.pages || "…"; P.d.querySelector("#pvN").value = "";
     P.B.innerHTML = '<div class="pvmsg"><i class=tti data-ic=hourglass></i>자료를 받는 중…</div>'; P.wraps = []; P.z = 1;
     if(!P.d.open) P.d.showModal();
@@ -748,7 +748,7 @@
         buf = await file.arrayBuffer();
         pages = await extract(file, buf, say);
         var w = scan(pages), total = pages.reduce(function(a, p){ return a + p.t.length; }, 0);
-        if(w.length) say("⚠ 개인정보로 보이는 내용: " + w.join(" · ") + " — 정말 올려도 되는 자료인지 확인해 주세요.", "warn");
+        if(w.length) say("개인정보로 보이는 내용: " + w.join(" · ") + " — 정말 올려도 되는 자료인지 확인해 주세요.", "warn");
         else say(pages.length ? "✔ 글자를 읽었습니다: " + (/\.pdf$/i.test(file.name) ? pages.length + "쪽 · " : "") + total.toLocaleString() + "자 (내용으로 찾을 수 있어요)" : "이 형식은 내용을 읽지 못해 자료 이름·설명으로만 찾을 수 있습니다.", pages.length ? "ok" : "");
       }catch(e){ pages = []; say("내용을 읽지 못했습니다(" + (e && e.message || e) + "). 이름·설명으로만 찾을 수 있게 올릴 수 있어요."); }
       ready();

@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.56 · 📱 휴대폰 화면 (PLAN_모바일)
    휴대폰의 할 일은 두 가지: ① 언제 어디서나 적기 ② 학교 정보 빠르게 찾기. 휴대성 · 아주 간단하게.
-   - 아래 탭 3칸: 🏠 홈 · 🔎 찾기(#find) · ☰ 전체(#all) — 첫 화면(index.html)에서만
+   - 아래 탭 3칸: 홈 · 찾기(#find) · 전체(#all) — 첫 화면(index.html)에서만
    - v2.106 옆으로 밀면 탭이 바뀜(양 끝 순환) · 올라온 판은 아래로 밀어 닫기
    - v2.59 홈 = 할 것(브리핑 · 6칸 · 오늘 할 일) / 찾기 = 볼 것(오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩, 적으면 검색 결과)
    - 도구 화면: 위쪽 쌤비·검색창·메뉴 줄 대신 얇은 한 줄 [‹ 도구 이름 ……… 🔎] — 뒤로 가면 원래 탭으로
@@ -81,7 +81,7 @@
     return h;
   }
   function openToday(){
-    var bd = sheet("📅 오늘 · " + (new Date().getMonth() + 1) + "/" + new Date().getDate() + "(" + DOW[new Date().getDay()] + ")", todayHTML());
+    var bd = sheet("오늘 · " + (new Date().getMonth() + 1) + "/" + new Date().getDate() + "(" + DOW[new Date().getDay()] + ")", todayHTML());
     if(window.TTMeal && TTMeal.day) TTMeal.day(new Date(), function(v){
       var el = bd.querySelector(".ml"); if(!el) return;
       el.innerHTML = v && v.raw ? esc(TTMeal.dishes(v.raw, false).join(", ")) + (v.cal ? " <small>" + esc(v.cal) + "</small>" : "") : "오늘 급식 정보가 없어요.";
@@ -98,7 +98,7 @@
         + (past && P.length ? '<div class="evPastL">' + evList(P, td, G, true) + "</div>" : "")
         + (F.length ? evList(F, td, G, true) : none("앞으로 남은 일정이 없어요."));
     }
-    var bd = sheet("🏫 학사일정", body(false));
+    var bd = sheet("학사일정", body(false));
     bd.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-past]"); if(b) bd.innerHTML = body(b.getAttribute("data-past") === "1"); });
   }
   function openClsTT(c){                                              // v2.135 반별 시간표 (PC 칸과 같은 자료: TT_SBSIDE.clsData)
@@ -118,14 +118,14 @@
           r += "<td" + (ymd(di2) === td || (x && x.me) ? ' class="' + (ymd(di2) === td ? "td " : "") + (x && x.me ? "me" : "") + '"' : "") + ">" + (x ? esc(x.s) + "<small>" + esc(x.t) + "</small>" : "") + "</td>"; }
         return r + "</tr>"; }).join("") + "</tbody></table>";
     }
-    var bd = sheet("🕘 반별 시간표", h);
+    var bd = sheet("반별 시간표", h);
     bd.onclick = function(e){ var m = e.target.closest && e.target.closest("[data-ttm]"); if(m && m.getAttribute("data-ttm") === "t"){ openTT(""); return; }
       var c2 = e.target.closest && e.target.closest("button[data-ttc]"); if(c2) openClsTT(+c2.getAttribute("data-ttc")); };
     bd.onchange = function(e){ if(e.target.matches && e.target.matches("select[data-ttc]")) openClsTT(+e.target.value); };
   }
   function openTT(name){
     var A = allTT();
-    if(!A){ sheet("🕘 선생님 시간표", none("전체 선생님 시간표가 아직 없어요.", "학기초 세팅에서 컴시간 엑셀을 넣으면 보여요.")); return; }
+    if(!A){ sheet("선생님 시간표", none("전체 선생님 시간표가 아직 없어요.", "학기초 세팅에서 컴시간 엑셀을 넣으면 보여요.")); return; }
     var L = A.teachers.map(function(t){ return t.name; }).filter(Boolean).sort();
     function draw(n){
       var t = A.teachers.filter(function(x){ return x.name === n; })[0], d = new Date(), w = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
@@ -140,7 +140,7 @@
       }).join("") + "</div>";
       return h;
     }
-    var bd = sheet("🕘 선생님 시간표 · 오늘", draw(name || ""));
+    var bd = sheet("선생님 시간표 · 오늘", draw(name || ""));
     function redraw(n, keep){ bd.innerHTML = draw(n); var p = bd.querySelector(".pick"); if(keep && p){ p.focus(); try{ p.setSelectionRange(p.value.length, p.value.length); }catch(x){} } }
     bd.addEventListener("input", function(e){ if(e.target.classList.contains("pick") && !e.isComposing) redraw(e.target.value.trim(), true); });
     bd.addEventListener("compositionend", function(e){ if(e.target.classList.contains("pick")) redraw(e.target.value.trim(), true); });
@@ -250,7 +250,7 @@
     return h + '<button type="button" class="other" data-wf="cal">학사일정 전체 보기 ›</button><p class="no wkHint">줄을 누르면 전체 글이 보여요.</p>';
   }
   function openWeek(){
-    var td = ymd(new Date()), bd = sheet("🗓️ 이번 주 일정", weekSheetHTML(td));
+    var td = ymd(new Date()), bd = sheet("이번 주 일정", weekSheetHTML(td));
     if(bd.__wk) return; bd.__wk = 1;
     bd.addEventListener("click", function(e){
       var b = e.target.closest && e.target.closest("[data-wf]");
@@ -351,7 +351,7 @@
       MO = MO.filter(function(x){ return x && !x.del; }).sort(function(a, b){ return (!!b.pin - !!a.pin) || (b.at - a.at); });
       if(MO.length && HID.indexOf("memo") < 0) h += '<section data-fc="memo" class="fc fmo"><h4>' + icon("pencil", 16) + ' 내 메모<button type="button" data-mf="memo">전체 ' + MO.length + ' ›</button></h4><div class="fml">'
         + MO.slice(0, 3).map(function(x){ var t = String(x.t || "").split("\n")[0].trim();
-            return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i><i class=tti data-ic=pin></i></i>" : x.au ? "<i>🎙️</i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
+            return '<button type="button" data-mmo="' + esc(x.id) + '">' + (x.pin ? "<i><i class=tti data-ic=pin></i></i>" : x.au ? "<i><i class=tti data-ic=mic></i></i>" : "") + "<b>" + esc(t || "소리 메모") + "</b><small>" + esc(window.TT_MEMO ? TT_MEMO.when(x.at) : md(ymd(new Date(x.at)))) + "</small></button>"; }).join("") + "</div></section>";
     }
     if(FH) return h + extraCards(HID) + "</div>";
     /* ④ 바로가기 */

@@ -231,14 +231,14 @@
       mat.source = w.concat(OBS.map(function(f){ return String(obs[f[0]] || "").trim(); }).filter(Boolean), S.filter(function(x){ return x.on; }).map(function(x){ return x.t; })).join("\n");
       q("[data-q]").value = mat.text; q("[data-rule] div").textContent = prompt(mat.text, o.areaName, o.lim, o.banned).replace(mat.text, "").trim();
       var n = Object.keys(mat.names).length, t = Object.keys(mat.tokens).length;
-      q("[data-mask]").textContent = mat.text ? "🔒 가림: 이름 " + n + " · 구체적인 말 " + t : "재료를 고르거나 담아 주세요";
+      q("[data-mask]").textContent = mat.text ? "가림: 이름 " + n + " · 구체적인 말 " + t : "재료를 고르거나 담아 주세요";
       lockBtns();
     }
     function lockBtns(){
       var none = !q("[data-q]").value.trim();
       ["send", "copy"].forEach(function(n){ var b = q('[data-x="' + n + '"]'); if(b) b.disabled = none || (n === "send" && (busy || !AI.has())); });
       q("[data-pwrow]").hidden = room || !AI.has() || AI.unlocked();
-      if(!room && !AI.has() && !q("[data-msg]").textContent) say("내 AI가 연결 전이에요. [🤖 연결 설정]을 하거나 [Claude용 복사]를 쓰세요.");
+      if(!room && !AI.has() && !q("[data-msg]").textContent) say("내 AI가 연결 전이에요. [연결 설정]을 하거나 [Claude용 복사]를 쓰세요.");
     }
     /* 보내기 직전에 한 번 더: 손으로 고친 글에도 이름 가리기·민감 낱말 확인 */
     function outgoing(){

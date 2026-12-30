@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.13.0 · 쌤비 이야기 (말풍선 한마디)
    쌤비가 한가할 때(수업 중·급한 일·퇴근 도장 안내가 없을 때) 하루 흐름에 맞춰 이야기를 하나씩 전합니다.
-   - 출근: 힘이 되는 말 · 작은 실천 · 오늘은 무슨 날      - 조회 전·종례 전: 아이들에게 해 줄 이야기 [📣 조회·종례 때 전하기]
+   - 출근: 힘이 되는 말 · 작은 실천 · 오늘은 무슨 날      - 조회 전·종례 전: 아이들에게 해 줄 이야기 [조회·종례 때 전하기]
    - 낮: 이달의 학교 일 · 알아 두면 좋은 것 · 쌤 노트 꿀팁 · 교육 소식 · 우리 반·나 기록
    - 퇴근 뒤·주말: 쉬어 가는 말          - 학교 소식(업무판에서 담당 선생님이 보낸 글)은 기간 동안 먼저
    말풍선을 누르면 다음 이야기. 같은 이야기는 3주 안에 되풀이하지 않습니다. 설정 → 쌤비 이야기에서 종류별로 끄고 켭니다.
@@ -273,7 +273,7 @@
     var item = null;
     if(C.nid){ var n0 = N.filter(function(n){ return n.id === C.nid; })[0]; if(n0){ item = it("school", n0.text, "sch:" + n0.id, {tag: "📢 학교 소식" + (n0.by ? " · " + n0.by : "")}); shownN[n0.id] = t; ls("sn_talk_nseen", shownN); } }
     if(!item){
-      var P = pool(sl); N.forEach(function(n){ P.push(it("school", n.text, "sch:" + n.id, {tag: "📢 학교 소식" + (n.by ? " · " + n.by : "")})); });
+      var P = pool(sl); N.forEach(function(n){ P.push(it("school", n.text, "sch:" + n.id, {tag: "학교 소식" + (n.by ? " · " + n.by : "")})); });
       if(C.id){ item = P.filter(function(x){ return x.id === C.id; })[0] || null; }
       if(!item){ item = pickFrom(P, key, C.off); if(item){ C.id = item.id; markSeen(item.id); } }
     }
@@ -384,7 +384,7 @@
     if(v.length < 2){ er.textContent = "소식을 적어 주세요."; return; }
     er.textContent = "보내는 중…";
     post({action: "talkadd", text: v.slice(0, 80), from: r[0], to: r[1], by: (dlg.querySelector("#tkBy").value || "").trim().slice(0, 10)}).then(function(){
-      ta.value = ""; er.textContent = ""; TT.ui.toast("📢 모든 선생님 쌤비에게 소식을 보냈어요."); try{ sessionStorage.removeItem("sn_talk_cur"); }catch(x){} list();
+      ta.value = ""; er.textContent = ""; TT.ui.toast("모든 선생님 쌤비에게 소식을 보냈어요."); try{ sessionStorage.removeItem("sn_talk_cur"); }catch(x){} list();
     }, function(e){ er.textContent = errMsg(e); });
   }
   function del(id){

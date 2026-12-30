@@ -206,7 +206,7 @@ var TTSet = (function(){
       if(!S.ver){                                                                // 아직 인터넷 세팅을 받지 않은 기기: 한 번만 알림
         if((S.offered || 0) >= m.ver) return null;
         S.offered = m.ver; saveState(S);
-        TT.ui.toast("🦉 학교 세팅이 올라와 있어요. 명렬·시간표·학사일정을 한 번에 받을 수 있어요.", function(){ location.href = TT.BASE + "apps/setup/?cloud"; }, "받기", 12000);
+        TT.ui.toast("학교 세팅이 올라와 있어요. 명렬·시간표·학사일정을 한 번에 받을 수 있어요.", function(){ location.href = TT.BASE + "apps/setup/?cloud"; }, "받기", 12000);
         return null;
       }
       if(m.ver <= S.ver) return null;
@@ -220,7 +220,7 @@ var TTSet = (function(){
         apply(D, {update: true});
         S = state(); S.ver = m.ver; S.at = m.at; S.sum = m.sum || ""; saveState(S);
         refresh();
-        TT.ui.toast("🦉 학교 세팅이 바뀌었어요" + (m.sum ? " · " + m.sum : "") + note, function(){
+        TT.ui.toast("학교 세팅이 바뀌었어요" + (m.sum ? " · " + m.sum : "") + note, function(){
           var v = state().ver;
           if(revert()){ var s2 = state(); s2.ver = v; saveState(s2); refresh(); TT.ui.toast("이전 판으로 되돌렸어요. 다음 새 판이 올라오면 다시 맞춰요."); }
         }, "되돌리기", 14000);
@@ -304,7 +304,7 @@ var TTSet = (function(){
     window.addEventListener("message", function on(e){
       var d = e.data; if(!d || e.source !== fr.contentWindow || !d.ttbook) return;
       if(d.ttbook === "prog"){ shown = true; say("📘 " + d.text); }
-      else { window.removeEventListener("message", on); clearTimeout(end); setTimeout(function(){ fr.remove(); }, 500); if(shown || force) say("📘 " + (d.text || "교과서 준비 끝"), true); }
+      else { window.removeEventListener("message", on); clearTimeout(end); setTimeout(function(){ fr.remove(); }, 500); if(shown || force) say("" + (d.text || "교과서 준비 끝"), true); }
     });
     document.body.appendChild(fr);
   }

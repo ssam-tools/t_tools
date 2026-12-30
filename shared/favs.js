@@ -1,5 +1,5 @@
 /* 쌤 노트 v2.12 · 즐겨찾기 서랍 (TT_FAVS) — 첫 화면 맨 위 ⋯ 왼쪽의 ☆
-   · 누르면 ⋯ 메뉴처럼 작은 창: 📚 수업 · 💼 업무 · 🙂 개인 탭 + 동그란 아이콘 격자(스크롤 없이). 열려 있는 동안 쌤비가 책갈피를 듭니다.
+   · 누르면 ⋯ 메뉴처럼 작은 창: 수업 · 업무 · 개인 탭 + 동그란 아이콘 격자(스크롤 없이). 열려 있는 동안 쌤비가 책갈피를 듭니다.
    · 오늘 연 사이트에는 작은 ✓ (sn_sites_open, 이 기기에만 · 날짜가 바뀌면 지워짐)
    · 숨은 기능: 검색창에 사이트 이름 → 맨 위에 '자주 가는 사이트'로 나와 Enter 한 번에 열기
    · 단축키 Alt+S · 교실 기기는 수업용만(탭 없이) · 사이트 목록은 apps/sites/ (tt_sites_v1) */
@@ -7,7 +7,7 @@
   "use strict";
   if(!window.TT || window.TT_FAVS) return;
   var R = document.documentElement, BASE = TT.BASE || "./", HOME = !/\/apps\//.test(location.pathname), OK = "sn_sites_open";
-  var CATS = [["class", "📚 수업"], ["work", "💼 업무"], ["me", "🙂 개인"]], COL = {"class": "#2f6fb5", work: "#1f8a7a", me: "#b5652f"};
+  var CATS = [["class", "수업"], ["work", "업무"], ["me", "개인"]], COL = {"class": "#2f6fb5", work: "#1f8a7a", me: "#b5652f"};
   var tab = "", pop = null;
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }

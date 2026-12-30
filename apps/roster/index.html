@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -222,7 +222,7 @@
     }
     rows = Math.ceil(n / best);
     var rowH = Math.max(minRow, Math.min(maxRow, Math.floor((H - (rows-1) * rg) / rows)));
-    list.classList.toggle("tight", rowH < 84);                // 칸이 낮으면 메모 줄은 숨기고 📇 단추에 표시
+    list.classList.toggle("tight", rowH < 84);                // 칸이 낮으면 메모 줄은 숨기고 단추에 표시
     list.style.gridTemplateRows = "repeat(" + rows + ", " + rowH + "px)";
     list.style.gridTemplateColumns = "repeat(" + best + ", minmax(0, 1fr))";
   }
@@ -231,9 +231,9 @@
   var RO = !!TT.classroom;
   if(RO){
     document.documentElement.classList.add("ro", "mask");   // 학생이 보는 칠판 — 이름은 처음엔 가림(교실 도구와 같게)
-    var mb = document.createElement("button"); mb.type = "button"; mb.className = "btn"; mb.id = "btnMask"; mb.textContent = "🙈 이름 보기"; mb.title = "칠판에 학생 이름 보이기/가리기";
-    mb.onclick = function(){ var on = document.documentElement.classList.toggle("mask"); mb.textContent = on ? "🙈 이름 보기" : "🙂 이름 가리기"; };
-    document.querySelector(".bar").insertBefore(mb, document.getElementById("more")); var pv = document.querySelector(".priv"); if(pv) pv.textContent = "🔒 교실 기기: 보기만 (고치기는 내 기기에서)";
+    var mb = document.createElement("button"); mb.type = "button"; mb.className = "btn"; mb.id = "btnMask"; mb.textContent = "이름 보기"; mb.title = "칠판에 학생 이름 보이기/가리기";
+    mb.onclick = function(){ var on = document.documentElement.classList.toggle("mask"); mb.textContent = on ? "이름 보기" : "이름 가리기"; };
+    document.querySelector(".bar").insertBefore(mb, document.getElementById("more")); var pv = document.querySelector(".priv"); if(pv) pv.textContent = "교실 기기: 보기만 (고치기는 내 기기에서)";
     var rs = document.createElement("style"); rs.textContent = "html.ro #btnHome,html.ro #btnNeis,html.ro #btnNeis2,html.ro #mAdd,html.ro #mPaste,html.ro #mRename,html.ro #mCsv,html.ro #mBackup,html.ro #mRestore,html.ro #mDelete,html.ro .menu hr{display:none!important}html.ro .row input{cursor:default}html.ro.mask .row .nm{filter:blur(7px);user-select:none}.roNote{font-size:13px;color:var(--t-sub,#777);margin-left:8px}"; document.head.appendChild(rs);
   }
   function renderList(){

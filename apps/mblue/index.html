@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -16,7 +16,7 @@
 <!--
   이원목적분류표(문항 정보표): 문항마다 성취기준·단원·행동 영역·난이도·유형·배점·정답을 적으면
   배점 합계, 난이도 비율, 영역 분포, 선택형 정답 번호 분포를 바로 점검하고 인쇄합니다.
-  · 시험일은 연간 업무의 학사일정(📌 시험)에서 고를 수 있습니다.
+  · 시험일은 연간 업무의 학사일정(시험)에서 고를 수 있습니다.
   · 저장 "tt_mblue_v1" {list:[{id,name,grade,subj,date,total,acts:[..],rows:[{std,unit,act,lv,kind,pts,ans}]}]}
 -->
 <style>
@@ -131,11 +131,11 @@
     var fair = sel.length ? Math.ceil(sel.length / 5) : 0, ansWarn = sel.length >= 5 && ANS.some(function(a){ return !ac[a] || ac[a] > fair + 1; });
     var miss = R.filter(function(r){ return !r.pts || !r.ans || !r.lv; }).length;
     var units = {}; R.forEach(function(r){ if(r.unit) units[r.unit] = (units[r.unit] || 0) + (+r.pts || 0); });
-    $("side").innerHTML = '<div class="box"><h3>배점 합계</h3><div style="font-size:22px;font-weight:900" class="' + (Math.abs(tot - target) < .05 ? "ok" : "bad") + '">' + (Math.round(tot * 10) / 10) + " / " + target + "점</div>" + (Math.abs(tot - target) < .05 ? '<span class="ok">✔ 맞음</span>' : '<span class="bad">' + (tot < target ? (Math.round((target - tot) * 10) / 10) + "점 모자람" : (Math.round((tot - target) * 10) / 10) + "점 넘침") + "</span>") + '<span class="muted">문항 ' + n + "개 · 선택형 " + sel.length + " · 서답형 " + (n - sel.length) + (miss ? ' · <b class="bad">빈칸 있는 문항 ' + miss + "</b>" : "") + "</span></div>"
+    $("side").innerHTML = '<div class="box"><h3>배점 합계</h3><div style="font-size:22px;font-weight:900" class="' + (Math.abs(tot - target) < .05 ? "ok" : "bad") + '">' + (Math.round(tot * 10) / 10) + " / " + target + "점</div>" + (Math.abs(tot - target) < .05 ? '<span class="ok"><i class=tti data-ic=check></i>맞음</span>' : '<span class="bad">' + (tot < target ? (Math.round((target - tot) * 10) / 10) + "점 모자람" : (Math.round((tot - target) * 10) / 10) + "점 넘침") + "</span>") + '<span class="muted">문항 ' + n + "개 · 선택형 " + sel.length + " · 서답형 " + (n - sel.length) + (miss ? ' · <b class="bad">빈칸 있는 문항 ' + miss + "</b>" : "") + "</span></div>"
       + '<div class="box"><h3>난이도 (배점)</h3>' + bars(dist("lv", LV)) + "</div>"
       + '<div class="box"><h3>행동 영역 (배점)</h3>' + bars(dist("act", e.acts || [])) + "</div>"
       + '<div class="box"><h3>유형 (배점)</h3>' + bars(dist("kind", KIND)) + "</div>"
-      + '<div class="box"><h3>선택형 정답 번호</h3><div>' + ANS.map(function(a){ return a + " " + (ac[a] || 0) + "개"; }).join(" · ") + "</div>" + (ansWarn ? '<span class="bad"><i class=tti data-ic=warn></i>한 번호에 몰리거나 빠진 번호가 있어요</span>' : sel.length >= 5 ? '<span class="ok">✔ 고르게 나뉨</span>' : "") + "</div>"
+      + '<div class="box"><h3>선택형 정답 번호</h3><div>' + ANS.map(function(a){ return a + " " + (ac[a] || 0) + "개"; }).join(" · ") + "</div>" + (ansWarn ? '<span class="bad"><i class=tti data-ic=warn></i>한 번호에 몰리거나 빠진 번호가 있어요</span>' : sel.length >= 5 ? '<span class="ok"><i class=tti data-ic=check></i>고르게 나뉨</span>' : "") + "</div>"
       + (Object.keys(units).length ? '<div class="box"><h3>단원별 배점</h3>' + bars(Object.keys(units).map(function(k){ return {k: k, v: units[k]}; })) + "</div>" : "");
   }
 

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -150,7 +150,7 @@
   function rnd(){
     var c = conf(); c.order = shuffle(cls.students.map(function(s){ return s.no; })); c.start = key(monday(new Date())); off = 0; save();
     var ws = Array.prototype.slice.call($("roles").querySelectorAll(".who")), n = 0;
-    var t = setInterval(function(){ ws.forEach(function(w){ w.classList.add("spin"); var s = cls.students[Math.floor(Math.random() * cls.students.length)]; w.textContent = s.name || s.no + "번"; }); if(++n > 14){ clearInterval(t); draw(); if(TT.ui && TT.ui.toast) TT.ui.toast("🎲 역할을 새로 정했어요"); } }, 90);
+    var t = setInterval(function(){ ws.forEach(function(w){ w.classList.add("spin"); var s = cls.students[Math.floor(Math.random() * cls.students.length)]; w.textContent = s.name || s.no + "번"; }); if(++n > 14){ clearInterval(t); draw(); if(TT.ui && TT.ui.toast) TT.ui.toast("역할을 새로 정했어요"); } }, 90);
   }
   /* 주번: 번호순으로 정한 인원만큼, 매주 다음 학생들 (빼는 학생 제외) */
   function weekIdx(c){ var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate()); return Math.max(0, Math.floor((monday(t) - monday(parse(c.start))) / (7 * 864e5))) + (c.per === "week" ? off : 0); }
@@ -173,7 +173,7 @@
     el.hidden = false;
     var P = TT_CLEAN.pending(cls.id);
     el.innerHTML = '<span class="ch"><i class=tti data-ic=broom></i>청소 당번 ' + P.length + "명</span>" + (P.length ? P.map(function(p){
-      return '<span class="cs" title="' + esc(p.items.map(function(x){ return TT_CLEAN.md(x.d) + " " + x.why; }).join("\n")) + '"><b><i>' + p.no + "</i>" + esc(p.name) + "</b><small>" + esc(p.items.map(function(x){ return x.why + " " + TT_CLEAN.md(x.d); }).slice(0, 2).join(", ")) + (p.items.length > 2 ? " 외 " + (p.items.length - 2) : "") + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + '</small><button type="button" data-cl="' + p.no + '" title="청소 1회 완료 (가장 오래된 것부터)">✔ 완료</button></span>';
+      return '<span class="cs" title="' + esc(p.items.map(function(x){ return TT_CLEAN.md(x.d) + " " + x.why; }).join("\n")) + '"><b><i>' + p.no + "</i>" + esc(p.name) + "</b><small>" + esc(p.items.map(function(x){ return x.why + " " + TT_CLEAN.md(x.d); }).slice(0, 2).join(", ")) + (p.items.length > 2 ? " 외 " + (p.items.length - 2) : "") + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + '</small><button type="button" data-cl="' + p.no + '" title="청소 1회 완료 (가장 오래된 것부터)"><i class=tti data-ic=check></i>완료</button></span>';
     }).join("") : '<span class="none">청소할 학생이 없어요 · 무단지각·고른 지도·마감 지난 미제출이 생기면 여기에 쌓여요</span>');
   }
   function draw(){

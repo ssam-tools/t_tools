@@ -1,7 +1,7 @@
 /* 🗳️ 생기부 도우미 · 구글 설문 자동 반영 (PLAN_기록가져오기 8·9단계, v2.189.0)
    ① 쌤 노트에서 설문 만들기(학교 업무판이 구글 설문을 만들고 학생용 QR을 보여 줌)
    ② 선생님이 만든 응답 시트를 한 번 연결
-   → 생기부 도우미를 열 때마다 업무판이 '지난번 뒤에 들어온 응답만' 가져와 🙋 자기평가 근거로 바로 넣습니다.
+   → 생기부 도우미를 열 때마다 업무판이 '지난번 뒤에 들어온 응답만' 가져와 자기평가 근거로 바로 넣습니다.
    - 업무판으로 보내는 것: 공용 비밀번호·설문 id·관리 열쇠·마지막으로 가져온 시각뿐. 학생 자료는 보내지 않습니다.
    - 업무판이 돌려주는 것: 타임스탬프·학번(번호)·문항 글. 이름·이메일 열은 업무판이 빼고 보냅니다.
    - 관리 열쇠는 이 기기(tt_recform_v1, 보관함으로 내 기기끼리만 이어짐)에만. 다른 선생님은 내 설문 응답을 읽지 못합니다.
@@ -153,7 +153,7 @@
         + '<div class="rcfQr"><div class="rcfQi' + (S.big ? " big" : "") + '" data-rcf="big" title="눌러서 크게·작게">' + svg + '</div><div class="rcfQt">'
         + '<p class="rcfUrl">' + esc(String(sv.url || "").replace(/^https:\/\//, "")) + "</p>"
         + '<div class="row"><button type="button" class="btn primary" data-rcf="copy">주소 복사</button><button type="button" class="btn" data-rcf="big">' + (S.big ? "작게" : "크게 보기") + "</button></div>"
-        + '<ol class="rcfSteps"><li>학생이 QR을 찍어 ' + (sv.hak ? "학번" : "번호") + "과 4문항을 내요.</li><li>생기부 도우미를 열 때마다 새 응답이 <b><i class=tti data-ic=hand></i>자기평가</b>로 저절로 들어와요.</li><li>수업에서 본 것과 맞으면 근거 목록에서 <b>✔ 확인함</b> → 초안·준비 신호등에 쓰여요.</li></ol>"
+        + '<ol class="rcfSteps"><li>학생이 QR을 찍어 ' + (sv.hak ? "학번" : "번호") + "과 4문항을 내요.</li><li>생기부 도우미를 열 때마다 새 응답이 <b><i class=tti data-ic=hand></i>자기평가</b>로 저절로 들어와요.</li><li>수업에서 본 것과 맞으면 근거 목록에서 <b><i class=tti data-ic=check></i>확인함</b> → 초안·준비 신호등에 쓰여요.</li></ol>"
         + '<p class="muted">' + (sv.until ? hm(sv.until) + "에 저절로 마감" : "마감할 때까지 받아요") + " · 응답 " + (sv.n || 0) + "건</p></div></div>";
     }
     function link(){
@@ -207,7 +207,7 @@
       post(o).then(function(r){
         put({id: r.id, key: r.key, kind: "link", title: r.title, area: S.draft.area, cls: ctx.cls ? ctx.cls.id : "", since: 0, n: r.n || 0, chk: 0, open: true, made: Date.now()});
         S.busy = 0; S.need = ""; S.url = ""; S.mode = "list"; draw(); if(ctx.onChange) ctx.onChange();
-        TT.ui.toast("🔗 연결했어요. 응답 " + (r.n || 0) + "건을 지금 가져올게요.");
+        TT.ui.toast("연결했어요. 응답 " + (r.n || 0) + "건을 지금 가져올게요.");
         if(ctx.onSync) ctx.onSync();
       }).catch(function(e){
         S.busy = 0; var m = String(e && e.message || e);

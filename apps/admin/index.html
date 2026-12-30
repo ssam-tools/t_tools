@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}  .nb{font-style:normal;font-size:11px;font-weight:800;background:#e5484d;color:#fff;border-radius:999px;padding:0 6px;line-height:17px;margin-left:auto}
   .nav button[aria-current=true] .nb{background:#fff;color:#e5484d}
   .fbBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:none}
@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>관리 · 쌤 노트</title>
 <!--
-  🛡️ 관리 (PLAN_금고 2·3·5·8단계): 관리자(담당자)·최고 관리자가 학교 공용 자료를 쌤 노트 안에서 넣고·고치고·지우는 곳.
+  관리 (PLAN_금고 2·3·5·8단계): 관리자(담당자)·최고 관리자가 학교 공용 자료를 쌤 노트 안에서 넣고·고치고·지우는 곳.
   · 관리자 모드(shared/admin.js): 업무판에서 비밀번호 확인 → 30분짜리 표. 교실 기기에서는 켤 수 없음.
   · 교직원·학교 정보 = 학교 세팅 A 묶음(공용 비밀번호로 잠금)을 받아 고친 뒤 다시 잠가 올림 → 선생님 기기에 저절로 반영.
   · 금고 = D 묶음(금고 문구로 잠금, shared/safe.js). 학생 명렬(B)은 손대지 않음(keepB).
@@ -209,7 +209,7 @@
       return r;
     });
   }
-  function noSet(){ return head("학교 세팅이 아직 없어요") + '<div class="card"><p>교직원·학교 정보는 학교 세팅에 들어 있어요. 처음 한 번은 <a href="../setup/"><i class=tti data-ic=suitcase></i>학기초 세팅 → 📤 만들기·올리기</a>에서 학교 원본 파일로 만든 뒤 올려 주세요. 그다음부터는 여기서 고칠 수 있어요.</p></div>'; }
+  function noSet(){ return head("학교 세팅이 아직 없어요") + '<div class="card"><p>교직원·학교 정보는 학교 세팅에 들어 있어요. 처음 한 번은 <a href="../setup/"><i class=tti data-ic=suitcase></i>학기초 세팅 → 만들기·올리기</a>에서 학교 원본 파일로 만든 뒤 올려 주세요. 그다음부터는 여기서 고칠 수 있어요.</p></div>'; }
 
   /* ───────── 🏫 학교 정보 ───────── */
   function secSchool(){
@@ -233,7 +233,7 @@
   }
   function upload(btn, job){
     btn.disabled = true; $("fm").className = "msg"; $("fm").textContent = "잠가서 올리는 중…";
-    return job().then(function(){ dirty = false; $("fm").className = "msg ok"; $("fm").textContent = "✔ 올렸어요. 선생님 기기가 켤 때 저절로 반영돼요."; toast("☁ 올렸어요"); }, function(e){
+    return job().then(function(){ dirty = false; $("fm").className = "msg ok"; $("fm").textContent = "✔ 올렸어요. 선생님 기기가 켤 때 저절로 반영돼요."; toast("올렸어요"); }, function(e){
       $("fm").className = "msg er"; $("fm").textContent = AD.errText(e);
       if(String(e.message) === "CONFLICT"){ SA = null; }
     }).then(function(){ btn.disabled = false; });
@@ -346,7 +346,7 @@
       }
       function paintFrame(){
         var C = cols(), focusQ = q;
-        $("body").innerHTML = head("<i class=tti data-ic=group></i>교직원", "이름·부서·직위(담임 반은 '3-2 담임'처럼)·교과·내선·휴대폰. 선생님 기기의 📇 연락처·숨은 정보·자동 세팅에 쓰여요.",
+        $("body").innerHTML = head("<i class=tti data-ic=group></i>교직원", "이름·부서·직위(담임 반은 '3-2 담임'처럼)·교과·내선·휴대폰. 선생님 기기의 연락처·숨은 정보·자동 세팅에 쓰여요.",
             '<button type="button" class="btn" id="paste"><i class=tti data-ic=list></i>명렬 붙여넣기</button><input type="search" id="sq" placeholder="찾기" value="' + esc(focusQ) + '" style="font:inherit;height:34px;border:1px solid var(--line);border-radius:999px;padding:0 12px;width:130px"><span id="cnt" class="tag"></span>')
           + phoneBar()
           + '<div class="scr"><table class="ed staff"><thead><tr>' + C.map(function(c){ return '<th style="width:' + c[2] + '%">' + c[1] + "</th>"; }).join("") + '<th style="width:4%"></th></tr></thead><tbody id="tb"></tbody></table></div>'
@@ -490,7 +490,7 @@
             + (L.length ? L.map(function(o){ return '<div class="pw" style="margin:4px 0"><input type="text" data-i="' + o.i + '" list="askNames" maxlength="20" value="' + esc(o.x.name) + '" aria-label="' + p[0] + ' 담당 이름" style="font:inherit;font-size:14px;height:34px;border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:0"><button type="button" class="ib" data-del="' + o.i + '" title="빼기">✕</button></div>'; }).join("") : '<p>아직 없어요 — 이 구분의 부탁은 담당 화면에서 누구나 맡을 수 있어요.</p>')
             + '<button type="button" class="btn" data-add="' + p[0] + '" style="margin-top:6px">＋ 담당 넣기</button></div>';
         }).join("") + '</div><datalist id="askNames">' + names.map(function(n){ return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>"
-        + '<div class="foot"><span class="msg" id="fm">' + (dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : "<i class=tti data-ic=lock></i>전화번호·개인 연락처는 넣지 않아요. 담당 화면 링크는 부탁함 → 🧰 담당 화면에서 복사해요.") + '</span><button type="button" class="btn primary" id="up"><i class=tti data-ic=save></i>저장</button></div>';
+        + '<div class="foot"><span class="msg" id="fm">' + (dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : "<i class=tti data-ic=lock></i>전화번호·개인 연락처는 넣지 않아요. 담당 화면 링크는 부탁함 → 담당 화면에서 복사해요.") + '</span><button type="button" class="btn primary" id="up"><i class=tti data-ic=save></i>저장</button></div>';
       var B = $("body");
       B.oninput = function(e){ var i = e.target.dataset.i; if(i == null) return; rows[+i].name = e.target.value; dirty = JSON.stringify(rows) !== base; $("fm").textContent = dirty ? "고친 내용이 있어요 · [저장]을 눌러야 반영돼요." : ""; };
       B.onclick = function(e){
@@ -502,7 +502,7 @@
           var btn = e.target; btn.disabled = true; btn.textContent = "저장 중…";
           AD.call("askstaffset", {staff: L}).then(function(r){ rows = r.staff || L; base = JSON.stringify(rows); dirty = false; paint(); $("fm").className = "msg ok"; $("fm").textContent = "✔ 저장했어요 · " + rows.length + "명 — 선생님 기기에는 부탁함을 열 때 반영돼요.";
             try{ var o = TT.store.get("tt_ask_v1", null) || {}; o.staff = {at: Date.now(), list: rows}; TT.store.set("tt_ask_v1", o); }catch(x){} },
-            function(er){ btn.disabled = false; btn.textContent = "💾 저장"; $("fm").className = "msg er"; $("fm").textContent = AD.errText(er); });
+            function(er){ btn.disabled = false; btn.textContent = "저장"; $("fm").className = "msg er"; $("fm").textContent = AD.errText(er); });
         }
       };
     }
@@ -511,7 +511,7 @@
   /* ───────── 🧑‍🎓 학생 명렬 · 📅 학사일정 · 📱 교실 기기 (지금 있는 화면으로) ───────── */
   function linkCard(t, sub, items){ $("body").innerHTML = head(t, sub) + '<div class="scr"><div class="grid2">' + items.map(function(x){ return '<div class="card"><h3>' + x[0] + "</h3><p>" + x[1] + '</p><p><a class="btn" href="' + x[2] + '">' + x[3] + "</a></p></div>"; }).join("") + "</div></div>"; }
   function secRoster(){ linkCard("<i class=tti data-ic=student></i>학생 명렬", "학생 명렬은 '학생 명렬 비밀 문구'로 한 번 더 잠겨 있어요. 관리자 모드 비밀번호로는 열리지 않아요.", [
-    ["<i class=tti data-ic=pencil></i>전입·전출·반 이동", "학기초 세팅의 📤 만들기·올리기 → ✏️ 바뀐 것만 고치기에서 학생 한 명씩 고치고 올려요.", "../setup/#edit", "학기초 세팅 열기"],
+    ["<i class=tti data-ic=pencil></i>전입·전출·반 이동", "학기초 세팅의 만들기·올리기 → ✏️ 바뀐 것만 고치기에서 학생 한 명씩 고치고 올려요.", "../setup/#edit", "학기초 세팅 열기"],
     ["<i class=tti data-ic=inbox></i>명렬 파일로 새로", "나이스 학생 명단 엑셀을 다시 넣어 한꺼번에 바꿔요(새 학년).", "../setup/", "학기초 세팅 열기"]]); }
   function secCal(){ linkCard("<i class=tti data-ic=calendar></i>학사일정", "학사일정은 나이스 학사일정에서 하루 한 번 저절로 받아요.", [
     ["<i class=tti data-ic=refresh></i>나이스에서 받기", "급식과 같은 학교 코드로 나이스 학사일정을 받아요. 바뀌면 다음 날 선생님 기기에 반영돼요.", "../setup/", "학기초 세팅 열기"],
@@ -525,7 +525,7 @@
     function md(d){ return d ? (+d.slice(5, 7)) + "/" + (+d.slice(8)) : ""; }
     function paint(){
       var t = ymd(new Date()), L = (CPL || []).slice().sort(function(a, b){ return (a.until || "").localeCompare(b.until || ""); });
-      $("body").innerHTML = head("<i class=tti data-ic=phone></i>교실 기기 · 📢 전체 알림 · 📌 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'에 모든 반(또는 학년·반)으로 한 번에 — 긴급 전달·공지(QR)·게시물. 기기 목록·원격 해제·보내기 기록도 여기서.")
+      $("body").innerHTML = head("<i class=tti data-ic=phone></i>교실 기기 · 전체 알림 · 학교 공통 게시물", "교실 전자칠판 '우리 반 화면'에 모든 반(또는 학년·반)으로 한 번에 — 긴급 전달·공지(QR)·게시물. 기기 목록·원격 해제·보내기 기록도 여기서.")
         + '<div class="scr"><div class="grid2">'
         + '<div class="card"><h3><i class=tti data-ic=pin></i>공통 게시물 올리기</h3><div class="form" style="grid-template-columns:1fr 1fr">'
         + '<label>제목<input type="text" id="cT" maxlength="30" placeholder="예: 일과 운영 시간표"></label>'
@@ -544,10 +544,10 @@
     }
     function msg(t, bad){ var m = $("cm"); if(m){ m.textContent = t; m.className = "msg" + (bad ? " er" : ""); } }
     function save(L, sum){
-      return TT_VAULT().then(function(Vt){ return Vt.schListPut(AD.state().tok, L, sum); }).then(function(x){ if(x.error){ msg(x.error, true); toast(x.error); return; } CPL = L; toast("☁ 칠판 공통 게시물을 바꿨어요 — 칠판이 5분 안에 받아요"); paint(); });
+      return TT_VAULT().then(function(Vt){ return Vt.schListPut(AD.state().tok, L, sum); }).then(function(x){ if(x.error){ msg(x.error, true); toast(x.error); return; } CPL = L; toast("칠판 공통 게시물을 바꿨어요 — 칠판이 5분 안에 받아요"); paint(); });
     }
     function up(file){
-      if(cpBusy) return; cpBusy = true; msg("📄 쪽을 만드는 중…");
+      if(cpBusy) return; cpBusy = true; msg("쪽을 만드는 중…");
       TT_CPOST.make(file, {max: 6}).then(function(made){
         var names = (TT.roster.classes() || []).reduce(function(a, c){ return a.concat(c.students || []); }, []).filter(function(s){ return s.name && s.name.length >= 2 && made.text.indexOf(s.name) >= 0; }).map(function(s){ return s.name; });
         if(names.length && !confirm("게시물에 학생 이름이 보여요: " + names.slice(0, 5).join(", ") + (names.length > 5 ? " 외" : "") + "\n칠판은 학생 모두가 보는 화면이에요. 그래도 올릴까요?")){ cpBusy = false; msg("올리지 않았어요."); return; }
@@ -618,10 +618,10 @@
     function putCast(o, sum){
       rmsg("잠가서 올리는 중…");
       TT_VAULT().then(function(Vt){ return o ? Vt.castSeal(o) : ""; }).then(function(data){ return AD.call("rcput", {data: data, sum: sum.slice(0, 110), cid: o ? o.id : ""}); }).then(function(){
-        CC = o; rv = {}; toast(o ? "📢 칠판에 띄웠어요 — 15초 안에 떠요" : "알림을 내렸어요"); loadCast(true);
+        CC = o; rv = {}; toast(o ? "칠판에 띄웠어요 — 15초 안에 떠요" : "알림을 내렸어요"); loadCast(true);
       }, function(e){ var m = AD.errText(e); rmsg(/지원하지 않는 요청/.test(m) ? "업무판에 전체 알림 기능이 아직 없어요 (업무판 Apps Script에 RoomCast.gs — BOARD_SETUP 안내)" : m, true); });
     }
-    function devOff(h, del){ AD.call("rdevoff", {h: h, del: !!del}).then(function(r){ RD = {list: r.list || [], log: r.log || []}; toast(del ? "목록에서 지웠어요" : "🖥️ 해제했어요 — 그 칠판은 15초 안에 닫혀요"); paint(); }, function(e){ toast(AD.errText(e)); }); }
+    function devOff(h, del){ AD.call("rdevoff", {h: h, del: !!del}).then(function(r){ RD = {list: r.list || [], log: r.log || []}; toast(del ? "목록에서 지웠어요" : "해제했어요 — 그 칠판은 15초 안에 닫혀요"); paint(); }, function(e){ toast(AD.errText(e)); }); }
     function loadCast(keepC){
       AD.call("rdevs").then(function(r){
         RD = {list: r.list || [], log: r.log || []};
@@ -680,7 +680,7 @@
       if(a === AD.board().pw) return void ($("ne").textContent = "공용 비밀번호와 다르게 정해 주세요.");
       $("ne").textContent = "만드는 중…";
       SF.forget();
-      SF.save(SF.blank(), {pass: a, base: SF.ver(), kv: 1, sum: "금고 만들기"}).then(function(){ toast("🔐 금고를 만들었어요"); safeEdit(); }, function(x){ $("ne").textContent = SF.errText(x); });
+      SF.save(SF.blank(), {pass: a, base: SF.ver(), kv: 1, sum: "금고 만들기"}).then(function(){ toast("금고를 만들었어요"); safeEdit(); }, function(x){ $("ne").textContent = SF.errText(x); });
     };
   }
   function safeEdit(){
@@ -704,7 +704,7 @@
       var sum = "공용 계정 " + SD.acc.length + " · 연락처 " + SD.ppl.length + " · 보안 안내 " + SD.info.length;
       if(!dirty){ $("fm").textContent = "바뀐 것이 없어요."; return; }
       var btn = this; btn.disabled = true; $("fm").className = "msg"; $("fm").textContent = "잠가서 올리는 중…";
-      SF.save(SD, {sum: sum}).then(function(){ dirty = false; paintS(); $("fm").className = "msg ok"; $("fm").textContent = "✔ 올렸어요 · " + sum + " · 선생님 기기에서 열 때 새 판으로 보여요"; toast("🔐 금고를 올렸어요"); }, function(e){
+      SF.save(SD, {sum: sum}).then(function(){ dirty = false; paintS(); $("fm").className = "msg ok"; $("fm").textContent = "✔ 올렸어요 · " + sum + " · 선생님 기기에서 열 때 새 판으로 보여요"; toast("금고를 올렸어요"); }, function(e){
         $("fm").className = "msg er"; $("fm").textContent = String(e.message) === "CONFLICT" ? "다른 관리자가 먼저 올렸어요. 🔒 잠그기 → 다시 열어 새 판에서 고쳐 주세요." : SF.errText(e);
       }).then(function(){ btn.disabled = false; });
     };
@@ -754,20 +754,20 @@
         if(p.length < 8) return void ($("ae").textContent = "8자 이상으로 정해 주세요.");
         if(p !== $("ap2").value) return void ($("ae").textContent = "두 비밀번호가 달라요.");
         $("ae").textContent = "만드는 중…";
-        AD.call("admadd", {n: n, npw: p}).then(function(){ toast("🛡️ " + n + " 관리자를 만들었어요 · 비밀번호는 따로 알려 주세요"); secKeys(); }, function(x){ $("ae").textContent = AD.errText(x); });
+        AD.call("admadd", {n: n, npw: p}).then(function(){ toast("" + n + " 관리자를 만들었어요 · 비밀번호는 따로 알려 주세요"); secKeys(); }, function(x){ $("ae").textContent = AD.errText(x); });
       };
       $("kf").onsubmit = function(e){
         e.preventDefault(); var a = $("k1").value;
         if(a.length < 8) return void ($("ke").textContent = "8자 이상으로 정해 주세요.");
         if(a !== $("k2").value) return void ($("ke").textContent = "두 문구가 달라요.");
-        if(!SF.data()){ $("ke").textContent = "먼저 🔐 금고 칸에서 지금 문구로 금고를 열어 주세요."; return; }
+        if(!SF.data()){ $("ke").textContent = "먼저 금고 칸에서 지금 문구로 금고를 열어 주세요."; return; }
         $("ke").textContent = "새 문구로 잠그는 중…";
         SF.save(SF.data(), {newPass: a, sum: "금고 문구 바꿈"}).then(function(){ $("ke").className = "ok"; $("ke").textContent = "✔ 바꿨어요. 새 문구를 교직원에게 따로 알려 주세요."; }, function(x){ $("ke").textContent = SF.errText(x); });
       };
       $("wipe").onclick = function(){
         var t = prompt("정말 긴급 잠금할까요? 되돌릴 수 없어요.\n계속하려면 '잠금'이라고 적어 주세요.");
         if(t !== "잠금") return;
-        SF.wipe().then(function(){ toast("🚨 긴급 잠금했어요 · 모든 관리자 모드가 끝났어요"); AD.end(false); }, function(x){ toast(SF.errText(x)); });
+        SF.wipe().then(function(){ toast("긴급 잠금했어요 · 모든 관리자 모드가 끝났어요"); AD.end(false); }, function(x){ toast(SF.errText(x)); });
       };
     }, function(e){ fail(e, secKeys); });
   }
@@ -787,7 +787,7 @@
 
   /* ───────── 💬 의견함 (v2.54) — 선생님 의견(업무판 '의견' 시트) + 학생 의견(공부 Gym 건의함) ─────────
      · 새 글 = 처리 칸이 빈 글 · 답변을 쓰면 처리가 비어 있을 때 '완료'로 · 학생 글 [공개]를 켜면 공부 Gym 건의함에 모두에게 보임
-     · 학생 답변은 그 학생 기기의 '📬 내 글에 온 답변'에, 선생님 답변은 보낸 선생님 쌤 노트의 쌤비 쪽지에 나타남 */
+     · 학생 답변은 그 학생 기기의 '내 글에 온 답변'에, 선생님 답변은 보낸 선생님 쌤 노트의 쌤비 쪽지에 나타남 */
   var FB = null, fbAsked = false, fbTab = sessionStorage.getItem("ttadm_fbt") || "teach", fbF = "n", fbQ = "", fbOpen = null;
   var GK = {idea: "💡 건의", bug: "🐞 불편·오류", review: "⭐ 사용 후기", q: "🚩 문제 신고"};   // esc() 로 글자로 찍는 곳이라 이모지 그대로 emoji-ok
   function fbNew(){ try{ return Number(localStorage.getItem("ttadm_fbnew") || 0); }catch(e){ return 0; } }
@@ -811,10 +811,10 @@
     $("body").innerHTML = head("<i class=tti data-ic=chat></i>의견함", fbTab === "teach" ? "선생님들이 쌤 노트 ❓ 도움말 → 💬 의견 보내기로 보낸 글 · 답변은 보낸 선생님의 쌤비 쪽지에 📬로 가요(이름 없이 보낸 글도 받아요)." : "학생들이 공부 Gym 💬 건의함에 보낸 글(별명만 있어요) · 답변은 그 학생 기기의 '📬 내 글에 온 답변'에, [공개]를 켜면 건의함에서 모두에게 보여요.",
         '<button type="button" class="btn" id="fbRe">↻ 새로 받기</button>')
       + '<div class="stabs">' + tabs + "</div>"
-      + '<div class="fbBar"><div class="stabs">' + fil + '</div><span class="sp"></span><input type="search" id="fbQ" placeholder="🔍 내용·이름 찾기" value="' + esc(fbQ) + '"></div>'
+      + '<div class="fbBar"><div class="stabs">' + fil + '</div><span class="sp"></span><input type="search" id="fbQ" placeholder="내용·이름 찾기" value="' + esc(fbQ) + '"></div>'
       + '<div class="scr"><div class="fbl">' + (fbTab === "gym" && FB.gymErr ? '<div class="card"><p><i class=tti data-ic=warn></i>공부 Gym 건의함 시트를 열지 못했어요: ' + esc(FB.gymErr) + "</p><p>업무판 Apps Script 편집기에서 <b>의견함_시험</b>을 한 번 실행해 다른 시트 열기를 허락해 주세요.</p></div>" : "")
       + (rows.map(fbRow).join("") || '<div class="card"><p>' + (fbF === "n" ? "🎉 새 글이 없어요." : "해당하는 글이 없어요.") + "</p></div>") + "</div></div>"
-      + '<div class="foot"><span class="msg" id="fbMsg">답변·처리·공개를 바꾸면 바로 저장되고 🕘 변경 기록에 요약이 남아요.</span></div>';
+      + '<div class="foot"><span class="msg" id="fbMsg">답변·처리·공개를 바꾸면 바로 저장되고 변경 기록에 요약이 남아요.</span></div>';
     $("fbRe").onclick = function(){ secFb(true); };
     var qi = $("fbQ"); qi.oninput = function(){ fbQ = qi.value; var p = qi.selectionStart; paintFb(); var n = $("fbQ"); n.focus(); try{ n.setSelectionRange(p, p); }catch(e){} };
     if(fbOpen != null){ var ta = document.querySelector('[data-row="' + fbOpen + '"] textarea'); if(ta) ta.focus(); }

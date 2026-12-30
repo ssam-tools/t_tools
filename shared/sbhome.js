@@ -1,5 +1,5 @@
 /* 쌤 노트 v2.0 · 쌤비 홈 (PLAN_ssambi 3~6단계)
-   ⋯ → 🎨 화면 꾸미기 → 첫 화면 [쌤비 홈]일 때만 그립니다(<html data-ui="ssambi">). [업무판]이면 아무것도 하지 않습니다.
+   ⋯ → 화면 꾸미기 → 첫 화면 [쌤비 홈]일 때만 그립니다(<html data-ui="ssambi">). [업무판]이면 아무것도 하지 않습니다.
    구글 첫 화면처럼: ① 쌤비 + 한마디(상황에 따라 소품이 바뀜) ② 검색창 하나(찾기·한 줄 입력·말로 기록) ③ 지금 카드
                      ④ 오늘 할 일(입력한 자료에서 저절로 생기고, 끝내면 사라짐 → 0개면 퇴근 도장) ⑤ 바로가기 6개
    - 자료와 규칙은 업무판 첫 화면과 똑같습니다: shared/today.js 의 TT_TODAY.home()을 읽기만 합니다.
@@ -61,7 +61,7 @@
     if(st.listen) return r("listen", "듣고 있어요.", "말하면 오른쪽에 적혀요.", {listen: true});
     if(!urgent.length && wk && d.getHours() >= 12 && J){                 // v2.8: 급한 일만 없으면 퇴근 도장 (남은 일은 내일 해도 됨)
       var sk = J.streak ? J.streak() : 0;
-      if(J.stamped()) return r("stamp", (cnt ? "급한 일 끝! " : "오늘 할 일 끝! ") + "수고 많으셨어요.", "이번 달 퇴근 도장 " + J.monthStamps() + "개" + (sk >= 2 ? " · 🔥 " + sk + "일 연속" : ""));
+      if(J.stamped()) return r("stamp", (cnt ? "급한 일 끝! " : "오늘 할 일 끝! ") + "수고 많으셨어요.", "이번 달 퇴근 도장 " + J.monthStamps() + "개" + (sk >= 2 ? " · " + sk + "일 연속" : ""));
       if(d.getHours() >= 14 || !cnt) return r("stamp", (cnt ? "급한 일은 없어요. " : "오늘 할 일 끝! ") + "퇴근 도장 찍을까요?", cnt ? "남은 " + cnt + "개는 내일 해도 돼요." : "");
     }
     if(urgent.length) return r("alarm", "‘" + urgent[0].t + "’" + josa(urgent[0].t, "을", "를") + " 오늘 꼭 챙겨요.", urgent.length > 1 ? "급한 일이 " + urgent.length + "개 있어요." : "");
@@ -69,7 +69,7 @@
     if(nxt && nxt.left <= 15) return r("book", nxt.left + "분 뒤 " + nxt.n + "교시 " + nxt.cls + (nxt.subj ? " " + nxt.subj : "") + " 수업이에요.", nxt.prog && nxt.prog.now ? "이번 차시: " + nxt.prog.now : (nxt.unit ? "단원: " + nxt.unit : ""));
     if(wk && m >= 720 && m < 780){ var ml = ""; try{ ml = window.TTMeal ? TTMeal.todayText() : ""; }catch(e){} return r("spoon", "점심시간이에요. 맛있게 드세요!", ml || (cnt ? "오후에 챙길 일 " + cnt + "개" : "")); }
     /* v2.8: 새로 바뀐 점(업데이트 후 첫날) · 금요일 한 주 결산 · 백업 30일 */
-    var NEWS = {"2.100.0": ["🧷 홈 바로가기를 직접 골라요 — 휴대폰은 6칸을 길게 누르기 · PC는 검색창 아래 한 줄 ✏️", "설정 → 꾸미기 → 바로가기에서도 바꿀 수 있어요"], "2.81.0": ["✏️ 교과서 판서는 수업이 끝나면 지워져요 — 남길 쪽만 📌 고정 · 쪽 번호를 누르면 숫자판", "🏫 교실 기기: 홈에 오늘 내 수업 · 모든 화면에 왼쪽 메뉴 · 수업 모드 🔒 한 번에 잠그기"], "2.45.0": ["🗂️ 홈에도 왼쪽 메뉴 · 오른쪽에 내 시간표와 작은 달력", "시간표의 ↻ 교체 확인으로 나이스와 비교해 이번 주 교체를 반영해요"], "2.44.0": ["🦉 쌤비 브리핑 — 말풍선이 지금 할 일을 단추와 함께 알려 줘요", "검색창에 '3번 지각'처럼 적으면 바로 출결에 저장돼요"], "2.41.0": ["🧭 모든 메뉴 화면 맨 위에도 학교·날짜·시각 · ☆ 자주 가는 사이트 · ⋯ 설정이 늘 보여요"], "2.39.0": ["🕰️ 제작 히스토리 — 맨 아래 '쌤 노트 v… · 제작 jidangmath × Claude'를 누르면 쌤 노트가 걸어온 길(큰 변화 화면·모든 버전)을 볼 수 있어요"], "2.38.0": ["교과서 수업 모드 아래 🛤️ 수업 길 6단계 줄(Shift+1~6) · 다시 꺼내기 자동 · 1분 설명 미션 · 발표 번호 뽑기", "수업 모드 위 🧰 도구(이 차시 앱 안에 띄우기·📱 학생에게 QR) · 📈 빈 그래프판 · 🧪 수학 실험실 6개 · ✍️ 기록에 오늘 쓴 도구 문구"], "2.37.0": ["수업 → 교과 칸(수학)에 🛤️ 수업 길 — 45분 6단계 수업 자료 견본 3단원 (소인수분해·피타고라스·이차방정식)"], "2.36.0": ["📐 고1 수학 노트: 공통수학1·2 전체(7단원 · 소단원 17개) 채움 — 왼쪽 목록에서 검토 표시 ✔"], "2.35.0": ["수업 → 교과 칸(수학)에 📐 고1 수학 노트(교사용) 견본 — 학생이 고1 내용을 물어볼 때 바로 답하기 (다항식 단원)"], "2.34.0": ["지당 노트 퀘스트에 🏫 고교 과목 고르기 연습 (꿈·끌린 직업 → 계열 → 과목 바구니)", "공부 Gym 반 현황판 📝 지당 노트 탭에 학생의 희망 계열·과목 수"], "2.33.0": ["새 학생 프로그램: 📝 지당 노트 — 지금 당장, 변화의 시작! (학생 프로그램에서 QR)", "⋯ → 도장판에 '나의 지당' · 공부 Gym 반 현황판에 지당 현황·선물 코드"], "2.13.0": ["새 기능: 쌤비 이야기 — 말풍선을 누르면 다음 이야기", "설정 → 쌤비 이야기에서 학교 소식을 모든 선생님께"], "2.10.3": ["학기초 세팅에서 급식(나이스)·학교 업무판 주소도 함께 배포", "문서 찾기가 찾은 글자를 정확히 칠해요"], "2.8.0": ["새 기능: 퇴근 도장은 급한 일만 없으면!", "쌤비 소품 · 연속 도장 · 우리 반 나무 · 앱 설치하기(쌤비 아이콘) — ⋯ 메뉴에서"], "2.10.2": ["새 도구: 학교 → 자료실 → 🔗 짧은 주소 (g/?수학1 · QR)", "문서 도우미 목록이 접혀서 한눈에 보여요"], "2.10.1": ["새 기능: 교실 전자칠판을 이름 + 숫자 6자리로 열어요", "설정 → 시작 세팅 → 내 기기 연결 → 교실 전자칠판에서 열기에서 번호를 정하세요"], "2.10.0": ["새 기능: 교실 전자칠판을 이름 + 숫자 6자리로 열어요", "설정 → 시작 세팅 → 내 기기 연결 → 교실 전자칠판에서 열기에서 번호를 정하세요"]}, nv = NEWS[TT.VERSION];
+    var NEWS = {"2.100.0": ["홈 바로가기를 직접 골라요 — 휴대폰은 6칸을 길게 누르기 · PC는 검색창 아래 한 줄 ✏️", "설정 → 꾸미기 → 바로가기에서도 바꿀 수 있어요"], "2.81.0": ["✏️ 교과서 판서는 수업이 끝나면 지워져요 — 남길 쪽만 고정 · 쪽 번호를 누르면 숫자판", "교실 기기: 홈에 오늘 내 수업 · 모든 화면에 왼쪽 메뉴 · 수업 모드 한 번에 잠그기"], "2.45.0": ["홈에도 왼쪽 메뉴 · 오른쪽에 내 시간표와 작은 달력", "시간표의 ↻ 교체 확인으로 나이스와 비교해 이번 주 교체를 반영해요"], "2.44.0": ["쌤비 브리핑 — 말풍선이 지금 할 일을 단추와 함께 알려 줘요", "검색창에 '3번 지각'처럼 적으면 바로 출결에 저장돼요"], "2.41.0": ["모든 메뉴 화면 맨 위에도 학교·날짜·시각 · ☆ 자주 가는 사이트 · ⋯ 설정이 늘 보여요"], "2.39.0": ["제작 히스토리 — 맨 아래 '쌤 노트 v… · 제작 jidangmath × Claude'를 누르면 쌤 노트가 걸어온 길(큰 변화 화면·모든 버전)을 볼 수 있어요"], "2.38.0": ["교과서 수업 모드 아래 수업 길 6단계 줄(Shift+1~6) · 다시 꺼내기 자동 · 1분 설명 미션 · 발표 번호 뽑기", "수업 모드 위 도구(이 차시 앱 안에 띄우기·학생에게 QR) · 빈 그래프판 · 수학 실험실 6개 · ✍️ 기록에 오늘 쓴 도구 문구"], "2.37.0": ["수업 → 교과 칸(수학)에 수업 길 — 45분 6단계 수업 자료 견본 3단원 (소인수분해·피타고라스·이차방정식)"], "2.36.0": ["고1 수학 노트: 공통수학1·2 전체(7단원 · 소단원 17개) 채움 — 왼쪽 목록에서 검토 표시 ✔"], "2.35.0": ["수업 → 교과 칸(수학)에 고1 수학 노트(교사용) 견본 — 학생이 고1 내용을 물어볼 때 바로 답하기 (다항식 단원)"], "2.34.0": ["지당 노트 퀘스트에 고교 과목 고르기 연습 (꿈·끌린 직업 → 계열 → 과목 바구니)", "공부 Gym 반 현황판 지당 노트 탭에 학생의 희망 계열·과목 수"], "2.33.0": ["새 학생 프로그램: 지당 노트 — 지금 당장, 변화의 시작! (학생 프로그램에서 QR)", "⋯ → 도장판에 '나의 지당' · 공부 Gym 반 현황판에 지당 현황·선물 코드"], "2.13.0": ["새 기능: 쌤비 이야기 — 말풍선을 누르면 다음 이야기", "설정 → 쌤비 이야기에서 학교 소식을 모든 선생님께"], "2.10.3": ["학기초 세팅에서 급식(나이스)·학교 업무판 주소도 함께 배포", "문서 찾기가 찾은 글자를 정확히 칠해요"], "2.8.0": ["새 기능: 퇴근 도장은 급한 일만 없으면!", "쌤비 소품 · 연속 도장 · 우리 반 나무 · 앱 설치하기(쌤비 아이콘) — ⋯ 메뉴에서"], "2.10.2": ["새 도구: 학교 → 자료실 → 짧은 주소 (g/?수학1 · QR)", "문서 도우미 목록이 접혀서 한눈에 보여요"], "2.10.1": ["새 기능: 교실 전자칠판을 이름 + 숫자 6자리로 열어요", "설정 → 시작 세팅 → 내 기기 연결 → 교실 전자칠판에서 열기에서 번호를 정하세요"], "2.10.0": ["새 기능: 교실 전자칠판을 이름 + 숫자 6자리로 열어요", "설정 → 시작 세팅 → 내 기기 연결 → 교실 전자칠판에서 열기에서 번호를 정하세요"]}, nv = NEWS[TT.VERSION];
     if(nv && m >= 300){ var sk = "sn_news_seen", sv0 = ""; try{ sv0 = localStorage.getItem(sk) || ""; }catch(e){}
       var td = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
       if(sv0.indexOf(TT.VERSION + "|") !== 0){ try{ localStorage.setItem(sk, TT.VERSION + "|" + td); }catch(e){} sv0 = TT.VERSION + "|" + td; }
@@ -127,7 +127,7 @@
       b.sub = mi.now ? "이번 차시: " + mi.now : "수업 기록에 한 줄 남겨요.";
       if(mi.now && mi.now !== "모든 차시 완료") act("‘" + mi.now + "’ 마침", function(){ TTFollow.plusOneNow(+mi.n); setTimeout(render, 250); }, 1);
       act("직접 적기", null, !mi.now, "apps/journal/");
-      if(mi.c && TT.notes && !TT.classroom) act("⏱️ 1분 기록", function(){ TT.notes.quick({cc: mi.c, min1: true}); });
+      if(mi.c && TT.notes && !TT.classroom) act("1분 기록", function(){ TT.notes.quick({cc: mi.c, min1: true}); });
     }else if(nxt && wk && nxt.left <= 10){
       b.kind = "class"; b.lab = "곧 수업 · " + nxt.left + "분 뒤";
       b.head = clsLine(nxt.n, nxt.cls, nxt.subj);
@@ -165,8 +165,8 @@
     try{ var AQ = window.TT_POCKET && TT_POCKET.ask ? TT_POCKET.ask() : null;
       if(AQ){ b.ask = [];
         if(AQ.done.length){ var d0 = AQ.done[0]; BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["✔ " + (d0.place ? d0.place + " " : "") + d0.text.slice(0, 14) + " 완료" + (AQ.done.length > 1 ? " 외 " + (AQ.done.length - 1) : ""), BC.length - 1]); }
-        else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["🛠️ 내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
-        if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["🧰 나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
+        else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
+        if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
       } }catch(e){}
     /* v2.245 상담 예약 한 줄: 확인할 신청 n · 오늘 상담 (번호·시간만, 이름은 이 기기 명렬표에서) → 누르면 상담 예약 */
     try{ var BK = window.TT_POCKET && TT_POCKET.book ? TT_POCKET.book() : null;
@@ -325,7 +325,7 @@
           }).join("") + "</div>") + "</section>";
     }
     /* v2.12.2 설정: 왼쪽 4칸(안내 / 백업 · 한 칸 띄우고 새 학년) | 오른쪽 4칸(설정 4개 / 나머지 설정)
-       할 일이 남은 칸에만 점(●) — 학교 이름 없음 · 업무판 연결 안 함 · 백업 30일 넘음 · 도구가 ⚠ 알림 */
+       할 일이 남은 칸에만 점(●) — 학교 이름 없음 · 업무판 연결 안 함 · 백업 30일 넘음 · 도구가 알림 */
     if(flat){
       var GN = {}; rest.forEach(function(g){ GN[g.name] = g; });
       var A = GN["안내"], S = GN["설정"], D = GN["백업"], Y = GN["새 학년"];
@@ -436,7 +436,7 @@
     if(ok && !document.getElementById("sbCredit")){                  // 배포판 표기 (맨 아래 작은 회색 한 줄)
       var cr = document.createElement("div"); cr.id = "sbCredit";
       cr.textContent = "쌤 노트 v" + TT.VERSION + " · 제작 jidangmath × Claude · 2026.11"; document.body.appendChild(cr);
-      cr.title = "🕰️ 제작 히스토리 보기"; cr.setAttribute("role", "button"); cr.tabIndex = 0;   // v2.39.0 누르면 제작 히스토리
+      cr.title = "제작 히스토리 보기"; cr.setAttribute("role", "button"); cr.tabIndex = 0;   // v2.39.0 누르면 제작 히스토리
       cr.addEventListener("click", openHistory);
       cr.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openHistory(); } });
     }

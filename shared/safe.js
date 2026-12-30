@@ -134,7 +134,7 @@
   function errText(e){
     var m = String(e && e.message || e);
     return {ROOM: "교실 기기(공용)에서는 금고를 열 수 없어요.", NEED: "금고 문구를 넣어 주세요. (담당자가 따로 알려 준 문구)", PHRASE: "금고 문구가 맞지 않아요. 문구가 바뀌었으면 담당자께 새 문구를 받아 주세요.",
-            EMPTY: "아직 만들어진 금고가 없어요. 관리자가 🛡️ 관리 → 🔐 금고에서 만들어요.", WIPED: "금고가 긴급 잠금되었어요. 관리자가 새로 만들 때까지 기다려 주세요.",
+            EMPTY: "아직 만들어진 금고가 없어요. 관리자가 관리 → 금고에서 만들어요.", WIPED: "금고가 긴급 잠금되었어요. 관리자가 새로 만들 때까지 기다려 주세요.",
             WA: "지문·기기 잠금 확인을 하지 못했어요."}[m] || (A() ? A().errText(e) : m);
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }

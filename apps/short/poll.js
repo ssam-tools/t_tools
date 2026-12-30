@@ -22,7 +22,7 @@
       + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap">' + (d.qs.length < 5 ? ["c", "yn", "star", "text"].map(function(k){ return '<button class="btn" type="button" data-add="' + k + '">＋ ' + K_NAME[k] + "</button>"; }).join("") : '<span class="hint">문항은 5개까지예요</span>') + "</div>"
       + '<label>끝나는 때 <span class="hint">지나면 저절로 닫혀요</span><div class="splchips" id="pM">' + [[0, "닫을 때까지"], [60, "1시간"], [1440, "오늘 하루"], [10080, "1주"]].map(function(x){ return '<button type="button" class="btn" data-m="' + x[0] + '" aria-pressed="' + (d.mins === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div></label>"
       + '<div class="err" id="pErr"></div><div class="go"><button class="btn primary" type="button" id="pMk">만들고 QR 띄우기</button></div>'
-      + '<p class="hint"><i class=tti data-ic=lock></i>이름은 받지 않아요 · 한 줄 글은 선생님만 봐요 · 의견 모으기용이에요 · 한 사람 한 표 투표는 🗳️ 투표 탭에서</p></section>'
+      + '<p class="hint"><i class=tti data-ic=lock></i>이름은 받지 않아요 · 한 줄 글은 선생님만 봐요 · 의견 모으기용이에요 · 한 사람 한 표 투표는 투표 탭에서</p></section>'
       + '<section class="box"><h2>내가 만든 설문</h2>' + mineHtml() + "</section></div>";
     box.querySelector("#pT").oninput = function(){ d.title = this.value; };
     box.querySelectorAll("[data-qt]").forEach(function(i){ i.oninput = function(){ d.qs[+i.dataset.qt].t = i.value; }; });
@@ -85,7 +85,7 @@
     load(); timer = setInterval(function(){ if(document.hidden) return; if(!box.querySelector("#rBody")) return stop(); load(); }, 5000);
   }
   function resHtml(r){
-    var head = '<div class="splrn"><b>' + r.n + '명</b> 응답 · ' + (r.open ? "🟢 받는 중" + (r.close ? " · " + new Date(r.close).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}) + "까지" : "") : "🔴 마감") + ' <small>· 5초마다 새로 봐요</small></div>';
+    var head = '<div class="splrn"><b>' + r.n + '명</b> 응답 · ' + (r.open ? "받는 중" + (r.close ? " · " + new Date(r.close).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}) + "까지" : "") : "마감") + ' <small>· 5초마다 새로 봐요</small></div>';
     return head + r.qs.map(function(q, i){
       var R = r.res[i], h = '<div class="splrq"><b>' + (i + 1) + ". " + esc(q.t) + "</b>";
       if(q.k === "text") return h + (R.texts.length ? "<ul>" + R.texts.slice().reverse().map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : '<div class="hint">아직 글이 없어요</div>') + "</div>";
@@ -95,7 +95,7 @@
     }).join("");
   }
   function plain(it, r){
-    return "📊 " + it.title + " (" + r.n + "명)\n" + r.qs.map(function(q, i){ var R = r.res[i];
+    return "" + it.title + " (" + r.n + "명)\n" + r.qs.map(function(q, i){ var R = r.res[i];
       if(q.k === "text") return (i + 1) + ". " + q.t + "\n" + R.texts.map(function(t){ return "  - " + t; }).join("\n");
       var L = q.k === "c" ? q.o : q.k === "yn" ? ["예", "아니요"] : ["1점", "2점", "3점", "4점", "5점"];
       return (i + 1) + ". " + q.t + "\n" + L.map(function(x, j){ return "  " + x + ": " + R.counts[j] + "명"; }).join("\n"); }).join("\n");

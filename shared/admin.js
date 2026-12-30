@@ -3,7 +3,7 @@
      관리자 요청을 할 때마다 표가 새로 와서 30분이 다시 시작됩니다. 창을 닫으면 끝납니다.
    - 두 단계: 최고 관리자(LIB_ADMIN) · 관리자(담당자, 최고 관리자가 만듦).
    - 교실 기기(전자칠판 등 공용)에서는 관리자 모드를 켤 수 없습니다.
-   - 관리자 모드인 동안에는 어느 화면에서나 맨 위 가운데에 "🛡️ 관리자 모드 · 이름 · 남은 시간 [끝내기]"가 보입니다. */
+   - 관리자 모드인 동안에는 어느 화면에서나 맨 위 가운데에 "관리자 모드 · 이름 · 남은 시간 [끝내기]"가 보입니다. */
 (function(){
   "use strict";
   if(window.TT_ADMIN) return;
@@ -53,7 +53,7 @@
   function end(expired){
     try{ SS().removeItem(K); SS().removeItem(LIBK); }catch(e){}
     fire();
-    if(window.TT && TT.ui && TT.ui.toast) TT.ui.toast(expired ? "🛡️ 관리자 모드 시간이 끝났어요" : "🛡️ 관리자 모드를 끝냈어요");
+    if(window.TT && TT.ui && TT.ui.toast) TT.ui.toast(expired ? "관리자 모드 시간이 끝났어요" : "관리자 모드를 끝냈어요");
   }
   function errText(e){
     var m = String(e && e.message || e);
@@ -86,7 +86,7 @@
     var base = (window.TT && TT.BASE) || "./";
     var a = pill.querySelector("[data-adm-go]"); a.href = base + "apps/admin/";
     a.textContent = "🛡️ " + (s.role === "super" ? "최고 관리자" : "관리자") + " · " + s.name + " · " + Math.max(1, Math.ceil((s.exp - Date.now()) / 60000)) + "분";
-    a.title = "🛡️ 관리 화면으로 · 무언가 하고 있으면 시간이 저절로 늘어나요";
+    a.title = "관리 화면으로 · 무언가 하고 있으면 시간이 저절로 늘어나요";
   }
   setInterval(function(){
     var s = state(); paint();

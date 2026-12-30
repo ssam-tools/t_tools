@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: file:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>개념지도·도전 문제 · 쌤 노트</title>
 <!--
-  수업 3단계: 중학교 개념 카드 25장(단원 요약) + 세부 개념 51개(카드 안 탭 · 📋 개념 목록) × 고1 3월 모의고사 기출(2017~2026, 2020 없음) 도전 문제
-  · 개념 카드를 누르면 큰 글씨 한 장 → 아래 "🔥 도전 문제 n개" → 문제 그림이 바로 크게 → 누를 때마다 정답 → 해설
+  수업 3단계: 중학교 개념 카드 25장(단원 요약) + 세부 개념 51개(카드 안 탭 · 개념 목록) × 고1 3월 모의고사 기출(2017~2026, 2020 없음) 도전 문제
+  · 개념 카드를 누르면 큰 글씨 한 장 → 아래 "도전 문제 n개" → 문제 그림이 바로 크게 → 누를 때마다 정답 → 해설
   · 카드 번호: M학년-단원코드 (예: M3-ROOT). 다른 단계(교과서 쪽·수업 모드)는 이 단원코드로 연결합니다.
   · 다른 교과: shared/concepts.js(개념 카드)와 shared/exam-data.js(문제 목록)만 바꾸면 그대로 동작
   · 저장 "tt_concept_v1" (shared/challenge.js)
@@ -153,7 +153,7 @@
   <div class="map" id="map"></div>
 </main>
 <footer>
-  <span>카드를 누르면 큰 글씨 개념 정리 → 🔥 도전 문제 → 그림을 누를 때마다 문제 → 정답 → 해설 (키보드 ← → · 스페이스 · Esc)</span>
+  <span>카드를 누르면 큰 글씨 개념 정리 → 도전 문제 → 그림을 누를 때마다 문제 → 정답 → 해설 (키보드 ← → · 스페이스 · Esc)</span>
   <span class="priv"><i class=tti data-ic=lock></i>기출 그림은 이 기기에만 (재배포 금지 자료)</span>
 </footer>
 <div class="card" id="card"></div>
@@ -237,7 +237,7 @@
   }
   /* 🖨 영역별 기출 학습지: 회차마다 12문항 안팎, 문항이 겹치지 않고 난이도가 고르게. 그림은 이 기기의 것만 쓰고 학생 정보는 없음 */
   var SK = "tt_sheet_v1", SH = { area: AREAS[0], lv: "all", r: 1 };
-  var LV = [["all","섞기",""],["base","기본 (2·3점)","기본"],["top","도전 🔥 (4점)","4점 도전"]];
+  var LV = [["all","섞기",""],["base","기본 (2·3점)","기본"],["top","도전 (4점)","4점 도전"]];
   function sheetDone(){ try{ return JSON.parse(localStorage.getItem(SK) || "{}") || {}; }catch(e){ return {}; } }
   function pool(a, lv){ return C.data.items.filter(function(it){ var u = C.unit(C.unitOf(it)); return u.area === a && (lv === "all" || (lv === "top" ? it.pt >= 4 : it.pt < 4)); }).sort(function(x, y){ return x.pt - y.pt || y.y - x.y || x.n - y.n; }); }
   function rounds(l){ return Math.max(1, Math.ceil(l.length / 12)); }

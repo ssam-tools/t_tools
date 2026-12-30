@@ -1,5 +1,5 @@
 /* 쌤 노트 · 말→글 공통 엔진 (TTVoice) — v1.2 녹음 1단계
-   브라우저 음성 인식(SpeechRecognition, ko-KR)을 감싸서 여러 화면이 함께 씁니다(쌤비 말로 입력, 🎙️ 기록하기 등).
+   브라우저 음성 인식(SpeechRecognition, ko-KR)을 감싸서 여러 화면이 함께 씁니다(쌤비 말로 입력, 기록하기 등).
 
    쓰는 법
      var v = TTVoice.create({
@@ -30,8 +30,8 @@
   var DKEY = "ttvoice_draft_", DRAFT_DAYS = 3;
 
   var MSG = {
-    "not-allowed": "마이크 사용을 허용해 주세요 (주소창 옆 🔒 → 마이크 허용).",
-    "service-not-allowed": "마이크 사용을 허용해 주세요 (주소창 옆 🔒 → 마이크 허용).",
+    "not-allowed": "마이크 사용을 허용해 주세요 (주소창 옆 → 마이크 허용).",
+    "service-not-allowed": "마이크 사용을 허용해 주세요 (주소창 옆 → 마이크 허용).",
     "audio-capture": "마이크를 찾지 못했어요. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.",
     "network": "인터넷이 연결되어야 음성 인식이 돼요. 글 칸에 키보드로 적어 주세요.",
     "no-speech": "말소리가 들리지 않았어요. 다시 눌러 말씀해 주세요.",
@@ -175,7 +175,7 @@
     draft: function(key){ var d = readDraft(key); return d ? d.t : ""; },
     draftAt: function(key){ var d = readDraft(key); return d ? d.at : 0; },
     clearDraft: function(key){ writeDraft(key, ""); },
-    noticeHTML: function(){ return '🔒 음성이 <b>구글 서버로 전송</b>되어 글로 바뀝니다. 소리는 저장하지 않아요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.'; },
+    noticeHTML: function(){ return '음성이 <b>구글 서버로 전송</b>되어 글로 바뀝니다. 소리는 저장하지 않아요. 학생은 <b>이름 대신 번호</b>로 말해 주세요.'; },
     fallbackHTML: function(){
       return '<span class="er">이 브라우저는 음성 인식을 지원하지 않아요.</span><br>'
         + '글 칸을 누른 뒤 <b>키보드의 🎤(음성 입력)</b> 단추로 말하면 똑같이 글로 바뀝니다.'

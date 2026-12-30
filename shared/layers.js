@@ -1,5 +1,5 @@
 /* 쌤 노트 v2.116 · 📅 일정 층 (TTLayers) — PLAN_일정층
-   · 층: 🏫 학교(학사일정·학교 업무판) / 🙋 내 일정(내 할 일·연간 업무) / 📅 구글(내 구글 캘린더, 읽기 전용)
+   · 층: 학교(학사일정·학교 업무판) / 내 일정(내 할 일·연간 업무) / 구글(내 구글 캘린더, 읽기 전용)
    · 칩 한 줄 [전체|학교|내 일정|구글] 로 골라 보고, 고른 층은 이 기기에 기억합니다. 교실 기기에서는 학교 층만 씁니다.
    · 쌤 노트 → 구글: [구글 캘린더에 추가] (로그인·키 없이 구글 '일정 만들기' 화면을 엽니다) · 학교 일정 .ics 내려받기
    · 구글 → 쌤 노트 (읽기 전용): ① 구글에서 내보낸 .ics 파일 불러오기  ② 선생님 본인 구글 앱스 스크립트(중계) 주소로 새로 받기
@@ -324,7 +324,7 @@
         + '<p>구글 캘린더 일정을 <b>쌤 노트 달력에서 읽기만</b> 해요(쌤 노트가 구글 일정을 고치거나 지우지 않아요). 가져온 일정은 <b>이 기기에만</b> 두고 백업·교실 화면·텔레그램·AI로 보내지 않아요. 제목에 우리 반 학생 이름이 있으면 [학생]으로 가려 저장해요.</p>'
         + '<p class="st">' + (o ? "✅ 지금 <b>" + o.items.length + "개</b> 일정 · 마지막 " + esc(when(o.at)) + (o.how === "relay" ? " (자동)" : " (파일)") : "아직 연결 안 함") + "</p>"
         + '<h3>① 구글 일정 파일(.ics) 불러오기 — 가장 간단해요</h3>'
-        + '<p>구글 캘린더 → ⚙️ 설정 → <b>가져오기/내보내기 → 내보내기</b>로 받은 압축 파일을 풀고, 안의 <b>.ics</b> 파일을 고르세요. (바뀐 일정은 다시 불러오면 새로 바뀌어요)</p>'
+        + '<p>구글 캘린더 → 설정 → <b>가져오기/내보내기 → 내보내기</b>로 받은 압축 파일을 풀고, 안의 <b>.ics</b> 파일을 고르세요. (바뀐 일정은 다시 불러오면 새로 바뀌어요)</p>'
         + '<input type="file" data-f accept=".ics,text/calendar">'
         + '<details' + (link ? " open" : "") + '><summary>② 저절로 새로 받기 (선생님 본인 구글 앱스 스크립트)</summary><div class="bx" style="margin-top:6px">'
         + (link ? '<p><i class=tti data-ic=lock></i>중계 주소가 이 기기에 잠겨 있어요. ' + (unlocked() ? "지금 열려 있어요 — 이 브라우저를 닫을 때까지(최대 8시간) 홈을 열 때마다 저절로 새로 받아요." : "비밀번호를 한 번 넣으면 이 브라우저를 닫을 때까지 저절로 새로 받아요.") + '</p><label>잠금 비밀번호<input type="password" data-pw autocomplete="current-password"></label><div class="acts"><button type="button" class="btn primary" data-go>↻ 지금 새로 받기</button><button type="button" class="btn" data-off>연결 끊기·일정 지우기</button></div>'
@@ -347,13 +347,13 @@
         if(f.size > 8 * 1048576){ say("파일이 너무 커요(8MB 이하)."); return; }
         f.text().then(function(tx){
           if(!/BEGIN:VCALENDAR/i.test(tx)){ say(".ics 파일이 아니에요. 압축을 풀고 .ics 파일을 골라 주세요."); return; }
-          var L = parseICS(tx, addDay(today(), -14), addDay(today(), 365)); saveEv(L, "file"); draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "🦉 일정 " + L.length + "개를 가져왔어요. 달력의 [📅 구글] 칩에서 봐요."; }
+          var L = parseICS(tx, addDay(today(), -14), addDay(today(), 365)); saveEv(L, "file"); draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "일정 " + L.length + "개를 가져왔어요. 달력의 [구글] 칩에서 봐요."; }
         }, function(){ say("파일을 읽지 못했어요."); });
       };
       if(link){
         $("[data-go]").onclick = function(){
           var pw = $("[data-pw]").value, btn = this; btn.disabled = true; say("받는 중…");
-          (unlocked() ? Promise.resolve() : unlock(pw)).then(refresh).then(function(n){ draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "🦉 일정 " + n + "개를 새로 받았어요."; } }, function(e){ btn.disabled = false; say(e.message); });
+          (unlocked() ? Promise.resolve() : unlock(pw)).then(refresh).then(function(n){ draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "일정 " + n + "개를 새로 받았어요."; } }, function(e){ btn.disabled = false; say(e.message); });
         };
         $("[data-off]").onclick = function(){ if(this.dataset.sure){ clearGoogle(); draw(); } else{ this.dataset.sure = 1; this.textContent = "한 번 더 누르면 지워요"; } };
       }else{
@@ -366,7 +366,7 @@
           btn.disabled = true; say("연결 시험 중…");
           var link2 = {u: u, k: k};
           fetchRelay(link2).then(function(L){ return storeLink(link2, a).then(function(){ return saveEv(L, "relay"); }); })
-            .then(function(n){ draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "🦉 연결했어요. 일정 " + n + "개를 가져왔어요."; } }, function(e){ btn.disabled = false; say(e.message); });
+            .then(function(n){ draw(); var m2 = d.querySelector(".msg"); if(m2){ m2.className = "msg ok"; m2.textContent = "연결했어요. 일정 " + n + "개를 가져왔어요."; } }, function(e){ btn.disabled = false; say(e.message); });
         };
       }
     }
