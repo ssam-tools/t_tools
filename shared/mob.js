@@ -419,7 +419,7 @@
   var head = null;
   function here(){
     var m = location.pathname.match(/\/apps\/([^\/]+)\//), id = m ? m[1] : "";
-    if(id === "sguide") id = /[?&]tab=counsel/.test(location.search) ? "counsel" : "gquick";
+    if(id === "sguide") id = /[?&]tab=book/.test(location.search) ? "booking" : /[?&]tab=counsel/.test(location.search) ? "counsel" : "gquick";
     if(id === "school") id = "schoolhub";
     return typeof ttTool === "function" ? ttTool(id) : null;
   }
