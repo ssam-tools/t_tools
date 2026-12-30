@@ -75,15 +75,15 @@
 <header>
   <div>
     <a class="back" href="../../#student">← 쌤 노트</a>
-    <h1>📇 학생 카드</h1>
+    <h1><i class=tti data-ic=idcard></i>학생 카드</h1>
   </div>
   <div class="bar">
     <button class="btn" id="all" title="반 전체 보기">▦ 전체</button>
     <span class="pick"><select id="clsSel" aria-label="학급 선택"></select><select id="stuSel" aria-label="학생 선택"></select><button class="btn" id="pk" title="번호 칸에서 학생 고르기">👆</button></span>
     <span class="nav2"><button class="btn" id="prev" title="앞 번호">◀</button><button class="btn" id="next" title="다음 번호">▶</button></span>
-    <button class="btn" id="call" hidden>📞 연락</button>
+    <button class="btn" id="call" hidden><i class=tti data-ic=phone></i>연락</button>
     <button class="btn primary" id="addRec">✍️ 기록 더하기</button>
-    <button class="btn" id="print">🖨 인쇄</button>
+    <button class="btn" id="print"><i class=tti data-ic=print></i>인쇄</button>
   </div>
 </header>
 <section class="who" id="who"></section>
@@ -94,7 +94,7 @@
   <section class="bx" id="bCns"></section>
   <section class="bx" id="bSub"></section>
 </main>
-<footer><span class="priv">🔒 이 기기 안의 기록만 모아 보여 줍니다. 밖으로 보내지 않습니다.</span><span>읽기 전용 · 고치기는 각 도구에서</span></footer>
+<footer><span class="priv"><i class=tti data-ic=lock></i>이 기기 안의 기록만 모아 보여 줍니다. 밖으로 보내지 않습니다.</span><span>읽기 전용 · 고치기는 각 도구에서</span></footer>
 <script src="../../shared/tools.js"></script>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/clean.js"></script>
@@ -163,7 +163,7 @@
       b.className = "tc" + (!x.rec ? " f0" : "") + (x.wk ? " fl" : "") + (F[flt][1](x) ? "" : " off");
       b.title = x.s.no + "번 " + x.s.name + (x.rec ? "" : " · 아직 기록 없음") + (x.wk ? " · 이번 주 지각·결석 " + x.wk : "");
       var cl = CLQ[x.s.no];
-      var bd = (cl ? '<span class="bad" title="청소 당번 대기">🧹 ' + cl + "</span>" : "") + (x.rec ? "<span>✍ " + x.rec + "</span>" : "") + (x.att ? '<span class="' + (x.wk ? "bad" : "") + '">🧭 ' + x.att + "</span>" : "") + (x.cns ? "<span>🗣 " + x.cns + "</span>" : "") + (x.miss ? '<span class="bad">📦 ' + x.miss + "</span>" : "");
+      var bd = (cl ? '<span class="bad" title="청소 당번 대기"><i class=tti data-ic=broom></i>' + cl + "</span>" : "") + (x.rec ? "<span>✍ " + x.rec + "</span>" : "") + (x.att ? '<span class="' + (x.wk ? "bad" : "") + '"><i class=tti data-ic=compass></i>' + x.att + "</span>" : "") + (x.cns ? "<span><i class=tti data-ic=chat></i>" + x.cns + "</span>" : "") + (x.miss ? '<span class="bad"><i class=tti data-ic=box></i>' + x.miss + "</span>" : "");
       b.innerHTML = '<span class="nm2"><small>' + esc(x.s.no) + "</small>" + esc(x.s.name) + '</span><span class="bd">' + bd + '</span><button type="button" class="qa" title="한 줄 기록">✍</button>';
       function open(){ st = x.s; $("stuSel").value = st.no; draw(); }
       b.onclick = function(ev){ if(ev.target.classList.contains("qa")){ TT.notes.quick({cls: cls.id, nos: [x.s.no], src: "학생 카드"}); return; } open(); };
@@ -183,11 +183,11 @@
     }
     document.title = st.name + " · 학생 카드 · 쌤 노트";
     var N = TT.notes, k = N.key(cls, st), memo = N.memo(k), home = TT.roster.home(), isHome = home && home.id === cls.id;
-    $("who").innerHTML = '<span class="nm">' + esc(st.name) + '</span><span class="meta">' + esc(cls.name) + " · " + esc(st.no) + "번" + (isHome ? " · ★ 우리 반" : "") + "</span>" + (memo ? '<span class="memo">📝 ' + esc(memo) + "</span>" : "");
+    $("who").innerHTML = '<span class="nm">' + esc(st.name) + '</span><span class="meta">' + esc(cls.name) + " · " + esc(st.no) + "번" + (isHome ? " · ★ 우리 반" : "") + "</span>" + (memo ? '<span class="memo"><i class=tti data-ic=pencil></i>' + esc(memo) + "</span>" : "");
     try{   /* 보완 8단계: 진학 추천 — 희망 진로·확정(또는 추천) 1지망 */
       var AV = TT.store.get("tt_advisor_v1", null), as = AV && (AV.students || []).filter(function(x){ return +x.cls === +cls.cls && +x.no === +st.no; })[0];
       if(as){ var sn = function(id){ var o = (AV.schools || []).filter(function(x){ return x.id === id; })[0]; return o ? o.name : ""; }, F = (as.final || []).filter(Boolean);
-        $("who").insertAdjacentHTML("beforeend", '<a class="memo" style="text-decoration:none" href="../advisor/?no=' + encodeURIComponent(st.no) + '">🎓 ' + esc([as.job, (as.traits || []).join("·")].filter(Boolean).join(" / ") || "진학") + (F.length ? " · 1지망 " + esc(sn(F[0])) + " (확정)" : "") + " →</a>"); }
+        $("who").insertAdjacentHTML("beforeend", '<a class="memo" style="text-decoration:none" href="../advisor/?no=' + encodeURIComponent(st.no) + '"><i class=tti data-ic=cap></i>' + esc([as.job, (as.traits || []).join("·")].filter(Boolean).join(" / ") || "진학") + (F.length ? " · 1지망 " + esc(sn(F[0])) + " (확정)" : "") + " →</a>"); }
     }catch(e){}
     /* ① 학생 기록 (TT.notes) */
     var D = N.load(), R = D.recs.filter(function(r){ return r.k === k; }).sort(function(a, b){ return (b.date || "") < (a.date || "") ? -1 : 1; });
@@ -204,28 +204,28 @@
     var G = TT.store.get("tt_guide_v1", null), no = String(st.no);
     if(isHome && G){
       var att = [], cnt = {}; Object.keys(G.att || {}).sort().reverse().forEach(function(d){ var r = (G.att[d] || {})[no]; if(!r) return; var kk = kindOf(r); if(!kk) return; cnt[kk] = (cnt[kk] || 0) + 1; att.push({d: d, k: kk, r: r.r || ""}); });
-      $("bAtt").innerHTML = '<h2>🧭 출결 <span class="n">' + att.length + '</span><a href="../tardy/">' + TN("tardy", "출결·결석계") + " →</a></h2>"
+      $("bAtt").innerHTML = '<h2><i class=tti data-ic=compass></i>출결 <span class="n">' + att.length + '</span><a href="../tardy/">' + TN("tardy", "출결·결석계") + " →</a></h2>"
         + '<div class="sum">' + (att.length ? Object.keys(AK).filter(function(x){ return cnt[x]; }).map(function(x){ return '<span class="' + (x === "Lu" || x === "sick" ? "bad" : "") + '">' + AK[x] + " " + cnt[x] + "</span>"; }).join("") : '<span class="ok">기록된 결석·지각 없음</span>') + "</div>"
         + '<div class="ls">' + att.slice(0, 60).map(function(a){ return '<div class="r"><span class="d">' + md(a.d) + '</span><span class="a">' + AK[a.k] + '</span><span class="t">' + esc(a.r) + "</span></div>"; }).join("") + "</div>";
       var C = (G.counsel || []).filter(function(c){ return String(c.sid) === no; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; }), t0 = TT.util.today().replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
       var GM = t0.slice(0, 7), GD = (G.gd || []).filter(function(g){ return String(g.sid) === no && String(g.date).slice(0, 7) === GM; }), GC = {};   // 보완 2단계: 이번 달 빠른 지도
       GD.forEach(function(g){ GC[g.kind] = (GC[g.kind] || 0) + 1; });
-      $("bCns").innerHTML = '<h2>🗣️ 상담 <span class="n">' + C.length + '</span><a href="../tardy/?tab=counsel">' + TN("counsel", "상담 일지") + " →</a></h2>"
-        + (GD.length ? '<div class="sum"><span>⚡ 이번 달 지도 ' + GD.length + "회 (" + Object.keys(GC).map(function(k){ return esc(k) + " " + GC[k]; }).join(", ") + ")</span></div>" : "")
+      $("bCns").innerHTML = '<h2><i class=tti data-ic=chat></i>상담 <span class="n">' + C.length + '</span><a href="../tardy/?tab=counsel">' + TN("counsel", "상담 일지") + " →</a></h2>"
+        + (GD.length ? '<div class="sum"><span><i class=tti data-ic=bolt></i>이번 달 지도 ' + GD.length + "회 (" + Object.keys(GC).map(function(k){ return esc(k) + " " + GC[k]; }).join(", ") + ")</span></div>" : "")
         + '<div class="ls">' + (C.length ? C.map(function(c){ var nx = c.next && !c.done ? ' <b class="' + (c.next <= t0 ? "no" : "") + '">→ 후속 ' + md(c.next) + "</b>" : c.done ? ' <span class="y">✔ 끝남</span>' : "";
           return '<div class="r"><span class="d">' + md(c.date) + '</span><span class="t">' + esc((c.content || c.trigger || "상담").replace(/\s+/g, " ").slice(0, 140)) + nx + "</span></div>"; }).join("") : '<div class="none">상담 기록이 없습니다.</div>') + "</div>";
     }else{
       var msg = '<div class="none">' + (isHome ? "생활지도 자료가 아직 없습니다." : "출결·상담은 우리 반(★) 학생만 이 기기에 있습니다.") + "</div>";
-      $("bAtt").innerHTML = '<h2>🧭 출결</h2>' + msg; $("bCns").innerHTML = '<h2>🗣️ 상담</h2>' + msg;
+      $("bAtt").innerHTML = '<h2><i class=tti data-ic=compass></i>출결</h2>' + msg; $("bCns").innerHTML = '<h2><i class=tti data-ic=chat></i>상담</h2>' + msg;
     }
     /* 연락 기록 (tt_contact_v1 · 번호 없음): 상담 칸 위에 */
     var CL = isHome && window.TT_CLS ? TT_CLS.logs(cls.id, st.no, st.name) : [];
-    if(CL.length){ var box = $("bCns").querySelector(".ls"), rows = CL.slice(0, 20).map(function(r){ return '<div class="r"><span class="d">' + md(r.date) + '</span><span class="a">📞 연락</span><span class="t">' + esc([r.who, r.how, r.res].filter(Boolean).join(" · ") + (r.memo ? " — " + r.memo : "")) + "</span></div>"; }).join("");
+    if(CL.length){ var box = $("bCns").querySelector(".ls"), rows = CL.slice(0, 20).map(function(r){ return '<div class="r"><span class="d">' + md(r.date) + '</span><span class="a"><i class=tti data-ic=phone></i>연락</span><span class="t">' + esc([r.who, r.how, r.res].filter(Boolean).join(" · ") + (r.memo ? " — " + r.memo : "")) + "</span></div>"; }).join("");
       if(box){ if(box.querySelector(".none")) box.innerHTML = ""; box.insertAdjacentHTML("afterbegin", rows); } else $("bCns").insertAdjacentHTML("beforeend", '<div class="ls">' + rows + "</div>"); }
     /* ④ 제출물 (tt_submit_v1, 이 학급) */
     var S = TT.store.get("tt_submit_v1", null), I = S && S.items ? S.items.filter(function(it){ return it.cls === cls.id; }).sort(function(a, b){ return (b.due || b.at || "") < (a.due || a.at || "") ? -1 : 1; }) : [];
     var miss = I.filter(function(it){ var mk = ((S.m || {})[it.id] || {})[st.no]; return !mk; }).length;
-    $("bSub").innerHTML = '<h2>📦 제출물 <span class="n">' + I.length + '</span><a href="../submit/">' + TN("submit", "제출물 확인") + " →</a></h2>"
+    $("bSub").innerHTML = '<h2><i class=tti data-ic=box></i>제출물 <span class="n">' + I.length + '</span><a href="../submit/">' + TN("submit", "제출물 확인") + " →</a></h2>"
       + (I.length ? '<div class="sum">' + (miss ? '<span class="bad">미제출 ' + miss + "</span>" : '<span class="ok">모두 냄</span>') + "</div>" : "")
       + '<div class="ls">' + (I.length ? I.map(function(it){ var mk = ((S.m || {})[it.id] || {})[st.no];
           return '<div class="r"><span class="d">' + (it.due ? md(it.due) : "") + '</span><span class="t">' + esc(it.title) + "</span>" + (mk === "y" ? '<span class="y">✔ 냄</span>' : mk === "x" ? '<span class="d">해당 없음</span>' : '<span class="no">미제출</span>') + "</div>"; }).join("")

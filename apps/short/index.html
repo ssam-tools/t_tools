@@ -128,7 +128,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📲 QR · 설문</h1>
+    <h1><i class=tti data-ic=phone></i>QR · 설문</h1>
   </div>
 </header>
 <main class="panel" id="m"></main>
@@ -240,7 +240,7 @@
     $("tabc").innerHTML = '<div class="two"><section class="box"><h2>새 짧은 주소</h2>'
       + '<label>긴 주소<input id="url" type="url" placeholder="https://… (구글 설문, 패들렛, 유튜브 등)" autocomplete="off"></label>'
       + '<label>짧은 이름 <span class="hint">비워 두면 4글자로 정해 줘요</span><div class="pre"><span>' + esc(shown(P).replace(/^ssam-tools\.github\.io/, "…")) + '</span><input id="code" maxlength="24" placeholder="수학1" autocomplete="off"></div></label>'
-      + '<label>누구에게 <span class="hint">목록에서 구분돼요 (칠판엔 학생용만 먼저)</span><select id="aud" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><option value="학생">👩‍🎓 학생용</option><option value="교사"><i class=tti data-ic=teacher></i>선생님용</option><option value="개인"><i class=tti data-ic=hand></i>나만 쓰는 것</option></select></label>'
+      + '<label>누구에게 <span class="hint">목록에서 구분돼요 (칠판엔 학생용만 먼저)</span><select id="aud" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><option value="학생"><i class=tti data-ic=student></i>학생용</option><option value="교사"><i class=tti data-ic=teacher></i>선생님용</option><option value="개인"><i class=tti data-ic=hand></i>나만 쓰는 것</option></select></label>'
       + '<label>무엇인지 <span class="hint">목록에서 알아보기 쉽게</span><input id="title" maxlength="40" placeholder="예: 3학년 수학 수행평가 설문"></label>'
       + '<div class="err" id="err"></div><div class="go"><button class="btn" type="button" id="qonly" title="짧은 주소를 만들지 않고, 긴 주소 그대로 QR 그림만 만들어요">QR만 보기</button><button class="btn" type="button" id="mkq" title="짧은 주소를 만들고 QR을 바로 크게 띄워요">만들고 QR 띄우기</button><button class="btn primary" type="button" id="mk">만들기</button></div>'
       + '<div id="res"></div></section>'

@@ -72,32 +72,32 @@
 <header>
   <div>
     <a class="back" href="index.html">← 문항 생성기</a>
-    <h1>🏁 오늘의 마무리 문제</h1>
+    <h1><i class=tti data-ic=flag></i>오늘의 마무리 문제</h1>
   </div>
   <div class="bar">
     <label class="chk"><input type="checkbox" id="showA"> 정답 보기</label>
-    <button type="button" class="btn" id="reseed" title="숫자를 모두 새로 뽑습니다">🎲 새 숫자</button>
+    <button type="button" class="btn" id="reseed" title="숫자를 모두 새로 뽑습니다"><i class=tti data-ic=dice></i>새 숫자</button>
   </div>
 </header>
 <main class="panel">
   <div class="fset">
     <span class="chk">학년</span><select id="fg" aria-label="학년"><option value="1">중1</option><option value="2">중2</option><option value="3">중3</option></select>
     <span class="chk">오늘 단원</span><select id="fu" aria-label="오늘 단원"></select>
-    <button type="button" class="btn" id="fauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다">📚 진도표에서</button>
-    <a class="btn" id="fcxw" href="combo.html" style="text-decoration:none" title="여러 개념을 엮은 기초·기본·심화 학습지 — 두 단계를 골라 앞뒤로 A4 한 장">🧩 종합 학습지</a>
+    <button type="button" class="btn" id="fauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다"><i class=tti data-ic=class></i>진도표에서</button>
+    <a class="btn" id="fcxw" href="combo.html" style="text-decoration:none" title="여러 개념을 엮은 기초·기본·심화 학습지 — 두 단계를 골라 앞뒤로 A4 한 장"><i class=tti data-ic=game></i>종합 학습지</a>
     <a class="btn" id="fwrong" href="finish.html?warm=1&wrong=1" style="text-decoration:none" title="가장 최근 형성평가에서 많이 틀린 유형으로 워밍업 3문제">📉 틀린 유형 워밍업</a>
     <span style="flex:1"></span>
     <button type="button" class="btn" id="ffull">⛶ 전체 화면</button>
   </div>
   <div class="fwrap" id="fwrap">
     <div class="fstage" id="fstage"></div>
-    <div class="fend"><a class="btn" id="fback" href="index.html" style="text-decoration:none" title="문항 생성기 화면으로 돌아가기">← 돌아가기</a><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><button type="button" class="btn" id="fpick" title="문제 번호를 무작위로 뽑아 칠판에서 풀게 해요 (P 키)">🎯 번호 뽑기</button><span id="fpn" hidden></span>
+    <div class="fend"><a class="btn" id="fback" href="index.html" style="text-decoration:none" title="문항 생성기 화면으로 돌아가기">← 돌아가기</a><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><button type="button" class="btn" id="fpick" title="문제 번호를 무작위로 뽑아 칠판에서 풀게 해요 (P 키)"><i class=tti data-ic=target></i>번호 뽑기</button><span id="fpn" hidden></span>
       <select id="ftmsel" aria-label="타이머 시간"><option value="60">1분</option><option value="180">3분</option><option value="300" selected>5분</option><option value="600">10분</option></select><button type="button" class="btn" id="ftmb" title="타이머 시작·멈춤 (T 키)">⏱ 시작</button><span id="ftm"></span>
-      <button type="button" class="btn" id="fprint" title="오늘 단원 숙제 학습지(단계마다 3문제, 새 숫자) 인쇄">🖨 학습지</button>
+      <button type="button" class="btn" id="fprint" title="오늘 단원 숙제 학습지(단계마다 3문제, 새 숫자) 인쇄"><i class=tti data-ic=print></i>학습지</button>
       <span class="muted">문제 칸을 누르면 그 정답이 나와요 · 단계 칸 ✔ · 1·2·3 · A 정답 · F 전체 화면</span></div>
   </div>
 </main>
-<footer><span id="info"></span><span class="priv">🔒 학생 이름·점수는 저장하지 않아요</span></footer>
+<footer><span id="info"></span><span class="priv"><i class=tti data-ic=lock></i>학생 이름·점수는 저장하지 않아요</span></footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/mathgen.js"></script>
 <script>
@@ -170,7 +170,7 @@
   function drawWarm(){
     var a = $("showA").checked, st = $("fstage"); st.classList.add("warm");
     st.innerHTML = W.map(function(w, i){ var L = i + 1;
-      return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em">🔁</span><b>' + esc(w.lb) + "</b><small>" + w.sub + '</small><span class="dn">' + (done[L] ? "✔" : "") + "</span></button><ol class=\"fq\" start=\"" + L + "\">" +
+      return '<div class="lvrow" data-l="' + L + '"><button type="button" class="lvh" data-l="' + L + '" aria-pressed="' + !!done[L] + '" title="풀었으면 눌러서 표시"><span class="em"><i class=tti data-ic=refresh></i></span><b>' + esc(w.lb) + "</b><small>" + w.sub + '</small><span class="dn">' + (done[L] ? "✔" : "") + "</span></button><ol class=\"fq\" start=\"" + L + "\">" +
         (w.o ? '<li data-k="' + L + '-0" data-no="' + L + '"><div class="qw"><div class="qt">' + w.o.q + "</div>" + (a || shown[L + "-0"] ? '<div class="ans">답: ' + w.o.a + "</div>" : "") + "</div></li>" : "") + "</ol></div>"; }).join("");
     $("info").textContent = "워밍업 3문제 · 숫자 번호 " + S.seed;
     fit();
@@ -248,7 +248,7 @@
     var ak = secs.map(function(x){ return "<h3>" + LV[x.L].e + " " + LV[x.L].n + "</h3><ol start=\"" + ((x.L - 1) * 3 + 1) + "\">" + x.out.map(function(o){ return "<li>" + o.a + "</li>"; }).join("") + "</ol>"; }).join("");
     var old = $("prt"); if(old) old.remove();
     var d = document.createElement("div"); d.id = "prt";
-    d.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="ppp">🖨 인쇄</button><button type="button" class="btn" id="ppc">닫기</button></div><div class="page">' + pageH("____학년 ____반 ____번 이름 ________") + qs + '</div><div class="page ak">' + pageH("정답") + ak + "</div>";
+    d.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="ppp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="ppc">닫기</button></div><div class="page">' + pageH("____학년 ____반 ____번 이름 ________") + qs + '</div><div class="page ak">' + pageH("정답") + ak + "</div>";
     document.body.appendChild(d); $("ppc").onclick = function(){ d.remove(); }; $("ppp").onclick = function(){ window.print(); };
   };
   $("fstage").onclick = function(e){

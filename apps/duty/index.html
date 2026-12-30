@@ -70,17 +70,17 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🧹 1인 1역·당번</h1>
+    <h1><i class=tti data-ic=broom></i>1인 1역·당번</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
-    <a class="btn" href="../seat/" title="자리 배치 화면으로">🪑 자리 배치</a>
-    <button type="button" class="btn" id="setBtn" aria-pressed="true">⚙ 역할 정하기</button>
+    <a class="btn" href="../seat/" title="자리 배치 화면으로"><i class=tti data-ic=seats></i>자리 배치</a>
+    <button type="button" class="btn" id="setBtn" aria-pressed="true"><i class=tti data-ic=settings></i>역할 정하기</button>
   </div>
 </header>
 <main class="panel" id="m">
   <section class="board">
-    <div class="bh"><button type="button" class="btn" id="prev">◀</button><h2 id="title"></h2><button type="button" class="btn" id="next">▶</button><button type="button" class="btn" id="now">이번 주</button><span class="sp"></span><button type="button" class="btn" id="rnd" title="역할을 무작위로 다시 정해요 (다음 주부터는 차례로 돌아감)">🎲 무작위 배정</button><button type="button" class="btn" id="print">🖨 인쇄</button></div>
+    <div class="bh"><button type="button" class="btn" id="prev">◀</button><h2 id="title"></h2><button type="button" class="btn" id="next">▶</button><button type="button" class="btn" id="now">이번 주</button><span class="sp"></span><button type="button" class="btn" id="rnd" title="역할을 무작위로 다시 정해요 (다음 주부터는 차례로 돌아감)"><i class=tti data-ic=dice></i>무작위 배정</button><button type="button" class="btn" id="print"><i class=tti data-ic=print></i>인쇄</button></div>
     <div class="jb" id="jb"></div>
     <div class="clean" id="clean"></div>
     <div class="roles" id="roles"></div>
@@ -89,7 +89,7 @@
 </main>
 <footer>
   <span id="info"></span>
-  <span class="priv">🔒 학급 명렬표의 이름만 씁니다</span>
+  <span class="priv"><i class=tti data-ic=lock></i>학급 명렬표의 이름만 씁니다</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/clean.js"></script>
@@ -172,7 +172,7 @@
     if(!window.TT_CLEAN || !home || home.id !== cls.id){ el.hidden = true; return; }
     el.hidden = false;
     var P = TT_CLEAN.pending(cls.id);
-    el.innerHTML = '<span class="ch">🧹 청소 당번 ' + P.length + "명</span>" + (P.length ? P.map(function(p){
+    el.innerHTML = '<span class="ch"><i class=tti data-ic=broom></i>청소 당번 ' + P.length + "명</span>" + (P.length ? P.map(function(p){
       return '<span class="cs" title="' + esc(p.items.map(function(x){ return TT_CLEAN.md(x.d) + " " + x.why; }).join("\n")) + '"><b><i>' + p.no + "</i>" + esc(p.name) + "</b><small>" + esc(p.items.map(function(x){ return x.why + " " + TT_CLEAN.md(x.d); }).slice(0, 2).join(", ")) + (p.items.length > 2 ? " 외 " + (p.items.length - 2) : "") + (p.items.length > 1 ? " · " + p.items.length + "회" : "") + '</small><button type="button" data-cl="' + p.no + '" title="청소 1회 완료 (가장 오래된 것부터)">✔ 완료</button></span>';
     }).join("") : '<span class="none">청소할 학생이 없어요 · 무단지각·고른 지도·마감 지난 미제출이 생기면 여기에 쌓여요</span>');
   }
@@ -195,14 +195,14 @@
   }
   function drawSide(c){
     var sd = $("side");
-    sd.innerHTML = "<h3>⚙ 역할 정하기</h3><div class=\"muted\">역할 이름과 인원. 바꾸면 바로 반영됩니다.</div><ul class=\"rl\">" + c.roles.map(function(r, i){ return '<li><input class="t" data-i="' + i + '" value="' + esc(r.name) + '" maxlength="20" aria-label="역할 이름 ' + (i + 1) + '"><input class="n" type="number" min="0" max="20" data-n="' + i + '" value="' + (+r.n || 0) + '" aria-label="역할 인원 ' + (i + 1) + '"><button type="button" class="x" data-del="' + i + '" aria-label="지우기">×</button></li>'; }).join("") + "</ul>"
+    sd.innerHTML = "<h3><i class=tti data-ic=settings></i>역할 정하기</h3><div class=\"muted\">역할 이름과 인원. 바꾸면 바로 반영됩니다.</div><ul class=\"rl\">" + c.roles.map(function(r, i){ return '<li><input class="t" data-i="' + i + '" value="' + esc(r.name) + '" maxlength="20" aria-label="역할 이름 ' + (i + 1) + '"><input class="n" type="number" min="0" max="20" data-n="' + i + '" value="' + (+r.n || 0) + '" aria-label="역할 인원 ' + (i + 1) + '"><button type="button" class="x" data-del="' + i + '" aria-label="지우기">×</button></li>'; }).join("") + "</ul>"
       + '<button type="button" class="btn" id="addR" style="padding:5px 10px;font-size:13px">＋ 역할 더하기</button>'
       + '<label class="f">돌아가는 단위</label><select id="per"><option value="week"' + (c.per === "week" ? " selected" : "") + '>매주 (월요일마다)</option><option value="day"' + (c.per === "day" ? " selected" : "") + ">수업일마다</option></select>"
       + '<label class="f">시작일 (이날이 첫 차례)</label><input type="date" id="start" value="' + c.start + '">'
       + '<label class="f">주번 인원 · 시작 번호 <small style="font-weight:400">(시작 번호 = 이번 주 첫 주번, 다음 주부터 이어서)</small></label><div style="display:flex;gap:8px;align-items:center"><input type="number" id="jbN" min="0" max="10" value="' + (c.jb == null ? 2 : +c.jb) + '" style="width:70px" aria-label="주번 인원"><span>명</span><input type="number" id="jbF" min="1" max="99" placeholder="1" value="' + (function(){ var J0 = jubeon(c); return off === 0 && J0.length ? J0[0].no : ""; })() + '" style="width:70px" aria-label="이번 주 시작 번호"><span>번부터</span></div>'
       + (c.order && c.order.length ? '<button type="button" class="btn" id="ordReset" style="padding:4px 10px;font-size:12.5px">역할 순서를 번호순으로 되돌리기</button>' : "")
       + (window.TT_CLEAN && TT.roster.home() && TT.roster.home().id === cls.id ? (function(){ var k = TT_CLEAN.cfg(cls.id), GK = ((TT.store.get("tt_guide_v1", null) || {}).settings || {}).gkinds || ["생활", "학습", "복장", "휴대폰", "교우관계", "진로", "칭찬👍", "기타"];
-          return '<label class="f">🧹 청소 당번으로 올릴 것</label><div class="ck"><label><input type="checkbox" data-con="L"' + (k.on.L ? " checked" : "") + '> 무단지각</label><label><input type="checkbox" data-con="S"' + (k.on.S ? " checked" : "") + '> 마감 지난 미제출</label><label><input type="checkbox" data-con="G"' + (k.on.G ? " checked" : "") + '> 지도 (아래 종류만)</label></div>'
+          return '<label class="f"><i class=tti data-ic=broom></i>청소 당번으로 올릴 것</label><div class="ck"><label><input type="checkbox" data-con="L"' + (k.on.L ? " checked" : "") + '> 무단지각</label><label><input type="checkbox" data-con="S"' + (k.on.S ? " checked" : "") + '> 마감 지난 미제출</label><label><input type="checkbox" data-con="G"' + (k.on.G ? " checked" : "") + '> 지도 (아래 종류만)</label></div>'
             + '<div class="sk">' + GK.map(function(g){ var b = String(g).replace("👍", ""); return '<button type="button" data-gk="' + esc(b) + '" aria-pressed="' + (k.kinds.indexOf(b) < 0) + '">' + esc(g) + "</button>"; }).join("") + '</div><div class="muted">눌러서 켜고 끔 (줄 그어진 종류는 올라오지 않음) · ' + esc(k.since || "오늘") + "부터 모음</div>"; })() : "")
       + '<label class="f">빼는 학생 (전학·장기 결석 등)</label><div class="sk">' + cls.students.map(function(s){ return '<button type="button" data-sk="' + s.no + '" aria-pressed="' + !!c.skip[s.no] + '">' + s.no + "</button>"; }).join("") + "</div>";
     sd.oninput = sd.onchange = function(e){

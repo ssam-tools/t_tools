@@ -67,19 +67,19 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📊 수행평가</h1>
+    <h1><i class=tti data-ic=chart></i>수행평가</h1>
   </div>
   <div class="bar">
     <select id="clsSel" aria-label="학급 선택"></select>
     <select id="aSel" aria-label="평가 고르기"></select>
     <button type="button" class="btn primary" id="newA">＋ 새 평가</button>
     <button type="button" class="btn" id="editA">✎ 채점 기준</button>
-    <a class="btn" href="../submit/?as=hw" title="과제를 냈는지 확인 (점수와는 따로)">📦 과제 제출</a>
-    <button type="button" class="btn" id="grpM" aria-pressed="false" hidden title="모둠 과제: 한 학생에게 매기면 같은 모둠 모두에게 같은 점수 (모둠 편성의 지금 모둠)">🧩 모둠 채점</button>
+    <a class="btn" href="../submit/?as=hw" title="과제를 냈는지 확인 (점수와는 따로)"><i class=tti data-ic=box></i>과제 제출</a>
+    <button type="button" class="btn" id="grpM" aria-pressed="false" hidden title="모둠 과제: 한 학생에게 매기면 같은 모둠 모두에게 같은 점수 (모둠 편성의 지금 모둠)"><i class=tti data-ic=game></i>모둠 채점</button>
     <details class="more" id="more">
       <summary aria-label="더 보기">⋯</summary>
       <div class="menu">
-        <button type="button" id="mPrint">🖨 채점 기준표 인쇄</button>
+        <button type="button" id="mPrint"><i class=tti data-ic=print></i>채점 기준표 인쇄</button>
         <button type="button" id="mCsv">이 반 점수표 내려받기(CSV)</button>
         <button type="button" id="mCopy">이 평가 복사해서 새로 만들기</button>
         <hr>
@@ -91,7 +91,7 @@
 <main class="panel" id="m"></main>
 <footer>
   <span id="info">항목 칸의 수준을 누르면 채점됩니다 · 관찰 한 줄은 학생 기록(교과 세특)으로 모입니다</span>
-  <span class="priv">🔒 점수는 이 기기(와 내 보관함)에만 · 교실 화면에 띄우지 마세요</span>
+  <span class="priv"><i class=tti data-ic=lock></i>점수는 이 기기(와 내 보관함)에만 · 교실 화면에 띄우지 마세요</span>
 </footer>
 <script src="../../shared/tt.js"></script>
 <script>
@@ -131,7 +131,7 @@
     var m = $("m"); m.textContent = "";
     if(!cls){ TT.ui.needRoster(m); return; }
     var a = A();
-    if(!a){ m.innerHTML = '<div class="empty"><div class="big">📊</div><div><b>수행평가를 만들어 주세요.</b><br>채점 기준(항목·수준·점수)을 한 번 만들면 모든 반에 같이 씁니다.<br>점수형과 수준형(상·중·하) 모두 됩니다.</div><button type="button" class="btn primary" id="first">＋ 새 평가 만들기</button></div>'; $("first").onclick = function(){ editor(null); }; return; }
+    if(!a){ m.innerHTML = '<div class="empty"><div class="big"><i class=tti data-ic=chart></i></div><div><b>수행평가를 만들어 주세요.</b><br>채점 기준(항목·수준·점수)을 한 번 만들면 모든 반에 같이 씁니다.<br>점수형과 수준형(상·중·하) 모두 됩니다.</div><button type="button" class="btn primary" id="first">＋ 새 평가 만들기</button></div>'; $("first").onclick = function(){ editor(null); }; return; }
     var B = box(), head = "<tr><th>번호</th><th>이름</th>" + a.items.map(function(it){ return "<th>" + esc(it.name) + "<small>" + (a.mode === "score" ? (it.pts && it.pts.length ? Math.max.apply(null, it.pts) : it.max) + "점" : a.levels.join("·")) + "</small></th>"; }).join("") + "<th>" + (a.mode === "score" ? "합계<small>/ " + maxSum(a) + "</small>" : "수준") + "</th><th style=\"width:30%\">관찰 한 줄 <small>→ 학생 기록(교과 세특)</small></th><th>결시</th></tr>";
     var GN = TT.groups ? TT.groups.now(cls.id) : null; $("grpM").hidden = !GN; if(!GN) GM = false; $("grpM").setAttribute("aria-pressed", GM);   // v2.77
     var rows = (GM ? cls.students.slice().sort(function(x, y){ return (TT.groups.of(cls.id, x.no) - TT.groups.of(cls.id, y.no)) || x.no - y.no; }) : cls.students).map(function(s){
@@ -238,8 +238,8 @@
   $("mPrint").onclick = function(){
     closeMenu(); var a = A(); if(!a) return;
     var p = document.createElement("div"); p.id = "prt";
-    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp">🖨 인쇄</button><button type="button" class="btn" id="pc">닫기</button></div>'
-      + "<h2>📊 " + esc(a.name) + " 채점 기준표</h2><div class=\"muted\">" + esc(TT.school.load().name || "") + " · " + esc(a.date) + " · " + (a.mode === "score" ? "점수형 (총 " + maxSum(a) + "점)" : "수준형") + "</div>"
+    p.innerHTML = '<div class="pb"><button type="button" class="btn primary" id="pp"><i class=tti data-ic=print></i>인쇄</button><button type="button" class="btn" id="pc">닫기</button></div>'
+      + "<h2><i class=tti data-ic=chart></i>" + esc(a.name) + " 채점 기준표</h2><div class=\"muted\">" + esc(TT.school.load().name || "") + " · " + esc(a.date) + " · " + (a.mode === "score" ? "점수형 (총 " + maxSum(a) + "점)" : "수준형") + "</div>"
       + "<table><thead><tr><th>평가 항목</th>" + a.levels.map(function(l){ return "<th>" + esc(l) + "</th>"; }).join("") + "</tr></thead><tbody>"
       + a.items.map(function(it){ return "<tr><th>" + esc(it.name) + (a.mode === "score" ? "<br><small>" + (it.pts && it.pts.length ? Math.max.apply(null, it.pts) : it.max) + "점</small>" : "") + "</th>" + a.levels.map(function(l, j){ return "<td>" + (a.mode === "score" && it.pts && it.pts.length ? "<b>" + it.pts[j] + "점</b><br>" : "") + esc(it.desc && it.desc[j] || "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
     document.body.appendChild(p); $("pc").onclick = function(){ p.remove(); }; $("pp").onclick = function(){ window.print(); };

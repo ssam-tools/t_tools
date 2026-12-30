@@ -398,7 +398,7 @@
     },
     pick: function(host, b){
       var P = picks[b.id] || (picks[b.id] = {got: [], last: null}), n = Math.max(2, Math.min(99, b.n || 30));
-      host.innerHTML = '<div class="op1big"><div class="op1pick" id="op1pk">' + (P.last == null ? "?" : P.last) + '</div><div class="op1foot" style="justify-content:center"><button type="button" class="btn primary" id="op1pg" style="min-width:120px;font-size:17px">🎲 뽑기</button><button type="button" class="btn" id="op1pr">처음부터</button><small>1 ~ ' + n + "번 · 한 번 나온 번호는 다시 안 나와요</small></div>"
+      host.innerHTML = '<div class="op1big"><div class="op1pick" id="op1pk">' + (P.last == null ? "?" : P.last) + '</div><div class="op1foot" style="justify-content:center"><button type="button" class="btn primary" id="op1pg" style="min-width:120px;font-size:17px"><i class=tti data-ic=dice></i>뽑기</button><button type="button" class="btn" id="op1pr">처음부터</button><small>1 ~ ' + n + "번 · 한 번 나온 번호는 다시 안 나와요</small></div>"
         + '<div class="op1got">' + P.got.map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div></div>";
       $("op1pg").onclick = function(){
         var left = []; for(var k = 1; k <= n; k++) if(P.got.indexOf(k) < 0) left.push(k);

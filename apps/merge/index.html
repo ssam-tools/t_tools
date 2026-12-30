@@ -62,7 +62,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📎 파일 합치기·나누기</h1>
+    <h1><i class=tti data-ic=clip></i>파일 합치기·나누기</h1>
   </div>
   <div class="bar">
     <div class="seg" id="kind" role="group" aria-label="파일 종류">
@@ -85,10 +85,10 @@
       <b><i class=tti data-ic=lib></i>합칠 파일들을 끌어다 놓기</b><br><span id="dropSub">엑셀 .xlsx · .csv · 나이스 .xls(표)</span><br>또는 눌러서 고르기 (Ctrl·Shift로 여러 개)</label>
     <div id="list" aria-label="합칠 파일 순서"></div>
     <div class="opt" id="opt"></div>
-    <div class="go"><button type="button" class="btn primary" id="run" disabled>📎 합쳐서 내려받기</button><span class="msg" id="cnt"></span></div>
+    <div class="go"><button type="button" class="btn primary" id="run" disabled><i class=tti data-ic=clip></i>합쳐서 내려받기</button><span class="msg" id="cnt"></span></div>
   </section>
   <section class="box" id="right">
-    <div class="empty" id="empty"><div class="big">📎</div><div><b>같은 양식 파일 여러 개를 하나로</b><br>반별로 받은 명단·조사표, 선생님들이 보낸 한글 서식을 한 번에 합칩니다.<br>파일은 이 기기 안에서만 다루고 어디로도 보내지 않습니다.</div></div>
+    <div class="empty" id="empty"><div class="big"><i class=tti data-ic=clip></i></div><div><b>같은 양식 파일 여러 개를 하나로</b><br>반별로 받은 명단·조사표, 선생님들이 보낸 한글 서식을 한 번에 합칩니다.<br>파일은 이 기기 안에서만 다루고 어디로도 보내지 않습니다.</div></div>
     <h2 id="pvT" hidden>미리 보기</h2>
     <div id="prev" hidden></div>
     <div class="msg" id="note"></div>
@@ -301,9 +301,9 @@
     $("run").hidden = true; $("run").disabled = true;
     var ns = PAGES.filter(function(p){ return p.sel; }).length;
     $("opt").innerHTML = FILES.length ? '<div class="msg">쪽을 눌러 고르고(여러 개), ⟳ 돌리기 · ✕ 빼기 · ◀▶ 또는 끌어서 순서 바꾸기. 아래 단추는 <b>고른 쪽</b>(없으면 전체)에 적용돼요.</div>'
-      + '<div class="go"><button type="button" class="btn primary" data-pa="merge">📎 PDF 하나로' + (FILES.length > 1 ? " 합치기" : " 저장") + '</button><button type="button" class="btn" data-pa="pick">✂️ 고른 쪽만 새 PDF</button></div>'
+      + '<div class="go"><button type="button" class="btn primary" data-pa="merge"><i class=tti data-ic=clip></i>PDF 하나로' + (FILES.length > 1 ? " 합치기" : " 저장") + '</button><button type="button" class="btn" data-pa="pick">✂️ 고른 쪽만 새 PDF</button></div>'
       + '<div class="msg">용량 <select id="psz" aria-label="PDF 용량"><option value="0">그대로</option><option value="2">줄이기 · 보통 (스캔·사진 쪽만)</option><option value="3">줄이기 · 작게 (스캔·사진 쪽만)</option></select><br><small>글자가 있는 쪽은 그대로 두어 검색·복사가 유지돼요. 합친 뒤 크기를 알려 드려요.</small></div>'
-      + '<div class="go"><button type="button" class="btn" data-pa="split">🔪 나누기</button><button type="button" class="btn" data-pa="text">🔤 글자</button><button type="button" class="btn" data-pa="png">🖼️ 그림</button></div>'
+      + '<div class="go"><button type="button" class="btn" data-pa="split">🔪 나누기</button><button type="button" class="btn" data-pa="text"><i class=tti data-ic=doc></i>글자</button><button type="button" class="btn" data-pa="png">🖼️ 그림</button></div>'
       + '<div class="msg" id="pst">' + (PAGES.length ? "전체 " + PAGES.length + "쪽" + (ns ? " · 고른 쪽 " + ns : "") : "") + "</div>" : "";
     if($("psz")) $("psz").value = String(opt.pz || 0);
     if(key !== PKEY){ PKEY = key; buildPages(); } else pdfGrid();

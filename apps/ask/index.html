@@ -101,7 +101,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🛠️ 부탁함</h1>
+    <h1><i class=tti data-ic=wrench></i>부탁함</h1>
   </div>
   <div class="bar">
     <a class="btn" id="deskBtn" href="desk.html" title="주무관·행정실·정보부 담당 화면 — 받은 부탁 처리"><i class=tti data-ic=toolbox></i>담당 화면</a>
@@ -200,7 +200,7 @@
     m.innerHTML = '<div class="seg phTab" id="phT"><button type="button" data-t="det" aria-pressed="' + (phTab === "det") + '">' + (view === "item" ? "📄 부탁 보기" : "🛠️ 부탁하기") + '</button><button type="button" data-t="list" aria-pressed="' + (phTab === "list") + '"><i class=tti data-ic=list></i>내 부탁 ' + open.length + "</button></div>"   // v2.88 휴대폰: 한 번에 한 칸 (스크롤 없이)
       + '<div class="two ph-' + phTab + '"><div class="box"><h2><i class=tti data-ic=list></i>내 부탁 <small>' + esc(me) + ' · <a href="#" id="chg">바꾸기</a></small></h2>'
       + '<div class="seg" id="ft"><button type="button" data-f="open">진행 중 ' + open.length + '</button><button type="button" data-f="done">완료 ' + done + "</button></div>"
-      + '<div class="list" id="lst"></div><p class="muted">급하지 않은 일은 <b>🧺 모아서</b> — 담당 선생님이 같은 날 한 번에 처리해요</p></div><div class="box" id="det"></div></div>';
+      + '<div class="list" id="lst"></div><p class="muted">급하지 않은 일은 <b><i class=tti data-ic=box></i>모아서</b> — 담당 선생님이 같은 날 한 번에 처리해요</p></div><div class="box" id="det"></div></div>';
     $("chg").onclick = function(e){ e.preventDefault(); askName(); };
     $("phT").onclick = function(e){ var b = e.target.closest("[data-t]"); if(!b) return; phTab = b.dataset.t; if(phTab === "det" && view === "item"){ view = "new"; editing = null; } draw(); };
     Array.prototype.forEach.call($("ft").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.f === filt)); b.onclick = function(){ filt = b.dataset.f; draw(); }; });
@@ -284,7 +284,7 @@
     view = "item"; draw();
     var x = (list || []).filter(function(y){ return y.id === pick; })[0];
     var d = $("det");
-    d.innerHTML = '<div class="empty"><div class="cheer">🦉🛠️</div><div><b>부탁했어요!</b><br>' + esc(part) + " 담당 선생님 화면에 올라갔어요. 처리되면 여기 상태가 바뀌어요.</div>"
+    d.innerHTML = '<div class="empty"><div class="cheer"><i class=tti data-ic=owl></i>🛠️</div><div><b>부탁했어요!</b><br>' + esc(part) + " 담당 선생님 화면에 올라갔어요. 처리되면 여기 상태가 바뀌어요.</div>"
       + '<div class="row" style="justify-content:center">' + (x ? '<button type="button" class="btn primary" id="cm"><i class=tti data-ic=list></i>쿨메신저 알림 문구</button>' : "") + '<button type="button" class="btn" id="sv">방금 부탁 보기</button><button type="button" class="btn" id="nx">＋ 하나 더 부탁</button></div><p class="muted">급한 일은 문구를 복사해 담당 선생님께 쿨메신저로 보내 주세요. 담당 선생님은 링크에서 늘 확인해요.</p></div>';
     if($("cm")) $("cm").onclick = function(){ copy(msg(x)); };
     $("sv").onclick = function(){ draw(); };
@@ -319,11 +319,11 @@
 
   function askName(){
     var st = staff(), cur = myName();
-    m.innerHTML = '<div class="box" style="flex:1;max-width:560px;margin:0 auto;width:100%"><h2>👤 내 이름 고르기</h2><p class="muted">부탁함은 교직원 명렬의 이름으로 부탁해요. 담당 선생님이 누구 부탁인지 알 수 있게요. 이 기기에서 한 번만 고르면 돼요.</p>'
+    m.innerHTML = '<div class="box" style="flex:1;max-width:560px;margin:0 auto;width:100%"><h2><i class=tti data-ic=user></i>내 이름 고르기</h2><p class="muted">부탁함은 교직원 명렬의 이름으로 부탁해요. 담당 선생님이 누구 부탁인지 알 수 있게요. 이 기기에서 한 번만 고르면 돼요.</p>'
       + '<input type="search" id="q" placeholder="이름이나 부서로 찾기" autocomplete="off" value=""><div class="list" id="nm"></div></div>';
     function dr(){
       var q = $("q").value.trim(), L1 = st.filter(function(s){ return !q || (s.name + " " + (s.dept || "")).indexOf(q) >= 0; });
-      $("nm").innerHTML = L1.length ? L1.map(function(s){ return '<button type="button" class="it" data-n="' + esc(s.name) + '" aria-pressed="' + (s.name === cur) + '"><span class="ic">👤</span><b>' + esc(s.name) + "</b><small>" + esc(s.dept || s.pos || "") + '</small><span class="tag s1">고르기</span></button>'; }).join("")
+      $("nm").innerHTML = L1.length ? L1.map(function(s){ return '<button type="button" class="it" data-n="' + esc(s.name) + '" aria-pressed="' + (s.name === cur) + '"><span class="ic"><i class=tti data-ic=user></i></span><b>' + esc(s.name) + "</b><small>" + esc(s.dept || s.pos || "") + '</small><span class="tag s1">고르기</span></button>'; }).join("")
         : '<div class="empty"><div>' + (st.length ? "찾는 이름이 없어요." : "교직원 명렬이 아직 없어요. 설정 → 시작 세팅에서 학교 세팅을 받아 주세요.") + "</div>" + (q ? '<button type="button" class="btn" data-n="' + esc(q) + '">「' + esc(q) + "」(으)로 쓰기</button>" : "") + "</div>";
     }
     $("q").oninput = dr; dr();

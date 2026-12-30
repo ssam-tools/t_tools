@@ -28,7 +28,7 @@ var TTHelp = (function(){
   function mount(root, cards, ctx){
     inject(); ctx = ctx || {};
     var wide = !(window.matchMedia && window.matchMedia("(max-width:800px)").matches);
-    var h = '<details class="hsWrap" aria-label="도움"' + (wide ? " open" : "") + '><summary>📎 도움 · 우리 학교 규정 · 자료실</summary><aside class="hsSide">' + cards.map(function(c){
+    var h = '<details class="hsWrap" aria-label="도움"' + (wide ? " open" : "") + '><summary><i class=tti data-ic=clip></i>도움 · 우리 학교 규정 · 자료실</summary><aside class="hsSide">' + cards.map(function(c){
       var b = "<h4>" + esc(c.h) + "</h4>" + (c.p ? "<p>" + esc(c.p) + "</p>" : "");
       if(c.rule && ctx.rule) b += '<textarea data-hsr="' + esc(c.rule.k) + '" maxlength="600" placeholder="' + esc(c.rule.ph || "") + '" aria-label="학교 규정 메모">' + esc(ctx.rule.get(c.rule.k) || "") + "</textarea>";
       if(c.libs) b += '<div class="hsRow">' + c.libs.map(function(l){ return '<button type="button" class="hsBtn" data-hsl="' + esc(l[1]) + '">' + esc(l[0]) + "</button>"; }).join("") + "</div>";
