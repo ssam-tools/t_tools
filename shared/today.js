@@ -389,7 +389,7 @@
     var list = rows.length ? '<div class="tlist">' + rows.join("") + "</div>" : '<div class="tlist"><div class="tdl ok">✔ 지금 챙길 일이 없습니다</div></div>';
     var inp = '<form class="tdin" autocomplete="off"><input id="tdInp" maxlength="120" placeholder="할 일 적고 Enter · &quot;종례: 가정통신문 회수&quot; · 날짜 말(내일, 11/20)도 됨" aria-label="할 일이나 종례 때 전할 말 적기"><button type="submit" title="넣기">＋</button></form>';
     var side = '<button type="button" class="tdn all" data-todo="all" title="내 할 일 전체 (끝낸 일·고치기)"><i class=tti data-ic=pencil></i>전체' + (myLater > 0 ? " +" + myLater : "") + "</button>";
-    return card("tdCheck", "📋", "오늘 챙길 것", "", head + rd + list + inp, nU ? "급한 일 " + nU : (rows.length ? rows.length + "건" : ""), side);
+    return card("tdCheck", "<i class=tti data-ic=list></i>", "오늘 챙길 것", "", head + rd + list + inp, nU ? "급한 일 " + nU : (rows.length ? rows.length + "건" : ""), side);
   }
   function weekMiss(){
     var d = new Date(), t = ymd(d), m = d.getHours() * 60 + d.getMinutes(), mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -472,7 +472,7 @@
       : k === "close" ? "종례 때 전할 말이 없습니다. Ctrl+K 에 \"종례: 가정통신문 회수\"처럼 적으면 여기 모입니다."
       : "오늘까지인 할 일이 없습니다. Ctrl+K 에 \"종례: …\"로 적으면 종례 때 전할 말이 모입니다.");
     var title = k === "morning" ? "조회·할 일" : k === "free" ? "빈 시간 · 할 일" : "종례·할 일";
-    return card("tdTodo", "📣", title, "", h, L.length + B.length ? L.length + B.length + "건" : "");
+    return card("tdTodo", "<i class=tti data-ic=megaphone></i>", title, "", h, L.length + B.length ? L.length + B.length + "건" : "");
   }
   box.addEventListener("click", function(e){
     var b = e.target.closest("[data-cdone]"); if(!b) return;
@@ -499,7 +499,7 @@
       + '<div class="tdl"><span class="ls"><i class=tti data-ic=pencil></i>남은 할 일 <b>' + left + "건</b> · 📅 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
       + (nt ? " · 할 일 " + nt + "건" : "") + "</span></div>";
     if(bg.length && !miss && !J) h = h.replace(/<p class="tdx">[\s\S]*?<\/p>/, "");      // 칸이 좁으니 안내 문구는 뺌
-    return card("tdTodo", "🗓️", "주간 정리", "", h, miss ? "기록 " + miss : "");
+    return card("tdTodo", "<i class=tti data-ic=calendar></i>", "주간 정리", "", h, miss ? "기록 " + miss : "");
   }
   function md2(s){ return (+s.slice(5, 7)) + "/" + (+s.slice(8)); }
 
@@ -871,13 +871,13 @@
         + '<div class="mnc"><div class="mnk"><i class=tti data-ic=megaphone></i>종례 때 전할 말 <small>' + dLabel(closeDay()) + "</small></div>"
         + (B.length ? '<div class="mnl">' + B.slice(0, 4).map(function(x){ return '<div class="ti">' + tag("close") + '<span class="tx">' + esc(x.text) + '</span><button type="button" class="ck" data-cdone="' + esc(x.id) + '" title="전했어요">✓</button></div>'; }).join("") + (B.length > 4 ? '<div class="tdm">+' + (B.length - 4) + "건 더</div>" : "") + "</div>" : '<div class="mnv ls">아직 없습니다.</div>')
         + '<form class="tdin mnbag" autocomplete="off"><input maxlength="120" placeholder="종례 때 전할 말 적고 Enter" aria-label="종례 때 전할 말"><button type="submit">＋</button></form></div></div>';
-      return card("mnHome", "🌱", "오늘 우리 반", "", h);
+      return card("mnHome", "<i class=tti data-ic=sprout></i>", "오늘 우리 반", "", h);
     }
     if(id === "student"){
       h += '<div class="mnc"><div class="mnk"><i class=tti data-ic=search></i>학생 이름으로 찾기 → 학생 카드</div><input class="mnstu" type="search" placeholder="학생 이름 (두 글자부터)" aria-label="학생 이름" autocomplete="off"><div class="mnres"></div></div>';
       var cm = d.getMonth() + 1;
       if([6, 7, 11, 12].indexOf(cm) >= 0) h += '<div class="mnv"><span class="ls">생기부 시기 ·</span> <button type="button" class="tbtn sm" data-libq="기재요령"><i class=tti data-ic=doc></i>생활기록부 기재요령 찾기</button></div>';
-      return card("mnStu", "🤝", "학생 찾기", "", h);
+      return card("mnStu", "<i class=tti data-ic=group></i>", "학생 찾기", "", h);
     }
     if(id === "school"){
       var C = TT.store.get("tt_board_cache_v1", null), its = C && C.data && Array.isArray(C.data.items) ? C.data.items : [], mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -894,7 +894,7 @@
       h += '<div class="mnv"><span class="ls">마감·일정</span> ' + (due.length ? due.map(function(y){ return y.ic + " " + esc(y.t) + ' <small class="ls">' + dLabel(y.d) + "</small>"; }).join(" · ") : '<span class="ls">없음</span>') + "</div>";
       var B0 = TT.store.get("tt_board_v1", null) || {};
       if(!B0.url) h += '<div class="mnv ls">학교 업무판을 연결하면 이번 주 업무가 나옵니다. <button type="button" class="tbtn sm" data-board="1">업무판 연결</button></div>';
-      return card("mnSchool", "🏫", "이번 주 업무판 · 마감", B0.url || "", h);
+      return card("mnSchool", "<i class=tti data-ic=school></i>", "이번 주 업무판 · 마감", B0.url || "", h);
     }
     return "";
   }

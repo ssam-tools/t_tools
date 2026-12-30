@@ -612,7 +612,7 @@
   function upStatus(m){
     var el = $("mUpSt");
     if(!m){ el.innerHTML = "학교 업무판이 연결되어 있지 않아요 · 설정 → 시작 세팅 → 학교 연결"; return; }
-    el.innerHTML = m.ver ? "☁ 올라간 판: <b>" + new Date(m.ver).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "</b>" + (m.sum ? "<br>" + esc(m.sum) : "") + (m.hasB ? "" : "<br>학생 명렬 없음")
+    el.innerHTML = m.ver ? "<i class=tti data-ic=cloud></i>올라간 판: <b>" + new Date(m.ver).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "</b>" + (m.sum ? "<br>" + esc(m.sum) : "") + (m.hasB ? "" : "<br>학생 명렬 없음")
         + '<br><button type="button" class="btn" id="mPull" title="올라간 학교 세팅으로 이 화면의 칸을 모두 채움 (다른 기기에서 이어서 고칠 때)"><i class=tti data-ic=cloud></i>올라간 세팅 불러와 채우기</button>'
       : "아직 올린 학교 세팅이 없어요. 칸을 채우고 [☁ 학교 세팅 올리기]를 누르세요.";
     var pb = $("mPull"); if(pb) pb.onclick = pullFill;
@@ -787,7 +787,7 @@
     function staff(){
       var L = TT.staff.load().slice(), S = selT != null ? L.filter(function(x){ return x.name === selT; })[0] : null;
       P.innerHTML = '<div class="lst">' + L.map(function(x){ return '<button type="button" class="btn" data-n="' + esc(x.name) + '" aria-pressed="' + (x.name === selT) + '">' + esc(x.name) + ' <small style="color:var(--sub)">' + esc([x.dept, x.subj, x.tel].filter(Boolean).join(" · ")) + "</small></button>"; }).join("") + '</div>'
-        + '<div class="frm"><b style="font-size:13px">' + (S ? "✏ " + esc(S.name) + " 고치기" : "➕ 새 교직원") + '</b>'
+        + '<div class="frm"><b style="font-size:13px">' + (S ? "<i class=tti data-ic=pencil></i>" + esc(S.name) + " 고치기" : "<i class=tti data-ic=plus></i>새 교직원") + '</b>'
         + '<label class="field">이름<input type="text" data-k="name" maxlength="10" value="' + esc(S ? S.name : "") + '"></label>'
         + '<div class="two"><label class="field">부서<input type="text" data-k="dept" maxlength="20" value="' + esc(S ? S.dept : "") + '"></label><label class="field">교과<input type="text" data-k="subj" maxlength="12" value="' + esc(S ? S.subj : "") + '"></label></div>'
         + '<div class="two"><label class="field">직위·담임<input type="text" data-k="pos" maxlength="30" value="' + esc(S ? S.pos : "") + '" placeholder="예: 3-2 담임"></label><label class="field">내선<input type="text" data-k="tel" maxlength="15" value="' + esc(S ? S.tel : "") + '"></label></div>'
@@ -841,7 +841,7 @@
       + '<li>관리자 비밀번호: <b>업무판에만</b> (🛡️ 관리 · 30분 관리자 모드)</li></ul>'
       + '<p class="sm" style="margin-top:6px">학기가 바뀌면 담당자가 공용 비밀번호·학생 명렬 비밀 문구를 바꾸고 다시 올려요. 그러면 모든 기기에서 한 번만 새로 물어봐요.</p></section></div>'
       + '<div class="acts"><div style="display:flex;gap:6px;flex-wrap:wrap">' + (S.bk ? '<button type="button" class="btn" data-x="forget">학생 명렬 비밀 문구 잊기</button>' : "") + ((function(){ try{ return !!(localStorage.getItem("ttsafe_k") || localStorage.getItem("ttsafe_c")); }catch(e){ return false; } })() ? '<button type="button" class="btn" data-x="sforget">금고 잊기</button>' : "")
-      + '<button type="button" class="btn" data-x="books">' + (S.booksOff ? "📘 교과서 자동 받기 켜기" : "📘 이 기기는 교과서 자동 받기 끄기") + '</button>'
+      + '<button type="button" class="btn" data-x="books">' + (S.booksOff ? "<i class=tti data-ic=open></i>교과서 자동 받기 켜기" : "<i class=tti data-ic=open></i>이 기기는 교과서 자동 받기 끄기") + '</button>'
       + '<button type="button" class="btn" data-x="wipe" style="color:var(--danger)">이 기기에서 학교 세팅 지우기</button></div><button type="button" class="btn primary" data-x="close">닫기</button></div>');
     d.querySelector("[data-x=close]").onclick = function(){ d.close(); };
     var fg = d.querySelector("[data-x=forget]"); if(fg) fg.onclick = function(){ var s = TTSet.state(); delete s.bk; TTSet.saveState(s); d.close(); TT.ui.toast("학생 명렬 비밀 문구를 이 기기에서 지웠어요."); };
@@ -927,13 +927,13 @@
     var keepMe = $("lMe").value, keepSubj = $("lSubj").value, keepHome = $("lHome").value;
     function li(icon, t, v){ ul += "<li>" + icon + " " + t + "<span>" + v + "</span></li>"; }
     li("🏷️", "학교 정보", esc(D.school.name) + (D.school.comci ? " · 컴시간" : "") + (D.school.neisS ? " · 급식·학사일정" : "") + (D.board && D.board.url ? " · 업무판" : ""));
-    if(ros.length) li("👥", "학생 명렬", ros.length + "개 반 · " + ros.reduce(function(a, c){ return a + c.students.length; }, 0) + "명");
-    else if(CLOUD && CLOUD.hasB) li("👥", "학생 명렬", "🔒 비밀 문구로 열기");
-    if(D.staff) li("🧑‍🏫", "교직원 명렬", D.staff.length + "명");
-    if(D.calendar) li("📌", "학사일정", D.calendar.events.length + "개");
-    if(tt.length) li("🕘", "전체 교사 시간표", tt.length + "명 · " + D.alltt.periods.length + "교시");
-    if(D.rec && ((D.rec.sites || []).length || (D.rec.stars || []).length)) li("⭐", "학교 추천", (D.rec.sites || []).length + "개 사이트 · ★ " + (D.rec.stars || []).length);
-    if(CLOUD && CLOUD.books) li("📘", "교과서", "쉬는 동안 저절로");
+    if(ros.length) li("<i class=tti data-ic=group></i>", "학생 명렬", ros.length + "개 반 · " + ros.reduce(function(a, c){ return a + c.students.length; }, 0) + "명");
+    else if(CLOUD && CLOUD.hasB) li("<i class=tti data-ic=group></i>", "학생 명렬", "<i class=tti data-ic=lock></i>비밀 문구로 열기");
+    if(D.staff) li("<i class=tti data-ic=teacher></i>", "교직원 명렬", D.staff.length + "명");
+    if(D.calendar) li("<i class=tti data-ic=pin></i>", "학사일정", D.calendar.events.length + "개");
+    if(tt.length) li("<i class=tti data-ic=clock></i>", "전체 교사 시간표", tt.length + "명 · " + D.alltt.periods.length + "교시");
+    if(D.rec && ((D.rec.sites || []).length || (D.rec.stars || []).length)) li("<i class=tti data-ic=star></i>", "학교 추천", (D.rec.sites || []).length + "개 사이트 · ★ " + (D.rec.stars || []).length);
+    if(CLOUD && CLOUD.books) li("<i class=tti data-ic=open></i>", "교과서", "쉬는 동안 저절로");
     $("lSum").innerHTML = ul;
     $("lMade").textContent = (CLOUD ? "☁ 올라온 날: " + new Date(CLOUD.ver).toLocaleString("ko-KR") + (CLOUD.sum ? " · " + CLOUD.sum : "") : "만든 날: " + new Date(D.made).toLocaleDateString("ko-KR"));
     $("bWrap").hidden = !(CLOUD && CLOUD.hasB && !ros.length);
