@@ -179,16 +179,22 @@
   }
   $("cOpen").onclick = function(){ if(code()) return openComci(); askCode(function(){ openComci(); }); };
 
-  /* ---------- 컴시간 자동 반영 상태 (shared/ttcomci.js, 확장 0.6.0 이상) ---------- */
+  /* ---------- 컴시간 자동 반영 상태 (shared/ttcomci.js, 확장 0.7.0 이상) ---------- */
   function cauShow(){
     var el = $("cauAuto"), A = window.TTComciAuto; if(!el || !A) return;
-    var L = A.last(), ok = L.ok !== false && L.at, ago = L.at ? Math.max(1, Math.round((Date.now() - L.at) / 60000)) : 0;
-    var when = !L.at ? "" : ago < 60 ? ago + "분 전" : ago < 1440 ? Math.round(ago / 60) + "시간 전" : Math.round(ago / 1440) + "일 전";
-    var h;
-    if(!L.ext) h = "<b>🔄 컴시간 자동 반영</b><br>도우미 확장(0.6.0 이상)이 켜져 있으면 컴시간 웹 화면을 열 때마다 바뀐 시간표가 저절로 들어와요. 확장이 보이지 않아요.";
-    else if(!L.at && !L.tryAt) h = '<b>🔄 컴시간 자동 반영</b> 켜져 있어요<br>Chrome에서 컴시간 웹 화면을 열고 학교와 내 이름을 한 번 고르면 시작돼요. Chrome 시작 페이지에 등록해 두면 매일 할 일이 없어요.';
-    else h = "<b>🔄 컴시간 자동 반영</b> " + (ok ? '<span class="cauOk">정상</span>' : '<span class="cauBad">확인 필요</span>') + "<br>" + (L.msg ? esc(L.msg) : "") + (when ? " · " + when + " 읽음" : "")
-      + (ok && when && ago > 1440 ? '<br><span class="cauBad">하루 넘게 컴시간 화면을 열지 않았어요. 지금 시간표가 최신이 아닐 수 있어요.</span>' : "");
+    var L = A.last(), v = String(L.ext || "").split("."), has = +v[0] > 0 || +v[1] >= 7, h = "<b>🔄 컴시간 자동 반영</b> ";
+    function when(x){ var d = new Date(x); return (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+    if(!has){
+      if(L.fileAt) h += "<br>다른 화면에서 마지막으로 맞춘 컴시간 자료: " + when(L.fileAt);
+      else h += "<br>컴시간알리미가 깔린 PC에서 쌤 노트 도우미(0.7.0 이상)를 켜면 바뀐 수업이 저절로 들어와요. <a href=\"../../downloads/ssamnote-neis-helper.zip\" download>도우미 내려받기</a>";
+    }
+    else if(!L.at) h += "<br>확인하는 중이에요.";
+    else if(L.ok === false) h += '<span class="cauBad">확인 필요</span><br>' + esc(L.msg);
+    else {
+      var old = L.fileAt && new Date(L.fileAt).toDateString() !== new Date().toDateString(), w = new Date().getDay();
+      h += '<span class="cauOk">켜짐</span><br>' + esc(L.msg) + (L.fileAt ? " · 컴시간알리미가 받은 때 " + when(L.fileAt) : "")
+        + (old && w > 0 && w < 6 ? '<br><span class="cauBad">컴시간알리미가 오늘 아직 켜지지 않았어요. 오늘 바뀐 수업이 빠졌을 수 있어요.</span>' : "");
+    }
     el.hidden = false; el.innerHTML = h;
   }
   window.addEventListener("tt-comci-state", cauShow);
