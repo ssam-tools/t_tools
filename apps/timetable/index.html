@@ -52,6 +52,8 @@
   .side ol{font-size:13px;line-height:1.6;color:var(--sub);padding-left:18px}
   .paste{flex:1;min-height:90px;border:2px dashed var(--accent);border-radius:12px;background:var(--accent-soft);padding:10px;font:inherit;font-size:13px;resize:none;color:var(--ink)}
   .paste:focus{outline:none;background:#fff}
+  .cauAuto{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;margin-bottom:10px;background:var(--card)}
+  .cauAuto b{font-weight:800} .cauAuto .cauBad{color:var(--danger);font-weight:700} .cauAuto .cauOk{color:var(--ok);font-weight:700}
   .msg{font-size:13px;font-weight:700;min-height:1.3em}
   .msg.ok{color:var(--ok)} .msg.err{color:var(--danger)}
   .row{display:flex;gap:6px;flex-wrap:wrap}
@@ -104,6 +106,7 @@
     <div class="sum" id="sum"></div>
   </div>
   <div class="side">
+    <div class="cauAuto" id="cauAuto" hidden></div>
     <h2 id="sTitle">📋 컴시간에서 가져오기</h2>
     <div class="comci"><button type="button" class="btn primary" id="cOpen" title="컴시간교사.kr을 화면 왼쪽 절반 창으로 엽니다">🌐 컴시간 열기</button><button type="button" class="btn" id="cCode" title="컴시간 학교 코드를 복사합니다">📋 코드 복사</button></div>
     <ol id="sHow"></ol>
@@ -175,6 +178,22 @@
     var c = code(); if(c) copy(c, "컴시간을 왼쪽에 열고 학교 코드(" + c + ")를 복사해 두었어요. 코드 칸에 Ctrl+V 하세요.");
   }
   $("cOpen").onclick = function(){ if(code()) return openComci(); askCode(function(){ openComci(); }); };
+
+  /* ---------- 컴시간 자동 반영 상태 (shared/ttcomci.js, 확장 0.6.0 이상) ---------- */
+  function cauShow(){
+    var el = $("cauAuto"), A = window.TTComciAuto; if(!el || !A) return;
+    var L = A.last(), ok = L.ok !== false && L.at, ago = L.at ? Math.max(1, Math.round((Date.now() - L.at) / 60000)) : 0;
+    var when = !L.at ? "" : ago < 60 ? ago + "분 전" : ago < 1440 ? Math.round(ago / 60) + "시간 전" : Math.round(ago / 1440) + "일 전";
+    var h;
+    if(!L.ext) h = "<b>🔄 컴시간 자동 반영</b><br>도우미 확장(0.6.0 이상)이 켜져 있으면 컴시간 웹 화면을 열 때마다 바뀐 시간표가 저절로 들어와요. 확장이 보이지 않아요.";
+    else if(!L.at && !L.tryAt) h = '<b>🔄 컴시간 자동 반영</b> 켜져 있어요<br>Chrome에서 컴시간 웹 화면을 열고 학교와 내 이름을 한 번 고르면 시작돼요. Chrome 시작 페이지에 등록해 두면 매일 할 일이 없어요.';
+    else h = "<b>🔄 컴시간 자동 반영</b> " + (ok ? '<span class="cauOk">정상</span>' : '<span class="cauBad">확인 필요</span>') + "<br>" + (L.msg ? esc(L.msg) : "") + (when ? " · " + when + " 읽음" : "")
+      + (ok && when && ago > 1440 ? '<br><span class="cauBad">하루 넘게 컴시간 화면을 열지 않았어요. 지금 시간표가 최신이 아닐 수 있어요.</span>' : "");
+    el.hidden = false; el.innerHTML = h;
+  }
+  window.addEventListener("tt-comci-state", cauShow);
+  window.addEventListener("tt-timetable-auto", function(){ T = TTT.load() || T; render(); });
+  setTimeout(cauShow, 300);
 
   /* ---------- 붙여 넣기 ---------- */
   function guessMon(dates){
