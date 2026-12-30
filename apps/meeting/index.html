@@ -191,7 +191,7 @@
     var at = CH && CH.fileAt ? new Date(CH.fileAt) : null, when = at ? " (컴시간 파일 " + (at.getMonth() + 1) + "/" + at.getDate() + " " + pad(at.getHours()) + ":" + pad(at.getMinutes()) + " 기준)" : "";
     var h;
     if(!CH || !CH.weeks || !CH.weeks[mon]){
-      h = "<b>이 주는 컴시간 변동을 아직 못 가져와서</b> " + (ME && TT.timetable.load() ? "내 시간표만 변동을 반영하고 나머지는 기본 시간표" : "기본 시간표") + "로 봐요. 컴시간알리미가 깔린 PC에서 도우미 0.8 이상과 ‘컴시간 자동 반영 켜짐’이면 다른 선생님 변동도 반영돼요.";
+      h = "<b>이 주는 컴시간 변동을 아직 못 가져와서</b> " + (ME && TT.timetable.load() ? "내 시간표만 변동을 반영하고 나머지는 기본 시간표" : "기본 시간표") + "로 봐요. 학교 업무판이 연결되어 있고 컴시간알리미가 깔린 PC 한 대가 자료를 올리면 다른 선생님 변동도 반영돼요.";
     } else if(!P.length){
       h = "컴시간 변동은 선생님 " + (CH.n || 0) + "/" + (CH.of || 0) + "명 시간표에 반영돼요" + when + ".";
     } else {
