@@ -59,7 +59,7 @@
   "use strict";
   var ROOT = new URL("../../", location.href);
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  /* v2.230 목록은 shared/stuprogs.js 한 곳에서 (칠판 게시판 고정 칸·바로 넣기와 같은 목록) */
+  /* v2.230 목록은 shared/stuprogs.js 한 곳에서 (칠판 게시판 목록과 같은 목록) */
   var P = (window.TT_STUPROGS || []).map(function(x){ return {id: x.id, ic: x.ic, n: x.n, d: x.d, u: TT_STUPROGS.url(x, ROOT), x: x.x || []}; });
   function printQR(p){
     var q = TTQR.svg(p.u).replace("<svg ", '<svg width="150" height="150" ');

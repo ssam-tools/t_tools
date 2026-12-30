@@ -8,8 +8,8 @@
    · v2.83 게시판 [A4 보기 | 목록]: 우리 반 게시물(묶음의 posts) + 학교 공통 게시물(업무판 cplist) — 📌고정이면 그것만, 아니면 지금 시간대 게시물 먼저 20초마다 넘김.
        쪽 그림은 이 기기 캐시(ttcb-post-v1)에만 두고, 게시 목록에서 빠지면 지웁니다. 연결이 해제되면 모두 지움.
      v2.229 🔗 링크 게시물(k:"link", url은 https만): 그림 없이 이 기기에서 제목·QR·짧은 주소로 A4 한 장을 그리고, 아래 [🔗 열기]로 새 창.
-     v2.230 🎒 학생 프로그램 고정 칸: 게시판 맨 위에 QR 타일 한 줄(목록 shared/stuprogs.js — 저장소의 공개 주소만, 반 열쇠·묶음과 상관없이 늘 보임).
-       타일을 누르면 그 프로그램이 A4 자리에 크게(QR·짧은 주소·[🔗 열기]) 1분 동안, 다시 누르거나 A4를 누르면 원래 게시판으로.
+     v2.230 🎒 학생 프로그램(목록 shared/stuprogs.js — 저장소의 공개 주소만, 반 열쇠·묶음과 상관없이 늘 보임).
+       v2.232 눈부심 때문에 QR 타일 줄을 없애고, 게시판 [목록] 아래쪽 '학생 프로그램' 줄로 바꿈. 줄을 누르면 QR·짧은 주소·[🔗 열기]가 A4 자리에 크게 1분, 다시 누르면 목록으로.
    · v2.83 시간 흐름: 등교 · 쉬는 시간(다음 수업·이동 장소) · 수업 5분 전(알림음은 담임이 켰을 때만) · 수업 중 · 점심(급식 강조) · 종례(내일 시간표·종례 후 남기) · 방과 후(어둡게)
        종례 후 남기는 번호만, 종례 30분 전부터 방과 후 1시간까지만 보이고, 날짜가 바뀌면 보이지 않습니다.
    · v2.84 (5~7단계) 📢 관리자 전체 알림(긴급 전달 | 공지 QR, 대상 전체·학년·반 — 빠른 길로 함께 받음) · 원격 해제(관리자) · 10분마다 반·마지막 접속 알림(관리 → 교실 기기 목록)
@@ -139,13 +139,6 @@
     + ".crm .k-lkq{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.crm .k-lkq svg{width:auto;height:100%;max-width:100%;max-height:100%;display:block}"
     + ".crm .k-lku{font-size:22px;font-weight:800;color:var(--t-accent,#2F6FB5);word-break:break-all;line-height:1.35}.crm .k-lkh{font-size:17px;color:#5B6370}"
     /* v2.230 🎒 학생 프로그램 고정 칸 (게시판 맨 위 QR 타일 한 줄) */
-    + ".crm .k-spr{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;background:var(--t-accent-soft,#E8F0F9);border-radius:14px;padding:8px 10px 10px}"
-    + ".crm .k-sprh{font-size:15px;font-weight:700;color:var(--t-accent,#2F6FB5);display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}.crm .k-sprh small{font-size:13px;font-weight:500;color:var(--t-sub,#5B6370)}"
-    + ".crm .k-sprl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}"
-    + ".crm .k-sprt{font:inherit;color:var(--t-ink,#1F2328);border:1px solid var(--t-line,#E6E3DC);background:#fff;border-radius:12px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0;transition:transform .12s ease}"
-    + ".crm .k-sprt:active{transform:scale(.95)}.crm .k-sprt.k-on{border-color:var(--t-accent,#2F6FB5);box-shadow:inset 0 0 0 2px var(--t-accent,#2F6FB5)}"
-    + ".crm .k-sprq{width:76px;height:76px;display:block}.crm .k-sprq svg{width:100%;height:100%;display:block}"
-    + ".crm .k-sprt b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}"
     + ".crm .k-bf .k-lko{flex:0 0 auto;font:inherit;font-size:15px;font-weight:800;border:1px solid var(--t-accent,#2F6FB5);color:var(--t-accent,#2F6FB5);background:#fff;border-radius:999px;padding:2px 12px;cursor:pointer}"
     + ".crm .k-pl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}"
     + ".crm .k-pl li{display:flex;align-items:center;gap:10px;border:1px solid var(--t-line,#E6E3DC);background:#FDFCFA;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:700;cursor:pointer}"
@@ -294,7 +287,7 @@
       if(lk){ var u = lk.getAttribute("data-lk"); if(okLink(u) && !opt.preview) window.open(u, "_blank", "noopener"); return; }
       var sg = e.target.closest("[data-spg]");                          // v2.230 🎒 학생 프로그램 타일 → A4 자리에 크게 1분(다시 누르면 닫힘)
       if(sg){ var id = sg.getAttribute("data-spg"); spPick = spPick && spPick.id === id ? null : {id: id, until: Date.now() + 60000}; if(spPick) bView = "a4"; render(); return; }
-      if(spPick && e.target.closest(".k-a4")){ spPick = null; render(); return; }
+      if(spPick && e.target.closest(".k-a4")){ spPick = null; bView = "list"; render(); return; }
       var li = e.target.closest("[data-pid]");
       if(li){ bPick = {k: li.dataset.src + "/" + li.dataset.pid, until: Date.now() + 60000}; bView = "a4"; bIdx = 0; render(); return; }
       if(e.target.closest(".k-a4")){ bIdx++; if(bPick) bPick.until = Date.now() + 60000; render(); }
@@ -621,8 +614,8 @@
     });
     return '<div class="k-a4" style="cursor:default"><div class="k-pg4"><div class="k-ph"><b>일과 운영 시간표</b><span>' + esc(S && S.school || "") + " · 수업 " + LEN + "분</span></div>" + rows + '<div class="k-pf">쌤 노트 교시 시각으로 저절로 만든 쪽</div></div></div>';
   }
-  /* ---------- v2.230 🎒 학생 프로그램 고정 칸 ----------
-     목록은 shared/stuprogs.js(쌤 노트 저장소의 공개 주소만) — 학생 프로그램 화면·바로 넣기와 같은 목록이라, 거기에 한 줄 더하면 칠판에도 저절로.
+  /* ---------- v2.230 🎒 학생 프로그램 (v2.232부터 게시판 목록의 줄) ----------
+     목록은 shared/stuprogs.js(쌤 노트 저장소의 공개 주소만) — 학생 프로그램 화면·같은 목록이라, 거기에 한 줄 더하면 칠판 목록에도 저절로.
      반 열쇠·묶음과 상관없이 그리므로 게시물이 없어도 늘 보임. 학생 정보는 들어가지 않음. */
   var spPick = null, spTry = 0;
   function spList(){
@@ -631,37 +624,41 @@
   }
   function spUrl(x){ try{ var u = new URL(BASE + x.p, location.href).href; return okLink(u) ? u : ""; }catch(e){ return ""; } }
   function spNow(){
-    if(spPick && spPick.until <= Date.now()) spPick = null;
+    if(spPick && spPick.until <= Date.now()){ spPick = null; bView = "list"; }
     var x = spPick && spList().filter(function(y){ return y.id === spPick.id; })[0];
     if(spPick && !(x && spUrl(x))) spPick = null;
     return spPick ? x : null;
   }
-  function spRow(){
+  /* 게시판 [목록]의 학생 프로그램 줄 — QR 그림은 누르기 전에는 띄우지 않음(눈부심 방지) */
+  function spItems(){
     var L = spList().filter(spUrl); if(!L.length) return "";
-    return '<div class="k-spr"><div class="k-sprh">🎒 학생 프로그램<small>휴대폰 카메라로 QR · 누르면 크게</small></div><div class="k-sprl">' + L.map(function(x){
-      return '<button type="button" class="k-sprt' + (spPick && spPick.id === x.id ? " k-on" : "") + '" data-spg="' + esc(x.id) + '" title="' + esc(x.n) + '"><span class="k-sprq" data-qr="' + esc(spUrl(x)) + '"></span><b>' + esc(x.ic + " " + x.s) + "</b></button>";
-    }).join("") + "</div></div>";
+    return '<li style="cursor:default;background:none;border:0;padding:6px 4px 0;font-size:15px;color:var(--t-sub,#5B6370)">🎒 학생 프로그램 · 누르면 QR이 크게 떠요</li>' + L.map(function(x){
+      return '<li data-spg="' + esc(x.id) + '"><b>' + esc(x.ic + " " + x.n) + '</b><small>휴대폰 QR</small><em>학생 프로그램</em></li>';
+    }).join("");
   }
   function spBig(x, seg){
     var u = spUrl(x); curA4 = null; curP = null;
-    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + "</h3>" + spRow() + '<div class="k-a4" title="누르면 원래 게시판으로">' + linkPage({t: x.ic + " " + x.n, url: u}) + "</div>"
-      + '<div class="k-bf"><button type="button" class="k-lko" data-lk="' + esc(u) + '">🔗 열기</button><b>🎒 ' + esc(x.n) + '</b><span class="k-sp"></span><span>학생 프로그램 · 1분 뒤 원래 게시판으로</span></div></div>';
+    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><div class="k-a4" title="누르면 목록으로">' + linkPage({t: x.ic + " " + x.n, url: u}) + "</div>"
+      + '<div class="k-bf"><button type="button" class="k-lko" data-lk="' + esc(u) + '">🔗 열기</button><b>🎒 ' + esc(x.n) + '</b><span class="k-sp"></span><span>학생 프로그램 · 1분 뒤 목록으로</span></div></div>';
   }
   function board(B, S, N){
     var sp = spNow();
     if(sp) return spBig(sp, '<span class="k-sp"></span><span class="k-hm">학생 프로그램</span>');
-    if(!B.all.length) return '<div class="k-cd k-bdc"><h3>📌 게시판<span class="k-sp"></span><span class="k-hm">일과 운영</span></h3>' + spRow() + autoPage(S, N) + '<div class="k-bf"><span>게시물이 없을 때 보여 주는 쪽</span><span class="k-sp"></span><span>PDF를 올리면 여기에 떠요</span></div></div>';
     var seg = '<span class="k-sp"></span><span class="k-seg"><button type="button" data-b="a4" aria-pressed="' + (bView === "a4") + '">A4 보기</button><button type="button" data-b="list" aria-pressed="' + (bView === "list") + '">목록</button></span>';
+    if(!B.all.length){
+      if(bView === "list") return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><ul class="k-pl">' + spItems() + '</ul></div>';
+      return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3>' + autoPage(S, N) + '<div class="k-bf"><span>게시물이 없을 때 보여 주는 쪽</span><span class="k-sp"></span><span>학생 프로그램은 [목록]에서</span></div></div>';
+    }
     if(bView === "list"){
-      return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3>' + spRow() + '<ul class="k-pl">' + B.all.map(function(p){
+      return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><ul class="k-pl">' + B.all.map(function(p){
         return '<li data-pid="' + esc(p.id) + '" data-src="' + p.src + '" class="' + (p.pin ? "k-pn" : "") + '">' + (p.pin ? "📌" : p.url ? "🔗" : "📄") + "<b>" + esc(p.t) + "</b><small>" + (p.n > 1 ? p.n + "쪽 · " : "") + (p.until ? "~" + md(p.until) : "") + "</small><em>" + (p.src === "sch" ? "학교 공통" : "우리 반") + "</em></li>";
-      }).join("") + "</ul></div>";
+      }).join("") + spItems() + "</ul></div>";
     }
     var P = B.pages, n = P.length, k = n ? ((bIdx % n) + n) % n : 0, cur = P[k], nxt = n > 1 ? P[(k + 1) % n] : null;
     curA4 = cur ? cur.p.src + "/" + cur.p.id + "/" + cur.pg : null; curP = cur ? cur.p : null;
     var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '">🔗 열기</button>' : "") + "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
       + (B.pin ? "<span>고정</span>" : B.seq.length > 1 ? "<span>" + (B.seq.indexOf(cur.p) + 1) + "/" + B.seq.length + (nxt && nxt.p !== cur.p ? " · 다음: " + esc(nxt.p.t) : "") + " · 20초마다</span>" : "") : "";
-    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3>' + spRow() + '<div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
+    return '<div class="k-cd k-bdc"><h3>📌 게시판' + seg + '</h3><div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
   }
   /* 쪽 그림: 메모리(그림 요소) → 이 기기 캐시 → 업무판 순서로. 그림 요소를 다시 붙여 깜빡임 없이 */
   var IMGEL = {}, wantQ = [], wanting = false, failAt = {}, inFlight = "";
