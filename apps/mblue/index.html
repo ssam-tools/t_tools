@@ -45,7 +45,8 @@
   dialog .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   dialog .acts{display:flex;justify-content:space-between;margin-top:12px}dialog .acts .r{display:flex;gap:6px}
   #prt{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:16px 22px}
-  #prt .pb{display:flex;gap:8px;margin-bottom:10px}
+  #prt .pb{display:flex;gap:8px;margin-bottom:10px;justify-content:flex-end;align-items:center}
+  #prt .pb .muted{margin-right:auto;order:-1}
   #prt h2{font-size:18px;margin:0 0 4px}
   #prt table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}#prt th,#prt td{border:1px solid #888;padding:3px 5px;text-align:center}#prt td.l{text-align:left}
   @media print{ body > *:not(#prt){display:none!important} #prt{position:static;padding:0} #prt .pb{display:none} @page{size:A4 landscape;margin:10mm} }
