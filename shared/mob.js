@@ -281,6 +281,7 @@
         var dd = J && J.dday ? J.dday() : null; if(dd) L.push('<div class="r"><small>D-' + dd.n + "</small><span>" + esc(dd.t) + "</span></div>");
         var ex = J && J.examSoon ? J.examSoon() : null; if(ex){ L.push('<div class="r"><small>D-' + ex.n + "</small><span>" + esc(ex.t) + "</span></div>"); if(ex.n <= 1) urg = true; }
         var aq = window.TT_POCKET && TT_POCKET.ask ? TT_POCKET.ask() : null; if(aq && aq.desk && aq.desk.n) L.push('<div class="r"><small>부탁함</small><span>나에게 온 부탁 ' + aq.desk.n + "건</span></div>");
+        var bq = window.TT_POCKET && TT_POCKET.book ? TT_POCKET.book() : null; if(bq){ if(bq.wait) L.push('<div class="r"><small>상담</small><span>상담 신청 ' + bq.wait + "건 확인</span></div>"); if(bq.today.length) L.push('<div class="r"><small>상담</small><span>오늘 상담 ' + bq.today.length + "건 · " + esc(bq.today[0].tm) + "</span></div>"); }
         if(L.length) h += '<section data-fc="care" class="fc' + (urg ? " urg" : "") + '"><h4>' + icon("alarm", 16) + " 챙길 것</h4><div class=\"fev\">" + L.join("") + "</div></section>";
       }
     }catch(e){}

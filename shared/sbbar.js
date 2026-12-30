@@ -146,6 +146,7 @@
       + '<div class="bl"><span class="k">놓친 것</span><span class="v chips">' + miss + "</span></div>"
       + (b.room ? '<div class="bl"><span class="k">칠판</span><span class="v chips"><button type="button" class="chip" data-bmiss="' + b.room[1] + '"><i class=tti data-ic=board></i>' + esc(b.room[0]) + "</button></span></div>" : "")
       + (b.due ? '<div class="bl"><span class="k">생기부</span><span class="v chips"><button type="button" class="chip" style="white-space:normal;height:auto;text-align:left;line-height:1.4" data-bmiss="' + b.due[1] + '">' + esc(b.due[0]) + "</button></span></div>" : "")
+      + (b.book && b.book.length ? '<div class="bl"><span class="k">상담</span><span class="v chips">' + b.book.map(function(x){ return '<button type="button" class="chip" data-bmiss="' + x[1] + '"><i class=tti data-ic=chat></i>' + esc(x[0]) + "</button>"; }).join("") + "</span></div>" : "")
       + (b.ask && b.ask.length ? '<div class="bl"><span class="k">부탁</span><span class="v chips">' + b.ask.map(function(x){ return '<button type="button" class="chip" data-bmiss="' + x[1] + '">' + esc(x[0]) + "</button>"; }).join("") + "</span></div>" : "") + "</div>") + "</div>";
   }
   function hrowHTML(){

@@ -231,6 +231,7 @@
     var nl = mode && /^(les|free|end|post)$/.test(mode) ? neisLeft() : 0;
     var ch = (nl ? ['<a class="chip" href="apps/tardy/?tab=neis" title="나이스 출결 미리보기·넣기">나이스 출결 ' + nl + "</a>"] : []).concat((B.miss || []).filter(function(x){ return !(noRec && /기록 안 한 수업|교시 .* 기록$/.test(x[0])); }).map(function(x){ return '<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"; }));
     [B.room, B.due].forEach(function(x){ if(x) ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
+    (B.book || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0]) + "</button>"); });
     (B.ask || []).forEach(function(x){ ch.push('<button type="button" class="chip" data-stg="miss" data-i="' + x[1] + '">' + esc(x[0].replace(/^[^\s가-힣A-Za-z0-9]+\s*/, "")) + "</button>"); });
     return '<div class="stgMiss"><span class="k">놓친 것</span><span class="v">' + (ch.length ? ch.join("") : '<span class="ok">없어요 ✓</span>') + "</span></div>";
   }

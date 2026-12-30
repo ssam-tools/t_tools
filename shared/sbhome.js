@@ -168,10 +168,16 @@
         else if(AQ.open){ BC.push(function(){ location.href = "apps/ask/"; }); b.ask.push(["내 부탁 진행 중 " + AQ.open, BC.length - 1]); }
         if(AQ.desk){ BC.push(function(){ location.href = "apps/ask/desk.html"; }); b.ask.push(["나에게 온 부탁 " + AQ.desk.n + (AQ.desk.urg ? " · 🔥" + AQ.desk.urg : AQ.desk.newN ? " · 새로 " + AQ.desk.newN : ""), BC.length - 1]); }
       } }catch(e){}
+    /* v2.245 상담 예약 한 줄: 확인할 신청 n · 오늘 상담 (번호·시간만, 이름은 이 기기 명렬표에서) → 누르면 상담 예약 */
+    try{ var BK = window.TT_POCKET && TT_POCKET.book ? TT_POCKET.book() : null;
+      if(BK){ b.book = [];
+        if(BK.wait){ BC.push(function(){ location.href = "apps/sguide/?tab=book"; }); b.book.push(["상담 신청 " + BK.wait + "건 확인", BC.length - 1]); }
+        if(BK.today.length){ var t0 = BK.today[0]; BC.push(function(){ location.href = "apps/sguide/?tab=book"; }); b.book.push(["오늘 상담 " + BK.today.length + "건 · " + t0.tm + " " + t0.t + "번" + (BK.today.length > 1 ? " 외" : ""), BC.length - 1]); }
+      } }catch(e){}
     /* 📅 생기부 마감 한 줄: 기록 적은 학생 · 남은 날 → 누르면 생기부 도우미 [마감] */
     try{ var du = TT.notes && TT.notes.dueInfo ? TT.notes.dueInfo() : null;
       if(du){ BC.push(function(){ location.href = "apps/record/#tab=due"; }); b.due = ["📑 기록 적은 학생 " + du.few + "명 · " + du.dday + " (마감일: " + du.date + ")" + (du.nx && du.left === 0 ? " · 나이스에 넣을 글 " + du.nx + "명" : ""), BC.length - 1]; } }catch(e){}
-    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; }
+    if(TT.classroom){ b.miss = []; b.next = b.next || ""; b.room = null; b.ask = null; b.due = null; b.book = null; }
     return b;
   }
 

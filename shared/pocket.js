@@ -97,6 +97,38 @@
     if(J.length) Promise.all(J).then(function(){ redraw(); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){} });
   }
   setTimeout(askSync, 5500);
+  /* v2.245 상담 예약 (PLAN_상담예약) — 첫 화면만 10분마다: 내가 연 상담 예약마다 서버에서 신청 목록을 받아 '확인할 신청 수 · 오늘 상담'만 이 기기 tt_bookbrief_v1 에 적어 둠
+     서버에는 번호·시간·주제·상태뿐 (이름은 이 기기 명렬표에서만 짝지음). 교실 칠판에는 보내지 않음 · 교실 기기(공용)에서는 쓰지 않음. */
+  function bookSync(force){
+    if(CRM || /\/apps\//.test(location.pathname)) return;
+    var B = TT.store.get("tt_board_v1", null) || {}, bk = TT.store.get("tt_book_v1", null) || {}, o = TT.store.get("tt_bookbrief_v1", null) || {};
+    var ids = Object.keys(bk.b || {}).map(function(c){ return {c: c, id: bk.b[c].id, key: bk.b[c].key}; }).filter(function(x){ return x.id && x.key; });
+    if(!ids.length){ if(o.at){ TT.store.set("tt_bookbrief_v1", {}); } return; }
+    if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url) || !tool("booking")) return;
+    if(!force && o.at && Date.now() - o.at < 10 * 60000) return;
+    o.at = Date.now(); TT.store.set("tt_bookbrief_v1", o);
+    var td = ymd(new Date());
+    Promise.all(ids.map(function(x){ return askPost(B, {action: "book", op: "list", id: x.id, key: x.key}).then(function(r){ return {c: x.c, rows: r.rows || []}; }).catch(function(){ return null; }); })).then(function(R){
+      if(R.every(function(r){ return !r; })) return;
+      var o2 = {at: Date.now(), wait: 0, today: []};
+      R.forEach(function(r){ if(!r) return; r.rows.forEach(function(x){
+        var d = String(x.s || "").slice(0, 10); if(d < td) return;
+        if(x.st === "wait") o2.wait++;
+        if(d === td && x.st !== "no") o2.today.push({t: x.t, tm: String(x.s).slice(11, 16), st: x.st, c: r.c});
+      }); });
+      o2.today.sort(function(a, b){ return a.tm < b.tm ? -1 : 1; });
+      TT.store.set("tt_bookbrief_v1", o2); redraw(); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){}
+    });
+  }
+  setTimeout(bookSync, 6500);
+  /* 홈 브리핑이 쓰는 칩: 확인할 신청 · 오늘 상담 (남은 것만) */
+  function bookInfo(){
+    if(CRM || !tool("booking")) return null;
+    var o = TT.store.get("tt_bookbrief_v1", null) || {}; if(!o.at || Date.now() - o.at > 36e5 * 3) return null;
+    var now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes()), L = (o.today || []).filter(function(x){ return x.tm >= hm || x.st === "wait"; });
+    if(!o.wait && !L.length) return null;
+    return {wait: o.wait || 0, today: L};
+  }
   /* 홈 브리핑이 쓰는 한 줄: 새로 끝난 내 부탁 · 진행 중 수 · 나에게 온 부탁 */
   function askInfo(){
     if(CRM || !tool("ask")) return null;
@@ -426,5 +458,5 @@
     window.addEventListener("dragend", function(){ setDrag(false); });
   }
 
-  window.TT_POCKET = {html: html, rec: rec, route: route, fit: fit, drag: function(){ return dragOn; }, ask: askInfo, askSync: askSync};
+  window.TT_POCKET = {html: html, rec: rec, route: route, fit: fit, drag: function(){ return dragOn; }, ask: askInfo, askSync: askSync, book: bookInfo, bookSync: bookSync};
 })();
