@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -212,7 +212,7 @@
       GD.forEach(function(g){ GC[g.kind] = (GC[g.kind] || 0) + 1; });
       $("bCns").innerHTML = '<h2><i class=tti data-ic=chat></i>상담 <span class="n">' + C.length + '</span><a href="../tardy/?tab=counsel">' + TN("counsel", "상담 일지") + " →</a></h2>"
         + (GD.length ? '<div class="sum"><span><i class=tti data-ic=bolt></i>이번 달 지도 ' + GD.length + "회 (" + Object.keys(GC).map(function(k){ return esc(k) + " " + GC[k]; }).join(", ") + ")</span></div>" : "")
-        + '<div class="ls">' + (C.length ? C.map(function(c){ var nx = c.next && !c.done ? ' <b class="' + (c.next <= t0 ? "no" : "") + '">→ 후속 ' + md(c.next) + "</b>" : c.done ? ' <span class="y">✔ 끝남</span>' : "";
+        + '<div class="ls">' + (C.length ? C.map(function(c){ var nx = c.next && !c.done ? ' <b class="' + (c.next <= t0 ? "no" : "") + '">→ 후속 ' + md(c.next) + "</b>" : c.done ? ' <span class="y"><i class=tti data-ic=check></i>끝남</span>' : "";
           return '<div class="r"><span class="d">' + md(c.date) + '</span><span class="t">' + esc((c.content || c.trigger || "상담").replace(/\s+/g, " ").slice(0, 140)) + nx + "</span></div>"; }).join("") : '<div class="none">상담 기록이 없습니다.</div>') + "</div>";
     }else{
       var msg = '<div class="none">' + (isHome ? "생활지도 자료가 아직 없습니다." : "출결·상담은 우리 반(★) 학생만 이 기기에 있습니다.") + "</div>";
@@ -228,7 +228,7 @@
     $("bSub").innerHTML = '<h2><i class=tti data-ic=box></i>제출물 <span class="n">' + I.length + '</span><a href="../submit/">' + TN("submit", "제출물 확인") + " →</a></h2>"
       + (I.length ? '<div class="sum">' + (miss ? '<span class="bad">미제출 ' + miss + "</span>" : '<span class="ok">모두 냄</span>') + "</div>" : "")
       + '<div class="ls">' + (I.length ? I.map(function(it){ var mk = ((S.m || {})[it.id] || {})[st.no];
-          return '<div class="r"><span class="d">' + (it.due ? md(it.due) : "") + '</span><span class="t">' + esc(it.title) + "</span>" + (mk === "y" ? '<span class="y">✔ 냄</span>' : mk === "x" ? '<span class="d">해당 없음</span>' : '<span class="no">미제출</span>') + "</div>"; }).join("")
+          return '<div class="r"><span class="d">' + (it.due ? md(it.due) : "") + '</span><span class="t">' + esc(it.title) + "</span>" + (mk === "y" ? '<span class="y"><i class=tti data-ic=check></i>냄</span>' : mk === "x" ? '<span class="d">해당 없음</span>' : '<span class="no">미제출</span>') + "</div>"; }).join("")
         : '<div class="none">이 학급의 제출물이 없습니다.</div>') + "</div>";
   }
 

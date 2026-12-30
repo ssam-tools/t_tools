@@ -102,7 +102,7 @@
     if(o.cc){ var cx = list.filter(function(x){ return +x.grade * 100 + +x.cls === +o.cc; })[0]; if(!cx){ TT.ui.toast(TN("roster", "", "학급 명렬표") + "에 이 반 명단이 없습니다."); return; } c = cx; }
     var area = o.area || (o.min1 || now ? "subj" : "beh"), picked = {}, sc = o.min1 ? 0 : -1, kw = [], gr = 0, chg = false;
     (o.nos || []).forEach(function(n){ picked[n] = 1; });
-    var d = dlg((o.min1 ? '<h2>⏱️ 1분 기록 <small>눈에 띈 학생 → 한 일 → 저장</small></h2><div class="m1" aria-hidden="true"><i></i></div>' : '<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>')
+    var d = dlg((o.min1 ? '<h2><i class=tti data-ic=clock></i>1분 기록 <small>눈에 띈 학생 → 한 일 → 저장</small></h2><div class="m1" aria-hidden="true"><i></i></div>' : '<h2>✍️ 빠른 기록 <small>학생 → 장면 → 한 일 · 생기부 쓸 때 모아 봅니다</small></h2>')
       + '<div class="top"><select data-k="cls" aria-label="학급">' + list.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === c.id ? " selected" : "") + ">" + (x === now ? "● " : x.id === d0.home ? "★ " : "") + esc(x.name) + "</option>"; }).join("") + "</select>"
       + '<input type="date" data-k="date" value="' + esc(o.date || ymd()) + '" aria-label="날짜"><div class="areas">' + areaBtns(area) + "</div></div>"
       + '<div class="stu" role="group" aria-label="학생 고르기 (여러 명 가능)"></div>'
@@ -129,7 +129,7 @@
         h += '<div class="kwr"><em>묶음</em>' + G.map(function(g, i){ return '<button type="button" data-gr="' + i + '" aria-pressed="' + (i === gr) + '" class="gtab">' + esc(g[0]) + "</button>"; }).join("") + "</div>";
         h += '<div class="kwr"><em>한 일</em>' + G[gr][1].map(kwBtn).join("") + "</div>";
       } else h += '<div class="kwr"><em>한 일</em>' + SCENES[sc][2].map(kwBtn).join("") + "</div>";
-      h += '<div class="kwr"><em>변화</em><button type="button" data-chg="1" aria-pressed="' + chg + '" class="gtab" title="이 학생이 전보다 나아진 모습일 때만 누르세요 (초안에 \'이전보다 나아진 모습\'이 들어갑니다)">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button></div>";
+      h += '<div class="kwr"><em>변화</em><button type="button" data-chg="1" aria-pressed="' + chg + '" class="gtab" title="이 학생이 전보다 나아진 모습일 때만 누르세요 (초안에 \'이전보다 나아진 모습\'이 들어갑니다)">' + ((window.TTKW && TTKW.CHG) || "전보다 나아짐") + "</button></div>";
       q("[data-k=kws]").innerHTML = h;
     }
     function setArea(a){ area = a; q(".areas").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.area === a); }); }
@@ -168,7 +168,7 @@
         last = L.length ? "최근: " + L.map(function(r){ return md(r.date) + " " + N.area(r.area) + " · " + r.text.slice(0, 40); }).join(" / ") : "";
       }
       q("[data-k=last]").textContent = last;
-      var l = les(); q("[data-k=les]").textContent = l ? "📖 지금 차시: " + l + " (기록 앞에 붙습니다)" : "";
+      var l = les(); q("[data-k=les]").textContent = l ? "지금 차시: " + l + " (기록 앞에 붙습니다)" : "";
     }
     q("[data-k=cls]").onchange = function(){ var v = this.value; c = list.filter(function(x){ return x.id === v; })[0]; picked = {}; drawStu(); };
     q(".areas").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; area = b.dataset.area; this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); upd(); };

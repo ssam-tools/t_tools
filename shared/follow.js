@@ -43,7 +43,7 @@ var TTFollow = (function(){
         var mk = (Sb.m || {})[it.id] || {}, miss = cs.students.filter(function(s){ return !mk[s.no]; }).map(function(s){ return s.no; });
         A.log[k] = {s: "done", at: Date.now()};
         if(!miss.length) return;
-        B.items.push({id: uid(), text: "📦 " + (it.title || it.name || "제출물") + " 미제출 " + miss.join(", ") + "번 — 내일까지 내기", date: td, done: false, src: "auto"});
+        B.items.push({id: uid(), text: "" + (it.title || it.name || "제출물") + " 미제출 " + miss.join(", ") + "번 — 내일까지 내기", date: td, done: false, src: "auto"});
         n++;
       });
       TT.store.set("tt_auto_v1", A);
@@ -120,7 +120,7 @@ var TTFollow = (function(){
 
     { id: "tardy-follow", icon: "🧭", name: "무단지각 누적 → 상담 기록", days: null,
       desc: "무단지각이 한 주 기준 횟수 이상이거나 이어지면(출결 설정 기준), 상담 기록 초안(상담 계기·후속 확인일)과 학부모 문자를 준비합니다.",
-      labels: {done: "🗣️ 상담일지에 초안 넣기"},
+      labels: {done: "상담일지에 초안 넣기"},
       when: function(c){
         var G = guide(); if(!G || typeof Logic === "undefined") return [];
         var hol = holidays(G), mon = Logic.weekStart(c.td), opt = {weekN: +G.settings.weekN || 3, runN: +G.settings.runN || 2}, L = [];

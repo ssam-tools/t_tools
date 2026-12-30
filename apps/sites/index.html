@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 사이트 주소는 이 기기(및 내 보관함 동기화)에만 저장됩니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>자주 가는 사이트 · 쌤 노트</title>
 <!--
-  🌐 자주 가는 사이트 (v2.11.5)
+  자주 가는 사이트 (v2.11.5)
   · 갈래 3가지: 수업용(class) · 업무용(work) · 개인용(me). 저장 키 tt_sites_v1 = {v:1, items:[{id, t, u, c, pin}]}
-  · 내 기기: 세 갈래 모두 보고 고침. 📌 고정한 것은 쌤비 홈 첫 화면에 단추로(shared/sbhome.js).
+  · 내 기기: 세 갈래 모두 보고 고침. 고정한 것은 쌤비 홈 첫 화면에 단추로(shared/sbhome.js).
   · 교실 기기(여러 선생님이 쓰는 기기): 수업용만 보이고, 고치기·지우기 없음(추가·수정은 내 기기에서 → 동기화).
 -->
 <style>
@@ -69,8 +69,8 @@
   <form class="add" id="f" autocomplete="off">
     <label class="nm">이름<input id="fT" maxlength="20" placeholder="예: 나이스"></label>
     <label class="ur">주소<input id="fU" inputmode="url" placeholder="https://… (복사해 붙여 넣기)"></label>
-    <div class="seg" id="fC" role="group" aria-label="갈래"><button type="button" data-c="class" class="on"><i class=tti data-ic=class></i>수업용</button><button type="button" data-c="work">💼 업무용</button><button type="button" data-c="me">🙂 개인용</button></div>
-    <label class="pinck"><input type="checkbox" id="fP" checked> 📌 첫 화면에</label>
+    <div class="seg" id="fC" role="group" aria-label="갈래"><button type="button" data-c="class" class="on"><i class=tti data-ic=class></i>수업용</button><button type="button" data-c="work">업무용</button><button type="button" data-c="me">개인용</button></div>
+    <label class="pinck"><input type="checkbox" id="fP" checked> 첫 화면에</label>
     <button class="btn primary" id="fGo">＋ 넣기</button>
     <button class="btn" type="button" id="fX" hidden>취소</button>
     <div class="err" id="fE"></div>
@@ -87,7 +87,7 @@
 (function(){
   "use strict";
   var KEY = "tt_sites_v1", ROOM = !!TT.classroom, $ = function(i){ return document.getElementById(i); };
-  var CATS = [["class", "📚 수업용", "교실 기기에서도 보여요"], ["work", "💼 업무용", "내 기기에서만"], ["me", "🙂 개인용", "내 기기에서만"]];
+  var CATS = [["class", "수업용", "교실 기기에서도 보여요"], ["work", "업무용", "내 기기에서만"], ["me", "개인용", "내 기기에서만"]];
   if(window.TT_SITES_SEED) TT_SITES_SEED();   // 우리 학교 공통 사이트(g/sites.js)를 처음 한 번 넣기
   var D = TT.store.get(KEY, null) || {v: 1, items: []}; D.items = D.items || [];
   var cat = "class", edit = null;

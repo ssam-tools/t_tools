@@ -69,18 +69,18 @@
   function dday(ds){
     var L = events(ds, ymd(addD(dt(ds), 30))).filter(function(e){ return e.d > ds && (e.k === "exam" || (e.k === "off" && /방학/.test(e.t))); })
       .sort(function(a, b){ return a.d < b.d ? -1 : 1; });
-    return L.length ? "⏳ " + clean(L[0].t, 1) + " D-" + diff(L[0].d, ds) : "";
+    return L.length ? "" + clean(L[0].t, 1) + " D-" + diff(L[0].d, ds) : "";
   }
   function span(label, a, b){
     var L = events(a, b).filter(function(e){ return e.d >= a; }).sort(function(p, q){ return p.d < q.d ? -1 : 1; });
-    return L.length ? "🗓 " + label + ": " + L.slice(0, 3).map(function(e){ var d = dt(e.d); return DOW[d.getDay()] + " " + clean(e.t, 1); }).join(" · ") + (L.length > 3 ? " 외 " + (L.length - 3) : "") : "";
+    return L.length ? "" + label + ": " + L.slice(0, 3).map(function(e){ var d = dt(e.d); return DOW[d.getDay()] + " " + clean(e.t, 1); }).join(" · ") + (L.length > 3 ? " 외 " + (L.length - 3) : "") : "";
   }
-  function quote(c, d, k){ return c.quote ? "💬 " + QUOTES[(Math.floor(d.getTime() / 864e5) * 2 + k) % QUOTES.length] : ""; }
+  function quote(c, d, k){ return c.quote ? "" + QUOTES[(Math.floor(d.getTime() / 864e5) * 2 + k) % QUOTES.length] : ""; }
   function meal(c, d){
     if(!c.meal || !window.TTMeal) return Promise.resolve("");
     return new Promise(function(res){
       var done = false, t = setTimeout(function(){ if(!done){ done = true; res(""); } }, 6000);
-      TTMeal.day(d, function(x){ if(done) return; done = true; clearTimeout(t); res(x ? "🍚 " + TTMeal.dishes(x.raw, false).slice(0, 4).join(", ") : ""); });
+      TTMeal.day(d, function(x){ if(done) return; done = true; clearTimeout(t); res(x ? "" + TTMeal.dishes(x.raw, false).slice(0, 4).join(", ") : ""); });
     });
   }
 
@@ -94,36 +94,36 @@
     var bag = ((TT.store.get("tt_close_v1", null) || {}).items || []).filter(function(x){ return !x.done && x.date === ds; });
     var doc = counts(), wd = d.getDay();
 
-    var am = ["🌅 " + md(d) + " 쌤비 출근 브리핑"];
-    am.push(block(c, "🔴 오늘까지 할 일", open.filter(function(x){ return x.date && x.date <= ds; }).map(text)));
+    var am = ["" + md(d) + " 쌤비 출근 브리핑"];
+    am.push(block(c, "오늘까지 할 일", open.filter(function(x){ return x.date && x.date <= ds; }).map(text)));
     var soon = open.filter(function(x){ return x.date && [1, 3, 7].indexOf(diff(x.date, ds)) >= 0; })
       .sort(function(a, b){ return a.date < b.date ? -1 : 1; }).map(function(x){ return {pre: "D-" + diff(x.date, ds) + " ", text: x.text}; });
-    am.push(block(c, "⏰ 다가오는 마감", soon));
-    if(TT.timetable.has()) am.push(L.length ? "📚 수업 " + L.length + "시간 (" + L.map(function(s){ return s.n; }).join("·") + "교시)" : "📚 오늘은 수업이 없어요");
-    if(chg.length) am.push("🔁 교체: " + chg.map(function(s){ return s.n + "교시 " + cls(s); }).join(", "));
-    am.push(block(c, "📣 종례 때 전할 말", bag.map(text)));
-    if(doc.length) am.push("👥 남은 서류: " + doc.join(" · "));
-    if(ev.length) am.push("🏫 학교 일정: " + ev.slice(0, 3).join(" · "));   // v2.116 학교 일정 구분 (구글 일정은 아래 선택 칸을 켠 때만)
+    am.push(block(c, "다가오는 마감", soon));
+    if(TT.timetable.has()) am.push(L.length ? "수업 " + L.length + "시간 (" + L.map(function(s){ return s.n; }).join("·") + "교시)" : "오늘은 수업이 없어요");
+    if(chg.length) am.push("교체: " + chg.map(function(s){ return s.n + "교시 " + cls(s); }).join(", "));
+    am.push(block(c, "종례 때 전할 말", bag.map(text)));
+    if(doc.length) am.push("남은 서류: " + doc.join(" · "));
+    if(ev.length) am.push("학교 일정: " + ev.slice(0, 3).join(" · "));   // v2.116 학교 일정 구분 (구글 일정은 아래 선택 칸을 켠 때만)
     var gg = c.gg && window.TTLayers && !TTLayers.room() && TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === ds; }).map(function(x){ return clean(x.t, 0); }) : [];
-    if(gg.length) am.push("📅 구글 일정: " + gg.slice(0, 3).join(" · ") + (gg.length > 3 ? " 외 " + (gg.length - 3) : ""));
+    if(gg.length) am.push("구글 일정: " + gg.slice(0, 3).join(" · ") + (gg.length > 3 ? " 외 " + (gg.length - 3) : ""));
     am.push(dday(ds));
     if(wd === 1) am.push(span("이번 주", ymd(addD(d, 1)), ymd(addD(d, 4))));
     am.push(mealLine, quote(c, d, 0));
 
     var nx = nextSchool(ds), ns = ymd(nx), NL = lessons(nx), nlab = diff(ns, ds) === 1 ? "내일" : md(nx);
-    var pm = ["🌇 " + md(d) + " 쌤비 퇴근 브리핑"];
+    var pm = ["" + md(d) + " 쌤비 퇴근 브리핑"];
     if(isToday){
       var dn = all.filter(function(x){ return x.done && x.doneAt && ymd(new Date(x.doneAt)) === ds; }).length;
-      if(dn) pm.push("✅ 오늘 끝낸 일 " + dn + "건");
+      if(dn) pm.push("오늘 끝낸 일 " + dn + "건");
     }
     var left = open.filter(function(x){ return x.date && x.date <= ds; }).map(text);
-    pm.push(left.length ? block(c, "⏳ 남은 일", left) : "⏳ 오늘 마감인 일은 남지 않았어요");
-    pm.push(block(c, "📌 " + nlab + " 마감", open.filter(function(x){ return x.date > ds && x.date <= ns; }).map(text)));
-    if(NL.length) pm.push("🎒 " + nlab + " 수업 " + NL.length + "시간 · 첫 수업 " + NL[0].n + "교시 " + cls(NL[0]));
+    pm.push(left.length ? block(c, "남은 일", left) : "오늘 마감인 일은 남지 않았어요");
+    pm.push(block(c, "" + nlab + " 마감", open.filter(function(x){ return x.date > ds && x.date <= ns; }).map(text)));
+    if(NL.length) pm.push("" + nlab + " 수업 " + NL.length + "시간 · 첫 수업 " + NL[0].n + "교시 " + cls(NL[0]));
     var nev = events(ns, ns).map(function(e){ return clean(e.t, 1); });
-    if(nev.length) pm.push("📅 " + nlab + ": " + nev.slice(0, 3).join(" · "));
-    if(doc.length) pm.push("👥 남은 서류: " + doc.join(" · "));
-    if(isToday){ var u = unrecorded(); if(u) pm.push("📝 안 적은 수업 진도 " + u + "건"); }
+    if(nev.length) pm.push("" + nlab + ": " + nev.slice(0, 3).join(" · "));
+    if(doc.length) pm.push("남은 서류: " + doc.join(" · "));
+    if(isToday){ var u = unrecorded(); if(u) pm.push("안 적은 수업 진도 " + u + "건"); }
     if(wd === 5) pm.push(span("다음 주", ymd(addD(d, 3)), ymd(addD(d, 7))));
     pm.push(quote(c, d, 1));
 
@@ -176,7 +176,7 @@
   var dlg = null, slot = "am", days = null, view = "main";
   function $(s){ return dlg.querySelector(s); }
   function say(t, k){ var m = $(".msg"); if(m){ m.textContent = t; m.className = "msg" + (k ? " " + k : ""); } }
-  function stText(c){ var s = state(); if(!connected(c)) return "아직 연결 전이에요. [처음 연결하는 법]부터 따라 해 주세요."; if(!c.on) return "알림이 꺼져 있어요."; if(s.err) return "⚠ " + s.err; return s.at ? "✓ 켜짐 · 마지막으로 올린 때 " + new Date(s.at).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "켜짐"; }
+  function stText(c){ var s = state(); if(!connected(c)) return "아직 연결 전이에요. [처음 연결하는 법]부터 따라 해 주세요."; if(!c.on) return "알림이 꺼져 있어요."; if(s.err) return "" + s.err; return s.at ? "✓ 켜짐 · 마지막으로 올린 때 " + new Date(s.at).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "켜짐"; }
   function preview(){
     var c = load(), ds = ymd(new Date()), n = 0; while(isOff(ds) && ++n < 70) ds = ymd(addD(dt(ds), 1));
     meal(c, dt(ds)).then(function(m){ if(!dlg || view !== "main") return; days = compose(c, ds, m); $(".pv").textContent = days[slot]; });
@@ -205,10 +205,10 @@
       + '<div class="col setc"><label class="f">웹 앱 주소<input type="text" id="brfUrl" value="' + esc(c.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>'
       + '<label class="f">연결 열쇠<input type="password" id="brfKey" value="' + esc(c.key) + '" autocomplete="off"></label>'
       + '<div class="r"><button type="button" class="btn primary" data-b="test"><i class=tti data-ic=flask></i>연결 시험(지금 보내기)</button><button type="button" class="btn" data-b="how">처음 연결하는 법</button></div>'
-      + '<div class="r"><label class="f">🌅 출근<input type="time" id="brfAm" value="' + esc(c.am) + '"></label><label class="f">🌇 퇴근<input type="time" id="brfPm" value="' + esc(c.pm) + '"></label></div>'
+      + '<div class="r"><label class="f">출근<input type="time" id="brfAm" value="' + esc(c.am) + '"></label><label class="f">퇴근<input type="time" id="brfPm" value="' + esc(c.pm) + '"></label></div>'
       + '<div class="r"><label class="ck"><input type="checkbox" id="brfTi"' + (c.titles ? " checked" : "") + '> 할 일 제목</label><label class="ck"><input type="checkbox" id="brfMe"' + (c.meal ? " checked" : "") + '> 급식</label><label class="ck"><input type="checkbox" id="brfQu"' + (c.quote ? " checked" : "") + "> 쌤비 한마디</label>" + (window.TTLayers && TTLayers.hasGoogle() ? '<label class="ck" title="기본은 보내지 않아요 · 켜면 구글 일정 제목(이름은 가림)이 텔레그램으로 가요"><input type="checkbox" id="brfGg"' + (c.gg ? " checked" : "") + "> 구글 일정 제목</label>" : "") + "</div>"
       + skipList(c)
-      + '<div class="r"><button type="button" class="btn primary" data-b="on">' + (c.on ? "💾 저장하고 다시 올리기" : "🔔 알림 켜기") + "</button>" + (connected(c) ? '<button type="button" class="btn" data-b="off">연결 끊기</button>' : "") + "</div>"
+      + '<div class="r"><button type="button" class="btn primary" data-b="on">' + (c.on ? "저장하고 다시 올리기" : "알림 켜기") + "</button>" + (connected(c) ? '<button type="button" class="btn" data-b="off">연결 끊기</button>' : "") + "</div>"
       + '<p class="msg">' + esc(stText(c)) + "</p></div>"
       + '<div class="col pvc"><div class="r seg"><button type="button" class="btn" data-s="am" aria-pressed="' + (slot === "am") + '">🌅 출근</button><button type="button" class="btn" data-s="pm" aria-pressed="' + (slot === "pm") + '">🌇 퇴근</button></div>'
       + '<div class="pv">만드는 중…</div><p class="msg"><i class=tti data-ic=lock></i>이름·번호·전화번호는 가려 보내요. 완벽하지는 않으니 민감한 내용은 할 일에 적지 마세요.' + (c.titles && !hasNames() ? " 지금은 명렬표가 없어 제목 대신 건수만 보내요." : "") + " 쌤 노트 홈을 열 때마다 새 내용이 올라가요.</p></div></div>";

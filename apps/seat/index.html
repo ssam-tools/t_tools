@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -20,8 +20,8 @@
 <title>자리 배치 · 쌤 노트</title>
 <!--
   자리 배치 (개편 10단계): 명렬표 학생으로 교실 자리를 정합니다.
-  · 줄·칸 수 정하기 → [🎲 무작위] 또는 [번호순] → 두 자리를 차례로 누르면 서로 바뀜 · 🔒 자리 고정(무작위 때 그대로) · 빈자리
-  · [👀 학생 쪽에서 보기]: 칠판에 띄울 때 학생이 보는 방향으로 뒤집기 · 🖨 인쇄
+  · 줄·칸 수 정하기 → [무작위] 또는 [번호순] → 두 자리를 차례로 누르면 서로 바뀜 · 자리 고정(무작위 때 그대로) · 빈자리
+  · [학생 쪽에서 보기]: 칠판에 띄울 때 학생이 보는 방향으로 뒤집기 · 인쇄
   · 저장 "snseat_v1" {c:{학급id:{r, c, seats:[번호|""], lock:{자리번호:1}, at}}} — v2.193부터 사본 tt_seat_v1 {t, v}이 전체 백업·동기화에 함께 들어감 (번호·역할만)
 -->
 <style>
@@ -110,7 +110,7 @@
 <main class="panel" id="m">
   <div class="front" id="front">교탁 · 칠판</div>
   <div class="room" id="room"></div>
-  <div class="hint" id="hint">두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로</div>
+  <div class="hint" id="hint">두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 고정을 켜고 누르면 그 자리는 무작위 때 그대로</div>
 </main>
 <div id="pr"></div>
 <dialog id="rnDlg"><h2><i class=tti data-ic=pencil></i>명렬표 비고 <small>역할만 적어요</small></h2><div class="rnChips" id="rnChips"></div><div class="rnWarn">건강·가정·상담·점수 같은 내용은 적지 마세요. 인쇄물과 교과 선생님 화면에 그대로 나옵니다.</div><div class="rnList" id="rnList"></div><div class="row"><button class="btn" id="rnX" type="button">닫기</button><button class="btn primary" id="rnGo" type="button">저장</button></div></dialog>
@@ -162,7 +162,7 @@
       return '<button type="button" class="seat' + (no ? "" : " empty") + (i === sel ? " sel" : "") + (s.lock[i] ? " lk" : "") + '" data-i="' + i + '">' + (no ? "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "</i>" : "<i>빈자리</i>") + badge(no) + "</button>";
     }).join("");
     var placed = s.seats.filter(Boolean).length, n = cls.students.length;
-    $("info").textContent = cls.name + " · " + placed + "/" + n + "명 앉음" + (s.r * s.c < n ? " · ⚠ 자리가 " + (n - s.r * s.c) + "개 모자람" : "");
+    $("info").textContent = cls.name + " · " + placed + "/" + n + "명 앉음" + (s.r * s.c < n ? " · 자리가 " + (n - s.r * s.c) + "개 모자람" : "");
     $("front").style.order = flip ? 2 : 0;
   }
   $("room").addEventListener("click", function(e){
@@ -185,7 +185,7 @@
   var anim = null;
   function reveal(s, locks){
     var room = $("room"), els = Array.prototype.slice.call(room.querySelectorAll(".seat")), names = cls.students.map(function(x){ return x.name; }), n = 0, idx = 0, skip;
-    skip = document.createElement("button"); skip.id = "skip"; skip.className = "btn primary"; skip.textContent = "⏩ 바로 보기"; document.body.appendChild(skip);
+    skip = document.createElement("button"); skip.id = "skip"; skip.className = "btn primary"; skip.textContent = "바로 보기"; document.body.appendChild(skip);
     function done(){ clearInterval(anim); anim = null; skip.remove(); draw(); }
     skip.onclick = done;
     els.forEach(function(e, i){ if(!locks[i] && s.seats[i]) e.classList.add("cv"); });
@@ -193,7 +193,7 @@
       n++;
       if(n <= 14){ els.forEach(function(e){ if(e.classList.contains("cv")){ var b = e.querySelector("b"); if(b) b.textContent = names[Math.floor(Math.random() * names.length)]; } }); tone(140 + Math.random() * 60, .05); return; }
       while(idx < els.length && !els[idx].classList.contains("cv")) idx++;
-      if(idx >= els.length){ tone(523, .15); tone(784, .3, .12); done(); TT.ui.toast("🎲 새 자리 완성!"); return; }
+      if(idx >= els.length){ tone(523, .15); tone(784, .3, .12); done(); TT.ui.toast("새 자리 완성!"); return; }
       var e = els[idx], no = s.seats[idx]; e.classList.remove("cv"); e.classList.add("rv"); e.innerHTML = "<b>" + esc(name(no)) + "</b><i>" + esc(no) + "</i>"; tone(600 + idx * 12, .07); idx++;
     }, 90);
   }
@@ -218,7 +218,7 @@
   $("recM").hidden = !!TT.classroom;
   $("recM").onclick = function(){ recMode = !recMode; if(recMode){ lockMode = false; $("lockM").setAttribute("aria-pressed", false); } this.setAttribute("aria-pressed", recMode); $("hint").textContent = recMode ? "✍️ 눌러 기록 켜짐: 학생 자리를 누르면 빠른 기록 · 보라 숫자는 오늘 남긴 기록 — 다 했으면 단추를 다시 누르세요" : HINT; sel = -1; draw(); };
   window.addEventListener("tt-notes-change", function(){ if(recMode) draw(); });
-  $("lockM").onclick = function(){ if(recMode) $("recM").click(); lockMode = !lockMode; this.setAttribute("aria-pressed", lockMode); $("hint").textContent = lockMode ? "🔒 고정 켜짐: 자리를 누르면 고정/해제 — 다 했으면 [🔒 고정]을 다시 누르세요" : "두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 🔒 고정을 켜고 누르면 그 자리는 무작위 때 그대로"; sel = -1; draw(); };
+  $("lockM").onclick = function(){ if(recMode) $("recM").click(); lockMode = !lockMode; this.setAttribute("aria-pressed", lockMode); $("hint").textContent = lockMode ? "고정 켜짐: 자리를 누르면 고정/해제 — 다 했으면 [고정]을 다시 누르세요" : "두 자리를 차례로 누르면 서로 바뀝니다 · 빈자리도 고를 수 있어요 · 고정을 켜고 누르면 그 자리는 무작위 때 그대로"; sel = -1; draw(); };
   $("flip").onclick = function(){ flip = !flip; this.setAttribute("aria-pressed", flip); draw(); };
   /* 📝 명렬표 비고 (v2.181): 학생의 고정 역할(반장·정보도우미…)만. 저장: snseat_v1.n[학급id][번호] — 이 기기에만 */
   var RN_CHIPS = ["반장", "부반장", "정보도우미", "체육부장", "도서부장", "청소부장", "방송도우미", "학습부장"];
@@ -243,7 +243,7 @@
     var ins = [].slice.call($("rnList").querySelectorAll("input")), bad = ins.filter(function(i){ return RN_BAD.test(i.value); });
     if(bad.length){ bad[0].focus(); TT.ui.toast("건강·가정·상담·점수 관련 말은 비고에 적을 수 없어요. 역할만 적어 주세요."); return; }
     var o = all(), N = {}; ins.forEach(function(i){ var v = i.value.trim(); if(v) N[i.getAttribute("data-rn")] = v; });
-    o.n = o.n || {}; o.n[cls.id] = N; saveAll(o); $("rnDlg").close(); TT.ui.toast("📝 비고를 저장했어요 · 인쇄하면 명렬표에 나와요");
+    o.n = o.n || {}; o.n[cls.id] = N; saveAll(o); $("rnDlg").close(); TT.ui.toast("비고를 저장했어요 · 인쇄하면 명렬표에 나와요");
   };
   /* 🖨 인쇄: A4 가로 · 맨 위 학년 반 + 고정 문구 + 한 줄 · 왼쪽 3/4 자리표 · 오른쪽 1/4 명렬표(번호·이름·비고) */
   $("print").onclick = function(){ if(!cls) return; var o = all(), P = (o.p || {})[cls.id] || {}; $("pFix").value = P.fix || ""; $("pMemo").value = P.memo || ""; $("pdlg").showModal(); };
@@ -269,7 +269,7 @@
         for(var r = br; r < br + bh && r < s.r; r++) for(var c = bc; c < bc + bw && c < s.c; c++){ if(j < g.length && L.indexOf(String(g[j])) >= 0){ seats[r * s.c + c] = String(g[j]); placed[g[j]] = 1; } j++; }
       });
       L.forEach(function(no){ if(!placed[no]){ k = seats.indexOf(""); if(k >= 0) seats[k] = no; } });   // 자리가 모자라거나 모둠에 없는 학생은 빈자리에
-      s.seats = seats; s.lock = {}; put(s); sel = -1; draw(); TT.ui.toast("🧩 모둠끼리 붙어 앉았어요 · 두 자리를 눌러 바꿀 수 있어요");
+      s.seats = seats; s.lock = {}; put(s); sel = -1; draw(); TT.ui.toast("모둠끼리 붙어 앉았어요 · 두 자리를 눌러 바꿀 수 있어요");
     });
   };
   TT.ui.classSelect($("clsSel"), "seat", function(c){ cls = c; sel = -1; $("byGrp").hidden = !(c && TT.groups && TT.groups.now(c.id)); draw(); });

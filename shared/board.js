@@ -110,7 +110,7 @@
       + '<span class="bst">' + status + "</span>"
       + (st.err && st.err.auth ? '<button type="button" class="bk due" data-act="setup">비밀번호 다시 입력</button>' : "")
       + (linked && st.err && !st.err.auth ? '<button type="button" class="bk" data-act="retry">다시 시도</button>' : "")
-      + '<span class="sp"></span>' + (TT.classroom ? '' : '<span class="bhint">빈 곳을 누르면 📝 내 할 일 추가</span>') + ''
+      + '<span class="sp"></span>' + (TT.classroom ? '' : '<span class="bhint">빈 곳을 누르면 내 할 일 추가</span>') + ''
       + (linked ? '<a class="btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">업무판 열기 ↗</a>'
                   + '<button type="button" class="bk" data-act="setup" title="업무판 설정" aria-label="업무판 설정"><i class=tti data-ic=settings></i></button>'
                 : '<button type="button" class="btn primary" data-act="setup">업무판 연결</button><button type="button" class="bk" data-act="hide" title="이 칸 숨기기">숨기기</button>')
@@ -259,14 +259,14 @@
     var code = btoa(unescape(encodeURIComponent(JSON.stringify({s: sn, b: c.url})))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     var link = location.origin + (TT.BASE ? new URL(TT.BASE, location.href).pathname : location.pathname) + "?invite=" + code;
     var ask = function(){ prompt("이 링크를 복사해 쿨메신저로 보내 주세요 (비밀번호는 따로)", link); };
-    try{ navigator.clipboard.writeText(link).then(function(){ TT.ui.toast("🔗 초대 링크를 복사했어요. 쿨메신저로 보내고, 비밀번호는 따로 알려 주세요.", null, null, 10000); }, ask); }catch(e){ ask(); }
+    try{ navigator.clipboard.writeText(link).then(function(){ TT.ui.toast("초대 링크를 복사했어요. 쿨메신저로 보내고, 비밀번호는 따로 알려 주세요.", null, null, 10000); }, ask); }catch(e){ ask(); }
   };
   $("bOff").onclick = function(){
     var had = !!cfg().url;
     TT.store.remove(CACHE);
     setCfg(had ? {} : {hidden: true});
     st = {}; dlg.close(); render();
-    TT.ui.toast(had ? "업무판 연결을 해제했습니다." : "숨겼습니다. ⚙️ 설정의 '학교 업무판 연결'에서 다시 켤 수 있습니다.");
+    TT.ui.toast(had ? "업무판 연결을 해제했습니다." : "숨겼습니다. 설정의 '학교 업무판 연결'에서 다시 켤 수 있습니다.");
   };
 
   box.addEventListener("click", function(e){
@@ -281,14 +281,14 @@
   box.addEventListener("click", function(e){                            // 휴대폰 한 줄: 요일을 누르면 그날 내용 펼치기/접기
     var b = e.target.closest("[data-day]"), a = e.target.closest("[data-addday]");
     if(b){ var on = box.querySelector(".bc.on"); st.day = on && on.dataset.day === b.dataset.day ? "" : b.dataset.day; st.all = false; render(); return; }
-    if(a){ var k = a.dataset.addday; TT.ui.prompt("📝 " + (+k.slice(5,7)) + "/" + (+k.slice(8,10)) + " 내 할 일", "", "나만 보는 할 일", function(v){ addMine(k, v); render(); TT.ui.toast("내 할 일에 넣었습니다 (나만 보기)."); }); }
+    if(a){ var k = a.dataset.addday; TT.ui.prompt("" + (+k.slice(5,7)) + "/" + (+k.slice(8,10)) + " 내 할 일", "", "나만 보는 할 일", function(v){ addMine(k, v); render(); TT.ui.toast("내 할 일에 넣었습니다 (나만 보기)."); }); }
   });
   /* 날짜 칸의 빈 곳(또는 내 할 일)을 누르면 그 날짜로 내 할 일 추가. 학교 업무를 누르면 업무판이 열립니다. */
   box.addEventListener("click", function(e){
     if(e.target.closest("a,button") || TT.classroom) return;
     var cell = e.target.closest(".bd[data-date]"); if(!cell) return;
     var k = cell.getAttribute("data-date"), d = new Date(+k.slice(0,4), +k.slice(5,7) - 1, +k.slice(8,10));
-    TT.ui.prompt("📝 " + (d.getMonth()+1) + "월 " + d.getDate() + "일(" + DOW[d.getDay()] + ") 내 할 일", "", "나만 보는 할 일 (학교 업무판에는 올라가지 않음)", function(v){
+    TT.ui.prompt("" + (d.getMonth()+1) + "월 " + d.getDate() + "일(" + DOW[d.getDay()] + ") 내 할 일", "", "나만 보는 할 일 (학교 업무판에는 올라가지 않음)", function(v){
       addMine(k, v); render(); TT.ui.toast("내 할 일에 넣었습니다 (나만 보기).");
     });
   });

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -290,7 +290,7 @@ const L = Logic;
 const KEY = 'tt_guide_v1';
 const AT = TT_ATT;
 const TYPES = { U: '지각(교내 지도)', L: '지각', E: '조퇴', X: '결과', A: '결석', R: '인정' };
-const TKEYS = ['L', 'E', 'X', 'A'];            // 나이스와 같은 두 칸: 위 줄 종류 · 아래 줄 구분(질병·미인정·기타·출석인정)            // 입력 탭 버튼 (지각(교내 지도)은 ⚡ 지도 탭에서)
+const TKEYS = ['L', 'E', 'X', 'A'];            // 나이스와 같은 두 칸: 위 줄 종류 · 아래 줄 구분(질병·미인정·기타·출석인정)            // 입력 탭 버튼 (지각(교내 지도)은 지도 탭에서)
 const FKEYS = ['U', 'L', 'E', 'X', 'A'];       // 칸을 눌러 고치는 창
 const AK = { sick: '병결', ok: '인정결', early: '인정조퇴', late: '인정지각' };   // 결석신고서 구분
 const RKEYS = ['ok', 'early', 'late'];                                              // 인정 구분
@@ -309,7 +309,7 @@ const isPraise = k => String(k || '').indexOf('칭찬') >= 0;
 const isPeer = k => String(k || '').indexOf('교우') >= 0;
 const GOODW = () => (window.TTKW && TTKW.GOOD) || ['맡은 일을 꾸준히 함', '약속을 지킴', '친구를 챙김', '먼저 나서서 도움', '주변을 정리함', '갈등을 중재함', '먼저 인사함', '의견을 제안함'];
 const AFTER = [['better', '달라짐'], ['same', '비슷'], ['more', '더 필요']];
-const GLU = '무단지각';   // ⚡ 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스 제외)
+const GLU = '무단지각';   // 지도 맨 앞: 누르면 출결 기록 {t:'L'} (나이스 제외)
 const gkinds = () => (Array.isArray(S.settings.gkinds) && S.settings.gkinds.length ? S.settings.gkinds : GKINDS);
 const DEFAULT_HOL = {
   '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴',
@@ -429,7 +429,7 @@ function ruleBox(key, ph) { const v = key === 'att' ? (rules().att || '') : (rul
 function libLink() { return `<a class="btn btn-sm" href="../lib/" target="_blank" rel="noopener">자료실 열기</a>`; }
 function entrySide() {
   const nRep = episodes().filter(e => !S.reports[e.key]).length, m = view.mode;
-  const how = { L: '조회부터 고른 교시까지의 지각이에요. 위 줄 구분(질병·미인정·기타·출석인정)에 따라 나이스 구분이 정해져요. 규칙 위반 지각은 ⚡ 지도의 지각(교내 지도)로(나이스에는 안 넣어요).', E: '몇 교시부터인지도 함께 남아요. 출석인정을 고르면 결석신고서에 들어가요.', X: '수업에 참여하지 못한 교시를 여러 개 고를 수 있어요. 나이스에는 직접 입력해요.', A: '질병결석은 이어진 결석이 결석신고서 한 건으로 묶여요. 출석인정(체험학습 등)도 결석신고서로 이어져요.' }[m] || '';
+  const how = { L: '조회부터 고른 교시까지의 지각이에요. 위 줄 구분(질병·미인정·기타·출석인정)에 따라 나이스 구분이 정해져요. 규칙 위반 지각은 지도의 지각(교내 지도)로(나이스에는 안 넣어요).', E: '몇 교시부터인지도 함께 남아요. 출석인정을 고르면 결석신고서에 들어가요.', X: '수업에 참여하지 못한 교시를 여러 개 고를 수 있어요. 나이스에는 직접 입력해요.', A: '질병결석은 이어진 결석이 결석신고서 한 건으로 묶여요. 출석인정(체험학습 등)도 결석신고서로 이어져요.' }[m] || '';
   return `<aside class="egside" aria-label="출결 도움">
     <div class="egc"><h4>${esc(TYPES[m] || '')} 입력 도움</h4><p>${esc(how)}</p><p class="small">증빙 서류의 종류·기한은 <b>우리 학교 규정이 우선</b>이에요.</p><div class="row egsz"><span class="small muted">학생 칸 크기</span>${cellSw()}</div></div>
     <div class="egc"><h4>결석신고서·양식</h4><p>${nRep ? `아직 만들지 않은 결석 <b>${nRep}건</b>이 있어요.` : '만들 결석신고서가 없어요.'}</p>
@@ -468,7 +468,7 @@ function renderEntry() {
     <div class="modebar">${TKEYS.map(k => `<button class="seg t-${k}" data-act="mode" data-m="${k}" aria-pressed="${view.mode === k}">${TYPES[k]}</button>`).join('')}</div>
     <div class="modebar catbar" role="group" aria-label="출결 구분">${AT.CATS.map(c => `<button class="seg ${c[0] === 'o' ? 't-R' : 't-' + view.mode}" data-act="cat" data-c="${c[0]}" aria-pressed="${view.cat === c[0]}" title="나이스: ${esc(AT.NEIS[AT.KIND_OF[view.mode][c[0]]])}">${c[1]}</button>`).join('')}<span class="small muted catnote">→ 나이스 <b>${esc(AT.NEIS[AT.KIND_OF[view.mode][view.cat]])}</b></span></div>
     <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${entrySide()}</div>
-    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span>${cnt.X ? `<span>결과 <b>${cnt.X}</b></span>` : ''}<span>결석 <b>${cnt.A}</b></span>${cnt.R ? `<span>출석인정 <b>${cnt.R}</b></span>` : ''}${cnt.U ? `<span>지각(교내 지도) <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 지각(교내 지도)은 ⚡ 지도에서</span></div>
+    <div class="foot2"><div class="counts"><span>지각 <b>${cnt.L}</b></span><span>조퇴 <b>${cnt.E}</b></span>${cnt.X ? `<span>결과 <b>${cnt.X}</b></span>` : ''}<span>결석 <b>${cnt.A}</b></span>${cnt.R ? `<span>출석인정 <b>${cnt.R}</b></span>` : ''}${cnt.U ? `<span>지각(교내 지도) <b>${cnt.U}</b></span>` : ''}<span class="small">학생을 누르면 표시되고, 한 번 더 누르면 지워집니다 · 지각(교내 지도)은 지도에서</span></div>
       ${info.ok ? `<button class="donebtn" data-act="done" aria-pressed="${done}">${done ? '입력 완료 ✓' : '입력 끝'}</button>` : ''}</div>
   </div>`;
 }
@@ -542,7 +542,7 @@ function logAfter(c) {
 
 function renderStudentAll() {   /* 학생 탭 첫 화면: 반 전체 (번호·이름 + 지각·결석·인정·지도·상담 수) — 누르면 그 학생 */
   const list = students(), n = list.length, cols = n <= 16 ? 4 : n <= 36 ? 6 : 7;
-  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">교 지각(교내 지도) · 지 지각 · 조 조퇴 · 과 결과 · 결 결석 · 인 인정 · ⚡ 지도 · 🗣 상담</span></div>
+  return `<div class="view"><div class="row spread" style="flex:none"><b>반 전체 ${n}명 <span class="muted small" style="font-weight:400">학생을 누르면 최근 8주 출결·상담 · 숫자는 전체 기간</span></b><span class="small muted">교 지각(교내 지도) · 지 지각 · 조 조퇴 · 과 결과 · 결 결석 · 인 인정 · 지도 · 상담</span></div>
     <div class="chips2" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map(st => {
       const c = typeCounts(String(st.no), () => true), A = c.ab, Rr = c.ok + c.early + c.late, G = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') < 0).length, P = S.gd.filter(g => g.sid === st.id && g.kind.indexOf('칭찬') >= 0).length, C = S.counsel.filter(x => x.sid === st.id).length;
       const b = [c.Lu ? '교' + c.Lu : '', c.lt ? '지' + c.lt : '', c.ea ? '조' + c.ea : '', c.xr ? '과' + c.xr : '', A ? '결' + A : '', Rr ? '인' + Rr : '', G ? '⚡' + G : '', P ? '👍' + P : '', C ? '🗣' + C : ''].filter(Boolean).join(' ');
@@ -676,7 +676,7 @@ function renderGuide() {
       <input type="date" data-chg="gpick" value="${d}" max="${today()}" aria-label="날짜 선택">
       <button class="btn" data-act="gstep" data-s="1" aria-label="다음날">▶</button><button class="btn" data-act="gtoday">오늘</button></div>
     <div class="modebar gkinds"><button class="seg t-U" data-act="gkind" data-k="${GLU}" aria-pressed="${isLU}"><i class=tti data-ic=alarm></i>${esc(TYPES.U)}</button>${K.map(k => `<button class="seg" style="--c:var(--accent)" data-act="gkind" data-k="${esc(k)}" aria-pressed="${view.gk === k}">${esc(k)}</button>`).join('')}</div>
-    <p class="small muted" style="margin:0;flex:none"><i class=tti data-ic=lock></i>지도 기록은 생기부에 가지 않아요 · 🌟 <b>칭찬</b>은 길게 눌러 낱말을 붙이고 [기록 보기]에서 📌 를 누르면 행동특성 근거가 돼요</p>
+    <p class="small muted" style="margin:0;flex:none"><i class=tti data-ic=lock></i>지도 기록은 생기부에 가지 않아요 · <b>칭찬</b>은 길게 눌러 낱말을 붙이고 [기록 보기]에서 를 누르면 행동특성 근거가 돼요</p>
     <div class="row spread" style="flex:none"><div class="chips">${GHOW.map(h => `<button class="chip" data-act="ghow" data-h="${h}" aria-pressed="${view.gh === h}">${h}</button>`).join('')}</div>
       <div class="row"><button class="btn btn-sm" data-act="gmulti" aria-pressed="${view.gmulti}">여러 명 묶기</button>${view.gmulti ? `<button class="btn btn-sm btn-primary" data-act="gsave" ${view.gsel.length ? '' : 'disabled'}>묶어서 저장 (${view.gsel.length}명)</button>` : ''}</div></div>
     <div class="eg" style="--cellh:${cellH()}px"><div class="egm">${body}</div>${guideSide()}</div>
@@ -684,7 +684,7 @@ function renderGuide() {
       <span class="row"><button class="btn" data-act="glist">기록 보기</button><button class="btn" data-act="gcsv">표(CSV)</button></span></div>
   </div>`;
 }
-function gLate(sids) {   /* ⚡ 지도 · 지각(교내 지도): 출결 기록만 만들고 지움 (지도 기록과 겹치지 않게) */
+function gLate(sids) {   /* 지도 · 지각(교내 지도): 출결 기록만 만들고 지움 (지도 기록과 겹치지 않게) */
   const d = view.gdate; if (!L.isSchoolDay(d, S.holidays)) { toast('수업일이 아닙니다'); return; }
   const one = sids.length === 1, cur = one ? rec(sids[0], d) : null;
   if (one && cur && grpOf(cur) === 'U') { setRec(sids[0], d, null); render(); toast(nm(stu(sids[0])) + ' 지각(교내 지도)을 지웠습니다'); return; }
@@ -700,12 +700,12 @@ function gAdd(sids, how) {
   S.gd.push.apply(S.gd, made); persist(); render();
   gUndo(made.map(g => g.id), (sids.length > 1 ? sids.length + '명 ' : (nm(stu(sids[0])) + ' ')) + view.gk + ' 지도 기록');
   const rp = gRepeat().filter(r => sids.indexOf(r.sid) >= 0 && r.kind === view.gk);
-  if (rp.length) setTimeout(() => toast('⚠ ' + rp.map(r => nm(stu(r.sid))).join(', ') + ': 30일 안 ' + view.gk + ' 지도 ' + rp[0].n + '번 — 상담을 권해요'), 2700);
+  if (rp.length) setTimeout(() => toast('' + rp.map(r => nm(stu(r.sid))).join(', ') + ': 30일 안 ' + view.gk + ' 지도 ' + rp[0].n + '번 — 상담을 권해요'), 2700);
 }
 let gUndoT = null;
 function gUndo(ids, msg) {
   let bar = $('#gundo'); if (!bar) { bar = document.createElement('div'); bar.id = 'gundo'; document.body.appendChild(bar); }
-  bar.innerHTML = `<span>✔ ${esc(msg)}</span><button type="button">되돌리기</button>`; bar.hidden = false;
+  bar.innerHTML = `<span><i class=tti data-ic=check></i>${esc(msg)}</span><button type="button">되돌리기</button>`; bar.hidden = false;
   bar.querySelector('button').onclick = () => { S.gd = S.gd.filter(g => ids.indexOf(g.id) < 0); persist(); render(); bar.hidden = true; };
   clearTimeout(gUndoT); gUndoT = setTimeout(() => { bar.hidden = true; }, 5000);
 }
@@ -820,7 +820,7 @@ function renderNeis() {
     <tbody>${rows.map(x => { const day = x.cells === 'day', tc = `t-${x.g}`;
       return `<tr class="${x.man ? 'man' : okSet.has(String(x.no)) ? 'ok' : failSet.has(String(x.no)) ? 'fail' : ''}"><td>${x.no}</td><td class="l"><b>${esc(nm(x.st))}</b></td><td><span class="mk ${tc}">${esc(x.neis)}</span></td>
         <td>${day ? `<span class="mk ${tc}">하루</span>` : ''}</td>${slots.map(sl => `<td>${!day && x.cells.indexOf(sl) >= 0 ? `<span class="mk ${tc}" title="${esc(x.neis)}">${esc(ab(x.neis))}</span>` : ''}</td>`).join('')}
-        <td class="why">${esc(x.man && !x.cells.length ? '교시를 골라 주세요' : x.why || '—')}</td><td>${x.man ? '✍ 직접' : okSet.has(String(x.no)) ? '✓ 들어감' : failSet.has(String(x.no)) ? '⚠ 확인' : ''}</td></tr>`; }).join('')}</tbody></table>
+        <td class="why">${esc(x.man && !x.cells.length ? '교시를 골라 주세요' : x.why || '—')}</td><td>${x.man ? '✍ 직접' : okSet.has(String(x.no)) ? '✓ 들어감' : failSet.has(String(x.no)) ? '확인' : ''}</td></tr>`; }).join('')}</tbody></table>
     <p class="small muted" style="margin:6px 0 0">나머지 ${students().length - rows.length}명은 출석 · 칸 안 줄임말: 질지(질병지각) 미지(미인정지각) 질조(질병조퇴) 질결(질병결석) 인결(출석인정결석) 질과(질병결과 · 나이스에서 직접)</p>` : `<div class="empty">${skip.length ? '이날은 나이스에 넣을 출결이 없어요.' : '이날은 출결 기록이 없어요 (모두 출석).'}</div>`;
   const skipNote = skip.length && info.ok ? `<p class="small muted" style="margin:6px 0 0">지각(교내 지도) <b>${skip.length}</b>명(${esc(skip.map(x => x.no + '번').join(' '))})은 나이스에 넣지 않아요 · 오른쪽에서 바꿀 수 있어요</p>` : '';
   const how = EXT ? `<p class="small" style="margin:0"><b>✓ 쌤 노트 나이스 도우미</b> 연결됨 (v${esc(EXT.v)})</p>

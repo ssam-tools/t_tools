@@ -64,7 +64,7 @@
     var rm = null;
     if(!isNick){
       rm = document.createElement("button"); rm.type = "button"; rm.className = "meRoom" + (o.roomShow ? "" : " on");
-      var rmLbl = function(){ var hide = rm.classList.contains("on"); rm.textContent = hide ? "🏫 숨김" : "🏫 보임"; rm.title = hide ? "교실 화면(공용 기기)에서는 숨겨요 — 누르면 보이게" : "교실 화면(공용 기기)에서도 보여요 — 누르면 숨기기"; rm.setAttribute("aria-pressed", hide ? "true" : "false"); };
+      var rmLbl = function(){ var hide = rm.classList.contains("on"); rm.textContent = hide ? "숨김" : "보임"; rm.title = hide ? "교실 화면(공용 기기)에서는 숨겨요 — 누르면 보이게" : "교실 화면(공용 기기)에서도 보여요 — 누르면 숨기기"; rm.setAttribute("aria-pressed", hide ? "true" : "false"); };
       rmLbl();
       rm.addEventListener("mousedown", function(e){ e.preventDefault(); });   // 입력 칸에서 커서가 빠지지 않게
       rm.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); rm.classList.toggle("on"); rmLbl(); inp.focus(); });
@@ -79,7 +79,7 @@
       if(done) return; done = true;
       hd.classList.remove("editing", "edNick", "edLine");               // 다시 그릴 수 있게
       if(save){ var p = {}; p[isNick ? "nick" : "line"] = inp.value; if(rm) p.roomShow = !rm.classList.contains("on"); set(p);
-        var t = T(); if(t && t.ui && t.ui.toast) t.ui.toast(isNick ? (inp.value.trim() ? "🦉 이제 '" + inp.value.trim() + "'(이)라고 부를게요" : "애칭을 비웠어요 — 이름으로 보여요") : (inp.value.trim() ? "나만의 한 줄을 적었어요" : "나만의 한 줄을 비웠어요")); }
+        var t = T(); if(t && t.ui && t.ui.toast) t.ui.toast(isNick ? (inp.value.trim() ? "이제 '" + inp.value.trim() + "'(이)라고 부를게요" : "애칭을 비웠어요 — 이름으로 보여요") : (inp.value.trim() ? "나만의 한 줄을 적었어요" : "나만의 한 줄을 비웠어요")); }
       else paint();
     }
     inp.addEventListener("keydown", function(e){
@@ -113,7 +113,7 @@
     var f = d.querySelector("form");
     d.querySelector("[data-x]").onclick = function(){ d.close(); };
     d.querySelector("[data-me-coat]").onclick = function(){ d.close(); coatDlg(); };
-    f.addEventListener("submit", function(e){ e.preventDefault(); set({nick: f.nick.value, line: f.line.value, roomShow: !f.room.checked}); d.close(); var t = T(); if(t && t.ui) t.ui.toast("🦉 저장했어요"); });
+    f.addEventListener("submit", function(e){ e.preventDefault(); set({nick: f.nick.value, line: f.line.value, roomShow: !f.room.checked}); d.close(); var t = T(); if(t && t.ui) t.ui.toast("저장했어요"); });
     d.addEventListener("click", function(e){ if(e.target === d) d.close(); });
     d.addEventListener("close", function(){ d.remove(); });
     if(d.showModal) d.showModal(); else d.setAttribute("open", "");

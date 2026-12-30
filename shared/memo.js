@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.80 · 📝 내 메모 (떠오른 생각·짧은 글을 빠르게 적어 두는 메모장)
-   원칙: 적는 곳을 새로 만들지 않습니다 — 검색창에 적고 Enter(맨 앞 '-'는 바로 메모) · 휴대폰 홈 '말로 기록' → 💡 메모.
-         꺼내 보는 곳만 더합니다 — PC 👜 쌤비 주머니 '메모' 칸 · 휴대폰 찾기 탭 '이번 주 일정' 아래 · 검색창 찾기.
+   원칙: 적는 곳을 새로 만들지 않습니다 — 검색창에 적고 Enter(맨 앞 '-'는 바로 메모) · 휴대폰 홈 '말로 기록' → 메모.
+         꺼내 보는 곳만 더합니다 — PC 쌤비 주머니 '메모' 칸 · 휴대폰 찾기 탭 '이번 주 일정' 아래 · 검색창 찾기.
    자료: 글 = tt_memo_v1 (이 기기 + 내 기기 동기화·전체 백업에 함께, 교실 기기로는 가지 않음)
          소리 = 이 기기 안(IndexedDB 'tt_memo_au')에만 — 동기화·백업에 들어가지 않고 어디로도 보내지 않음. 한 번에 1분까지.
    교실 기기(공용)에서는 메모가 보이지도, 적히지도 않습니다.
@@ -58,7 +58,7 @@
     M.items.push(it); if(!TT.store.set("tt_mytodo_v1", M)){ TT.ui.toast("저장하지 못했어요"); return; }
     window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "memo"}));
     remove(id);
-    TT.ui.toast("✅ 내 할 일로 보냈어요" + (date ? " · " + (+date.slice(5, 7)) + "/" + (+date.slice(8)) : "") + " (메모는 휴지통에)", function(){
+    TT.ui.toast("내 할 일로 보냈어요" + (date ? " · " + (+date.slice(5, 7)) + "/" + (+date.slice(8)) : "") + " (메모는 휴지통에)", function(){
       var M2 = TT.store.get("tt_mytodo_v1", null); if(M2 && M2.items){ M2.items = M2.items.filter(function(z){ return z.id !== it.id; }); TT.store.set("tt_mytodo_v1", M2); window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "memo"})); }
       restore(id); paint();
     });
@@ -114,10 +114,10 @@
     dlg.innerHTML = '<div class="mh"><b><i class=tti data-ic=pencil></i>내 메모</b><span class="n"></span><span class="lock" title="이 기기와 내 기기 동기화에만 — 교실 기기·다른 선생님에게는 보이지 않아요"><i class=tti data-ic=lock></i>나만 보기</span><span class="sp"></span>'
       + '<input class="mq" type="search" placeholder="메모 찾기" aria-label="메모 찾기"><button type="button" class="ib" data-m="trash" aria-pressed="false"><i class=tti data-ic=trash></i><span></span></button><button type="button" class="ib x" data-m="x" title="닫기 (Esc)" aria-label="닫기">✕</button></div>'
       + '<form class="mi" autocomplete="off"><textarea placeholder="떠오른 생각을 적고 Enter (줄 바꿈은 Shift+Enter)" aria-label="새 메모" maxlength="2000"></textarea>'
-      + '<button type="button" class="mic" data-m="rec" title="말로 메모 — 받아쓴 글과 소리를 함께 남겨요 (1분까지)" aria-label="말로 메모">🎙️</button><button class="p" type="submit">남기기</button></form>'
+      + '<button type="button" class="mic" data-m="rec" title="말로 메모 — 받아쓴 글과 소리를 함께 남겨요 (1분까지)" aria-label="말로 메모"><i class=tti data-ic=mic></i></button><button class="p" type="submit">남기기</button></form>'
       + '<div class="mr" hidden><span class="dot"></span><span class="tm">0:00</span><span class="lv">말씀하세요…</span><button type="button" data-m="stop">■ 멈추고 남기기</button></div>'
       + '<ul class="ml"></ul>'
-      + '<div class="mfoot"><span><i class=tti data-ic=bolt></i>어디서나 검색창에 <b>- 생각</b> 하고 Enter면 바로 메모</span><span><i class=tti data-ic=pin></i>고정 · ✅ 할 일로 보내기</span><span><i class=tti data-ic=lock></i>소리는 이 기기에만 · 지운 메모는 ' + TRASH_DAYS + '일 동안 휴지통에</span></div>';
+      + '<div class="mfoot"><span><i class=tti data-ic=bolt></i>어디서나 검색창에 <b>- 생각</b> 하고 Enter면 바로 메모</span><span><i class=tti data-ic=pin></i>고정 · 할 일로 보내기</span><span><i class=tti data-ic=lock></i>소리는 이 기기에만 · 지운 메모는 ' + TRASH_DAYS + '일 동안 휴지통에</span></div>';
     document.body.appendChild(dlg);
     var ta = dlg.querySelector(".mi textarea");
     function grow(){ ta.style.height = "42px"; ta.style.height = Math.min(120, ta.scrollHeight + 2) + "px"; }
@@ -154,7 +154,7 @@
     var t = li && li.querySelector("textarea"); if(!t) return;
     var id = li.getAttribute("data-id"), v = t.value.replace(/\r/g, "").trim().slice(0, 2000), x = get(id);
     if(!x || v === (x.t || "")) return;
-    if(!v && !x.au){ remove(id); TT.ui.toast("🗑️ 빈 메모는 휴지통으로", function(){ restore(id); paint(); }); return; }
+    if(!v && !x.au){ remove(id); TT.ui.toast("빈 메모는 휴지통으로", function(){ restore(id); paint(); }); return; }
     edit(id, function(y){ y.t = v; }, "edit");
   }
   var urls = [];
@@ -170,7 +170,7 @@
   function card(x){
     var on = x.id === sel, ed = x.id === editing && mode === "list";
     var body = ed ? '<textarea aria-label="메모 고치기">' + esc(x.t || "") + "</textarea>"
-      : '<div class="tx' + (x.t ? "" : " au0") + '" title="눌러서 고치기">' + (x.t ? esc(x.t) : "🎙️ 소리 메모 (받아쓴 글 없음)") + "</div>";
+      : '<div class="tx' + (x.t ? "" : " au0") + '" title="눌러서 고치기">' + (x.t ? esc(x.t) : "소리 메모 (받아쓴 글 없음)") + "</div>";
     var ft = '<div class="ft"><span class="d">' + (x.au ? "🎙️ " : "") + esc(when(mode === "trash" ? x.del : x.at)) + (mode === "trash" ? " 지움" : "") + "</span>";
     if(mode === "trash") ft += '<button type="button" data-m="back">↩ 되살리기</button><button type="button" class="dx" data-m="gone">아주 지우기</button>';
     else if(ed) ft += '<button type="button" data-m="cancel">그만</button><button type="button" data-m="save"><b>저장</b> (Ctrl+Enter)</button>';
@@ -200,7 +200,7 @@
     if(ROOM){ TT.ui.toast("교실 기기에서는 메모를 쓰지 않아요 — 내 PC·휴대폰에서 열어 주세요"); return; }
     ensure(); mode = "list"; editing = ""; q = ""; sel = id || ""; dlg.querySelector(".mq").value = "";
     var ta = dlg.querySelector(".mi textarea"), PH = typeof ttIsPhone === "function" && ttIsPhone();
-    ta.placeholder = PH ? "떠오른 생각 적기 · 🎙️ 말로" : "떠오른 생각을 적고 Enter (줄 바꿈은 Shift+Enter)"; if(!ta.value) ta.style.height = "42px";
+    ta.placeholder = PH ? "떠오른 생각 적기 · 말로" : "떠오른 생각을 적고 Enter (줄 바꿈은 Shift+Enter)"; if(!ta.value) ta.style.height = "42px";
     if(!dlg.open) dlg.showModal();
     paint();
     if(!id && !(typeof ttIsPhone === "function" && ttIsPhone())) setTimeout(function(){ var t = dlg.querySelector(".mi textarea"); if(t) t.focus(); }, 30);
@@ -226,7 +226,7 @@
       ensure(); if(!dlg.open) open();
       needVoice(function(){
         var V = window.TTVoice, canSR = V && V.supported, canMR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-        if(!canSR && !canMR){ TT.ui.toast("이 브라우저는 말로 메모를 받지 못해요 — 키보드의 🎤 음성 입력으로 적어 주세요"); return; }
+        if(!canSR && !canMR){ TT.ui.toast("이 브라우저는 말로 메모를 받지 못해요 — 키보드의 음성 입력으로 적어 주세요"); return; }
         on = true; text = ""; chunks = []; t0 = Date.now(); show(true); upd("");
         clearInterval(tick); tick = setInterval(function(){ upd(null); }, 500);
         function sr(){
@@ -259,7 +259,7 @@
         var id = uid(), x = add(t, {id: id, au: !!(blob && blob.size > 2000), sec: sec});
         if(!x){ TT.ui.toast("저장하지 못했어요"); return; }
         if(x.au) au.put(id, blob).catch(function(){ edit(id, function(y){ delete y.au; }, "au"); TT.ui.toast("소리는 저장하지 못하고 글만 남겼어요"); });
-        sel = id; paint(); TT.ui.toast("🎙️ 말로 메모를 남겼어요" + (x.au ? " · 소리는 이 기기에만" : ""));
+        sel = id; paint(); TT.ui.toast("말로 메모를 남겼어요" + (x.au ? " · 소리는 이 기기에만" : ""));
       }
       if(m && m.state !== "inactive"){ m.onstop = function(){ finish(chunks.length ? new Blob(chunks, {type: chunks[0].type || "audio/webm"}) : null); }; try{ m.stop(); }catch(e){ finish(null); } }
       else finish(null);
@@ -274,7 +274,7 @@
     var t = String(text || "").trim().replace(/^-\s*/, "").replace(/^메모\s*[:：]\s*/, "").trim(); if(t.length < 2) return null;
     return {kd: "memo", ic: "📝", tx: "메모로 남기기 · <b>" + esc(t.slice(0, 60)) + "</b>", sub: "📝 내 메모 · 누르면 저장 (맨 앞에 - 를 쓰면 바로)", memo: 1, go: function(){
       var x = add(t); if(!x){ TT.ui.toast("저장하지 못했어요"); return; }
-      TT.ui.toast("💡 메모로 남겼어요 · " + live().length + "개", function(){ purge(x.id); });
+      TT.ui.toast("메모로 남겼어요 · " + live().length + "개", function(){ purge(x.id); });
       after();
     }};
   }

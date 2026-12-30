@@ -1,5 +1,5 @@
 /* 쌤 노트 v2.0 · 쌤비 홈 디자인 (PLAN_ssambi 2단계)
-   ⋯ → 🎨 화면 꾸미기 → 첫 화면 [쌤비 홈]일 때만 적용됩니다(<html data-ui="ssambi">). [업무판]은 이 파일의 영향을 받지 않습니다.
+   ⋯ → 화면 꾸미기 → 첫 화면 [쌤비 홈]일 때만 적용됩니다(<html data-ui="ssambi">). [업무판]은 이 파일의 영향을 받지 않습니다.
    약속 5가지: ① 한 화면에 색 단추는 하나 ② 할 일은 보이고, 정보는 찾을 때 ③ 입력은 한 번에 ④ 숫자 옆에는 출처·기준
               ⑤ 모양은 세 가지만 — 카드 모서리 16 · 단추 12 · 검색창 둥글게, 누르는 곳 44px 이상
    색: 바탕 #FBFAF7 · 글자 #1F2328 · 보조 #5B6370 · 선 #E6E3DC + 테마 강조색 하나(메뉴 색도 모두 강조색 하나로)
@@ -1162,7 +1162,7 @@ html.mob .mobF .fev .r em{font-style:normal;font-size:11px;color:var(--t-accent)
   #sbRail .sbPk.full .k-quote b,#sbRail .sbPk.full .k-tip b,#sbRail .sbPk.full .k-info b{font-weight:500;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   #sbRail .sbPk .pkd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border:1.5px dashed var(--t-accent);background:transparent;color:var(--t-accent);border-radius:9px;padding:6px 6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   #sbRail .sbPk .pkd:hover{background:var(--t-card)}
-  #sbRail .sbPk .pkf{display:flex;gap:4px}   /* v2.80 맨 아래 띠: [📝 메모 n] [📥 파일 던지기] */
+  #sbRail .sbPk .pkf{display:flex;gap:4px}   /* v2.80 맨 아래 띠: [메모 n] [파일 던지기] */
   #sbRail .sbPk .pkf .pkd{flex:1;min-width:0;white-space:nowrap}
   #sbRail .sbPk .pkm{flex:none;display:flex;align-items:center;gap:4px;border:1.5px solid var(--t-line);background:var(--t-card);color:var(--t-ink);border-radius:9px;padding:6px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
   #sbRail .sbPk .pkm b{color:var(--t-accent)}

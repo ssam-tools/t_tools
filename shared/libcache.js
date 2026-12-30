@@ -99,7 +99,7 @@
     });
   }
   function mb(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB"; }
-  function progText(got, total){ return total ? "⏳ 받는 중… " + mb(Math.min(got, total) * 3 / 4) + " / " + mb(total * 3 / 4) : "⏳ 받는 중… " + mb(got * 3 / 4); }
+  function progText(got, total){ return total ? "받는 중… " + mb(Math.min(got, total) * 3 / 4) + " / " + mb(total * 3 / 4) : "받는 중… " + mb(got * 3 / 4); }
 
   /* PDF 보기 프로그램(pdf.js)을 미리 받아 둠 — 처음 [바로 보기] 때 기다리지 않게 */
   var warmed = false;

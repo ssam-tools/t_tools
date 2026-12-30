@@ -60,7 +60,7 @@ var TTAutoBk = window.TTAutoBk || (function(){
     if(!supported){ TT.ui.toast("이 브라우저는 자동 백업 폴더를 쓸 수 없어요 (PC 크롬·엣지에서 돼요)"); return Promise.resolve(false); }
     return window.showDirectoryPicker({id: "ttautobk", mode: "readwrite", startIn: "documents"}).then(function(dir){
       return putH(dir).then(function(){ var m = meta(); m.on = true; m.day = ""; setMeta(m); return write(dir); })
-        .then(function(){ TT.ui.toast("💾 '" + dir.name + "' 폴더에 매일 저절로 백업해요 (최근 " + KEEP + "개)"); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){} return true; });
+        .then(function(){ TT.ui.toast("'" + dir.name + "' 폴더에 매일 저절로 백업해요 (최근 " + KEEP + "개)"); try{ window.dispatchEvent(new Event("tt-home-change")); }catch(e){} return true; });
     }).catch(function(){ return false; });
   }
   function off(){ var m = meta(); m.on = false; setMeta(m); idb("readwrite", function(s){ return s.delete("dir"); }).catch(function(){}); }

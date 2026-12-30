@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 이수증은 학교 구글 드라이브 비공개 폴더에 저장됩니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>의무연수 취합 · 쌤 노트</title>
 <!--
-  📜 의무연수 취합: 법정의무연수 "꾸러미" 이수증(파일) 또는 이수번호를 교직원이 한 번만 내면, 연수 담당자들이 한 번에 모두 가져갑니다.
+  의무연수 취합: 법정의무연수 "꾸러미" 이수증(파일) 또는 이수번호를 교직원이 한 번만 내면, 연수 담당자들이 한 번에 모두 가져갑니다.
   · 교직원: 자기 이름 고르기 → 이수증 PDF·사진 또는 이수번호 → 내기. 자기 제출만 확인할 수 있습니다(이 기기에 남은 표로).
-  · 담당자(업무판 스크립트 속성 TRAIN_ADMIN 비밀번호): 📋 현황(미제출자), 📥 이수번호 엑셀, 📥 이수증 모두(압축), ⚙️ 교직원 명단·연수 목록, 🗑 올해 자료 지우기.
+  · 담당자(업무판 스크립트 속성 TRAIN_ADMIN 비밀번호): 현황(미제출자), 이수번호 엑셀, 이수증 모두(압축), 교직원 명단·연수 목록, 올해 자료 지우기.
   · 저장: 업무판 시트 "의무연수_설정"·"의무연수_제출", 드라이브 비공개 폴더 "쌤노트_의무연수"(자료실과 따로).
   · 이 기기: "tt_train_v1" {me: 교직원 id, tok: 내 제출 확인용 표}
 -->
@@ -101,7 +101,7 @@
   }
   function drawMe(){
     var o = my(), staff = conf.staff || [];
-    if(!staff.length){ m.innerHTML = '<div class="info">' + courseLine(conf) + '</div><div class="empty"><div class="big"><i class=tti data-ic=doc></i></div><div><b>아직 교직원 명단이 없습니다.</b><br>연수 담당 선생님이 🔑 담당자 → ⚙️ 설정에서 교직원 명단을 넣으면 시작할 수 있어요.</div></div>'; return; }
+    if(!staff.length){ m.innerHTML = '<div class="info">' + courseLine(conf) + '</div><div class="empty"><div class="big"><i class=tti data-ic=doc></i></div><div><b>아직 교직원 명단이 없습니다.</b><br>연수 담당 선생님이 담당자 → 설정에서 교직원 명단을 넣으면 시작할 수 있어요.</div></div>'; return; }
     m.innerHTML = '<div class="info">' + courseLine(conf) + '</div><div class="two"><div class="box"><h2>① 내 이름 고르기</h2><input type="search" id="q" placeholder="이름이나 부서로 찾기" autocomplete="off"><div class="names" id="names"></div></div>'
       + '<div class="box" id="form"></div></div>';
     $("q").oninput = names; names(); form();
@@ -124,11 +124,11 @@
       + '<p class="muted">이수증은 학교 구글 드라이브의 비공개 폴더에 저장되고 연수 담당자만 볼 수 있습니다. 다시 내면 앞의 것으로 바뀝니다.</p>'
       + '<div class="go"><button type="button" class="btn primary" id="send"><i class=tti data-ic=upload></i>내기</button></div>';
     var drop = $("drop");
-    function pick(fl){ if(!fl) return; if(fl.size > 10 * 1024 * 1024){ TT.ui.toast("10MB보다 큰 파일은 낼 수 없습니다."); return; } file = fl; drop.classList.add("on"); drop.innerHTML = "<b>✔ " + esc(fl.name) + "</b> (" + Math.max(1, Math.round(fl.size / 1024)) + "KB) · 다른 파일로 바꾸려면 누르기"; drop.appendChild($("f") || (function(){ var i = document.createElement("input"); i.type = "file"; i.id = "f"; i.hidden = true; i.accept = ".pdf,.jpg,.jpeg,.png"; return i; })()); }
+    function pick(fl){ if(!fl) return; if(fl.size > 10 * 1024 * 1024){ TT.ui.toast("10MB보다 큰 파일은 낼 수 없습니다."); return; } file = fl; drop.classList.add("on"); drop.innerHTML = "<b><i class=tti data-ic=check></i>" + esc(fl.name) + "</b> (" + Math.max(1, Math.round(fl.size / 1024)) + "KB) · 다른 파일로 바꾸려면 누르기"; drop.appendChild($("f") || (function(){ var i = document.createElement("input"); i.type = "file"; i.id = "f"; i.hidden = true; i.accept = ".pdf,.jpg,.jpeg,.png"; return i; })()); }
     var certBox = document.createElement("div"); certBox.className = "cert"; certBox.hidden = true; $("num").parentNode.insertBefore(certBox, $("num").nextSibling);
     function readIt(fl){
       certBox.hidden = true; if(!fl || !/\.pdf$/i.test(fl.name)) return;
-      certBox.hidden = false; certBox.textContent = "🔎 이수증 글자를 이 기기 안에서 읽는 중…";
+      certBox.hidden = false; certBox.textContent = "이수증 글자를 이 기기 안에서 읽는 중…";
       certRead(fl).then(function(c){
         if(!c){ certBox.innerHTML = "이수증 글자를 읽지 못했어요(사진으로 만든 PDF일 수 있어요). 이수번호는 직접 적어 주세요."; return; }
         if(c.num && !$("num").value.trim()) $("num").value = c.num;
@@ -155,7 +155,7 @@
       function send(data){
         post({action: "trsubmit", staffId: s.id, num: num, data: data || "", fileName: file ? file.name : "", mime: file ? file.type : "", tok: o.tok})
           .then(function(){ TT.ui.toast("냈습니다. 담당자들이 한 번에 가져갑니다. 수고하셨어요!"); form(); })
-          .catch(function(e){ TT.ui.toast("내지 못했습니다: " + err(e)); btn.disabled = false; btn.textContent = "📤 내기"; });
+          .catch(function(e){ TT.ui.toast("내지 못했습니다: " + err(e)); btn.disabled = false; btn.textContent = "내기"; });
       }
       if(file){ var fr = new FileReader(); fr.onload = function(){ send(String(fr.result).split(",")[1]); }; fr.readAsDataURL(file); } else send("");
     };
@@ -225,7 +225,7 @@
     $("tb").innerHTML = L.length ? L.map(function(r){ return '<tr class="' + (r.x ? "" : "miss") + '"><td>' + esc(r.s.dept) + "</td><td><b>" + esc(r.s.name) + "</b></td><td>" + (r.x ? esc(r.x.num || "—") : "미제출") + "</td><td>" + (r.x && r.x.file ? '<button type="button" class="btn" data-get="' + esc(r.s.id) + '">⬇ 받기</button>' : "") + "</td><td>" + (r.x ? esc(r.x.at) : "") + "</td></tr>"; }).join("") : '<tr><td colspan="5" style="text-align:center;color:var(--sub);padding:20px">해당하는 사람이 없습니다.</td></tr>';
     $("tb").onclick = function(e){ var b = e.target.closest("[data-get]"); if(!b) return; b.disabled = true; getFile(b.dataset.get).then(function(f){ save(new Blob([f.bytes], {type: f.mime}), f.name); }).catch(function(e2){ TT.ui.toast(err(e2)); }).then(function(){ b.disabled = false; }); };
     $("cp").onclick = function(){ var miss = R.filter(function(r){ return !r.x; }); if(!miss.length){ TT.ui.toast("모두 냈습니다! 🎉"); return; }
-      var t = "[법정의무연수 이수증 제출 안내] 아직 내지 않은 선생님 " + miss.length + "명: " + miss.map(function(r){ return r.s.name; }).join(", ") + " — 쌤 노트 📜 의무연수 취합에서 꾸러미 이수증 또는 이수번호를 내 주세요.";
+      var t = "[법정의무연수 이수증 제출 안내] 아직 내지 않은 선생님 " + miss.length + "명: " + miss.map(function(r){ return r.s.name; }).join(", ") + " — 쌤 노트 의무연수 취합에서 꾸러미 이수증 또는 이수번호를 내 주세요.";
       navigator.clipboard.writeText(t).then(function(){ TT.ui.toast("복사했습니다. 메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); };
     $("csv").onclick = function(){
       var q = function(v){ v = String(v == null ? "" : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -237,7 +237,7 @@
       var L2 = R.filter(function(r){ return r.x && r.x.file; }), btn = this; if(!L2.length){ TT.ui.toast("받을 이수증 파일이 없습니다."); return; }
       btn.disabled = true; var out = [], i = 0;
       (function next(){
-        if(i >= L2.length){ save(makeZip(out), "training_certificates_" + (A.conf.year || "all") + ".zip"); btn.disabled = false; btn.textContent = "📥 이수증 모두 받기"; TT.ui.toast(out.length + "개를 한 압축 파일로 받았습니다."); return; }
+        if(i >= L2.length){ save(makeZip(out), "training_certificates_" + (A.conf.year || "all") + ".zip"); btn.disabled = false; btn.textContent = "이수증 모두 받기"; TT.ui.toast(out.length + "개를 한 압축 파일로 받았습니다."); return; }
         btn.textContent = "받는 중… " + (i + 1) + " / " + L2.length;
         getFile(L2[i].s.id).then(function(f){ out.push(f); }).catch(function(){}).then(function(){ i++; next(); });
       })();

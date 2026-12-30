@@ -278,7 +278,7 @@ var TTAuto = (function(){
       + ".auSet label.rr small{grid-column:2/4;color:var(--sub,var(--t-sub,#5b6773));font-size:12.5px;line-height:1.45}.auSet input[type=number]{width:56px;font:inherit;padding:3px 6px;border:1px solid var(--line,var(--t-line,#dde3ea));border-radius:8px}";
     document.head.appendChild(s);
   })();
-  var END = {copy: "📋 복사", print: "🖨 인쇄", save: "💾 저장", done: "✔ 다 했어요"};
+  var END = {copy: "복사", print: "인쇄", save: "저장", done: "✔ 다 했어요"};
   function open(item){
     var c = ctx(), r = item.r, out;
     try{ out = r.make(r.read(c, item.o), item.o, c); }catch(e){ TT.ui.toast("준비하지 못했습니다. 자료를 확인해 주세요."); return; }

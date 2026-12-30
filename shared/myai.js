@@ -1,7 +1,7 @@
 /* 쌤 노트 · 🤖 내 AI 연결 (TTMyAI) — 선생님 개인 Gemini API 키 (PLAN_내AI연결 1차)
    · 키는 비밀번호로 잠가(PBKDF2 31만 번 → AES-GCM 256) 이 기기에만 둡니다. 저장 이름은 ttai_… (tt_ 밖) → 전체 백업·보관함 동기화에 안 들어갑니다.
    · 연 키는 이 화면의 메모리에만 있고, 10분 동안 쓰지 않거나 화면을 옮기면 다시 잠깁니다. 키는 주소(URL)에 넣지 않고 머리글로만 보냅니다.
-   · 교실 기기에서는 열지 않습니다. 보내는 글은 생기부 도우미 ✨ AI로 다듬기에서 선생님이 확인한 '보낼 글'뿐입니다(이름 가림). */
+   · 교실 기기에서는 열지 않습니다. 보내는 글은 생기부 도우미 AI로 다듬기에서 선생님이 확인한 '보낼 글'뿐입니다(이름 가림). */
 (function(){
   "use strict";
   if(window.TTMyAI) return;
@@ -98,7 +98,7 @@
     function draw(){
       var on = has();
       d.innerHTML = '<form autocomplete="off"><h2><i class=tti data-ic=robot></i>내 AI 연결</h2>' + (on
-        ? '<p><i class=tti data-ic=check></i><b>연결되어 있어요.</b> 쓰는 모델: <b data-m></b><br>생기부 도우미 → <b><i class=tti data-ic=sparkle></i>AI → ✨ 내 AI로 보내기</b>에서 써요.</p><p>키를 바꾸려면 연결을 끊고 다시 연결해 주세요.</p><div class="msg" role="status"></div><div class="acts"><button type="button" class="btn" data-off style="color:var(--danger)">연결 끊기 (이 기기에서 키 지움)</button><button type="button" class="btn primary" data-x>닫기</button></div>'
+        ? '<p><i class=tti data-ic=check></i><b>연결되어 있어요.</b> 쓰는 모델: <b data-m></b><br>생기부 도우미 → <b><i class=tti data-ic=sparkle></i>AI → 내 AI로 보내기</b>에서 써요.</p><p>키를 바꾸려면 연결을 끊고 다시 연결해 주세요.</p><div class="msg" role="status"></div><div class="acts"><button type="button" class="btn" data-off style="color:var(--danger)">연결 끊기 (이 기기에서 키 지움)</button><button type="button" class="btn primary" data-x>닫기</button></div>'
         : '<p>① <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"><b>키 만들러 가기 (Google AI Studio) ↗</b></a> — 키는 Gemini API 전용으로 두세요.</p>'
           + '<label>② 키 붙여 넣기<input type="password" data-k autocomplete="off" spellcheck="false"></label>'
           + '<div class="two"><label>③ 잠금 비밀번호 (' + MINPW + '자 이상)<input type="password" data-p1 autocomplete="new-password"></label><label>한 번 더<input type="password" data-p2 autocomplete="new-password"></label></div>'
@@ -120,7 +120,7 @@
         var bad = !/^[\x21-\x7e]{20,}$/.test(k) ? "키를 빈칸 없이 그대로 붙여 넣어 주세요." : a.length < MINPW ? "비밀번호는 " + MINPW + "자 이상이에요." : a !== b ? "두 비밀번호가 달라요." : !$("[data-ok]").checked ? "아래 확인 칸을 눌러 주세요." : "";
         if(bad){ msg.textContent = bad; return; }
         btn.disabled = true; msg.textContent = "연결 시험 중…";
-        connect(k, a).then(function(){ draw(); var m = d.querySelector(".msg"); if(m){ m.className = "msg ok"; m.textContent = "🦉 연결에 성공했어요!"; } }, function(err){ btn.disabled = false; msg.textContent = err.message; });
+        connect(k, a).then(function(){ draw(); var m = d.querySelector(".msg"); if(m){ m.className = "msg ok"; m.textContent = "연결에 성공했어요!"; } }, function(err){ btn.disabled = false; msg.textContent = err.message; });
       };
     }
     draw(); d.showModal();

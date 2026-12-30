@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com">
@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>수학 지도 길잡이 · 쌤 노트</title>
 <!--
-  📖 수학 지도 길잡이 (교사용) — 상황을 고르면 바로 쓸 말·활동·근거가 한 화면에 나옵니다. PLAN_수학지도길잡이.md
-  · 자료: apps/mguide/data.js (🔥 끝까지 풀게 하고 싶어요 8장 · 🤷 수학 왜 해요? 6장 · 🌟 심화 주제 12장)
-  · 사다리·3-2-1처럼 학생에게 보여 줄 단계(steps)는 🖥️ 칠판에 크게 띄움
+  수학 지도 길잡이 (교사용) — 상황을 고르면 바로 쓸 말·활동·근거가 한 화면에 나옵니다. PLAN_수학지도길잡이.md
+  · 자료: apps/mguide/data.js (끝까지 풀게 하고 싶어요 8장 · 수학 왜 해요? 6장 · 심화 주제 12장)
+  · 사다리·3-2-1처럼 학생에게 보여 줄 단계(steps)는 칠판에 크게 띄움
   · 저장 "tt_mguide_v1" = 마지막으로 본 카드만(이 기기에만). 학생 정보·상담 내용은 저장하지 않습니다.
   · 이름 겹침 방지: 이 화면의 클래스·id 는 mgd 접두
   jidangmath가 Claude와 함께 제작
@@ -108,7 +108,7 @@
   </div>
 </main>
 <footer>
-  <span>카드를 고르면 → 💬 쓸 말 · 🎯 해 볼 활동 · 📚 근거 (학생에게 보여 줄 단계는 🖥️ 칠판에 크게)</span>
+  <span>카드를 고르면 → 쓸 말 · 해 볼 활동 · 근거 (학생에게 보여 줄 단계는 칠판에 크게)</span>
   <span class="priv"><i class=tti data-ic=lock></i>학생 정보·상담 내용은 저장하지 않아요 · 근거는 연구 이름과 연도까지만 적은 초안이에요</span>
 </footer>
 <div id="mgdBigV" aria-label="칠판에 크게"></div>
@@ -130,7 +130,7 @@
     $("mgdChips").innerHTML = G.chips.map(function(c){ return '<button type="button" data-mgd-chip="' + c.id + '" aria-pressed="' + (c.id === chip.id) + '">' + c.icon + " " + esc(c.name) + "</button>"; }).join("");
     $("mgdAsk").textContent = chip.ask;
   }
-  var USES = [["", "전체"], ["영재", "🌟 영재"], ["동아리", "🎪 동아리"], ["자유", "🌱 자유학기"], ["도입", "💡 수업 도입"]];
+  var USES = [["", "전체"], ["영재", "영재"], ["동아리", "동아리"], ["자유", "자유학기"], ["도입", "수업 도입"]];
   function useLabel(u){ for(var i = 0; i < USES.length; i++) if(USES[i][0] === u) return USES[i][1]; return u; }
   function shown(c){ return !chip.topic || !S.use || (c.use || []).indexOf(S.use) >= 0; }
   function drawList(){
@@ -147,11 +147,11 @@
     var html = '<div class="mgdTop"><h1>' + esc(c.t) + '</h1><span class="mgdSay">' + (c.lvl ? "탐구 질문: " : chip.kit ? "이럴 때: " : "학생 말: ") + esc(c.say) + "</span></div>";
     if(c.lvl) html += '<div class="mgdMeta"><span class="lv">' + esc(c.lvl) + "</span><span>" + esc(c.field) + "</span>" + (c.use || []).map(function(u){ return "<span>" + esc(useLabel(u)) + "</span>"; }).join("") + "</div>";
     html += '<div class="mgdSum">' + esc(c.sum) + "</div><div class=\"mgdGrid\">";
-    if(c.core) html += '<div class="mgdBox wide"><h3>' + (chip.kit ? "📋 개요" : "🔎 핵심 아이디어 <small style=\"font-weight:600;color:var(--sub)\">교사가 알아 둘 정확한 수학</small>") + "</h3>" + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
+    if(c.core) html += '<div class="mgdBox wide"><h3>' + (chip.kit ? "개요" : "핵심 아이디어 <small style=\"font-weight:600;color:var(--sub)\">교사가 알아 둘 정확한 수학</small>") + "</h3>" + esc(c.core) + (c.pre ? '<div class="mgdAsk" style="margin-top:4px">선수 지식: ' + esc(c.pre) + "</div>" : "") + "</div>";
     if(c.words && c.words.length) html += '<div class="mgdBox say"><h3><i class=tti data-ic=chat></i>이렇게 말해 보세요</h3>' + ul("ul", c.words) + "</div>";
-    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>' + (chip.kit ? "📅 회차·구성" : "🪜 학생에게 보여 줄 단계") + '<button type="button" class="mgdBig" id="mgdBigGo"><i class=tti data-ic=board></i>칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
+    if(c.steps && c.steps.length) html += '<div class="mgdBox"><h3>' + (chip.kit ? "회차·구성" : "학생에게 보여 줄 단계") + '<button type="button" class="mgdBig" id="mgdBigGo"><i class=tti data-ic=board></i>칠판에 크게</button></h3>' + ul("ol", c.steps) + "</div>";
     if(c.acts && c.acts.length) html += '<div class="mgdBox' + (c.steps && c.steps.length ? "" : " wide") + '"><h3><i class=tti data-ic=target></i>해 볼 활동</h3>' + ul("ul", c.acts) + "</div>";
-    if(c.more) html += '<div class="mgdBox"><h3>🚀 더 나아가기</h3>' + esc(c.more) + "</div>";
+    if(c.more) html += '<div class="mgdBox"><h3>더 나아가기</h3>' + esc(c.more) + "</div>";
     if(c.out) html += '<div class="mgdBox"><h3><i class=tti data-ic=doc></i>산출물</h3>' + esc(c.out) + (c.link ? '<div class="mgdAsk">' + esc(c.link) + "</div>" : "") + "</div>";
     if(c.note) html += '<div class="mgdBox warn wide"><h3><i class=tti data-ic=warn></i>조심할 점</h3>' + esc(c.note) + "</div>";
     if(c.why) html += '<div class="mgdBox why wide"><h3><i class=tti data-ic=class></i>근거</h3>' + esc(c.why) + "</div>";

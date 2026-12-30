@@ -6,10 +6,10 @@
   "use strict";
   var KEY = "tt_vote_v1", S = null, ctx = null, box = null, cur = null, timer = null, stage = null;
   var TPL = {
-    elect: {n: "🏫 반장·부반장 선거", title: "반장 선거", tg: "cand", picks: 1, ab: true, mode: "code", rev: "rank", hide: false},
-    praise: {n: "🌟 모범학생 추천", title: "우리 반 모범학생 추천", tg: "cls", picks: 3, ab: false, mode: "no", rev: "rank", hide: true},
-    yn: {n: "👍 찬반", title: "", tg: "custom", picks: 1, ab: false, mode: "no", rev: "now", hide: false, opts: ["찬성", "반대"]},
-    dots: {n: "🔵 점 투표(3개)", title: "", tg: "custom", picks: 3, ab: false, mode: "no", rev: "rank", hide: false, opts: ["", "", "", ""]},
+    elect: {n: "반장·부반장 선거", title: "반장 선거", tg: "cand", picks: 1, ab: true, mode: "code", rev: "rank", hide: false},
+    praise: {n: "모범학생 추천", title: "우리 반 모범학생 추천", tg: "cls", picks: 3, ab: false, mode: "no", rev: "rank", hide: true},
+    yn: {n: "찬반", title: "", tg: "custom", picks: 1, ab: false, mode: "no", rev: "now", hide: false, opts: ["찬성", "반대"]},
+    dots: {n: "점 투표(3개)", title: "", tg: "custom", picks: 3, ab: false, mode: "no", rev: "rank", hide: false, opts: ["", "", "", ""]},
     free: {n: "✏️ 직접", title: "", tg: "custom", picks: 1, ab: false, mode: "no", rev: "rank", hide: false, opts: ["", ""]}
   };
   var D = null;
@@ -44,7 +44,7 @@
     }
     if(classes().length > 1 && D.tg !== "custom") h += '<label>반<select id="vCl">' + classes().map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === D.cid ? " selected" : "") + ">" + (c.id === homeId() ? "★ " : "") + esc(c.name) + "</option>"; }).join("") + "</select></label>";
     h += '<div class="votrow"><label>투표할 사람 수<input id="vN" type="number" min="1" max="200" value="' + D.N + '"></label><label>한 사람이 고르는 수<input id="vPk" type="number" min="1" max="5" value="' + D.picks + '"></label></div>'
-      + '<div class="hint" id="vNh">👆 ' + D.N + "표까지만 받아요 · 결석한 사람이 있으면 줄여 주세요</div>"
+      + '<div class="hint" id="vNh">' + D.N + "표까지만 받아요 · 결석한 사람이 있으면 줄여 주세요</div>"
       + '</section><section class="box votbox"><label>한 사람 한 표 지키는 법<div class="splchips" id="vMd"><button type="button" class="btn" data-md="code" aria-pressed="' + (D.mode === "code") + '">🎫 투표 코드 (선거)</button><button type="button" class="btn" data-md="no" aria-pressed="' + (D.mode === "no") + '"><i class=tti data-ic=numbers></i>내 번호 누르기 (간단)</button></div></label>'
       + '<div class="hint" id="vMh">' + (D.mode === "code" ? "코드 " + D.N + "장을 인쇄해 한 장씩 나눠 줘요. 코드는 한 번만 써져요." : "학생이 폰에서 자기 번호를 눌러요. 친구 번호를 대신 누르는 일은 막을 수 없어요 — 가벼운 투표에 알맞아요.") + "</div>"
       + '<label class="votck"><input type="checkbox" id="vAu"' + (D.auto ? " checked" : "") + '> 표가 다 차면 바로 마감하고 개표 화면으로</label>'
@@ -142,9 +142,9 @@
     var it = cur; if(!it) return;
     res(it).then(function(r){
       st = r; var h = box.querySelector("#mBody"); if(!h) return stop();
-      var lab = {open: "🟢 받는 중", full: "🟡 표가 다 찼어요 · 마감해 주세요", closed: "🔴 마감 · 개표할 수 있어요"}[r.state];
+      var lab = {open: "받는 중", full: "표가 다 찼어요 · 마감해 주세요", closed: "마감 · 개표할 수 있어요"}[r.state];
       h.innerHTML = '<div class="votbig"><b>' + r.n + "</b> / " + r.N + " 표</div><div class=\"votpg\"><i style=\"width:" + Math.min(100, r.n / r.N * 100) + '%"></i></div><div class="splrn">' + lab + "</div>"
-        + '<div class="hint">결과는 마감 전에는 선생님도 볼 수 없어요. [🖥️ 칠판 투표 화면]을 열어 두면 참여가 차오르다가 마감되면 개표가 시작돼요.</div>'
+        + '<div class="hint">결과는 마감 전에는 선생님도 볼 수 없어요. [칠판 투표 화면]을 열어 두면 참여가 차오르다가 마감되면 개표가 시작돼요.</div>'
         + (r.mode === "no" ? '<div class="votnums">' + Array.apply(null, Array(it.tn)).map(function(_, i){ var on = (r.used || []).indexOf(i + 1) >= 0; return '<span class="' + (on ? "on" : "") + '">' + (i + 1) + "</span>"; }).join("") + "</div>" : "");
     }).catch(function(x){ var h = box.querySelector("#mBody"); if(h) h.innerHTML = '<div class="empty">' + esc(ctx.err(x)) + "</div>"; stop(); });
   }

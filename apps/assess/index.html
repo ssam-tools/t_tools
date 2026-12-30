@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -159,7 +159,7 @@
     if(!GM || !TT.groups) return false; var G0 = TT.groups.now(cls.id), gi = TT.groups.of(cls.id, no); if(!G0 || gi < 0) return false;
     G0.groups[gi].forEach(function(n){ if(String(n) === String(no)) return; var r = rec(n); if(r.ab) return; r.v = r.v || {}; r.v[i] = v; }); return true;
   }
-  $("grpM").onclick = function(){ GM = !GM; render(); TT.ui.toast(GM ? "🧩 모둠 채점: 한 명에게 매기면 같은 모둠 모두에게 같은 점수예요 (모둠 순서로 보여요)" : "한 명씩 채점으로 돌아왔어요"); };
+  $("grpM").onclick = function(){ GM = !GM; render(); TT.ui.toast(GM ? "모둠 채점: 한 명에게 매기면 같은 모둠 모두에게 같은 점수예요 (모둠 순서로 보여요)" : "한 명씩 채점으로 돌아왔어요"); };
   $("m").addEventListener("click", function(e){
     var b = e.target.closest(".lv button");
     if(b){ var r = rec(b.dataset.no); r.v = r.v || {}; r.v[b.dataset.i] = String(r.v[b.dataset.i]) === b.dataset.v ? null : (A().mode === "score" ? +b.dataset.v : b.dataset.v); if(mates(b.dataset.no, b.dataset.i, r.v[b.dataset.i])){ save(); render(); return; } save(); refreshRow(b); return; }

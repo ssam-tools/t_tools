@@ -26,7 +26,7 @@
   function names(it){ var r = rosterOf(it.cid), m = {}; if(r) r.students.forEach(function(s){ m[s.no] = s.name; }); return m; }
   function mount(el, c){ ctx = c; box = el; store(); stop(); if(!D) D = fresh("club"); cur ? manage() : form(); }
   function cap(){ return D.areas.reduce(function(t, a){ return t + (+a.c || 0); }, 0); }
-  function capNote(){ var c = cap(); return c >= D.N ? "✅ 자리 " + c + " / 학생 " + D.N + "명" : "⚠️ 자리 " + c + " < 학생 " + D.N + "명 · 정원을 늘려 주세요"; }
+  function capNote(){ var c = cap(); return c >= D.N ? "자리 " + c + " / 학생 " + D.N + "명" : "자리 " + c + " < 학생 " + D.N + "명 · 정원을 늘려 주세요"; }
 
   /* ── 만들기 ── */
   function form(){
@@ -159,10 +159,10 @@
     var sc = {}; Object.keys(asg).forEach(function(n){ var h = asg[n].how; sc[h] = (sc[h] || 0) + 1; });
     var tot = Object.keys(asg).length, g1 = ((sc.r1 || 0) + (sc.g1 || 0)), g2 = (sc.r2 || 0) + (sc.g2 || 0);
     var h = '<section class="box splres votbox"><div class="top"><button class="btn" type="button" id="rBack">← 내 배정</button><h2 style="flex:1">' + esc(it.title) + " · 배정 결과</h2></div>"
-      + '<div class="hint">' + (it.R > 0 ? "1지망 <b>" + g1 + "</b>명(" + Math.round(g1 / Math.max(1, tot) * 100) + "%) · 2지망 " + g2 + "명 · " : "") + "남는 자리 " + ((sc.fill || 0) + (sc.nosub || 0) + (sc.g0 || 0)) + "명 · 자리 없음 " + R.left.length + "명 · 씨앗 " + R.seed + (it.pubAt ? " · 📤 폰에 올렸어요(" + esc(it.pubAt) + ")" : "") + "</div>"
-      + '<div class="asgw">' + it.areas.map(function(a, i){ var l = (by[i] || []).sort(function(x, y){ return x - y; }); return '<div class="asgc' + (cnt[i] > a.c ? " over" : "") + '" data-ar="' + i + '"><div class="asgh"><b>' + esc(a.n) + (a.g ? " <sup>" + a.g + "</sup>" : "") + "</b><span>" + cnt[i] + " / " + a.c + (cnt[i] > a.c ? " ⚠️ 정원 초과" : "") + "</span></div>" + l.map(function(n){ return chip(it, n, i); }).join("") + "</div>"; }).join("")
+      + '<div class="hint">' + (it.R > 0 ? "1지망 <b>" + g1 + "</b>명(" + Math.round(g1 / Math.max(1, tot) * 100) + "%) · 2지망 " + g2 + "명 · " : "") + "남는 자리 " + ((sc.fill || 0) + (sc.nosub || 0) + (sc.g0 || 0)) + "명 · 자리 없음 " + R.left.length + "명 · 씨앗 " + R.seed + (it.pubAt ? " · 폰에 올렸어요(" + esc(it.pubAt) + ")" : "") + "</div>"
+      + '<div class="asgw">' + it.areas.map(function(a, i){ var l = (by[i] || []).sort(function(x, y){ return x - y; }); return '<div class="asgc' + (cnt[i] > a.c ? " over" : "") + '" data-ar="' + i + '"><div class="asgh"><b>' + esc(a.n) + (a.g ? " <sup>" + a.g + "</sup>" : "") + "</b><span>" + cnt[i] + " / " + a.c + (cnt[i] > a.c ? " 정원 초과" : "") + "</span></div>" + l.map(function(n){ return chip(it, n, i); }).join("") + "</div>"; }).join("")
       + '<div class="asgc' + (R.left.length ? " over" : "") + '" data-ar="-1"><div class="asgh"><b><i class=tti data-ic=seats></i>자리 없음</b><span>' + R.left.length + "명</span></div>" + R.left.map(function(n){ return chip(it, n, -1); }).join("") + "</div></div>"
-      + '<div class="hint" id="rHint">' + (view && view.sel ? esc(nm(it, view.sel)) + " 선택됨 → 옮길 영역 카드를 눌러요" : "학생(칩)을 누른 뒤 옮길 영역 카드를 누르면 옮겨져요. 옮긴 학생은 🔒 고정돼요.") + "</div>"
+      + '<div class="hint" id="rHint">' + (view && view.sel ? esc(nm(it, view.sel)) + " 선택됨 → 옮길 영역 카드를 눌러요" : "학생(칩)을 누른 뒤 옮길 영역 카드를 누르면 옮겨져요. 옮긴 학생은 고정돼요.") + "</div>"
       + '<div class="go" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" type="button" id="rPub"><i class=tti data-ic=upload></i>확정하고 폰에 결과 올리기</button><button class="btn" type="button" id="rStage"><i class=tti data-ic=board></i>칠판 공개</button><button class="btn" type="button" id="rRe"><i class=tti data-ic=dice></i>다시 추첨</button><button class="btn" type="button" id="rVer" title="같은 씨앗으로 다시 계산해 결과가 같은지 확인"><i class=tti data-ic=search></i>다시 계산해 확인</button>'
       + (R.left.length ? '<button class="btn" type="button" id="rLeft">남은 자리만 다시 배정</button>' : "") + '<button class="btn" type="button" id="rLk"><i class=tti data-ic=lock></i>선택 고정/해제</button><button class="btn" type="button" id="rCp"><i class=tti data-ic=list></i>복사</button><button class="btn" type="button" id="rPr"><i class=tti data-ic=print></i>인쇄</button></div>'
       + '<details class="asgcond"' + ((it.bans || []).length || Object.keys(it.gen || {}).length || absent(it).length ? " open" : "") + '><summary><i class=tti data-ic=lock></i>선생님만 보는 조건 (학생에게 안 보이고 서버에도 안 가요)</summary>'
@@ -192,7 +192,7 @@
       var b = this; if(it.result.left.length && b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "자리 없는 학생 " + it.result.left.length + "명이 있어요 · 그래도 올리기?"; return; }
       var over = CORE.count(it.areas, it.result.asg).some(function(c, i){ return c > it.areas[i].c; }); if(over && b.dataset.sure2 !== "1"){ b.dataset.sure2 = "1"; b.textContent = "정원 초과 영역이 있어요 · 그래도 올리기?"; return; }
       b.disabled = true; var a = {}; Object.keys(it.result.asg).forEach(function(n){ a[n] = it.result.asg[n].a; });
-      ctx.post({action: "assign", op: "pub", id: it.id, key: it.key, a: a}).then(function(){ it.pubAt = new Date().toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}); save(); ctx.toast("📤 폰에서 번호를 누르면 결과가 보여요 · 서버의 지망 기록은 지웠어요"); resultView(); })
+      ctx.post({action: "assign", op: "pub", id: it.id, key: it.key, a: a}).then(function(){ it.pubAt = new Date().toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit"}); save(); ctx.toast("폰에서 번호를 누르면 결과가 보여요 · 서버의 지망 기록은 지웠어요"); resultView(); })
         .catch(function(x){ b.disabled = false; q("#rErr").textContent = ctx.err(x); });
     };
   }
@@ -242,7 +242,7 @@
       + '<p class="vsh"><i class=tti data-ic=phone></i>QR을 찍고 <b>내 번호</b>를 눌러 ' + (it.R ? "1~" + it.R + "지망을 골라요" : "같이 갈 친구를 골라요") + "</p>"
       + '<div class="votnums big">' + Array.apply(null, Array(it.tn)).map(function(_, i){ return '<span class="' + ((r.used || []).indexOf(i + 1) >= 0 ? "on" : "") + '">' + (i + 1) + "</span>"; }).join("") + "</div>"
       + '<ul class="vscd">' + it.areas.map(function(a){ return "<li>" + esc(a.n) + " <small>" + a.c + "명</small></li>"; }).join("") + "</ul>"
-      + '<button class="btn primary vsbtn" type="button" id="vsGo">' + (r.n >= r.N ? "✅ 다 모였어요 · 배정하기" : "지금 마감하고 배정") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div></div>';
+      + '<button class="btn primary vsbtn" type="button" id="vsGo">' + (r.n >= r.N ? "다 모였어요 · 배정하기" : "지금 마감하고 배정") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div></div>';
     var g = S2.el.querySelector("#vsGo"); g.onclick = function(){ if(r.n < r.N && g.dataset.sure !== "1"){ g.dataset.sure = "1"; g.textContent = r.n + "/" + r.N + "명만 냈어요 · 정말 마감?"; return; } closeIt(it).then(function(){ if(stage === S2) S2.go(); }); };
     S2.el.querySelector("#vsX").onclick = closeStage;
   }
@@ -281,7 +281,7 @@
       var l = (shown[ai] || []).slice().sort(function(x, y){ return x - y; });
       return '<div class="asgc' + (lastOver.indexOf(ai) >= 0 ? " dice" : "") + '"><div class="asgh"><b>' + esc(a.n) + "</b><span>" + l.length + " / " + a.c + "</span></div>" + (lastOver.indexOf(ai) >= 0 ? '<div class="asgdice"><i class=tti data-ic=dice></i>추첨!</div>' : "") + l.map(function(n){ return '<span class="asgch ' + (fresh[n] ? "new" : "") + '">' + n + (nmap[n] ? " " + esc(nmap[n]) : "") + "</span>"; }).join("") + "</div>"; }).join("") + "</div>"
       + (fin && it.result.left.length ? '<div class="vshint">자리 없음: ' + it.result.left.join(", ") + " (선생님과 함께 정해요)</div>" : "")
-      + '<div class="vshint">' + (fin ? "🎉 배정이 끝났어요 · 폰에서 내 번호를 눌러 확인해요" : "탭 · → · 스페이스로 다음") + '</div><button class="btn vsbtn" type="button" id="vsNm">' + (S2.nm ? "번호만 보기" : "이름도 보이기") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div>';
+      + '<div class="vshint">' + (fin ? "배정이 끝났어요 · 폰에서 내 번호를 눌러 확인해요" : "탭 · → · 스페이스로 다음") + '</div><button class="btn vsbtn" type="button" id="vsNm">' + (S2.nm ? "번호만 보기" : "이름도 보이기") + '</button> <button class="btn vsbtn" type="button" id="vsX">닫기 (Esc)</button></div>';
     S2.el.innerHTML = h;
     S2.el.querySelector("#vsX").onclick = closeStage; S2.el.querySelector("#vsNm").onclick = function(){ S2.nm = !S2.nm; draw(); };
   }

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -17,7 +17,7 @@
 <!--
   제출물 체크: 동의서·가정통신문 회신·신청서 등을 학생별로 표시하고 미제출자만 모아 봅니다.
   · 저장 "tt_submit_v1" {items:[{id, cls(학급 id), title, due, at}], m:{항목id:{번호:"y"(제출)|"x"(해당 없음)}}}  표시 없음 = 미제출
-  · 마감일은 첫 화면 2주 달력에 "📦 제목 마감 · 미제출 n명"으로 보입니다(나만 보기).
+  · 마감일은 첫 화면 2주 달력에 "제목 마감 · 미제출 n명"으로 보입니다(나만 보기).
 -->
 <style>
   header{align-items:center}
@@ -97,7 +97,7 @@
     if(!L.some(function(x){ return x.id === cur; })) cur = L.length ? L[0].id : null;
     $("items").innerHTML = L.length ? L.map(function(it){
       var n = missing(it).length, late = it.due && it.due < ymd() && n;
-      return '<li><button type="button" data-id="' + it.id + '" aria-current="' + (it.id === cur) + '"><span class="t">' + esc(it.title) + '</span><span class="s">' + (it.due ? '<span class="' + (late ? "late" : "") + '">마감 ' + md(it.due) + "</span>" : "마감 없음") + (n ? '<span class="miss">미제출 ' + n + "명</span>" : '<span class="all">✔ 모두 냄</span>') + "</span></button></li>";
+      return '<li><button type="button" data-id="' + it.id + '" aria-current="' + (it.id === cur) + '"><span class="t">' + esc(it.title) + '</span><span class="s">' + (it.due ? '<span class="' + (late ? "late" : "") + '">마감 ' + md(it.due) + "</span>" : "마감 없음") + (n ? '<span class="miss">미제출 ' + n + "명</span>" : '<span class="all"><i class=tti data-ic=check></i>모두 냄</span>') + "</span></button></li>";
     }).join("") : '<li class="muted" style="padding:8px">아직 없습니다. 아래에서 만들어 주세요.</li>';
   }
   $("items").onclick = function(e){ var b = e.target.closest("button"); if(!b) return; cur = b.dataset.id; drawItems(); drawRight(); };

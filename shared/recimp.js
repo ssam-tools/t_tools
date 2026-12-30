@@ -4,7 +4,7 @@
    - 학번(30307) → 3학년 3반 7번, 번호만 있으면 지금 고른 반. 이름 열은 맞춰 보기에만 쓰고 저장하지 않습니다.
    - 같은 학생·같은 날짜·같은 내용은 '이미 있음'으로 건너뜁니다. 같은 파일을 두 번 넣어도 두 번 쌓이지 않습니다.
    - 한 번 가져온 묶음은 imp 이름으로 묶여 [되돌리기]·'가져온 것만 보기'에 씁니다. 가져오기 기록(tt_recimp_v1)에는 언제 몇 건만 남깁니다.
-   - 학생 설문은 self:1(🙋 자기평가) — 선생님이 [✔ 확인함]을 누른 것만 준비 신호등·초안·AI 재료가 됩니다.
+   - 학생 설문은 self:1(자기평가) — 선생님이 [✔ 확인함]을 누른 것만 준비 신호등·초안·AI 재료가 됩니다.
    화면에서 부르는 법: TTRecImp.open({cls, area, onDone(imp, keys)}) */
 (function(){
   "use strict";
@@ -186,7 +186,7 @@
       if(it.act) r.act = it.act;
       if(it.self) r.self = 1;
       if(it.ref) r.ref = 1;
-      if(it.rf) r.rf = it.rf;                                   // 🗳️ 구글 설문 자동 반영 묶음(shared/recform.js)
+      if(it.rf) r.rf = it.rf;                                   // 구글 설문 자동 반영 묶음(shared/recform.js)
       d.recs.push(r); n++; keys[it.k] = (keys[it.k] || 0) + 1;
     });
     if(!n) return null;
@@ -316,7 +316,7 @@
       return '<div class="rcmHelp"><h3>이렇게 넣어요</h3><ol>'
         + "<li><b>기록 모으기 양식</b>(⬇ 빈 양식 받기)에 번호·날짜·영역·활동명·관찰 내용·출처를 적어 넣어요. 이름은 적지 않아도 돼요.</li>"
         + "<li>쓰던 <b>활동지·채점표·나이스 누가기록</b> 표는 그대로 넣거나, 표를 골라 복사해 [표 붙여넣기]에 Ctrl+V 해요. 열 이름이 다르면 위 칩에서 바꿔요.</li>"
-        + "<li><b>학생 설문</b>: [✨ 설문 만들기]를 누르면 학번만 받는 구글 설문과 QR이 바로 생겨요. 이미 만든 설문은 [🔗 시트 연결]로 응답 시트를 한 번만 이어 두면 돼요. 그다음부터는 생기부 도우미를 열 때마다 새 응답이 저절로 들어와요(학교 업무판 필요).</li>"
+        + "<li><b>학생 설문</b>: [설문 만들기]를 누르면 학번만 받는 구글 설문과 QR이 바로 생겨요. 이미 만든 설문은 [시트 연결]로 응답 시트를 한 번만 이어 두면 돼요. 그다음부터는 생기부 도우미를 열 때마다 새 응답이 저절로 들어와요(학교 업무판 필요).</li>"
         + "<li>학생 설문은 <b><i class=tti data-ic=hand></i>자기평가</b>로 들어가요. 수업에서 본 것과 맞는지 보고 근거 목록에서 [✔ 확인함]을 눌러야 준비 신호등·초안에 쓰여요.</li></ol>"
         + '<p class="muted"><i class=tti data-ic=lock></i>설문은 이메일 수집을 끄고, 응답 시트를 내려받은 뒤 구글 드라이브의 응답은 지워 주세요. 넣은 파일은 이 기기 안에서만 읽고 저장하지 않아요.</p>'
         + '<div class="row"><a class="btn" href="' + base + GS + '" download="student_survey_form.gs">⬇ 설문 만들기 스크립트</a><button type="button" class="btn" data-help>돌아가기</button></div></div>';
@@ -342,7 +342,7 @@
         var sk = S.R.skip; if(sk.ex) h += '<p class="muted rcmNote">예시 줄 ' + sk.ex + "개는 넣지 않았어요.</p>";
       }
       var c2 = S.R ? counts() : null;
-      h += '<div class="acts"><span class="muted">' + (S.mode && !S.help ? "🔒 학생 이름·이메일은 받지 않아요 · 응답은 🙋 자기평가로 들어가요" : "🔒 파일은 이 기기 안에서만 읽고 저장하지 않아요") + '</span><span class="r">' + (S.R ? '<button type="button" class="btn" data-reset>다른 자료</button>' : "") + '<button type="submit" class="btn">닫기</button>'
+      h += '<div class="acts"><span class="muted">' + (S.mode && !S.help ? "학생 이름·이메일은 받지 않아요 · 응답은 자기평가로 들어가요" : "파일은 이 기기 안에서만 읽고 저장하지 않아요") + '</span><span class="r">' + (S.R ? '<button type="button" class="btn" data-reset>다른 자료</button>' : "") + '<button type="submit" class="btn">닫기</button>'
         + (S.R ? '<button type="button" class="btn primary" data-go' + (c2.on ? "" : " disabled") + "><i class=tti data-ic=sprout></i>" + c2.on + "건 가져오기</button>" : "") + "</span></div></form>";
       d.innerHTML = h; wire();
       var host = d.querySelector("#rcfHost"); if(host){ rfx.state = rfx.state || {mode: S.mode}; rfx.state.mode = rfx.state.mode || S.mode; RF.mount(host, rfx); }

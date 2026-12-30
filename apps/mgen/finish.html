@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>오늘의 마무리 문제 · 쌤 노트</title>
 <!--
-  🏁 오늘의 마무리 문제: 수업 끝에 '오늘 이 문제는 풀 수 있어야 한다'를 기본·보통·도전 3단계로 전자칠판에 띄웁니다.
+  오늘의 마무리 문제: 수업 끝에 '오늘 이 문제는 풀 수 있어야 한다'를 기본·보통·도전 3단계로 전자칠판에 띄웁니다.
   · 문제는 문항 생성기(shared/mathgen.js)와 같은 생성기 · 숫자 번호가 같으면 같은 문제
   · 설정 "tt_mgfin_v1" {g, u, n, seed} — 학생 이름·점수는 저장하지 않음
 -->
@@ -85,14 +85,14 @@
     <span class="chk">오늘 단원</span><select id="fu" aria-label="오늘 단원"></select>
     <button type="button" class="btn" id="fauto" title="수업 기록장 진도표에서 지난 차시 단원을 가져옵니다"><i class=tti data-ic=class></i>진도표에서</button>
     <a class="btn" id="fcxw" href="combo.html" style="text-decoration:none" title="여러 개념을 엮은 기초·기본·심화 학습지 — 두 단계를 골라 앞뒤로 A4 한 장"><i class=tti data-ic=game></i>종합 학습지</a>
-    <a class="btn" id="fwrong" href="finish.html?warm=1&wrong=1" style="text-decoration:none" title="가장 최근 형성평가에서 많이 틀린 유형으로 워밍업 3문제">📉 틀린 유형 워밍업</a>
+    <a class="btn" id="fwrong" href="finish.html?warm=1&wrong=1" style="text-decoration:none" title="가장 최근 형성평가에서 많이 틀린 유형으로 워밍업 3문제"><i class=tti data-ic=chart></i>틀린 유형 워밍업</a>
     <span style="flex:1"></span>
-    <button type="button" class="btn" id="ffull">⛶ 전체 화면</button>
+    <button type="button" class="btn" id="ffull">전체 화면</button>
   </div>
   <div class="fwrap" id="fwrap">
     <div class="fstage" id="fstage"></div>
     <div class="fend"><a class="btn" id="fback" href="index.html" style="text-decoration:none" title="문항 생성기 화면으로 돌아가기">← 돌아가기</a><button type="button" class="btn" id="fexit" hidden>✕ 전체 화면 끄기</button><button type="button" class="btn" id="fpick" title="문제 번호를 무작위로 뽑아 칠판에서 풀게 해요 (P 키)"><i class=tti data-ic=target></i>번호 뽑기</button><span id="fpn" hidden></span>
-      <select id="ftmsel" aria-label="타이머 시간"><option value="60">1분</option><option value="180">3분</option><option value="300" selected>5분</option><option value="600">10분</option></select><button type="button" class="btn" id="ftmb" title="타이머 시작·멈춤 (T 키)">⏱ 시작</button><span id="ftm"></span>
+      <select id="ftmsel" aria-label="타이머 시간"><option value="60">1분</option><option value="180">3분</option><option value="300" selected>5분</option><option value="600">10분</option></select><button type="button" class="btn" id="ftmb" title="타이머 시작·멈춤 (T 키)"><i class=tti data-ic=clock></i>시작</button><span id="ftm"></span>
       <button type="button" class="btn" id="fprint" title="오늘 단원 숙제 학습지(단계마다 3문제, 새 숫자) 인쇄"><i class=tti data-ic=print></i>학습지</button>
       <span class="muted">문제 칸을 누르면 그 정답이 나와요 · 단계 칸 ✔ · 1·2·3 · A 정답 · F 전체 화면</span></div>
   </div>
@@ -153,10 +153,10 @@
       var wt = wrongTypes();
       if(wt && wt.length){
         PU = wt.map(function(x){ return x.id; });
-        W = [0, 1, 2].map(function(i){ var e = wt[i % wt.length], o = MG.make(e.id, 2, S.seed + "|wr|" + i); return {lb: MG.type(e.id).n, sub: "📉 " + e.pct + "% 틀림", o: o}; });
+        W = [0, 1, 2].map(function(i){ var e = wt[i % wt.length], o = MG.make(e.id, 2, S.seed + "|wr|" + i); return {lb: MG.type(e.id).n, sub: "" + e.pct + "% 틀림", o: o}; });
         return;
       }
-      setTimeout(function(){ TT.ui.toast(wt ? "최근 형성평가에서 틀린 문항이 없어요! 👏 오늘 단원 문제로 보여 줄게요." : "채점된 형성평가가 아직 없어요. 오늘 단원 문제로 보여 줄게요."); }, 600);
+      setTimeout(function(){ TT.ui.toast(wt ? "최근 형성평가에서 틀린 문항이 없어요! 오늘 단원 문제로 보여 줄게요." : "채점된 형성평가가 아직 없어요. 오늘 단원 문제로 보여 줄게요."); }, 600);
     }
     var list = (Q0.get("p") || "").split("|").map(function(x){ var m = x.split("~"); return {g: +m[0] || 3, n: m[1] || "", lab: m[2] || ""}; }).filter(function(x){ return x.n; });
     if(!list.length) list = [{g: S.g, n: (MG.units(S.g)[S.u] || {}).k || ""}];
@@ -202,7 +202,7 @@
   function showPick(){
     var st = $("fstage"); [].forEach.call(st.querySelectorAll("ol.fq"), function(o){ o.classList.toggle("dim", !!pickNo); });
     [].forEach.call(st.querySelectorAll("li"), function(li){ li.classList.toggle("pick", pickNo > 0 && +li.dataset.no === pickNo); });
-    $("fpn").hidden = !pickNo; $("fpn").textContent = pickNo ? "🎯 " + pickNo + "번 나와서 풀어 보세요" : "";
+    $("fpn").hidden = !pickNo; $("fpn").textContent = pickNo ? "" + pickNo + "번 나와서 풀어 보세요" : "";
   }
   $("fpick").onclick = function(){
     var all = [].map.call($("fstage").querySelectorAll("li"), function(li){ return +li.dataset.no; }); if(!all.length) return;
@@ -215,11 +215,11 @@
   function tmDraw(){
     var el = $("ftm"), r = Math.max(0, Math.round((tmEnd - Date.now()) / 1000));
     el.textContent = ("0" + Math.floor(r / 60)).slice(-2) + ":" + ("0" + r % 60).slice(-2); el.className = r <= 30 ? "low" : "";
-    if(r <= 0){ clearInterval(tmT); tmT = null; el.textContent = "⏰ 시간 끝!"; el.className = "end"; $("ftmb").textContent = "⏱ 시작"; }
+    if(r <= 0){ clearInterval(tmT); tmT = null; el.textContent = "시간 끝!"; el.className = "end"; $("ftmb").textContent = "시작"; }
   }
   function tmToggle(){
-    if(tmT){ clearInterval(tmT); tmT = null; $("ftm").textContent = ""; $("ftmb").textContent = "⏱ 시작"; return; }
-    tmEnd = Date.now() + (+$("ftmsel").value) * 1000; tmDraw(); tmT = setInterval(tmDraw, 500); $("ftmb").textContent = "⏹ 멈춤";
+    if(tmT){ clearInterval(tmT); tmT = null; $("ftm").textContent = ""; $("ftmb").textContent = "시작"; return; }
+    tmEnd = Date.now() + (+$("ftmsel").value) * 1000; tmDraw(); tmT = setInterval(tmDraw, 500); $("ftmb").textContent = "멈춤";
   }
   $("ftmb").onclick = tmToggle;
   /* 오답 복습: 가장 최근 채점된 형성평가에서 많이 틀린 유형 (문항 생성기 '오답 복습'과 같은 방식) */

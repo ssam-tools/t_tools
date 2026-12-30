@@ -1,7 +1,7 @@
 /* 쌤 노트 · 첫 화면 "오늘" 업무판 (PLAN.md)
    - 개편 5단계(v0.32): 홈 보드 — ① 지금 카드(다음 수업: 반·단원·지난 기록 + [수업 기록]·[자료 열기] + 오늘 1~7교시 줄)
      ② 오늘 챙길 것(챙길 일 · 종례 바구니 · 내 할 일을 한 목록으로, 메뉴 색 꼬리표, 적는 칸 하나 — "종례: …" / "할 일: …").
-     예전 ③ 종례·할 일 칸과 오른쪽 내 할 일 칸은 ②로 합침(내 할 일 전체는 [📝 전체]로 여는 창).
+     예전 ③ 종례·할 일 칸과 오른쪽 내 할 일 칸은 ②로 합침(내 할 일 전체는 [전체]로 여는 창).
    - 5단계: 찾기·빠른 입력(Ctrl+K) — 학생 이름·도구 찾기, 한 줄 입력을 할 일 / 종례 바구니(tt_close_v1) / 학생 기록으로 나눔.
      종례 시간: 월·수·금 15:10, 화·목 16:05 (CLOSE_T, tt_ui_v1.home.close 로 바꿀 수 있음).
    - 4단계: 상황에 따라 바뀌기 — 시간대(조회 전 / 수업 / 수업 끝 / 빈 시간 / 종례 전 / 금요일 오후 주간 정리)에 맞는 칸을
@@ -115,7 +115,7 @@
   }
   function progLine(P){
     if(!P) return "";
-    if(P.done) return '<div class="tdl ok">✔ 진행 완료 · ' + esc(P.done) + "</div>";
+    if(P.done) return '<div class="tdl ok"><i class=tti data-ic=check></i>진행 완료 · ' + esc(P.done) + "</div>";
     if(P.skip) return '<div class="tdl"><span class="ls">수업 없음 · ' + esc(P.skip) + "</span></div>";
     if(!P.nL) return hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>에 차시 목록을 넣으면 지난 진도가 나옵니다.');
     return '<div class="tdl"><span class="ls">' + (P.last ? "지난 " + esc(P.last) + " → " : "") + "이번 <b>" + esc(P.now) + "</b></span></div>";
@@ -166,12 +166,12 @@
       var un = P && P.nL ? unitOf(J, focus.cls, Math.min(+(((J.prog || {})[+focus.cls] || {}).n || 0), P.nL - 1)) : "";
       un = un || (bl && bl.u) || "";
       h += '<div class="tun"><span><i class=tti data-ic=open></i>단원</span> ' + (un ? "<b>" + esc(un) + "</b>" : '<span class="ls">' + (J ? "차시 목록에 # 단원 이름을 넣으면 나옵니다" : "수업 기록을 쓰면 나옵니다") + "</span>")
-        + (bl ? ' <small class="ls">· 📖 p.' + bl.p + "</small>" : "") + "</div>";
-      if(P && P.done) h += '<div class="tla ok">✔ 이 교시 진행 완료 · ' + esc(P.done) + "</div>";
+        + (bl ? ' <small class="ls">· p.' + bl.p + "</small>" : "") + "</div>";
+      if(P && P.done) h += '<div class="tla ok"><i class=tti data-ic=check></i>이 교시 진행 완료 · ' + esc(P.done) + "</div>";
       else if(P && P.nL) h += '<div class="tla"><span class="ls">지난 기록</span> ' + (P.last ? esc(P.last) : "처음") + ' <span class="ls">→ 이번</span> <b>' + esc(P.now) + "</b></div>" + (P.memo ? '<div class="tla tmemo"><span class="ls"><i class=tti data-ic=pencil></i>' + esc(P.memo.replace(/\s+/g, " ")) + "</span></div>" : "");
       else h += '<div class="tla"><span class="ls">' + (J ? "수업 기록에 차시 목록을 넣으면 지난 기록이 나옵니다." : "수업 기록을 쓰면 지난 진도와 메모가 나옵니다.") + "</span></div>";
       var c0 = +focus.cls > 100 ? +focus.cls : 0;
-      h += '</div><div class="tbtns">'   // 순서: 📖 자료 열기 → ✏️ 수업 기록(초록)
+      h += '</div><div class="tbtns">'   // 순서: 자료 열기 → ✏️ 수업 기록(초록)
         + (c0 && !TT.classroom ? '<a class="tbtn p" href="apps/book/?c=' + c0 + '" title="교과서 · 개념 정리 · 교과서 문제 · 도전 문제"><i class=tti data-ic=open></i>자료 열기' + (bl ? " <small>p." + bl.p + "부터</small>" : "") + "</a>" : "")
         + '<a class="tbtn rec" href="apps/journal/"><i class=tti data-ic=pencil></i>' + TN("journal", "", "수업 기록") + "</a></div></div>";
     }else{
@@ -378,7 +378,7 @@
       var body = x.pop ? '<button type="button" class="tx" data-pop="' + x.pop + '"' + tip + ">" + inner + "</button>" : x.href ? '<a class="tx" href="' + x.href + '"' + tip + ">" + inner + "</a>" : '<span class="tx"' + tip + ">" + inner + "</span>";
       return '<div class="ti ' + (x.lv || "mid") + '">' + tag(m) + body + '<span class="n">' + esc(x.n) + "</span></div>";
     }
-    function rowB(x){ return '<div class="ti">' + tag("close") + '<span class="tx" title="종례 때 전할 말">' + (x.date < t ? "⏰ " : "📣 ") + esc(x.text) + (x.date > t ? ' <small>' + dLabel(x.date) + "</small>" : "") + '</span><button type="button" class="ck" data-cdone="' + esc(x.id) + '" title="전했어요">✓</button></div>'; }
+    function rowB(x){ return '<div class="ti">' + tag("close") + '<span class="tx" title="종례 때 전할 말">' + (x.date < t ? "" : "") + esc(x.text) + (x.date > t ? ' <small>' + dLabel(x.date) + "</small>" : "") + '</span><button type="button" class="ck" data-cdone="' + esc(x.id) + '" title="전했어요">✓</button></div>'; }
     function rowM(x){
       var lb = !x.date ? "" : x.date < t ? '<span class="dt late">지남</span>' : x.date === t ? '<span class="dt today">오늘</span>' : '<span class="dt">' + (x.date === tmr ? "내일" : dLabel(x.date)) + "</span>";
       return '<div class="ti">' + tag("me") + '<span class="tx" title="내 할 일 (나만 보기)">' + esc(x.text) + "</span>" + lb + '<button type="button" class="ck" data-tdone="' + esc(x.id) + '" title="끝냈어요">✓</button></div>';
@@ -386,7 +386,7 @@
     var hi = L.filter(function(x){ return x.lv === "hi"; }), mid = L.filter(function(x){ return x.lv !== "hi" && x.lv !== "dd"; }), dd = L.filter(function(x){ return x.lv === "dd"; });
     var rows = hi.map(rowC).concat(BG.sort(sortD).map(rowB), myNow.sort(sortD).map(rowM), mid.map(rowC), mySoon.sort(sortD).map(rowM), dd.map(rowC), myNo.map(rowM));
     var nU = hi.length + BG.length + myNow.length;
-    var list = rows.length ? '<div class="tlist">' + rows.join("") + "</div>" : '<div class="tlist"><div class="tdl ok">✔ 지금 챙길 일이 없습니다</div></div>';
+    var list = rows.length ? '<div class="tlist">' + rows.join("") + "</div>" : '<div class="tlist"><div class="tdl ok"><i class=tti data-ic=check></i>지금 챙길 일이 없습니다</div></div>';
     var inp = '<form class="tdin" autocomplete="off"><input id="tdInp" maxlength="120" placeholder="할 일 적고 Enter · &quot;종례: 가정통신문 회수&quot; · 날짜 말(내일, 11/20)도 됨" aria-label="할 일이나 종례 때 전할 말 적기"><button type="submit" title="넣기">＋</button></form>';
     var side = '<button type="button" class="tdn all" data-todo="all" title="내 할 일 전체 (끝낸 일·고치기)"><i class=tti data-ic=pencil></i>전체' + (myLater > 0 ? " +" + myLater : "") + "</button>";
     return card("tdCheck", "<i class=tti data-ic=list></i>", "오늘 챙길 것", "", head + rd + list + inp, nU ? "급한 일 " + nU : (rows.length ? rows.length + "건" : ""), side);
@@ -460,7 +460,7 @@
     var B = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; }), room = h ? 2 : 3;
     if(k === "morning") B = [];                                         // 조회 전에는 할 일만
     var bs = B.slice(0, k === "close" ? room : Math.min(room, 2));
-    h += bs.map(function(x){ return '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(x.id) + '" title="전했어요 (지우기)">✓</button> 📣 ' + esc(x.text) + "</div>"; }).join("");
+    h += bs.map(function(x){ return '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(x.id) + '" title="전했어요 (지우기)">✓</button> ' + esc(x.text) + "</div>"; }).join("");
     room -= bs.length;
     h += L.slice(0, room).map(function(x){
       var lb = x.date < t ? ["late", "지남"] : x.date === t ? ["today", "오늘"] : ["", "내일"];
@@ -494,9 +494,9 @@
     var nx = ev.filter(function(e){ return e.d >= a && e.d <= b; }).sort(function(p, q){ return p.d < q.d ? -1 : 1; });
     var nt = all.filter(function(x){ return x.date >= a && x.date <= b; }).length;
     var bg = bagLoad().items.filter(function(x){ return !x.done && x.when !== "hr" && x.date <= t; });
-    var h = (bg.length ? '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(bg[0].id) + '" title="전했어요 (지우기)">✓</button> 📣 ' + esc(bg[0].text) + (bg.length > 1 ? " <small>외 " + (bg.length - 1) + "건</small>" : "") + "</div>" : "")
-      + (miss ? '<a class="tdl miss" href="apps/journal/"><i class=tti data-ic=pencil></i>이번 주 기록 안 한 수업 ' + miss + "개</a>" : (J ? '<div class="tdl ok">✔ 이번 주 수업 기록 완료</div>' : hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>' + TP("journal", "을", "을") + ' 쓰면 이번 주 빠진 기록이 나옵니다.')))
-      + '<div class="tdl"><span class="ls"><i class=tti data-ic=pencil></i>남은 할 일 <b>' + left + "건</b> · 📅 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
+    var h = (bg.length ? '<div class="tdl"><button type="button" class="tdc" data-cdone="' + esc(bg[0].id) + '" title="전했어요 (지우기)">✓</button> ' + esc(bg[0].text) + (bg.length > 1 ? " <small>외 " + (bg.length - 1) + "건</small>" : "") + "</div>" : "")
+      + (miss ? '<a class="tdl miss" href="apps/journal/"><i class=tti data-ic=pencil></i>이번 주 기록 안 한 수업 ' + miss + "개</a>" : (J ? '<div class="tdl ok"><i class=tti data-ic=check></i>이번 주 수업 기록 완료</div>' : hint('<a href="apps/journal/">' + TN("journal", "", "수업 기록장") + '</a>' + TP("journal", "을", "을") + ' 쓰면 이번 주 빠진 기록이 나옵니다.')))
+      + '<div class="tdl"><span class="ls"><i class=tti data-ic=pencil></i>남은 할 일 <b>' + left + "건</b> · 다음 주 " + (nx.length ? "<b>" + esc(md2(nx[0].d) + " " + nx[0].t) + "</b>" + (nx.length > 1 ? " 외 " + (nx.length - 1) + "건" : "") : "학사일정 없음")
       + (nt ? " · 할 일 " + nt + "건" : "") + "</span></div>";
     if(bg.length && !miss && !J) h = h.replace(/<p class="tdx">[\s\S]*?<\/p>/, "");      // 칸이 좁으니 안내 문구는 뺌
     return card("tdTodo", "<i class=tti data-ic=calendar></i>", "주간 정리", "", h, miss ? "기록 " + miss : "");
@@ -645,8 +645,8 @@
     TT.ui.toast("📝 내 할 일에 " + L.length + "건 넣었습니다" + (L.some(function(x){ return x.src === "공문"; }) ? " · 공문은 마감 3일 전 '준비됨'으로 다시 알려 드려요." : "."));
   }
   function pasteRows(){
-    var P = pasted, R = [{h: "📋 붙여 넣은 " + (P.doc ? "공문" : "글") + "에서 찾은 할 일 " + P.items.length + "건"}];
-    if(!P.items.length) return [{h: "📋 붙여 넣은 글에서 날짜가 있는 할 일을 찾지 못했습니다"}];
+    var P = pasted, R = [{h: "붙여 넣은 " + (P.doc ? "공문" : "글") + "에서 찾은 할 일 " + P.items.length + "건"}];
+    if(!P.items.length) return [{h: "붙여 넣은 글에서 날짜가 있는 할 일을 찾지 못했습니다"}];
     if(P.items.length > 1) R.push({ic: "✅", tx: "<b>모두 내 할 일에 넣기</b>", sub: P.items.length + "건", go: function(){ addMany(P.items); }});
     P.items.forEach(function(x){ R.push({ic: x.src === "공문" ? "🏛️" : "💬", tx: esc(x.text), sub: dLabel(x.date), go: function(){ addMany([x]); }}); });
     return R;
@@ -719,7 +719,7 @@
       .map(function(t){ return {ic: t.ic || "📄", tx: esc(t.n) + " <small>자동 채움</small>", sub: "문서 틀", go: function(){ location.href = t.kind === "link" ? "apps/tardy/?tab=report" : "apps/ai/?f=" + encodeURIComponent(t.id); }}; }));
     var S = m0 ? [] : students().filter(function(x){ return x.s.name.indexOf(qq) >= 0 || (qq.length >= 3 && qq.indexOf(x.s.name + " ") === 0); }).slice(0, 6)
       .map(function(x){ return {ic: "🧑‍🎓", tx: "<b>" + esc(x.s.name) + "</b> <small>" + esc(x.c.name) + " " + esc(x.s.no) + "번</small>", go: function(){ closeFind(); openStudent(x.c, x.s); },
-        btns: [["📇 학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]].concat(hrPhoneBtn(x))}; });
+        btns: [["학생 카드", function(){ closeFind(); openStudent(x.c, x.s); }], ["✍️ 기록", function(){ closeFind(); TT.notes.quick({cls: x.c.id, nos: [x.s.no], src: "첫 화면 찾기"}); }]].concat(hrPhoneBtn(x))}; });
     /* 개편 9단계: 내선번호(학교 업무판 '내선번호' 시트, 이 기기에 하루 기억) · 학교 자료실 파일(이름·본문, 업무판으로 찾기) */
     var LD = window.TT_LIBD, E = [], D = [];
     if(!m0 && LD){
@@ -763,7 +763,7 @@
     }
     function grp(h, L){ if(L.length){ R.push({h: h}); R = R.concat(L); } }
     if(actFirst) grp("입력", act);
-    grp("⚙️ 설정", (!m0 && !TT.classroom) ? setRows(qq) : []); grp("🔔 알림", BR); grp("📞 내선번호", E); grp("🕘 선생님", TW); grp("📅 학사일정", CE); grp("🔐 금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("📘 설명서", G); grp("🗂️ 학교 자료실", D);
+    grp("설정", (!m0 && !TT.classroom) ? setRows(qq) : []); grp("알림", BR); grp("내선번호", E); grp("선생님", TW); grp("학사일정", CE); grp("금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("설명서", G); grp("학교 자료실", D);
     if(!actFirst) grp("입력", act);
     return R;
   }
@@ -772,7 +772,7 @@
   function bagRows(){
     var t = ymd(new Date()), B = bagLoad().items.filter(function(x){ return !x.done; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
     if(!B.length) return [];
-    return [{h: "📣 종례 바구니"}].concat(B.map(function(x){
+    return [{h: "종례 바구니"}].concat(B.map(function(x){
       return {ic: x.date < t ? "⏰" : "📣", tx: esc(x.text), sub: dLabel(x.date), bag: 1, btns: [["✓ 전함", function(){ var d = bagLoad(); d.items.forEach(function(y){ if(y.id === x.id) y.done = true; }); bagSave(d); render(); draw(); }]]};
     }));
   }
@@ -787,7 +787,7 @@
     var M = TT.store.get("tt_mytodo_v1", null); M = M && Array.isArray(M.items) ? M : {items: []};
     M.items.push({id: uid(), text: text, date: date || "", done: false, created: Date.now()}); TT.store.set("tt_mytodo_v1", M);
     closeFind(); window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "find"}));
-    TT.ui.toast("📝 내 할 일에 넣었습니다 · " + dLabel(date));
+    TT.ui.toast("내 할 일에 넣었습니다 · " + dLabel(date));
   }
   function draw(){
     rows = build(inp.value); var pick = rows.filter(function(r){ return !r.h && !r.bag; });
@@ -806,7 +806,7 @@
       dlg = document.createElement("dialog"); dlg.id = "tdFind";
       dlg.innerHTML = '<input type="text" placeholder="학생·도구·내선번호·자료 찾기, 또는 한 줄 입력 (종례: … / 할 일: …)" autocomplete="off" spellcheck="false" aria-label="찾기·빠른 입력">'
         + '<div class="fl"></div><div class="ft"><b>↑↓</b> 고르기 · <b>Enter</b> 실행 · <b>Esc</b> 닫기<br>'
-        + '학생 → 학생 카드 · 도구 · 📞 내선번호 · 🗂️ 학교 자료실 파일을 함께 찾음 · <b>종례:</b> → 종례 바구니 · <b>할 일:</b> 또는 날짜(내일·다음주 화·11/20) → 내 할 일 · 학생 이름으로 시작 → 학생 기록 · 공문·쿨메신저 글 붙여 넣기 → 할 일 찾기 · 🔒 학생 자료는 이 기기 안에서만</div>';
+        + '학생 → 학생 카드 · 도구 · 내선번호 · 학교 자료실 파일을 함께 찾음 · <b>종례:</b> → 종례 바구니 · <b>할 일:</b> 또는 날짜(내일·다음주 화·11/20) → 내 할 일 · 학생 이름으로 시작 → 학생 기록 · 공문·쿨메신저 글 붙여 넣기 → 할 일 찾기 · 학생 자료는 이 기기 안에서만</div>';
       document.body.appendChild(dlg);
       inp = dlg.querySelector("input"); list = dlg.querySelector(".fl");
       inp.addEventListener("input", function(){ pasted = null; sel = 0; draw(); });
@@ -906,7 +906,7 @@
       switch(id){
         case "timetable": if(!TTT.has()) return "⚠ 시간표를 넣어 주세요"; var tl = TTT.day(new Date()).length; return "오늘 " + tl + "시간 · 주 " + Object.keys(TTT.load().slots).length + "시간";
         case "journal": var J = journal(); if(!J) return "차시 목록을 넣고 시작"; var td2 = TTT.day(new Date()), m = new Date().getHours() * 60 + new Date().getMinutes(), done = td2.filter(function(s){ return (J.taught || {})[t + "|" + s.n]; }).length, past = td2.filter(function(s){ return s.end <= m; }).length;
-          return td2.length ? "오늘 기록 " + done + "/" + td2.length + (past > done ? " · ⚠ 밀림 " + (past - done) : "") : "오늘 수업 없음";
+          return td2.length ? "오늘 기록 " + done + "/" + td2.length + (past > done ? " · 밀림 " + (past - done) : "") : "오늘 수업 없음";
         case "book": var B = g("tt_book_v1"), L = B && B.last ? Object.keys(B.last) : []; if(!L.length) return "교과서 PDF를 넣어 쓰기"; var lc = L.sort(function(a, b){ return (B.last[b].d || "") < (B.last[a].d || "") ? -1 : 1; })[0];
           return L.length + "개 반 진도 · " + Math.floor(lc / 100) + "-" + (lc % 100) + " p." + B.last[lc].p;
         case "mpace": case "mblue": var P = g("tt_mpace_v1"), ev = ((g("tt_calendar_v1") || {}).events || []).filter(function(e){ return e.k === "exam" && e.d >= t; }).sort(function(a, b){ return a.d < b.d ? -1 : 1; })[0];
@@ -916,7 +916,7 @@
         case "tardy": var A = attToday(); return A ? "오늘 결석 " + A.abs + " · 지각·조퇴 " + A.late : "우리 반(★) 지정 후 사용";
         case "counsel": var G = g("tt_guide_v1"), fl = G && G.counsel ? G.counsel.filter(function(c){ return c.next && !c.done && c.next <= t; }).length : 0; return G && G.counsel && G.counsel.length ? "상담 " + G.counsel.length + "건" + (fl ? " · ⚠ 후속 " + fl : "") : "상담일지 쓰기";
         case "submit": var S = g("tt_submit_v1"), open = S && S.items ? S.items.filter(function(it){ return !it.due || it.due >= t; }).length : 0, over = lastItems.filter(function(x){ return x.ic === "📦"; })[0];
-          return S && S.items && S.items.length ? "진행 " + open + "건" + (over ? " · ⚠ 미제출 " + over.n : "") : "동의서·회신 체크";
+          return S && S.items && S.items.length ? "진행 " + open + "건" + (over ? " · 미제출 " + over.n : "") : "동의서·회신 체크";
         case "duty": var D = g("tt_duty_v1"), dc = D && D.c ? Object.keys(D.c).length : 0; return dc ? dc + "개 반 역할 돌리는 중" : "역할 정하기";
         case "record": var N = g("tt_notes_v1"), nr = N && N.recs ? N.recs.length : 0; return nr ? "모인 학생 기록 " + nr + "개" : "✍️ 학생 기록이 모이면 초안";
         case "year": var Y = g("tt_year_v1"), y0 = new Date(), ay = y0.getMonth() >= 2 ? y0.getFullYear() : y0.getFullYear() - 1, cm = y0.getMonth() + 1;
@@ -1009,7 +1009,7 @@
     /* v2.12.3 내가 적은 일(내 할 일 · 종례 때 전할 말)을 맨 위에, 그 아래 쌤 노트가 저절로 챙긴 일 */
     function rank(x){ return x.imp === "now" ? 0 : x.imp === "soon" ? 1 : 2; }
     function byImp(a){ return a.map(function(x, i){ return [x, i]; }).sort(function(p, q){ return rank(p[0]) - rank(q[0]) || p[1] - q[1]; }).map(function(p){ return p[0]; }); }
-    var AU = A.map(Au).filter(function(x){ if(!TT_FOCUS.hidden(x.hk)) return true; lastGone.push({key: x.hk, label: "✨ " + x.t, sub: x.n}); return false; });
+    var AU = A.map(Au).filter(function(x){ if(!TT_FOCUS.hidden(x.hk)) return true; lastGone.push({key: x.hk, label: "" + x.t, sub: x.n}); return false; });
     /* v2.193.0 같은 일이 두 번 뜨지 않게: 쌤 노트가 준비해 둔 일(결석신고서 챙기기·시험 준비 점검)이 있으면 같은 원인의 알림은 빼고, 준비된 쪽을 짧은 일(10분 안에)로 */
     var auIds = {}; AU.forEach(function(x){ var id = String(x.hk).split("|")[1] || ""; auIds[id] = 1; if(id === "absence-doc" || id === "exam-prep") x.quick = true; });
     function dupe(x){ return (auIds["absence-doc"] && x.hk === "sys|report") || (auIds["exam-prep"] && x.ic === "📝" && x.lv === "dd" && /^D-\d+$|^오늘$/.test(String(x.n))); }

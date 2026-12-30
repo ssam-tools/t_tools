@@ -60,7 +60,7 @@
     function list(){
       var L = active(C.data());
       B.innerHTML = (L.length ? L.map(function(s){ return '<div class="shr"><span><b>' + esc(s.to) + "</b><small>" + md(s.until) + "까지 · " + (s.st ? "학생+보호자" : "보호자만") + '</small></span><button type="button" class="btn" data-w="stop" data-id="' + esc(s.cred.id) + '">나눔 끝내기</button></div>'; }).join("") : "<p>지금 나누고 있는 사람이 없어요.</p>")
-        + "<p>학년부장이 <b>학교 → 📇 연락처 → 🤝 학년 → ＋ 반 받기</b>를 누르면 숫자 6자리가 떠요. 그 숫자를 여기에 넣으세요.</p>"
+        + "<p>학년부장이 <b>학교 → 연락처 → 학년 → ＋ 반 받기</b>를 누르면 숫자 6자리가 떠요. 그 숫자를 여기에 넣으세요.</p>"
         + '<form class="shf" autocomplete="off"><input inputmode="numeric" maxlength="6" placeholder="숫자 6자리" aria-label="학년부장 화면의 숫자 6자리"><button type="submit" class="btn primary">찾기</button></form>'
         + '<div class="acts"><span class="sp er"></span><button type="button" class="btn" data-w="x">닫기</button></div>';
       B.querySelector("form").onsubmit = function(ev){
@@ -89,7 +89,7 @@
           return v.cbPush(s.cred, SLOT, content(cur, s)).then(must).then(function(){ var d2 = C.data(); if(!d2) throw new Error("LOCKED"); d2.shares.push(s); return C.save(d2); })   // 기록을 먼저 남겨야 언제든 끝낼 수 있음
             .then(function(){ return v.pairOk({code: code, cred: s.cred, label: s.cls, by: s.from}).then(must).catch(function(x){ return drop(v, s).then(function(){ return markOff([s.cred.id]); }).then(function(){ throw x; }, function(){ throw x; }); }); });
         });
-      }).then(function(){ C.sync(); H_.toast("🤝 " + s.to + " 선생님과 나눴어요"); list(); }, function(x){ btn.disabled = false; E.textContent = err(x); });
+      }).then(function(){ C.sync(); H_.toast("" + s.to + " 선생님과 나눴어요"); list(); }, function(x){ btn.disabled = false; E.textContent = err(x); });
     }
     d.addEventListener("click", function(ev){
       var w = ev.target.closest("[data-w]"); if(!w) return; var k = w.dataset.w;
@@ -192,7 +192,7 @@
   function opened(){
     var L = mem.d.list; if(!L.some(function(x){ return x.cred.id === pick; })) pick = L[0] ? L[0].cred.id : "";
     box.innerHTML = '<div class="cl"><div class="clh">' + (L.length ? L.map(function(x){ return '<button type="button" class="btn btn-sm shc' + (x.cred.id === pick && !q ? " on" : "") + '" data-h="cls" data-id="' + esc(x.cred.id) + '">' + esc(x.label) + "</button>"; }).join("") : "<b>받은 반</b>")
-      + '<span class="sp"></span>' + (L.length ? '<input type="search" class="clq" placeholder="🔎 이름·뒷번호 4자리" aria-label="받은 반에서 찾기" autocomplete="off" value="' + esc(q) + '">' : "")
+      + '<span class="sp"></span>' + (L.length ? '<input type="search" class="clq" placeholder="이름·뒷번호 4자리" aria-label="받은 반에서 찾기" autocomplete="off" value="' + esc(q) + '">' : "")
       + '<button type="button" class="btn btn-sm" data-h="get" title="반 받기">＋<span class="ft"> 반 받기</span></button><button type="button" class="btn btn-sm" data-h="set" title="받은 반 관리"><i class=tti data-ic=settings></i></button><button type="button" class="btn btn-sm" data-h="lock" title="잠그기"><i class=tti data-ic=lock></i><span class="ft"> 잠그기</span></button></div>'
       + notes.map(function(n){ return '<div class="clf">ℹ️ ' + esc(n) + "</div>"; }).join("")
       + '<div class="clb"><div class="clg"></div><div class="clc empty"></div></div></div>';
@@ -234,7 +234,7 @@
   /* 반 받기: 숫자를 띄우고 담임의 허락을 기다림. 기다리는 동안 화면이 잠겨도 받은 것은 다음에 열 때 저장 */
   function receive(){
     if(!mem || pairing) return;
-    var me = mem.d.me, d = mk('<h3>＋ 반 받기</h3><p>아래 숫자를 담임 선생님께 알려 주세요. 담임은 <b>우리 반 연락처 → ⚙ → 🤝 학년부장과 나누기</b>에 넣어요.</p><div class="shn">······</div><p class="er"></p><div class="acts"><button type="button" class="btn" data-w="x">닫기</button></div>');
+    var me = mem.d.me, d = mk('<h3>＋ 반 받기</h3><p>아래 숫자를 담임 선생님께 알려 주세요. 담임은 <b>우리 반 연락처 → → 학년부장과 나누기</b>에 넣어요.</p><div class="shn">······</div><p class="er"></p><div class="acts"><button type="button" class="btn" data-w="x">닫기</button></div>');
     var me2 = {code: "", stop: false, t: 0}, V = null, E = d.querySelector(".er"), t0 = Date.now(); pairing = me2;
     d.querySelector("[data-w=x]").onclick = function(){ d.close(); };
     d.addEventListener("close", function(){ me2.stop = true; clearTimeout(me2.t); if(pairing === me2) pairing = null; if(V && me2.code) V.pairStop({code: me2.code}); });
@@ -251,7 +251,7 @@
             if(w.error){ E.textContent = w.error; return wait(); }
             var c = w.cred; me2.code = "";
             if(mem) mem.d.list = mem.d.list.filter(function(y){ return y.cred.id !== c.id; });
-            pend.push({cred: {id: c.id, k: c.k, auth: c.auth}, label: String(c.label || "받은 반"), by: String(c.by || ""), at: Date.now()}); pick = c.id; d.close(); H_.toast("🤝 " + (c.label || "") + " 연락처를 받았어요"); if(mem) load(); else draw();
+            pend.push({cred: {id: c.id, k: c.k, auth: c.auth}, label: String(c.label || "받은 반"), by: String(c.by || ""), at: Date.now()}); pick = c.id; d.close(); H_.toast("" + (c.label || "") + " 연락처를 받았어요"); if(mem) load(); else draw();
           }, function(){ if(!me2.stop) wait(); });
         }, me2.delay || 3000);
       })();

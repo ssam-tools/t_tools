@@ -1,7 +1,7 @@
 /* 쌤 노트 v2.1 · 쌤비와 메뉴 (쌤비 홈 디자인일 때 모든 화면) — 쌤비는 어디에나 있습니다
    ① 첫 화면·중메뉴(index): 위쪽 빈칸 + ⋯ / 큰 쌤비 + 말풍선 / 검색창 / 동그라미 메뉴 줄 [홈 · 수업 · 우리 반 · 학생 · 학교 · 자료실 · 설정]
    ② 도구 화면(소메뉴, 넓은 화면): 왼쪽 막대 = 쌤비 + 한마디 / 찾기 / 메뉴 — 지금 메뉴는 펼쳐 그 안의 도구 목록, 오른쪽은 도구 화면
-   ③ 도구 화면(휴대폰·좁은 화면): 위쪽 줄 = 쌤비 · 찾기 · 🎤 + 메뉴 아이콘 줄
+   ③ 도구 화면(휴대폰·좁은 화면): 위쪽 줄 = 쌤비 · 찾기 · + 메뉴 아이콘 줄
    - 쌤비를 누르면 어디서나 같은 쌤비 창(오늘 상황 + 말하기). 소품은 상황에 따라 바뀝니다(첫 화면은 shared/sbhome.js 가 정함).
    - 업무판 화면에서는 보이지 않습니다(shared/v2.css 가 html[data-ui="ssambi"] 일 때만 보여 줌). */
 (function(){
@@ -10,7 +10,7 @@
   if(window.top !== window){ document.documentElement.classList.add("sbReady"); return; }   // 다른 화면 안(학교 업무판의 문서 칸)에 열렸을 때는 쌤비·메뉴 없이
   var R = document.documentElement, ART = window.TT_SBART, BASE = TT.BASE || "./";
   if(!window.TT_MOB && !document.querySelector('script[src*="shared/mob.js"]')){ var ms = document.createElement("script"); ms.src = BASE + "shared/mob.js?v=" + (TT.VERSION || ""); document.head.appendChild(ms); }   // v2.56 휴대폰 화면
-  if(!window.TT_POCKET && !document.querySelector('script[src*="shared/pocket.js"]')){ var pks = document.createElement("script"); pks.src = BASE + "shared/pocket.js?v=" + (TT.VERSION || ""); pks.onload = function(){ try{ noteRedraw(); fitRail(); }catch(e){} }; document.head.appendChild(pks); }   // v2.74 👜 쌤비 주머니 · 검색창 기록 · 파일 던지기
+  if(!window.TT_POCKET && !document.querySelector('script[src*="shared/pocket.js"]')){ var pks = document.createElement("script"); pks.src = BASE + "shared/pocket.js?v=" + (TT.VERSION || ""); pks.onload = function(){ try{ noteRedraw(); fitRail(); }catch(e){} }; document.head.appendChild(pks); }   // v2.74 쌤비 주머니 · 검색창 기록 · 파일 던지기
   var HOME = !/\/apps\//.test(location.pathname);
   if(!HOME && R.getAttribute("data-ui") !== "ssambi") return;          // 도구 화면은 쌤비 홈 디자인일 때만 (첫 화면은 바꾸는 즉시 보이도록 늘 만들어 둠)
   try{ if(localStorage.getItem("sb_rail_mini") === "1") R.classList.add("sbMini"); }catch(e){}   // v2.45 왼쪽 메뉴 접기(아이콘만) — 기억
@@ -312,7 +312,7 @@
     if(typeof TT_TOOLS === "undefined") return [];
     var HT = hereTool();
     return TT_TOOLS.filter(function(t){
-      if(!t.ready || !t.href || t.noRail || (CRM && !t.room)) return false;   // v2.8.1: 리모컨은 교과서 화면 위 [📱 리모컨] 단추로 (왼쪽 목록이 길어 스크롤 생기지 않게)
+      if(!t.ready || !t.href || t.noRail || (CRM && !t.room)) return false;   // v2.8.1: 리모컨은 교과서 화면 위 [리모컨] 단추로 (왼쪽 목록이 길어 스크롤 생기지 않게)
       if(typeof ttToolShown === "function" && !ttToolShown(t) && !(HT && HT.id === t.id)) return false;   // 휴대폰에서 숨긴 도구도 지금 열린 화면이면 보임
       if(mid === "kit") return t.menu === "school" && t.group === "kit";
       if(mid === "school") return t.menu === "school" && (t.group !== "kit" || PH());   // 휴대폰: 도구함 탭이 없으니 학교 안에
@@ -387,7 +387,7 @@
      ① 시기 업무 팁: 학사일정에서 10일 안 행사 → 챙길 것 / 없으면 이달의 업무 팁
      ② 알아두면 좋은 것: 백업 7~29일(30일부터는 쌤비가 직접 말함) · 숨은 기능·단축키 한 가지
      ③ 오늘의 한 줄: 고전·속담·쌤비 한마디 (하루 한 개)
-     규칙: 칸은 한 개(최대 2줄)로 고정 · ‹ › 로 넘기기 · 제목을 누르면 접기 · ⚙ 로 받을 쪽지 고르기 · 급한 일이 있으면 숨음
+     규칙: 칸은 한 개(최대 2줄)로 고정 · ‹ › 로 넘기기 · 제목을 누르면 접기 · 로 받을 쪽지 고르기 · 급한 일이 있으면 숨음
      자료는 이 기기 것만 읽고 아무것도 보내지 않습니다. 교실 기기(공용)에서는 보이지 않습니다. */
   var NK = "sb_note_v1", nIdx = 0, nSet = false;
   function nCfg(){ try{ var c = JSON.parse(localStorage.getItem(NK) || "{}") || {}; c.off = c.off || {}; return c; }catch(e){ return {off: {}}; } }
@@ -423,7 +423,7 @@
   function nItems(){
     var c = nCfg(), now = new Date(), td = ymdS(now), n = doy(now), out = [];
     try{ var FM = (TT.store.get("tt_fb_mine_v1", null) || {}).list || [], nr = FM.filter(function(x){ return x.reply && !x.seen; }).length;   // v2.54 보낸 의견에 온 답(늘 맨 앞)
-      if(nr) out.push({k: "info", tag: "📬 답이 왔어요", t: "보낸 의견에 답이 " + nr + "개 왔어요 · 눌러서 보기", href: BASE + "?fb=1"}); }catch(e){}
+      if(nr) out.push({k: "info", tag: "답이 왔어요", t: "보낸 의견에 답이 " + nr + "개 왔어요 · 눌러서 보기", href: BASE + "?fb=1"}); }catch(e){}
     if(!c.off.info && window.TTLayers && !TT.classroom){                                    // v2.116 (PLAN_일정층) 오늘 층별 개수 한 줄 (이 기기에서만 셈)
       try{
         var SD = TT.cal.days(td, td), sN = SD.length, mN = 0, nm = SD.map(function(x){ return x.t; }), gL = TTLayers.hasGoogle() ? TTLayers.googleItems().filter(function(x){ return x.d === td; }) : [], gN = gL.length;
@@ -453,7 +453,7 @@
   }
   function noteHTML(){
     if(CRM) return "";
-    if(window.TT_POCKET){ var cP = nCfg(); return TT_POCKET.html(nItems().filter(function(x){ return !(x.k && cP.off[x.k]); }), {urgent: urgentNow()}); }   // v2.74 쪽지 자리 = 👜 쌤비 주머니 (shared/pocket.js)
+    if(window.TT_POCKET){ var cP = nCfg(); return TT_POCKET.html(nItems().filter(function(x){ return !(x.k && cP.off[x.k]); }), {urgent: urgentNow()}); }   // v2.74 쪽지 자리 = 쌤비 주머니 (shared/pocket.js)
     var c = nCfg(), L = nItems();
     if(nSet){
       var ck = function(k, t){ return '<label><input type="checkbox" data-ntk="' + k + '"' + (c.off[k] ? "" : " checked") + "> " + t + "</label>"; };
@@ -638,7 +638,7 @@
       var M = TT.store.get("tt_mytodo_v1", null); M = M && Array.isArray(M.items) ? M : {items: []};
       M.items.push({id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: t, date: d, done: false, created: Date.now()});
       TT.store.set("tt_mytodo_v1", M); window.dispatchEvent(new CustomEvent("tt-mytodo-change", {detail: "rail"}));
-      TT.ui.toast("📝 내 할 일에 넣었습니다" + (m ? " · " + m[1] : "")); clear();
+      TT.ui.toast("내 할 일에 넣었습니다" + (m ? " · " + m[1] : "")); clear();
     }
     var TDP = /^(할\s*일|todo)\s*[:：]\s*\S/i;
     function run(v){

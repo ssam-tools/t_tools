@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다. 업무판(의견판)·영상·수학 앱·드라이브 미리보기만 허용 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'self' blob: https://www.youtube-nocookie.com https://drive.google.com https://www.geogebra.org https://www.desmos.com https://www.algeomath.kr; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>한 장 수업 · 쌤 노트</title>
 <!--
-  📄 한 장 수업 (PLAN_한장수업 1~4단계, v2.192.0)
-  · 교과서 없이 한 시간 수업을 한 장에: 위쪽 작은 흐름 띠 + 넓은 내용 칸 + 필요할 때 💬 학생 의견 칸 (v2.192.1 흐름은 위쪽 띠 하나로)
+  한 장 수업 (PLAN_한장수업 1~4단계, v2.192.0)
+  · 교과서 없이 한 시간 수업을 한 장에: 위쪽 작은 흐름 띠 + 넓은 내용 칸 + 필요할 때 학생 의견 칸 (v2.192.1 흐름은 위쪽 띠 하나로)
   · 흐름은 형식 없이 자유롭게 넣고 빼고 옮기기(✥ 누르고 자리 누르기 · 끌어서 옮기기)
   · 이 기기에 저장(tt_onepage_v1 · 금고 켜면 다른 기기와 맞춤). PDF 파일은 이 기기 안(IndexedDB)에만
   · 의견판은 업무판의 간단 설문(한 줄 글)을 그대로 써요. 이름은 받지 않아요
@@ -439,13 +439,13 @@
         var ok = !!(BRD.url && BRD.pw);
         empty(host, "💬", ok ? "학생들이 휴대폰으로 QR을 찍고 한 줄씩 의견을 적어요. 이름은 받지 않아요.<br><b>" + esc(b.t || "") + "</b>" : "의견판은 학교 업무판에 연결해야 쓸 수 있어요.<br><small>설정 → 학교 업무판 연결</small>",
           ok ? '<button type="button" class="btn primary" id="op1mk"><i class=tti data-ic=chat></i>의견판 열기</button><button type="button" class="btn" id="op1fx">✎ 질문 고치기</button>' : '<a class="btn primary" href="../../#settings">설정 열기</a>');
-        var mk = $("op1mk"); if(mk) mk.onclick = function(){ mk.disabled = true; mk.textContent = "여는 중…"; opCreate(b).then(function(){ render(); }, function(x){ mk.disabled = false; mk.textContent = "💬 의견판 열기"; TT.ui.toast(opErr(x)); }); };
+        var mk = $("op1mk"); if(mk) mk.onclick = function(){ mk.disabled = true; mk.textContent = "여는 중…"; opCreate(b).then(function(){ render(); }, function(x){ mk.disabled = false; mk.textContent = "의견판 열기"; TT.ui.toast(opErr(x)); }); };
         var fx = $("op1fx"); if(fx) fx.onclick = function(){ edit(bd().cur); };
         return;
       }
       var u = opLink(b), R = OPR[b.pid];
       host.innerHTML = '<div class="op1opv"><div class="op1opl">' + qrBox(u, 180) + "<b>" + esc(u.replace(/^https:\/\//, "")) + '</b><small style="color:var(--sub)">QR을 찍고 한 줄로 적어요 · 이름은 받지 않아요</small>'
-        + '<div class="op1foot" style="justify-content:center"><button type="button" class="btn" id="op1ps">' + (b.closed ? "▶ 다시 받기" : "⏸ 잠시 멈춤") + '</button><button type="button" class="btn" id="op1cp">주소 복사</button></div>'
+        + '<div class="op1foot" style="justify-content:center"><button type="button" class="btn" id="op1ps">' + (b.closed ? "▶ 다시 받기" : "잠시 멈춤") + '</button><button type="button" class="btn" id="op1cp">주소 복사</button></div>'
         + '<small id="op1st" style="color:var(--sub)"></small></div><div class="op1notes" id="op1nt"></div></div>';
       paintNotes($("op1nt"), R, 0); paintOpState(b);
       $("op1ps").onclick = function(){ opPause(b); };
@@ -551,7 +551,7 @@
       var mk = $("op1dmk"); if(mk) mk.onclick = function(){
         var q = ($("op1dqi").value || "").trim() || "오늘 수업에서 궁금한 점은?", nb = {id: uid(), k: "op", t: q}, L = blocks(), at = L.length ? (bd().cur || 0) + 1 : 0;
         mk.disabled = true; mk.textContent = "여는 중…";
-        opCreate(nb).then(function(){ L.splice(at, 0, nb); save(); render(); opPoll(true); }, function(x){ mk.disabled = false; mk.textContent = "💬 의견판 열기"; TT.ui.toast(opErr(x)); });
+        opCreate(nb).then(function(){ L.splice(at, 0, nb); save(); render(); opPoll(true); }, function(x){ mk.disabled = false; mk.textContent = "의견판 열기"; TT.ui.toast(opErr(x)); });
       };
       return;
     }
@@ -559,7 +559,7 @@
     d.innerHTML = '<div class="op1dh"><i class=tti data-ic=chat></i>학생 의견 <span id="op1dc">' + (R ? R.n : "…") + '</span>명<span class="sp"></span><button type="button" class="op1x" id="op1dx" title="닫기">✕</button></div>'
       + '<div class="op1dq">' + qrBox(u, 74) + "<div>" + esc(b.t) + "<small>" + esc(u.replace(/^https:\/\//, "")) + "</small></div></div>"
       + '<div class="op1notes" id="op1dn"></div>'
-      + '<div class="op1foot"><button type="button" class="btn" id="op1dbig">크게 보기</button><span class="sp"></span><button type="button" class="btn" id="op1dps">' + (b.closed ? "▶ 다시 받기" : "⏸ 멈춤") + "</button></div>";
+      + '<div class="op1foot"><button type="button" class="btn" id="op1dbig">크게 보기</button><span class="sp"></span><button type="button" class="btn" id="op1dps">' + (b.closed ? "▶ 다시 받기" : "멈춤") + "</button></div>";
     opSeen.op1dn = 0; paintNotes($("op1dn"), R, 7);
     $("op1dbig").onclick = function(){ var i = blocks().indexOf(b); if(i >= 0) go(i); };
     $("op1dps").onclick = function(){ opPause(b); };

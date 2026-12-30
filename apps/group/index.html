@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -17,13 +17,13 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>모둠 편성 · 쌤 노트</title>
 <!--
-  🧩 모둠 편성 (PLAN_수업정비 3단계, v2.77.0 다시 지음) — jidangmath가 Claude와 함께 제작
+  모둠 편성 (PLAN_수업정비 3단계, v2.77.0 다시 지음) — jidangmath가 Claude와 함께 제작
   · 반만 고르면 끝: 명렬표 명단이 그대로, 우리 반은 오늘 출결의 결석 학생이 저절로 빠짐(눌러서 넣고 빼기)
-  · 방식: 🎲 무작위 · ⚖️ 고르게(이질 — 모둠마다 수준이 비슷) · 🎯 수준별(동질) · 남녀 고르게 · 지난 모둠과 덜 겹치게 · 역할 돌리기
+  · 방식: 무작위 · 고르게(이질 — 모둠마다 수준이 비슷) · 수준별(동질) · 남녀 고르게 · 지난 모둠과 덜 겹치게 · 역할 돌리기
   · 성적(고르게·수준별에만): ① 쌤 노트 안 형성평가·수행평가 결과 ② 진학 추천에 넣은 성적 ③ 나이스 성적일람표(엑셀 끌어다 놓기·쌤비 주머니)
     → 편성 계산에만 쓰고 저장하지 않습니다. 화면·칠판·인쇄 어디에도 점수는 나오지 않습니다.
-  · [✅ 이 모둠으로] 누르면 반마다 번호만 저장 "tt_group_v2" (TT.groups) → 교실 도구·교과서 ⑤·수행평가·수업 기록이 같은 모둠을 씀
-  · 성별은 명렬표에 없으면 [👫 성별 표시]로 한 번만 눌러 둠(번호만 저장)
+  · [이 모둠으로] 누르면 반마다 번호만 저장 "tt_group_v2" (TT.groups) → 교실 도구·교과서 ⑤·수행평가·수업 기록이 같은 모둠을 씀
+  · 성별은 명렬표에 없으면 [성별 표시]로 한 번만 눌러 둠(번호만 저장)
 -->
 <style>
   header{align-items:center}
@@ -100,7 +100,7 @@
     <select id="sz" class="sz" aria-label="모둠 인원" title="한 모둠 인원"></select>
     <span class="seg" id="mode" role="group" aria-label="편성 방식">
       <button type="button" data-m="rand" aria-pressed="true" title="뽑기처럼 공정하게 섞어요"><i class=tti data-ic=dice></i>무작위</button>
-      <button type="button" data-m="mix" aria-pressed="false" title="모둠마다 상·중·하가 골고루 — 성적이 필요해요(저장하지 않음)">⚖️ 고르게</button>
+      <button type="button" data-m="mix" aria-pressed="false" title="모둠마다 상·중·하가 골고루 — 성적이 필요해요(저장하지 않음)"><i class=tti data-ic=scale></i>고르게</button>
       <button type="button" data-m="lvl" aria-pressed="false" title="비슷한 수준끼리 — 수준별 과제에 · 성적이 필요해요(저장하지 않음)"><i class=tti data-ic=target></i>수준별</button>
     </span>
     <label class="ck" title="남녀를 모둠마다 고르게 (성별 표시가 있을 때)"><input type="checkbox" id="oSex"> 남녀 고르게</label>
@@ -115,7 +115,7 @@
       <h3><i class=tti data-ic=group></i><span id="clsName">반</span><small id="cnt"></small></h3>
       <p class="muted" id="kidHelp">번호를 누르면 이번 편성에서 빼기 · 다시 누르면 넣기</p>
       <div class="kids" id="kids"></div>
-      <div style="display:flex;gap:6px"><button type="button" class="btn" id="sexMode" style="flex:1;font-size:12.5px;padding:6px" title="명렬표에 성별이 없으면 한 번만 눌러 표시 — 번호만 저장">👫 성별 표시</button><button type="button" class="btn" id="allIn" style="font-size:12.5px;padding:6px" title="빠진 학생 모두 넣기">모두 넣기</button></div>
+      <div style="display:flex;gap:6px"><button type="button" class="btn" id="sexMode" style="flex:1;font-size:12.5px;padding:6px" title="명렬표에 성별이 없으면 한 번만 눌러 표시 — 번호만 저장">성별 표시</button><button type="button" class="btn" id="allIn" style="font-size:12.5px;padding:6px" title="빠진 학생 모두 넣기">모두 넣기</button></div>
     </section>
     <section class="box src">
       <h3><i class=tti data-ic=chart></i>성적 <small>고르게·수준별에만 · 저장 안 함</small></h3>
@@ -126,12 +126,12 @@
   </aside>
   <section class="stage">
     <div class="grid" id="grid" hidden></div>
-    <div class="empty" id="empty"><div class="big"><i class=tti data-ic=game></i></div><b>반을 고르고 [🧩 모둠 만들기]</b><span>명단·오늘 결석은 쌤 노트가 알아서 · 만든 뒤 두 학생을 차례로 누르면 자리를 바꿔요</span></div>
+    <div class="empty" id="empty"><div class="big"><i class=tti data-ic=game></i></div><b>반을 고르고 [모둠 만들기]</b><span>명단·오늘 결석은 쌤 노트가 알아서 · 만든 뒤 두 학생을 차례로 누르면 자리를 바꿔요</span></div>
     <div class="foot">
       <span class="st" id="st"></span>
       <button class="btn" id="copy" title="모둠 명단을 글로 복사 (쿨메신저·한글에 붙여 넣기)"><i class=tti data-ic=list></i>복사</button>
       <button class="btn" id="print"><i class=tti data-ic=print></i>인쇄</button>
-      <button class="btn" id="show" title="교실 화면에 크게 — 한 명씩 공개">📺 칠판에 띄우기</button>
+      <button class="btn" id="show" title="교실 화면에 크게 — 한 명씩 공개">칠판에 띄우기</button>
       <button class="btn primary" id="save" title="이 모둠을 이 반의 지금 모둠으로 — 교실 도구·교과서·수행평가·수업 기록에서 함께 써요"><i class=tti data-ic=check></i>이 모둠으로</button>
     </div>
   </section>
@@ -182,7 +182,7 @@
       if(any) cnt++;
     });
     if(!cnt) return null; var s = {}; Object.keys(sum).forEach(function(no){ s[no] = sum[no] / n[no]; });
-    return {id: "mcheck", nm: "✅ 형성평가 평균 (" + cnt + "번)", s: s};
+    return {id: "mcheck", nm: "형성평가 평균 (" + cnt + "번)", s: s};
   }
   function srcAssess(){
     var A = TT.store.get("tt_assess_v1", null), sum = {}, n = {}, cnt = 0; if(!A || !A.sc || !cls) return null;
@@ -195,7 +195,7 @@
       if(any) cnt++;
     });
     if(!cnt) return null; var s = {}; Object.keys(sum).forEach(function(no){ s[no] = sum[no] / n[no]; });
-    return {id: "assess", nm: "📊 수행평가 평균 (" + cnt + "개)", s: s};
+    return {id: "assess", nm: "수행평가 평균 (" + cnt + "개)", s: s};
   }
   function srcAdvisor(){
     var A = TT.store.get("tt_advisor_v1", null); if(!A || !A.students || !cls || cls.grade !== 3) return null;
@@ -203,13 +203,13 @@
     var subj = mySubject(), s = {}, k = 0;
     L.forEach(function(x){ var v = [], sc = x.scores || {}; Object.keys(sc).forEach(function(ex){ var o = sc[ex] || {}; if(subj && o[subj] != null) v.push(+o[subj]); else if(!subj) Object.keys(o).forEach(function(z){ v.push(+o[z]); }); });
       if(v.length){ s[String(x.no)] = v.reduce(function(a, b){ return a + b; }, 0) / v.length; k++; } });
-    return k ? {id: "advisor", nm: "🎓 진학 추천 성적" + (subj ? " · " + subj : " · 전 과목"), s: s} : null;
+    return k ? {id: "advisor", nm: "진학 추천 성적" + (subj ? " · " + subj : " · 전 과목"), s: s} : null;
   }
   function mySubject(){ try{ var o = TT.store.get("tt_school_v1", null) || {}; return String(o.subject || "").replace(/\s/g, ""); }catch(e){ return ""; } }
   function srcNeis(){
     var N = NEIS[cls && cls.id]; if(!N) return null; var sj = $("subjSel").value || N.subjects[0], s = {};
     N.students.forEach(function(x){ if(x.scores[sj] != null) s[String(x.no)] = x.scores[sj]; });
-    return {id: "neis", nm: "📥 나이스 일람표 · " + sj + " (이번에만)", s: s};
+    return {id: "neis", nm: "나이스 일람표 · " + sj + " (이번에만)", s: s};
   }
   function sources(){ return [srcNeis(), srcMcheck(), srcAssess(), srcAdvisor()].filter(Boolean); }
   function drawSrc(){
@@ -255,7 +255,7 @@
       var m = mine(), sx = m.sex || {}, nsx = 0; P.students.forEach(function(x){ if(x.sex && !sx[x.no]){ sx[x.no] = x.sex; nsx++; } }); if(nsx){ m.sex = sx; putMine(m); }   // 일람표에 성별이 있으면 표시만 (번호만 저장)
       drawSrc(); $("srcSel").value = "neis"; drawSrc(); drawKids();
       if(mode() === "rand") pressMode("mix");
-      TT.ui.toast("📥 " + P.students.length + "명 · " + P.subjects.length + "과목 읽음 — 이번 편성에만 쓰고 저장하지 않아요");
+      TT.ui.toast("" + P.students.length + "명 · " + P.subjects.length + "과목 읽음 — 이번 편성에만 쓰고 저장하지 않아요");
     }catch(e){ TT.ui.toast("파일을 읽지 못했어요: " + (TT.file.userErr ? TT.file.userErr(e) : e.message)); }
   }
 
@@ -313,15 +313,15 @@
     var L = cls.students.slice().sort(function(a, b){ return a.no - b.no; }), inn = inNos().length, ab = todayAbsent();
     $("cnt").textContent = inn + "명 함께" + (L.length - inn ? " · " + (L.length - inn) + "명 빠짐" : "");
     $("kids").innerHTML = L.map(function(s){ var no = String(s.no), x = sexOf(no); return '<button type="button" class="kid' + (out[no] ? " out" : "") + (x === "남" ? " m" : x === "여" ? " f" : "") + '" data-no="' + esc(no) + '" title="' + esc(no + "번 " + (s.name || "") + (ab[no] ? " · 오늘 결석" : "") + (x ? " · " + x : "")) + '">' + esc(no) + (ab[no] ? "<i>🤒</i>" : "") + "</button>"; }).join("");
-    $("kidHelp").textContent = sexMode ? "👫 성별 표시 중: 누를 때마다 남 → 여 → 없음 (번호만 저장) · 다 했으면 [완료]" : "번호를 누르면 이번 편성에서 빼기 · 다시 누르면 넣기" + (Object.keys(ab).length ? " · 🤒 오늘 결석은 저절로 빠짐" : "");
-    $("sexMode").textContent = sexMode ? "✔ 완료" : "👫 성별 표시";
+    $("kidHelp").textContent = sexMode ? "성별 표시 중: 누를 때마다 남 → 여 → 없음 (번호만 저장) · 다 했으면 [완료]" : "번호를 누르면 이번 편성에서 빼기 · 다시 누르면 넣기" + (Object.keys(ab).length ? " · 오늘 결석은 저절로 빠짐" : "");
+    $("sexMode").textContent = sexMode ? "✔ 완료" : "성별 표시";
   }
   function drawRes(){
     var has = !!(res && res.groups && res.groups.length);
     $("grid").hidden = !has; $("empty").hidden = has;
     ["copy", "print", "show", "save"].forEach(function(id){ $(id).disabled = !has; });
     var M = mine(), cur = M.cur;
-    $("st").innerHTML = !cls ? "" : (has ? (dirty ? '<span class="unsaved">● 저장 전 — [✅ 이 모둠으로]를 눌러야 다른 메뉴에서 써요</span>' : "✅ <b>" + esc(cls.name) + "</b> 지금 모둠 · " + dateStr(cur && cur.at) + ' · <span title="교실 도구(모둠 점수·뽑기) · 교과서 ⑤ · 수행평가 모둠 채점 · 수업 기록 · 자리 배치">다른 메뉴에서 함께 써요</span>') : (cur ? "" : "아직 정한 모둠이 없어요"));
+    $("st").innerHTML = !cls ? "" : (has ? (dirty ? '<span class="unsaved">● 저장 전 — [이 모둠으로]를 눌러야 다른 메뉴에서 써요</span>' : "<b>" + esc(cls.name) + "</b> 지금 모둠 · " + dateStr(cur && cur.at) + ' · <span title="교실 도구(모둠 점수·뽑기) · 교과서 ⑤ · 수행평가 모둠 채점 · 수업 기록 · 자리 배치">다른 메뉴에서 함께 써요</span>') : (cur ? "" : "아직 정한 모둠이 없어요"));
     if(!has) return;
     var n = res.groups.length, gc = n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5;
     $("grid").style.setProperty("--gc", gc);
@@ -355,7 +355,7 @@
   $("make").onclick = function(){
     if(!cls) return; var g = build(); if(!g) return;
     res = {groups: g, roles: giveRoles(g)}; dirty = true; sel = null; drawRes();
-    TT.ui.toast("🧩 " + g.length + "모둠 완성 — 두 학생을 차례로 누르면 바꿔요");
+    TT.ui.toast("" + g.length + "모둠 완성 — 두 학생을 차례로 누르면 바꿔요");
   };
   $("grid").onclick = function(e){
     var b = e.target.closest(".mem"); if(!b) return; var no = b.dataset.no;
@@ -369,10 +369,10 @@
   $("save").onclick = function(){
     if(!res) return; var m = mine(), now = {at: Date.now(), size: +$("sz").value, groups: res.groups.map(function(g){ return g.map(String); }), roles: res.roles || {}};
     m.cur = now; m.hist = (m.hist || []).concat([{at: now.at, groups: now.groups, roles: now.roles}]).slice(-8); putMine(m); dirty = false; drawRes();
-    TT.ui.toast("✅ " + cls.name + " 모둠을 정했어요 — 교실 도구 모둠 점수·뽑기, 교과서 ⑤, 수행평가, 수업 기록에서 함께 써요");
+    TT.ui.toast("" + cls.name + " 모둠을 정했어요 — 교실 도구 모둠 점수·뽑기, 교과서 ⑤, 수행평가, 수업 기록에서 함께 써요");
   };
   function text(){ return cls.name + " 모둠\n" + res.groups.map(function(g, i){ return G.name(i) + ": " + g.map(function(no){ return nm(no) + (res.roles[no] ? "(" + res.roles[no] + ")" : ""); }).join(", "); }).join("\n"); }
-  $("copy").onclick = function(){ try{ navigator.clipboard.writeText(text()).then(function(){ TT.ui.toast("📋 복사했어요"); }); }catch(e){ TT.ui.toast("복사하지 못했어요"); } };
+  $("copy").onclick = function(){ try{ navigator.clipboard.writeText(text()).then(function(){ TT.ui.toast("복사했어요"); }); }catch(e){ TT.ui.toast("복사하지 못했어요"); } };
   $("print").onclick = function(){
     var n = res.groups.length;
     $("pr").innerHTML = "<h1>" + esc(cls.name) + " 모둠 (" + new Date().toLocaleDateString("ko-KR") + ")</h1>" + '<div class="pg" style="--gc:' + (n <= 4 ? n : n <= 6 ? 3 : 4) + '">' + res.groups.map(function(g, i){ return "<div><h2>" + esc(G.name(i)) + "</h2>" + g.map(function(no){ return "<p>" + esc(no) + ". " + esc(nm(no)) + (res.roles[no] ? "<i>" + esc(res.roles[no]) + "</i>" : "") + "</p>"; }).join("") + "</div>"; }).join("") + "</div>";
@@ -383,7 +383,7 @@
   $("show").onclick = function(){
     var B = $("board"), n = res.groups.length, mask = false; try{ var J0 = TT.store.get("tt_journal_v1", null); mask = !!(J0 && J0.hideNames); }catch(e){}
     B.className = mask ? "nm" : ""; B.hidden = false;
-    B.innerHTML = '<div class="bt"><h2><i class=tti data-ic=game></i>' + esc(cls.name) + ' 모둠</h2><button class="btn" id="bSkip">⏩ 바로 보기</button><button class="btn" id="bX">닫기 (Esc)</button></div><div class="bg" style="--gc:' + (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5) + '">'
+    B.innerHTML = '<div class="bt"><h2><i class=tti data-ic=game></i>' + esc(cls.name) + ' 모둠</h2><button class="btn" id="bSkip">바로 보기</button><button class="btn" id="bX">닫기 (Esc)</button></div><div class="bg" style="--gc:' + (n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : 5) + '">'
       + res.groups.map(function(g, i){ return '<div class="bc" style="--gcol:' + G.color(i) + '"><h3>' + esc(G.name(i)) + "</h3>" + g.map(function(no){ return "<div><b>" + esc(no) + "</b><span>" + esc(nm(no)) + "</span>" + (res.roles[no] ? "<small>" + esc(res.roles[no]) + "</small>" : "") + "</div>"; }).join("") + "</div>"; }).join("") + "</div>";
     var L = Array.prototype.slice.call(B.querySelectorAll(".bc div")), order = [], mx = Math.max.apply(null, res.groups.map(function(g){ return g.length; }));
     for(var r = 0; r < mx; r++) res.groups.forEach(function(g, i){ var el = B.querySelectorAll(".bc")[i].querySelectorAll("div")[r]; if(el) order.push(el); });   // 모둠마다 한 명씩 돌아가며

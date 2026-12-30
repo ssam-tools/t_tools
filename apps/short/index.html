@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 짧은 이름과 원래 주소만 '짧은주소' 시트에 저장됩니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>QR · 설문 · 쌤 노트</title>
 <!--
-  🔗 짧은 주소 (v2.10.2): 긴 주소 → https://ssam-tools.github.io/t_tools/g/?수학1  (도메인 구입 없이 GitHub Pages + 학교 업무판)
+  짧은 주소 (v2.10.2): 긴 주소 → https://ssam-tools.github.io/t_tools/g/?수학1  (도메인 구입 없이 GitHub Pages + 학교 업무판)
   · 만들기·목록: 학교 업무판 비밀번호(설정 → 학교 업무판 연결). 열기(g/)는 비밀번호 없이 원래 주소만 받아 이동.
   · 지우기: 만든 이 기기(tt_golink_v1.mine 에 표 보관) 또는 자료실 관리자 비밀번호.
   · 어느 학교 업무판인지는 g/schools.js 표. 없는 학교는 g/?b=배포ID&c=이름 꼴로 자동.
@@ -136,7 +136,7 @@
   <span>긴 주소를 짧게 · QR로 칠판에 띄우기 · 간단 설문 만들고 결과 보기</span>
   <span class="priv"><i class=tti data-ic=lock></i>짧은 이름과 원래 주소만 학교 업무판에 저장돼요 · 학생 개인정보가 든 주소는 만들지 마세요</span>
 </footer>
-<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">📺 교실 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때"><i class=tti data-ic=board></i>이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
+<dialog class="qrd" id="qd"><div id="qbox"></div><b id="qtx"></b><p><button class="btn primary" type="button" id="qpng">PNG 저장</button> <button class="btn" type="button" id="qcopy">이미지 복사</button> <button class="btn" type="button" id="qclose">닫기</button></p><div class="splsend"><button class="btn primary" type="button" id="qboard">교실 칠판에 띄우기</button><select id="qmin" aria-label="띄워 둘 시간"><option value="5">5분</option><option value="10" selected>10분</option><option value="30">30분</option><option value="45">수업 끝까지(45분)</option></select><button class="btn" type="button" id="qfull" title="지금 쓰는 화면이 전자칠판일 때"><i class=tti data-ic=board></i>이 화면에 크게</button></div><div class="hint" id="qhint"></div></dialog>
 <script src="../../shared/tt.js"></script>
 <script src="../../shared/qr.js"></script>
 <script src="../../shared/attkind.js"></script>
@@ -187,8 +187,8 @@
     var C = window.TT_CBOARD, cls = C && C.myCls();
     function go(){ var b = $("qboard"); b.disabled = true; C.qShow(QCUR, QTIT, +$("qmin").value, cls).then(function(r){ b.disabled = false; if(r && r.error){ TT.ui.toast(r.error === "nodev" ? "교실 칠판이 아직 연결되지 않았어요." : "칠판에 보내지 못했어요 · " + r.error); return; } TT.ui.toast("📺 칠판에 띄웠어요 — 15초 안에 떠요 · 내리기는 교실 칠판 화면에서"); $("qd").close(); }); }
     if(!C || !cls){ TT.ui.toast("우리 반이 아직 없어요 · 학급 명렬표에서 우리 반(★)을 정해 주세요"); return; }
-    if(!C.room(cls)){ TT.ui.confirm("📺 칠판이 아직 연결되지 않았어요", "교실 전자칠판을 한 번 연결하면 이 단추로 바로 띄울 수 있어요.", "칠판 연결하러 가기", function(){ location.href = "../room/?qu=" + encodeURIComponent(QCUR) + "&qt=" + encodeURIComponent(QTIT); }); return; }
-    if(risky(QCUR)) TT.ui.confirm("⚠️ 학생에게 보여도 되는 주소인가요?", "편집용이거나 열쇠가 든 주소처럼 보여요. 칠판 QR은 학생 모두가 찍을 수 있어요. 응답용(보기만) 주소가 맞나요?", "맞아요, 띄우기", go); else go();
+    if(!C.room(cls)){ TT.ui.confirm("칠판이 아직 연결되지 않았어요", "교실 전자칠판을 한 번 연결하면 이 단추로 바로 띄울 수 있어요.", "칠판 연결하러 가기", function(){ location.href = "../room/?qu=" + encodeURIComponent(QCUR) + "&qt=" + encodeURIComponent(QTIT); }); return; }
+    if(risky(QCUR)) TT.ui.confirm("학생에게 보여도 되는 주소인가요?", "편집용이거나 열쇠가 든 주소처럼 보여요. 칠판 QR은 학생 모두가 찍을 수 있어요. 응답용(보기만) 주소가 맞나요?", "맞아요, 띄우기", go); else go();
   };
   $("qfull").onclick = function(){ var d = $("qd"); d.classList.add("splfull"); try{ if(d.requestFullscreen) d.requestFullscreen().catch(function(){}); }catch(e){} };
   $("qd").addEventListener("close", function(){ try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} });

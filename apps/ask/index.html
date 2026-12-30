@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) — 부탁과 사진은 학교 구글 시트·드라이브 비공개 폴더에 저장됩니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>부탁함 · 쌤 노트</title>
 <!--
-  🛠️ 부탁함 (PLAN_부탁함, v2.86~2.87): "고쳐 주세요·부탁해요·협조 구해요"를 한 곳에 — 선생님은 적기만, 담당은 링크 하나로(3단계)
+  부탁함 (PLAN_부탁함, v2.86~2.87): "고쳐 주세요·부탁해요·협조 구해요"를 한 곳에 — 선생님은 적기만, 담당은 링크 하나로(3단계)
   · 3단계 담당 화면은 desk.html (링크 + 공용 비밀번호) · 4단계 쿨메신저 알림 문구 복사(보낸 뒤 · 부탁 보기)
   · 2단계(이 화면): 한 화면 입력(담당·위치·내용·급한 정도·기한·사진) + 내 부탁 목록과 상태(접수 → 처리 중 → 완료)
   · 저장(서버): 업무판 Ask.gs — 시트 '부탁함', 사진은 드라이브 비공개 폴더 '쌤노트_부탁함'
@@ -120,7 +120,7 @@
   var $ = function(id){ return document.getElementById(id); }, m = $("m");
   var B = TT.store.get("tt_board_v1", null) || {}, K = "tt_ask_v1", DOW = "일월화수목금토";
   var PARTS = [["주무관", "🔧", "시설·수리"], ["행정실", "🏢", "물품·예산"], ["정보부", "💻", "컴퓨터·칠판"], ["기타", "📌", "그 밖에"]];
-  var URG = [["급함", "🔥 급함"], ["기한까지", "📅 기한까지"], ["모아서", "🧺 모아서"]];
+  var URG = [["급함", "급함"], ["기한까지", "기한까지"], ["모아서", "모아서"]];
   var ST = ["접수", "처리 중", "완료"];
   var list = null, pick = "", view = "new", filt = "open", editing = null, phTab = "det";
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -140,7 +140,7 @@
       .then(function(r){ return r.json(); }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || "오류"); return r; });
   }
   function err(e){ var s = String(e && e.message || e); return s === "AUTH" ? "업무판 비밀번호가 맞지 않습니다" : /지원하지 않는 요청/.test(s) ? "업무판에 부탁함(Ask.gs)이 아직 없어요 — 담당자: board/Ask.gs 붙여 넣고 새 버전으로 배포" : s; }
-  function copy(t){ (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ TT.ui.toast("📋 복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
+  function copy(t){ (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ TT.ui.toast("복사했어요. 쿨메신저에 붙여 넣으세요."); }, function(){ TT.ui.toast(t); }); }
   /* 담당 화면 주소: 우리 학교 기본 업무판이면 짧게, 다른 업무판이면 #b=배포ID */
   function deskLink(){
     var u = new URL("desk.html", location.href).href.split("#")[0].split("?")[0], d = (window.TT_GO_SCHOOLS || {})[""], id = (/\/s\/([A-Za-z0-9_-]+)\/exec/.exec(B.url || "") || [])[1];
@@ -219,10 +219,10 @@
     var d = $("det"), o = L(), home = null; try{ home = TT.roster.home(); }catch(e){}
     var P = o.places.slice(0, 5); if(home && home.grade && home.cls){ var hp = home.grade + "-" + home.cls + " 교실"; if(P.indexOf(hp) < 0) P.unshift(hp); }
     var F = ed ? {part: ed.part, place: ed.place, text: ed.text, urg: ed.urg, due: ed.due} : {part: o.lastPart || "주무관", place: "", text: "", urg: "모아서", due: ""};
-    var dft = ed ? null : draft; draft = null;                           // v2.88 검색창 '🛠️ 부탁' 칩이 채운 것
-    if(dft){ F = {part: dft.part || F.part, place: dft.place || "", text: dft.text || "", urg: dft.urg || "모아서", due: dft.due || ""}; setTimeout(function(){ TT.ui.toast("🦉 쌤비가 채워 뒀어요 — 담당·급한 정도만 보고 [부탁하기]"); }, 200); }
+    var dft = ed ? null : draft; draft = null;                           // v2.88 검색창 '부탁' 칩이 채운 것
+    if(dft){ F = {part: dft.part || F.part, place: dft.place || "", text: dft.text || "", urg: dft.urg || "모아서", due: dft.due || ""}; setTimeout(function(){ TT.ui.toast("쌤비가 채워 뒀어요 — 담당·급한 정도만 보고 [부탁하기]"); }, 200); }
     var photo = null, noPhoto = false;
-    d.innerHTML = '<h2>' + (ed ? "✎ 부탁 고치기" : "🛠️ 무엇을 부탁할까요?") + "</h2>"
+    d.innerHTML = '<h2>' + (ed ? "✎ 부탁 고치기" : "무엇을 부탁할까요?") + "</h2>"
       + '<div class="parts" id="pt">' + PARTS.map(function(p){ var nm = staffOf(p[0]); return '<button type="button" data-p="' + p[0] + '" aria-pressed="' + (F.part === p[0]) + '" title="' + esc(p[2] + (nm.length ? " · 담당 " + nm.join(", ") : "")) + '"><b>' + p[1] + " " + p[0] + "</b><small>" + esc(nm.length ? nm[0] + (nm.length > 1 ? " 외 " + (nm.length - 1) : "") : p[2]) + "</small></button>"; }).join("") + "</div>"
       + '<div class="frm"><div>'
       + '<label class="f">어디서<input type="text" id="pl" maxlength="40" placeholder="예: 3-3 교실, 본관 2층 화장실" value="' + esc(F.place) + '"></label>'
@@ -232,7 +232,7 @@
       + '</div><div>'
       + '<div class="f">사진 (선택)</div><label class="drop" id="drop"><input type="file" id="ph" accept="image/*" hidden></label>'
       + '<div class="priv2"><i class=tti data-ic=lock></i><b>학생 이름</b>은 적지 말아 주세요. 사진에 <b>학생 얼굴</b>이 나오지 않게 찍어 주세요.</div>'
-      + '<div class="go">' + (ed ? '<button type="button" class="btn" id="cx">취소</button>' : "") + '<button type="button" class="btn primary" id="send">' + (ed ? "💾 고치기" : "🛠️ 부탁하기") + "</button></div>"
+      + '<div class="go">' + (ed ? '<button type="button" class="btn" id="cx">취소</button>' : "") + '<button type="button" class="btn primary" id="send">' + (ed ? "고치기" : "부탁하기") + "</button></div>"
       + "</div></div>";
     function showDrop(src){
       var dr = $("drop"), inp = $("ph");
@@ -276,7 +276,7 @@
           if(ed){ TT.ui.toast("고쳤어요."); view = "item"; draw(); return; }
           pick = r.id; view = "sent"; filt = "open";
           load().then(function(){ sent(F.part); }).catch(function(){ sent(F.part); });
-        }).catch(function(e){ TT.ui.toast((ed ? "고치지 못했어요: " : "보내지 못했어요: ") + err(e)); btn.disabled = false; btn.textContent = ed ? "💾 고치기" : "🛠️ 부탁하기"; });
+        }).catch(function(e){ TT.ui.toast((ed ? "고치지 못했어요: " : "보내지 못했어요: ") + err(e)); btn.disabled = false; btn.textContent = ed ? "고치기" : "부탁하기"; });
       }
     };
   }
@@ -284,7 +284,7 @@
     view = "item"; draw();
     var x = (list || []).filter(function(y){ return y.id === pick; })[0];
     var d = $("det");
-    d.innerHTML = '<div class="empty"><div class="cheer"><i class=tti data-ic=owl></i>🛠️</div><div><b>부탁했어요!</b><br>' + esc(part) + " 담당 선생님 화면에 올라갔어요. 처리되면 여기 상태가 바뀌어요.</div>"
+    d.innerHTML = '<div class="empty"><div class="cheer"><i class=tti data-ic=owl></i><i class=tti data-ic=wrench></i></div><div><b>부탁했어요!</b><br>' + esc(part) + " 담당 선생님 화면에 올라갔어요. 처리되면 여기 상태가 바뀌어요.</div>"
       + '<div class="row" style="justify-content:center">' + (x ? '<button type="button" class="btn primary" id="cm"><i class=tti data-ic=list></i>쿨메신저 알림 문구</button>' : "") + '<button type="button" class="btn" id="sv">방금 부탁 보기</button><button type="button" class="btn" id="nx">＋ 하나 더 부탁</button></div><p class="muted">급한 일은 문구를 복사해 담당 선생님께 쿨메신저로 보내 주세요. 담당 선생님은 링크에서 늘 확인해요.</p></div>';
     if($("cm")) $("cm").onclick = function(){ copy(msg(x)); };
     $("sv").onclick = function(){ draw(); };
@@ -308,7 +308,7 @@
     if($("cm")) $("cm").onclick = function(){ copy(msg(x)); };
     if($("pv")) $("pv").onclick = function(){ var b = this; b.disabled = true; b.textContent = "불러오는 중…";
       post({action: "askphoto", id: x.id, key: L().keys[x.id]}).then(function(r){ var im = document.createElement("img"); im.className = "pic"; im.alt = "부탁 사진"; im.src = "data:" + r.mime + ";base64," + r.data; b.replaceWith(im); })
-        .catch(function(e){ TT.ui.toast(err(e)); b.disabled = false; b.textContent = "📷 사진 보기"; }); };
+        .catch(function(e){ TT.ui.toast(err(e)); b.disabled = false; b.textContent = "사진 보기"; }); };
     $("del").onclick = function(){
       var t = x.st === "완료" ? ["부탁 지우기", "끝난 부탁을 목록에서 지울까요?", "지우기"] : ["부탁 거두기", "「" + x.text.slice(0, 30) + "」 부탁을 거둘까요? 담당 선생님 화면에서도 사라져요.", "거두기"];
       TT.ui.confirm(t[0], t[1], t[2], function(){

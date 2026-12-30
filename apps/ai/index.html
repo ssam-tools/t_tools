@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 막습니다. 예외: 학교 업무판(구글 앱스 스크립트) 주소 — "🤖 바로 묻기"를 켠 학교만, 개인정보를 가린 요청문만 보냅니다. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
@@ -22,10 +22,10 @@
   AI·문서 도우미
   · 일을 고르고 빈칸을 채우면 AI에게 줄 "요청문"이 만들어집니다. 학생 이름(명렬표 전체)·전화번호·이메일·주민번호 꼴은 자동으로 가립니다.
   · ① 요청문 복사 → 학교가 허용한 AI에 붙여 넣고, 받은 답을 오른쪽 칸에 붙여 넣습니다.
-    ② 🤖 바로 묻기: 학교 업무판(Code.gs)에 AI 키를 넣어 둔 학교만. 가린 요청문만 업무판을 거쳐 AI로 갑니다.
+    ② 바로 묻기: 학교 업무판(Code.gs)에 AI 키를 넣어 둔 학교만. 가린 요청문만 업무판을 거쳐 AI로 갑니다.
   · 받은 답은 다른 도구로 이어집니다: 채점 기준 → 수행평가, 가정통신문 → 인쇄 틀·제출물 체크, 공문 → 기안문 틀, 세특 → 생기부 도우미 초안.
   · 보관함 "tt_docs_v1" {list:[{id, type, title, body, at}]} (내 기기에만)
-  · 17단계 🧾 자동 채움(shared/fill.js): 가정통신문·안내 문자·쿨메신저 안내·명단 표·신청서·공문 틀에 학교명·날짜·담임·학급·명단을 채우고,
+  · 17단계 자동 채움(shared/fill.js): 가정통신문·안내 문자·쿨메신저 안내·명단 표·신청서·공문 틀에 학교명·날짜·담임·학급·명단을 채우고,
     선생님은 빈칸 한두 곳만 씀. "다음 주 월요일" 같은 말은 날짜(요일)로 계산, 휴업일·주말이면 ⚠. 내 틀은 "tt_filltpl_v1". 주소 ?f=틀id 로 바로 열기.
 -->
 <style>
@@ -105,7 +105,7 @@
     <h1><i class=tti data-ic=robot></i>AI·문서 도우미</h1>
   </div>
   <div class="bar">
-    <span class="chipS" id="aiChip" title="학교 업무판에 AI 키를 넣으면 🤖 바로 묻기를 쓸 수 있습니다">요청문 방식</span>
+    <span class="chipS" id="aiChip" title="학교 업무판에 AI 키를 넣으면 바로 묻기를 쓸 수 있습니다">요청문 방식</span>
   </div>
 </header>
 <main class="panel" id="m">
@@ -120,7 +120,7 @@
   </section>
   <section class="col" aria-label="결과">
     <h2>받은 답 <span class="sp"></span><button type="button" class="btn" id="unmask" style="padding:4px 9px;font-size:12px" title="결과 속 [학생1] 같은 표시를 원래 이름으로">가린 이름 되돌리기</button></h2>
-    <textarea class="big" id="result" placeholder="AI가 준 답을 여기에 붙여 넣으세요. (🤖 바로 묻기를 쓰면 자동으로 채워집니다)" spellcheck="false"></textarea>
+    <textarea class="big" id="result" placeholder="AI가 준 답을 여기에 붙여 넣으세요. (바로 묻기를 쓰면 자동으로 채워집니다)" spellcheck="false"></textarea>
     <div class="row" id="actions"></div>
   </section>
   <section class="col fcol" id="fA" aria-label="빈칸" hidden></section>
@@ -241,7 +241,7 @@
     var a = '<button type="button" class="btn" data-a="copyR"><i class=tti data-ic=list></i>복사</button><button type="button" class="btn" data-a="save"><i class=tti data-ic=files></i>보관함에 저장</button>';
     if(cur.id === "rubric") a += '<button type="button" class="btn primary" data-a="toAssess"><i class=tti data-ic=chart></i>수행평가로 가져오기</button>';
     if(cur.id === "letter") a += '<button type="button" class="btn primary" data-a="letterP"><i class=tti data-ic=mail></i>가정통신문 틀로</button>' + (vals.reply ? '<button type="button" class="btn" data-a="toSubmit"><i class=tti data-ic=box></i>회신 받기: 제출물 만들기</button>' : "");
-    if(cur.id === "gong") a += '<button type="button" class="btn primary" data-a="gongP">🏛️ 기안문 틀로</button>';
+    if(cur.id === "gong") a += '<button type="button" class="btn primary" data-a="gongP"><i class=tti data-ic=school></i>기안문 틀로</button>';
     if(cur.id === "saeteuk" && handoff){
       var has = !!TTSetuk.get(TTSetuk.load(), handoff.k, handoff.area).t;
       a += has ? '<button type="button" class="btn primary" data-a="toDraft">✒️ ' + esc(handoff.label) + ' 초안 바꾸기</button><button type="button" class="btn" data-a="addDraft">아래에 붙이기</button>'
@@ -380,7 +380,7 @@
   function checkAI(){
     if(!B.url || !/^https:\/\/script\.google\.com\//.test(B.url) || TT.classroom) return;
     post({action: "aiinfo"}).then(function(r){
-      if(r && r.ok && r.enabled){ $("aiChip").textContent = "🤖 바로 묻기 가능" + (r.left != null ? " · 오늘 " + r.left + "번 남음" : ""); $("aiChip").className = "chipS on"; $("askAI").disabled = false; $("askAI").title = "가린 요청문만 학교 업무판을 거쳐 AI로 보냅니다"; }
+      if(r && r.ok && r.enabled){ $("aiChip").textContent = "바로 묻기 가능" + (r.left != null ? " · 오늘 " + r.left + "번 남음" : ""); $("aiChip").className = "chipS on"; $("askAI").disabled = false; $("askAI").title = "가린 요청문만 학교 업무판을 거쳐 AI로 보냅니다"; }
       else $("aiChip").textContent = "요청문 방식 (업무판에 AI 키 없음)";
     }).catch(function(){ $("aiChip").textContent = "요청문 방식"; });
   }
@@ -432,7 +432,7 @@
     if(nd.cls || t.table || nd.stu) chips.push(["👥", "학급", cx["학급"] ? cx["학급"] + " " + cx["인원"] : ""]);
     if(/\{(전화)\}/.test(tplText(t)) || t.kind === "gong") chips.push(["☎", "전화", cx["전화"]]);
     h += '<div class="auto" title="자동으로 채운 값">' + chips.map(function(c){ return c[2] ? "<span>" + c[0] + " " + esc(c[2]) + "</span>" : '<span class="no">' + c[0] + " " + c[1] + " 없음</span>"; }).join("") + "</div>";
-    if(chips.some(function(c){ return !c[2]; })) h += '<div class="muted">빈 값은 ⚙️ 설정 → 학교·선생님 설정(또는 🧳 학기초 세팅)에 한 번 넣으면 모든 틀에 들어갑니다.</div>';
+    if(chips.some(function(c){ return !c[2]; })) h += '<div class="muted">빈 값은 설정 → 학교·선생님 설정(또는 학기초 세팅)에 한 번 넣으면 모든 틀에 들어갑니다.</div>';
     if(nd.cls || t.table || nd.stu){
       var L = classesWith();
       h += '<div class="row"><select id="fCls" aria-label="학급">' + (L.length ? L.map(function(c){ return '<option value="' + esc(c.id) + '"' + (F.cls && c.id === F.cls.id ? " selected" : "") + ">" + esc(c.name) + " (" + c.students.length + "명)</option>"; }).join("") : "<option>명단 없음</option>") + "</select>";
@@ -444,7 +444,7 @@
       var v = F.vals[f.name] != null ? F.vals[f.name] : f.def, id = ' data-v="' + esc(f.name) + '"';
       if(f.kind === "글칸") return '<label class="w">' + esc(f.name) + "<textarea" + id + ' style="min-height:' + (t.kind === "gong" ? 200 : 96) + 'px">' + esc(v) + "</textarea></label>";
       if(f.kind === "날짜칸"){ var d = TTFill.when(v), w = TTFill.check(d);
-        return "<label>" + esc(f.name) + ' <span class="dv' + (w || !d ? " w" : "") + '" data-dv="' + esc(f.name) + '">' + (d ? "→ " + esc(TTFill.fmt(d, f.shape)) + (w ? " ⚠ " + esc(w) : "") : v ? "날짜를 못 읽음" : "") + "</span><input" + id + ' value="' + esc(v) + '" placeholder="다음 주 금요일 · 11/27 · 3일 뒤" list="fDays"></label>'; }
+        return "<label>" + esc(f.name) + ' <span class="dv' + (w || !d ? " w" : "") + '" data-dv="' + esc(f.name) + '">' + (d ? "→ " + esc(TTFill.fmt(d, f.shape)) + (w ? " " + esc(w) : "") : v ? "날짜를 못 읽음" : "") + "</span><input" + id + ' value="' + esc(v) + '" placeholder="다음 주 금요일 · 11/27 · 3일 뒤" list="fDays"></label>'; }
       return '<label class="' + (String(v).length > 14 ? "w" : "") + '">' + esc(f.name) + "<input" + id + ' value="' + esc(v) + '"></label>';
     }).join("") : '<div class="muted w">쓸 빈칸이 없습니다. 모두 자동으로 채웠습니다.</div>') + "</div>";
     h += '<datalist id="fDays"><option>내일</option><option>모레</option><option>이번 주 금요일</option><option>다음 주 월요일</option><option>다음 주 금요일</option><option>다음 등교일</option><option>7일 뒤</option></datalist>';
@@ -457,7 +457,7 @@
       F.vals[el.dataset.v] = el.value;
       var dv = $("fA").querySelector('[data-dv="' + CSS.escape(el.dataset.v) + '"]');
       if(dv){ var f = TTFill.scan(tplText(F.t)).filter(function(x){ return x.name === el.dataset.v; })[0], d = TTFill.when(el.value), w = TTFill.check(d);
-        dv.textContent = d ? "→ " + TTFill.fmt(d, f && f.shape) + (w ? " ⚠ " + w : "") : el.value ? "날짜를 못 읽음" : ""; dv.className = "dv" + (w || !d ? " w" : ""); }
+        dv.textContent = d ? "→ " + TTFill.fmt(d, f && f.shape) + (w ? " " + w : "") : el.value ? "날짜를 못 읽음" : ""; dv.className = "dv" + (w || !d ? " w" : ""); }
       drawFillB();
     }
   });

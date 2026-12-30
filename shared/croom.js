@@ -1,5 +1,5 @@
 /* 쌤 노트 · 교실 화면 — 교실 전자칠판 쪽 (PLAN_교실화면 1~4단계, v2.82~2.83)
-   교실 기기(공용)가 잠겨 있을 때 첫 화면 = '우리 반 화면'. [🔒 선생님 들어가기]를 누르면 예전 수업 시작(이름 → 숫자) 화면.
+   교실 기기(공용)가 잠겨 있을 때 첫 화면 = '우리 반 화면'. [선생님 들어가기]를 누르면 예전 수업 시작(이름 → 숫자) 화면.
    · 이 기기는 '반 열쇠'(ttv_cboard)만 가짐 — 담임이 칠판에 보낸 묶음(tt_cb_v1)과 긴급 전달(tt_remote_v1)만 읽고, 확인함·마지막 접속(tt_rstate_v1)만 씀.
    · 이 기기에 남기는 것: ttv_cboard(반 열쇠) · ttcb_snap(오늘 묶음, 기한 지난 알림장은 지움) · ttcb_ack(확인한 긴급 전달 id) · ttcb_meal(오늘 급식)
      학생 이름은 오지 않습니다. 알림장은 날짜가 바뀌면 이 기기에서도 지웁니다.
@@ -7,13 +7,13 @@
    · 화면 구성은 1920×1080 한 화면(스크롤 없음), 쌤 노트 v2 테마 색을 그대로 씀.
    · v2.83 게시판 [A4 보기 | 목록]: 우리 반 게시물(묶음의 posts) + 학교 공통 게시물(업무판 cplist) — 📌고정이면 그것만, 아니면 지금 시간대 게시물 먼저 20초마다 넘김.
        쪽 그림은 이 기기 캐시(ttcb-post-v1)에만 두고, 게시 목록에서 빠지면 지웁니다. 연결이 해제되면 모두 지움.
-     v2.229 🔗 링크 게시물(k:"link", url은 https만): 그림 없이 이 기기에서 제목·QR·짧은 주소로 A4 한 장을 그리고, 아래 [🔗 열기]로 새 창.
-     v2.230 🎒 학생 프로그램(목록 shared/stuprogs.js — 저장소의 공개 주소만, 반 열쇠·묶음과 상관없이 늘 보임).
-       v2.232 눈부심 때문에 QR 타일 줄을 없애고, 게시판 [목록] 아래쪽 '학생 프로그램' 줄로 바꿈. 줄을 누르면 QR·짧은 주소·[🔗 열기]가 A4 자리에 크게 1분, 다시 누르면 목록으로.
+     v2.229 링크 게시물(k:"link", url은 https만): 그림 없이 이 기기에서 제목·QR·짧은 주소로 A4 한 장을 그리고, 아래 [열기]로 새 창.
+     v2.230 학생 프로그램(목록 shared/stuprogs.js — 저장소의 공개 주소만, 반 열쇠·묶음과 상관없이 늘 보임).
+       v2.232 눈부심 때문에 QR 타일 줄을 없애고, 게시판 [목록] 아래쪽 '학생 프로그램' 줄로 바꿈. 줄을 누르면 QR·짧은 주소·[열기]가 A4 자리에 크게 1분, 다시 누르면 목록으로.
    · v2.83 시간 흐름: 등교 · 쉬는 시간(다음 수업·이동 장소) · 수업 5분 전(알림음은 담임이 켰을 때만) · 수업 중 · 점심(급식 강조) · 종례(내일 시간표·종례 후 남기) · 방과 후(어둡게)
        종례 후 남기는 번호만, 종례 30분 전부터 방과 후 1시간까지만 보이고, 날짜가 바뀌면 보이지 않습니다.
-   · v2.84 (5~7단계) 📢 관리자 전체 알림(긴급 전달 | 공지 QR, 대상 전체·학년·반 — 빠른 길로 함께 받음) · 원격 해제(관리자) · 10분마다 반·마지막 접속 알림(관리 → 교실 기기 목록)
-       🧩 오늘의 한 문제(공부 Gym 문제 은행 shared/cq.js, 정답 shared/cqa.js는 공개 시각 뒤에만 받음) · 📥 낼 것 "18/25 냄" · 🙋 주번 · 🌙 화면 끄기 · ⏱️ 시험 모드
+   · v2.84 (5~7단계) 관리자 전체 알림(긴급 전달 | 공지 QR, 대상 전체·학년·반 — 빠른 길로 함께 받음) · 원격 해제(관리자) · 10분마다 반·마지막 접속 알림(관리 → 교실 기기 목록)
+       오늘의 한 문제(공부 Gym 문제 은행 shared/cq.js, 정답 shared/cqa.js는 공개 시각 뒤에만 받음) · 낼 것 "18/25 냄" · 주번 · 화면 끄기 · 시험 모드
        이 기기에 더 남기는 것: ttcb_cast(지금 전체 알림) · ttcb_md(화면 모드) — 연결이 해제되면 모두 지움 */
 (function(){
   "use strict";
@@ -283,9 +283,9 @@
     document.addEventListener("keydown", function(e){ if(root && !root.hidden && e.ctrlKey && e.altKey && (e.code === "KeyR" || /^r$/i.test(e.key))){ e.preventDefault(); helpOpen(); } });
     window.addEventListener("online", function(){ if(root && offline) retryNow(); });   // 인터넷이 돌아오면 바로
     root.addEventListener("click", function(e){                          // 게시판: 그림을 누르면 다음 장 · 목록 줄을 누르면 그 게시물(1분 뒤 원래 흐름)
-      var lk = e.target.closest("[data-lk]");                            // v2.229 🔗 링크 게시물 [열기]
+      var lk = e.target.closest("[data-lk]");                            // v2.229 링크 게시물 [열기]
       if(lk){ var u = lk.getAttribute("data-lk"); if(okLink(u) && !opt.preview) window.open(u, "_blank", "noopener"); return; }
-      var sg = e.target.closest("[data-spg]");                          // v2.230 🎒 학생 프로그램 타일 → A4 자리에 크게 1분(다시 누르면 닫힘)
+      var sg = e.target.closest("[data-spg]");                          // v2.230 학생 프로그램 타일 → A4 자리에 크게 1분(다시 누르면 닫힘)
       if(sg){ var id = sg.getAttribute("data-spg"); spPick = spPick && spPick.id === id ? null : {id: id, until: Date.now() + 60000}; if(spPick) bView = "a4"; render(); return; }
       if(spPick && e.target.closest(".k-a4")){ spPick = null; bView = "list"; render(); return; }
       var li = e.target.closest("[data-pid]");
@@ -441,7 +441,7 @@
       if(nx && left <= 5){ soon = true; lb = (N.lunch ? "점심시간" : "쉬는 시간") + " · 곧 수업"; big = "곧 " + nx.n + "교시 " + esc(nx.subj) + sub(nx); lf = "<b>" + left + "</b>분 뒤"; sm = moveOf(S, nx.subj) ? mvc(nx) : '<span class="k-g">자리에 앉아 교과서를 꺼내요</span>'; item = "alarm";
         var bk = today() + "-" + nx.n; if(S.bell && soonBeep !== bk && root && !opt.preview){ soonBeep = bk; beep(true); } }
       else if(N.lunch){ var aft = daySlots(S).filter(function(x){ return x.subj && x.s > m; }); lb = "점심시간"; big = "맛있게 먹어요"; sm = aft.length ? '<span class="k-g">오후</span><b>' + list(aft) + "</b>" : ""; item = "spoon"; }
-      else if(nx && moveOf(S, nx.subj)){ var w = moveOf(S, nx.subj); lb = "쉬는 시간"; big = "🚶 " + esc(w) + ro(w) + " 이동해요"; lf = nx ? "<b>" + left + "</b>분 뒤" : ""; sm = nxt(nx); item = "alarm"; }
+      else if(nx && moveOf(S, nx.subj)){ var w = moveOf(S, nx.subj); lb = "쉬는 시간"; big = "" + esc(w) + ro(w) + " 이동해요"; lf = nx ? "<b>" + left + "</b>분 뒤" : ""; sm = nxt(nx); item = "alarm"; }
       else { lb = "쉬는 시간"; big = "다음 수업 준비해요"; lf = nx ? "<b>" + left + "</b>분 뒤" : ""; sm = nx ? nxt(nx) + '<span class="k-w" style="margin-left:auto">교과서 미리 꺼내요</span>' : ""; item = "alarm"; }
     }
     return '<div class="k-bub' + (soon ? " k-soon" : "") + '"><div class="k-ow">' + owl({item: item, open: !!(N && N.cur)}) + '</div><div class="k-tx">' + (lb ? '<span class="k-lb">' + lb + "</span>" : "")
@@ -459,7 +459,7 @@
     L.forEach(function(n){
       var ch = (n.col && n.col.n ? '<span class="k-c k-ok">' + n.col.k + "/" + n.col.n + " 냄</span>" : "");
       if(n.until && n.until > today()){ var dd = dday(n.until); ch += '<span class="k-c' + (dd <= 2 ? " k-dd" : "") + '">' + (dd === 1 ? "내일까지" : "~" + md(n.until) + " · D-" + dd) + "</span>"; }
-      h += li(n.pin ? "k-pin" : "", n.pin ? "📌" : '<span style="color:var(--t-accent,#2F6FB5)">✔</span>', esc(n.t), ch);
+      h += li(n.pin ? "k-pin" : "", n.pin ? "📌" : '<span style="color:var(--t-accent,#2F6FB5)"><i class=tti data-ic=check></i></span>', esc(n.t), ch);
     });
     if(S && S.duty && S.duty.w === monday(new Date()) && S.duty.nos && S.duty.nos.length) h += li("k-dt", "🙋", "이번 주 주번: " + S.duty.nos.map(function(n){ return +n + "번"; }).join(", "));   // v2.84 번호만
     return '<div class="k-cd k-nt"><h3><i class=tti data-ic=list></i>오늘 알림</h3>' + (h ? "<ul>" + h + "</ul>" : '<div class="k-none">오늘 알림이 아직 없어요</div>') + "</div>";
@@ -541,7 +541,7 @@
   function lgBlock(){
     var w = lgState(); if(!w || !w.on) return "";
     var mm = new Date(); mm = mm.getHours() * 60 + mm.getMinutes();
-    var head = "🍚 급식 순서 · " + w.g + "학년" + (w.at ? " · 우리 반 " + w.at + "쯤" : ""), t;
+    var head = "급식 순서 · " + w.g + "학년" + (w.at ? " · 우리 반 " + w.at + "쯤" : ""), t;
     if(w.ph === "wait") t = (w.prevG ? "<em>" + w.prevG.g + "학년</em>이 급식 중이에요 (" + w.prevG.en + "/" + w.prevG.n + "반)" : "앞 학년 급식 중") + "<br>우리 반은 <em>" + w.pos + "번째</em>";
     else if(w.ph === "in") t = "우리 반은 <em>급식소에 들어갔어요</em>";
     else if(w.ph === "out") t = "<em>내려갔어요</em> · 급식소로 출발!";
@@ -656,7 +656,7 @@
     }
     var P = B.pages, n = P.length, k = n ? ((bIdx % n) + n) % n : 0, cur = P[k], nxt = n > 1 ? P[(k + 1) % n] : null;
     curA4 = cur ? cur.p.src + "/" + cur.p.id + "/" + cur.pg : null; curP = cur ? cur.p : null;
-    var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '"><i class=tti data-ic=link></i>열기</button>' : "") + "<b>" + (cur.p.pin ? "📌 " : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
+    var foot = cur ? (cur.p.url ? '<button type="button" class="k-lko" data-lk="' + esc(cur.p.url) + '"><i class=tti data-ic=link></i>열기</button>' : "") + "<b>" + (cur.p.pin ? "" : "") + esc(cur.p.t) + "</b>" + (cur.p.n > 1 ? "<span>" + (cur.pg + 1) + "/" + cur.p.n + "쪽</span>" : "") + '<span class="k-sp"></span>'
       + (B.pin ? "<span>고정</span>" : B.seq.length > 1 ? "<span>" + (B.seq.indexOf(cur.p) + 1) + "/" + B.seq.length + (nxt && nxt.p !== cur.p ? " · 다음: " + esc(nxt.p.t) : "") + " · 20초마다</span>" : "") : "";
     return '<div class="k-cd k-bdc"><h3><i class=tti data-ic=pin></i>게시판' + seg + '</h3><div class="k-a4" title="누르면 다음 장"><div class="k-ld">게시물을 불러오는 중…</div></div><div class="k-bf">' + foot + "</div></div>";
   }
@@ -664,7 +664,7 @@
   var IMGEL = {}, wantQ = [], wanting = false, failAt = {}, inFlight = "";
   function paintA4(){
     var a = root && root.querySelector(".k-a4"); if(!a || !curA4) return;
-    if(curP && curP.url){                                                  // 🔗 링크 게시물: 이 기기에서 바로 그림
+    if(curP && curP.url){                                                  // 링크 게시물: 이 기기에서 바로 그림
       a.innerHTML = linkPage(curP); var q = a.querySelector("[data-qr]");
       if(window.TTQR) q.innerHTML = qrMemo[curP.url] || (qrMemo[curP.url] = TTQR.svg(curP.url, {size: 200})); else paintQR();
     }
@@ -744,7 +744,7 @@
     return '<div class="k-cd k-dq"><div class="k-dqb"><h3><i class=tti data-ic=game></i>오늘의 한 문제</h3>'
       + '<div class="k-q">' + uline(P.q) + (P.ask ? ' <span class="k-ask">' + esc(P.ask) + "</span>" : "") + "</div>"
       + (P.c.length ? "<ol>" + P.c.map(function(c, i){ return '<li class="' + (ans && ans.a === i ? "k-ok" : "") + '"><b>' + "①②③④⑤⑥"[i] + "</b>" + esc(c) + "</li>"; }).join("") + "</ol>" : "")
-      + (ans ? '<div class="k-ex">✔ ' + (ans.a >= 0 ? "정답 " + "①②③④⑤⑥"[ans.a] + (ans.e ? " · " : "") : "") + (ans.e ? esc(ans.e) : ans.a >= 0 ? "" : "함께 풀어 봐요") + "</div>" : '<div class="k-ft">' + (P.own ? "선생님 문제" : DQR[P.room]) + " · 종례 때 정답 공개" + cnt + "</div>") + "</div>"
+      + (ans ? '<div class="k-ex"><i class=tti data-ic=check></i>' + (ans.a >= 0 ? "정답 " + "①②③④⑤⑥"[ans.a] + (ans.e ? " · " : "") : "") + (ans.e ? esc(ans.e) : ans.a >= 0 ? "" : "함께 풀어 봐요") + "</div>" : '<div class="k-ft">' + (P.own ? "선생님 문제" : DQR[P.room]) + " · 종례 때 정답 공개" + cnt + "</div>") + "</div>"
       + (url && !rv ? '<div class="k-qr"><span data-qr="' + esc(url) + '"></span>휴대폰으로 풀기<br>(공부 Gym)</div>' : rv && cnt ? '<div class="k-qr">' + cnt + "</div>" : "") + "</div>";
   }
   /* QR 그리기 (data-qr 자리) — shared/qr.js 는 처음 한 번만 */
@@ -794,7 +794,7 @@
     var d = new Date(), left = Math.max(0, Math.ceil((M.until - Date.now()) / 60000)), all = Math.max(1, (M.until - M.at) / 60000);
     var lab = (cred() || {}).label || "", end = new Date(M.until);
     mdEl.innerHTML = '<div class="k-ex2">' + (lab ? '<div class="k-xh"><b>' + esc(lab) + "</b>" + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DOW[d.getDay()] + "요일</div>" : "")
-      + '<div class="k-xt">⏱️ ' + esc(M.t || "시험 중") + '</div><div class="k-xc">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="k-xl">남은 시간 ' + left + "분<small>" + pad(end.getHours()) + ":" + pad(end.getMinutes()) + "에 끝나요</small></div>"
+      + '<div class="k-xt"><i class=tti data-ic=clock></i>' + esc(M.t || "시험 중") + '</div><div class="k-xc">' + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</div><div class="k-xl">남은 시간 ' + left + "분<small>" + pad(end.getHours()) + ":" + pad(end.getMinutes()) + "에 끝나요</small></div>"
       + '<div class="k-xb"><i style="width:' + Math.max(0, Math.min(100, Math.round(left / all * 100))) + '%"></i></div><div class="k-xs">조용히 · 끝까지 집중해요</div></div>' + inB;
     var st = mdEl.querySelector(".k-ex2"); if(st) st.style.setProperty("--k-sc", String(Math.min(window.innerWidth / 1920, window.innerHeight / 1080) || 1));
   }
@@ -907,7 +907,7 @@
       else if(!x.castOk && Vt.castGet && ++castTick % 4 === 1) Vt.castGet(castVer).then(function(y){ if(y && y.ok && y.ver > castVer) gotCast(y); });   // 빠른 길에 전체 알림이 없는 업무판: 1분마다
       if(!x.obj) return;
       remVer = x.ver;
-      gotMode(x.obj.md || null);                                        // 🌙 화면 끄기 · ⏱️ 시험 모드
+      gotMode(x.obj.md || null);                                        // 화면 끄기 · 시험 모드
       if(x.obj.rv && rvDay !== x.obj.rv){ rvDay = x.obj.rv; render(); }   // 💡 정답 공개
       qGot(x.obj.q || null);
       if(x.obj.u) urgShow(x.obj.u);
@@ -1046,7 +1046,7 @@
     }
     function finish(){
       var cr = cred() || {};
-      var b = box('<div class="ow">' + owl({item: "stamp", open: true}) + '</div><h1>🎉 ' + esc(cr.label || "") + ' 교실 화면 준비 완료!</h1><p>이제 이 기기를 켜 두기만 하면 돼요. 선생님 수업 화면은 위쪽 [🔒 선생님 들어가기]로 열어요.</p><div class="acts"><button class="b p" data-a="ok">우리 반 화면 보기</button></div>');
+      var b = box('<div class="ow">' + owl({item: "stamp", open: true}) + '</div><h1>' + esc(cr.label || "") + ' 교실 화면 준비 완료!</h1><p>이제 이 기기를 켜 두기만 하면 돼요. 선생님 수업 화면은 위쪽 [선생님 들어가기]로 열어요.</p><div class="acts"><button class="b p" data-a="ok">우리 반 화면 보기</button></div>');
       b.querySelector("[data-a=ok]").onclick = function(){ close(); if(o.done) o.done(); };
     }
     needArt(o.step === "auto" ? function(){ auto(); } : intro);   // v2.85 이미 연결된 교실 기기: 켜면 바로 실행만 다시

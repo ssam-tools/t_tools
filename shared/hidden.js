@@ -105,7 +105,7 @@
     var h = "<h4><i class=tti data-ic=school></i>" + esc(s.name || "우리 학교") + "<small>학교 연락처</small></h4>", rows = [], seen = {};
     function r(k, v){ if(!v || seen[v]) return; seen[v] = 1; rows.push('<div class="r"><span>' + esc(k) + "</span><b>" + esc(v) + "</b></div>"); }
     var OFF = /대표|행정실|교무실|팩스|FAX|fax/;
-    r("📞 대표전화", s.tel);
+    r("대표전화", s.tel);
     var o = {}; try{ o = TT.store.get("tt_staff_v1", null) || {}; }catch(e){}
     (Array.isArray(o.main) ? o.main : []).forEach(function(x){ if(x && x.number && OFF.test(String(x.label || "대표"))) r(String(x.label || "대표번호"), String(x.number)); });
     var EX = []; try{ EX = window.TT_LIBD ? TT_LIBD.extCached() : []; }catch(e){}
@@ -141,7 +141,7 @@
   function clsHTML(k){
     var g = k.split("-"), home = staffList().filter(function(s){ return new RegExp("^\\s*" + g[0] + "\\s*-\\s*" + g[1] + "\\s*담임").test(s.pos || "") || new RegExp(g[0] + "\\s*-\\s*" + g[1] + "\\s*담임").test(s.pos || ""); })[0];
     var h = "<h4><i class=tti data-ic=school></i>" + g[0] + "학년 " + g[1] + "반</h4>";
-    if(home) h += '<div class="r"><span>담임</span><b>' + esc(home.name) + (home.tel ? " · 📞 " + esc(home.tel) : "") + "</b></div>";
+    if(home) h += '<div class="r"><span>담임</span><b>' + esc(home.name) + (home.tel ? " · " + esc(home.tel) : "") + "</b></div>";
     var A = allTT(), d = new Date().getDay(), N = nowPeriod();
     if(A && N && N.p && d >= 1 && d <= 5){
       var who = A.teachers.filter(function(t){ var s = slot(t, d, N.p); return s && clsKey(s.cls || s.code) === k; })[0];
@@ -196,7 +196,7 @@
     (G.gd || []).forEach(function(g){ if(String(g.kind || "").indexOf("칭찬") >= 0 && (g.date || "").slice(0, 7) === mo) cnt[g.sid] = (cnt[g.sid] || 0) + 1; });
     var top = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }).slice(0, 3), nm = {};
     if(home) (home.students || []).forEach(function(s){ nm[String(s.no)] = s.name; });
-    return "<h4>🌳 이번 달 칭찬왕</h4>" + (top.length ? "<ul>" + top.map(function(k, i){ return "<li>" + ["🥇", "🥈", "🥉"][i] + " " + esc(k) + "번 " + esc(nm[k] || "") + " · " + cnt[k] + "번</li>"; }).join("") + "</ul>" : '<div class="m">이번 달 칭찬 기록이 아직 없어요</div>');
+    return "<h4>이번 달 칭찬왕</h4>" + (top.length ? "<ul>" + top.map(function(k, i){ return "<li>" + ["🥇", "🥈", "🥉"][i] + " " + esc(k) + "번 " + esc(nm[k] || "") + " · " + cnt[k] + "번</li>"; }).join("") + "</ul>" : '<div class="m">이번 달 칭찬 기록이 아직 없어요</div>');
   }
 
   /* ── 어디에 올렸나 ── */
