@@ -1,4 +1,4 @@
-# 공부 Gym 건의·후기 받는 곳 만들기 (선생님 1명 · 5분 · 한 번만)
+# 공부 Gym 건의·후기 받는 곳 만들기 (v2.240.0부터 고1 수학 노트·중학 개념지도·국어 근육·지당 노트도 같은 곳으로 보냄 — 시트에 '프로그램' 칸이 생김) (선생님 1명 · 5분 · 한 번만)
 
 학생이 공부 Gym에서 보낸 **💡 건의 · 🐞 불편·오류 · ⭐ 사용 후기 · 🚩 문제 신고**가 선생님의 구글 시트 한 곳에 모입니다.
 선생님이 시트에서 **공개(O)** 를 적은 글만 학생들의 '👀 친구들 후기'에 보이고, **답변** 칸에 적은 글은 그 학생 화면에 '📬 내 글에 온 답변'으로 돌아갑니다.
@@ -40,10 +40,11 @@
 /* 공부 Gym 건의·후기 받는 곳 (v2.25.0 · 🏫 반 함께 운동 v2.30.0) — jidangmath가 Claude와 함께 제작
    학생 앱이 보낸 글을 '건의함' 시트에 쌓고, 공개(O)한 글과 그 학생 글의 답변만 돌려줍니다. */
 var SHEET = '건의함';
-var HEAD = ['받은 때', '종류', '별명', '별점', '내용', '공개 희망', '문제 번호', '문제', '주차', 'id', '공개(O)', '답변', '처리'];
+var HEAD = ['받은 때', '종류', '별명', '별점', '내용', '공개 희망', '문제 번호', '문제', '주차', 'id', '공개(O)', '답변', '처리', '프로그램'];
 function sh_(){
   var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName(SHEET);
   if(!s){ s = ss.insertSheet(SHEET); s.appendRow(HEAD); s.setFrozenRows(1); s.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#FFE7A3'); s.setColumnWidth(5, 360); }
+  if(s.getRange(1, 14).getValue() !== '프로그램') s.getRange(1, 14).setValue('프로그램').setFontWeight('bold').setBackground('#FFE7A3');   // v2.240.0 학생 프로그램 공통
   return s;
 }
 function clip_(v, n){ v = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n); return /^[=+\-@]/.test(v) ? "'" + v : v; }   // 수식 넣기 막기
@@ -53,7 +54,7 @@ function doPost(e){
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try{
     sh_().appendRow([new Date(), clip_(d.type, 10), clip_(d.nick, 12) || '익명', Number(d.stars) || '', clip_(d.text, 600), clip_(d.pub, 4),
-      clip_(d.qid, 60), clip_(d.q, 220), Number(d.wk) || '', clip_(d.id, 16), '', '', '']);
+      clip_(d.qid, 60), clip_(d.q, 220), Number(d.wk) || '', clip_(d.id, 16), '', '', '', clip_(d.app, 16)]);
   } finally { lock.releaseLock(); }
   return ContentService.createTextOutput('ok');
 }
@@ -102,3 +103,8 @@ function classGet_(p){
 3. 교사용 반 현황판(`apps/gym/board.html`) → **🔗 반 코드·진도 링크** 탭에서 반 코드를 만들고 QR을 학생에게 보여 주면 끝
 - 시트에 '반 출석' 탭이 자동으로 생기고 [날짜, 반 코드, 기기 번호]만 쌓여요(기기 번호는 학생 휴대폰이 만든 무작위 글자).
 - 스크립트를 바꾸기 전에는 학생 홈에 반 출석 줄이 나오지 않을 뿐, 나머지는 그대로 동작해요.
+
+## v2.240.0 학생 프로그램 공통 '선생님께 한마디' 켜기 (이미 건의함을 만든 선생님)
+1. 건의함 Apps Script 편집기에서 위 **코드 전체**로 바꿔 붙여 넣고 💾 저장 (바뀐 곳: 시트 14번째 '프로그램' 칸 + 저장할 때 `d.app` 한 칸)
+2. **배포 → 배포 관리 → ✏ 수정 → 버전: 새 버전 → 배포** (주소 그대로)
+- 하기 전에도 학생 화면은 동작해요(글은 가지만 '프로그램' 칸만 비어 있음). 시트의 **답변** 칸에 적으면 보낸 학생에게 '선생님 답변'으로 돌아가요.
