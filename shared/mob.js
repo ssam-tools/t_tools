@@ -261,7 +261,7 @@
   var wk = [];
   /* v2.137 한눈에형 카드 켜고 끄기(이 기기만: sb_full_hide) · 우리 반 · 챙길 것 · 날씨 카드 */
   var CARDS = [["cls", "오늘 내 수업"], ["meal", "오늘 급식"], ["week", "이번 주 일정"], ["memo", "내 메모"], ["my", "우리 반"], ["care", "챙길 것"], ["wx", "날씨"]];
-  function hiddenCards(){ try{ var a = JSON.parse(localStorage.getItem("sb_full_hide") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function hiddenCards(){ try{ var v = localStorage.getItem("sb_full_hide"); if(v == null) return window.TT && TT.school && TT.school.homeHide ? TT.school.homeHide() : []; var a = JSON.parse(v); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   function extraCards(HID){
     var h = "", td = ymd(new Date()), wd = new Date().getDay(), wkDay = wd >= 1 && wd <= 5;
     /* 우리 반: 오늘 출결 숫자만(이름은 쓰지 않음) — 담임 반이 있고 생활지도 자료가 있을 때 */

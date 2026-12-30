@@ -102,6 +102,7 @@ var TTSet = (function(){
       ["name", "principal", "addr", "tel", "comci"].forEach(function(k){ if(D.school[k] != null) sc[k] = D.school[k]; });
       ["neisA", "neisS", "neisKey", "wx"].forEach(function(k){ if(D.school[k]) sc[k] = D.school[k]; });   // v2.68 wx = 날씨 위치
       sc.cshare = D.school.cshare || "";                                          // v2.248 "off" = 컴시간 변동 함께 받기 끔 (관리 → 학교 정보)
+      sc.defaults = D.school.defaults || {};                                   // v2.252 담임·교과별 기본 화면(홈 카드·자주 쓰는 도구) — 선생님이 직접 바꾼 것은 덮지 않음
       if(D.school.hid) sc.hid = D.school.hid;                                    // 숨은 정보 (담당자가 정한 대로)
       if(D.school.neisS && !up) done.push("급식");
     }

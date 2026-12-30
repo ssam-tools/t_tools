@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.251.0";
+  var VERSION = "2.252.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -909,13 +909,21 @@ var TT = (function(){
   /* ---------- 학교·선생님 설정 ("tt_school_v1") ----------
      학교 이름은 여기 한 곳에만 넣으면 첫 화면 제목, 결석신고서, 학부모 문자에 함께 쓰입니다. */
   var SCH_TXT = {principal: 10, addr: 60, tel: 20, comci: 12, subject: 12, hb: 16, role: 10, pack: 12, neisA: 4, neisS: 10, neisKey: 40, wx: 40, cshare: 4};   // 보완 3단계: 급식(나이스 교육청 코드·학교 코드·인증키)   // 개편 3단계: pack = 교과 칸(교과 팩 id · "none")   // 개편 2단계: role "subject" = 교과만(우리 반 메뉴 숨김), "homeroom"·"" = 담임   // 14단계: 교장·주소·전화·컴시간 학교 코드·내 교과
+  function schoolDefaults(d){
+    var out = {};
+    ["homeroom", "subject"].forEach(function(k){
+      var r = d && d[k]; if(!r || typeof r !== "object") return;
+      out[k] = {hide: (Array.isArray(r.hide) ? r.hide : []).filter(function(x){ return /^[a-z]{2,8}$/.test(x); }).slice(0, 12), quick: (Array.isArray(r.quick) ? r.quick : []).filter(function(x){ return /^[a-z0-9]{2,12}$/.test(x); }).slice(0, 3)};
+    });
+    return out;
+  }
   var school = {
     load: function(){
       var o = store.get("tt_school_v1", null) || {};
       var name = String(o.name || "").trim();
       if(!name){ var b = store.get("tt_board_v1", null) || {}; name = String(b.school || "").trim(); }
       var logo = /^data:image\/(png|jpeg|webp);base64,/.test(o.logo || "") && o.logo.length < 200000 ? o.logo : "";
-      var out = {name: name, teacher: String(o.teacher || "").trim(), logo: logo, hid: o.hid && typeof o.hid === "object" ? o.hid : null};
+      var out = {name: name, teacher: String(o.teacher || "").trim(), logo: logo, hid: o.hid && typeof o.hid === "object" ? o.hid : null, defaults: o.defaults && typeof o.defaults === "object" ? o.defaults : null};
       Object.keys(SCH_TXT).forEach(function(k){ out[k] = String(o[k] || "").trim(); });
       return out;
     },
@@ -927,8 +935,14 @@ var TT = (function(){
       Object.keys(SCH_TXT).forEach(function(k){ if(o[k] != null) c[k] = String(o[k]).trim().slice(0, SCH_TXT[k]); });
       if(o.packOnly != null) c.packOnly = !!o.packOnly;
       if(o.hid != null && typeof o.hid === "object"){ c.hid = {}; Object.keys(o.hid).slice(0, 20).forEach(function(k){ if(/^[a-z]{2,8}$/.test(k)) c.hid[k] = !!o.hid[k]; }); }   // v2.9 숨은 정보: 담당자가 세팅 파일로 켜고 끔   // PLAN_다듬기 5단계: 교과 칸에 내 교과만
+      if(o.defaults != null && typeof o.defaults === "object"){ c.defaults = schoolDefaults(o.defaults); }   // v2.252 담당자가 정한 담임·교과별 기본 화면
       c.updatedAt = Date.now(); store.set("tt_school_v1", c);
     },
+    /* v2.252 담당자가 정한 기본 화면: 선생님이 직접 바꾼 적이 없을 때만 쓰고, 직접 바꾼 것은 덮지 않음
+       homeHide(): 첫 화면(한눈에형)에서 기본으로 숨길 카드 id · quick(): 수업 메뉴 '자주 쓰는' 기본 3개 도구 id (없으면 null) */
+    roleKey: function(){ return school.load().role === "subject" ? "subject" : "homeroom"; },
+    homeHide: function(){ var d = school.load().defaults, r = d && d[school.roleKey()]; return r && Array.isArray(r.hide) ? r.hide.slice() : []; },
+    quick: function(){ var d = school.load().defaults, r = d && d[school.roleKey()]; return r && Array.isArray(r.quick) && r.quick.length ? r.quick.slice() : null; },
     short: function(){ return school.load().name.replace(/\s+/g, "").replace(/학교$/, ""); },   // 마산서중학교 → 마산서중
     title: function(){ var s = school.short(); return (s ? s + " " : "") + "쌤 노트"; }
   };
@@ -1184,7 +1198,7 @@ var TT = (function(){
         + '<div class="acts"><button type="button" class="btn" data-act="reset">↺ 처음대로</button><button type="button" class="btn p" data-act="close">닫기</button></div>';
       function mark(){ var c = get(); Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function(g){ Array.prototype.forEach.call(g.children, function(b){ b.classList.toggle("on", b.dataset.v === c[g.dataset.k]); }); }); }
       function markHv(){ var cur = "brief"; try{ cur = localStorage.getItem("sb_home_view") === "full" ? "full" : "brief"; }catch(x){} Array.prototype.forEach.call(d.querySelectorAll("[data-hvg] [data-hv]"), function(b){ b.classList.toggle("on", b.dataset.hv === cur); }); }
-      function hidCards(){ try{ var a = JSON.parse(localStorage.getItem("sb_full_hide") || "[]"); return Array.isArray(a) ? a : []; }catch(x){ return []; } }
+      function hidCards(){ return (function(){ try{ var v = localStorage.getItem("sb_full_hide"); if(v == null) return window.TT && TT.school && TT.school.homeHide ? TT.school.homeHide() : []; var a = JSON.parse(v); return Array.isArray(a) ? a : []; }catch(x){ return []; } })(); }
       function markCards(){ var hd = hidCards(); Array.prototype.forEach.call(d.querySelectorAll("[data-cardg] [data-card]"), function(b){ b.classList.toggle("on", hd.indexOf(b.dataset.card) < 0); }); }
       d.addEventListener("click", function(e){
         var b = e.target.closest("button"); if(!b) return;
