@@ -48,19 +48,22 @@
   .mfdT th{font-size:13px;font-weight:800;padding:2px 2px 4px;vertical-align:bottom}
   .mfdT th small{display:block;font-weight:400;color:var(--sub);font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mfdT th.rh{width:62px}
-  .mfdT th.off{color:#9aa3ad}
+  .mfdT th.off{color:var(--sub);opacity:.6}
   .mfdT td.rh{font-size:12.5px;font-weight:800;text-align:center;color:var(--sub);line-height:1.2}
   .mfdT td.rh small{display:block;font-weight:400;font-size:11px}
-  .mfdX{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;line-height:1.25;padding:2px 3px;cursor:pointer;background:#f1f3f5;color:#8a919c;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+  .mfdX{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;line-height:1.25;padding:2px 3px;cursor:pointer;background:var(--t-chip,#f1f3f5);color:var(--sub);display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
   .mfdX.all{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:900;font-size:13px}
-  .mfdX.one{background:#fff6d6;border-color:#e6cf7a;color:#7a5a00;font-weight:700}
-  .mfdX.off{background:transparent;border-style:dashed;cursor:default;color:#b3bac2}
+  .mfdX.one{background:var(--wait-soft);border-color:var(--wait);color:var(--wait);font-weight:700}
+  .mfdX.off{background:transparent;border-style:dashed;cursor:default;color:var(--sub);opacity:.6}
   .mfdX.sel{outline:3px solid var(--accent);outline-offset:1px}
   .mfdD{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--t-field,#fff);display:flex;flex-direction:column;gap:7px;font-size:13.5px}
   .mfdD .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .mfdD input[type=text]{flex:1;min-width:140px;font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;color:var(--ink)}
   .mfdD input[type=time]{font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
-  .mfdD .who{color:#7a5a00;font-size:12.5px}
+  .mfdD .who{color:var(--wait);font-size:12.5px}
+  .mfdH1{display:flex;align-items:center;gap:8px}.mfdH1 svg{color:var(--accent)}
+  .mfdP h2 svg,.mfdR h2 svg{color:var(--accent);flex:none}.mfdFt{display:inline-flex;align-items:center;gap:6px}
+  .mfdD .btn{display:inline-flex;align-items:center;gap:6px}
   .mfdEmpty{color:var(--sub);font-size:13.5px;line-height:1.7;padding:18px 6px;text-align:center}
   .mfdEmpty a{color:var(--accent);font-weight:800}
   @media (max-width:860px){
@@ -76,7 +79,7 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>🤝 회의 시간 찾기</h1>
+    <h1 class="mfdH1"><span id="mfdI0"></span>회의 시간 찾기</h1>
     <div class="lead">참석할 선생님을 고르면 모두 수업이 없는 교시를 보여 줘요</div>
   </div>
 </header>
@@ -85,15 +88,17 @@
   <section class="mfdR" id="mfdR" aria-label="모두 비는 시간"></section>
 </main>
 <footer>
-  <span>🔒 시간표는 이 기기 안에서만 계산해요 · 학생 정보는 쓰지 않아요</span>
+  <span class="mfdFt"><span id="mfdI1"></span>시간표는 이 기기 안에서만 계산해요 · 학생 정보는 쓰지 않아요</span>
 </footer>
 <script src="../../shared/tt.js"></script>
+<script src="../../shared/sbart.js"></script>
 <script src="../../shared/qevent.js"></script>
 <script>
 (function(){
   "use strict";
   var KEY = "tt_meeting_v1", DOW = "일월화수목금토", $ = function(i){ return document.getElementById(i); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function ic(n, z){ return window.TT_SBART && TT_SBART.icon ? TT_SBART.icon(n, z || 16) : ""; }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
   function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parse(s){ var a = String(s).split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
@@ -157,7 +162,7 @@
   function drawPeople(){
     var G = groups(), n = chosen().length, q = filter.replace(/\s/g, "");
     var L = PEOPLE.filter(function(p){ return !q || (p.name + p.subj + p.dept).indexOf(q) >= 0; });
-    $("mfdP").innerHTML = '<h2>👥 참석할 선생님 <small>' + n + "명 고름</small></h2>"
+    $("mfdP").innerHTML = '<h2>' + ic("group", 18) + '참석할 선생님 <small>' + n + "명 고름</small></h2>"
       + '<div class="mfdAct"><button type="button" class="btn" id="mfdAll">전체 선택</button><button type="button" class="btn" id="mfdClr">모두 해제</button></div>'
       + (G.subj.length ? '<div class="mfdG"><b>교과</b>' + G.subj.map(chip).join("") + "</div>" : "")
       + (G.dept.length ? '<div class="mfdG"><b>부서</b>' + G.dept.map(chip).join("") + "</div>" : "")
@@ -165,7 +170,7 @@
       + '<div class="mfdL" id="mfdL">' + (L.map(function(p){
           return '<button type="button" class="mfdC ' + (sel[p.name] ? "on" : p.has ? "" : "none") + '" data-n="' + esc(p.name) + '" title="' + esc((p.subj || p.dept || "") + (p.has ? "" : " · 시간표 없음")) + '">' + esc(p.name) + (p.name === ME ? " (나)" : "") + "</button>";
         }).join("") || '<div class="mfdEmpty">찾는 선생님이 없어요</div>') + "</div>"
-      + '<div class="mfdBase">📌 <b>다른 선생님은 기본 시간표</b>로 찾아요. 시간표 변동·수업 교체는 <b>내 것만</b> 반영돼요. 점선 이름은 시간표가 없어 <b>수업이 없는 것으로</b> 봐요 (교장·교감·행정실 등). 정하기 전에 쿨메신저로 한 번 확인해 주세요.</div>';
+      + '<div class="mfdBase"><b>다른 선생님은 기본 시간표</b>로 찾아요. 시간표 변동·수업 교체는 <b>내 것만</b> 반영돼요. 점선 이름은 시간표가 없어 <b>수업이 없는 것으로</b> 봐요 (교장·교감·행정실 등). 정하기 전에 쿨메신저로 한 번 확인해 주세요.</div>';
   }
 
   /* ── 한 주 표 ── */
@@ -199,8 +204,8 @@
       }).join("") + "</tr>";
     }
     var best = free.length ? '<div class="mfdBest"><b>모두 비는 시간 ' + free.length + "곳</b>" + free.slice(0, 12).map(function(f){ return '<button type="button" data-d="' + f.d + '" data-p="' + f.p + '">' + mdw(f.d) + " " + f.p + "교시</button>"; }).join("") + (free.length > 12 ? " …" : "") + "</div>" : "";
-    $("mfdR").innerHTML = '<h2>🗓️ 모두 비는 시간 <small>초록 = 모두 수업 없음 · 노랑 = 한 명만 수업</small></h2>'
-      + '<div class="mfdBar"><button type="button" class="btn" id="mfdPrev" aria-label="지난 주">◀</button><span class="wk">' + wkTitle + '</span><button type="button" class="btn" id="mfdNext" aria-label="다음 주">▶</button>'
+    $("mfdR").innerHTML = '<h2>' + ic("calendar", 18) + '모두 비는 시간 <small>초록 = 모두 수업 없음 · 노랑 = 한 명만 수업</small></h2>'
+      + '<div class="mfdBar"><button type="button" class="btn" id="mfdPrev" aria-label="지난 주" title="지난 주"><span style="display:inline-flex;transform:scaleX(-1)">' + ic("arrow", 16) + '</span></button><span class="wk">' + wkTitle + '</span><button type="button" class="btn" id="mfdNext" aria-label="다음 주" title="다음 주">' + ic("arrow", 16) + '</button>'
       + (mon !== thisMon() ? '<button type="button" class="btn" id="mfdNow">이번 주</button>' : "") + '<span class="sp"></span></div>'
       + (P.length ? (free.length ? best : '<div class="mfdBest">이 주에는 모두 비는 시간이 없어요. 노란 칸(한 명만 수업)이나 다른 주를 봐 주세요.</div>') : '<div class="mfdBest" style="color:var(--sub)">왼쪽에서 참석할 선생님을 고르면 표가 채워져요.</div>')
       + '<div class="mfdGrid"><table class="mfdT"><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div>"
@@ -223,9 +228,9 @@
     if(keep.k !== pick.d + "|" + pick.p){ keep.k = pick.d + "|" + pick.p; keep.tm = defTime(pick.p); }
     var tm = keep.tm, tt = keep.tt;
     el.innerHTML = '<div class="mfdD"><div><b>' + mdw(pick.d) + " " + pLabel(pick.p) + "</b>"
-      + (who.length ? '<div class="who">⚠ 수업 중: ' + who.map(function(w){ return esc(w.p.name) + " (" + esc(clsName(w.s)) + (w.s.subj ? " " + esc(w.s.subj) : "") + ")"; }).join(", ") + "</div>" : '<div style="color:var(--ok);font-weight:800">참석할 ' + P.length + "명 모두 수업이 없어요</div>") + "</div>"
+      + (who.length ? '<div class="who">수업 중: ' + who.map(function(w){ return esc(w.p.name) + " (" + esc(clsName(w.s)) + (w.s.subj ? " " + esc(w.s.subj) : "") + ")"; }).join(", ") + "</div>" : '<div style="color:var(--ok);font-weight:800">참석할 ' + P.length + "명 모두 수업이 없어요</div>") + "</div>"
       + '<div class="row"><input type="text" id="mfdT" maxlength="40" placeholder="회의 이름 (예: 수학과 협의회)" value="' + esc(tt) + '" autocomplete="off"><input type="time" id="mfdTm" value="' + esc(tm) + '" aria-label="시각"></div>'
-      + '<div class="row"><button type="button" class="btn primary" id="mfdAdd">📅 내 일정에 넣기</button><button type="button" class="btn" id="mfdCp">📋 안내 문구 복사</button></div></div>';
+      + '<div class="row"><button type="button" class="btn primary" id="mfdAdd">' + ic("calendar", 16) + ' 내 일정에 넣기</button><button type="button" class="btn" id="mfdCp">' + ic("list", 16) + ' 안내 문구 복사</button></div></div>';
   }
   function copy(t){
     function fb(){ var a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); var ok = false; try{ ok = document.execCommand("copy"); }catch(e){} a.remove(); return ok; }
@@ -256,14 +261,16 @@
     if(b.id === "mfdAdd" && pick){
       var ti = ($("mfdT").value || "").trim() || "회의", tm = $("mfdTm").value || "";
       var r = window.TTQEvent && TTQEvent.add({text: ti, date: pick.d, time: tm});
-      if(!r) TT.ui.toast("일정을 넣지 못했어요"); else TT.ui.toast("✓ " + mdw(pick.d) + " " + tm + " " + ti + " — 내 일정에 넣었어요", function(){ TTQEvent.undo([r.id]); });
+      if(!r) TT.ui.toast("일정을 넣지 못했어요"); else TT.ui.toast(mdw(pick.d) + " " + tm + " " + ti + " — 내 일정에 넣었어요", function(){ TTQEvent.undo([r.id]); });
     }
     if(b.id === "mfdCp" && pick){
       var ti2 = ($("mfdT").value || "").trim() || "회의", tm2 = $("mfdTm").value || "";
-      copy(mkText(ti2, tm2)).then(function(ok){ TT.ui.toast(ok ? "📋 안내 문구를 복사했어요 — 쿨메신저에 붙여 넣으세요" : "복사하지 못했어요 (브라우저 권한을 확인해 주세요)"); });
+      copy(mkText(ti2, tm2)).then(function(ok){ TT.ui.toast(ok ? "안내 문구를 복사했어요 — 쿨메신저에 붙여 넣으세요" : "복사하지 못했어요 (브라우저 권한을 확인해 주세요)"); });
     }
   });
   $("mfdR").addEventListener("input", function(e){ var d = $("mfdD"); if(!d) return; if(e.target.id === "mfdTm") keep.tm = e.target.value; if(e.target.id === "mfdT") keep.tt = e.target.value; });
+
+  $("mfdI0").innerHTML = ic("group", 24); $("mfdI1").innerHTML = ic("shield", 14);
 
   /* ── 시작 ── */
   if(!A){
