@@ -4,7 +4,8 @@
    dayhour.kim  : int32 배열 [주][학년 3][줄 60][교시 9][요일 7]
      줄은 두 개가 한 반: 짝수 줄 = 과목*1000 + 교사 번호, 홀수 줄 = 원래 수업 날짜와 교시(월일교시, 예 12211 = 12월 21일 1교시)
    과목명.kim   : EUC-KR "$이름^줄임$이름^줄임…"
-   교사 이름 파일은 읽지 않습니다. 선생님 번호는 쌤 노트 기본 시간표와 가장 잘 맞는 번호로 찾습니다(내 것은 read, 다른 선생님들은 readAll — 애매하면 찾지 않음). */
+   교사명.kim   : EUC-KR "^이름^이름…" (n번째 = 교사 번호 n)
+   선생님 번호 찾기: ① 쌤 노트 기본 시간표와 가장 잘 맞는 번호 ② 이름(0.9). 이름 순서는 ①로 확실히 찾은 분들과 맞아떨어질 때만 믿습니다. */
 (function (root) {
   'use strict';
   const WK = 1452, G = 3, R = 60, P = 9, D = 7, ROW = P * D;
@@ -82,13 +83,33 @@
     return got;
   }
 
+  const clean = s => String(s || '').replace(/[(\[].*$/, '').replace(/[\s*·]/g, '').replace(/선생님$/, '');
+  /* 이름 파일 → 번호. who[i] = 쌤 노트가 가진 이름. 같은 이름이 둘이면 쓰지 않음 */
+  function byName(txt, who) {
+    const file = {}, mine = {}, out = {};
+    String(txt || '').split('^').slice(1).forEach((x, i) => { const n = clean(x); if (n) file[n] = file[n] ? -1 : i + 1; });
+    who.forEach(x => { const n = clean(x); mine[n] = (mine[n] || 0) + 1; });
+    who.forEach((x, i) => { const n = clean(x); if (n && file[n] > 0 && mine[n] === 1) out[i] = file[n]; });
+    return out;
+  }
+  /* 시간표로 찾은 번호(확실한 분만)와 이름으로 찾은 번호를 견주어, 3명 이상에서 90% 넘게 같을 때만 이름을 믿음 */
+  function whoIs(B, bases, nameTxt, who) {
+    const a = matchAll(B, bases), n = byName(nameTxt, who || []), both = Object.keys(a).filter(i => n[i]);
+    const same = both.filter(i => a[i] === n[i]).length, trust = both.length >= 3 && same / both.length >= 0.9;
+    if (!trust) return { got: a, named: {}, trust: false };
+    const got = Object.assign({}, n), used = {};
+    Object.keys(n).forEach(i => { used[n[i]] = 1; });
+    Object.keys(a).forEach(i => { if (!got[i] && !used[a[i]]) got[i] = a[i]; });
+    return { got, named: n, trust: true };
+  }
+
   function subjects(txt) { const o = {}; String(txt || '').split('$').slice(1).forEach((x, i) => { o[i + 1] = x.split('^')[0].trim().slice(0, 12); }); return o; }
 
   /* from(YYYY-MM-DD, 이번 주 월요일)부터 3주 안의 내 시간표 */
-  function read(calBuf, hourBuf, subjTxt, base, from) {
+  function read(calBuf, hourBuf, subjTxt, base, from, hint) {   // hint: 이름으로 확인된 내 번호. 시간표로 못 찾을 때만 씀
     const F = open(calBuf, hourBuf); if (!F) return { ok: false, why: 'format' };
     const B = byTeacher(F); if (B.clash > B.cells * 0.02) return { ok: false, why: 'format' };
-    const me = findMe(B, base); if (!me.t) return { ok: false, why: me.why };
+    const me = findMe(B, base); if (!me.t && hint && B.T[hint]) me.t = hint; if (!me.t) return { ok: false, why: me.why };
     const S = subjects(subjTxt), end = ymd(new Date(Date.parse(from + 'T00:00:00Z') + 14 * 86400000)), out = [];
     F.weeks.forEach((s, w) => {
       if (!s) return;
@@ -101,10 +122,10 @@
   }
 
   /* from(월요일)부터 3주: 확실히 찾은 선생님들의 그 주 수업 {mons:[…], days:{mon:[요일…]}, t:{i:{mon:{'요일-교시': 반}}}, n:찾은 수} */
-  function readAll(calBuf, hourBuf, bases, from) {
+  function readAll(calBuf, hourBuf, bases, from, nameTxt, who) {
     const F = open(calBuf, hourBuf); if (!F) return { ok: false, why: 'format' };
     const B = byTeacher(F); if (B.clash > B.cells * 0.02) return { ok: false, why: 'format' };
-    const got = matchAll(B, bases), end = ymd(new Date(Date.parse(from + 'T00:00:00Z') + 14 * 86400000)), mons = [], days = {}, T = {};
+    const W0 = whoIs(B, bases, nameTxt, who), got = W0.got, end = ymd(new Date(Date.parse(from + 'T00:00:00Z') + 14 * 86400000)), mons = [], days = {}, T = {};
     F.weeks.forEach((s, w) => {
       if (!s) return;
       const mon = ymd(dateOf(s)); if (mon < from || mon > end) return;
@@ -114,8 +135,8 @@
         Object.keys(W).forEach(k => { o[k] = W[k].cls; });
       });
     });
-    return { ok: true, all: { mons, days, t: T, n: Object.keys(got).length, of: bases.length } };
+    return { ok: true, all: { mons, days, t: T, n: Object.keys(got).length, of: bases.length, names: W0.trust }, ids: W0.named };
   }
-  const api = { read, readAll, open, byTeacher, findMe, matchAll, subjects };
+  const api = { read, readAll, open, byTeacher, findMe, matchAll, byName, whoIs, subjects };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SSComdat = api;
 })(typeof self !== 'undefined' ? self : this);
