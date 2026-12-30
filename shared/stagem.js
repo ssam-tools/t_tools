@@ -94,7 +94,7 @@
           + (x.call ? '<button type="button" class="a t" data-ca="tel" aria-label="' + esc(x.name) + ' 전화">' + ic("phone", 20) + '</button><button type="button" class="a" data-ca="sms" aria-label="' + esc(x.name) + ' 문자">' + ic("mail", 20) + "</button>" : "") + "</div>";
       }).join("") : '<p class="stmxN">' + (st.q || st.no ? "찾는 사람이 없어요." : "열린 목록이 아직 없어요.") + "</p>") + "</div>";
       var lk = A.lk.map(function(k){ return k === "class" ? "우리 반" : "교직원"; });
-      if(lk.length || !extOk()) h += '<p class="stmxH">' + (lk.length ? "🔒 " + lk.join("·") + "은 아직 잠겨 있어요 (위 문구로 열어요). " : "") + (extOk() ? "" : '내선·대표번호는 <a href="' + esc(BASE + "apps/school/?tab=ext&sub=ext") + '">연락처 화면</a>에서 열어요.') + "</p>";
+      if(lk.length || !extOk()) h += '<p class="stmxH">' + (lk.length ? ic("lock", 13) + " " + lk.join("·") + "은 아직 잠겨 있어요 (위 문구로 열어요). " : "") + (extOk() ? "" : '내선·대표번호는 <a href="' + esc(BASE + "apps/school/?tab=ext&sub=ext") + '">연락처 화면</a>에서 열어요.') + "</p>";
       if(lk.length) h += '<form class="stmxF" data-ca="pw" autocomplete="off"><input type="password" name="pw" placeholder="문구 하나로 ' + lk.join("·") + ' 열기" autocomplete="off"><button type="submit">열기</button></form><span class="stmxE" role="alert"></span>';
     }
     h += toggles();
