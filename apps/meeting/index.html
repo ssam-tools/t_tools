@@ -17,7 +17,7 @@
   회의 시간 찾기 (PLAN_회의시간, v2.235)
   · 참석할 선생님을 고르면 한 주 표에서 '모두 수업이 없는 교시'를 보여 줍니다. 계산은 이 기기 안에서만.
   · 자료: 전체 교사 시간표(tt_alltt_v1, 학기초 세팅에서 넣음) + 교직원 명렬(tt_staff_v1) + 학사일정(tt_calendar_v1).
-  · 기준: 내 시간표는 그 주 변동까지, 다른 선생님은 컴시간 변동(tt_alltt_chg_v1, 도우미 0.8·ttcomci.js)으로 확실히 찾은 분만 변동 반영, 나머지는 기본 시간표.
+  · 기준: 내 시간표는 그 주 변동까지, 다른 선생님은 컴시간 변동(tt_alltt_chg_v1, 도우미 0.9는 이름으로도 찾음·ttcomci.js)으로 확실히 찾은 분만 변동 반영, 나머지는 기본 시간표.
   · 정하면: 내 일정에 넣기(TTQEvent.add) · 쿨메신저에 붙일 안내 문구 복사. (학교 업무판에 쓰는 통로는 아직 없음)
   · 마지막에 고른 참석자 이름만 tt_meeting_v1 에 저장(이 기기).
 -->
@@ -139,7 +139,9 @@
   }
   function slotsOf(p, mn){
     if(p.name === ME && TT.timetable.load()) return TT.timetable.week(mn) || {};
-    if(fixed(p, mn)){ var c = CH.weeks[mn][p.name], o = {}; Object.keys(c).forEach(function(k){ o[k] = {cls: c[k]}; }); return o; }
+    if(fixed(p, mn)){ var c = CH.weeks[mn][p.name], o = {}; Object.keys(c).forEach(function(k){ o[k] = {cls: c[k]}; });
+      var dd = (CH.days && CH.days[mn]) || []; Object.keys(p.slots || {}).forEach(function(k){ if(dd.length && dd.indexOf(+k.charAt(0)) < 0) o[k] = p.slots[k]; });   // 컴시간에 학교 수업이 하나도 없는 날은 기본 시간표로
+      return o; }
     return p.slots;
   }
   function busy(p, dow, n, mn){ return slotsOf(p, mn)[dow + "-" + n] || null; }

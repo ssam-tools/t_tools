@@ -1,6 +1,6 @@
 /* 쌤 노트 v2.234 · 컴시간 변동 시간표 자동 반영 (쌤 노트 도우미 확장 0.7.0 이상, 컴시간알리미가 깔린 PC)
    - 컴시간알리미가 이 PC에 저장해 둔 시간표 파일을 확장이 읽어, 내 수업 칸만 넘겨줍니다. 컴시간 서버에는 접속하지 않습니다.
-   - 확장에는 내 기본 시간표의 반 번호만 보내고, 확장은 그것과 가장 잘 맞는 시간표를 내 것으로 봅니다(교사 이름은 읽지 않음). 애매하면 반영하지 않습니다.
+   - 확장에는 내 기본 시간표의 반 번호만 보내고, 확장은 그것과 가장 잘 맞는 시간표를 내 것으로 봅니다(시간표로 못 찾으면 이름으로 확인, 0.9). 애매하면 반영하지 않습니다.
    - 학교에 수업이 하나도 없는 요일(공휴일 등)과 기본 시간표의 반이 아닌 칸(동아리 등)은 그대로 둡니다.
    - 반영한 뒤 선생님이 직접 고친 칸은 다시 바꾸지 않습니다. 기록은 이 기기 "tt_ttcomci_v1"에만.
    TTComciAuto.last() → {at, fileAt, ok, why, msg, ext, weeks:[{mon, n, list, prev, done}]} · undo(mon) · ask() */
@@ -66,7 +66,7 @@ var TTComciAuto = window.TTComciAuto || (function(){
   }
 
   function post(m){ m.src = "ssamnote"; try{ window.postMessage(m, location.origin); }catch(e){} }
-  /* v2.237 다른 선생님들의 바뀐 수업: 전체 교사 시간표(tt_alltt_v1)의 반 번호만 순서대로 보내고(이름은 보내지 않음), 확장(0.8 이상)이 확실히 찾은 선생님만 돌려줌 → "tt_alltt_chg_v1" */
+  /* v2.237 다른 선생님들의 바뀐 수업: 전체 교사 시간표(tt_alltt_v1)의 반 번호와 이름을 이 PC의 확장에만 보내고(0.9부터 컴시간 이름 파일과 견줌), 확장이 확실히 찾은 선생님만 순서 번호로 돌려줌 → "tt_alltt_chg_v1" */
   var CHG = "tt_alltt_chg_v1", names = [];
   function others(){
     var A = TT.store.get("tt_alltt_v1", null), L = [], N = [];
@@ -94,7 +94,7 @@ var TTComciAuto = window.TTComciAuto || (function(){
     var t = TT.timetable.load(), b = {}; if(!t) return;
     Object.keys(t.slots).forEach(function(k){ var c = +(t.slots[k] && t.slots[k].cls); if(c > 100) b[k] = c; });
     var o = others(); names = o.N;
-    post({type: "comci-read", base: b, bases: o.L, from: thisMon()});
+    post({type: "comci-read", base: b, bases: o.L, who: o.N, me: o.N.indexOf((TT.school.load() || {}).teacher || ""), from: thisMon()});
   }
   var asked = 0;
   function auto(){ if(document.visibilityState !== "visible" || Date.now() - asked < 20000) return; asked = Date.now(); ask(); }

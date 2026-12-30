@@ -16,7 +16,8 @@
       const o = {}; if (b && typeof b === 'object') Object.keys(b).slice(0, 80).forEach(k => { if (/^[1-5]-[1-8]$/.test(k) && +b[k] > 100 && +b[k] < 1000) o[k] = +b[k]; });
       return o;
     });
-    try { chrome.runtime.sendMessage({ type: 'comci-read', base, bases, from: m.from }, r => { if (!chrome.runtime.lastError && r) send(Object.assign({}, r, { type: 'comci' })); }); } catch (e) { }
+    const who = Array.isArray(m.who) ? m.who.slice(0, bases.length).map(x => str(x, 20)) : [], me = Number.isInteger(m.me) ? m.me : -1;   // 이름은 이 PC의 이름 파일과 견주는 데만
+    try { chrome.runtime.sendMessage({ type: 'comci-read', base, bases, who, me, from: m.from }, r => { if (!chrome.runtime.lastError && r) send(Object.assign({}, r, { type: 'comci' })); }); } catch (e) { }
   }
   /* 출장 자료 검사: 정해진 칸만, 정해진 모양만 (모르는 칸은 버림) */
   const KINDS = ['in', 'out', 'abroad', 'train'], D10 = /^\d{4}-\d{2}-\d{2}$/, T5 = /^([01]\d|2[0-3]):[0-5]\d$/;
