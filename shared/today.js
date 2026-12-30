@@ -761,7 +761,14 @@
       if(window.TT_MAN_FIND) G = TT_MAN_FIND(qq, 3).map(function(x){ return {ic: x.ic, tx: esc(x.t), sub: esc(x.sub), go: function(){ closeFind(); location.href = (TT.BASE || "./") + x.href; }}; });
       else if(!manTried){ manTried = true; var sc = document.createElement("script"); sc.src = (TT.BASE || "./") + "apps/guide/pages.js?v=" + (TT.VERSION || ""); sc.onload = function(){ if(dlg && dlg.open) draw(); window.dispatchEvent(new Event("tt-find-update")); }; document.head.appendChild(sc); }
     }
+    /* v2.249 "수학과 회의 다음 주" → 회의 시간 찾기를 참석자·주까지 골라 열기 */
+    var MT = [], mtT = !m0 && typeof ttTool === "function" ? ttTool("meeting") : null;
+    if(mtT && /회의|협의회/.test(qq) && !/회의\s*록|회의\s*기록|\d\s?시/.test(qq)){
+      var mtW = /다다음\s?주/.test(qq) ? "다다음 주" : /다음\s?주|담주/.test(qq) ? "다음 주" : "이번 주";
+      MT = [{ic: (window.ttIconHtml ? ttIconHtml(mtT, 16) : ""), tx: "회의 시간 찾기 · <b>" + esc(qq) + "</b>", sub: "모두 비는 교시 · " + mtW, go: function(){ if(TT.noteTool) TT.noteTool("meeting"); closeFind(); location.href = (TT.BASE || "./") + "apps/meeting/?q=" + encodeURIComponent(qq); }}];
+    }
     function grp(h, L){ if(L.length){ R.push({h: h}); R = R.concat(L); } }
+    grp("회의 시간", MT);
     if(actFirst) grp("입력", act);
     grp("설정", (!m0 && !TT.classroom) ? setRows(qq) : []); grp("알림", BR); grp("내선번호", E); grp("선생님", TW); grp("학사일정", CE); grp("금고 · 연락처", K); grp("학생", S); grp("도구", T); grp("설명서", G); grp("학교 자료실", D);
     if(!actFirst) grp("입력", act);
