@@ -232,7 +232,7 @@
     var it = B.items.slice(0, 5);
     h += '<div class="sec"><i class=tti data-ic=check></i>챙길 일' + (B.items.length ? " " + B.items.length + "가지" : "") + "</div>";
     h += it.length ? "<ul>" + it.map(function(x){ var inner = '<span>' + x.ic + '</span><span class="t">' + esc(x.t) + '</span><span class="n' + (x.lv === "hi" ? " hi" : "") + '">' + esc(x.n) + "</span>";
-      return "<li>" + (x.href ? '<a href="' + esc(x.href) + '">' + inner + "</a>" : inner) + "</li>"; }).join("") + "</ul>" : '<div class="ex">급한 일이 없어요. 👍</div>';
+      return "<li>" + (x.href ? '<a href="' + esc(x.href) + '">' + inner + "</a>" : inner) + "</li>"; }).join("") + "</ul>" : '<div class="ex">급한 일이 없어요.</div>';
     var att = B.att;
     h += '<div class="sec"><i class=tti data-ic=sprout></i>우리 반 · 종례 · 할 일</div><ul>'
       + (att ? '<li><a href="apps/tardy/"><span><i class=tti data-ic=compass></i></span><span class="t">오늘 출결 (' + esc(att.name || "우리 반") + ")</span><span class=\"n\">" + (att.abs || att.late ? "결석 " + att.abs + " · 지각 " + att.late : "모두 출석") + "</span></a></li>" : "")
@@ -270,12 +270,12 @@
     function cls(x){ var c = +x.cls; return c > 100 ? Math.floor(c / 100) + "-" + (c % 100) : String(x.code || ""); }
     try{
       if(w < 1 || w > 5) L.push(["<i class=tti data-ic=calendar></i>", "주말이에요 · 푹 쉬세요", ""]);
-      else if(!T.has()) L.push(["🕘", "시간표를 넣으면 오늘 수업이 나와요", "apps/timetable/"]);
+      else if(!T.has()) L.push(["<i class=tti data-ic=clock></i>", "시간표를 넣으면 오늘 수업이 나와요", "apps/timetable/"]);
       else{ var cur = T.now(), nx = T.next(), all = T.day(d);
-        L.push(["🕘", cur ? "지금 " + cur.n + "교시 " + cls(cur) + " · 끝까지 " + (cur.end - m) + "분" : nx ? "다음 " + nx.n + "교시 " + cls(nx) + " · " + (nx.start - m <= 180 ? (nx.start - m) + "분 뒤" : nx.t) : "오늘 수업 " + all.length + "시간 · 모두 끝", "apps/journal/"]); }
+        L.push(["<i class=tti data-ic=clock></i>", cur ? "지금 " + cur.n + "교시 " + cls(cur) + " · 끝까지 " + (cur.end - m) + "분" : nx ? "다음 " + nx.n + "교시 " + cls(nx) + " · " + (nx.start - m <= 180 ? (nx.start - m) + "분 뒤" : nx.t) : "오늘 수업 " + all.length + "시간 · 모두 끝", "apps/journal/"]); }
     }catch(e){}
     try{ var NM = TT.store.get("tt_ttneis_v1", null), nmon = TT.timetable.monday(new Date(d.getTime() + (w === 0 ? 1 : w === 6 ? 2 : 0) * 864e5)), NW = ((NM && NM.weeks) || []).filter(function(x){ return x.list && x.list.length && x.mon >= nmon && Date.now() - (x.at || 0) < 3 * 864e5; });   // v2.70 최근 반영한 수업 교체
-      NW.forEach(function(x){ L.push(["🔁", (x.mon === nmon ? "이번 주" : "다음 주") + " 수업 교체 " + x.list.length + "곳 · 시간표에 반영했어요", "apps/timetable/"]); }); }catch(e){}
+      NW.forEach(function(x){ L.push(["<i class=tti data-ic=refresh></i>", (x.mon === nmon ? "이번 주" : "다음 주") + " 수업 교체 " + x.list.length + "곳 · 시간표에 반영했어요", "apps/timetable/"]); }); }catch(e){}
     var B = null; try{ B = window.TT_TODAY && TT_TODAY.brief ? TT_TODAY.brief() : null; }catch(e){}
     if(B){
       var hi = B.items.filter(function(x){ return x.lv === "hi"; }).length, n = B.items.length + B.bag.length + B.todoDue.length;
@@ -425,14 +425,14 @@
     var gd = gdCmd(t);
     if(gd && gd.err){ if(say) say.innerHTML = '<span class="er">' + gd.err + "</span>"; return; }
     if(gd){
-      pend = function(){ var ok = saveGd(gd); if(ok === null){ close(); TT.ui.toast("🦉 출결을 처음 한 번 열어 준비해 주세요. 지금 열게요."); setTimeout(function(){ go("apps/tardy/?tab=guide"); }, 900); return; } close(); TT.ui.toast(ok ? "🦉 " + gd.who.no + "번 " + gd.kind + " 지도로 기록했어요" : "저장하지 못했어요."); };
-      show("confirm", {html: "<b>" + esc(gd.home.name) + " " + esc(gd.who.no) + "번 " + esc(gd.who.name) + "</b><br>오늘 <span class=\"ok\">" + esc(gd.kind) + " 지도</span>로 기록할까요?", yes: "지도 기록", note: "메모는 상담 › ⚡ 지도에서 길게 눌러 붙일 수 있어요."});
+      pend = function(){ var ok = saveGd(gd); if(ok === null){ close(); TT.ui.toast("출결을 처음 한 번 열어 준비해 주세요. 지금 열게요."); setTimeout(function(){ go("apps/tardy/?tab=guide"); }, 900); return; } close(); TT.ui.toast(ok ? "" + gd.who.no + "번 " + gd.kind + " 지도로 기록했어요" : "저장하지 못했어요."); };
+      show("confirm", {html: "<b>" + esc(gd.home.name) + " " + esc(gd.who.no) + "번 " + esc(gd.who.name) + "</b><br>오늘 <span class=\"ok\">" + esc(gd.kind) + " 지도</span>로 기록할까요?", yes: "지도 기록", note: "메모는 상담 › 지도에서 길게 눌러 붙일 수 있어요."});
       return;
     }
     var a = attCmd(t);
     if(a && a.err){ if(say) say.innerHTML = '<span class="er">' + a.err + "</span>"; return; }
     if(a){
-      pend = function(){ var ok = saveAtt(a); if(ok === null){ close(); TT.ui.toast("🦉 " + tname("tardy", "출결") + "을 처음 한 번 열어 준비해 주세요. 지금 열게요."); setTimeout(function(){ go("apps/tardy/"); }, 900); return; } if(ok){ close(); TT.ui.toast("🦉 " + a.who.no + "번 오늘 " + a.kn + "으로 기록했어요 · 사유·인정 구분은 출결에서"); } else TT.ui.toast("저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요."); };
+      pend = function(){ var ok = saveAtt(a); if(ok === null){ close(); TT.ui.toast("" + tname("tardy", "출결") + "을 처음 한 번 열어 준비해 주세요. 지금 열게요."); setTimeout(function(){ go("apps/tardy/"); }, 900); return; } if(ok){ close(); TT.ui.toast("" + a.who.no + "번 오늘 " + a.kn + "으로 기록했어요 · 사유·인정 구분은 출결에서"); } else TT.ui.toast("저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요."); };
       show("confirm", {html: "<b>" + esc(a.home.name) + " " + esc(a.who.no) + "번 " + esc(a.who.name) + "</b><br>오늘 <span class=\"ok\">" + a.kn + "</span>으로 기록할까요?",
         yes: a.kn + " 기록", note: a.k === "A" ? "결석은 우선 '질병'으로 저장돼요. 인정결·미인정은 " + esc(tname("tardy", "출결")) + "에서 바꿔 주세요." : "무단지각으로 저장돼요. 인정지각이면 " + esc(tname("tardy", "출결")) + "에서 바꿔 주세요."});
       return;

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com; form-action 'none'; base-uri 'none'">
@@ -223,7 +223,7 @@
     var r = TTComci.teachers(rows), me = TT.school.load().teacher;
     if(!r) return null;
     var t = r.teachers.filter(function(x){ return x.name === me || x.name.indexOf(me + "(") === 0; })[0];
-    if(!t) return {err: me ? "붙여 넣은 표에서 " + me + " 선생님 줄을 찾지 못했어요." : "선생님이 여럿인 표예요. ⚙️ 설정 → 학교·선생님 설정에 내 이름을 넣으면 내 줄만 골라 읽습니다."};
+    if(!t) return {err: me ? "붙여 넣은 표에서 " + me + " 선생님 줄을 찾지 못했어요." : "선생님이 여럿인 표예요. 설정 → 학교·선생님 설정에 내 이름을 넣으면 내 줄만 골라 읽습니다."};
     return {slots: t.slots, count: Object.keys(t.slots).length, periods: null, dates: {}};
   }
   function diffKeys(a, b){ var u = {}; Object.keys(a).concat(Object.keys(b)).forEach(function(k){ if(!same(a[k], b[k])) u[k] = 1; }); return Object.keys(u).sort(); }
@@ -332,8 +332,8 @@
     $("mReset").hidden = !(wk && TTT.changed(mon));
     /* 오른쪽 안내 */
     $("pend").hidden = !pending;
-    if(pending) $("pendTxt").textContent = (pending.odd ? "⚠ 다른 선생님 시간표 같아요 · " : "") + md(pending.mon) + " 주 바뀐 교시 " + pending.keys.length + "개 (노란 칸)";
-    $("sTitle").textContent = wk ? "🔁 수업 교체 반영 (" + md(mon) + "~" + md(mon, 4) + ")" : "📋 기본 시간표 가져오기";
+    if(pending) $("pendTxt").textContent = (pending.odd ? "다른 선생님 시간표 같아요 · " : "") + md(pending.mon) + " 주 바뀐 교시 " + pending.keys.length + "개 (노란 칸)";
+    $("sTitle").textContent = wk ? "수업 교체 반영 (" + md(mon) + "~" + md(mon, 4) + ")" : "기본 시간표 가져오기";
     $("sHow").innerHTML = wk
       ? "<li><b><i class=tti data-ic=globe></i>컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>컴시간 화면 아무 곳이나 누르고 <b>Ctrl+A → Ctrl+C</b> (통째로)</li><li>아래 칸에 <b>Ctrl+V</b> → 바뀐 교시만 노랗게 → <b>[반영]</b></li>"
       : "<li><b><i class=tti data-ic=globe></i>컴시간 열기</b> → 학교 코드 넣고 내 이름 고르기</li><li>시간표 표를 끌어서 고르거나 <b>Ctrl+A</b> → <b>Ctrl+C</b></li><li>아래 칸에 <b>Ctrl+V</b> → 자동으로 채워집니다.</li>";
@@ -345,7 +345,7 @@
   var RO = !!TT.classroom;
   if(RO){
     var rs = document.createElement("style"); rs.textContent = ".side,#more{display:none!important}.tt .cell,.tt th button{cursor:default}"; document.head.appendChild(rs);
-    var un = $("upd"); if(un){ var rn = document.createElement("span"); rn.className = "sm"; rn.textContent = "🔒 교실 기기에서는 보기만 (고치기는 내 기기에서)"; un.after(rn); }
+    var un = $("upd"); if(un){ var rn = document.createElement("span"); rn.className = "sm"; rn.textContent = "교실 기기에서는 보기만 (고치기는 내 기기에서)"; un.after(rn); }
   }
   $("tt").addEventListener("click", function(e){
     if(RO) return;

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}.gad{flex:none;border:0;background:transparent;font:inherit;font-size:11px;color:var(--sub,#5b6673);cursor:pointer;padding:0 3px}.gad:hover{color:var(--accent,#2c6)}
 </style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). -->
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="../../shared/tt.css">
 <title>연간 업무 · 쌤 노트</title>
 <!--
-  연간 업무: 해마다 같은 때 돌아오는 일을 달별로 적어 두면, 그때가 되면 첫 화면 2주 달력(📆)과 알림에 뜹니다.
+  연간 업무: 해마다 같은 때 돌아오는 일을 달별로 적어 두면, 그때가 되면 첫 화면 2주 달력과 알림에 뜹니다.
   · 일마다 해당 도구로 바로 가는 단추가 붙습니다(예: 상담 주간 → 생활지도, 생기부 마감 → 생기부 도우미).
   · 예시 일정은 넣지 않습니다(v2.115). 업무 길잡이(guide.js)에서 맡은 업무를 골라 넣거나 직접 적습니다.
   · 저장 "tt_year_v1" {items:[{id, m, d, title, cat, tool, note}], done:{"연도|id":1}}
@@ -120,10 +120,10 @@
 <header>
   <div>
     <a class="back" href="../../">← 쌤 노트</a>
-    <h1>📆 연간 업무 <span class="muted" style="font-size:13px;font-weight:700" id="yr"></span></h1>
+    <h1><i class=tti data-ic=calendar></i>연간 업무 <span class="muted" style="font-size:13px;font-weight:700" id="yr"></span></h1>
   </div>
   <div class="bar">
-    <div class="seg" id="tabs"><button type="button" data-tab="mine">📆 내 일정</button><button type="button" data-tab="guide"><i class=tti data-ic=compass></i>업무 길잡이</button></div>
+    <div class="seg" id="tabs"><button type="button" data-tab="mine"><i class=tti data-ic=calendar></i>내 일정</button><button type="button" data-tab="guide"><i class=tti data-ic=compass></i>업무 길잡이</button></div>
     <button type="button" class="btn sch" id="prevY">◀ 작년</button>
     <button type="button" class="btn sch" id="nextY">내년 ▶</button>
     <button type="button" class="btn primary sch" id="imp"><i class=tti data-ic=pin></i>학사일정 붙여 넣기</button>
@@ -134,7 +134,7 @@
 <div id="g" class="wg"></div>
 <footer>
   <span class="gd">★ 내 업무로 고르면 이달 할 일이 첫 화면에도 · 원본 내용과 올해 공문이 우선</span>
-  <span class="sch">체크하면 올해 끝냄 · 아이콘을 누르면 그 도구로 · 📌 학사일정(빨강 휴업 · 보라 시험) · 날짜가 있는 일은 첫 화면 달력에도 보입니다</span>
+  <span class="sch">체크하면 올해 끝냄 · 아이콘을 누르면 그 도구로 · 학사일정(빨강 휴업 · 보라 시험) · 날짜가 있는 일은 첫 화면 달력에도 보입니다</span>
   <span class="priv"><i class=tti data-ic=lock></i>이 기기(와 내 보관함)에만</span>
 </footer>
 <script src="../../shared/tools.js"></script>

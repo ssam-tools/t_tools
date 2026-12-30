@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
+<script src="../../shared/demo.js"></script><!-- 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://open.neis.go.kr https://api.open-meteo.com https://air-quality-api.open-meteo.com https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <!-- v2.38.1 빠르게 열기: 화면 파일을 처음부터 한꺼번에 받아 둠 (아래 <script src>를 바꾸면 여기도 같이) -->
@@ -105,6 +105,7 @@
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function toast(t){ if(TT.ui && TT.ui.toast) TT.ui.toast(t); }
   var KEY = "tt_sguide_v1", GKEY = "tt_guide_v1";
+  function kindLab(k){ k = String(k); return k.indexOf("\uD83D\uDC4D") >= 0 ? esc(k.replace("\uD83D\uDC4D", "")) + "<i class=tti data-ic=thumb></i>" : esc(k); }   // 저장 이름은 그대로, 화면엔 선 아이콘
   var KINDS = ["수업 태도", "과제", "준비물", "휴대폰", "생활", "교우관계", "칭찬👍", "기타"], HOWS = ["개별", "집단", "학부모"], TOPICS = ["학습", "생활", "진로", "교우", "기타"];
   var q = new URLSearchParams(location.search), tab = q.get("tab") === "counsel" ? "counsel" : q.get("tab") === "book" ? "book" : "guide", cls = null, kind = KINDS[0], how = "개별", multi = false, picked = [];
   $("day").value = ymd(); $("day").max = ymd();
@@ -148,7 +149,7 @@
   function drawGuide(){
     var d = $("day").value, D = data(), day = D.gd.filter(function(g){ return g.date === d; }), L = cls.students, n = L.length, cols = n <= 16 ? 4 : n <= 40 ? 5 : 6; cols = Math.max(3, Math.min(8, cols + (sizeNow() === "s" ? 1 : sizeNow() === "l" ? -1 : 0)));
     var by = {}; day.forEach(function(g){ (by[g.no] = by[g.no] || []).push(g); });
-    $("m").innerHTML = '<div class="kinds">' + KINDS.map(function(k){ return '<button data-k="' + esc(k) + '" aria-pressed="' + (k === kind) + '">' + esc(k) + "</button>"; }).join("") + "</div>"
+    $("m").innerHTML = '<div class="kinds">' + KINDS.map(function(k){ return '<button data-k="' + esc(k) + '" aria-pressed="' + (k === kind) + '">' + kindLab(k) + "</button>"; }).join("") + "</div>"
       + '<div class="row"><span class="row hows">' + HOWS.map(function(h){ return '<button data-h="' + h + '" aria-pressed="' + (h === how) + '">' + h + "</button>"; }).join("") + '</span><input class="memo" id="memo" maxlength="120" placeholder="메모 (선택) — 적어 두면 다음에 누르는 학생 기록에 붙어요"><button class="btn" id="multi" aria-pressed="' + multi + '">여러 명 묶기</button>' + (multi ? '<button class="btn primary" id="msave"' + (picked.length ? "" : " disabled") + ">묶어서 저장 (" + picked.length + "명)</button>" : "") + "</div>"
       + '<div class="sgBody"><div class="sgMain">'
       + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + L.map(function(s){ var gs = by[s.no] || []; return '<button class="st' + (gs.length ? " has" : "") + (multi && picked.indexOf(+s.no) >= 0 ? " sel" : "") + '" data-no="' + s.no + '"><i>' + s.no + "</i><b>" + esc(s.name) + "</b><small>" + esc(gs.map(function(g){ return g.kind.replace("👍", ""); }).join("·")) + "</small></button>"; }).join("") + "</div>"
@@ -162,11 +163,11 @@
   function sizeNow(){ var z = TT.store.get("tt_sgsize_v1", "m"); return z === "s" || z === "l" ? z : "m"; }
   function mountHelp(){
     var el = $("hsMount"); if(!el) return;
-    var libs = [["📑 생활규정 찾기", "생활규정"], ["🗂️ 자료실", ""]];
-    if(LIBQ[kind] && LIBQ[kind] !== "생활규정") libs.unshift(["🔎 " + LIBQ[kind] + " 자료", LIBQ[kind]]);
+    var libs = [["생활규정 찾기", "생활규정"], ["자료실", ""]];
+    if(LIBQ[kind] && LIBQ[kind] !== "생활규정") libs.unshift(["" + LIBQ[kind] + " 자료", LIBQ[kind]]);
     TTHelp.mount(el, [
-      {h: "⚡ " + kind + " 지도 도움", p: "학생을 누르면 바로 기록돼요. 메모를 적어 두면 다음 기록에 붙고, 쌓인 기록은 생기부 도우미의 근거가 됩니다.", s: "지도 방식은 학교·교육청 규정과 학급 약속이 우선이에요."},
-      {h: "📌 우리 학교 규정 · " + kind, rule: {k: kind, ph: "예) 학교 생활규정의 해당 조항, 학급 약속을 적어 두세요 (출결 지도와 같은 메모)"}, libs: libs},
+      {h: "" + kind + " 지도 도움", p: "학생을 누르면 바로 기록돼요. 메모를 적어 두면 다음 기록에 붙고, 쌓인 기록은 생기부 도우미의 근거가 됩니다.", s: "지도 방식은 학교·교육청 규정과 학급 약속이 우선이에요."},
+      {h: "우리 학교 규정 · " + kind, rule: {k: kind, ph: "예) 학교 생활규정의 해당 조항, 학급 약속을 적어 두세요 (출결 지도와 같은 메모)"}, libs: libs},
       {h: "보기", size: true}
     ], {
       rule: {get: function(k){ var G = TT.store.get(GKEY, null) || {}; return rulesObj(G).gd[k] || ""; },

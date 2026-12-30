@@ -145,6 +145,7 @@
   function neisLeft(){ var T = attToday(), ok = neisOk(vdS()), h = homeCls(), by = {}; if(h) h.students.forEach(function(s){ by[String(s.no)] = 1; });
     return Object.keys(T).filter(function(no){ return by[no] && kindOf(T[no]) && ok.indexOf(no) < 0; }).length; }
   var GK0 = ["생활", "학습", "복장", "휴대폰", "교우관계", "진로", "칭찬👍", "기타"];
+  function kindLab(k){ k = String(k); return k.indexOf("\uD83D\uDC4D") >= 0 ? esc(k.replace("\uD83D\uDC4D", "")) + ic("thumb", 14) : esc(k); }   // 저장 이름(칭찬+엄지)은 그대로, 화면엔 선 아이콘
   function gkinds(){ var G = guide(), k = G && G.settings && G.settings.gkinds; return Array.isArray(k) && k.length ? k : GK0; }
   function gdToday(){ var G = guide(), td = vdS(); return ((G && G.gd) || []).filter(function(g){ return g.date === td; }); }
   function attToday(){ var G = guide(), td = vdS(); return (G && G.att && G.att[td]) || {}; }
@@ -444,7 +445,7 @@
     var s = String((b && b.subj) || ""), nm0 = /동아리|CA|클럽/i.test(s) ? "동아리" : /진로/.test(s) ? "진로 활동" : /자율|창체|창의적|학급회의|자치|행사/.test(s) ? "학교 행사" : /조회|종례|학급|담임/.test(s) ? "학급 생활" : "수업";
     for(var i = 0; i < SC.length; i++) if(SC[i][0] === nm0) return i; return 0;
   }
-  function lessonTool(cx, SC, sc, np, lt){                                   // v2.174 [📝 기록 | ⚡ 지도] — 학생을 한 번 고르면 둘 다 같은 화면에서
+  function lessonTool(cx, SC, sc, np, lt){                                   // v2.174 [기록 | 지도] — 학생을 한 번 고르면 둘 다 같은 화면에서
     var lab = "", names = cx.students.filter(function(s){ return S.pick[s.no]; }).map(function(s){ return nm(s.name) || s.no + "번"; });
     lab = names.length ? names.slice(0, 2).join(", ") + (names.length > 2 ? " 외 " + (names.length - 2) + "명" : "") : "";
     var tabs = '<div class="stlTabs" role="tablist" aria-label="남길 것">'
@@ -456,7 +457,7 @@
       + '<div class="stlFoot"><span class="stgCnt">' + (np ? "<b>" + np + "</b>명" : "") + (S.kw.length ? " · 한 일 " + S.kw.length + "개" : "") + '</span><span class="r">' + (SC[sc] && SC[sc][3] && SC[sc][3].length > 1 ? '<button type="button" class="stgChip' + (S.chg ? " on" : "") + '" data-stg="chg" aria-pressed="' + !!S.chg + '" title="전보다 나아진 모습일 때만 누르세요">' + ((window.TTKW && TTKW.CHG) || "🌱 전보다 나아짐") + "</button> " : "") + '<button type="button" class="stgBtn p" data-stg="save"' + (np && S.kw.length ? "" : " disabled") + ">" + (view().rel === "today" ? "저장" : md(vdS()) + " 기록으로 저장") + "</button></span></div></div>";
     var K = gdKindsFor(cx), cnt = gdListFor(cx).length;
     var gd = '<div class="stlGd"><div class="stgScn" role="group" aria-label="지도 종류">' + K.map(function(k, i){ var lock = /교우/.test(k);
-        return '<button type="button" class="stgChip' + (lock ? " lock" : "") + '" data-stg="lgd" data-i="' + i + '">' + (lock ? ic("lock", 13) + " " : "") + esc(k) + "</button>"; }).join("") + "</div>"
+        return '<button type="button" class="stgChip' + (lock ? " lock" : "") + '" data-stg="lgd" data-i="' + i + '">' + (lock ? ic("lock", 13) + " " : "") + kindLab(k) + "</button>"; }).join("") + "</div>"
       + '<p class="stlNote">' + (np ? "누르면 선택한 학생에게 바로 저장 · 길게 누르면 한 줄 메모" : "먼저 학생을 눌러요 · 누르면 바로 저장돼요") + "</p>"
       + '<div class="stlFoot"><span class="stgCnt">오늘 이 반 지도 <b>' + cnt + '</b>건' + (gdHome(cx) ? "" : " · 교과 반(학생 지도 화면에서 봐요)") + '</span><span class="r"><small class="stgNote">' + ic("lock", 13) + ' 교우관계는 생기부로 올라가지 않아요</small></span></div></div>';
     return '<div class="stlTool" data-lt="' + lt + '">' + tabs + rec + gd + "</div>";
@@ -539,14 +540,14 @@
     h += '<div class="stgGrp stgHrTop' + (due.length ? "" : " one") + '"><h4>걷을 제출물 <small>' + due.length + "</small></h4>" + (due.length ? '<ul class="stgList">' + due.slice(0, 3).map(function(x){ return '<li class="stgRow hot"><a class="tx" href="apps/inbox/"><b>' + esc(x.title) + "</b></a></li>"; }).join("") + "</ul>" + (due.length > 3 ? '<p class="stgMore">외 ' + (due.length - 3) + "개</p>" : "") : '<p class="stgNone">걷을 제출물은 없어요</p>') + "</div>";
     return h;
   }
-  function gdHTML(){                                                    // v2.146 종례: 오늘 지도 — 하루를 돌아보며 이름을 누르면 바로 기록 (출결·결석계 ⚡ 지도와 같은 자료)
+  function gdHTML(){                                                    // v2.146 종례: 오늘 지도 — 하루를 돌아보며 이름을 누르면 바로 기록 (출결·결석계 지도와 같은 자료)
     var hc = homeCls(); if(!hc) return "";
     var K = gkinds(); if(K.indexOf(S.gk) < 0) S.gk = K[0];
     var day = gdToday(), by = {}; day.forEach(function(g){ (by[g.sid] = by[g.sid] || []).push(g.kind.replace("👍", "")); });
     var sts = hc.students.slice().sort(function(a, b){ return a.no - b.no; });
     var tiles = sts.map(function(s){ var L = by[String(s.no)] || [];
       return '<button type="button" class="stgSt' + (L.length ? " g1" : "") + '" data-stg="gd" data-no="' + s.no + '" title="' + esc(L.length ? "오늘 지도: " + L.join(", ") : "누르면 " + S.gk + " 지도 기록") + '"><i>' + s.no + "</i><b>" + esc(nm(s.name)) + "</b>" + (L.length ? "<u><i class=tti data-ic=bolt></i>" + (L.length > 1 ? L.length : "") + '</u><span class="gm" role="button" tabindex="0" data-stg="gdm" data-no="' + s.no + '" title="마지막 지도 기록 하나 지우기" aria-label="' + s.no + '번 마지막 지도 기록 지우기">−</span>' : "") + "</button>"; }).join("");
-    return '<div class="stgGrp"><h4>' + wdl(view()) + ' 지도 <small>' + day.length + '</small> <span class="stgGdH">누르면 바로 기록 · 길게 누르면 메모 · <a href="apps/tardy/?tab=guide">기록 보기</a></span></h4><div class="stgMode sm" role="group" aria-label="지도 종류">' + K.map(function(k){ return '<button type="button" class="m-g" data-stg="gk" data-k="' + esc(k) + '" aria-pressed="' + (S.gk === k) + '">' + esc(k) + "</button>"; }).join("") + "</div>"
+    return '<div class="stgGrp"><h4>' + wdl(view()) + ' 지도 <small>' + day.length + '</small> <span class="stgGdH">누르면 바로 기록 · 길게 누르면 메모 · <a href="apps/tardy/?tab=guide">기록 보기</a></span></h4><div class="stgMode sm" role="group" aria-label="지도 종류">' + K.map(function(k){ return '<button type="button" class="m-g" data-stg="gk" data-k="' + esc(k) + '" aria-pressed="' + (S.gk === k) + '">' + kindLab(k) + "</button>"; }).join("") + "</div>"
       + '<div class="stgGrid gd d2">' + tiles + "</div></div>";
   }
   function cleanQ(){ try{ var h = homeCls(); return window.TT_CLEAN && h ? TT_CLEAN.pending(h.id) : []; }catch(e){ return []; } }
@@ -868,7 +869,7 @@
     bg.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target.getAttribute("data-pp") === "r") popClose(); });
     draw();
   }
-  function gdAdd(no, memo){                                              // 출결·결석계 ⚡ 지도와 같은 자료 (tt_guide_v1.gd)
+  function gdAdd(no, memo){                                              // 출결·결석계 지도와 같은 자료 (tt_guide_v1.gd)
     var st = stuOf(no), td = vdS(), d = new Date(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind = S.gk || gkinds()[0];
     setGuide(function(G){ G.gd = Array.isArray(G.gd) ? G.gd : []; G.gd.push({id: id, sid: String(no), date: td, time: pad(d.getHours()) + ":" + pad(d.getMinutes()), kind: kind, how: "개별", memo: memo || "", grp: "", created: Date.now()}); });
     TT.ui.toast((st ? nm(st.name) : no + "번") + " · " + kind + " 지도" + (memo ? " (메모)" : "") + " 기록", function(){ setGuide(function(G){ G.gd = (G.gd || []).filter(function(g){ return g.id !== id; }); }); refresh(); });
@@ -884,7 +885,7 @@
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter") done(true); if(e.key === "Escape") done(false); });
   }
   function lgdCtx(){ var C = curState(); if(!C.b || C.V.rel === "future") return null; var cx = lessonCx(C.M, C.b); return cx ? {cx: cx} : null; }
-  function lgdSave(i, memo){                                              // v2.174 수업 중 ⚡ 지도: 학생을 먼저 골라 두고 종류 칩 1탭 = 바로 저장 (고른 학생은 그대로 둬서 이어서 기록도 남겨요)
+  function lgdSave(i, memo){                                              // v2.174 수업 중 지도: 학생을 먼저 골라 두고 종류 칩 1탭 = 바로 저장 (고른 학생은 그대로 둬서 이어서 기록도 남겨요)
     var X = lgdCtx(); if(!X) return; var cx = X.cx, kind = gdKindsFor(cx)[i]; if(!kind) return;
     var picked = cx.students.filter(function(s){ return S.pick[s.no]; }); if(!picked.length){ TT.ui.toast("학생을 먼저 눌러 주세요"); return; }
     var ids = gdPutFor(cx, picked.map(function(s){ return String(s.no); }), kind, memo);
