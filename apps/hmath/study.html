@@ -5,7 +5,7 @@
 <script src="../../shared/demo.js"></script><!-- 🎬 견본 모드(?demo=1): 저장소를 읽기 전에 맨 먼저 -->
 <style id="ttKeepAll">html{word-break:keep-all;overflow-wrap:break-word;line-break:strict}</style>
 <!-- 외부로 자료를 보내는 통로를 브라우저 차원에서 막습니다(이 사이트 안의 파일만 허용). 영상은 새 탭 링크로만 엽니다. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#E07000">
 <link rel="manifest" href="manifest.webmanifest"><!-- 학생용 앱 설정: 홈 화면에 추가하면 이 화면(study.html)이 열려요. 선생님용 쌤 노트 설정과 따로 둡니다 (v2.228.1) -->
@@ -238,6 +238,8 @@
   <span class="priv">🔒 푼 기록은 이 기기에만 저장돼요</span>
 </footer>
 <script>/* 학생용 화면: 선생님 메뉴·쌤비를 부르지 않고, 메뉴를 기다리느라 처음 2.5초쯤 빈 화면이 되던 것을 없앰 */ window.TT_STUDENT = true; document.documentElement.classList.add("sbReady");</script>
+<script src="../gym/feedback.js"></script>
+<script src="../../shared/stufb.js"></script>
 <script src="../../shared/tt.js"></script>
 <script src="data.js"></script>
 <script src="study0.js"></script>
@@ -423,8 +425,8 @@
   function qList(){ return Object.keys(S.q || {}).filter(function(id){ return ST[id.split("|")[0]]; }); }
   function askV(){
     var a = qList();
-    return kick("내 질문") + "<h1>" + (a.length ? "선생님께 물어볼 것 " + a.length + "개" : "아직 남긴 질문이 없어요") + "</h1>" + bub(a.length ? "이 화면을 선생님께 보여 주세요. 해결되면 지우면 돼요." : "공부하다 막히면 아래쪽 ‘🙋 질문’을 눌러 남겨 두세요.")
-      + a.map(function(id){ return '<div class="hmsQ"><small>' + esc(item(id.split("|")[0]).t.name) + " · " + S.q[id].d.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ") + '일</small><b>“' + esc(S.q[id].t) + '”</b><div class="ctx">' + ctx(id) + '</div><div class="hmsRow"><button class="hmsB" data-hms-q="go" data-id="' + id + '">그 자리로 가기</button><button class="hmsB" data-hms-q="del" data-id="' + id + '">해결했어요</button></div></div>'; }).join("");
+    return kick("내 질문") + "<h1>" + (a.length ? "선생님께 물어볼 것 " + a.length + "개" : "아직 남긴 질문이 없어요") + "</h1>" + bub(a.length ? "‘선생님께 보내기’를 누르면 이 질문이 선생님께 가요. 해결되면 지우면 돼요." : "공부하다 막히면 아래쪽 ‘🙋 질문’을 눌러 남겨 두세요.")
+      + a.map(function(id){ return '<div class="hmsQ"><small>' + esc(item(id.split("|")[0]).t.name) + " · " + S.q[id].d.slice(5).replace("-", "월 ").replace(/^0/, "").replace(" 0", " ") + '일</small><b>“' + esc(S.q[id].t) + '”</b><div class="ctx">' + ctx(id) + '</div><div class="hmsRow"><button class="hmsB" data-hms-q="go" data-id="' + id + '">그 자리로 가기</button><button class="hmsB" data-hms-q="send" data-id="' + id + '"' + (S.q[id].sent ? " disabled" : "") + '>' + (S.q[id].sent ? "선생님께 보냈어요" : "선생님께 보내기") + '</button><button class="hmsB" data-hms-q="del" data-id="' + id + '">해결했어요</button></div></div>'; }).join("") + '<div class="hmsRow"><button class="hmsB" data-hms-q="idea">건의하기</button><button class="hmsB" data-hms-q="reply">선생님 답변 확인</button></div>';
   }
   function tools(){ var w = wrongs().length, q = qList().length;
     return '<div class="hmsTools"><button data-hms-v="wrong">🔁 틀린 문제' + (w ? "<em>" + w + "</em>" : "") + '</button><button data-hms-v="num">🔢 숫자 바꿔 연습</button><button data-hms-v="mix">🔀 섞어 풀기</button><button data-hms-v="sheet">🖨 한 장 요약</button><button data-hms-v="ask">🙋 내 질문' + (q ? "<em>" + q + "</em>" : "") + "</button></div>"; }
@@ -520,7 +522,7 @@
     return a.length - 1;
   }
   document.addEventListener("click", function(e){
-    var b = e.target.closest("button"); if(!b) return;
+    var b = e.target.closest("button"); if(!b || b.closest(".stufb-ov")) return;
     var d = ST[cur], D = b.dataset, r0;
     if(!d) return;
     if(D.hmsB){ open.book = D.hmsB; side(); return; }
@@ -553,6 +555,9 @@
       var id = here(), Q = S.q = S.q || {};
       if(D.hmsQ === "open"){ askOpen = askOpen === id ? "" : id; draw(); var I = $("hmsQin"); if(I) I.scrollIntoView({block: "center"}); return; }
       if(D.hmsQ === "close"){ askOpen = ""; draw(); return; }
+      if(D.hmsQ === "send" && window.STUFB && Q[D.id]){ var qi = D.id; STUFB.open({app: "hmath", kind: "q", ctx: ctx(qi), key: qi, text: Q[qi].t, fixed: true, onSent: function(){ if(Q[qi]){ Q[qi].sent = 1; save(); draw(); } }}); return; }
+      if(D.hmsQ === "idea" && window.STUFB){ STUFB.open({app: "hmath", kind: "idea"}); return; }
+      if(D.hmsQ === "reply" && window.STUFB){ STUFB.replies(); return; }
       if(D.hmsQ === "del"){ delete Q[D.id]; save(); draw(); return; }
       if(D.hmsQ === "go"){ var g0 = D.id.split("|"); cur = g0[0]; view = ""; at = find(ST[cur], g0[1], +g0[2]); draw(1); return; }
       var tx = D.hmsQ.charAt(0) === "t" ? QT[+D.hmsQ.charAt(1)] : $("hmsQin").value.trim();
