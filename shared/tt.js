@@ -7,7 +7,7 @@
    저장 이름 규칙: 반드시 "tt_"로 시작합니다. 그래야 전체 백업에 함께 들어갑니다. */
 var TT = (function(){
   "use strict";
-  var VERSION = "2.232.0";
+  var VERSION = "2.233.0";
   var BASE = (function(){                       // 도구 모음의 맨 위 주소 (shared 폴더의 한 칸 위)
     var s = document.currentScript && document.currentScript.src;
     try{ return new URL("../", s).href; }catch(e){ return "./"; }
@@ -1311,7 +1311,7 @@ var TT = (function(){
     var a = e.target && e.target.closest ? e.target.closest("a[target=_blank]") : null; if(!a || e.defaultPrevented || !a.href) return;
     try{ var u = new URL(a.href, location.href); if(u.origin !== location.origin) return; e.preventDefault(); window.open(u.href, "_blank"); }catch(err){}
   }, true);
-  if(!classroom) ["shared/ttneis.js", "shared/autobk.js"].forEach(function(f){ var s = document.createElement("script"); s.src = BASE + f + "?v=" + VERSION; s.defer = true; document.head.appendChild(s); });   // v2.70 매일 자동 백업
+  if(!classroom) ["shared/ttneis.js", "shared/comci.js", "shared/ttcomci.js", "shared/autobk.js"].forEach(function(f){ var s = document.createElement("script"); s.src = BASE + f + "?v=" + VERSION; s.defer = true; document.head.appendChild(s); });   // v2.70 매일 자동 백업
   /* v2.52 🛡️ 관리자 모드인 창이면 어느 화면에서나 맨 위 표시(shared/admin.js) */
   try{ if(sessionStorage.getItem("ttadm_s") && !document.querySelector('script[src*="shared/admin.js"]')){ var as = document.createElement("script"); as.src = BASE + "shared/admin.js?v=" + VERSION; as.defer = true; document.head.appendChild(as); } }catch(e){}
 
