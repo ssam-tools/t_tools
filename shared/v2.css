@@ -2576,3 +2576,8 @@ body.crhOn #sbHero{margin-bottom:6px;gap:0}
 /* v2.236.0 이모지 → 선 아이콘: 무대 탭·칩·메모 머리줄 안의 선 그림 줄 맞춤 */
 .stlTabs>button svg,.stgChip svg,.stgNote svg,.stgPop h3 svg,.stgLgM svg,.stmxH svg{vertical-align:-2px;flex:none}
 .stgSt .stlGz svg{display:block;color:#B7791F}
+
+/* v2.254.0 학년부 전달 빠른 입력 단추 (담당 기기에서만) — 휴대폰 홈 쌤비 줄 오른쪽 · [추가] 창 맨 위 */
+html[data-stagem] .stgMl .stgGq{flex:none;margin-left:auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:48px;padding:4px 8px;border:1px solid var(--t-accent);border-radius:12px;background:var(--t-accent-soft);color:var(--t-accent);font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.mobSh .qaGn{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;padding:0 14px;border:1px solid var(--t-accent);border-radius:12px;background:var(--t-accent-soft);color:var(--t-ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.mobSh .qaGn span{display:inline-flex;color:var(--t-accent)}.mobSh .qaGn small{margin-left:auto;font-size:12.5px;color:var(--t-sub)}
