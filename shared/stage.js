@@ -783,7 +783,7 @@
   /* ── v2.169 휴대폰 조각 ── */
   function phLine(o, mode, V){
     var it = o.item || ITEM[mode] || "", owl = ART ? ART.svg({item: it, deco: "", size: 34, open: mode === "les"}) : "", tg = relTag(V);
-    return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p></div>";
+    return '<div class="stgMl"><button type="button" class="owl" data-stg="owl" aria-label="쌤비 열기">' + owl + '</button><p>' + (o.lab || tg ? "<em>" + esc(((tg && (o.lab || "").indexOf(tg) < 0 ? tg + " · " : "") + (o.lab || "")).replace(/ · $/, "")) + "</em>" : "") + "<b>" + esc(String(o.head || "").replace(/오른쪽/g, "아래")) + "</b>" + (o.sub ? "<small>" + esc(String(o.sub).replace(/오른쪽에서 /g, "아래에서 ").replace(/오른쪽 /g, "아래 ")) + "</small>" : "") + "</p>" + (window.TT_GNQ && TT_GNQ.can() ? '<button type="button" class="stgGq" data-gnquick aria-label="학년부 전달 적기">' + ic("megaphone", 20) + "<span>학년부 전달</span></button>" : "") + "</div>";   // v2.254 학년부 담당
   }
   function phBb(k, icn, t, cls){ return '<button type="button" class="stgBb' + (cls ? " " + cls : "") + '" data-stg="' + k + '">' + ic(icn, 20) + "<span>" + esc(t) + "</span></button>"; }
   function barHasAdd(V, mode){ var td = V.rel === "today"; return !(td && (mode === "les" || mode === "hr" || mode === "end")) && !(V.rel === "past" && mode === "les") && mode !== "post"; }  // 아래 줄에 '할 일 적기'가 있으면 안쪽 것은 숨김

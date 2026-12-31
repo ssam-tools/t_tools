@@ -169,6 +169,10 @@
     /* v2.169 휴대폰이 편한 입력 빠른 길: 말로 · 지도 · 설문 · PDF (도구 목록에 있는 것만) */
     var QK = [["voice", "mic", "말로 기록", "말하면 나눠 저장"], ["gquick", "bolt", "지도 기록", "번호 눌러 바로"], ["short", "link", "설문 만들기", "30초 · QR로 바로"], ["pdf", "clip", "PDF 만들기", "한글·엑셀 → PDF"]].filter(function(x){ var t = typeof ttTool === "function" ? ttTool(x[0]) : null; return t && t.ready && t.href && (typeof ttToolShown !== "function" || ttToolShown(t)); });
     if(window.TT_STAGEM && TT_STAGEM.qrOk && TT_STAGEM.qrOk()) QK.push(["qr", "camera", "QR 읽기", "카메라로 바로"]);
+    if(window.TT_GNQ && TT_GNQ.can()){   // v2.254 학년부 담당: 맨 위에 학년부 전달
+      bd.insertAdjacentHTML("afterbegin", '<button type="button" class="qaGn"><span>' + icon("megaphone", 22) + "</span><b>학년부 전달</b><small>담임 선생님과 교실 칠판에</small></button>");
+      bd.querySelector(".qaGn").onclick = function(){ if(sh && sh.open) sh.close(); TT_GNQ.open(""); };
+    }
     if(QK.length) bd.insertAdjacentHTML("beforeend", '<div class="qaK" role="group" aria-label="빠른 길">' + QK.map(function(x){ var t = ttTool(x[0]); return '<a href="' + esc(BASE + t.href) + (x[0] === "short" ? "?new=poll" : "") + '"><span>' + icon(x[1], 24) + "</span><b>" + x[2] + "</b><small>" + x[3] + "</small></a>"; }).join("") + "</div>");
   }
   /* v2.59 찾기: 많이 보는 것 먼저 — 오늘 내 수업 · 급식 · 이번 주 일정 + 바로가기 칩 (적기 시작하면 검색 결과가 그 자리에) */

@@ -90,17 +90,11 @@
   var G = window.TT_GNOTE, m = document.getElementById("m"), esc = G.esc, ic = G.ic, DEMO = G.demo(), DOW = "일월화수목금토";
   var qd = /[?&]d=(\d{4}-\d{2}-\d{2})/.exec(location.search), day = qd ? qd[1] : G.ymd(), err = "", busy = false, tab = "w", mic = null, first = 0;
   var F = null;   // 지금 적는 것
-  function me(){ var M = G.mine(); return DEMO ? {id: "sd", name: "조사회", lab: "3학년부", gs: [3]} : M.code ? M.me : null; }
-  function off(s){ var w = G.dt(s).getDay(); return w === 0 || w === 6 || TT.cal.raw().some(function(e){ return e.k === "off" && e.d === s; }); }
-  function step(s, n){ var d = G.dt(s), i = 0; do{ d.setDate(d.getDate() + n); }while(off(G.ymd(d)) && ++i < 60); return G.ymd(d); }
-  function nx(){ return step(G.ymd(), 1); }
-  function nx0(){ var t = G.ymd(), n = nx(), d = G.dt(t); d.setDate(d.getDate() + 1); return G.ymd(d) === n ? "내일" : G.md(n); }
+  var me = G.me, off = G.off, step = G.step, nx = G.nx, nx0 = G.nx0, lines = G.lines, names = G.names;   // 첫 화면 빠른 입력(TT_GNOTE.quick)과 같은 규칙
   function fresh(){                                                    // 기본: 조회 전이면 오늘 조회, 일과 중이면 오늘 종례, 그 뒤·쉬는 날이면 다음 수업일 조회
-    var d = new Date(), h = d.getHours() * 60 + d.getMinutes(), t = G.ymd(), a = me();
-    var w = off(t) || h >= 16 * 60 + 20 ? [nx() + "|hr"] : h < 9 * 60 ? [t + "|hr"] : [t + "|end"];
-    return {t: "", w: w, gs: a ? a.gs.slice() : [], cls: [], k: "", to: "", hot: 0, col: 0, due: "", rp: [], until: "", photo: "", id: "", pic: 0, noPhoto: 0, more: false, date: ""};
+    var a = me();
+    return {t: "", w: G.defW(), gs: a ? a.gs.slice() : [], cls: [], k: "", to: "", hot: 0, col: 0, due: "", rp: [], until: "", photo: "", id: "", pic: 0, noPhoto: 0, more: false, date: ""};
   }
-  function lines(t){ return String(t || "").split(/\n+/).map(function(x){ return x.replace(/^\s*(?:[-•·*▪■□●○◦]+|\(?\d{1,2}[.)](?!\d)|[①-⑳])\s*/, "").replace(/\s+/g, " ").trim(); }).filter(function(x){ return x.length > 1; }); }
   function items(){                                                    // 적은 것 → 보낼 글 목록 (줄 × 조회·종례)
     var L = F.id ? [F.t.replace(/\s+/g, " ").trim()].filter(Boolean) : lines(F.t), out = [];
     F.w.forEach(function(w){ var p = w.split("|"); L.forEach(function(t, i){ out.push({t: t.slice(0, 200), d: p[0], w: p[1], k: F.k || G.guess(t), gs: F.gs, cls: F.cls, to: F.to, hot: F.hot, col: F.col, due: F.due, rp: F.rp, until: F.until, photo: i === 0 && F.photo || undefined}); }); });
@@ -184,10 +178,6 @@
   }
 
   /* ── 이름 막기: 명렬에 있는 이름(세 글자 이상)은 학년-반 번호로 ── */
-  function names(t){
-    var out = []; try{ TT.roster.classes().forEach(function(c){ (c.students || []).forEach(function(s){ if(s.name && s.name.length >= 3 && t.indexOf(s.name) >= 0 && !out.some(function(o){ return o[0] === s.name; })) out.push([s.name, c.grade + "-" + c.cls + " " + s.no + "번"]); }); }); }catch(e){}
-    return out;
-  }
   function send(){
     if(busy || !items().length) return; if(!F.w.length) return TT.ui.toast("언제 전할지 골라 주세요"); if(!F.gs.length) return TT.ui.toast("학년을 골라 주세요");
     var N = names(F.t); if(!N.length || F.nameOk === F.t) return put();
@@ -278,7 +268,7 @@
     var f = t.dataset.f; if(!f) return; F[f] = f === "to" ? (t.checked ? "t" : "") : t.type === "checkbox" ? (t.checked ? 1 : 0) : t.value; paint();
   });
   m.addEventListener("submit", function(e){ if(e.target.id !== "gpKf") return; e.preventDefault(); var c = document.getElementById("gpKy").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if(!c) return;
-    G.post({op: "me", code: c}).then(function(r){ var M = G.mine(); M.code = c; M.me = r.me; G.save(M); F = null; G.view().n = r.n; TT.ui.toast(r.me.name + " 선생님, 이제 바로 적을 수 있어요"); paint(); pull(); }, function(er){ TT.ui.toast(G.errText(er)); }); });
+    G.post({op: "me", code: c}).then(function(r){ var M = G.mine(); M.code = c; M.me = r.me; G.save(M); F = null; G.view().n = r.n; TT.ui.toast(r.me.name + " 선생님, 이제 어느 화면에서나 왼쪽 메뉴의 [학년부 전달] 단추나 Alt+G로 적을 수 있어요"); paint(); pull(); }, function(er){ TT.ui.toast(G.errText(er)); }); });
   function pull(){ return G.sync(true).then(function(){ if(err){ err = ""; soft(); } else if(!first){ first = 1; soft(); } }, function(e){ var t = G.errText(e); if(t !== err){ err = t; soft(); } }); }
   /* 한글을 치는 중에 입력칸을 다시 그리면 글자가 끊기므로, 적는 칸에 있으면 오른쪽만 새로 그림 */
   function soft(){ var t = document.getElementById("gpT"), r = m.querySelector(".gpc2"); if(t && r && (document.activeElement === t || F && F.t)){ if(!r.contains(document.activeElement) || document.activeElement.tagName !== "INPUT") r.innerHTML = stateHTML() + homeHTML(); pv(); } else if(!(document.activeElement && document.activeElement.id === "gpKy")) paint(); }

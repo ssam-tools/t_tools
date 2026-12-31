@@ -165,6 +165,18 @@
   }
   function fat(){ var n = window.TT_MEMO && !TT_MEMO.room ? TT_MEMO.list().length : 0; return n >= 30 ? 1.3 : n >= 15 ? 1.2 : n >= 6 ? 1.12 : n >= 1 ? 1.05 : 1; }   // 메모가 쌓일수록 주머니가 불룩
   window.addEventListener("tt-memo-change", function(){ redraw(); });
+  /* v2.254 학년부 전달 빠른 입력 (담당 열쇠가 있는 기기에서만): 왼쪽 단추 · Alt+G · 검색창 "학년: …" · 휴대폰 홈·[추가] → 같은 창(shared/gnote.js quick) */
+  function gnCan(){ return !CRM && !TT.classroom && (!!(TT.store.get("tt_gnote_v1", null) || {}).code || !!(window.TT_DEMO && TT_DEMO.on)); }
+  function gnOpen(t){
+    if(!gnCan()) return false;
+    var cs = document.querySelector('meta[http-equiv="Content-Security-Policy"]'), gt = tool("gnote");
+    if(gt && cs && /connect-src/.test(cs.content) && cs.content.indexOf("script.google.com") < 0 && !(window.TT_DEMO && TT_DEMO.on)){ try{ if(t) sessionStorage.setItem("tt_gnote_draft", t); }catch(e){} location.href = BASE + gt.href; return true; }   // 업무판에 보낼 수 없게 막힌 화면(연결 제한)에서는 학년부 전달 화면으로
+    if(window.TT_GNOTE){ TT_GNOTE.quick(t || ""); return true; }
+    var s = document.createElement("script"); s.src = BASE + "shared/gnote.js?v=" + (TT.VERSION || ""); s.onload = function(){ TT_GNOTE.quick(t || ""); }; s.onerror = function(){ var g = tool("gnote"); if(g) location.href = BASE + g.href; }; document.head.appendChild(s); return true;
+  }
+  window.TT_GNQ = {can: gnCan, open: gnOpen};
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("[data-gnquick]")){ e.preventDefault(); gnOpen(""); } });
+  document.addEventListener("keydown", function(e){ if(e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === "KeyG" && gnCan()){ e.preventDefault(); gnOpen(""); } });
   var dragOn = false;
   /* v2.75 주머니 크게: 메뉴 아래 남는 자리를 채움 — 자리만큼 항목을 더 보여 주고, 모자라면 뒤에서부터 숨김(fit)
      숨기는 순서: 4~6번째 항목 → 3번째 → 머리글 → 2번째 → 파일 놓는 띠 (첫 항목은 늘 보임) */
@@ -177,6 +189,7 @@
       return '<div class="sbNote sbPk stgPk" data-pkdrop aria-label="쌤비 주머니">'
         + '<button type="button" class="pkd pkd1" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><span class="pki">' + (A ? A.icon("inbox", 20) : "") + '</span><b>파일 던지기</b><small>끌어다 놓기</small></button>'   // v2.191 한 줄로 (끌어 올 때만 크게) — 아래 연락처 찾기 자리
         + (window.TT_MEMO ? '<button type="button" class="pkm" data-pkmemo title="내 메모 ' + nm0 + '개 — 누르면 메모장"><span class="pki">' + (A ? A.icon("pencil", 18) : "") + '</span><span>메모</span><b>' + nm0 + "</b></button>" : "")
+        + (gnCan() ? '<button type="button" class="pkm" data-gnquick data-ttk="Alt+G" title="학년부 전달 적기 (Alt+G) — 담임 선생님과 교실 칠판에"><span class="pki">' + (A ? A.icon("megaphone", 18) : "") + "</span><span>학년부 전달</span></button>" : "")   // v2.254
         + '<div class="sbCtfSlot" data-ctslot></div>' + "</div>";
     }
     last = items(tips, opt).slice(0, 6);
@@ -187,6 +200,7 @@
         var tip = esc(x.t + (x.s ? " · " + x.s : ""));
         return '<button type="button" class="pk' + (i ? " p2" : " p1") + (x.k ? " k-" + x.k : "") + '" data-pk="' + i + '"' + (i ? ' data-pri="' + (i === 1 ? 10 : 10 + i) + '"' : "") + ' title="' + tip + '"><i>' + x.ic + "</i><span><b>" + esc(x.t) + "</b>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</span></button>";
       }).join("")
+      + (gnCan() ? '<div class="pkf" data-pri="8"><button type="button" class="pkm" data-gnquick data-ttk="Alt+G" title="학년부 전달 적기 (Alt+G)"><i class=tti data-ic=megaphone></i><span>학년부 전달 적기</span></button></div>' : "")
       + '<div class="pkf" data-pri="9">' + memoBtn() + '<button type="button" class="pkd" data-pkpick title="파일을 끌어다 놓거나 눌러서 고르기 — 쌤비가 맞는 도구에 넣어요"><i class=tti data-ic=inbox></i><span>' + (memoBtn() ? "파일 던지기" : "파일은 여기로 던지기") + "</span></button></div>"
       + '<div class="sbCtfSlot" data-ctslot data-pri="8"></div>'
       + "</div>";
@@ -318,9 +332,9 @@
   }
   /* v2.253 "학년: 내일 3교시 체육관 집합" → 학년부 전달 화면에 채워서 열기 (담당 열쇠가 있는 선생님만) */
   function gnRow(t){
-    var m = /^학년\s*(?:부)?\s*(?:전달)?\s*[:：]\s*(.+)$/.exec(t), at = tool("gnote"); if(!m || !at || !(TT.store.get("tt_gnote_v1", null) || {}).code && !(window.TT_DEMO && TT_DEMO.on)) return null;
-    return {ic: "<i class=tti data-ic=megaphone></i>", tx: "학년부 전달 · <b>" + esc(m[1].slice(0, 50)) + "</b>", sub: "담임 선생님과 교실 칠판에 · 누르면 채워진 채로 열려요. [보내기]만 누르세요", ask: 1, go: function(){
-      try{ sessionStorage.setItem("tt_gnote_draft", m[1]); }catch(e){} after(); if(hereId() === "gnote" && window.TT_GNOTE_DRAFT) TT_GNOTE_DRAFT(); else location.href = BASE + at.href; }};
+    var m = /^학년\s*(?:부)?\s*(?:전달)?\s*[:：]\s*(.+)$/.exec(t), at = tool("gnote"); if(!m || !at || !gnCan()) return null;
+    return {ic: "<i class=tti data-ic=megaphone></i>", tx: "학년부 전달 · <b>" + esc(m[1].slice(0, 50)) + "</b>", sub: "담임 선생님과 교실 칠판에 · 누르면 채워진 창이 바로 떠요. [보내기]만 누르세요", ask: 1, gn: 1, go: function(){
+      after(); gnOpen(m[1]); }};
   }
   function rec(q){
     if(CRM) return [];
@@ -339,7 +353,9 @@
   function wrapFind(){
     if(!window.TT_FIND || !TT_FIND.rows || TT_FIND.__pk) return;
     var o = TT_FIND.rows;
-    TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }   // v2.80 "- 생각" · "메모: …" → 메모만
+    TT_FIND.rows = function(q){ var t0 = String(q || "").trim(); if(/^(-|메모\s*[:：])/.test(t0)){ var m0 = window.TT_MEMO && TT_MEMO.rowFor(t0); return m0 ? [{h: "입력"}, m0] : []; }
+      var g0 = gnRow(t0); if(g0) return [{h: "입력"}, {ic: g0.ic, tx: g0.tx, sub: g0.sub, go: g0.go}];   // v2.254 "학년: …"은 학년부 전달만
+      // v2.80 "- 생각" · "메모: …" → 메모만
       var R = memoRows(t0, o.apply(this, arguments) || []), has = function(w){ return R.some(function(r){ return r && r.tx && String(r.tx).indexOf(w) >= 0; }); }, X = rec(q), x = X.filter(function(r){ return r.ic === "🧭" ? !has("출결") : r.ic === "🗣️" ? !has("상담 일지") : r.ic === "🛠️"; }), cb = X.filter(function(r){ return r.ic === "🏫" || r.ic === "📢"; }).map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; });
       if(cb.length){ if(/^(긴급|칠판\s*긴급|칠판|알림장|교실\s*칠판|우리\s*반\s*칠판)\s*[:：]/.test(t0)) R = cb.concat(R); else { var ih = -1; for(var z = 0; z < R.length; z++){ if(R[z] && R[z].h === "입력"){ ih = z; break; } } if(ih < 0) R = R.concat([{h: "🖥️ 교실 칠판"}], cb); else { var e2 = ih + 1; while(e2 < R.length && !R[e2].h) e2++; R = R.slice(0, e2).concat(cb, R.slice(e2)); } } }   // v2.82 칠판 칩: '칠판:'으로 쓰면 맨 위, 아니면 '입력' 칸 끝
       return x.length ? x.map(function(r){ return {ic: r.ic, tx: r.tx, sub: r.sub, go: r.go}; }).concat(R) : R; };

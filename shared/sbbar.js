@@ -301,6 +301,7 @@
       if(v.charAt(0) === "+" && v.length > 1) v = "할 일: " + v.replace(/^\+\s*/, "");   // v2.7: "+ 할 일" = 할 일 넣기 (도구 화면 검색창과 같게)
       if(v.charAt(0) === "-" && v.length > 1) v = "메모: " + v.replace(/^-\s*/, "");   // v2.80 "- 생각" = 바로 메모
       if(/^(종례|할\s*일|todo|소식|메모)\s*[:：]/i.test(v) && window.TT_FIND && TT_FIND.rows){ var r = TT_FIND.rows(v).filter(function(r){ return !r.h && !r.bag && r.go; })[0]; if(r){ r.go(); q.value = ""; sync(); h.search(""); return; } }
+      var gq = window.TT_GNQ && TT_GNQ.can() && /^학년\s*(?:부)?\s*(?:전달)?\s*[:：]\s*(.+)$/.exec(v); if(gq){ q.value = ""; sync(); h.search(""); TT_GNQ.open(gq[1]); return; }   // v2.254 "학년: …" Enter 한 번에 학년부 전달 창
       if(h.query() === v) h.run(); else h.search(v);
     });
     x.addEventListener("click", function(){ q.value = ""; sync(); var h = SH(); if(h) h.search(""); q.focus(); });
